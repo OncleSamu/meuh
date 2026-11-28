@@ -1,6 +1,12 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.187",
+  "title": "Restaurant expérimental : carte et services améliorés",
+  "date": "28 novembre 2026",
+  "items": ["Carte mémorisée, recherche des recettes et catalogue élargi aux crêpes, pâtisseries, pâtes et boissons.", "Trois difficultés, services de 6, 12 ou 20 clients, deux cuissons par équipement, jauges de patience et cuisson, pause, combos, score et étoiles.", "Entraînement sans impact sur la ferme ; dossier indépendant conservé."]
+ },
+ {
   "v": "1.186",
   "title": "Restaurant expérimental : premier service",
   "date": "28 novembre 2026",
