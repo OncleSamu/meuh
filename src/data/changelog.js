@@ -1,6 +1,12 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.188",
+  "title": "Restaurant arcade : cuisine interactive",
+  "date": "28 novembre 2026",
+  "items": ["Cuisine illustrée, comptoir, clients et équipements dessinés ; glissez recettes, ingrédients et assiettes ou touchez source puis destination.", "Jauges de cuisson, vapeur, plats en préparation et corbeille intégrée au décor. Toujours en entraînement expérimental."]
+ },
+ {
   "v": "1.187",
   "title": "Restaurant expérimental : carte et services améliorés",
   "date": "28 novembre 2026",
