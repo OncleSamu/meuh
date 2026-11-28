@@ -74,6 +74,8 @@ import { setupNavigate } from './ui/navigate.js';
 import { setupTutorial, tutoTick } from './ui/tutorial.js';
 import { setupPwa } from './ui/pwa.js';
 
+import { setupRestaurant } from './restaurant/ui.js';
+
 function start() {
     G.loadGame();
     // ce qui s'est passé pendant l'absence, sans messages
@@ -91,6 +93,7 @@ function start() {
     setupFx({ sfx: name => emit('sfx', name), tabEl });
     setupSheets();
     setupApp();
+    setupRestaurant();
     setupTypo();
     setupMoments(refresh);
     setupToolbar();
