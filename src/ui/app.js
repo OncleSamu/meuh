@@ -104,7 +104,6 @@ export const TABS = [
             ['fair', 'Foire', ['ui', 'hEcusson'], () => FAIR.lvl],
         ],
     },
-    { id: 'restaurant', name: 'Restaurant', icon: ['machine', 'kitchen'] },
 ];
 const tabDef = id => TABS.find(t => t.id === id);
 export const tabLockLvl = id => (tabDef(id).lock ? tabDef(id).lock() : 1);
@@ -510,7 +509,7 @@ function handleKey(e) {
         return;
     }
     if (momentShown() || anySheet()) return;
-    if (/^[1-6]$/.test(e.key)) return go(TABS[+e.key - 1].id);
+    if (/^[1-5]$/.test(e.key)) return go(TABS[+e.key - 1].id);
     const k = e.key.toLowerCase(),
         p = currentPath();
     const press = act => {

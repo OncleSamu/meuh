@@ -22,7 +22,7 @@ export default [
             'no-var': 'error',
         },
     },
-    { files: ['src/ui/**', 'src/restaurant/ui.js', 'src/main.js', 'src/pwa/**'], languageOptions: { globals: { ...globals.browser } } },
+    { files: ['src/ui/**', 'src/main.js', 'src/pwa/**'], languageOptions: { globals: { ...globals.browser } } },
     { files: ['tools/**', 'eslint.config.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
     { ignores: ['node_modules/', 'index.html', 'sw.js', '.tmp/', 'dist/'] },
 ];
