@@ -26,10 +26,12 @@ export function tick(s, seconds = 1) {
     }
     s.done = s.issued === s.length && !s.clients.length;
 }
-export function startDish(s, id) {
+export function startDish(s, id, preferredSlot = null) {
     const d = s.menu.find(x => x.id === id);
     if (s.done || !d || s.jobs.filter(j => j.station === d.station).length >= 2) return false;
-    const slot = [0, 1].find(i => !s.jobs.some(j => j.station === d.station && j.slot === i));
+    const free = [0, 1].filter(i => !s.jobs.some(j => j.station === d.station && j.slot === i));
+    const slot = preferredSlot === null ? free[0] : preferredSlot;
+    if (!free.includes(slot)) return false;
     s.jobs.push({ dish: id, station: d.station, slot, need: { ...d.ing }, ready: null, burn: Infinity });
     return true;
 }
