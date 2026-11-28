@@ -1,30 +1,6 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
-  "v": "1.189",
-  "title": "Retrait du Restaurant expérimental",
-  "date": "29 novembre 2026",
-  "items": ["Retour aux cinq onglets habituels. Le module Restaurant expérimental est retiré ; La Maison et les sauvegardes de ferme restent inchangées."]
- },
- {
-  "v": "1.188",
-  "title": "Restaurant arcade : cuisine interactive",
-  "date": "28 novembre 2026",
-  "items": ["Cuisine illustrée, comptoir, clients et équipements dessinés ; glissez recettes, ingrédients et assiettes ou touchez source puis destination.", "Jauges de cuisson, vapeur, plats en préparation et corbeille intégrée au décor. Toujours en entraînement expérimental."]
- },
- {
-  "v": "1.187",
-  "title": "Restaurant expérimental : carte et services améliorés",
-  "date": "28 novembre 2026",
-  "items": ["Carte mémorisée, recherche des recettes et catalogue élargi aux crêpes, pâtisseries, pâtes et boissons.", "Trois difficultés, services de 6, 12 ou 20 clients, deux cuissons par équipement, jauges de patience et cuisson, pause, combos, score et étoiles.", "Entraînement sans impact sur la ferme ; dossier indépendant conservé."]
- },
- {
-  "v": "1.186",
-  "title": "Restaurant expérimental : premier service",
-  "date": "28 novembre 2026",
-  "items": ["Sixième onglet Restaurant : composez une carte de recettes existantes et cuisinez pour les clients en temps réel.", "Mode entraînement uniquement, sans consommation de stock ni récompense. Module expérimental indépendant."]
- },
- {
   "v": "1.185",
   "title": "Refonte du Marché : 4 volets (Magasin, Vendre, Place, Foire) & confort d’achat/vente",
   "date": "28 novembre 2026",
