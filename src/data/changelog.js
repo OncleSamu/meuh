@@ -1,6 +1,12 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.189",
+  "title": "Retrait du Restaurant expérimental",
+  "date": "29 novembre 2026",
+  "items": ["Retour aux cinq onglets habituels. Le module Restaurant expérimental est retiré ; La Maison et les sauvegardes de ferme restent inchangées."]
+ },
+ {
   "v": "1.188",
   "title": "Restaurant arcade : cuisine interactive",
   "date": "28 novembre 2026",
