@@ -33,6 +33,7 @@ function restore() {
 }
 const filtered = () => catalog.filter(d => (query ? d.name.toLocaleLowerCase('fr').includes(query.toLocaleLowerCase('fr')) : d.category === category) && recipeUnlocked(d.id)).sort((a,b) => a.name.localeCompare(b.name, 'fr'));
 function render(el) {
+    if (drag) return;
     const s = service;
     if (!s) {
         const list = filtered(), selected = available();
@@ -165,10 +166,6 @@ export function setupRestaurant() {
     restore();
     bindScene();
     defineView('restaurant', render);
-    const play = fn => {
-        if (!service || paused) return;
-        if (fn()) sfx('click');
-    };
     actions({
         restCategory: (_, d) => { if (categories.includes(d.category)) category = d.category; query = ''; page = 0; },
         restSearch: () => { query = (byId('rest-search')?.value || '').trim().slice(0,80); page = 0; document.activeElement?.blur(); },
@@ -182,12 +179,6 @@ export function setupRestaurant() {
         restMode: (_, d) => { if (Object.hasOwn(modes,d.mode)) difficulty = d.mode; persist(); },
         restLength: (_, d) => { if ([6,12,20].includes(+d.length)) length = +d.length; persist(); },
         restStart: () => { const selected = available().map(id => dishes[id]); if (selected.length) { service = createService(selected,length,difficulty); tick(service); paused = false; resetScene(); } },
-        restCook: (_, d) => play(() => startDish(service,d.id)),
-        restIngredient: (_, d) => play(() => addIngredient(service,d.station,d.id,+d.slot)),
-        restPlate: (_, d) => play(() => plate(service,d.station,+d.slot)),
-        restServe: (_, d) => play(() => serve(service,+d.client)),
-        restDiscard: (_, d) => play(() => discard(service,+d.index)),
-        restCancel: (_, d) => play(() => cancelJob(service,d.station,+d.slot)),
         restPause: () => { paused = !paused; },
         restExit: () => { service = null; paused = false; resetScene(); },
     });
