@@ -64,3 +64,13 @@ test('service parfait et score', () => {
     assert.ok(s.score >= 100);
     assert.equal(s.bestCombo,1);
 });
+
+test('le glisser-déposer cible précisément le poste choisi', () => {
+    const d = dishes.bakedBream;
+    const s = createService([d], 1);
+    assert.ok(startDish(s, d.id, 1));
+    assert.equal(s.jobs[0].slot, 1);
+    assert.equal(startDish(s, d.id, 1), false);
+    assert.equal(startDish(s, d.id, 2), false);
+    assert.ok(startDish(s, d.id, 0));
+});
