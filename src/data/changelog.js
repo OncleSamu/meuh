@@ -1,6 +1,12 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.186",
+  "title": "Restaurant expérimental : premier service",
+  "date": "28 novembre 2026",
+  "items": ["Sixième onglet Restaurant : composez une carte de recettes existantes et cuisinez pour les clients en temps réel.", "Mode entraînement uniquement, sans consommation de stock ni récompense. Module expérimental indépendant."]
+ },
+ {
   "v": "1.185",
   "title": "Refonte du Marché : 4 volets (Magasin, Vendre, Place, Foire) & confort d’achat/vente",
   "date": "28 novembre 2026",
