@@ -397,6 +397,7 @@
               <button data-tab="brewery" class="tab-btn px-3 py-2 cursor-pointer">Brasserie d’Abbaye</button>
               <button data-tab="confiserie" class="tab-btn px-3 py-2 cursor-pointer">Confiserie</button>
               <button data-tab="perfume" class="tab-btn px-3 py-2 cursor-pointer">Parfumerie</button>
+              <button data-tab="maison" class="tab-btn px-3 py-2 cursor-pointer">La Maison</button>
               <button data-tab="people" class="tab-btn px-3 py-2 cursor-pointer">Personnages</button>
             </nav>
             <button id="theme-btn" class="btn-sec rounded-lg px-2.5 py-1 text-xs cursor-pointer" title="Changer le thème clair / sombre">🌙</button>
@@ -949,6 +950,15 @@ const S = {
   pfCap: 'or',
   pfTier: 'head',
   pfQ: '',
+  maisonName: 'Maison de la Vallée',
+  maisonPack: 'ruban',
+  maisonPalette: 0,
+  maisonEmblem: 'apple',
+  maisonTier: 2,
+  maisonQ: 2,
+  maisonItems: ['strawberry', 'cheese', 'honey'],
+  maisonKind: 'all',
+  maisonSearch: '',
   charId: 'h122000102120',
   charTrait: 'hair',
   charCampers: null,
@@ -2830,6 +2840,276 @@ function renderCharacters() {
   };
 }
 
+// ---- Onglet La Maison ----
+function renderMaisonPackSvg({ pack = 'carton', items = [], palette = 0, emblem = 'apple', q = 0 } = {}) {
+  const M = DATA.maison;
+  const pal = M.palettes[palette] || M.palettes[0];
+  const sp = (SPR.packs && SPR.packs[pack]) || (SPR.packs && SPR.packs.carton) || { back: '', front: '' };
+  const tint = s => s.replaceAll('__BG__', pal.bg).replaceAll('__FG__', pal.fg);
+  const slots = [
+    { x: 4, y: 12, s: 0.44 },
+    { x: 18, y: 7, s: 0.45 },
+    { x: 32, y: 12, s: 0.44 },
+  ];
+  const inside = items.slice(0, 3).map((id, i) => {
+    const raw = SPR.items[id];
+    if (!raw) return '';
+    const p = slots[i];
+    return `<g transform="translate(${p.x} ${p.y}) scale(${p.s})">${raw}</g>`;
+  }).join('');
+  const emb = SPR.items[emblem]
+    ? `<g><circle cx="52" cy="52" r="9.5" fill="${pal.bg}" stroke="${pal.fg}" stroke-width="2"/><g transform="translate(44.6 44.6) scale(0.23)">${SPR.items[emblem]}</g></g>`
+    : '';
+  const qCol = M.quality[q] && M.quality[q].color;
+  const qBadge = q > 0 && qCol
+    ? `<g><circle cx="12" cy="12" r="7.5" fill="${qCol}" stroke="${INK}" stroke-width="1.8"/><path d="M12 6.8 L13.4 10 L16.9 10.3 L14.2 12.6 L15 16 L12 14.2 L9 16 L9.8 12.6 L7.1 10.3 L10.6 10 Z" fill="#fffdf6" stroke="${INK}" stroke-width="1"/></g>`
+    : '';
+  return svgWrap(`${tint(sp.back)}${inside}${tint(sp.front)}${emb}${qBadge}`);
+}
+
+function evalMaisonPack() {
+  const M = DATA.maison;
+  const pk = M.packs.find(p => p.id === S.maisonPack) || M.packs[0];
+  const qDef = M.quality[S.maisonQ] || M.quality[0];
+  const items = S.maisonItems.slice(0, 3).filter(id => DATA.items[id]);
+  const kinds = items.map(id => M.itemKinds[id]).filter(Boolean);
+  const uniqueKinds = new Set(kinds).size;
+  const variety = items.length === 3 && uniqueKinds === 3;
+  const fits = pk.fits === '*' || items.every(id => pk.fits.includes(M.itemKinds[id]));
+  const itemsVal = items.reduce((s, id) => s + (DATA.items[id].sell || 0) * qDef.mult, 0);
+  const boxRaw = pk.item && DATA.items[pk.item] ? (DATA.items[pk.item].sell || 0) : 0;
+  const boxVal = boxRaw * M.boxValue;
+  const mult = M.cfg.base + (variety ? M.cfg.variety : 0) + (pk.bonus || 0) + S.maisonTier * M.cfg.repMult;
+  const value = Math.round((itemsVal + boxVal) * mult);
+  return { pk, qDef, items, kinds, uniqueKinds, variety, fits, itemsVal, boxVal, mult, value };
+}
+
+function renderMaison() {
+  const M = DATA.maison;
+  const pal = M.palettes[S.maisonPalette] || M.palettes[0];
+  const ev = evalMaisonPack();
+  const svgStr = renderMaisonPackSvg({
+    pack: S.maisonPack,
+    items: S.maisonItems,
+    palette: S.maisonPalette,
+    emblem: S.maisonEmblem,
+    q: S.maisonQ,
+  });
+  window.__lastMaisonSvg = svgStr;
+
+  const fitsTxt = pk => pk.fits === '*' ? 'Tous genres' : pk.fits.map(k => M.kinds[k] || k).join(', ');
+  const eligibleIds = Object.keys(M.itemKinds).filter(id => {
+    const k = M.itemKinds[id];
+    if (S.maisonKind !== 'all' && k !== S.maisonKind) return false;
+    if (S.maisonSearch && !norm(DATA.items[id].name).includes(norm(S.maisonSearch))) return false;
+    return true;
+  }).sort((a, b) => (DATA.items[b].sell || 0) - (DATA.items[a].sell || 0));
+
+  const qNames = M.quality.map((q, i) => i ? q.name : 'Standard');
+  const qMinTxt = minQ => minQ ? `${qNames[minQ]} ou mieux` : 'Toute qualité';
+
+  $('#app').innerHTML = `
+    <div class="space-y-4">
+      <div class="card p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><span class="w-7 h-7 spr-box">${uiSvg('maison')}</span>La Maison · Votre Marque</h2>
+            <p class="text-xs mut">Atelier d’assemblage de coffrets signés (3 produits + boîte de l’Emballerie) et Coffrets Prestige Multi-Ateliers dès le niveau ${M.prestigeLvl}.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="surf px-2.5 py-1 rounded-full">Fondation : ${fmt(M.cfg.cost.coins)} p. · ${M.cfg.cost.plank} pl. · ${M.cfg.cost.stone} pierres · ${M.cfg.cost.beam} poutres</span>
+            <span class="surf px-2.5 py-1 rounded-full">Étagère max : ${M.cfg.stock} coffrets</span>
+            <span class="surf px-2.5 py-1 rounded-full">Base ×${String(M.cfg.base).replace('.', ',')} · 3 genres +${Math.round(M.cfg.variety * 100)} %</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 surf rounded-xl p-4 flex flex-col items-center text-center">
+            <div class="px-3 py-1 rounded-full border-2 text-xs font-extrabold flex items-center gap-1.5 mb-2" style="background:${pal.bg};color:${pal.fg};border-color:${pal.fg}">
+              <span class="w-4 h-4 spr-box">${itemSvg(S.maisonEmblem)}</span>
+              <span>${esc(S.maisonName || 'Ma Maison')}</span>
+            </div>
+            <div class="w-36 h-36 spr-box my-1">${svgStr}</div>
+            <div class="text-base font-extrabold mt-1">${esc(ev.pk.name)}</div>
+            <div class="text-xs mut">${ev.qDef.name || 'Standard'} (×${String(ev.qDef.mult).replace('.', ',')}) · Palier ${S.maisonTier + 1}</div>
+            <div class="mt-2 flex flex-wrap justify-center gap-1.5 text-xs font-bold">
+              <span class="chip active px-2.5 py-0.5 rounded-full">Valeur : ${fmt(ev.value)} pièces</span>
+              <span class="chip px-2 py-0.5 rounded-full">×${ev.mult.toFixed(2).replace('.', ',')}</span>
+              ${ev.variety ? '<span class="chip active px-2 py-0.5 rounded-full">3 genres +15 %</span>' : ''}
+              ${!ev.fits ? '<span class="px-2 py-0.5 rounded-full text-white" style="background:#c43c2b">Boîte incompatible</span>' : ''}
+            </div>
+            <button onclick="copyText(window.__lastMaisonSvg, 'SVG du paquet copié !')" class="btn-sec text-xs px-3 py-1 rounded-lg mt-3 cursor-pointer">Copier le SVG</button>
+
+            <div class="w-full mt-4 pt-3 border-t text-left space-y-1.5" style="border-color:var(--border)">
+              <div class="text-xs font-extrabold uppercase tracking-wide mut">Offres des clients (pour ce paquet)</div>
+              ${M.clients.map(c => {
+                const tierOk = S.maisonTier >= c.tier;
+                const qOk = S.maisonQ >= c.minQ;
+                const offer = Math.round(ev.value * c.pay);
+                return `<div class="flex items-center justify-between text-xs py-1 px-2 rounded-lg" style="background:var(--card)">
+                  <div>
+                    <div class="font-bold">${esc(c.name)} <span class="mut font-normal">(×${String(c.pay).replace('.', ',')})</span></div>
+                    <div class="text-[11px] mut">Palier ${c.tier + 1} · ${qMinTxt(c.minQ)}</div>
+                  </div>
+                  <div class="text-right font-extrabold ${tierOk && qOk && ev.fits ? '' : 'mut'}">${fmt(offer)} p.${!qOk ? '<div class="text-[10px] font-normal">Qualité basse</div>' : !tierOk ? '<div class="text-[10px] font-normal">Palier requis</div>' : ''}</div>
+                </div>`;
+              }).join('')}
+              <div class="flex items-center justify-between text-xs py-1 px-2 rounded-lg" style="background:var(--card)">
+                <div>
+                  <div class="font-bold">Commande Maison <span class="mut font-normal">(×${String(M.orders.pay).replace('.', ',')})</span></div>
+                  <div class="text-[11px] mut">+${M.orders.rep} réputation · ×${String(M.orders.xp).replace('.', ',')} XP · +${M.orders.friend} amitié</div>
+                </div>
+                <div class="font-extrabold">${fmt(Math.round(ev.value * M.orders.pay))} p.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <div class="text-xs font-extrabold mb-1.5">Palier de renommée (atelier &amp; bonus)</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${M.cfg.rep.map((r, t) => `<button data-mtier="${t}" class="chip ${S.maisonTier === t ? 'active' : ''} px-2.5 py-1 rounded-lg text-xs cursor-pointer">P${t + 1} · ${r} pts</button>`).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold mb-1.5">Qualité des produits</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${M.quality.map((q, i) => `<button data-mq="${i}" class="chip ${S.maisonQ === i ? 'active' : ''} px-2.5 py-1 rounded-lg text-xs cursor-pointer">${qNames[i]} ×${String(q.mult).replace('.', ',')}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-extrabold mb-1.5">Les 10 boîtes (Emballerie)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                ${M.packs.map(pk => `
+                  <button data-mpack="${pk.id}" class="chip ${S.maisonPack === pk.id ? 'active' : ''} p-1.5 rounded-xl flex flex-col items-center text-center gap-0.5 cursor-pointer" title="${esc(pk.blurb)}">
+                    <span class="w-10 h-10 spr-box">${renderMaisonPackSvg({ pack: pk.id, palette: S.maisonPalette, emblem: S.maisonEmblem })}</span>
+                    <span class="text-[11px] font-bold leading-tight">${esc(pk.name)}</span>
+                    <span class="text-[10px] mut">P${pk.tier + 1} · +${Math.round(pk.bonus * 100)} %</span>
+                  </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="text-xs font-extrabold">Contenu du paquet (${S.maisonItems.length}/3)</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${S.maisonItems.map((id, idx) => `<button data-mrm="${idx}" class="chip active px-2 py-0.5 rounded-full text-xs flex items-center gap-1 cursor-pointer" title="Retirer"><span class="w-4 h-4 spr-box">${itemSvg(id)}</span>${esc(DATA.items[id].name)} ×</button>`).join('')}
+                  ${S.maisonItems.length ? '<button id="maison-clear" class="btn-sec text-xs px-2 py-0.5 rounded-lg cursor-pointer">Vider</button>' : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                <input id="maison-q" type="search" value="${esc(S.maisonSearch)}" placeholder="Filtrer un produit…" class="px-2.5 py-1 rounded-lg text-xs flex-1 min-w-[150px]" style="background:var(--surface);border:1px solid var(--border)">
+                <button data-mkind="all" class="chip ${S.maisonKind === 'all' ? 'active' : ''} px-2 py-1 rounded-lg text-xs cursor-pointer">Tous</button>
+                ${Object.entries(M.kinds).map(([k, lbl]) => `<button data-mkind="${k}" class="chip ${S.maisonKind === k ? 'active' : ''} px-2 py-1 rounded-lg text-xs cursor-pointer">${esc(lbl)}</button>`).join('')}
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto p-1 surf rounded-xl">
+                ${eligibleIds.slice(0, 60).map(id => {
+                  const it = DATA.items[id];
+                  const okBox = ev.pk.fits === '*' || ev.pk.fits.includes(M.itemKinds[id]);
+                  return `<button data-madd="${id}" class="chip px-1.5 py-1 rounded-lg text-[11px] flex items-center gap-1 text-left cursor-pointer ${okBox ? '' : 'opacity-45'}" title="${esc(it.name)} (${M.kinds[M.itemKinds[id]]}) · ${fmt(it.sell)} p.">
+                    <span class="w-5 h-5 spr-box shrink-0">${itemSvg(id)}</span>
+                    <span class="truncate">${esc(it.name)}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <div class="text-xs font-extrabold mb-1.5">Palettes de marque (${M.palettes.length})</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${M.palettes.map((p, i) => `<button data-mpal="${i}" class="px-2.5 py-1 rounded-full text-xs font-bold border-2 cursor-pointer ${S.maisonPalette === i ? 'ring-2 ring-amber-500' : ''}" style="background:${p.bg};color:${p.fg};border-color:${p.fg}">${esc(p.name)}</button>`).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold mb-1.5">Emblèmes (${M.emblems.length} · 6 par palier)</div>
+                <div class="flex flex-wrap gap-1">
+                  ${M.emblems.map((id, i) => `<button data-memb="${id}" class="w-8 h-8 p-1 rounded-lg chip ${S.maisonEmblem === id ? 'active' : ''} spr-box cursor-pointer" title="${esc(DATA.items[id] ? DATA.items[id].name : id)} (Palier ${Math.floor(i / 6) + 1})">${itemSvg(id)}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-extrabold">Coffrets Prestige Multi-Ateliers (dès niveau ${M.prestigeLvl})</h3>
+            <p class="text-xs mut">Associent 1 Cuvée (Brasserie ou Cave) + 1 Confiserie + 1 Flacon de Parfum. Compléter les 6 coffrets au catalogue offre +2 Rubans et 50 000 pièces.</p>
+          </div>
+          <span class="chip active px-2.5 py-1 rounded-full text-xs font-bold">${M.prestige.length} coffrets thématiques</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${M.prestige.map(p => `
+            <div class="surf rounded-xl p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm">${esc(p.name)}</div>
+                <p class="text-xs mut mt-0.5">${esc(p.desc)}</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="chip active px-2 py-0.5 rounded-full">×${String(p.mult).replace('.', ',')}</span>
+                <span class="chip px-2 py-0.5 rounded-full">+${p.renom} Renom</span>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card p-4">
+          <h3 class="text-base font-extrabold mb-2">Échelle de la Renommée (6 paliers)</h3>
+          <div class="space-y-1.5 text-xs">
+            ${M.cfg.rep.map((pts, t) => {
+              const cls = M.clients.filter(c => c.tier === t).map(c => c.name);
+              const pks = M.packs.filter(p => p.tier === t).map(p => p.name);
+              return `<div class="surf rounded-lg p-2.5 flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold">Palier ${t + 1} · ${pts} pts de réputation</div>
+                  <div class="mut mt-0.5">${[...cls.map(x => `Client : ${x}`), ...pks.map(x => `Boîte : ${x}`)].join(' · ') || 'Bonus de réputation'}</div>
+                </div>
+                <div class="text-right font-bold shrink-0">
+                  <div>${M.cfg.times[t] / 60000} min / paquet</div>
+                  <div class="mut">${M.cfg.slots[t]} en file · +${Math.round(t * M.cfg.repMult * 100)} %</div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card p-4">
+          <h3 class="text-base font-extrabold mb-2">Détail des 10 boîtes &amp; compatibilités</h3>
+          <div class="space-y-1.5 text-xs">
+            ${M.packs.map(pk => `
+              <div class="surf rounded-lg p-2 flex items-center gap-2.5">
+                <span class="w-9 h-9 spr-box shrink-0">${renderMaisonPackSvg({ pack: pk.id, palette: S.maisonPalette, emblem: S.maisonEmblem })}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="font-extrabold">${esc(pk.name)} <span class="mut font-normal">· Palier ${pk.tier + 1} · +${Math.round(pk.bonus * 100)} %</span></div>
+                  <div class="mut">${esc(fitsTxt(pk))} — ${esc(pk.blurb)}</div>
+                </div>
+                ${pk.item && DATA.items[pk.item] ? `<span class="chip px-2 py-0.5 rounded-full shrink-0">${fmt(DATA.items[pk.item].sell)} p.</span>` : '<span class="mut shrink-0">Gratuite</span>'}
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  $$('[data-mtier]').forEach(b => b.onclick = () => { S.maisonTier = +b.dataset.mtier; renderMaison(); });
+  $$('[data-mq]').forEach(b => b.onclick = () => { S.maisonQ = +b.dataset.mq; renderMaison(); });
+  $$('[data-mpack]').forEach(b => b.onclick = () => { S.maisonPack = b.dataset.mpack; renderMaison(); });
+  $$('[data-mpal]').forEach(b => b.onclick = () => { S.maisonPalette = +b.dataset.mpal; renderMaison(); });
+  $$('[data-memb]').forEach(b => b.onclick = () => { S.maisonEmblem = b.dataset.memb; renderMaison(); });
+  $$('[data-mkind]').forEach(b => b.onclick = () => { S.maisonKind = b.dataset.mkind; renderMaison(); });
+  $$('[data-mrm]').forEach(b => b.onclick = () => { S.maisonItems.splice(+b.dataset.mrm, 1); renderMaison(); });
+  $$('[data-madd]').forEach(b => b.onclick = () => { if (S.maisonItems.length < 3) { S.maisonItems.push(b.dataset.madd); renderMaison(); } });
+  const mc = $('#maison-clear');
+  if (mc) mc.onclick = () => { S.maisonItems = []; renderMaison(); };
+  const mq = $('#maison-q');
+  if (mq) mq.oninput = e => { S.maisonSearch = e.target.value; renderMaison(); $('#maison-q').focus(); $('#maison-q').setSelectionRange(S.maisonSearch.length, S.maisonSearch.length); };
+}
+
 function renderActiveTab() {
   $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === S.tab));
   if (S.tab === 'sprites') renderSprites();
@@ -2837,6 +3117,7 @@ function renderActiveTab() {
   else if (S.tab === 'genetics') renderGenetics();
   else if (S.tab === 'perfume') renderPerfumery();
   else if (S.tab === 'confiserie') renderConfiserie();
+  else if (S.tab === 'maison') renderMaison();
   else if (S.tab === 'people') renderCharacters();
   else renderBrewery();
 }

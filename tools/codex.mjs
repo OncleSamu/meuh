@@ -16,7 +16,10 @@ import { SPOTS } from '../src/data/fishing.js';
 import { VILLAGERS } from '../src/data/village.js';
 import { HONEYS, HONEY_COL } from '../src/data/honey.js';
 import { CAVE_ITEMS, CAVE_FAMILIES } from '../src/data/cave.js';
-import { PACKS } from '../src/data/paquets.js';
+import { PACKS, KIND_NAMES, BOX_VALUE, itemKind } from '../src/data/paquets.js';
+import { packSprite } from '../src/art/paquets.js';
+import { MAISON, MAISON_CLIENTS, EMBLEMS, PALETTES, MAISON_ORDERS, ORDER_KIND_TXT, ORDER_WHO, PRESTIGE_BOX_LVL, PRESTIGE_COFFRETS } from '../src/data/maison.js';
+import { QUALITY } from '../src/data/farm.js';
 import { FIRST_NAMES, ORIGINS, PROFILES } from '../src/data/camping.js';
 import { TRAITS, TRAIT_COUNT, TRAIT_NAMES, TRAIT_LABELS, SKINS, HAIRS, EYES, SHIRTS } from '../src/art/habitants.js';
 import { LOOKS, FEATURES, featuresOf, FLAVORS, PLANT_TRAITS, ANIMAL_TRAITS } from '../src/data/genetics.js';
@@ -145,6 +148,12 @@ const sprites = {
     sprout: strip(SPR.plant('wheat', 0)),
     plants,
     gear,
+    packs: Object.fromEntries(
+        PACKS.map(p => {
+            const sp = packSprite(p.id, { bg: '__BG__', fg: '__FG__' });
+            return [p.id, { back: strip(sp.back), front: strip(sp.front) }];
+        }),
+    ),
 };
 
 // 2. Données du jeu
@@ -294,6 +303,24 @@ const data = {
         bottleIds: BOTTLE_IDS,
         caps: CAPS,
         capIds: CAP_IDS,
+    },
+    maison: {
+        cfg: MAISON,
+        clients: MAISON_CLIENTS,
+        emblems: EMBLEMS,
+        palettes: PALETTES,
+        orders: { ...MAISON_ORDERS, kindTxt: ORDER_KIND_TXT, who: ORDER_WHO },
+        packs: PACKS.map(p => ({ id: p.id, name: p.name, tier: p.tier, fits: p.fits, bonus: p.bonus, blurb: p.blurb, item: p.item })),
+        kinds: KIND_NAMES,
+        boxValue: BOX_VALUE,
+        itemKinds: Object.fromEntries(
+            Object.values(ITEMS)
+                .filter(i => i.sell > 0 && !i.box && itemKind(i.id))
+                .map(i => [i.id, itemKind(i.id)]),
+        ),
+        quality: QUALITY,
+        prestigeLvl: PRESTIGE_BOX_LVL,
+        prestige: PRESTIGE_COFFRETS.map(({ id, name, desc, mult, renom }) => ({ id, name, desc, mult, renom })),
     },
     camping: {
         names: FIRST_NAMES,
