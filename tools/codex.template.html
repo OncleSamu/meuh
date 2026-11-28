@@ -2908,108 +2908,110 @@ function renderMaison() {
   const qNames = M.quality.map((q, i) => i ? q.name : 'Standard');
   const qMinTxt = minQ => minQ ? `${qNames[minQ]} ou mieux` : 'Toute qualité';
 
-  $('#app').innerHTML = `
+  $('#main').innerHTML = `
     <div class="space-y-4">
-      <div class="card p-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-lg font-extrabold flex items-center gap-2"><span class="w-7 h-7 spr-box">${uiSvg('maison')}</span>La Maison · Votre Marque</h2>
-            <p class="text-xs mut">Atelier d’assemblage de coffrets signés (3 produits + boîte de l’Emballerie) et Coffrets Prestige Multi-Ateliers dès le niveau ${M.prestigeLvl}.</p>
-          </div>
-          <div class="flex flex-wrap gap-2 text-xs font-bold">
-            <span class="surf px-2.5 py-1 rounded-full">Fondation : ${fmt(M.cfg.cost.coins)} p. · ${M.cfg.cost.plank} pl. · ${M.cfg.cost.stone} pierres · ${M.cfg.cost.beam} poutres</span>
-            <span class="surf px-2.5 py-1 rounded-full">Étagère max : ${M.cfg.stock} coffrets</span>
-            <span class="surf px-2.5 py-1 rounded-full">Base ×${String(M.cfg.base).replace('.', ',')} · 3 genres +${Math.round(M.cfg.variety * 100)} %</span>
-          </div>
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2"><span class="w-7 h-7 spr-box">${uiSvg('maison')}</span>La Maison · Votre Marque</h2>
+          <p class="text-xs muted">Atelier d’assemblage de coffrets signés (3 produits + boîte de l’Emballerie) et Coffrets Prestige Multi-Ateliers dès le niveau ${M.prestigeLvl}.</p>
         </div>
+        <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+          <span class="surf px-2.5 py-1 rounded-full">Fondation : ${fmt(M.cfg.cost.coins)} p. · ${M.cfg.cost.plank} pl. · ${M.cfg.cost.stone} pierres · ${M.cfg.cost.beam} poutres</span>
+          <span class="surf px-2.5 py-1 rounded-full">Étagère max : ${M.cfg.stock} coffrets</span>
+          <span class="surf px-2.5 py-1 rounded-full">Base ×${String(M.cfg.base).replace('.', ',')} · 3 genres +${Math.round(M.cfg.variety * 100)} %</span>
+        </div>
+      </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-4 surf rounded-xl p-4 flex flex-col items-center text-center">
-            <div class="px-3 py-1 rounded-full border-2 text-xs font-extrabold flex items-center gap-1.5 mb-2" style="background:${pal.bg};color:${pal.fg};border-color:${pal.fg}">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 card rounded-xl p-5 space-y-4">
+          <div class="flex flex-col items-center text-center">
+            <div class="px-3 py-1 rounded-full border-2 text-xs font-bold flex items-center gap-1.5 mb-2" style="background:${pal.bg};color:${pal.fg};border-color:${pal.fg}">
               <span class="w-4 h-4 spr-box">${itemSvg(S.maisonEmblem)}</span>
               <span>${esc(S.maisonName || 'Ma Maison')}</span>
             </div>
-            <div class="w-36 h-36 spr-box my-1">${svgStr}</div>
-            <div class="text-base font-extrabold mt-1">${esc(ev.pk.name)}</div>
-            <div class="text-xs mut">${ev.qDef.name || 'Standard'} (×${String(ev.qDef.mult).replace('.', ',')}) · Palier ${S.maisonTier + 1}</div>
+            <div class="w-44 h-44 checker rounded-2xl border border-[var(--border,#e2d8c5)] p-4 spr-box">${svgStr}</div>
+            <h3 class="text-lg font-bold mt-3">${esc(ev.pk.name)}</h3>
+            <div class="text-xs muted">${qNames[S.maisonQ]} (×${String(ev.qDef.mult).replace('.', ',')}) · Palier ${S.maisonTier + 1} · ${M.cfg.times[S.maisonTier] / 60000} min</div>
             <div class="mt-2 flex flex-wrap justify-center gap-1.5 text-xs font-bold">
-              <span class="chip active px-2.5 py-0.5 rounded-full">Valeur : ${fmt(ev.value)} pièces</span>
-              <span class="chip px-2 py-0.5 rounded-full">×${ev.mult.toFixed(2).replace('.', ',')}</span>
-              ${ev.variety ? '<span class="chip active px-2 py-0.5 rounded-full">3 genres +15 %</span>' : ''}
-              ${!ev.fits ? '<span class="px-2 py-0.5 rounded-full text-white" style="background:#c43c2b">Boîte incompatible</span>' : ''}
+              <span class="pill active px-3 py-1 rounded-full">Valeur : ${fmt(ev.value)} pièces</span>
+              <span class="pill px-2.5 py-1 rounded-full">×${ev.mult.toFixed(2).replace('.', ',')}</span>
+              ${ev.variety ? '<span class="pill active px-2.5 py-1 rounded-full">3 genres +15 %</span>' : ''}
+              ${!ev.fits ? '<span class="px-2.5 py-1 rounded-full text-white" style="background:#c43c2b">Boîte incompatible</span>' : ''}
             </div>
-            <button onclick="copyText(window.__lastMaisonSvg, 'SVG du paquet copié !')" class="btn-sec text-xs px-3 py-1 rounded-lg mt-3 cursor-pointer">Copier le SVG</button>
-
-            <div class="w-full mt-4 pt-3 border-t text-left space-y-1.5" style="border-color:var(--border)">
-              <div class="text-xs font-extrabold uppercase tracking-wide mut">Offres des clients (pour ce paquet)</div>
-              ${M.clients.map(c => {
-                const tierOk = S.maisonTier >= c.tier;
-                const qOk = S.maisonQ >= c.minQ;
-                const offer = Math.round(ev.value * c.pay);
-                return `<div class="flex items-center justify-between text-xs py-1 px-2 rounded-lg" style="background:var(--card)">
-                  <div>
-                    <div class="font-bold">${esc(c.name)} <span class="mut font-normal">(×${String(c.pay).replace('.', ',')})</span></div>
-                    <div class="text-[11px] mut">Palier ${c.tier + 1} · ${qMinTxt(c.minQ)}</div>
-                  </div>
-                  <div class="text-right font-extrabold ${tierOk && qOk && ev.fits ? '' : 'mut'}">${fmt(offer)} p.${!qOk ? '<div class="text-[10px] font-normal">Qualité basse</div>' : !tierOk ? '<div class="text-[10px] font-normal">Palier requis</div>' : ''}</div>
-                </div>`;
-              }).join('')}
-              <div class="flex items-center justify-between text-xs py-1 px-2 rounded-lg" style="background:var(--card)">
-                <div>
-                  <div class="font-bold">Commande Maison <span class="mut font-normal">(×${String(M.orders.pay).replace('.', ',')})</span></div>
-                  <div class="text-[11px] mut">+${M.orders.rep} réputation · ×${String(M.orders.xp).replace('.', ',')} XP · +${M.orders.friend} amitié</div>
-                </div>
-                <div class="font-extrabold">${fmt(Math.round(ev.value * M.orders.pay))} p.</div>
-              </div>
-            </div>
+            <button onclick="copyText(window.__lastMaisonSvg, 'SVG du paquet copié !')" class="btn-sec text-xs px-3 py-1.5 rounded-lg mt-3 cursor-pointer">Copier le SVG</button>
           </div>
 
-          <div class="lg:col-span-8 space-y-3">
+          <div class="surf rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-bold uppercase tracking-wide muted mb-1">Offres des clients (pour ce paquet)</div>
+            ${M.clients.map(c => {
+              const tierOk = S.maisonTier >= c.tier;
+              const qOk = S.maisonQ >= c.minQ;
+              const offer = Math.round(ev.value * c.pay);
+              return `<div class="card rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold">${esc(c.name)} <span class="muted font-normal">(×${String(c.pay).replace('.', ',')})</span></div>
+                  <div class="text-[11px] muted">Palier ${c.tier + 1} · ${qMinTxt(c.minQ)}</div>
+                </div>
+                <div class="text-right font-bold ${tierOk && qOk && ev.fits ? '' : 'muted'}">${fmt(offer)} p.${!qOk ? '<div class="text-[10px] font-normal">Qualité basse</div>' : !tierOk ? '<div class="text-[10px] font-normal">Palier requis</div>' : ''}</div>
+              </div>`;
+            }).join('')}
+            <div class="card rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold">Commande Maison <span class="muted font-normal">(×${String(M.orders.pay).replace('.', ',')})</span></div>
+                <div class="text-[11px] muted">+${M.orders.rep} réputation · ×${String(M.orders.xp).replace('.', ',')} XP · +${M.orders.friend} amitié</div>
+              </div>
+              <div class="font-bold">${fmt(Math.round(ev.value * M.orders.pay))} p.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="card rounded-xl p-4 space-y-4 text-xs">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <div class="text-xs font-extrabold mb-1.5">Palier de renommée (atelier &amp; bonus)</div>
+                <div class="font-bold mb-1.5">1. Palier de renommée</div>
                 <div class="flex flex-wrap gap-1.5">
-                  ${M.cfg.rep.map((r, t) => `<button data-mtier="${t}" class="chip ${S.maisonTier === t ? 'active' : ''} px-2.5 py-1 rounded-lg text-xs cursor-pointer">P${t + 1} · ${r} pts</button>`).join('')}
+                  ${M.cfg.rep.map((r, t) => `<button data-mtier="${t}" class="pill ${S.maisonTier === t ? 'active' : ''} px-2.5 py-1 rounded-lg cursor-pointer">P${t + 1} · ${r} pts</button>`).join('')}
                 </div>
               </div>
               <div>
-                <div class="text-xs font-extrabold mb-1.5">Qualité des produits</div>
+                <div class="font-bold mb-1.5">2. Qualité des produits</div>
                 <div class="flex flex-wrap gap-1.5">
-                  ${M.quality.map((q, i) => `<button data-mq="${i}" class="chip ${S.maisonQ === i ? 'active' : ''} px-2.5 py-1 rounded-lg text-xs cursor-pointer">${qNames[i]} ×${String(q.mult).replace('.', ',')}</button>`).join('')}
+                  ${M.quality.map((q, i) => `<button data-mq="${i}" class="pill ${S.maisonQ === i ? 'active' : ''} px-2.5 py-1 rounded-lg cursor-pointer">${qNames[i]} ×${String(q.mult).replace('.', ',')}</button>`).join('')}
                 </div>
               </div>
             </div>
 
             <div>
-              <div class="text-xs font-extrabold mb-1.5">Les 10 boîtes (Emballerie)</div>
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              <div class="font-bold mb-1.5">3. Les 10 boîtes (Emballerie)</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px">
                 ${M.packs.map(pk => `
-                  <button data-mpack="${pk.id}" class="chip ${S.maisonPack === pk.id ? 'active' : ''} p-1.5 rounded-xl flex flex-col items-center text-center gap-0.5 cursor-pointer" title="${esc(pk.blurb)}">
+                  <button data-mpack="${pk.id}" class="pill ${S.maisonPack === pk.id ? 'active' : ''} p-2 rounded-lg flex flex-col items-center text-center gap-1 cursor-pointer" title="${esc(pk.blurb)}">
                     <span class="w-10 h-10 spr-box">${renderMaisonPackSvg({ pack: pk.id, palette: S.maisonPalette, emblem: S.maisonEmblem })}</span>
-                    <span class="text-[11px] font-bold leading-tight">${esc(pk.name)}</span>
-                    <span class="text-[10px] mut">P${pk.tier + 1} · +${Math.round(pk.bonus * 100)} %</span>
+                    <span class="font-semibold leading-tight">${esc(pk.name)}</span>
+                    <span class="text-[10px] muted">P${pk.tier + 1} · +${Math.round(pk.bonus * 100)} %</span>
                   </button>`).join('')}
               </div>
             </div>
 
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <div class="text-xs font-extrabold">Contenu du paquet (${S.maisonItems.length}/3)</div>
+                <div class="font-bold">4. Contenu du paquet (${S.maisonItems.length}/3)</div>
                 <div class="flex flex-wrap gap-1.5">
-                  ${S.maisonItems.map((id, idx) => `<button data-mrm="${idx}" class="chip active px-2 py-0.5 rounded-full text-xs flex items-center gap-1 cursor-pointer" title="Retirer"><span class="w-4 h-4 spr-box">${itemSvg(id)}</span>${esc(DATA.items[id].name)} ×</button>`).join('')}
-                  ${S.maisonItems.length ? '<button id="maison-clear" class="btn-sec text-xs px-2 py-0.5 rounded-lg cursor-pointer">Vider</button>' : ''}
+                  ${S.maisonItems.map((id, idx) => `<button data-mrm="${idx}" class="pill active px-2.5 py-1 rounded-full flex items-center gap-1 cursor-pointer" title="Retirer"><span class="w-4 h-4 spr-box">${itemSvg(id)}</span>${esc(DATA.items[id].name)} ×</button>`).join('')}
+                  ${S.maisonItems.length ? '<button id="maison-clear" class="btn-sec px-2.5 py-1 rounded-lg cursor-pointer">Vider</button>' : ''}
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 mb-2">
-                <input id="maison-q" type="search" value="${esc(S.maisonSearch)}" placeholder="Filtrer un produit…" class="px-2.5 py-1 rounded-lg text-xs flex-1 min-w-[150px]" style="background:var(--surface);border:1px solid var(--border)">
-                <button data-mkind="all" class="chip ${S.maisonKind === 'all' ? 'active' : ''} px-2 py-1 rounded-lg text-xs cursor-pointer">Tous</button>
-                ${Object.entries(M.kinds).map(([k, lbl]) => `<button data-mkind="${k}" class="chip ${S.maisonKind === k ? 'active' : ''} px-2 py-1 rounded-lg text-xs cursor-pointer">${esc(lbl)}</button>`).join('')}
+                <input id="maison-q" type="search" value="${esc(S.maisonSearch)}" placeholder="Filtrer un produit…" class="px-2.5 py-1.5 rounded-lg flex-1" style="min-width:160px;background:var(--surf);border:1px solid var(--border);color:var(--fg)">
+                <button data-mkind="all" class="pill ${S.maisonKind === 'all' ? 'active' : ''} px-2.5 py-1 rounded-lg cursor-pointer">Tous</button>
+                ${Object.entries(M.kinds).map(([k, lbl]) => `<button data-mkind="${k}" class="pill ${S.maisonKind === k ? 'active' : ''} px-2.5 py-1 rounded-lg cursor-pointer">${esc(lbl)}</button>`).join('')}
               </div>
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto p-1 surf rounded-xl">
+              <div class="surf rounded-xl p-2 overflow-y-auto" style="max-height:170px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">
                 ${eligibleIds.slice(0, 60).map(id => {
                   const it = DATA.items[id];
                   const okBox = ev.pk.fits === '*' || ev.pk.fits.includes(M.itemKinds[id]);
-                  return `<button data-madd="${id}" class="chip px-1.5 py-1 rounded-lg text-[11px] flex items-center gap-1 text-left cursor-pointer ${okBox ? '' : 'opacity-45'}" title="${esc(it.name)} (${M.kinds[M.itemKinds[id]]}) · ${fmt(it.sell)} p.">
+                  return `<button data-madd="${id}" class="pill px-2 py-1 rounded-lg flex items-center gap-1.5 text-left cursor-pointer" style="${okBox ? '' : 'opacity:.45'}" title="${esc(it.name)} (${M.kinds[M.itemKinds[id]]}) · ${fmt(it.sell)} p.">
                     <span class="w-5 h-5 spr-box shrink-0">${itemSvg(id)}</span>
                     <span class="truncate">${esc(it.name)}</span>
                   </button>`;
@@ -3019,15 +3021,15 @@ function renderMaison() {
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <div class="text-xs font-extrabold mb-1.5">Palettes de marque (${M.palettes.length})</div>
+                <div class="font-bold mb-1.5">5. Palettes de marque (${M.palettes.length})</div>
                 <div class="flex flex-wrap gap-1.5">
-                  ${M.palettes.map((p, i) => `<button data-mpal="${i}" class="px-2.5 py-1 rounded-full text-xs font-bold border-2 cursor-pointer ${S.maisonPalette === i ? 'ring-2 ring-amber-500' : ''}" style="background:${p.bg};color:${p.fg};border-color:${p.fg}">${esc(p.name)}</button>`).join('')}
+                  ${M.palettes.map((p, i) => `<button data-mpal="${i}" class="px-2.5 py-1 rounded-full font-bold border-2 cursor-pointer" style="background:${p.bg};color:${p.fg};border-color:${p.fg};${S.maisonPalette === i ? 'box-shadow:0 0 0 2px #d97706' : ''}">${esc(p.name)}</button>`).join('')}
                 </div>
               </div>
               <div>
-                <div class="text-xs font-extrabold mb-1.5">Emblèmes (${M.emblems.length} · 6 par palier)</div>
+                <div class="font-bold mb-1.5">6. Emblèmes (${M.emblems.length} · 6 par palier)</div>
                 <div class="flex flex-wrap gap-1">
-                  ${M.emblems.map((id, i) => `<button data-memb="${id}" class="w-8 h-8 p-1 rounded-lg chip ${S.maisonEmblem === id ? 'active' : ''} spr-box cursor-pointer" title="${esc(DATA.items[id] ? DATA.items[id].name : id)} (Palier ${Math.floor(i / 6) + 1})">${itemSvg(id)}</button>`).join('')}
+                  ${M.emblems.map((id, i) => `<button data-memb="${id}" class="w-8 h-8 p-1 rounded-lg pill ${S.maisonEmblem === id ? 'active' : ''} spr-box cursor-pointer" title="${esc(DATA.items[id] ? DATA.items[id].name : id)} (Palier ${Math.floor(i / 6) + 1})">${itemSvg(id)}</button>`).join('')}
                 </div>
               </div>
             </div>
@@ -3035,61 +3037,61 @@ function renderMaison() {
         </div>
       </div>
 
-      <div class="card p-4">
+      <div class="card rounded-xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-base font-extrabold">Coffrets Prestige Multi-Ateliers (dès niveau ${M.prestigeLvl})</h3>
-            <p class="text-xs mut">Associent 1 Cuvée (Brasserie ou Cave) + 1 Confiserie + 1 Flacon de Parfum. Compléter les 6 coffrets au catalogue offre +2 Rubans et 50 000 pièces.</p>
+            <h3 class="text-base font-bold">Coffrets Prestige Multi-Ateliers (dès niveau ${M.prestigeLvl})</h3>
+            <p class="text-xs muted">Associent 1 Cuvée (Brasserie ou Cave) + 1 Confiserie + 1 Flacon de Parfum. Compléter les 6 coffrets au catalogue offre +2 Rubans et 50 000 pièces.</p>
           </div>
-          <span class="chip active px-2.5 py-1 rounded-full text-xs font-bold">${M.prestige.length} coffrets thématiques</span>
+          <span class="pill active px-3 py-1 rounded-full text-xs font-bold">${M.prestige.length} coffrets thématiques</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           ${M.prestige.map(p => `
             <div class="surf rounded-xl p-3 flex flex-col justify-between gap-2">
               <div>
-                <div class="font-extrabold text-sm">${esc(p.name)}</div>
-                <p class="text-xs mut mt-0.5">${esc(p.desc)}</p>
+                <div class="font-bold text-sm">${esc(p.name)}</div>
+                <p class="text-xs muted mt-1">${esc(p.desc)}</p>
               </div>
-              <div class="flex items-center gap-2 text-xs font-bold">
-                <span class="chip active px-2 py-0.5 rounded-full">×${String(p.mult).replace('.', ',')}</span>
-                <span class="chip px-2 py-0.5 rounded-full">+${p.renom} Renom</span>
+              <div class="flex items-center gap-1.5 text-xs font-bold">
+                <span class="pill active px-2.5 py-0.5 rounded-full">×${String(p.mult).replace('.', ',')}</span>
+                <span class="pill px-2.5 py-0.5 rounded-full">+${p.renom} Renom</span>
               </div>
             </div>`).join('')}
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="card p-4">
-          <h3 class="text-base font-extrabold mb-2">Échelle de la Renommée (6 paliers)</h3>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 card rounded-xl p-4">
+          <h3 class="text-base font-bold mb-2">Échelle de la Renommée (6 paliers)</h3>
           <div class="space-y-1.5 text-xs">
             ${M.cfg.rep.map((pts, t) => {
               const cls = M.clients.filter(c => c.tier === t).map(c => c.name);
               const pks = M.packs.filter(p => p.tier === t).map(p => p.name);
               return `<div class="surf rounded-lg p-2.5 flex items-start justify-between gap-2">
                 <div>
-                  <div class="font-extrabold">Palier ${t + 1} · ${pts} pts de réputation</div>
-                  <div class="mut mt-0.5">${[...cls.map(x => `Client : ${x}`), ...pks.map(x => `Boîte : ${x}`)].join(' · ') || 'Bonus de réputation'}</div>
+                  <div class="font-bold">Palier ${t + 1} · ${pts} pts de réputation</div>
+                  <div class="muted mt-0.5">${[...cls.map(x => `Client : ${x}`), ...pks.map(x => `Boîte : ${x}`)].join(' · ') || 'Bonus de réputation'}</div>
                 </div>
                 <div class="text-right font-bold shrink-0">
                   <div>${M.cfg.times[t] / 60000} min / paquet</div>
-                  <div class="mut">${M.cfg.slots[t]} en file · +${Math.round(t * M.cfg.repMult * 100)} %</div>
+                  <div class="muted">${M.cfg.slots[t]} en file · +${Math.round(t * M.cfg.repMult * 100)} %</div>
                 </div>
               </div>`;
             }).join('')}
           </div>
         </div>
 
-        <div class="card p-4">
-          <h3 class="text-base font-extrabold mb-2">Détail des 10 boîtes &amp; compatibilités</h3>
+        <div class="lg:col-span-7 card rounded-xl p-4">
+          <h3 class="text-base font-bold mb-2">Détail des 10 boîtes &amp; compatibilités</h3>
           <div class="space-y-1.5 text-xs">
             ${M.packs.map(pk => `
               <div class="surf rounded-lg p-2 flex items-center gap-2.5">
                 <span class="w-9 h-9 spr-box shrink-0">${renderMaisonPackSvg({ pack: pk.id, palette: S.maisonPalette, emblem: S.maisonEmblem })}</span>
                 <div class="flex-1 min-w-0">
-                  <div class="font-extrabold">${esc(pk.name)} <span class="mut font-normal">· Palier ${pk.tier + 1} · +${Math.round(pk.bonus * 100)} %</span></div>
-                  <div class="mut">${esc(fitsTxt(pk))} — ${esc(pk.blurb)}</div>
+                  <div class="font-bold">${esc(pk.name)} <span class="muted font-normal">· Palier ${pk.tier + 1} · +${Math.round(pk.bonus * 100)} %</span></div>
+                  <div class="muted">${esc(fitsTxt(pk))} — ${esc(pk.blurb)}</div>
                 </div>
-                ${pk.item && DATA.items[pk.item] ? `<span class="chip px-2 py-0.5 rounded-full shrink-0">${fmt(DATA.items[pk.item].sell)} p.</span>` : '<span class="mut shrink-0">Gratuite</span>'}
+                ${pk.item && DATA.items[pk.item] ? `<span class="pill px-2.5 py-0.5 rounded-full shrink-0">${fmt(DATA.items[pk.item].sell)} p.</span>` : '<span class="muted shrink-0">Gratuite</span>'}
               </div>`).join('')}
           </div>
         </div>
