@@ -2,13 +2,14 @@
 import { state, scaleLvl, ecoLvl } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
-import { pickRand, round5 } from '../core/format.js';
+import { fmt, pickRand, round5 } from '../core/format.js';
 import { toast, sfx, buzz, burst, float } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { DECOS } from '../data/farm.js';
 import { TRANS_KINDS, TRANS_TIME, ALPINE_SPEED } from '../data/animals.js';
-import { SEA_NET_TIME, SEA_CATCH } from '../data/nature.js';
+import { SEA_NET_TIME } from '../data/nature.js';
+import { SEA_ZONES, SEA_UPS } from '../data/ajouts/peche-moderne.js';
 import { RARE } from '../data/commerce.js';
 import { RIVALS } from '../data/village.js';
 import {
@@ -28,10 +29,12 @@ import { BALANCE } from '../data/progress.js';
 import { projectDone } from './story.js';
 import { tip } from './tips.js';
 import { barnBlocked, giveRare } from './barn.js';
-import { rank, addXp, earn } from './player.js';
+import { rank, addXp, earn, spend } from './player.js';
 import { addMastery } from './mastery.js';
 import { addQuality, ascend, clampQuality } from './farm.js';
-import { FISH_QUALITY } from '../data/fishing.js';
+import { collect } from './book.js';
+import { museumAddSpecimen, museumBonus } from './museum.js';
+import { fishLogStep, rollSunkenTreasure } from './fishing.js';
 import { pickItems, qtyFor, xpBonus } from './orders.js';
 import { isAdult } from './animals.js';
 import { addPhoto } from './style.js';
@@ -39,22 +42,81 @@ import { stayOf, domStepSum } from './estate.js';
 import { talentFx } from './friends.js';
 import { addRenom } from './renom.js';
 
-// ---------------- pêche en mer ----------------
+// ---------------- pêche en mer (1.187 : 3 zones de profondeur + 2 équipements + Carnet) ----------------
 export const netOpen = () => projectDone('lighthouse');
+export function ensureNet() {
+    const n = (state.net = state.net || { until: 0 });
+    if (!n.zone || !SEA_ZONES[n.zone]) n.zone = 'coast';
+    if (!n.ups || typeof n.ups !== 'object') n.ups = {};
+    return n;
+}
+export const netZone = () => ensureNet().zone;
+export const netZoneOpen = z => {
+    const Z = SEA_ZONES[z];
+    return !!Z && netOpen() && state.level >= Z.lvl;
+};
+export const hasNetUp = id => !!(ensureNet().ups && ensureNet().ups[id]);
+export const netDuration = (z = netZone()) => {
+    const Z = SEA_ZONES[z] || SEA_ZONES.coast;
+    return Math.round((Z.time || SEA_NET_TIME) * (1 - 0.08 * rank('netFast')));
+};
 export const netReady = () => netOpen() && state.net.until && now() >= state.net.until;
+
+export function setNetZone(z) {
+    if (!netZoneOpen(z)) return false;
+    const n = ensureNet();
+    if (n.until) {
+        toast('Attendez de relever le filet avant de changer de profondeur', ['ui', 'net']);
+        sfx('error');
+        return false;
+    }
+    n.zone = z;
+    sfx('click');
+    return true;
+}
+
+export function buyNetUp(id, at) {
+    if (!netOpen()) return false;
+    const n = ensureNet();
+    const u = SEA_UPS.find(x => x.id === id);
+    if (!u || n.ups[id]) return false;
+    if (state.level < u.lvl) {
+        toast(`${u.name} : niveau ${u.lvl}`, ['ui', 'net']);
+        sfx('error');
+        return false;
+    }
+    const mats = Object.entries(u.cost).filter(([k]) => k !== 'coins');
+    if (state.money < (u.cost.coins || 0) || mats.some(([k, q]) => (state.inventory[k] || 0) < q)) {
+        const parts = [...(u.cost.coins ? [`${fmt(u.cost.coins)} pièces`] : []), ...mats.map(([k, q]) => `${q} ${ITEMS[k] ? ITEMS[k].name.toLowerCase() : k}`)];
+        toast(`Il faut ${parts.join(', ')}`, ['ui', 'net']);
+        sfx('error');
+        return false;
+    }
+    if (u.cost.coins) spend(u.cost.coins);
+    for (const [k, q] of mats) state.inventory[k] -= q;
+    n.ups[id] = true;
+    sfx('level');
+    if (at) burst(at, 'sparkle', 14);
+    toast(`${u.name} installé sur la barque !`, ['ui', 'net']);
+    return true;
+}
 
 export function castNet(at) {
     if (!netOpen() || state.net.until) return false;
-    state.net.until = now() + Math.round(SEA_NET_TIME * (1 - 0.08 * rank('netFast')));
+    const n = ensureNet();
+    const z = netZoneOpen(n.zone) ? n.zone : 'coast';
+    n.zone = z;
+    n.until = now() + netDuration(z);
     sfx('water');
     burst(at, 'water', 12);
     tip('seaNet');
     return true;
 }
 
-function pickCatch() {
-    let x = Math.random() * SEA_CATCH.reduce((a, [, w]) => a + w, 0);
-    for (const [id, w] of SEA_CATCH) {
+function pickCatch(zone, sonar) {
+    const tbl = (SEA_ZONES[zone] || SEA_ZONES.coast).table.map(([id, w]) => [id, sonar && w <= 12 ? w * 1.5 : w]);
+    let x = Math.random() * tbl.reduce((a, [, w]) => a + w, 0);
+    for (const [id, w] of tbl) {
         x -= w;
         if (x <= 0) return id;
     }
@@ -64,25 +126,33 @@ function pickCatch() {
 export function haulNet(at) {
     if (!netReady()) return false;
     if (barnBlocked()) return false;
-    const n = (6 + Math.floor(Math.random() * 5) + rank('bounty')) * (state.farmTheme === 'coast' ? 2 : 1);
+    const net = ensureNet();
+    const Z = SEA_ZONES[net.zone] || SEA_ZONES.coast;
+    const winch = hasNetUp('winch') ? 3 : 0;
+    const sonar = hasNetUp('sonar');
+    const [lo, hi] = Z.catch;
+    const n = (lo + Math.floor(Math.random() * (hi - lo + 1)) + rank('bounty') + winch) * (state.farmTheme === 'coast' ? 2 : 1);
     const got = {};
     for (let k = 0; k < n; k++) {
-        const id = pickCatch();
+        const id = pickCatch(net.zone, sonar);
         got[id] = (got[id] || 0) + 1;
     }
+    const [ps0, pg0] = Z.quality;
+    const ps = Math.min(0.85, sonar ? ps0 * 2 : ps0);
+    const pg = Math.min(0.45, sonar ? pg0 * 2 : pg0);
     Object.entries(got).forEach(([id, q]) => {
-        state.inventory[id] += q;
-        // 1.80 : un peu d'argent et d'or dans le filet
-        const [ps, pg] = FISH_QUALITY.net;
+        state.inventory[id] = (state.inventory[id] || 0) + q;
         for (let k = 0; k < q; k++) {
             const r = Math.random();
             addQuality(id, ascend(id, r < pg ? 2 : r < ps ? 1 : 0), 1);
+            collect('f_' + id);
         }
         addMastery(id, q);
+        fishLogStep(id, at);
     });
     state.stats.fish = (state.stats.fish || 0) + n;
     state.stats.seaHauls = (state.stats.seaHauls || 0) + 1;
-    state.net.until = 0;
+    net.until = 0;
     float(
         at,
         Object.entries(got).flatMap(([id, q]) => [`+${q}`, ['item', id]]),
@@ -92,7 +162,16 @@ export function haulNet(at) {
     addXp(8 * n, at);
     burst(at, 'water', 16);
     sfx('harvest');
-    if (got.lobster) toast('Un homard dans le filet !', ['item', 'lobster']);
+    if (got.swordfish) toast('Un espadon des abysses dans le filet !', ['item', 'swordfish']);
+    else if (got.lobster) toast('Un homard dans le filet !', ['item', 'lobster']);
+    // curiosités aquatiques & coffres engloutis selon la profondeur
+    if (state.level >= 12 && Math.random() < (Z.curioChance || 0.1) * (1 + museumBonus('nature'))) {
+        const seaCurios = ['msPerle', 'msDentRequin', 'msCorail', ...(state.level >= 30 ? ['msBoussole'] : []), ...(state.level >= 55 ? ['msNacre'] : [])];
+        museumAddSpecimen(seaCurios[Math.floor(Math.random() * seaCurios.length)], 1, at);
+    }
+    if (state.level >= 15 && Math.random() < (Z.treasureChance || 0.08) * (sonar ? 1.5 : 1)) {
+        rollSunkenTreasure(at, net.zone === 'abyss' ? 2 : net.zone === 'offshore' ? 1.4 : 1);
+    }
     return true;
 }
 

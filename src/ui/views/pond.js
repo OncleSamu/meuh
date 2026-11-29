@@ -1,28 +1,42 @@
-// Ferme | Pêche (1.10) : les coins de pêche, les appâts, la canne et son mini-jeu, les nasses,
-// les défis de Marcel, le concours du week-end, le carnet de pêche et le filet en mer.
+// Ferme | Pêche (1.10 + 1.187) : 6 coins de pêche, appâts & amorces, canne et mini-jeu,
+// nasses, Vivier d'élevage, défis de Marcel, concours du week-end, carnet complet (canne + mer)
+// et pêche en mer à 3 profondeurs avec équipements.
 import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { toast } from '../../core/bus.js';
 import { FISH } from '../../data/meta.js';
+import { ITEMS } from '../../data/items.js';
 import { SPOTS, SPOT_IDS, BAITS, WORMS, FLY_CRAFT, TRAPS, SIZES, SALMON_RUN, POND_UNLOCKS } from '../../data/fishing.js';
+import { BAIT_CRAFTS, VIVIER, SEA_ZONES, SEA_ZONE_IDS, SEA_UPS, SEA_FISH_IDS } from '../../data/ajouts/peche-moderne.js';
 import * as G from '../../systems/index.js';
 import { byId, blocks, actions, run, $ } from '../dom.js';
 import { ico, art } from '../icons.js';
-import { btn, timer, coins, tip15 } from '../kit.js';
-import { defineSheet, closeSheet } from '../sheets.js';
+import { btn, timer, coins, tip15, section } from '../kit.js';
+import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { foldWrap } from '../fold.js';
 import { defineView, currentPath, viewEl, go } from '../app.js';
 
 const MEDAL = { small: 'medalB', nice: 'medalS', trophy: 'medalG' };
-const fname = id => FISH[id].name;
+const fname = id => (FISH[id] && FISH[id].name) || (ITEMS[id] && ITEMS[id].name) || id;
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const costChips = cost =>
+    Object.entries(cost || {})
+        .map(([k, n]) => (k === 'coins' ? `${fmt(n)}${ico(['ui', 'coin'])}` : `${n}${ico(['item', k])}`))
+        .join(' ');
+const canPay = cost =>
+    !cost ||
+    (state.money >= (cost.coins || 0) && Object.entries(cost).every(([k, n]) => k === 'coins' || (state.inventory[k] || 0) >= n));
 
-// ---------------- en haut : la boîte à vers, les mouches, la canne ----------------
+// ---------------- en haut : boîte à vers, mouches, amorces, canne & bouton Carnet ----------------
 function topRow() {
     const p = state.pond;
+    const lc = G.logCounts();
     const worm = `<span class="mat big">${ico(['ui', 'worm'])}${p.worms}${p.worms < WORMS.max ? `<small>+1 dans ${timer(G.nextWorm())}</small>` : ''}</span>`;
     const fly = G.baitOpen('fly') ? `<span class="mat big">${ico(['ui', 'fly'])}${p.flies}</span>` : '';
-    return `<div class="view-top pond-top"><div class="mats">${worm}${fly}<span class="mat big">${ico(['ui', 'rod'])}${G.rodNow().name.replace('Canne ', '')}</span></div></div>`;
+    const nb = G.baitOpen('nordBait') ? `<span class="mat big">${ico(['ui', 'nordBait'])}${p.nordBait || 0}</span>` : '';
+    const ab = G.baitOpen('asiaBait') ? `<span class="mat big">${ico(['ui', 'asiaBait'])}${p.asiaBait || 0}</span>` : '';
+    const logBtn = btn(`Carnet ${lc.got}/${lc.total}`, { act: 'open', data: { sheet: 'fishLog' }, size: 'sm', kind: 'gold', icon: ['ui', 'book'] });
+    return `<div class="view-top pond-top"><div class="mats">${worm}${fly}${nb}${ab}<span class="mat big">${ico(['ui', 'rod'])}${G.rodNow().name.replace('Canne ', '')}</span></div>${logBtn}</div>`;
 }
 
 // ---------------- les grands moments : remontée des saumons, résultat du concours ----------------
@@ -51,17 +65,25 @@ function contestResult() {
         ${btn('Récupérer', { act: 'pondContest', kind: 'gold', size: 'sm' })}</div>`;
 }
 
-// ---------------- les coins de pêche ----------------
+// ---------------- les coins de pêche (6 coins : 3 × 2) ----------------
+const shortLock = id => {
+    const lk = G.spotLock(id);
+    if (lk.startsWith('Niveau')) return lk;
+    if (id === 'lagoon') return 'Chantier du bac';
+    if (id === 'fjord') return 'Grand Nord';
+    if (id === 'bambooRiver') return 'Terres d’Asie';
+    return 'Chantier du ponton';
+};
 function spotsRow() {
     const p = state.pond;
     return `<div class="spot-row">${SPOT_IDS.map(id => {
         const open = G.spotOpen(id);
         return `<button class="spot${p.spot === id ? ' on' : ''}${open ? '' : ' locked'}" data-act="pondSpot" data-id="${id}">
-            <span class="spot-art">${art('ui', SPOTS[id].icon)}</span><b>${SPOTS[id].name}</b>${open ? '' : `<small>${ico(['ui', 'lock'])}${G.spotLock(id).startsWith('Niveau') ? G.spotLock(id) : id === 'lagoon' ? 'Chantier du bac' : 'Chantier du ponton'}</small>`}</button>`;
+            <span class="spot-art">${art('ui', SPOTS[id].icon)}</span><b>${SPOTS[id].name}</b>${open ? '' : `<small>${ico(['ui', 'lock'])}${shortLock(id)}</small>`}</button>`;
     }).join('')}</div>`;
 }
 
-// ---------------- les appâts ----------------
+// ---------------- les appâts & amorces ----------------
 function baitRow() {
     const p = state.pond;
     const chips = Object.keys(BAITS)
@@ -71,10 +93,16 @@ function baitRow() {
             return `<button class="bait${p.bait === id ? ' on' : ''}${n ? '' : ' empty'}" data-act="pondBait" data-id="${id}" title="${BAITS[id].hint}">${ico(BAITS[id].icon)}<span>${BAITS[id].name.replace(' (une ablette)', '')}</span><b>${fmt(n)}</b></button>`;
         })
         .join('');
-    const craft = G.baitOpen('fly')
+    const craftFly = G.baitOpen('fly')
         ? `<button class="bait craft" data-act="pondFlies" title="Une plume et une pelote de laine donnent ${FLY_CRAFT.out} mouches">${ico(['ui', 'fly'])}<span>+${FLY_CRAFT.out} mouches</span><small>${ico(['item', 'feather'])}${ico(['item', 'wool'])}</small></button>`
         : '';
-    return `<div class="bait-row"><button class="bait${p.bait ? '' : ' on'}" data-act="pondBait" data-id="">${ico(['ui', 'rod'])}<span>Sans appât</span></button>${chips}${craft}</div>`;
+    const craftNord = G.baitOpen('nordBait')
+        ? `<button class="bait craft" data-act="pondCraftBait" data-id="nordBait" title="${BAIT_CRAFTS.nordBait.desc}">${ico(['ui', 'nordBait'])}<span>+${BAIT_CRAFTS.nordBait.out} boréales</span><small>${ico(['item', 'rye'])}${ico(['item', 'lingonberry'])}</small></button>`
+        : '';
+    const craftAsia = G.baitOpen('asiaBait')
+        ? `<button class="bait craft" data-act="pondCraftBait" data-id="asiaBait" title="${BAIT_CRAFTS.asiaBait.desc}">${ico(['ui', 'asiaBait'])}<span>+${BAIT_CRAFTS.asiaBait.out} lotus</span><small>${ico(['item', 'rice'])}${ico(['item', 'lotus'])}</small></button>`
+        : '';
+    return `<div class="bait-row"><button class="bait${p.bait ? '' : ' on'}" data-act="pondBait" data-id="">${ico(['ui', 'rod'])}<span>Sans appât</span></button>${chips}${craftFly}${craftNord}${craftAsia}</div>`;
 }
 
 // 1.43 : pendant le combat, les tirages, la ligne et le record de l'espèce
@@ -159,18 +187,19 @@ function contestCard() {
         ${btn('Y aller', { act: 'pondGo', data: { id: c.id }, kind: 'blue', size: 'sm' })}</div>`;
 }
 
-// ---------------- les nasses ----------------
+// ---------------- les nasses (timer corrigé avec netFast) ----------------
 function trapsCard() {
     if (state.level < TRAPS.lvl) return '';
     const p = state.pond,
         max = G.trapMax(),
-        c = TRAPS.cost;
+        c = TRAPS.cost,
+        dur = G.trapDuration();
     const rows = p.traps
         .map((t, i) => {
             if (G.trapReady(t))
                 return `<div class="trap ready">${ico(['ui', 'trap'])}<span>${SPOTS[t.spot].name}${t.bait ? ` · ${BAITS[t.bait].name.toLowerCase()}` : ''} : pleine !</span>${btn('Relever', { act: 'pondHaul', data: { i }, kind: 'gold', size: 'sm' })}</div>`;
             if (t.start)
-                return `<div class="trap">${ico(['ui', 'trap'])}<span>${SPOTS[t.spot].name}${t.bait ? ` · ${BAITS[t.bait].name.toLowerCase()}` : ''} · encore ${timer(t.start + TRAPS.every)}</span>${btn('Retirer', { act: 'pondPullTrap', data: { i }, size: 'sm', title: 'Retire la nasse pour la poser ailleurs (la prise en cours est perdue, l’appât revient)' })}</div>`;
+                return `<div class="trap">${ico(['ui', 'trap'])}<span>${SPOTS[t.spot].name}${t.bait ? ` · ${BAITS[t.bait].name.toLowerCase()}` : ''} · encore ${timer(t.start + dur)}</span>${btn('Retirer', { act: 'pondPullTrap', data: { i }, size: 'sm', title: 'Retire la nasse pour la poser ailleurs (la prise en cours est perdue, l’appât revient)' })}</div>`;
             return `<div class="trap idle">${ico(['ui', 'trap'])}<span>Nasse vide</span>${btn(`Poser à ${SPOTS[p.spot].name.replace(/^L[ae] |^Les /, m => m.toLowerCase())}${p.bait && G.baitCount(p.bait) && p.bait !== 'fly' ? ' + ' + BAITS[p.bait].name.toLowerCase().replace(' (une ablette)', '') : ''}`, { act: 'pondSetTrap', data: { i }, kind: 'blue', size: 'sm' })}</div>`;
         })
         .join('');
@@ -181,16 +210,66 @@ function trapsCard() {
             : '';
     const ready = G.trapsReady();
     return `<div class="card traps-card"><div class="nature-head">${ico(['ui', 'trap'])}<div class="card-main"><div class="card-title">Les nasses</div>
-        <div class="card-sub">2 à 4 poissons toutes les 2 h, même jeu fermé, au coin et à l’appât choisis.</div></div>
+        <div class="card-sub">2 à 4 poissons par relevée (même jeu fermé), au coin et à l’appât choisis.</div></div>
         ${ready > 1 ? btn('Tout relever', { act: 'pondHaulAll', kind: 'gold', size: 'sm' }) : ''}</div>
         ${rows}${buy}</div>`;
 }
 
-// ---------------- le carnet de pêche ----------------
+// ---------------- 1.187 : Le Vivier d'élevage ----------------
+function vivierCard() {
+    if (!G.vivierOpen()) return '';
+    const v = state.pond.vivier;
+    const cycle = G.vivierCycleMs();
+    const ready = G.vivierReadyCount();
+    const slotsHtml = v.slots
+        .map((s, i) => {
+            if (!s || !s.id)
+                return `<div class="viv-slot empty">${ico(['ui', 'vivier'])}<div class="viv-main"><b>Bassin ${i + 1} · vide</b><small>Place un poisson de la grange pour l’élever.</small></div>${btn('Choisir', { act: 'vivierOpenPick', data: { i }, kind: 'blue', size: 'sm' })}</div>`;
+            const isReady = G.vivierReady(s);
+            return `<div class="viv-slot${isReady ? ' ready' : ''}">${ico(['item', s.id])}<div class="viv-main"><b>${fname(s.id)}</b><small>${isReady ? 'Prêt à récolter !' : `Prochaine récolte dans ${timer(s.start + cycle)}`}</small></div><div class="viv-acts">${isReady ? btn('Récolter', { act: 'vivierHarvest', data: { i }, kind: 'gold', size: 'sm' }) : ''}${btn('Vider', { act: 'vivierRemove', data: { i }, size: 'sm', kind: 'ghost' })}</div></div>`;
+        })
+        .join('');
+    const nextCost = v.slots.length < VIVIER.maxSlots ? VIVIER.slotCosts[v.slots.length] : null;
+    const buySlotRow = nextCost
+        ? `<div class="trap buy">${ico(['ui', 'vivier'])}<span>Ouvrir le bassin ${v.slots.length + 1}/${VIVIER.maxSlots}</span>${btn(costChips(nextCost), { act: 'vivierBuySlot', kind: canPay(nextCost) ? 'green' : '', size: 'sm' })}</div>`
+        : '';
+    const A = VIVIER.aerator;
+    const aeratorRow = v.aerator
+        ? `<div class="trap">${ico(['ui', 'vivier'])}<span><b>${A.name}</b> · actif (-25 % temps, +1 poisson)</span></div>`
+        : `<div class="trap buy">${ico(['ui', 'vivier'])}<span><b>${A.name}</b>${state.level < A.lvl ? ` (niv. ${A.lvl})` : ''} · ${A.desc}</span>${btn(costChips(A.cost), { act: 'vivierBuyAerator', kind: state.level >= A.lvl && canPay(A.cost) ? 'green' : '', size: 'sm', disabled: state.level < A.lvl })}</div>`;
+    return `<div class="card vivier-card"><div class="nature-head">${ico(['ui', 'vivier'])}<div class="card-main"><div class="card-title">Le Vivier d’élevage</div>
+        <div class="card-sub">Dépose un poisson attrapé à la canne : il se multiplie toutes les ${v.aerator ? '3 h' : '4 h'} (même jeu fermé), avec chance de caviar sur l’esturgeon.</div></div>
+        ${ready > 1 ? btn('Tout récolter', { act: 'vivierHarvestAll', kind: 'gold', size: 'sm' }) : ''}</div>
+        <div class="viv-list">${slotsHtml}</div>${buySlotRow}${aeratorRow}</div>`;
+}
+
+defineSheet('vivierPick', {
+    title: 'Mettre un poisson au vivier',
+    render(o) {
+        const slot = +o.i;
+        const list = Object.keys(FISH)
+            .filter(id => G.vivierSpeciesOk(id) && (state.inventory[id] || 0) >= 1)
+            .sort((a, b) => (FISH[b].sell || 0) - (FISH[a].sell || 0));
+        if (!list.length)
+            return '<p class="empty">Aucun poisson disponible en grange. Pêche d’abord un poisson à la canne (ou garde-en un avant de vendre) pour lancer un bassin !</p>';
+        return `<p class="card-sub center">Choisis 1 poisson à installer dans le bassin ${slot + 1}. Les espèces rares (esturgeon, langouste, crabe royal, fugu, poisson doré) sont particulièrement rentables.</p>
+            <div class="pick-grid trees">${list
+                .map(
+                    id =>
+                        `<button class="pick-cell" data-act="vivierStock" data-i="${slot}" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${fname(id)}</b><small>${fmt(FISH[id].sell)}${ico(['ui', 'coin'])}${id === 'sturgeon' ? ' · caviar' : ''}</small><span class="pc-cost">${fmt(state.inventory[id])} en grange</span></button>`,
+                )
+                .join('')}</div>`;
+    },
+});
+
+// ---------------- le carnet de pêche (canne + mer) ----------------
 function logCard() {
-    const ids = Object.keys(FISH).filter(id => !FISH[id].junk);
-    const got = ids.filter(id => G.caught(id) > 0).length;
-    const tiles = ids
+    const rodIds = Object.keys(FISH).filter(id => !FISH[id].junk);
+    const rodGot = rodIds.filter(id => G.caught(id) > 0).length;
+    const seaGot = SEA_FISH_IDS.filter(id => G.caught(id) > 0).length;
+    const totalGot = rodGot + seaGot;
+    const totalAll = rodIds.length + SEA_FISH_IDS.length;
+    const rodTiles = rodIds
         .map(id => {
             const n = G.caught(id),
                 best = G.bestOf(id);
@@ -201,9 +280,19 @@ function logCard() {
                 <b>${fname(id)}</b><small>×${fmt(n)}${best ? ` · ${G.kgText(best)}` : ''}</small><small>${FISH[id].hint}</small></button>`;
         })
         .join('');
-    return `<div class="card log-card"><div class="nature-head">${ico(['ui', 'book'])}<div class="card-main"><div class="card-title">${got}/${ids.length} espèces</div>
-        <div class="card-sub">Record de poids et médaille de taille. Une récompense à la 10e et à la 50e prise. Touchez un poisson pour aller le pêcher.</div></div></div>
-        <div class="log-grid">${tiles}</div></div>`;
+    const seaTiles = SEA_FISH_IDS.map(id => {
+        const n = G.caught(id);
+        const hintSea = id === 'monkfish' ? 'Large & Abysses' : id === 'swordfish' ? 'Abysses (niv. 70)' : 'Filet en mer';
+        if (!n) return `<div class="log-tile unknown"><span class="log-art">${ico(['item', id])}</span><b>???</b><small>${hintSea}</small></div>`;
+        return `<div class="log-tile"><span class="log-art">${ico(['item', id])}</span><b>${fname(id)}</b><small>×${fmt(n)}</small><small>${hintSea}</small></div>`;
+    }).join('');
+    const tr = (state.pond && state.pond.treasures) || 0;
+    return `<div class="card log-card"><div class="nature-head">${ico(['ui', 'book'])}<div class="card-main"><div class="card-title">${totalGot}/${totalAll} espèces</div>
+        <div class="card-sub">Record de poids, médailles de taille et récompenses à la 10e et à la 50e prise (+1 ruban).${tr ? ` · ${tr} coffre${tr > 1 ? 's' : ''} englouti${tr > 1 ? 's' : ''}` : ''}</div></div></div>
+        ${section('À la canne', `<small>${rodGot}/${rodIds.length}</small>`)}
+        <div class="log-grid">${rodTiles}</div>
+        ${section('En mer (filet)', `<small>${seaGot}/${SEA_FISH_IDS.length}</small>`)}
+        <div class="log-grid">${seaTiles}</div></div>`;
 }
 
 defineSheet('fishLog', { title: 'Le carnet de pêche', render: () => logCard() });
@@ -211,22 +300,43 @@ defineSheet('fishLog', { title: 'Le carnet de pêche', render: () => logCard() }
 // ---------------- le matériel ----------------
 function gearCard() {
     const r = G.rodNext();
-    const soon = POND_UNLOCKS.filter(([l]) => l > state.level).slice(0, 2);
+    const soon = POND_UNLOCKS.filter(([l]) => l > state.level).slice(0, 3);
     const rodRow = r
         ? `<div class="tool-row">${ico(['ui', 'rod'])}<span>${r.name} : zone de ferrage plus large, poissons plus lourds${state.level < r.lvl ? ` (niveau ${r.lvl})` : ''}</span>
-            ${btn(`${fmt(r.cost.coins)}${ico(['ui', 'coin'])} ${r.cost.tools}${ico(['item', 'tools'])}${r.cost.plank ? ` ${r.cost.plank}${ico(['item', 'plank'])}` : ''}`, { act: 'pondRod', kind: state.level >= r.lvl ? 'green' : '', size: 'sm', disabled: state.level < r.lvl })}</div>`
+            ${btn(costChips(r.cost), { act: 'pondRod', kind: state.level >= r.lvl && canPay(r.cost) ? 'green' : '', size: 'sm', disabled: state.level < r.lvl })}</div>`
         : `<div class="tool-row">${ico(['ui', 'rod'])}<span>${G.rodNow().name} : la meilleure canne du pays</span></div>`;
     return `<div class="card gear-card">${rodRow}${soon.map(([l, t]) => `<div class="tool-row soon">${ico(['ui', 'lock'])}<span>Niveau ${l} : ${t}</span></div>`).join('')}</div>`;
 }
 
+// ---------------- 1.187 : Pêche en mer modernisée (3 profondeurs + 2 équipements) ----------------
 function netCard() {
     if (!G.netOpen()) return '';
-    const n = state.net;
+    const n = G.ensureNet();
+    const zId = G.netZone();
+    const Z = SEA_ZONES[zId] || SEA_ZONES.coast;
+    const mins = Math.round(G.netDuration(zId) / 60000);
+    const zoneBtns = SEA_ZONE_IDS.map(id => {
+        const d = SEA_ZONES[id];
+        const open = G.netZoneOpen(id);
+        const on = zId === id;
+        const m = Math.round(G.netDuration(id) / 60000);
+        return `<button class="sea-z${on ? ' on' : ''}${open ? '' : ' locked'}" data-act="setNetZone" data-z="${id}" ${!open || n.until ? 'disabled' : ''}><b>${d.name}</b><small>${open ? `${m} min` : `${ico(['ui', 'lock'])}Niv. ${d.lvl}`}</small></button>`;
+    }).join('');
+    const loot = Z.table.map(([id]) => `<span class="catch" title="${fname(id)}">${ico(['item', id])}</span>`).join('');
+    const ups = SEA_UPS.map(u => {
+        const done = G.hasNetUp(u.id);
+        if (done) return `<div class="trap">${ico(['ui', 'net'])}<span><b>${u.name}</b> · installé</span></div>`;
+        const open = state.level >= u.lvl;
+        return `<div class="trap buy">${ico(['ui', 'net'])}<span><b>${u.name}</b>${open ? '' : ` (niv. ${u.lvl})`} · ${u.desc}</span>${btn(costChips(u.cost), { act: 'buyNetUp', data: { id: u.id }, kind: open && canPay(u.cost) ? 'green' : '', size: 'sm', disabled: !open })}</div>`;
+    }).join('');
     return `<div class="card nature-card net-card">
-        <div class="nature-head">${ico(['ui', 'net'])}<div class="card-main"><div class="card-title">Pêche en mer</div>
-        <div class="card-sub">${!n.until ? 'Posez le filet, et relevez-le dans 20 minutes : sardines, maquereaux, crevettes, bars, parfois un homard.' : G.netReady() ? 'Le filet est plein, relevez-le !' : `Le filet est en mer : encore ${timer(n.until)}.`}</div></div></div>
+        <div class="nature-head">${ico(['ui', 'net'])}<div class="card-main"><div class="card-title">Pêche en mer · ${Z.name}</div>
+        <div class="card-sub">${!n.until ? `${Z.desc} (${mins} min)` : G.netReady() ? 'Le filet est plein, relevez-le !' : `Le filet est en mer (${Z.name.toLowerCase()}) : encore ${timer(n.until)}.`}</div></div></div>
+        <div class="sea-zones">${zoneBtns}</div>
+        <div class="catch-row">${loot}</div>
         <div class="sea${n.until ? ' out' : ''}">${art('ui', 'net')}</div>
-        ${!n.until ? btn('Poser le filet', { act: 'castNet', kind: 'blue', wide: true }) : btn('Relever le filet', { act: 'haulNet', kind: G.netReady() ? 'gold' : '', wide: true, disabled: !G.netReady() })}
+        ${!n.until ? btn(`Poser le filet (${mins} min)`, { act: 'castNet', kind: 'blue', wide: true }) : btn('Relever le filet', { act: 'haulNet', kind: G.netReady() ? 'gold' : '', wide: true, disabled: !G.netReady() })}
+        <div class="sea-ups">${ups}</div>
     </div>`;
 }
 
@@ -250,6 +360,14 @@ function foldTraps() {
     const sum = ready ? `${ready} pleine${ready > 1 ? 's' : ''} !` : idle ? `${idle} à poser` : `${state.pond.traps.length} en place`;
     return foldWrap('traps', ['ui', 'trap'], 'Les nasses', sum, trapsCard(), ready > 0 || idle > 0);
 }
+function foldVivier() {
+    if (!G.vivierOpen()) return null;
+    const v = state.pond.vivier;
+    const ready = G.vivierReadyCount();
+    const busy = v.slots.filter(s => s && s.id).length;
+    const sum = ready ? `${ready} prêt${ready > 1 ? 's' : ''} !` : busy ? `${busy}/${v.slots.length} actif${busy > 1 ? 's' : ''}` : `${v.slots.length} bassin${v.slots.length > 1 ? 's' : ''} vide${v.slots.length > 1 ? 's' : ''}`;
+    return foldWrap('vivier', ['ui', 'vivier'], 'Le Vivier', sum, vivierCard(), ready > 0);
+}
 function foldContest() {
     const html = contestCard();
     if (!html) return null;
@@ -260,12 +378,13 @@ function foldContest() {
 function foldNet() {
     const html = netCard();
     if (!html) return null;
-    const n = state.net;
+    const n = G.ensureNet();
+    const zName = (SEA_ZONES[G.netZone()] || SEA_ZONES.coast).name;
     return foldWrap(
         'net',
         ['ui', 'net'],
         'Pêche en mer',
-        !n.until ? 'Filet à poser' : G.netReady() ? 'Filet plein !' : 'Filet en mer',
+        !n.until ? `${zName} · filet à poser` : G.netReady() ? 'Filet plein !' : `${zName} · en mer`,
         html,
         !n.until || G.netReady(),
     );
@@ -281,11 +400,12 @@ function renderPond(el) {
         ['bait', baitRow()],
         ['rod', rodCard()],
         ['marcel', foldMarcel()],
+        ['vivier', foldVivier()],
         ['traps', foldTraps()],
         ['contest', foldContest()],
         ['gear', foldWrap('gear', ['ui', 'rod'], 'Le matériel', G.rodNow().name, gearCard())],
         ['net', foldNet()],
-        ['hint', tip15('L’étang : la canne pour les gros poissons et les records, les nasses pour les poissons de tous les jours.')],
+        ['hint', tip15('L’étang : la canne pour les gros poissons et les records, le vivier pour multiplier tes espèces rares, les nasses et la mer pour le quotidien.')],
     ]);
     if (G.fishing.phase !== 'idle') fishLoop();
 }
@@ -350,6 +470,7 @@ export function setupPond() {
         pondSpot: (el, d) => G.setSpot(d.id),
         pondBait: (el, d) => G.setBait(d.id || null),
         pondFlies: el => G.craftFlies(el),
+        pondCraftBait: (el, d) => G.craftBait(d.id, el),
         pondGo: (el, d) => {
             closeSheet();
             goFish(d.id);
@@ -363,6 +484,19 @@ export function setupPond() {
         pondPullTrap: (el, d) => G.pullTrap(+d.i, el),
         pondHaulAll: el => G.haulAllTraps(el),
         pondRod: el => G.buyRod(el),
+        // Vivier
+        vivierOpenPick: (el, d) => openSheet('vivierPick', { i: +d.i }),
+        vivierStock: (el, d) => {
+            if (G.vivierStock(+d.i, d.id, el)) closeSheet('vivierPick');
+        },
+        vivierRemove: (el, d) => G.vivierRemove(+d.i, el),
+        vivierHarvest: (el, d) => G.vivierHarvest(+d.i, el),
+        vivierHarvestAll: el => G.vivierHarvestAll(el),
+        vivierBuySlot: el => G.vivierBuySlot(el),
+        vivierBuyAerator: el => G.vivierBuyAerator(el),
+        // Mer
+        setNetZone: (el, d) => G.setNetZone(d.z),
+        buyNetUp: (el, d) => G.buyNetUp(d.id, el),
         castNet: el => G.castNet(el),
         haulNet: el => G.haulNet(el),
     });

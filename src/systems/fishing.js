@@ -14,6 +14,7 @@ import { tip } from './tips.js';
 import { RIVALS } from '../data/village.js';
 import { DAYS_PER_SEASON } from '../data/world.js';
 import { SPOTS, BAITS, BAIT_MULT, WORMS, FLY_CRAFT, RODS, TRAPS, MARCEL, SALMON_RUN, FISH_CONTEST, SIZES, LOG_STEPS, FISH_QUALITY } from '../data/fishing.js';
+import { BAIT_CRAFTS, VIVIER, SEA_FISH_IDS } from '../data/ajouts/peche-moderne.js';
 import { addQuality, ascend } from './farm.js';
 import { addMastery } from './mastery.js';
 import { museumBonus, museumAddSpecimen } from './museum.js';
@@ -29,7 +30,7 @@ import { ecoLvl } from '../core/state.js';
 
 export const pondOpen = () => state.level >= NATURE.pond.lvl;
 // les noms féminins, pour « une truite » ou « un brochet »
-const FEM = new Set(['bleak', 'perch', 'crayfish', 'trout', 'tench', 'carp', 'eel', 'burbot', 'boot', 'spinyLobster']);
+const FEM = new Set(['bleak', 'perch', 'crayfish', 'trout', 'tench', 'carp', 'eel', 'burbot', 'boot', 'spinyLobster', 'arcticCod', 'unagi', 'koi', 'monkfish']);
 export const fishArt = id => (FEM.has(id) ? 'une' : 'un');
 const low = id => FISH[id].name.toLowerCase();
 const kg = w => (Math.round(w * 100) / 100).toString().replace('.', ',') + ' kg';
@@ -45,7 +46,13 @@ export function ensurePond() {
     if (typeof p.worms !== 'number') p.worms = WORMS.start;
     if (!p.wormsAt) p.wormsAt = now();
     if (typeof p.flies !== 'number') p.flies = 0;
+    if (typeof p.nordBait !== 'number') p.nordBait = 0;
+    if (typeof p.asiaBait !== 'number') p.asiaBait = 0;
+    if (typeof p.treasures !== 'number') p.treasures = 0;
     if (!Array.isArray(p.traps)) p.traps = [];
+    if (!p.vivier || typeof p.vivier !== 'object') p.vivier = { slots: [null], aerator: false };
+    if (!Array.isArray(p.vivier.slots) || !p.vivier.slots.length) p.vivier.slots = [null];
+    if (typeof p.vivier.aerator !== 'boolean') p.vivier.aerator = false;
     // 1.80 : la maîtrise des poissons part des prises déjà faites (le carnet les comptait)
     if (!p.m180) {
         p.m180 = true;
@@ -88,20 +95,24 @@ export const spotOpen = id => {
 export const spotLock = id => {
     const s = SPOTS[id];
     if (state.level < s.lvl) return `Niveau ${s.lvl}`;
-    if (s.project && !projectDone(s.project))
-        return s.project === 'ferry' ? 'Réparez le bac de Tiago (chantier du village)' : 'Réparez le ponton de Marcel (chantier du village)';
+    if (s.project && !projectDone(s.project)) {
+        if (s.project === 'ferry') return 'Réparez le bac de Tiago (chantier du village)';
+        if (s.project === 'northStove') return 'Rallumez le poêle de Tuomas (Grand Nord)';
+        if (s.project === 'asiaSluice') return 'Ouvrez l’écluse de Mei (Terres d’Asie)';
+        return 'Réparez le ponton de Marcel (chantier du village)';
+    }
     return '';
 };
 export const baitOpen = id => {
     const b = BAITS[id];
     return !!b && state.level >= b.lvl && (!b.project || projectDone(b.project));
 };
+const POND_BAIT_KEYS = new Set(['worms', 'flies', 'nordBait', 'asiaBait']);
 export function baitCount(id) {
     const b = BAITS[id],
         p = state.pond;
     if (!b) return 0;
-    if (b.have === 'worms') return p.worms;
-    if (b.have === 'flies') return p.flies;
+    if (POND_BAIT_KEYS.has(b.have)) return (p && p[b.have]) || 0;
     return Math.floor(state.inventory[b.have] || 0);
 }
 function takeBait(id) {
@@ -111,7 +122,7 @@ function takeBait(id) {
     if (b.have === 'worms') {
         if (p.worms >= WORMS.max) p.wormsAt = now();
         p.worms--;
-    } else if (b.have === 'flies') p.flies--;
+    } else if (POND_BAIT_KEYS.has(b.have)) p[b.have]--;
     else state.inventory[b.have]--;
     return true;
 }
@@ -121,7 +132,7 @@ function giveBackBait(id) {
         p = state.pond;
     if (!b) return;
     if (b.have === 'worms') p.worms = Math.min(WORMS.max, p.worms + 1);
-    else if (b.have === 'flies') p.flies++;
+    else if (POND_BAIT_KEYS.has(b.have)) p[b.have] = (p[b.have] || 0) + 1;
     else state.inventory[b.have] = (state.inventory[b.have] || 0) + 1;
 }
 // retire une nasse en cours pour la reposer ailleurs : l'appât revient, la pêche en cours est perdue
@@ -167,6 +178,24 @@ export function craftFlies(at) {
     state.pond.flies += FLY_CRAFT.out;
     sfx('pop');
     if (at) float(at, [`+${FLY_CRAFT.out}`, ['ui', 'fly']], '', -30);
+    return true;
+}
+// 1.187 : amorces artisanales (boréale & boulette au lotus)
+export function craftBait(id, at) {
+    ensurePond();
+    const spec = BAIT_CRAFTS[id];
+    if (!spec || !baitOpen(id)) return false;
+    const miss = Object.entries(spec.ing).filter(([k, n]) => (state.inventory[k] || 0) < n);
+    if (miss.length) {
+        const names = miss.map(([k, n]) => `${n} ${ITEMS[k] ? ITEMS[k].name.toLowerCase() : k}`).join(' et ');
+        toast(`Il manque ${names}`, ['ui', id]);
+        sfx('error');
+        return false;
+    }
+    Object.entries(spec.ing).forEach(([k, n]) => (state.inventory[k] -= n));
+    state.pond[id] = (state.pond[id] || 0) + spec.out;
+    sfx('pop');
+    if (at) float(at, [`+${spec.out}`, ['ui', id]], '', -30);
     return true;
 }
 
@@ -240,14 +269,16 @@ export function buyRod(at) {
         return false;
     }
     const c = r.cost;
-    if (state.money < c.coins || (state.inventory.tools || 0) < (c.tools || 0) || (state.inventory.plank || 0) < (c.plank || 0)) {
-        toast(`Il faut ${fmt(c.coins)} pièces, ${c.tools} outils${c.plank ? ` et ${c.plank} planches` : ''}`, ['ui', 'rod']);
+    const mats = Object.entries(c).filter(([k]) => k !== 'coins');
+    const miss = state.money < (c.coins || 0) || mats.some(([k, n]) => (state.inventory[k] || 0) < n);
+    if (miss) {
+        const parts = [...(c.coins ? [`${fmt(c.coins)} pièces`] : []), ...mats.map(([k, n]) => `${n} ${ITEMS[k] ? ITEMS[k].name.toLowerCase() : k}`)];
+        toast(`Il faut ${parts.join(', ')}`, ['ui', 'rod']);
         sfx('error');
         return false;
     }
-    spend(c.coins);
-    state.inventory.tools -= c.tools || 0;
-    if (c.plank) state.inventory.plank -= c.plank;
+    if (c.coins) spend(c.coins);
+    for (const [k, n] of mats) state.inventory[k] -= n;
     state.pond.rod++;
     sfx('level');
     if (at) burst(at, 'sparkle', 14);
@@ -335,7 +366,7 @@ function startReel() {
     const f = fishing,
         F = FISH[f.id];
     f.phase = 'reel';
-    f.width = Math.min(0.55, F.zone * rodNow().zone * (1 + rank('expert') * 0.1));
+    f.width = Math.min(0.62, F.zone * rodNow().zone * (1 + rank('expert') * 0.1));
     f.center = f.width / 2 + Math.random() * (1 - f.width);
     f.t0 = now();
     f.speed = F.speed;
@@ -472,16 +503,38 @@ export function landFish(id, w, at, perfect) {
             ];
             museumAddSpecimen(waterCurios[Math.floor(Math.random() * waterCurios.length)], 1, at);
         }
+        // 1.187 : coffre englouti sur une prise parfaite d'un beau poisson ou d'une espèce rare
+        if (perfect && state.level >= 15 && (F.odds <= 12 || (F.w && F.w[1] >= 5)) && Math.random() < 0.18) rollSunkenTreasure(at);
+    } else if (id === 'boot' && state.level >= 15 && ((p.rod || 0) >= 2 || Math.random() < 0.4)) {
+        // 1.187 : la vieille botte cache souvent un petit coffre englouti !
+        rollSunkenTreasure(at);
     }
     return true;
 }
 
-// ---------------- le carnet de pêche : récompenses à 10 et 50 prises ----------------
+// 1.187 : coffre englouti repêché à la canne ou aux abysses
+export function rollSunkenTreasure(at, mult = 1) {
+    const p = ensurePond();
+    p.treasures = (p.treasures || 0) + 1;
+    const coins = round5((180 + Math.pow(Math.max(1, ecoLvl()), 1.55) * 4) * mult);
+    earn(coins, at);
+    const matPool = ['nail', 'plank', 'tools', ...(state.level >= 25 ? ['ironOre', 'quartz'] : []), ...(state.level >= 50 ? ['goldOre'] : [])];
+    const mat = matPool[Math.floor(Math.random() * matPool.length)];
+    const qty = Math.random() < 0.35 ? 2 : 1;
+    state.inventory[mat] = (state.inventory[mat] || 0) + qty;
+    sfx('golden');
+    if (at) burst(at, 'sparkle', 14);
+    const mName = ITEMS[mat] ? ITEMS[mat].name.toLowerCase() : mat;
+    toast(`Coffre englouti ! +${fmt(coins)} pièces et +${qty} ${mName}`, ['ui', 'chest']);
+    return { coins, mat, qty };
+}
+
+// ---------------- le carnet de pêche : récompenses à 10 et 50 prises (canne + mer) ----------------
 export const caught = id => (state.collection['f_' + id] ? state.collection['f_' + id].n : 0);
 export const bestOf = id => (state.collection['f_' + id] ? state.collection['f_' + id].best || 0 : 0);
-export const logReward = (id, n) => round5(FISH[id].sell * (n >= 50 ? 20 : 5));
-function logStep(id, at) {
-    const p = state.pond,
+export const logReward = (id, n) => round5(((FISH[id] && FISH[id].sell) || (ITEMS[id] && ITEMS[id].sell) || 40) * (n >= 50 ? 20 : 5));
+export function fishLogStep(id, at) {
+    const p = ensurePond(),
         n = caught(id);
     const step = LOG_STEPS.filter(x => x > 1 && n >= x).pop();
     if (!step || (p.log[id] || 0) >= step) return;
@@ -491,11 +544,18 @@ function logStep(id, at) {
     if (step >= 50) state.prestige.rubans++;
     toast(`Carnet de pêche : ${step} ${pluralName(id)} ! +${fmt(coins)} pièces${step >= 50 ? ' et un ruban' : ''}`, ['item', id]);
 }
-const pluralName = id => qtyName(2, FISH[id].name).replace(/^2 /, '');
+const logStep = fishLogStep;
+const pluralName = id => qtyName(2, (FISH[id] && FISH[id].name) || (ITEMS[id] && ITEMS[id].name) || id).replace(/^2 /, '');
+export const logCounts = () => {
+    const rodIds = Object.keys(FISH).filter(id => !FISH[id].junk);
+    const all = [...rodIds, ...SEA_FISH_IDS];
+    return { got: all.filter(id => caught(id) > 0).length, total: all.length, rodGot: rodIds.filter(id => caught(id) > 0).length, rodTotal: rodIds.length };
+};
 
 // ---------------- les nasses ----------------
 export const trapMax = () => (state.level >= TRAPS.lvl ? TRAPS.max(state.level) + trapBonus() + domStepSum('annex', 'trap') : 0);
-export const trapReady = t => !!(t && t.start && now() >= t.start + TRAPS.every * (1 - 0.08 * skill('netFast')));
+export const trapDuration = () => Math.round(TRAPS.every * (1 - 0.08 * skill('netFast')));
+export const trapReady = t => !!(t && t.start && now() >= t.start + trapDuration());
 export const trapsReady = () => (state.pond ? state.pond.traps.filter(trapReady).length : 0);
 export function buyTrap(at) {
     ensurePond();
@@ -823,3 +883,167 @@ export function pondTick() {
     }
     return changed;
 }
+
+// ---------------- 1.187 : Le Vivier d'élevage (aquaculture) ----------------
+export const vivierOpen = () => state.level >= VIVIER.lvl;
+export const vivierCycleMs = () => Math.round(VIVIER.cycleMs * (state.pond && state.pond.vivier && state.pond.vivier.aerator ? VIVIER.aerator.speedMult : 1));
+export const vivierReady = s => !!(s && s.id && s.start && now() >= s.start + vivierCycleMs());
+export const vivierReadyCount = () => (vivierOpen() && state.pond && state.pond.vivier ? state.pond.vivier.slots.filter(vivierReady).length : 0);
+export const vivierSpeciesOk = id => !!(FISH[id] && !FISH[id].junk && ITEMS[id]);
+
+function canPayPondCost(c) {
+    if (!c) return true;
+    if (state.money < (c.coins || 0)) return false;
+    return Object.entries(c).every(([k, n]) => k === 'coins' || (state.inventory[k] || 0) >= n);
+}
+function payPondCost(c) {
+    if (!c) return;
+    if (c.coins) spend(c.coins);
+    for (const [k, n] of Object.entries(c)) if (k !== 'coins') state.inventory[k] -= n;
+}
+function missCostMsg(c) {
+    const parts = [
+        ...(c.coins ? [`${fmt(c.coins)} pièces`] : []),
+        ...Object.entries(c)
+            .filter(([k]) => k !== 'coins')
+            .map(([k, n]) => `${n} ${ITEMS[k] ? ITEMS[k].name.toLowerCase() : k}`),
+    ];
+    return `Il faut ${parts.join(', ')}`;
+}
+
+export function vivierBuySlot(at) {
+    if (!vivierOpen()) return false;
+    const v = ensurePond().vivier;
+    if (v.slots.length >= VIVIER.maxSlots) return false;
+    const cost = VIVIER.slotCosts[v.slots.length];
+    if (!canPayPondCost(cost)) {
+        toast(missCostMsg(cost), ['ui', 'vivier']);
+        sfx('error');
+        return false;
+    }
+    payPondCost(cost);
+    v.slots.push(null);
+    sfx('build');
+    if (at) burst(at, 'sparkle', 12);
+    toast(`Nouveau bassin de vivier ouvert (${v.slots.length}/${VIVIER.maxSlots}) !`, ['ui', 'vivier']);
+    return true;
+}
+
+export function vivierBuyAerator(at) {
+    if (!vivierOpen()) return false;
+    const v = ensurePond().vivier;
+    const A = VIVIER.aerator;
+    if (v.aerator) return false;
+    if (state.level < A.lvl) {
+        toast(`${A.name} : niveau ${A.lvl}`, ['ui', 'vivier']);
+        sfx('error');
+        return false;
+    }
+    if (!canPayPondCost(A.cost)) {
+        toast(missCostMsg(A.cost), ['ui', 'vivier']);
+        sfx('error');
+        return false;
+    }
+    payPondCost(A.cost);
+    v.aerator = true;
+    sfx('level');
+    if (at) burst(at, 'sparkle', 14);
+    toast(`${A.name} installé : le vivier produit 25 % plus vite et +1 poisson par récolte !`, ['ui', 'vivier']);
+    return true;
+}
+
+export function vivierStock(i, id, at) {
+    if (!vivierOpen() || !vivierSpeciesOk(id)) return false;
+    const v = ensurePond().vivier;
+    if (i < 0 || i >= v.slots.length || v.slots[i]) return false;
+    if ((state.inventory[id] || 0) < 1) {
+        toast(`Il faut au moins 1 ${FISH[id].name.toLowerCase()} en grange pour lancer ce bassin`, ['item', id]);
+        sfx('error');
+        return false;
+    }
+    state.inventory[id]--;
+    v.slots[i] = { id, start: now() };
+    sfx('splash');
+    if (at) burst(at, 'water', 8);
+    return true;
+}
+
+export function vivierRemove(i, at) {
+    if (!vivierOpen()) return false;
+    const v = ensurePond().vivier;
+    const s = v.slots[i];
+    if (!s || !s.id) return false;
+    if (barnSpace() >= 1) state.inventory[s.id] = (state.inventory[s.id] || 0) + 1;
+    v.slots[i] = null;
+    sfx('click');
+    if (at) burst(at, 'water', 6);
+    return true;
+}
+
+export function vivierHarvest(i, at, quiet = false) {
+    if (!vivierOpen()) return false;
+    const v = ensurePond().vivier;
+    const s = v.slots[i];
+    if (!vivierReady(s)) return false;
+    const id = s.id;
+    const F = FISH[id];
+    const rare = !F || F.odds < 6;
+    const baseN = rare ? 1 + (Math.random() < 0.5 ? 1 : 0) : 2 + (Math.random() < 0.5 ? 1 : 0);
+    const total = baseN + (v.aerator ? VIVIER.aerator.extra : 0);
+    const space = Math.max(0, Math.floor(barnSpace()));
+    const n = Math.min(total, space);
+    if (n <= 0) {
+        if (!quiet) barnBlocked();
+        return false;
+    }
+    state.inventory[id] = (state.inventory[id] || 0) + n;
+    for (let k = 0; k < n; k++) {
+        const r = Math.random();
+        const q = ascend(id, r < 0.08 ? 2 : r < 0.3 ? 1 : 0);
+        addQuality(id, q, 1);
+        collect('f_' + id);
+    }
+    addMastery(id, n);
+    state.stats.fish = (state.stats.fish || 0) + n;
+    logStep(id, at);
+    marcelCatch(id, 0, false, n);
+    // 12 % de bonus spécial (caviar pour l'esturgeon, ou curiosité aquatique)
+    let bonusItem = null;
+    if (Math.random() < 0.12 && barnSpace() >= 1) {
+        if (id === 'sturgeon' && ITEMS.caviar) {
+            state.inventory.caviar = (state.inventory.caviar || 0) + 1;
+            bonusItem = 'caviar';
+        } else if (state.level >= 12) {
+            const curios = ['msPerle', 'msNacre', 'msCorail'];
+            museumAddSpecimen(curios[Math.floor(Math.random() * curios.length)], 1, at);
+        }
+    }
+    s.start = now();
+    addXp(6 * n, at);
+    if (at) {
+        fly(at, id, n);
+        float(at, [`+${n}`, ['item', id], ...(bonusItem ? [' +1', ['item', bonusItem]] : [])], bonusItem ? 'gold' : '', -26);
+        burst(at, 'water', 10);
+    }
+    if (!quiet) sfx('harvest');
+    return { id, n, bonusItem };
+}
+
+export function vivierHarvestAll(at) {
+    if (!vivierOpen()) return 0;
+    let count = 0;
+    ensurePond().vivier.slots.forEach((s, i) => {
+        if (vivierReady(s) && vivierHarvest(i, at)) count++;
+    });
+    return count;
+}
+
+export function vivierMiloWork() {
+    if (!vivierOpen()) return 0;
+    let count = 0;
+    ensurePond().vivier.slots.forEach((s, i) => {
+        if (vivierReady(s) && vivierHarvest(i, null, true)) count++;
+    });
+    return count;
+}
+

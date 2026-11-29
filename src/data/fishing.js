@@ -3,6 +3,8 @@
 
 // les coins de pêche : lvl (niveau) ou project (chantier fini) pour les ouvrir
 import { lv80 } from './lv80.js';
+import { NORD } from './nord.js';
+import { ASIE } from './asie.js';
 export const SPOTS = {
     bank: { name: 'La berge', lvl: 9, icon: 'spotBank', desc: 'Eau claire et peu profonde : gardons, ablettes, perches, truites.' },
     reeds: { name: 'Les roseaux', lvl: 11, icon: 'spotReeds', desc: 'Eau calme et herbes : carpes, tanches, anguilles la nuit, brochets.' },
@@ -23,25 +25,59 @@ export const SPOTS = {
         desc: 'L’eau claire de l’île : poulpes, vivaneaux, mahi-mahi et, la nuit, des langoustes.',
         weight: 1.15,
     },
+    // 1.187 : le fjord glacé du Grand Nord
+    fjord: {
+        name: 'Le fjord glacé',
+        lvl: NORD.lvl,
+        project: NORD.project,
+        icon: 'spotFjord',
+        desc: 'Eaux glacées du Grand Nord : ombles chevaliers, morues arctiques, flétans et crabes royaux.',
+        weight: 1.3,
+    },
+    // 1.187 : la rivière de bambou des Terres d'Asie
+    bambooRiver: {
+        name: 'Rivière de bambou',
+        lvl: ASIE.lvl,
+        project: ASIE.project,
+        icon: 'spotBamboo',
+        desc: 'Eaux vives des Terres d’Asie : ayus, anguilles unagi, carpes koï et fugus impériaux.',
+        weight: 1.35,
+    },
 };
 export const SPOT_IDS = Object.keys(SPOTS);
 
 // les appâts : un appât multiplie par BAIT_MULT les chances des poissons qu'il vise.
-// have : 'worms' (la boîte à vers), 'flies' (fabriquées) ou un produit de la grange (maïs, ablette)
+// have : 'worms' (la boîte à vers), 'flies' / 'nordBait' / 'asiaBait' (fabriquées) ou un produit de la grange
 export const BAIT_MULT = 5;
 export const BAITS = {
     worm: { name: 'Ver de terre', lvl: 9, have: 'worms', icon: ['ui', 'worm'], hint: 'Gardons, ablettes, perches, tanches, anguilles, lottes' },
-    corn: { name: 'Maïs', lvl: 11, have: 'corn', icon: ['item', 'corn'], hint: 'Carpes et tanches' },
-    fly: { name: 'Mouche', lvl: 13, have: 'flies', icon: ['ui', 'fly'], hint: 'Truites et saumons' },
+    corn: { name: 'Maïs', lvl: 11, have: 'corn', icon: ['item', 'corn'], hint: 'Carpes, tanches et carpes koï' },
+    fly: { name: 'Mouche', lvl: 13, have: 'flies', icon: ['ui', 'fly'], hint: 'Truites, saumons, lavarets, ombles chevaliers et ayus' },
     shrimp: {
         name: 'Crevette',
         lvl: lv80(38),
         project: 'ferry',
         have: 'shrimp',
         icon: ['item', 'shrimp'],
-        hint: 'Poulpes, vivaneaux, mahi-mahi et langoustes du lagon',
+        hint: 'Poulpes, vivaneaux, mahi-mahi, langoustes, crabes royaux et fugus',
     },
-    live: { name: 'Vif (une ablette)', lvl: 9, project: 'pontoon', have: 'bleak', icon: ['item', 'bleak'], hint: 'Brochets, sandres, silures, esturgeons' },
+    live: { name: 'Vif (une ablette)', lvl: 9, project: 'pontoon', have: 'bleak', icon: ['item', 'bleak'], hint: 'Brochets, sandres, silures, esturgeons et flétans' },
+    nordBait: {
+        name: 'Amorce boréale',
+        lvl: NORD.lvl,
+        project: NORD.project,
+        have: 'nordBait',
+        icon: ['ui', 'nordBait'],
+        hint: 'Tous les poissons du fjord glacé (×5)',
+    },
+    asiaBait: {
+        name: 'Boulette au lotus',
+        lvl: ASIE.lvl,
+        project: ASIE.project,
+        have: 'asiaBait',
+        icon: ['ui', 'asiaBait'],
+        hint: 'Tous les poissons de la rivière de bambou (×5)',
+    },
 };
 
 // la boîte à vers se remplit toute seule
@@ -54,6 +90,8 @@ export const RODS = [
     { name: 'Canne en bambou', lvl: 9, zone: 1, weight: 1 },
     { name: 'Canne en carbone', lvl: 14, zone: 1.25, weight: 1.08, cost: { coins: 2500, tools: 2 } },
     { name: 'Canne de compétition', lvl: 20, zone: 1.5, weight: 1.15, cost: { coins: 9000, tools: 4, plank: 4 } },
+    { name: 'Canne en frêne & titane', lvl: 50, zone: 1.75, weight: 1.25, cost: { coins: 85000, tools: 8, plank: 12, ironIngot: 6 } },
+    { name: 'Canne de maître Marcel', lvl: 75, zone: 2.0, weight: 1.4, cost: { coins: 450000, tools: 15, plank: 20, goldIngot: 8 } },
 ];
 
 // les nasses : posées dans un coin, elles attrapent des poissons communs toutes les 2 heures (même jeu fermé)
@@ -61,7 +99,7 @@ export const TRAPS = {
     lvl: 12,
     every: 7200000,
     catch: [2, 4],
-    max: lvl => (lvl >= 14 ? 4 : lvl >= 12 ? 2 : 0),
+    max: lvl => (lvl >= 75 ? 8 : lvl >= 50 ? 6 : lvl >= 14 ? 4 : lvl >= 12 ? 2 : 0),
     cost: { coins: 300, wood: 8, nail: 3 },
     minOdds: 10, // seuls les poissons courants entrent dans une nasse
 };
@@ -69,7 +107,7 @@ export const TRAPS = {
 // les défis de Marcel : un par jour (vrai jour), dès le niveau 10
 export const MARCEL = {
     lvl: 10,
-    coins: lvl => 150 + lvl * 30,
+    coins: lvl => (lvl <= 20 ? 150 + lvl * 30 : Math.round(750 + Math.pow(lvl - 18, 2.25) * 2.2)),
     xp: lvl => 40 + lvl * 4,
     hearts: 2,
     flies: 4, // un défi sur trois donne aussi des mouches
@@ -82,9 +120,9 @@ export const SALMON_RUN = { from: 4, to: 9, mult: 14, minKg: 5 };
 export const FISH_CONTEST = {
     lvl: 12,
     prize: [
-        { coins: lvl => 1500 + lvl * 120, rubans: 2 },
-        { coins: lvl => 900 + lvl * 80, rubans: 1 },
-        { coins: lvl => 500 + lvl * 50, rubans: 0 },
+        { coins: lvl => (lvl <= 20 ? 1500 + lvl * 120 : Math.round(3900 + Math.pow(lvl - 18, 2.35) * 4.5)), rubans: 2 },
+        { coins: lvl => (lvl <= 20 ? 900 + lvl * 80 : Math.round(2500 + Math.pow(lvl - 18, 2.3) * 3.0)), rubans: 1 },
+        { coins: lvl => (lvl <= 20 ? 500 + lvl * 50 : Math.round(1500 + Math.pow(lvl - 18, 2.2) * 2.0)), rubans: 0 },
     ],
     xp: lvl => 60 + lvl * 5,
 };
@@ -110,5 +148,14 @@ export const POND_UNLOCKS = [
     [13, 'Les mouches (pour les truites et les saumons)'],
     [14, 'La canne en carbone, deux nasses de plus'],
     [20, 'La canne de compétition'],
+    [22, 'Le Vivier d’élevage (jusqu’à 4 bassins pour multiplier tes poissons rares)'],
+    [35, 'Treuil en bronze pour la pêche en mer (+3 prises)'],
+    [45, 'Pêche en mer au Large (45 min) et Aérateur de vivier'],
+    [50, 'Canne en frêne & titane et 2 nasses de plus (6)'],
     [lv80(38), 'Le lagon de l’île et les crevettes comme appât (Ferme | Pêche)'],
+    [65, 'Sondeur à écho pour la pêche en mer'],
+    [70, 'Pêche en mer aux Abysses (lottes de mer, espadons et trésors)'],
+    [75, 'Canne de maître Marcel et 2 nasses de plus (8)'],
+    [NORD.lvl, 'Le fjord glacé du Grand Nord et l’amorce boréale'],
+    [ASIE.lvl, 'La rivière de bambou des Terres d’Asie et la boulette au lotus'],
 ];

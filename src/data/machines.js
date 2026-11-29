@@ -17,6 +17,7 @@ import { RECIPES_100 } from './ajouts/dernieres.js';
 import { BOXES, BOX_OUT, EMBALLERIE } from './ajouts/emballerie.js';
 import { RECIPES_152 } from './ajouts/pack152.js';
 import { CHAMPI_RECIPES } from './champi.js';
+import { FISH_RECIPES_187 } from './ajouts/peche-moderne.js';
 // Les machines de l'atelier et toutes les recettes (les niveaux définitifs 1 à 80 vivent dans data/levels.js).
 
 export const MACHINES = {
@@ -3511,6 +3512,9 @@ for (const [id, , machine, ing, time, lvl] of RECIPES_ASIE) RECIPES[id] = { id, 
 
 // ---------------- 1.186 : 16 recettes de la Champignonnière ----------------
 for (const [id, , machine, ing, time, lvl] of CHAMPI_RECIPES) RECIPES[id] = { id, machine, ing, time, lvl, base: lvl, xp: Math.round(time / 16) };
+
+// ---------------- 1.187 : 18 recettes de la Grande Pêche ----------------
+for (const [id, , machine, ing, time, lvl] of FISH_RECIPES_187) RECIPES[id] = { id, machine, ing, time, lvl, base: lvl, xp: Math.round(time / 16) };
 
 // ---------------- Niveaux définitifs (1 à 80) et seuils historiques de migration (voir data/levels.js) ----------------
 applyLevels('machines', MACHINES);

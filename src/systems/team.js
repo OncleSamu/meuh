@@ -26,7 +26,7 @@ import { isAway, netReady, haulNet, castNet } from './port.js';
 import { cureCost, cureAnimal } from './incidents.js';
 import { recipeUnlocked, canCook, queueQuiet, collectMachine } from './workshop.js';
 import { planSummary } from './plan.js';
-import { trapReady, haulTrap } from './fishing.js';
+import { trapReady, haulTrap, vivierMiloWork } from './fishing.js';
 import { slotsOf, pickTree } from './orchard.js';
 import { natGot } from './nature.js';
 import { loadsReady, collectLoads } from './natureplus.js';
@@ -389,6 +389,11 @@ export function miloPass(allowForage = true) {
                 seaNet++;
                 castNet();
             }
+        }
+        // 1.187 : Vivier d'élevage
+        if (!barnBlocked(true)) {
+            const vGot = vivierMiloWork();
+            if (vGot) traps += vGot;
         }
         // 1.186 : Ruches du champ
         if (Array.isArray(state.grid)) {

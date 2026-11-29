@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.187",
+  "title": "La Grande Pêche : Fjord glacé, Rivière de bambou, Vivier d’élevage & Pêche en mer à 3 profondeurs",
+  "date": "29 novembre 2026",
+  "items": [
+   "Deux nouveaux coins de pêche liés aux contrées — Le fjord glacé du Grand Nord (omble chevalier, morue arctique, flétan, crabe royal) et la Rivière de bambou des Terres d’Asie (ayu, anguille unagi, carpe koï, fugu impérial), accompagnés de deux amorces artisanales à fabriquer à l’étang (amorce boréale et boulette au lotus)",
+   "Le Vivier d’élevage (dès le niveau 22) — 1 à 4 bassins d’aquaculture pour multiplier tes poissons rares (esturgeon avec chance de caviar, langouste, crabe royal, fugu, poisson doré…), améliorable avec l’Aérateur de bassin (-25 % de temps, +1 poisson) et récoltable automatiquement par Milo",
+   "Refonte de la Pêche en mer — 3 profondeurs au choix (La côte 20 min, Le large 45 min avec lotte de mer, Les abysses 90 min avec espadon et trésors engloutis) et 2 équipements de barque (Treuil en bronze +3 prises, Sondeur à écho pour rares & qualité Argent/Or)",
+   "Progression haut niveau & 30 nouvelles recettes — 2 nouvelles cannes (frêne & titane niv. 50, maître Marcel niv. 75), jusqu’à 8 nasses de base, récompenses des défis de Marcel et du concours du week-end rééquilibrées jusqu’au niveau 100, coffres engloutis repêchés et 30 nouveaux plats d’atelier (3 par nouveau poisson) avec les anecdotes de Mamie Odette",
+   "Confort & correctifs — bouton Carnet de pêche directement en tête de l’onglet Pêche (avec suivi complet des 11 espèces en mer en plus des 28 à la canne), correction du minuteur des nasses avec le talent netFast, correction de la dérive CSS de l’étable de rondins (.meadow.snow) et du filtre famille du Laboratoire génétique"
+  ]
+ },
+ {
   "v": "1.186",
   "title": "La Champignonnière : 12 espèces nobles, 5 substrats, volées, brumisation & 18 recettes",
   "date": "28 novembre 2026",

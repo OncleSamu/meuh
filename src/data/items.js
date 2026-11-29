@@ -22,6 +22,7 @@ import { PRODUCTS_181, RECIPES_181 } from './ajouts/seconds.js';
 import { RECIPES_137 } from './ajouts/chateau.js';
 import { CROPS_152, TREES_152, PRODUCTS_152, RECIPES_152 } from './ajouts/pack152.js';
 import { CHAMPI_PRODUCTS, CHAMPI_RECIPES } from './champi.js';
+import { FISH_ITEMS_187, FISH_RECIPES_187 } from './ajouts/peche-moderne.js';
 // Tous les produits du jeu : cultures, arbres, produits animaux, plats, matériaux.
 // Valeurs reprises telles quelles de la version 6.2 (même équilibre).
 
@@ -3080,6 +3081,13 @@ for (const [id, name, ing, , , tag] of NEW_DRINKS_ASIE) {
 
 // ---------------- 1.186 : 18 recettes de la Champignonnière ----------------
 for (const [id, name, , ing] of CHAMPI_RECIPES) {
+    const cost = Object.entries(ing).reduce((a, [k, n]) => a + (ITEMS[k].sell || 0) * n, 0);
+    ITEMS[id] = { id, name, type: 'artisan', sell: Math.round((cost * 1.37) / 5) * 5 };
+}
+
+// ---------------- 1.187 : La Grande Pêche (10 poissons + 18 plats) ----------------
+for (const [id, name, type, sell, sea] of FISH_ITEMS_187) ITEMS[id] = sea ? { id, name, type, sell, sea: true } : { id, name, type, sell };
+for (const [id, name, , ing] of FISH_RECIPES_187) {
     const cost = Object.entries(ing).reduce((a, [k, n]) => a + (ITEMS[k].sell || 0) * n, 0);
     ITEMS[id] = { id, name, type: 'artisan', sell: Math.round((cost * 1.37) / 5) * 5 };
 }

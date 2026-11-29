@@ -1,4 +1,13 @@
 /* Ferme | Pêche (1.10) : coins de pêche, appâts, canne, nasses, Marcel, concours, carnet */
+.pond-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.pond-top .mats {
+    flex: 1 1 200px;
+}
 .pond-top .mat small {
     font-size: 0.7rem;
     opacity: 0.8;
@@ -37,9 +46,10 @@
     border-radius: var(--r-sm);
     background: var(--paper-l);
     font-family: var(--display);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--ink);
     box-shadow: 0 3px 0 var(--wood-d);
+    text-align: center;
 }
 .spot.on {
     background: #d9f1ff;
@@ -147,6 +157,15 @@
 }
 .pond.spot-pier {
     background: radial-gradient(ellipse at 40% 35%, #7fc0f0, #2f7fc0 60%, #1f5a96);
+}
+.pond.spot-lagoon {
+    background: radial-gradient(ellipse at 40% 35%, #9af0ea, #3ec4cc 58%, #1e8fa0);
+}
+.pond.spot-fjord {
+    background: radial-gradient(ellipse at 40% 35%, #cde8f8, #4b8ec2 58%, #204c78);
+}
+.pond.spot-bambooRiver {
+    background: radial-gradient(ellipse at 40% 35%, #9be2cb, #3d9e84 58%, #236858);
 }
 
 /* Marcel et le concours */
@@ -334,3 +353,109 @@
 .hg-rec {
     color: #2f7d1f;
 }
+
+/* 1.187 : Le Vivier d'élevage */
+.vivier-card {
+    margin-bottom: 12px;
+}
+.viv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+}
+.viv-slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: var(--r-sm);
+    background: var(--paper-l);
+}
+.viv-slot.ready {
+    background: #fff5cc;
+    box-shadow: inset 0 0 0 2px var(--gold);
+}
+.viv-slot.empty {
+    border-style: dashed;
+}
+.viv-slot > .ico {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+}
+.viv-main {
+    flex: 1 1 130px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.viv-main b {
+    font-family: var(--display);
+    font-size: 0.82rem;
+}
+.viv-main small {
+    font-size: 0.72rem;
+    opacity: 0.82;
+}
+.viv-acts {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+/* 1.187 : Pêche en mer à 3 profondeurs & équipements */
+.sea-zones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 4px 0 8px;
+}
+.sea-z {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 6px 4px;
+    border: 2px solid var(--ink);
+    border-radius: var(--r-sm);
+    background: var(--paper-l);
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 0.76rem;
+    text-align: center;
+}
+.sea-z.on {
+    background: #d9f1ff;
+    box-shadow: inset 0 0 0 2.5px var(--water);
+}
+.sea-z.locked {
+    opacity: 0.58;
+}
+.sea-z small {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.68rem;
+    opacity: 0.85;
+}
+.sea-z small .ico {
+    width: 11px;
+    height: 11px;
+}
+.sea-ups {
+    margin-top: 8px;
+}
+.gear-card .tool-row {
+    flex-wrap: wrap;
+}
+.gear-card .tool-row .btn .ico,
+.vivier-card .trap .btn .ico,
+.net-card .trap .btn .ico {
+    width: 15px;
+    height: 15px;
+}
+

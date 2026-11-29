@@ -106,6 +106,7 @@ ui.perfume = perfumeUiIcon;
 import { confUiIcon } from './confiserie.js';
 ui.confiserie = confUiIcon;
 import './champi.js';
+import './peche/moderne.js';
 
 export const SPR = {
     farmhouse(l, roof) {

@@ -1,5 +1,6 @@
 import { MAX_LEVEL } from './progress.js';
 import { FISH_133 } from './ajouts/poissons.js';
+import { FISH_187 } from './ajouts/peche-moderne.js';
 import { lv80 } from './lv80.js';
 // Données qui contenaient autrefois du code : textes à trous, icônes, conditions.
 // Les trous : {n} = nombre formaté, {s} = « s » si pluriel, {x} = valeur du rang (compétences).
@@ -484,8 +485,8 @@ export const FISH = {
     boot: { name: 'Vieille botte', sell: 1, w: [0.8, 1.2], zone: 0.45, speed: 0.8, odds: 3, hint: 'On en pêche toujours une…', junk: true, fight: 'calm' },
 };
 
-// 1.33 : dix poissons de plus
-Object.assign(FISH, FISH_133);
+// 1.33 : dix poissons de plus ; 1.187 : huit poissons du fjord et de la rivière de bambou
+Object.assign(FISH, FISH_133, FISH_187);
 
 // ---------------- Livre de la ferme : les pages ----------------
 // 1.18 : le Grand livre. icon : [genre, id] ; abs : paliers en nombre (pages qui grandissent avec la partie) ;

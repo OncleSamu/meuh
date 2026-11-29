@@ -259,6 +259,8 @@ export function todoList() {
     if (G.netReady()) push('farm/pond', ['ui', 'net'], 'Filet de pêche plein', 1);
     const traps = G.trapsReady();
     if (traps) push('farm/pond', ['ui', 'trap'], `${traps} nasse${s(traps)} pleine${s(traps)}`, traps);
+    const viv = G.vivierReadyCount();
+    if (viv) push('farm/pond', ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`, viv);
     if (G.bldReady()) push('sheet:upgrades', ['ui', 'granary'], 'Un bâtiment peut être amélioré', 0);
     if (G.odileReady()) push('farm/orchard', ['villager', 'odile'], 'Défi d’Odile réussi', 1);
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);

@@ -64,7 +64,7 @@ import { ensureNight, nightTick } from './night.js';
 import { brewOpen, ensureBrew, brewTick, brewOffline, brewOfflineReady } from './brewery.js';
 import { cargoTick, cargoHere, cargoLeave } from './cargo.js';
 import { armandTick, armandHere, armandLeave, armandPending } from './armand.js';
-import { pondTick, trapsReady } from './fishing.js';
+import { pondTick, trapsReady, vivierReadyCount } from './fishing.js';
 import { birthsTick, birthsTip } from './births.js';
 import { fairTick } from './fair.js';
 import { comiceTick } from './comice.js';
@@ -607,6 +607,8 @@ export function offlineProgress() {
     add(netReady(), ['ui', 'net'], 'Le filet de pêche est plein');
     const traps = trapsReady();
     add(traps, ['ui', 'trap'], `${traps} nasse${s(traps)} pleine${s(traps)} à l’étang`);
+    const viv = vivierReadyCount();
+    add(viv, ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`);
     add(state.boat.status === 'here', ['ui', 'boat'], 'Un cargo attend au port');
     add(state.truck.status === 'here', ['ui', 'trainIcon'], 'Le train de marchandises est en gare');
     add(
