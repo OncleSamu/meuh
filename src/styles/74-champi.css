@@ -8,6 +8,22 @@
 .ch-head .bar > i {
     background: linear-gradient(90deg, #4ea8de, #64dfdf);
 }
+.ch-head-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+.ch-head-acts > .btn {
+    flex: 1 1 auto;
+}
+.ch-card .tool-row {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+}
+.ch-card .tool-row > span {
+    flex: 1 1 150px;
+}
 .ch-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

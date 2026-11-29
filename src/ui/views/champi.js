@@ -157,10 +157,11 @@ export function renderChampi(el) {
     const hum = Math.round(G.champiHumidity(t));
     const ready = G.champiReadyCount(t);
     const humState = hum >= 80 ? 'Idéale (+10 % vitesse, +qualité)' : hum >= 30 ? 'Bonne' : 'Sèche (pousse ralentie !)';
+    const acts = `${!c.up.mist || hum < 100 ? btn('Brumiser', { act: 'champiMist', kind: hum < 50 ? 'gold' : '', size: 'sm', icon: ['ui', 'mist'] }) : ''}${ready ? btn(`Tout récolter (${ready})`, { act: 'champiHarvestAll', kind: 'green', size: 'sm' }) : ''}`;
     const head = `<div class="card ch-card ch-head">
-        <div class="card-head">${ico(['ui', 'champi'], 'ico big')}<div class="card-main"><div class="card-title">La Champignonnière</div><div class="card-sub">Humidité : <b>${hum} %</b> · ${humState}${c.up.mist ? ' · Brumisateur auto' : ''}</div></div>
-        <span class="cut-btns">${!c.up.mist || hum < 100 ? btn('Brumiser', { act: 'champiMist', kind: hum < 50 ? 'gold' : '', size: 'sm', icon: ['ui', 'mist'] }) : ''}${ready ? btn(`Tout récolter (${ready})`, { act: 'champiHarvestAll', kind: 'green', size: 'sm' }) : ''}</span></div>
+        <div class="card-head">${ico(['ui', 'champi'], 'ico big')}<div class="card-main"><div class="card-title">La Champignonnière</div><div class="card-sub">Humidité : <b>${hum} %</b> · ${humState}${c.up.mist ? ' · Brumisateur auto' : ''}</div></div></div>
         ${bar(hum / 100)}
+        ${acts ? `<div class="ch-head-acts">${acts}</div>` : ''}
     </div>`;
     const grid = `<div class="ch-grid">${c.beds.map((sl, i) => bedCard(sl, i, c.lastPick, t)).join('')}</div>`;
     blocks(el, [
