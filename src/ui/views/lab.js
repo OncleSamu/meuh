@@ -431,22 +431,21 @@ defineSheet('parentPick', {
         };
         // 1.64.3 : recherche + tri par espèce + 1.186 : filtre par famille (Champs / Verger / Champis)
         const q = queryOf('pp');
-        const kindF = filterOf('ppKind', 'all');
-        const hasTree = wild.some(p => G.varKind(p) === 'tree');
-        const hasChampi = wild.some(p => G.varKind(p) === 'champi');
-        const kindChips =
-            hasTree || hasChampi
-                ? filterChips(
-                      'ppKind',
-                      [
-                          ['all', 'Toutes'],
-                          ['crop', 'Champs'],
-                          ...(hasTree ? [['tree', 'Verger']] : []),
-                          ...(hasChampi ? [['champi', 'Champis']] : []),
-                      ],
-                      kindF,
-                  )
-                : '';
+        const kindOf = p => {
+            const v = G.variety(p);
+            return G.varKind(v ? v.base : p);
+        };
+        const nCrop = list.filter(p => kindOf(p) === 'crop').length;
+        const nTree = list.filter(p => kindOf(p) === 'tree').length;
+        const nChampi = list.filter(p => kindOf(p) === 'champi').length;
+        const kindOpts = [
+            ['all', 'Toutes', list.length],
+            ['crop', 'Champs', nCrop],
+            ['tree', 'Verger', nTree],
+            ['champi', 'Champis', nChampi],
+        ];
+        const kindF = filterOf('ppKind', kindOpts);
+        const kindChips = nTree || nChampi ? filterChips('ppKind', kindOpts, kindF) : '';
         const matchKind = baseId => kindF === 'all' || G.varKind(baseId) === kindF;
         const vObjs = vars.map(p => G.variety(p)).filter(v => matchKind(v.base));
         const { f, list: vList, chips } = byBase('pp', vObjs);
