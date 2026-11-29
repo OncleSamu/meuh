@@ -272,6 +272,10 @@ export function todoList() {
     if (G.loadsReady('lumber')) push('farm/nature', ['ui', 'axe'], 'Le bûcheron a une charge', G.loadsReady('lumber'));
     if (G.loadsReady('miner')) push('farm/nature', ['ui', 'pickaxe'], 'Le mineur a une charge', G.loadsReady('miner'));
     if (G.kilnReady()) push('farm/nature', ['item', 'coal'], 'La charbonnière a fini', 1);
+    const chR = G.champiReadyCount();
+    if (chR) push('farm/nature#champi', ['ui', 'champi'], `${chR} volée${s(chR)} prête${s(chR)} à la champignonnière`, chR);
+    const chC = G.champiCarnetClaimable();
+    if (chC) push('farm/nature#champi', ['ui', 'champi'], 'Récompense du Carnet du myciculteur', chC);
     if (G.marcelReady()) push('farm/pond', ['villager', 'marcel'], 'Défi de Marcel réussi', 1);
     if (G.runReady()) push('farm/pond', ['item', 'salmon'], 'Défi de la remontée réussi', 1);
     if (G.contestResultReady()) push('farm/pond', ['ui', 'trophy'], 'Résultats du concours de pêche', 1);

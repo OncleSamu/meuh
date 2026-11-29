@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.186",
+  "title": "La Champignonnière : 12 espèces nobles, 5 substrats, volées, brumisation & 18 recettes",
+  "date": "28 novembre 2026",
+  "items": [
+   "Nouvelle galerie souterraine (Ferme › Nature › Champignonnière, dès le niveau 24) — 4 à 12 bacs à aménager sous la carrière pour cultiver 12 espèces de champignons (champignon de Paris, pleurotes gris/doré/rose, girolle, trompette de la mort, pied-de-mouton, cèpe de Bordeaux, enoki doré, morille, crinière de lion et reishi impérial)",
+   "Mécanique de substrats & volées successives — choisissez parmi 5 substrats de la ferme (compost, paille, bois, cendre de charbon, chêne dur) ; associer le substrat favori d’une espèce offre +1 volée bonus (3 à 5 récoltes par semis), et chaque bac épuisé rend +1 engrais (compost)",
+   "Humidité, brumisation & aménagements — jauge d’humidité en temps réel avec bouton Brumiser gratuit, plus 3 équipements permanents (Brumisateur automatique niv. 28, Ventilation douce niv. 34, Lampe mycélium niv. 42) et prise en charge par Milo dès le niveau 2",
+   "Carnet du myciculteur & 18 recettes gastronomiques — 4 paliers de collection (dont +1 Ruban de prestige à 12/12 espèces, conservé au Prestige), 18 plats et préparations d’atelier avec les anecdotes de Mamie Odette, rappels dans le Journal du matin et progression hors-ligne"
+  ]
+ },
+ {
   "v": "1.185",
   "title": "Refonte du Marché : 4 volets (Magasin, Vendre, Place, Foire) & confort d’achat/vente",
   "date": "28 novembre 2026",

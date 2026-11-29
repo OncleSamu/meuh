@@ -11,6 +11,7 @@ import { defineSheet } from '../sheets.js';
 import { foldWrap } from '../fold.js';
 import { defineView, ui } from '../app.js';
 import { renderMineDeep } from './mine.js';
+import { renderChampi } from './champi.js';
 
 const costOf = c =>
     G.costParts(c)
@@ -166,11 +167,16 @@ defineSheet('natLog', { title: 'Carnet du bûcheron et du mineur', render: () =>
 
 function renderNature(el) {
     G.ensureNature();
-    const cur = ui.sel.natTab === 'deep' ? 'deep' : 'surface';
+    if (ui.sel.nature === 'deep' || ui.sel.nature === 'champi' || ui.sel.nature === 'surface') {
+        ui.sel.natTab = ui.sel.nature;
+        delete ui.sel.nature;
+    }
+    const cur = ui.sel.natTab === 'deep' ? 'deep' : ui.sel.natTab === 'champi' ? 'champi' : 'surface';
     const pick = segmented(
         [
-            ['surface', 'Forêt & Carrière', ['item', 'wood']],
-            ['deep', 'Mine souterraine', ['ui', 'mineDeep'], G.museumGeodeTotal(), !G.mineDeepOpen()],
+            ['surface', 'Forêt', ['item', 'wood']],
+            ['deep', 'Mine', ['ui', 'mineDeep'], G.museumGeodeTotal(), !G.mineDeepOpen()],
+            ['champi', 'Champis', ['ui', 'champi'], G.champiReadyCount() + G.champiCarnetClaimable(), !G.champiOpen()],
         ],
         cur,
         'natTab',
@@ -183,10 +189,22 @@ function renderNature(el) {
         renderMineDeep(el.querySelector('.nat-deep-body'));
         return;
     }
+    if (cur === 'champi') {
+        blocks(el, [
+            ['npick', pick],
+            ['nbody-champi', '<div class="nat-champi-body"></div>'],
+        ]);
+        renderChampi(el.querySelector('.nat-champi-body'));
+        return;
+    }
     const inv = id => `<span class="mat big">${ico(['item', id])}${fmt(Math.floor(state.inventory[id] || 0))}</span>`;
     const deepFloor = (state.mineDeep && state.mineDeep.floor) || 1;
     const deepShortcut = G.mineDeepOpen()
         ? `<div class="tool-row">${ico(['ui', 'mineDeep'])}<span>Mine souterraine : 40 étages, géodes et pièces du Musée</span>${btn(`Descendre (Ét. ${deepFloor})`, { act: 'natTab', data: { v: 'deep' }, kind: 'gold', size: 'sm' })}</div>`
+        : '';
+    const chR = G.champiReadyCount();
+    const champiShortcut = G.champiOpen()
+        ? `<div class="tool-row">${ico(['ui', 'champi'])}<span>Champignonnière : 12 espèces nobles en volées successives${chR ? ` · ${chR} prête${chR > 1 ? 's' : ''}` : ''}</span>${btn(G.champiBuilt() ? (chR ? `Récolter (${chR})` : 'Ouvrir') : 'Aménager', { act: 'natTab', data: { v: 'champi' }, kind: chR ? 'green' : 'gold', size: 'sm' })}</div>`
         : '';
     blocks(el, [
         ['npick', pick],
@@ -231,7 +249,7 @@ function renderNature(el) {
                 'Mine',
                 'Les roches cachent du minerai. Une veine qui brille donne toujours une pierre précieuse.',
                 ['ui', 'pickaxe'],
-                deepShortcut + workerRow('miner'),
+                deepShortcut + champiShortcut + workerRow('miner'),
             ),
         ],
     ]);
@@ -243,7 +261,7 @@ defineView('farm/nature', renderNature);
 export function setupNature() {
     actions({
         natTab: (el, d) => {
-            ui.sel.natTab = d.v === 'deep' ? 'deep' : 'surface';
+            ui.sel.natTab = d.v === 'deep' ? 'deep' : d.v === 'champi' ? 'champi' : 'surface';
         },
         upgradeTool: (el, d) => G.upgradeTool(d.k, el),
         hit: (el, d) => G.hitSlot(d.res, +d.k, el),

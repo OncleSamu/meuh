@@ -16,6 +16,7 @@ import { updateScene } from './ui/scene.js';
 import { setupFarm, wanderDog } from './ui/views/farm.js';
 import { setupNature } from './ui/views/nature.js';
 import { setupMine } from './ui/views/mine.js';
+import { setupChampi } from './ui/views/champi.js';
 import { setupPond } from './ui/views/pond.js';
 import { setupOrchard } from './ui/views/orchard.js';
 import { setupIsland } from './ui/views/island.js';
@@ -97,6 +98,7 @@ function start() {
     setupFarm();
     setupNature();
     setupMine();
+    setupChampi();
     setupMuseum();
     setupPond();
     setupOrchard();

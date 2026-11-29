@@ -1,0 +1,300 @@
+/* 1.186 : La Champignonnière (galerie souterraine dans Ferme › Nature) */
+.ch-card {
+    margin-bottom: 10px;
+}
+.ch-head .bar {
+    margin-top: 8px;
+}
+.ch-head .bar > i {
+    background: linear-gradient(90deg, #4ea8de, #64dfdf);
+}
+.ch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+}
+@media (min-width: 640px) {
+    .ch-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+.ch-bed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 10px 8px;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #f6efe0 0%, #ede0c8 100%);
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.22);
+}
+.ch-bed.empty {
+    border-style: dashed;
+    background: var(--paper-l);
+}
+html.dark .ch-bed.empty {
+    background: rgba(44, 34, 24, 0.9);
+}
+.ch-card .tool-row > span > b,
+.ch-card .tool-row > span > small {
+    display: block;
+}
+.ch-card .tool-row > span > small {
+    opacity: 0.82;
+    line-height: 1.25;
+    margin-top: 2px;
+}
+.ch-bed.ready {
+    background: linear-gradient(180deg, #eff8dc 0%, #ddf0be 100%);
+    border-color: #2f7d1e;
+}
+.ch-bed-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+.ch-sub-tag {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--sub-col, #6b4c32);
+    color: #fffaf0;
+    font-size: 0.66rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.ch-pips {
+    display: inline-flex;
+    gap: 3px;
+}
+.ch-pips i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: rgba(255, 255, 255, 0.5);
+}
+.ch-pips i.on {
+    background: #f2b81e;
+}
+.ch-bed-art {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 250, 235, 0.9) 0%, rgba(107, 76, 50, 0.16) 100%);
+}
+.ch-bed-art svg {
+    width: 46px;
+    height: 46px;
+}
+.ch-bed-art.growing svg {
+    transform: scale(0.84);
+    opacity: 0.85;
+}
+.ch-bed-art.ripe {
+    box-shadow: 0 0 0 3px rgba(90, 174, 58, 0.35);
+}
+.ch-bed > b {
+    font-size: 0.84rem;
+    line-height: 1.2;
+}
+.ch-bed > small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.ch-bed .bar {
+    width: 100%;
+    height: 8px;
+}
+.ch-bed-acts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 2px;
+}
+.ch-book-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 10px;
+}
+@media (min-width: 600px) {
+    .ch-book-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+.ch-book-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper-l);
+    opacity: 0.58;
+}
+.ch-book-tile.found {
+    opacity: 1;
+    background: #eef7dc;
+}
+.ch-book-tile.locked {
+    opacity: 0.38;
+}
+.ch-book-art {
+    position: relative;
+    width: 36px;
+    height: 36px;
+}
+.ch-book-art svg {
+    width: 100%;
+    height: 100%;
+}
+.ch-book-art .qstar {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    width: 15px;
+    height: 15px;
+}
+.ch-book-tile b {
+    font-size: 0.72rem;
+    line-height: 1.15;
+}
+.ch-book-tile small {
+    font-size: 0.65rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+}
+.ch-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ch-sheet-sec {
+    margin-bottom: 10px;
+}
+.ch-sheet-sec > b {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+}
+.ch-pick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+.ch-pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper-l);
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+}
+.ch-pick.on {
+    background: #ffe999;
+    box-shadow: 0 0 0 2px var(--gold);
+}
+.ch-pick.locked {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+.ch-pick-art {
+    width: 34px;
+    height: 34px;
+}
+.ch-pick-art svg {
+    width: 100%;
+    height: 100%;
+}
+.ch-pick b {
+    font-size: 0.72rem;
+    line-height: 1.15;
+}
+.ch-pick small {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.ch-pick small .ico {
+    width: 12px;
+    height: 12px;
+}
+.ch-sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ch-sub-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper-l);
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+.ch-sub-opt.on {
+    background: #ffe999;
+    box-shadow: 0 0 0 2px var(--gold);
+}
+.ch-sub-opt.ch-fav {
+    border-color: #2f7d1e;
+}
+.ch-sub-opt.short {
+    opacity: 0.6;
+}
+.ch-sub-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    flex: none;
+}
+.ch-sub-opt .row-main {
+    flex: 1;
+    min-width: 0;
+}
+.ch-sub-opt .row-main b {
+    display: block;
+    font-size: 0.8rem;
+}
+.ch-sub-opt .row-main small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+}
+.ch-sum {
+    padding: 8px 10px;
+}
+.ch-sum .card-head > svg {
+    width: 42px;
+    height: 42px;
+    flex: none;
+}

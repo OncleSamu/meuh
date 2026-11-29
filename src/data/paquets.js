@@ -31,7 +31,22 @@ export const BOX_VALUE = 1.5; // une boîte compte dans le prix du paquet, 1,5 f
 // ce qui sort d'une machine est de la cuisine, sauf l'artisanat (tissus, savons, poteries, bijoux, forge…).
 export const KIND_OF_TYPE = { crop: 'champ', tree: 'champ', product: 'animaux', fish: 'mer', artisan: 'cuisine', gem: 'trésor', ore: 'trésor', ingot: 'artisanat', material: 'artisanat' };
 const SEA = new Set(['sardine', 'mackerel', 'shrimp', 'seabass', 'lobster', 'squid', 'bream', 'skate', 'tuna']);
-const FIELD = new Set(['cardamom', 'truffle']); // une épice et un champignon, rangés avec les produits des bêtes
+const FIELD = new Set([
+    'cardamom',
+    'truffle',
+    'parisMush',
+    'oysterGrey',
+    'oysterGold',
+    'oysterPink',
+    'chanterelle',
+    'trompette',
+    'piedMouton',
+    'cepe',
+    'enoki',
+    'morille',
+    'lionMane',
+    'reishi',
+]); // épice et champignons rangés avec les récoltes du champ
 const FOOD = new Set(['preservedLemon', 'honeyPot']); // des bocaux qui sortent de la poterie : c'est à manger
 const TREASURE = new Set(['ironIngot', 'copperIngot', 'silverIngot', 'goldIngot']);
 export const CRAFT_MACHINES = new Set(['loom', 'tailor', 'soapworks', 'sawmill', 'forge', 'pottery', 'dyeworks', 'jewelry', 'perfumery', 'saddlery', 'emballerie']);

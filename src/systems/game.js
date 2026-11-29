@@ -55,6 +55,7 @@ import { ensureNord, nordTick, nordOffline } from './nord.js';
 import { ensureAsie, asieTick, asieOffline } from './asie.js';
 import { ensureMineDeep, mineTick, mineSyncEnergy } from './mine.js';
 import { ensureMuseum } from './museum.js';
+import { ensureChampi, champiTick, champiReadyCount } from './champi.js';
 import { ensureTeam, teamTick, teamOffline } from './team.js';
 import { apiaryTick } from './apiary.js';
 import { ensureGenetics, geneticsTick, clampVarieties } from './genetics.js';
@@ -210,6 +211,7 @@ export function normalizeState() {
     ensureAsie();
     ensureMineDeep();
     ensureMuseum();
+    ensureChampi();
     ensureTeam();
     ensureGenetics();
     ensureChateau();
@@ -326,6 +328,7 @@ function tickFarm() {
     if (nordTick()) changed = true;
     if (asieTick()) changed = true;
     if (mineTick()) changed = true;
+    if (champiTick()) changed = true;
     if (sandstormTick()) changed = true;
     if (wellTick()) changed = true;
     if (honeyTick(1)) changed = true;
@@ -455,6 +458,7 @@ export function offlineProgress() {
     const nor = nordOffline(elapsed);
     const asi = asieOffline(elapsed);
     mineSyncEnergy();
+    champiTick();
     // le commis et le puits travaillent pendant votre absence
     const hand = handOffline(elapsed);
     wellTick();
@@ -533,6 +537,8 @@ export function offlineProgress() {
     add(oas.crops + oas.fruits, ['ui', 'oaOasis'], `${oas.crops + oas.fruits} récolte${s(oas.crops + oas.fruits)} à faire à l’oasis`);
     add(nor.crops + nor.fruits, ['ui', 'noNord'], `${nor.crops + nor.fruits} récolte${s(nor.crops + nor.fruits)} à faire au Grand Nord`);
     add(asi.crops + asi.fruits, ['ui', 'asAsie'], `${asi.crops + asi.fruits} récolte${s(asi.crops + asi.fruits)} à faire aux Terres d’Asie`);
+    const chWait = champiReadyCount();
+    add(chWait, ['ui', 'champi'], `${chWait} volée${s(chWait)} prête${s(chWait)} à la champignonnière`);
     add(orch.fell, ['item', 'apple'], `${orch.fell} fruit${s(orch.fell)} tombé${s(orch.fell)} au verger`);
     add(orch.picked, ['villager', 'picker'], `Le cueilleur a ramassé ${orch.picked} fruit${s(orch.picked)} au verger`);
     add(orch.dead, ['item', 'wood'], `${orch.dead} arbre${s(orch.dead)} mort${s(orch.dead)} de vieillesse au verger`);

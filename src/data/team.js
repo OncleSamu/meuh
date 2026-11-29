@@ -88,7 +88,7 @@ export const TEAM_MILO = [
         every: 30,
         forest: true,
         lands: false,
-        desc: 'Ajoute les charges bûcheron/mineur et la cueillette en forêt · 30 s',
+        desc: 'Ajoute la champignonnière, les charges bûcheron/mineur et la cueillette en forêt · 30 s',
         cost: { coins: 200000, tools: 8, resin: 10 },
     },
     {

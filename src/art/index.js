@@ -105,6 +105,7 @@ import { perfumeUiIcon } from './perfume.js';
 ui.perfume = perfumeUiIcon;
 import { confUiIcon } from './confiserie.js';
 ui.confiserie = confUiIcon;
+import './champi.js';
 
 export const SPR = {
     farmhouse(l, roof) {

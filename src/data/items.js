@@ -21,6 +21,7 @@ import { PRODUCTS_135, RECIPES_135 } from './ajouts/animaux.js';
 import { PRODUCTS_181, RECIPES_181 } from './ajouts/seconds.js';
 import { RECIPES_137 } from './ajouts/chateau.js';
 import { CROPS_152, TREES_152, PRODUCTS_152, RECIPES_152 } from './ajouts/pack152.js';
+import { CHAMPI_PRODUCTS, CHAMPI_RECIPES } from './champi.js';
 // Tous les produits du jeu : cultures, arbres, produits animaux, plats, matériaux.
 // Valeurs reprises telles quelles de la version 6.2 (même équilibre).
 
@@ -3084,6 +3085,13 @@ for (const [id, name, ing, , , tag] of NEW_DRINKS_ASIE) {
         sell: Math.round((cost * 1.37) / 5) * 5,
         needProject: tag === 'junk' ? 'asiaJunk' : tag === 'pavilion' ? 'asiaPavilion' : 'asiaSluice',
     };
+}
+
+// ---------------- 1.186 : La Champignonnière (12 espèces & 18 recettes) ----------------
+for (const [id, name, sell] of CHAMPI_PRODUCTS) ITEMS[id] = { id, name, type: 'product', sell };
+for (const [id, name, , ing] of CHAMPI_RECIPES) {
+    const cost = Object.entries(ing).reduce((a, [k, n]) => a + (ITEMS[k].sell || 0) * n, 0);
+    ITEMS[id] = { id, name, type: 'artisan', sell: Math.round((cost * 1.37) / 5) * 5 };
 }
 
 // Niveaux définitifs (1 à 80) et seuils historiques de migration (voir data/levels.js)

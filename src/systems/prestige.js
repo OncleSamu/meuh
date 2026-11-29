@@ -137,6 +137,19 @@ export function doPrestige(challenge, theme) {
         tcg: state.tcg,
         museum: state.museum,
         mineDeep: state.mineDeep ? { ...state.mineDeep, floor: 1, grid: null, sonarUsed: false } : null,
+        champi: state.champi
+            ? {
+                  built: false,
+                  tier: 0,
+                  beds: [],
+                  humidity: 100,
+                  lastMist: 0,
+                  up: {},
+                  book: { ...(state.champi.book || {}) },
+                  claimed: [...(state.champi.claimed || [])],
+                  lastPick: null,
+              }
+            : null,
         holiday: state.holiday,
         farmTheme: theme || 'none',
         // la cave garde ses étagères, son équipement, sa cote, son palmarès et ses trophées ; les lots partent avec la ferme

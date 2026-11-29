@@ -30,6 +30,7 @@ import { OASIS } from '../data/oasis.js';
 import { NORD } from '../data/nord.js';
 import { ASIE } from '../data/asie.js';
 import { MUSEUM_WINGS, MUSEUM_BY_WING } from '../data/museum.js';
+import { CHAMPI_LVL } from '../data/champi.js';
 import { APIARY } from '../data/apiary.js';
 import { DAILY_REWARDS, HOLIDAY_LVL } from '../data/world.js';
 import { levelGate } from './goals.js';
@@ -432,6 +433,8 @@ export function unlocksAt(lvl) {
         addGo('farm/nature', ['ui', 'mineDeep'], 'La mine souterraine : 40 étages à explorer, géodes et reliques (Ferme › Nature)');
         addGo('sheet:museum', ['ui', 'museum'], 'Le Musée de la vallée : 32 pièces à exposer et 4 bonus permanents (Menu › Musée)');
     }
+    if (lvl === CHAMPI_LVL)
+        bigGo('farm/nature#champi', ['ui', 'champi'], 'Grande étape : la Champignonnière (12 espèces nobles, 5 substrats, volées successives et Carnet du myciculteur), Ferme › Nature');
     if (lvl === 28) addGo('sheet:house', ['villager', 'lina'], 'L’Équipe du Domaine : Lina aux prés (Maison › Équipe)');
     if (lvl === 30) addGo('sheet:house', ['villager', 'milo'], 'L’Équipe du Domaine : Milo pour les nasses, le filet de mer, les ruches, le verger et la forêt (Maison › Équipe)');
     if (lvl === 32) addGo('sheet:house', ['villager', 'henri'], 'L’Équipe du Domaine : Henri à l’atelier pour maintenir vos stocks (Maison › Équipe)');

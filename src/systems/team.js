@@ -36,6 +36,7 @@ import { islandOpen, islandPlots, harvestIsland, plantIsland } from './island.js
 import { oasisOpen, oasisPlots, harvestOasis, plantOasis } from './oasis.js';
 import { nordOpen, nordPlots, harvestNord, plantNord, nordChilly, stoveKeys, stoveLit, feedStove } from './nord.js';
 import { asieOpen, asiePlots, harvestAsie, plantAsie, clearMud } from './asie.js';
+import { champiMiloWork } from './champi.js';
 import { tip } from './tips.js';
 
 const FRESH_TEAM = () => ({
@@ -369,7 +370,8 @@ export function miloPass(allowForage = true) {
         loads = 0,
         forage = 0,
         honey = 0,
-        seaNet = 0;
+        seaNet = 0,
+        champi = 0;
 
     // 1. Nasses prêtes à l'étang + filet de mer + ruches du champ
     if (mode !== 'orchard') {
@@ -423,13 +425,17 @@ export function miloPass(allowForage = true) {
         }
     }
 
-    // 3. Forêt : charges du bûcheron/mineur + trouvailles saisonnières (dès niv. 2)
+    // 3. Forêt : charges du bûcheron/mineur + champignonnière + trouvailles saisonnières (dès niv. 2)
     if (mode !== 'orchard' && def.forest) {
         for (const k of ['lumber', 'miner']) {
             if (loadsReady(k) > 0) {
                 const got = collectLoads(k);
                 if (got) loads += Object.values(got).reduce((a, b) => a + b, 0);
             }
+        }
+        if (!barnBlocked(true)) {
+            const ch = champiMiloWork();
+            if (ch) champi += ch.harvested + (ch.misted ? 1 : 0);
         }
         if (allowForage && state.level >= FORAGE.lvl && !barnBlocked(true)) {
             T.milo.fg = (T.milo.fg || 0) + 1;
@@ -447,16 +453,17 @@ export function miloPass(allowForage = true) {
         }
     }
 
-    if (traps || fruits || loads || forage || honey || seaNet) {
+    if (traps || fruits || loads || forage || honey || seaNet || champi) {
         const parts = [];
         if (traps) parts.push(`${traps} prise${traps > 1 ? 's' : ''} aux nasses`);
         if (seaNet) parts.push('filet de mer relevé');
         if (honey) parts.push(`${honey} pot${honey > 1 ? 's' : ''} de miel`);
         if (fruits) parts.push(`${fruits} fruit${fruits > 1 ? 's' : ''} au verger`);
         if (loads) parts.push(`${loads} matériaux`);
+        if (champi) parts.push(`${champi} soin${champi > 1 ? 's' : ''} champignonnière`);
         if (forage) parts.push(`${forage} cueillette${forage > 1 ? 's' : ''}`);
         miloMsg = `Milo : ${parts.join(' · ')}`;
-        return { traps, fruits, loads, forage, honey, seaNet };
+        return { traps, fruits, loads, forage, honey, seaNet, champi };
     }
     return null;
 }
@@ -670,7 +677,7 @@ export function teamOffline(elapsed) {
     const mDef = miloDef();
     if (mDef && !T.milo.off) {
         const r = miloPass(false);
-        if (r) out.milo += r.traps + r.fruits + r.loads + (r.honey || 0) + (r.seaNet || 0);
+        if (r) out.milo += r.traps + r.fruits + r.loads + (r.honey || 0) + (r.seaNet || 0) + (r.champi || 0);
         if (mDef.forest && miloMode() !== 'orchard' && state.level >= FORAGE.lvl && !barnBlocked(true)) {
             const finds = Math.min(8, Math.floor(elapsed / Math.max(120, mDef.every * 4)));
             const list = FORAGE.by[season().id];

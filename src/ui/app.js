@@ -287,7 +287,9 @@ function renderSubnav() {
                 ? 'asie'
                 : currentPath() === 'farm/nature' && ui.sel.natTab === 'deep'
                   ? 'museum'
-                  : HELP[currentPath()];
+                  : currentPath() === 'farm/nature' && ui.sel.natTab === 'champi'
+                    ? 'champi'
+                    : HELP[currentPath()];
     const prevSeg = el.querySelector('.strip > .seg');
     const prevScroll = prevSeg ? prevSeg.scrollLeft : null;
     // 1.73 : chaque volet garde son nom ; s'ils ne tiennent pas, la bande défile et le volet ouvert se centre

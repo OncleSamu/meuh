@@ -1,6 +1,7 @@
 import { CARNET_104 } from './ajouts/emballerie.js';
 import { CARNET_100 } from './ajouts/dernieres.js';
 import { CARNET_152 } from './ajouts/pack152.js';
+import { CHAMPI_STORIES } from './champi.js';
 // Le carnet de Mamie Odette (1.2) : une anecdote par recette, débloquée à la maîtrise bronze de la recette.
 // Mamie Odette parle à son petit-enfant, le joueur. Ton grand-père, c'est Papi Lucien.
 
@@ -1680,4 +1681,5 @@ Object.assign(CARNET, {
     aniseChai:
         'Un thé corsé infusé à la badiane étoilée, adouci de lait de sika et de miel. Rapportée par la jonque de la soie, la badiane donne à cette tasse un parfum d’épice douce qui réchauffe jusqu’au bout des doigts.',
     paint: 'De l’huile de tournesol broyée avec des pigments de betterave et de carotte : la peinture à l’huile de la ferme ne s’écaille jamais, même sous les pluies d’automne.',
+    ...CHAMPI_STORIES,
 });

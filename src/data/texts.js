@@ -420,6 +420,11 @@ export const TIPS = {
         title: 'Les bonus des ailes',
         text: 'Dès 4 pièces données dans une aile (moitié), un bonus permanent s’active pour toute la ferme ; à 8 pièces (aile complète), il double ! Les doublons se revendent directement au Musée.',
     },
+    champi: {
+        icon: ['ui', 'champi'],
+        title: 'La champignonnière',
+        text: 'Sous la carrière, au frais et dans la pénombre, un mycélium bien installé donne 3 à 5 volées successives avant de s’épuiser en compost ! Surveillez l’humidité en brumisant la galerie et mariez chaque espèce à son substrat favori pour obtenir une volée supplémentaire.',
+    },
     robebook: {
         icon: ['ui', 'cpCarnet'],
         title: 'Le carnet des robes',

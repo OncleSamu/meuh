@@ -1690,7 +1690,49 @@ export const GUIDE_PAGES = [
             },
         ],
         tips: ['Les bois et la pêche peuvent aussi révéler des curiosités naturelles pour la 4e aile du Musée !'],
-        see: ['forest', 'pond', 'legend'],
+        see: ['forest', 'champi', 'pond', 'legend'],
+    },
+    {
+        id: 'champi',
+        cat: 'nature',
+        name: 'La champignonnière',
+        icon: ['ui', 'champi'],
+        lvl: 24,
+        go: 'farm/nature#champi',
+        intro: 'Une galerie fraîche sous la carrière pour cultiver 12 espèces nobles en volées successives, sur 5 substrats de la ferme.',
+        facts: [
+            { icon: ['ui', 'champi'], v: '12 espèces', l: 'Du champignon de Paris au reishi' },
+            { icon: ['ui', 'spore'], v: '5 substrats', l: 'Compost, paille, bois, cendre, chêne' },
+            { icon: ['ui', 'mist'], v: '3 à 5 volées', l: 'Puis +1 compost au repos' },
+            { icon: ['ui', 'star'], v: '18 recettes', l: 'Et +1 Ruban à 12/12 espèces' },
+        ],
+        secs: [
+            {
+                h: 'Principe des volées successives',
+                b: [
+                    'Aménagez la galerie dès le niveau 24 (Ferme › Nature › Champignonnière) : vous débutez avec 4 bacs et pouvez creuser jusqu’à 12 bacs.',
+                    'Choisissez une espèce et un substrat (compost, paille de blé, bois, cendre de charbon ou bois dur). Chaque espèce possède un substrat favori qui lui offre +1 volée supplémentaire !',
+                    'Une fois le mycélium installé, chaque bac donne 3 à 5 volées successives sans replanter. Quand le substrat s’épuise, il se recycle automatiquement en +1 engrais (compost).',
+                ],
+            },
+            {
+                h: 'Humidité, brumisation et équipement',
+                b: [
+                    'L’humidité baisse doucement au fil du temps (-12 % par heure). Au-dessus de 80 %, les volées poussent plus vite ; sous 30 %, la galerie s’assèche et ralentit.',
+                    'Touchez « Brumiser » (gratuit) pour remonter l’humidité à 100 %. Milo (niveau 2+) brumise automatiquement sous 40 % et récolte les volées mûres pendant sa tournée.',
+                    'Trois aménagements permanents : Brumisateur automatique (niv. 28, garde au moins 85 % d’humidité), Ventilation douce (niv. 34, +25 % vitesse) et Lampe mycélium (niv. 42, +1 volée et meilleure qualité).',
+                ],
+            },
+            {
+                h: 'Carnet du myciculteur et gastronomie',
+                b: [
+                    'Récoltez les 12 espèces (du niveau 24 au niveau 60) pour remplir le Carnet du myciculteur : quatre paliers de récompenses (3, 6, 9 et 12 espèces), dont +1 Ruban de prestige à 12/12.',
+                    'Vos 12 espèces alimentent 18 recettes d’atelier (poêlées, veloutés, feuilletés, pâtes aux girolles, bocaux, risotto, pizzas, bouillon impérial et élixir de reishi) accompagnées chacune d’une anecdote de Mamie Odette.',
+                ],
+            },
+        ],
+        tips: ['L’horloge de la galerie continue pendant votre absence : pensez à brumiser avant de fermer, ou installez le Brumisateur automatique dès le niveau 28 !'],
+        see: ['forest', 'museum', 'workshop', 'house'],
     },
     {
         id: 'pond',

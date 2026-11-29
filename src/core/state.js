@@ -49,6 +49,7 @@ export function newState() {
         asie: null, // 1.171 : Les Terres d'Asie (terrasses, bassin, rigoles, pavillon, jonque)
         mineDeep: null, // 1.172 : La Mine souterraine (40 étages, grille 5×5, géodes, lanterne, améliorations)
         museum: null, // 1.172 : Le Musée de la vallée (32 spécimens, 4 ailes, paliers, atelier de géodes)
+        champi: null, // 1.186 : La Champignonnière (12 espèces, 5 substrats, volées, brumisation, carnet)
         genetics: null,
         cepage: null, // 1.62 : les vins de cépage
         brew: null, // 1.6 : la brasserie de l'abbaye
