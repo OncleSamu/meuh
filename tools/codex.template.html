@@ -942,6 +942,13 @@ const S = {
   confIngs: ['pistachio'],
   confMirror: true,
   confQ: '',
+  epKind: 'oils',
+  epBase: 'oliveOil',
+  epVessel: 'oilCruet',
+  epIngs: ['truffle', 'cepe'],
+  epCuvee: true,
+  epTerroir: 'all',
+  epQ: '',
   pfHead: 'lemon',
   pfHeart: 'lavender',
   pfBase: 'resin',
@@ -1240,8 +1247,9 @@ function renderProducts() {
       ['Cultures — Île, Oasis, Grand Nord & Asie', rawItems.filter(i => i.type === 'crop' && i.island)],
       ['Arbres — Verger (ferme)', rawItems.filter(i => i.type === 'tree' && !i.island)],
       ['Arbres — Île, Oasis, Grand Nord & Asie', rawItems.filter(i => i.type === 'tree' && i.island)],
-      ['Élevage & Produits spécifiques', rawItems.filter(i => i.type === 'product' && !i.sea)],
-      ['Pêche (étang, lagon & pêche en mer)', rawItems.filter(i => i.type === 'fish' || i.type === 'junk' || (i.type === 'product' && i.sea))],
+      ['Champignonnière (galerie souterraine)', rawItems.filter(i => i.champi)],
+      ['Élevage & Produits spécifiques', rawItems.filter(i => i.type === 'product' && !i.sea && !i.champi)],
+      ['Pêche (étang, fjord glacé, rivière de bambou, lagon & mer)', rawItems.filter(i => i.type === 'fish' || i.type === 'junk' || (i.type === 'product' && i.sea))],
       ['Minerais, gemmes, lingots, bois & matériaux', rawItems.filter(i => ['ore','gem','ingot','material','rare','misc'].includes(i.type))],
     ];
     body = `<div class="space-y-4">
@@ -1255,7 +1263,7 @@ function renderProducts() {
               <div class="w-10 h-10 spr-box shrink-0">${itemSvg(i.id)}</div>
               <div class="min-w-0 text-xs">
                 <div class="font-semibold truncate">${esc(i.name)}</div>
-                <div class="muted">${i.reqLvl ? `Niv. ${i.reqLvl}` : i.oasis ? 'Oasis' : i.nord ? 'Grand Nord' : i.asie ? 'Terres d’Asie' : i.sea ? 'Mer' : i.type}${i.sell ? ` · ${fmt(i.sell)} p.` : ''}</div>
+                <div class="muted">${i.reqLvl ? `Niv. ${i.reqLvl}` : i.champi ? 'Champi' : i.oasis ? 'Oasis' : i.nord ? 'Grand Nord' : i.asie ? 'Terres d’Asie' : i.sea ? 'Mer' : i.type}${i.sell ? ` · ${fmt(i.sell)} p.` : ''}</div>
               </div>
             </button>`).join('')}
           </div>
@@ -1265,9 +1273,12 @@ function renderProducts() {
   } else {
     const byFam = {};
     for (const [id, fam] of Object.entries(DATA.cave.items)) (byFam[fam] ||= []).push(id);
+    const honeyCount = Object.keys(DATA.honeys).length;
+    const caveCount = Object.keys(DATA.cave.items).length;
+    const caveFamCount = Object.keys(byFam).length;
     body = `<div class="space-y-4">
       <section class="card rounded-xl p-4">
-        <h3 class="font-bold text-sm mb-3">Rucher — 23 crus de miel floraux</h3>
+        <h3 class="font-bold text-sm mb-3">Rucher — ${honeyCount} crus de miel floraux</h3>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
           ${Object.entries(DATA.honeys).map(([k, h]) => `<div class="surf rounded-lg p-2.5 flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full shrink-0 border border-black/20" style="background:${DATA.honeyCol[k] || '#e8a825'}"></span>
@@ -1276,7 +1287,7 @@ function renderProducts() {
         </div>
       </section>
       <section class="card rounded-xl p-4">
-        <h3 class="font-bold text-sm mb-3">Cave d’affinage — 35 produits en 6 familles</h3>
+        <h3 class="font-bold text-sm mb-3">Cave d’affinage — ${caveCount} produits en ${caveFamCount} familles</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           ${Object.entries(byFam).map(([fam, ids]) => `<div class="surf rounded-lg p-3">
             <div class="text-xs font-bold mb-2">${esc(DATA.cave.families[fam] || fam)} (${ids.length})</div>
@@ -1358,7 +1369,7 @@ function currentBaseSvg() {
 
 function renderGenetics() {
   const LKS = DATA.genetics.looks;
-  const plantsList = Object.values(DATA.items).filter(i => i.type === 'crop' || i.type === 'tree').sort((a,b) => a.name.localeCompare(b.name,'fr'));
+  const plantsList = Object.values(DATA.items).filter(i => i.type === 'crop' || i.type === 'tree' || i.champi).sort((a,b) => a.name.localeCompare(b.name,'fr'));
   const animList = Object.values(DATA.animals).sort((a,b) => a.name.localeCompare(b.name,'fr'));
   if (S.genMode === 'plants' && !DATA.items[S.genId]) S.genId = 'strawberry';
   if (S.genMode === 'animals' && !DATA.animals[S.genId]) S.genId = 'cow';
@@ -1399,7 +1410,7 @@ function renderGenetics() {
     <div class="space-y-4">
       <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1.5" id="gen-modes">
-          <button data-gm="plants" class="pill ${S.genMode === 'plants' ? 'active' : ''} text-xs px-3 py-1.5 rounded-full cursor-pointer">Plantes &amp; Arbres (${plantsList.length})</button>
+          <button data-gm="plants" class="pill ${S.genMode === 'plants' ? 'active' : ''} text-xs px-3 py-1.5 rounded-full cursor-pointer">Plantes, Arbres &amp; Champis (${plantsList.length})</button>
           <button data-gm="animals" class="pill ${S.genMode === 'animals' ? 'active' : ''} text-xs px-3 py-1.5 rounded-full cursor-pointer">Animaux (${animList.length})</button>
           <button data-gm="horses" class="pill ${S.genMode === 'horses' ? 'active' : ''} text-xs px-3 py-1.5 rounded-full cursor-pointer">Haras — Robes de chevaux (11 robes × 8 marques)</button>
         </div>
@@ -3113,61 +3124,283 @@ function renderMaison() {
   if (mq) mq.oninput = e => { S.maisonSearch = e.target.value; renderMaison(); $('#maison-q').focus(); $('#maison-q').setSelectionRange(S.maisonSearch.length, S.maisonSearch.length); };
 }
 
+// ---- Onglet Épicerie fine (compositeur interactif fidèle au jeu) ----
+function epLabel(y, w, h, col, ribbon, ids) {
+  const x = 32 - w / 2;
+  const baseCard = R(x, y, w, h, 3, ribbon ? '#fff5d8' : '#fffaf0', 1.6)
+    + L(`M${x + 2.5} ${y + h - 2.6} L${x + w - 2.5} ${y + h - 2.6}`, 1.4, col);
+  const main = ids[0];
+  if (!main || !SPR.items[main]) {
+    return baseCard
+      + L(`M${x + 4} ${y + 5.5} L${x + w - 4} ${y + 5.5}`, 1.3, '#8a5a30')
+      + L(`M${x + 6} ${y + 9.5} L${x + w - 6} ${y + 9.5}`, 1.1, '#b88652');
+  }
+  const ms = Math.min(w - 5, h - 3.2);
+  const mx = 32 - ms / 2;
+  const my = y + (h - 2.2 - ms) / 2;
+  let extra = '';
+  const others = ids.slice(1, 3).filter(id => SPR.items[id]);
+  others.forEach((id, k) => {
+    const cx = k === 0 ? x + 2 : x + w - 2;
+    const cy = y + 1;
+    extra += C(cx, cy, 4.3, '#fffaf0', 1.2) + subItem(id, cx - 3.4, cy - 3.4, 6.8);
+  });
+  return baseCard + subItem(main, mx, my, ms) + extra;
+}
+
+const EP_VESSELS = {
+  spiceJar: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + R(23, 12, 18, 7, 2.5, '#b67c44', 1.8) + R(21, 18, 22, 4, 1.5, '#d8e4ea', 1.6)
+    + P('M18 22 Q16 24 16 32 L16 50 Q16 55 22 55 L42 55 Q48 55 48 50 L48 32 Q48 24 46 22Z', '#eaf4f8', 2)
+    + P('M18 30 L46 30 L46 50 Q46 53 42 53 L22 53 Q18 53 18 50Z', col, 0) + F('M18 30 Q26 27 34 30 Q40 32 46 30 L46 35 L18 35Z', sec, 0.75)
+    + HL(20, 27, 2.5, 7, 0, 0.45) + epLabel(32, 24, 17, col, r, ids),
+  spiceTin: (col, sec, r, ids) => SHADOW(32, 57, 18, 3) + R(16, 18, 32, 36, 4, col, 2) + R(14, 14, 36, 7, 2.5, '#d8c49a', 1.8)
+    + R(18, 23, 28, 26, 2, sec, 1.2) + HL(19, 25, 2, 10, 0, 0.35) + epLabel(28, 24, 17, col, r, ids),
+  spiceMill: (col, sec, r, ids) => SHADOW(32, 57, 15, 3) + C(32, 11, 3.2, '#f2c14e', 1.5) + P('M21 18 Q24 13 32 13 Q40 13 43 18Z', '#b87a42', 1.8)
+    + P('M22 18 L42 18 L39 28 L44 52 Q44 55 32 55 Q20 55 20 52 L25 28Z', '#9a6030', 2) + R(23, 32, 18, 17, 2, col, 1.4)
+    + F('M24 33 L40 33 L40 37 L24 37Z', sec, 0.7) + epLabel(34, 20, 15, col, r, ids),
+  saltPot: (col, sec, r, ids) => SHADOW(32, 57, 18, 3) + E(32, 16, 11, 3.5, '#b67c44', 0, 1.8)
+    + P('M19 20 Q15 30 16 44 Q18 55 32 55 Q46 55 48 44 Q49 30 45 20Z', '#e8dfd0', 2) + F('M18 32 Q32 28 46 32 Q46 48 32 53 Q18 48 18 32Z', col, 0.9)
+    + C(25, 26, 2, sec, 0) + C(32, 24, 2.2, sec, 0) + C(39, 26, 2, sec, 0) + epLabel(32, 24, 17, col, r, ids),
+  saltCrock: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + R(24, 13, 16, 6, 2, '#c89658', 1.6)
+    + P('M20 19 L44 19 L47 51 Q47 55 32 55 Q17 55 17 51Z', '#eef6fa', 2)
+    + P('M19 27 Q26 24 32 27 Q39 29 45 27 L46 51 Q46 53 32 53 Q18 53 18 51Z', col, 0) + C(25, 30, 1.8, sec, 0) + C(37, 30, 1.8, sec, 0)
+    + HL(20, 28, 2.2, 8, 0, 0.5) + epLabel(32, 22, 16, col, r, ids),
+  saltBox: (col, sec, r, ids) => SHADOW(32, 57, 20, 3) + R(13, 24, 38, 29, 3, '#c8985a', 2) + P('M13 24 L20 15 L44 15 L51 24Z', '#dcb276', 1.8)
+    + R(17, 27, 30, 22, 2, col, 1.4) + C(21, 30, 1.8, sec, 0) + C(43, 30, 1.8, sec, 0) + epLabel(30, 24, 17, col, r, ids),
+  vinFlask: (col, sec, r, ids) => SHADOW(32, 57, 16, 3) + R(28, 8, 8, 6, 1.5, '#b67c44', 1.6)
+    + P('M27 14 L37 14 L37 22 Q48 28 48 42 Q48 55 32 55 Q16 55 16 42 Q16 28 27 22Z', '#eaf4f6', 2)
+    + P('M18 33 Q32 29 46 33 Q47 53 32 53 Q17 53 18 33Z', col, 0) + C(21, 46, 2.4, sec, 1) + C(43, 45, 2.2, sec, 1)
+    + HL(21, 31, 2.5, 6, -10, 0.45) + epLabel(34, 22, 16, col, r, ids),
+  vinWax: (col, sec, r, ids) => SHADOW(32, 57, 14, 3) + P('M27 8 L37 8 L37 18 Q35 16 32 19 Q29 16 27 18Z', '#b82c2c', 1.6)
+    + P('M27 16 L37 16 L38 24 Q44 28 44 35 L44 52 Q44 55 32 55 Q20 55 20 52 L20 35 Q20 28 26 24Z', col, 2)
+    + F('M22 27 Q32 24 42 27 L42 32 L22 32Z', sec, 0.55) + HL(23, 30, 2, 8, 0, 0.4) + epLabel(33, 20, 16, col, r, ids),
+  vinCarafe: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + C(32, 10, 4.5, '#e8f4fa', 1.6)
+    + P('M27 14 L37 14 L36 24 L46 44 Q48 55 32 55 Q16 55 18 44 L28 24Z', '#eaf4f8', 2)
+    + P('M22 35 L42 35 L45 45 Q46 53 32 53 Q18 53 19 45Z', col, 0) + HL(22, 37, 2.2, 6, 10, 0.45) + epLabel(36, 22, 15, col, r, ids),
+  oilCruet: (col, sec, r, ids) => SHADOW(32, 57, 16, 3) + P('M27 10 L35 10 L39 7 L36 14 L27 14Z', '#b67c44', 1.6)
+    + P('M41 26 Q52 28 50 40 Q48 47 42 46', 'none', 2.4)
+    + P('M27 14 L36 14 L37 22 Q45 27 45 40 Q45 55 32 55 Q19 55 19 40 Q19 27 26 22Z', '#eaf2e2', 2)
+    + P('M21 30 Q32 27 43 30 Q44 53 32 53 Q20 53 21 30Z', col, 0) + HL(22, 30, 2.2, 7, -8, 0.45) + epLabel(33, 20, 16, col, r, ids),
+  oilAmphora: (col, sec, r, ids) => SHADOW(32, 57, 16, 3) + P('M24 22 Q13 24 15 36 Q17 42 22 40 M40 22 Q51 24 49 36 Q47 42 42 40', 'none', 2.4)
+    + R(27, 9, 10, 5, 1.5, '#c08448', 1.6) + P('M26 14 L38 14 L37 21 Q46 27 44 41 Q42 54 32 55 Q22 54 20 41 Q18 27 27 21Z', col, 2)
+    + F('M22 28 Q32 24 42 28 L42 32 L22 32Z', sec, 0.7) + HL(23, 29, 2, 7, -10, 0.35) + epLabel(33, 20, 16, col, r, ids),
+  oilJug: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + P('M43 24 Q53 26 51 39 Q49 46 43 45', 'none', 2.6)
+    + R(26, 10, 12, 5, 1.5, '#8c562c', 1.6) + P('M25 15 L39 15 L39 22 Q47 28 46 44 Q45 55 32 55 Q19 55 18 44 Q17 28 25 22Z', '#c87e42', 2)
+    + P('M20 30 Q32 26 44 30 Q45 45 43 51 Q32 54 21 51 Q19 45 20 30Z', col, 0) + C(27, 25, 2, sec, 0) + C(37, 25, 2, sec, 0)
+    + epLabel(34, 22, 16, col, r, ids),
+};
+
+function renderEpicerieSvg({ kind, base, vessel, ings = [], cuvee = false, classic = false, stars = 0 }) {
+  const E = DATA.epicerie;
+  const kDef = E.kinds[kind] || E.kinds.spices;
+  const bDef = kDef.bases.find(x => x.id === base) || kDef.bases[0];
+  const ids = ings.length ? ings : bDef.item ? [bDef.item] : [];
+  const col = (ids[0] && E.ings[ids[0]]?.col) || bDef.col || '#c88438';
+  const sec = (ids[1] && E.ings[ids[1]]?.col) || bDef.col || '#e8c47a';
+  const fn = EP_VESSELS[vessel] || EP_VESSELS[kDef.vessels[0]] || EP_VESSELS.spiceJar;
+  const badge = cuvee ? C(49, 15, 5.5, '#f2c14e', 1.4) + C(49, 15, 2, '#fff8d6', 0) : '';
+  const st = stars ? [0, 1, 2].map(k => (k < stars ? P(`M${26 + k * 6} 55 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3Z`, '#ffd23f', 0.8) : '')).join('') : '';
+  return svgWrap(fn(col, sec, !!(classic || cuvee), ids) + badge + st);
+}
+
+function evalEpicerie(kind, baseId, ings, cuvee) {
+  const E = DATA.epicerie;
+  const kDef = E.kinds[kind] || E.kinds.spices;
+  const bDef = kDef.bases.find(x => x.id === baseId) || kDef.bases[0];
+  const terroirs = [...new Set(ings.map(id => E.ings[id]?.terroir).filter(Boolean))];
+  const terroirMult = terroirs.length >= 3 ? 1.3 : terroirs.length === 2 ? 1.15 : 1;
+  const classic = E.classics.find(c => c.kind === kind && c.need.every(id => ings.includes(id))) || null;
+  const notes = [bDef.note, ...ings.map(id => E.ings[id]?.note ?? 0)];
+  let pair = null;
+  for (let i = 0; i < notes.length && !pair; i++) {
+    for (let j = i + 1; j < notes.length && !pair; j++) {
+      const a = Math.min(notes[i], notes[j]), b = Math.max(notes[i], notes[j]);
+      if (E.pairs.some(([x, y]) => x === a && y === b)) pair = [a, b];
+    }
+  }
+  const reasons = [];
+  let stars = ings.length ? 1 : 0;
+  if (ings.length) {
+    if (pair) { stars += 1; reasons.push(`Accord ${E.notes[pair[0]].toLowerCase()} & ${E.notes[pair[1]].toLowerCase()}.`); }
+    if (terroirs.length >= 3) { stars += 1; reasons.push(`Terroirs croisés (${terroirs.length} régions : +30 % valeur).`); }
+    else if (terroirs.length === 2) { stars += 1; reasons.push('Terroirs croisés (2 régions : +15 % valeur).'); }
+    if (classic) { stars = 3; reasons.unshift(`Grand Classique : ${classic.name} (+20 % valeur).`); }
+    stars = Math.max(1, Math.min(3, stars));
+  } else {
+    reasons.push('Sélectionnez 1 à 3 aromates des 6 terroirs.');
+  }
+  const HARM = [1, 1.0, 1.18, 1.38];
+  const costItems = {};
+  if (bDef.item) costItems[bDef.item] = (costItems[bDef.item] || 0) + (bDef.qty || 1);
+  let rawVal = bDef.coins ? bDef.coins : (DATA.items[bDef.item]?.sell || 40) * (bDef.qty || 1);
+  for (const id of ings) {
+    const qty = E.ings[id]?.qty || 1;
+    costItems[id] = (costItems[id] || 0) + qty;
+    rawVal += (DATA.items[id]?.sell || 35) * qty;
+  }
+  const baseVal = Math.max(75, Math.round((rawVal * kDef.baseMult * HARM[stars] * (classic ? 1.2 : 1) * terroirMult) / kDef.batch / 5) * 5);
+  const finalVal = Math.round((baseVal * (cuvee ? 1.25 : 1)) / 5) * 5;
+  const mainName = ings.length ? (DATA.items[ings[0]]?.name || ings[0]).toLowerCase() : '';
+  const name = classic ? classic.name : mainName ? `${kind === 'salts' ? bDef.name : kDef.full} · ${mainName}` : kDef.full;
+  return { kDef, bDef, terroirs, terroirMult, classic, stars, reasons, costItems, costCoins: bDef.coins || 0, baseVal, finalVal, name };
+}
+
 function renderEpicerie() {
   const E = DATA.epicerie;
-  const kind = S.epKind || 'spices';
-  const kDef = E.kinds[kind] || E.kinds.spices;
+  const kind = E.kindIds.includes(S.epKind) ? S.epKind : 'spices';
+  const kDef = E.kinds[kind];
+  if (!kDef.bases.some(b => b.id === S.epBase)) S.epBase = kDef.bases[0].id;
+  if (!kDef.vessels.includes(S.epVessel)) S.epVessel = kDef.vessels[0];
+  if (S.epIngs.length > kDef.maxIngs) S.epIngs = S.epIngs.slice(0, kDef.maxIngs);
+
+  const ev = evalEpicerie(kind, S.epBase, S.epIngs, S.epCuvee);
+  const svgStr = renderEpicerieSvg({ kind, base: S.epBase, vessel: S.epVessel, ings: S.epIngs, cuvee: S.epCuvee, classic: !!ev.classic, stars: ev.stars });
+  window.__lastEpSvg = svgStr;
+
   const classics = E.classics.filter(c => c.kind === kind);
-  const vesselsHtml = kDef.vessels.map(vId => {
-    const v = E.vessels[vId];
-    return `<div class="panel rounded-xl p-3 flex flex-col items-center gap-1.5 text-center">
-      <div class="w-14 h-14">${v.svg}</div>
-      <div class="text-xs font-semibold">${esc(v.name)}</div>
-    </div>`;
-  }).join('');
-  const classicsHtml = classics.map(c => {
-    const ings = c.need.map(id => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs chip">${itemSvg(id, 'w-4 h-4')}${esc(DATA.items[id]?.name || id)}</span>`).join(' ');
-    return `<div class="panel rounded-xl p-3 flex flex-col gap-1.5">
-      <div class="font-semibold text-sm">${esc(c.name)}</div>
-      <div class="flex flex-wrap gap-1">${ings}</div>
-    </div>`;
-  }).join('');
-  const terroirsHtml = E.terroirIds.map(tid => {
-    const t = E.terroirs[tid];
-    const ids = E.ingIds.filter(id => E.ings[id].terroir === tid);
-    return `<div class="panel rounded-xl p-3">
-      <div class="font-semibold text-sm mb-2 flex items-center gap-2"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${t.col}"></span>${esc(t.name)} <span class="text-xs muted">(${ids.length})</span></div>
-      <div class="flex flex-wrap gap-1.5">${ids.map(id => {
-        const m = E.ings[id];
-        return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs chip">${itemSvg(id, 'w-4 h-4')}${esc(DATA.items[id]?.name || id)} <small class="muted">· ${esc(E.notes[m.note])}</small></span>`;
-      }).join('')}</div>
-    </div>`;
-  }).join('');
-  $('#main').innerHTML = `<div class="space-y-4">
-    <div class="panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="text-lg font-bold">L’Épicerie fine <span class="text-xs font-normal muted">dès le niveau ${E.lvl}</span></h2>
-        <p class="text-xs muted">4 métiers · 12 contenants · ${E.ingIds.length} aromates des 6 terroirs · ${E.classics.length} Grands Classiques · Bonus Terroirs croisés (+15 % / +30 %) &amp; Cuvée d’épicier (+25 %, +1 qualité)</p>
-      </div>
-      <div class="flex flex-wrap gap-1.5" id="ep-kinds">${E.kindIds.map(id => `<button data-ek="${id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${id === kind ? 'btn-pri' : 'btn-sec'}">${esc(E.kinds[id].name)}</button>`).join('')}</div>
-    </div>
-    <div class="grid md:grid-cols-2 gap-4">
-      <div class="space-y-3">
-        <div class="panel rounded-2xl p-4 space-y-2">
-          <h3 class="font-bold text-sm">${esc(kDef.full)} — Bases &amp; Contenants</h3>
-          <p class="text-xs muted">${esc(kDef.desc)}</p>
-          <div class="flex flex-wrap gap-1.5">${kDef.bases.map(b => `<span class="px-2.5 py-1 rounded-lg text-xs chip">${esc(b.name)}${b.coins ? ` (${fmt(b.coins)} p.)` : ` (×${b.qty})`}${b.lvl ? ` · niv. ${b.lvl}` : ''}</span>`).join('')}</div>
-          <div class="grid grid-cols-3 gap-2 pt-2">${vesselsHtml}</div>
+  const q = norm(S.epQ);
+  const filteredIngs = E.ingIds
+    .filter(id => S.epTerroir === 'all' || E.ings[id].terroir === S.epTerroir)
+    .filter(id => !q || norm(DATA.items[id]?.name || id).includes(q) || norm(E.terroirs[E.ings[id].terroir]?.name || '').includes(q) || norm(E.notes[E.ings[id].note] || '').includes(q))
+    .sort((a, b) => (DATA.items[a]?.name || a).localeCompare(DATA.items[b]?.name || b, 'fr'));
+
+  $('#main').innerHTML = `
+    <div class="space-y-4">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="ep-kinds">
+          ${E.kindIds.map(id => `<button data-ek="${id}" class="pill ${id === kind ? 'active' : ''} text-xs px-3 py-1.5 rounded-full cursor-pointer">${esc(E.kinds[id].name)} (${E.kinds[id].batch} u. · max ${E.kinds[id].maxIngs} arom.)</button>`).join('')}
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <label class="flex items-center gap-1.5 cursor-pointer surf px-2.5 py-1.5 rounded-lg">
+            <input id="ep-cuvee" type="checkbox" ${S.epCuvee ? 'checked' : ''} />
+            <span>Cuvée d’épicier (« Agiter » : +25 % · +1 qual.)</span>
+          </label>
+          <button id="ep-clear" class="btn-sec px-3 py-1.5 rounded-lg cursor-pointer">Vider</button>
         </div>
       </div>
-      <div class="panel rounded-2xl p-4 space-y-2">
-        <h3 class="font-bold text-sm">Grands Classiques · ${esc(kDef.name)} (${classics.length})</h3>
-        <div class="grid sm:grid-cols-2 gap-2">${classicsHtml}</div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 card rounded-xl p-5 space-y-4">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-44 h-44 checker rounded-2xl border border-[var(--border,#e2d8c5)] p-4 spr-box">${svgStr}</div>
+            <h2 class="text-lg font-bold mt-3">${esc(ev.name)}</h2>
+            <div class="text-xl tracking-widest mt-1">${[1,2,3].map(i => `<span style="color:${i <= ev.stars ? '#e5a417' : 'rgba(128,128,128,.3)'}">★</span>`).join('')}</div>
+            ${ev.classic ? `<div class="mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">Grand Classique : ${esc(ev.classic.name)}</div>` : ''}
+            ${ev.terroirs.length ? `<div class="mt-2 flex flex-wrap justify-center gap-1.5">${ev.terroirs.map(tid => {
+              const t = E.terroirs[tid];
+              return `<span class="surf rounded-full px-2.5 py-0.5 text-[11px] font-semibold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${t.col}"></span>${esc(t.name)}</span>`;
+            }).join('')}</div>` : ''}
+            <button onclick="copyText(window.__lastEpSvg, 'SVG du contenant copié !')" class="btn-sec text-xs px-3 py-1 rounded-lg mt-2 cursor-pointer">Copier le SVG</button>
+          </div>
+
+          <div class="surf rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-bold">${esc(kDef.full)} · Débloqué niv. ${E.lvl}</div>
+            <div class="muted">${esc(kDef.desc)}</div>
+            ${ev.reasons.map(r => `<div class="muted">• ${esc(r)}</div>`).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Valeur / unité (${S.epCuvee ? 'Cuvée' : 'Standard'})</div>
+              <div class="text-base font-bold mt-0.5">${fmt(ev.finalVal)} pièces</div>
+              <div class="text-[11px] muted">Lot de ${kDef.batch} unités · ${fmtDur(kDef.time)}</div>
+            </div>
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Coût du lot</div>
+              <div class="mt-1 flex flex-wrap gap-1">
+                ${ev.costCoins ? `<span class="card rounded px-1.5 py-0.5">${fmt(ev.costCoins)} pièces</span>` : ''}
+                ${Object.entries(ev.costItems).map(([id, n]) => `<span class="card rounded px-1.5 py-0.5 inline-flex items-center gap-1"><span class="w-3.5 h-3.5 spr-box inline-block">${itemSvg(id)}</span>${n} ${esc(DATA.items[id]?.name?.toLowerCase() || id)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="card rounded-xl p-4 space-y-3 text-xs">
+            <div>
+              <div class="font-bold mb-1.5">1. Base du mélange (${esc(ev.bDef.name)})</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${kDef.bases.map(b => `<button data-eb="${b.id}" class="pill ${S.epBase === b.id ? 'active' : ''} rounded-lg px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer">
+                  <span class="w-3.5 h-3.5 rounded-full border border-black/25" style="background:${b.col}"></span>
+                  <span>${esc(b.name)}</span>
+                  <span class="opacity-75">${b.coins ? `${fmt(b.coins)} p.` : `×${b.qty}`}${b.lvl ? ` · niv. ${b.lvl}` : ''}</span>
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold mb-1.5">2. Contenant artisanal (étiquette illustrée en direct)</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${kDef.vessels.map(vId => `<button data-ev="${vId}" class="pill ${S.epVessel === vId ? 'active' : ''} rounded-lg p-2 flex flex-col items-center gap-1 cursor-pointer">
+                  <span class="w-12 h-12 spr-box">${renderEpicerieSvg({ kind, base: S.epBase, vessel: vId, ings: S.epIngs, cuvee: S.epCuvee, classic: !!ev.classic, stars: ev.stars })}</span>
+                  <span class="font-semibold text-center">${esc(E.vessels[vId].name)}</span>
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold mb-1.5">Grands Classiques · ${esc(kDef.name)} (${classics.length} / ${E.classics.length} · Ruban à ${E.carnet.ribbonAt}/${E.classics.length})</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${classics.map(c => `<button data-ecls="${c.id}" class="btn-sec px-2.5 py-1 rounded-lg cursor-pointer" title="${esc(c.need.map(id => DATA.items[id]?.name || id).join(' + '))}">${esc(c.name)}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="card rounded-xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold">Aromates des 6 terroirs (${S.epIngs.length} / ${kDef.maxIngs})</span>
+              <input id="ep-q" type="search" value="${esc(S.epQ)}" placeholder="Chercher un aromate, terroir ou note…" class="surf rounded-lg px-2.5 py-1 w-52 outline-none" />
+            </div>
+            ${S.epIngs.length ? `<div class="flex flex-wrap gap-2">${S.epIngs.map((id, idx) => `<div class="surf rounded-lg px-2.5 py-1.5 flex items-center gap-2">
+              <span class="w-6 h-6 spr-box inline-block">${itemSvg(id)}</span>
+              <span class="font-semibold">${esc(DATA.items[id]?.name || id)}</span>
+              <span class="w-2 h-2 rounded-full" style="background:${E.terroirs[E.ings[id].terroir].col}"></span>
+              <button data-erm="${idx}" class="muted hover:text-red-500 font-bold px-1 cursor-pointer">✕</button>
+            </div>`).join('')}</div>` : '<div class="muted">Sélectionnez 1 à 3 aromates ci-dessous (marier 2 ou 3 régions donne +15 % / +30 %).</div>'}
+            <div class="flex flex-wrap gap-1.5" id="ep-terroirs">
+              <button data-et="all" class="pill ${S.epTerroir === 'all' ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">Tous (${E.ingIds.length})</button>
+              ${E.terroirIds.map(tid => {
+                const t = E.terroirs[tid];
+                const cnt = E.ingIds.filter(id => E.ings[id].terroir === tid).length;
+                return `<button data-et="${tid}" class="pill ${S.epTerroir === tid ? 'active' : ''} px-2.5 py-1 rounded-full flex items-center gap-1.5 cursor-pointer">
+                  <span class="w-2 h-2 rounded-full" style="background:${t.col}"></span>${esc(t.name)} (${cnt})
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 max-h-64 overflow-y-auto pr-1">
+              ${filteredIngs.map(id => {
+                const m = E.ings[id];
+                const t = E.terroirs[m.terroir];
+                const picked = S.epIngs.includes(id);
+                return `<button data-eadd="${id}" ${picked || S.epIngs.length >= kDef.maxIngs ? 'disabled' : ''} class="${picked ? 'opacity-45' : 'hover:shadow cursor-pointer'} surf rounded-lg p-1.5 flex items-center gap-1.5 text-left">
+                  <span class="w-7 h-7 spr-box shrink-0">${itemSvg(id)}</span>
+                  <div class="min-w-0">
+                    <div class="font-medium truncate">${esc(DATA.items[id]?.name || id)}</div>
+                    <div class="text-[10px] muted flex items-center gap-1 truncate"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${t.col}"></span>${esc(E.notes[m.note])} · ${esc(t.name)}</div>
+                  </div>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">${terroirsHtml}</div>
-  </div>`;
+  `;
+
   $$('#ep-kinds button').forEach(b => b.onclick = () => { S.epKind = b.dataset.ek; renderEpicerie(); });
+  $$('[data-eb]').forEach(b => b.onclick = () => { S.epBase = b.dataset.eb; renderEpicerie(); });
+  $$('[data-ev]').forEach(b => b.onclick = () => { S.epVessel = b.dataset.ev; renderEpicerie(); });
+  $$('[data-erm]').forEach(b => b.onclick = () => { S.epIngs.splice(+b.dataset.erm, 1); renderEpicerie(); });
+  $$('[data-eadd]').forEach(b => b.onclick = () => { if (S.epIngs.length < kDef.maxIngs && !S.epIngs.includes(b.dataset.eadd)) { S.epIngs.push(b.dataset.eadd); renderEpicerie(); } });
+  $$('[data-ecls]').forEach(b => b.onclick = () => {
+    const cl = E.classics.find(x => x.id === b.dataset.ecls);
+    if (cl) { S.epIngs = [...cl.need]; renderEpicerie(); }
+  });
+  $$('#ep-terroirs button').forEach(b => b.onclick = () => { S.epTerroir = b.dataset.et; renderEpicerie(); });
+  $('#ep-cuvee').onchange = e => { S.epCuvee = e.target.checked; renderEpicerie(); };
+  $('#ep-clear').onclick = () => { S.epIngs = []; renderEpicerie(); };
+  const eq = $('#ep-q');
+  if (eq) eq.oninput = e => { S.epQ = e.target.value; renderEpicerie(); $('#ep-q').focus(); $('#ep-q').setSelectionRange(S.epQ.length, S.epQ.length); };
 }
 
 function renderActiveTab() {

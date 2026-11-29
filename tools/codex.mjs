@@ -93,9 +93,10 @@ import {
     EPICERIE_VESSELS,
     EPICERIE_INGS,
     EPICERIE_ING_IDS,
+    EPICERIE_PAIRS,
     EPICERIE_CLASSICS,
+    EPICERIE_CARNET,
 } from '../src/data/epicerie.js';
-import { epicerieSvg } from '../src/art/epicerie.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
@@ -205,6 +206,7 @@ const data = {
                 ...(i.asie ? { asie: true } : {}),
                 ...(i.ghOnly ? { ghOnly: true } : {}),
                 ...(i.sea ? { sea: true } : {}),
+                ...(i.champi ? { champi: true } : {}),
                 ...(i.exotic ? { exotic: true } : {}),
                 ...(i.box ? { box: true } : {}),
                 ...(i.needProject ? { needProject: i.needProject } : {}),
@@ -290,22 +292,12 @@ const data = {
         terroirIds: EPICERIE_TERROIR_IDS,
         kinds: EPICERIE_KINDS,
         kindIds: EPICERIE_KIND_IDS,
-        vessels: Object.fromEntries(
-            Object.entries(EPICERIE_VESSELS).map(([id, v]) => {
-                const sample =
-                    v.kind === 'spices'
-                        ? ['cinnamon', 'nutmeg', 'starAnise']
-                        : v.kind === 'salts'
-                          ? ['truffle', 'thyme']
-                          : v.kind === 'vinegars'
-                            ? ['raspberry', 'fig']
-                            : ['truffle', 'cepe', 'garlic'];
-                return [id, { ...v, svg: epicerieSvg({ kind: v.kind, vessel: id, ings: sample, cuvee: false, stars: 3 }) }];
-            }),
-        ),
+        vessels: EPICERIE_VESSELS,
         ings: EPICERIE_INGS,
         ingIds: EPICERIE_ING_IDS,
+        pairs: EPICERIE_PAIRS,
         classics: EPICERIE_CLASSICS,
+        carnet: { steps: EPICERIE_CARNET.steps, ribbonAt: EPICERIE_CARNET.ribbonAt },
     },
     confiserie: {
         lvl: CONF_LVL,
