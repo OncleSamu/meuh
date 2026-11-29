@@ -17,6 +17,7 @@ import { blocks, actions, esc } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { btn, timer, bar, tip15, empty } from '../kit.js';
 import { defineSheet, closeSheet, sheetOpts } from '../sheets.js';
+import { ui } from '../app.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const costOf = c =>
@@ -58,6 +59,7 @@ function bedCard(sl, idx, lastPick, t) {
     const sub = CHAMPI_SUBSTRATES[sl.sub] || CHAMPI_SUBSTRATES.compost;
     const ready = G.champiSlotReady(sl, t);
     const fav = sp.fav === sl.sub;
+    const v = sl.v ? G.variety(sl.v) : null;
     const pct = ready ? 1 : Math.max(0.04, Math.min(0.99, (t - sl.start) / Math.max(1, sl.readyAt - sl.start)));
     return `<div class="ch-bed${ready ? ' ready' : ''}" style="--sub-col:${sub.color}">
         <div class="ch-bed-top">
@@ -65,7 +67,7 @@ function bedCard(sl, idx, lastPick, t) {
             ${flushPips(sl.flush, sl.maxFlushes)}
         </div>
         <div class="ch-bed-art${ready ? ' ripe' : ' growing'}">${art('item', sp.id)}</div>
-        <b>${esc(sp.name)}</b>
+        <b>${v ? `${ico(['ui', 'flowers'])}${esc(G.varName(v))}` : esc(sp.name)}</b>
         <small>Volée ${sl.flush}/${sl.maxFlushes}${ready ? ' · prête !' : ` · ${timer(sl.readyAt)}`}</small>
         ${ready ? '' : bar(pct)}
         <div class="ch-bed-acts">
@@ -178,18 +180,30 @@ export function renderChampi(el) {
     ]);
 }
 
-// Tiroir d'ensemencement (choisir une espèce parmi 12 et un substrat parmi 5)
+// Tiroir d'ensemencement (choisir une espèce parmi 12, une souche du labo si dispo, et un substrat parmi 5)
 defineSheet('champiPlant', {
     title: `${ico(['ui', 'champi'])}Ensemencer une meule`,
     open(o) {
         o.i = +o.i;
         const c = G.ensureChampi();
-        o.sp = (c.lastPick && G.champiSpeciesUnlocked(c.lastPick.sp) && c.lastPick.sp) || CHAMPI_SPECIES[0].id;
-        o.sub = (c.lastPick && c.lastPick.sub) || CHAMPI_BY_ID[o.sp].fav;
+        const pre = ui.sel.chVar ? G.variety(ui.sel.chVar) : null;
+        if (pre && CHAMPI_BY_ID[pre.base] && G.champiSpeciesUnlocked(pre.base) && G.canUseVarSeed(pre.id)) {
+            o.sp = pre.base;
+            o.v = pre.id;
+            o.sub = CHAMPI_BY_ID[o.sp].fav;
+            delete ui.sel.chVar;
+        } else {
+            o.sp = (c.lastPick && G.champiSpeciesUnlocked(c.lastPick.sp) && c.lastPick.sp) || CHAMPI_SPECIES[0].id;
+            o.sub = (c.lastPick && c.lastPick.sub) || CHAMPI_BY_ID[o.sp].fav;
+            o.v = c.lastPick && c.lastPick.v && G.canUseVarSeed(c.lastPick.v) && G.variety(c.lastPick.v)?.base === o.sp ? c.lastPick.v : null;
+        }
     },
     render(o) {
         const sp = CHAMPI_BY_ID[o.sp] || CHAMPI_SPECIES[0];
         const sub = CHAMPI_SUBSTRATES[o.sub] || CHAMPI_SUBSTRATES.compost;
+        const strains = G.varieties().filter(v => v.base === sp.id && G.canUseVarSeed(v.id));
+        if (o.v && !strains.some(v => v.id === o.v)) o.v = null;
+        const selVar = o.v ? G.variety(o.v) : null;
         const spRows = CHAMPI_SPECIES.map(s => {
             const unlocked = G.champiSpeciesUnlocked(s.id);
             return `<button class="ch-pick${o.sp === s.id ? ' on' : ''}${unlocked ? '' : ' locked'}" data-act="chPickSp" data-id="${s.id}" ${unlocked ? '' : 'disabled'}>
@@ -198,6 +212,31 @@ defineSheet('champiPlant', {
                 <small>${unlocked ? `${fmt(s.sell)}${COIN()} · ${CHAMPI_SUBSTRATES[s.fav].short}` : `Niveau ${s.lvl}`}</small>
             </button>`;
         }).join('');
+        const strainSec = strains.length
+            ? `<div class="ch-sheet-sec"><b>${ico(['ui', 'flowers'])}Souche du laboratoire</b><div class="ch-sub-list">
+                <button class="ch-sub-opt${!o.v ? ' on' : ''}" data-act="chPickVar" data-id="">
+                    <span class="row-main"><b>Espèce sauvage</b><small>${esc(sp.name)} classique</small></span>
+                </button>
+                ${strains
+                    .map(v => {
+                        const sc = (state.genetics && state.genetics.seeds[v.id]) || 0;
+                        const mult = String(Math.round(G.varietyMult(v) * 100) / 100).replace('.', ',');
+                        const bonus = [
+                            `prix ×${mult}`,
+                            G.varGrowth(v.id) > 1.01 ? `vitesse +${Math.round((G.varGrowth(v.id) - 1) * 100)} %` : '',
+                            G.varTraitOf(v.id, 'regrow') >= 1 ? '+1 volée' : '',
+                            G.varThirst(v.id) < 0.99 ? 'tolère le sec' : '',
+                        ]
+                            .filter(Boolean)
+                            .join(' · ');
+                        return `<button class="ch-sub-opt${o.v === v.id ? ' on' : ''}" data-act="chPickVar" data-id="${v.id}">
+                            <span class="row-main"><b>${esc(G.varName(v))}</b><small>${bonus}</small></span>
+                            <span class="cost"><span class="ok">${sc > 0 ? `${sc} sp.` : `${fmt(G.seedPrice(v))}${COIN()}`}</span></span>
+                        </button>`;
+                    })
+                    .join('')}
+            </div></div>`
+            : '';
         const subRows = CHAMPI_SUB_IDS.map(id => {
             const sd = CHAMPI_SUBSTRATES[id];
             const ok = G.champiCanSub(id);
@@ -208,18 +247,20 @@ defineSheet('champiPlant', {
                 <span class="cost">${subCostHtml(sd)}</span>
             </button>`;
         }).join('');
-        const flushes = G.champiMaxFlushes(sp.id, sub.id);
-        const dur = G.champiGrowMs(sp.id, sub.id) / 1000;
+        const flushes = G.champiMaxFlushes(sp.id, sub.id, o.v);
+        const dur = G.champiGrowMs(sp.id, sub.id, now(), o.v) / 1000;
+        const unitSell = selVar ? G.varietyPrice(selVar) : sp.sell;
         const summary = `<div class="card ch-sum">
-            <div class="card-head">${art('item', sp.id)}<div class="card-main"><div class="card-title">${esc(sp.name)} · ${sub.short}</div>
-            <div class="card-sub">${flushes} volées · ${formatDuration(dur)} par volée · ${sp.qty[0] + (sub.qtyBonus || 0)}–${sp.qty[1] + (sub.qtyBonus || 0)} pcs/volée · ${fmt(sp.sell)}${COIN()} l’unité</div></div></div>
+            <div class="card-head">${art('item', sp.id)}<div class="card-main"><div class="card-title">${selVar ? esc(G.varName(selVar)) : esc(sp.name)} · ${sub.short}</div>
+            <div class="card-sub">${flushes} volées · ${formatDuration(dur)} par volée · ${sp.qty[0] + (sub.qtyBonus || 0)}–${sp.qty[1] + (sub.qtyBonus || 0)} pcs/volée · ${fmt(unitSell)}${COIN()} l’unité</div></div></div>
         </div>`;
         return `<div class="ch-sheet-sec"><b>1. Choisir l’espèce (12)</b><div class="ch-pick-grid">${spRows}</div></div>
+            ${strainSec}
             <div class="ch-sheet-sec"><b>2. Choisir le substrat</b><div class="ch-sub-list">${subRows}</div></div>
             ${summary}`;
     },
     foot(o) {
-        const ok = G.champiSpeciesUnlocked(o.sp) && G.champiCanSub(o.sub);
+        const ok = G.champiSpeciesUnlocked(o.sp) && G.champiCanSub(o.sub) && (!o.v || G.canUseVarSeed(o.v));
         return btn('Ensemencer la meule', { act: 'chDoPlant', kind: 'green', wide: true, size: 'lg', disabled: !ok });
     },
 });
@@ -235,21 +276,27 @@ export function setupChampi() {
         champiClear: (el, d) => G.champiClear(+d.i),
         champiQuick: (el, d) => {
             const c = G.ensureChampi();
-            if (c.lastPick) G.champiPlant(+d.i, c.lastPick.sp, c.lastPick.sub, el);
+            if (!c.lastPick) return;
+            const v = c.lastPick.v && G.canUseVarSeed(c.lastPick.v) ? c.lastPick.v : null;
+            G.champiPlant(+d.i, c.lastPick.sp, c.lastPick.sub, el, v);
         },
         champiClaim: (el, d) => G.champiClaimCarnet(+d.idx, el),
         chPickSp: (el, d) => {
             const o = sheetOpts('champiPlant');
             o.sp = d.id;
+            o.v = null;
             const sp = CHAMPI_BY_ID[d.id];
             if (sp && G.champiCanSub(sp.fav)) o.sub = sp.fav;
+        },
+        chPickVar: (el, d) => {
+            sheetOpts('champiPlant').v = d.id || null;
         },
         chPickSub: (el, d) => {
             sheetOpts('champiPlant').sub = d.id;
         },
         chDoPlant: el => {
             const o = sheetOpts('champiPlant');
-            if (G.champiPlant(o.i, o.sp, o.sub, el)) closeSheet('champiPlant');
+            if (G.champiPlant(o.i, o.sp, o.sub, el, o.v || null)) closeSheet('champiPlant');
         },
     });
 }

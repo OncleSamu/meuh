@@ -20,7 +20,7 @@ import { cropRate, season, weather, dayInSeason } from './world.js';
 import { masterySpeed, addMastery } from './mastery.js';
 import { barnBlocked, rollRare } from './barn.js';
 import { storyOk } from './story.js';
-import { preferSeed, harvestVariety, varRank, varExtra } from './genetics.js';
+import { preferSeed, harvestVariety, varRank, varExtra, varGrowth, useVarSeed } from './genetics.js';
 import { collect, record } from './book.js';
 import { addQuality, ascend } from './farm.js';
 import { eventProgress } from './events.js';
@@ -144,7 +144,9 @@ export const treeRate = t =>
     careRate(t) *
     seasonMult(t) *
     (treeStage(t) === 'old' ? ORCHARD.oldRate : 1);
-export const fruitTime = t => (ITEMS[t.id].time * ORCHARD.fruitRate * orchardRate() * (graftOf(t) && graftOf(t).slow ? graftOf(t).slow : 1)) / speedMult();
+export const fruitTime = t =>
+    (ITEMS[t.id].time * ORCHARD.fruitRate * orchardRate() * (graftOf(t) && graftOf(t).slow ? graftOf(t).slow : 1)) /
+    (speedMult() * (t.v ? varGrowth(t.v) : 1));
 export const treeGrowPct = t => Math.min(1, t.age / ITEMS[t.id].time);
 export const treeFruitPct = t => Math.min(1, t.prog / fruitTime(t));
 // secondes réelles avant le prochain événement (adulte, ou fruit suivant)
@@ -222,7 +224,7 @@ export function buySlot(at, z = 'farm') {
 }
 
 // planter un arbre : un plant du stock, sinon acheté sur place
-export function plantTree(k, id, at, z = 'farm') {
+export function plantTree(k, id, at, z = 'farm', forcedVid = null) {
     const slot = slotsOf(z)[k],
         d = ITEMS[id];
     if (!slot || !slot.open || slot.tree || !d || d.type !== 'tree') return false;
@@ -239,7 +241,15 @@ export function plantTree(k, id, at, z = 'farm') {
         sfx('error');
         return false;
     }
-    if (state.seeds[id] > 0) state.seeds[id]--;
+    let vid = null;
+    if (forcedVid) {
+        if (!useVarSeed(forcedVid)) {
+            toast('Il manque une graine de cette variété du laboratoire', ['ui', 'flowers']);
+            sfx('error');
+            return false;
+        }
+        vid = forcedVid;
+    } else if (state.seeds[id] > 0) state.seeds[id]--;
     else if (state.money >= d.cost) {
         spend(d.cost);
         float(at, [`-${fmt(d.cost)}`, COIN], 'bad', -14);
@@ -249,10 +259,10 @@ export function plantTree(k, id, at, z = 'farm') {
         return false;
     }
     slot.tree = { id, age: 0, drops: 0, ground: 0, prog: 0, gq: 0 };
-    const vid = preferSeed(id);
+    if (!vid) vid = preferSeed(id);
     if (vid) {
         slot.tree.v = vid;
-        toast('Un cépage de votre labo !', ['item', id]);
+        toast(id === 'grape' ? 'Un cépage de votre labo !' : 'Une variété de votre labo !', ['item', id]);
     }
     if (z === 'farm' && state.level >= REMARK.lvl && Math.random() < REMARK.chance) {
         slot.tree.rem = Math.random() < 0.5 ? 'gold' : 'twin';

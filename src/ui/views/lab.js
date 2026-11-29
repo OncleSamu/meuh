@@ -28,7 +28,8 @@ const pct = x => `${Math.round(x * 100)} %`;
 // ---------------- petits morceaux ----------------
 // le dessin d'une variété : le produit de son espèce de forme, avec son apparence
 export const varArt = v => genWrap(art('item', v.g.form), v.g);
-export const varPlantArt = (v, stage = 2) => genWrap(art('plant', `${v.g.form}:${stage}`), v.g);
+export const varPlantArt = (v, stage = 2) =>
+    genWrap(G.varKind(v.g.form) === 'champi' ? art('item', v.g.form) : art('plant', `${v.g.form}:${stage}`), v.g);
 const parentArt = p => {
     const v = G.variety(p);
     return v ? varArt(v) : art('item', p);
@@ -428,16 +429,33 @@ defineSheet('parentPick', {
                 .join(' ');
             return `<button class="pick-cell" data-act="setParent" data-kind="plant" data-slot="${o.slot}" data-id="${p}"><span class="pc-art">${parentArt(p)}</span><b>${v ? esc(G.varName(v)) : ITEMS[p].name}</b><small>${fl || '—'}</small></button>`;
         };
-        // 1.64.3 : une longue liste : une recherche (variété ou espèce), le tri des variétés par espèce, et des pages
+        // 1.64.3 : recherche + tri par espèce + 1.186 : filtre par famille (Champs / Verger / Champis)
         const q = queryOf('pp');
-        const vObjs = vars.map(p => G.variety(p));
+        const kindF = filterOf('ppKind', 'all');
+        const hasTree = wild.some(p => G.varKind(p) === 'tree');
+        const hasChampi = wild.some(p => G.varKind(p) === 'champi');
+        const kindChips =
+            hasTree || hasChampi
+                ? filterChips(
+                      'ppKind',
+                      [
+                          ['all', 'Toutes'],
+                          ['crop', 'Champs'],
+                          ...(hasTree ? [['tree', 'Verger']] : []),
+                          ...(hasChampi ? [['champi', 'Champis']] : []),
+                      ],
+                      kindF,
+                  )
+                : '';
+        const matchKind = baseId => kindF === 'all' || G.varKind(baseId) === kindF;
+        const vObjs = vars.map(p => G.variety(p)).filter(v => matchKind(v.base));
         const { f, list: vList, chips } = byBase('pp', vObjs);
         const vf = vList.filter(v => matchQ(q, G.varName(v), ITEMS[v.base].name));
-        const wf = wild.filter(p => matchQ(q, ITEMS[p].name) && (f === 'all' || f === 'fixed' || p === f));
-        const vpg = page('pp:v:' + f, vf, 18),
-            wpg = page('pp:w:' + f, wf, 18);
+        const wf = wild.filter(p => matchKind(p) && matchQ(q, ITEMS[p].name) && (f === 'all' || f === 'fixed' || p === f));
+        const vpg = page('pp:v:' + kindF + ':' + f, vf, 18),
+            wpg = page('pp:w:' + kindF + ':' + f, wf, 18);
         return [
-            ['tools', (list.length > 24 ? searchBox('pp', 'Chercher une plante') : '') + chips],
+            ['tools', (list.length > 24 ? searchBox('pp', 'Chercher une plante, un arbre ou un champignon') : '') + kindChips + chips],
             [
                 'vars',
                 vf.length
@@ -478,25 +496,51 @@ defineSheet('variety', {
         const seeds = state.genetics.seeds[v.id] || 0,
             stock = state.genetics.stock[v.id] || 0;
         const stab = G.stability(v.g);
-        const island = ITEMS[v.base].island;
+        const vk = G.varKind(v.base);
+        const dBase = ITEMS[v.base];
+        const island = dBase.island;
+        const where =
+            vk === 'champi'
+                ? ' (à la champignonnière)'
+                : vk === 'tree'
+                  ? dBase.asie
+                      ? ' (verger des Terres d’Asie)'
+                      : dBase.nord
+                        ? ' (verger du Grand Nord)'
+                        : dBase.oasis
+                          ? ' (verger de l’oasis)'
+                          : island
+                            ? ' (verger de l’île)'
+                            : ' (au verger)'
+                  : dBase.asie
+                    ? ' (aux Terres d’Asie)'
+                    : dBase.nord
+                      ? ' (au Grand Nord)'
+                      : dBase.oasis
+                        ? ' (à l’oasis)'
+                        : island
+                          ? ' (sur l’île)'
+                          : '';
+        const unit = vk === 'champi' ? 'spore' : 'graine';
         const lines = [
-            `${ico(['item', v.base])}Pousse comme : <b>${ITEMS[v.base].name.toLowerCase()}</b>${ITEMS[v.base].asie ? ' (aux Terres d’Asie)' : ITEMS[v.base].nord ? ' (au Grand Nord)' : ITEMS[v.base].oasis ? ' (à l’oasis)' : island ? ' (sur l’île)' : ''}`,
+            `${ico(['item', v.base])}Pousse comme : <b>${dBase.name.toLowerCase()}</b>${where}`,
             `${ico(['ui', 'star'])}Apparence : ${looksText(v.g)}${v.mut ? ' · mutation' : ''}`,
-            `${ico(['ui', 'packet'])}${seeds} graine${seeds > 1 ? 's' : ''} · ${ico(['item', v.base])}${stock} en stock · se vend ×${String(Math.round(G.varietyMult(v) * 100) / 100).replace('.', ',')}${varRankChips(v.id)}`,
+            `${ico(['ui', 'packet'])}${seeds} ${unit}${seeds > 1 ? 's' : ''} · ${ico(['item', v.base])}${stock} en stock · se vend ×${String(Math.round(G.varietyMult(v) * 100) / 100).replace('.', ',')}${varRankChips(v.id)}`,
             ...(G.preferOf(v.base) === v.id
-                ? [`${ico(['ui', 'star'])}Semée par défaut à la place de l’espèce${v.fixed && G.seedbankOpen() ? ' (graines rachetées toutes seules)' : ''}`]
+                ? [`${ico(['ui', 'star'])}Utilisée par défaut à la place de l’espèce${v.fixed && G.seedbankOpen() ? ` (${unit}s rachetées toutes seules)` : ''}`]
                 : []),
-            ...(fieldGenes(v).length ? [`${ico(['ui', 'basket'])}Au champ : ${fieldGenes(v).join(', ')}`] : []),
+            ...(fieldGenes(v).length ? [`${ico(['ui', 'basket'])}${vk === 'champi' ? 'En galerie' : vk === 'tree' ? 'Au verger' : 'Au champ'} : ${fieldGenes(v).join(', ')}`] : []),
             ...(G.goalOf() ? [`${ico(['ui', 'search'])}But : ${pct(G.goalScore(v.g))}`] : []),
         ];
+        const sowLabel = vk === 'champi' ? 'Ensemencer en galerie' : vk === 'tree' ? 'Planter au verger' : 'Semer';
         const actionsHtml = [
-            seeds ? btn('Semer', { act: 'sowVariety', data: { id: v.id }, kind: 'green', icon: ['ui', 'packet'] }) : '',
+            seeds || (vk !== 'crop' && v.fixed && G.seedbankOpen()) ? btn(sowLabel, { act: 'sowVariety', data: { id: v.id }, kind: 'green', icon: ['ui', 'packet'] }) : '',
             !v.fixed && G.crossFree() ? btn('Recroiser avec elle-même', { act: 'selfCross', data: { id: v.id }, icon: ['ui', 'loop'] }) : '',
-            !ITEMS[v.base].island && (seeds || (v.fixed && G.seedbankOpen()))
+            (!dBase.island || vk === 'tree' || vk === 'champi') && (seeds || (v.fixed && G.seedbankOpen()))
                 ? btn(
                       G.preferOf(v.base) === v.id
-                          ? 'Ne plus semer par défaut'
-                          : `Semer à la place ${ITEMS[v.base].name.toLowerCase().startsWith('h') ? 'du' : 'de'} ${ITEMS[v.base].name.toLowerCase()}`,
+                          ? 'Ne plus utiliser par défaut'
+                          : `Par défaut pour ${dBase.name.toLowerCase()}`,
                       {
                           act: 'preferVar',
                           data: { id: v.id },
@@ -510,7 +554,7 @@ defineSheet('variety', {
                 : '',
             stock ? btn(`Vendre ${stock} · ${fmt(G.varietyValue(v))}${ico(['ui', 'coin'])}`, { act: 'sellVariety', data: { id: v.id }, kind: 'gold' }) : '',
             v.fixed && G.seedbankOpen()
-                ? btn(`5 graines · ${fmt(G.seedPrice(v) * 5)}${ico(['ui', 'coin'])}`, { act: 'buyVarSeeds', data: { id: v.id }, kind: 'green' })
+                ? btn(`5 ${unit}s · ${fmt(G.seedPrice(v) * 5)}${ico(['ui', 'coin'])}`, { act: 'buyVarSeeds', data: { id: v.id }, kind: 'green' })
                 : '',
         ].join('');
         const fix = v.fixed
@@ -725,9 +769,20 @@ export function setupLab() {
         sowVariety: (el, d) => {
             const v = G.variety(d.id);
             if (!v) return;
+            const vk = G.varKind(v.base);
             state.genetics.tool = v.id;
             closeSheet('variety');
-            if (ITEMS[v.base].asie) {
+            if (vk === 'champi') {
+                ui.sel.chVar = v.id;
+                go('farm/nature#champi');
+            } else if (vk === 'tree') {
+                const z = G.treeZone(ITEMS[v.base]);
+                if (z === 'asieV') go('farm/island#asie');
+                else if (z === 'nordV') go('farm/island#nord');
+                else if (z === 'oasisV') go('farm/island#oasis');
+                else if (z === 'island') go('farm/island#isle');
+                else go('farm/orchard');
+            } else if (ITEMS[v.base].asie) {
                 ui.sel.asVar = v.id;
                 go('farm/island#asie');
             } else if (ITEMS[v.base].nord) {

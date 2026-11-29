@@ -177,3 +177,65 @@ test('1.186 : retrait de la culture champignon des champs, réallocation des rec
     assert.equal(state.seeds.mushroom, undefined);
     assert.equal(state.money, moneyBefore + 250, 'les anciennes graines sont remboursées');
 });
+
+test('1.186 : génétique des 12 champignons (souches de mycélium) et des arbres du verger', () => {
+    let t = 1_800_000_000_000;
+    setClock(() => t);
+    try {
+        fresh(60);
+        G.ensureGenetics();
+        G.ensureOrchard();
+        state.projects.pollination = { done: true };
+        state.projects.lab = { done: true };
+        state.projects.seedbank = { done: true };
+        G.champiBuild();
+
+        const parents = G.plantParents();
+        assert.ok(parents.includes('apple'), 'les arbres du verger (pommier) sont disponibles au labo');
+        assert.ok(parents.includes('cherry'), 'les cerisiers sont disponibles au labo');
+        for (const sp of CHAMPI_SPECIES) {
+            assert.ok(parents.includes(sp.id), `champignon présent au labo : ${sp.id}`);
+        }
+
+        // 1. Souche de mycélium : speed=5, drought=5, yield=5, regrow=1
+        const gChamp = G.wildPlant('cepe');
+        gChamp.t.speed = [[5, 1], [5, 1]];
+        gChamp.t.drought = [[5, 1], [5, 1]];
+        gChamp.t.yield = [[5, 1], [5, 1]];
+        gChamp.t.regrow = [[1, 1], [1, 1]];
+        state.genetics.vars.v_cepe = { id: 'v_cepe', kind: 'plant', base: 'cepe', name: 'Cèpe Royal', g: gChamp, gen: 4, fixed: true, analyzed: true, born: t };
+        state.genetics.seeds.v_cepe = 2;
+
+        const baseFlushes = G.champiMaxFlushes('cepe', 'oak');
+        const varFlushes = G.champiMaxFlushes('cepe', 'oak', 'v_cepe');
+        assert.equal(varFlushes, baseFlushes + 1, 'Repousse offre +1 volée à la souche');
+        const baseMs = G.champiGrowMs('cepe', 'oak', t);
+        const varMs = G.champiGrowMs('cepe', 'oak', t, 'v_cepe');
+        assert.ok(varMs < baseMs, 'le gène vitesse accélère la pousse en galerie');
+
+        assert.equal(G.champiPlant(0, 'cepe', 'oak', null, 'v_cepe'), true);
+        assert.equal(state.champi.beds[0].v, 'v_cepe');
+        assert.equal(state.genetics.seeds.v_cepe, 1, '1 spore consommée');
+
+        t = state.champi.beds[0].readyAt + 1000;
+        const h = G.champiHarvest(0);
+        assert.ok(h && h.v === 'v_cepe');
+        assert.ok((state.genetics.stock.v_cepe || 0) >= h.qty, 'la récolte remplit le stock de la variété au labo');
+
+        // 2. Variété d'arbre du verger : pommier rapide
+        const gApple = G.wildPlant('apple');
+        gApple.t.speed = [[5, 1], [5, 1]];
+        state.genetics.vars.v_apple = { id: 'v_apple', kind: 'plant', base: 'apple', name: 'Pomme d’Or', g: gApple, gen: 4, fixed: true, analyzed: true, born: t };
+        state.genetics.seeds.v_apple = 1;
+        state.orchard.slots[0].open = true;
+        state.orchard.slots[0].tree = null;
+        assert.equal(G.plantTree(0, 'apple', null, 'farm', 'v_apple'), true);
+        assert.equal(state.orchard.slots[0].tree.v, 'v_apple');
+        assert.equal(state.genetics.seeds.v_apple, 0);
+        const fastTreeTime = G.fruitTime(state.orchard.slots[0].tree);
+        const wildTreeTime = G.fruitTime({ id: 'apple', age: 9999, drops: 10, ground: 0, prog: 0, gq: 0 });
+        assert.ok(fastTreeTime < wildTreeTime, 'le gène vitesse accélère la fructification au verger');
+    } finally {
+        setClock(() => Date.now());
+    }
+});

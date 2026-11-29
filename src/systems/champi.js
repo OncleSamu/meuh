@@ -19,6 +19,7 @@ import { barnSpace } from './barn.js';
 import { earn, addXp } from './player.js';
 import { hasCost, payCost } from './home.js';
 import { tip } from './tips.js';
+import { variety, varGrowth, varThirst, varExtra, varQuality, varLuck, varTraitOf, harvestVariety, preferSeed, useVarSeed } from './genetics.js';
 
 const HUMIDITY_DROP_PER_H = 12; // -12 % par heure
 
@@ -166,26 +167,28 @@ export const champiCanSub = subId => {
     return Object.entries(sub.cost).every(([k, n]) => (state.inventory[k] || 0) >= n);
 };
 
-export function champiMaxFlushes(spId, subId) {
+export function champiMaxFlushes(spId, subId, varId = null) {
     const sp = CHAMPI_BY_ID[spId];
     if (!sp) return 3;
     const c = ensureChampi();
-    return sp.flushes + (sp.fav === subId ? 1 : 0) + (c.up.lamp ? 1 : 0);
+    const regrowBonus = varId && varTraitOf(varId, 'regrow') >= 1 ? 1 : 0;
+    return sp.flushes + (sp.fav === subId ? 1 : 0) + (c.up.lamp ? 1 : 0) + regrowBonus;
 }
 
-export function champiGrowMs(spId, subId, t = now()) {
+export function champiGrowMs(spId, subId, t = now(), varId = null) {
     const sp = CHAMPI_BY_ID[spId];
     const sub = CHAMPI_SUBSTRATES[subId] || CHAMPI_SUBSTRATES.compost;
     if (!sp) return 600000;
     const c = ensureChampi();
     const hum = champiHumidity(t);
-    const humMult = hum < 30 ? 1.5 : hum >= 80 ? 0.9 : 1;
+    const dryPenalty = 0.5 * (varId ? varThirst(varId) : 1);
+    const humMult = hum < 30 ? 1 + Math.max(0, dryPenalty) : hum >= 80 ? 0.9 : 1;
     const ventMult = c.up.vent ? 0.75 : 1;
-    const speed = Math.max(0.5, sub.speedMult || 1);
+    const speed = Math.max(0.5, (sub.speedMult || 1) * (varId ? varGrowth(varId) : 1));
     return Math.max(60000, Math.round((sp.time * 1000 * humMult * ventMult) / speed));
 }
 
-export function champiPlant(slotIdx, spId, subId, at) {
+export function champiPlant(slotIdx, spId, subId, at, varId = null) {
     if (!champiBuilt()) return false;
     const c = ensureChampi();
     const sp = CHAMPI_BY_ID[spId];
@@ -201,22 +204,35 @@ export function champiPlant(slotIdx, spId, subId, at) {
         sfx('error');
         return false;
     }
+    let vid = null;
+    if (varId) {
+        const v = variety(varId);
+        if (!v || v.base !== spId || !useVarSeed(varId)) {
+            toast('Il manque des spores de cette souche du laboratoire', ['ui', 'flowers']);
+            sfx('error');
+            return false;
+        }
+        vid = varId;
+    } else {
+        vid = preferSeed(spId);
+    }
     for (const [k, n] of Object.entries(sub.cost)) {
         state.inventory[k] -= n;
         clampQuality(k);
     }
     const t = now();
-    const maxF = champiMaxFlushes(spId, subId);
-    const dur = champiGrowMs(spId, subId, t);
+    const maxF = champiMaxFlushes(spId, subId, vid);
+    const dur = champiGrowMs(spId, subId, t, vid);
     c.beds[slotIdx] = {
         sp: spId,
         sub: subId,
+        v: vid,
         flush: 1,
         maxFlushes: maxF,
         start: t,
         readyAt: t + dur,
     };
-    c.lastPick = { sp: spId, sub: subId };
+    c.lastPick = { sp: spId, sub: subId, v: vid };
     sfx('plant');
     buzz(8);
     squish(at);
@@ -241,11 +257,19 @@ export function champiReadyCount(t = now()) {
     return ensureChampi().beds.filter(sl => champiSlotReady(sl, t)).length;
 }
 
-function rollChampiQuality(sp, sub, flush, hum, hasLamp) {
-    const score = 0.08 + (flush - 1) * 0.16 + (sub.qualBonus || 0) + (sp.fav === sub.id ? 0.25 : 0) + (hum >= 80 ? 0.12 : 0) + (hasLamp ? 0.18 : 0);
+function rollChampiQuality(sp, sub, flush, hum, hasLamp, vid = null) {
+    const score =
+        0.08 +
+        (flush - 1) * 0.16 +
+        (sub.qualBonus || 0) +
+        (sp.fav === sub.id ? 0.25 : 0) +
+        (hum >= 80 ? 0.12 : 0) +
+        (hasLamp ? 0.18 : 0) +
+        (vid ? varQuality(vid) : 0);
     const r = Math.random();
-    if (flush >= 3 && hasLamp && r < Math.min(0.22, score * 0.2)) return 4; // diamant
-    if (flush >= 2 && r < Math.min(0.35, score * 0.35)) return 3; // platine
+    if (flush >= 3 && hasLamp && r < Math.min(0.24, score * 0.22)) return 4; // diamant
+    if (flush >= 2 && r < Math.min(0.38, score * 0.36)) return 3; // platine
+    if (vid && Math.random() < varLuck(vid) * 4) return 2; // chance génétique -> or
     if (r < Math.min(0.55, score * 0.6)) return 2; // or
     if (r < Math.min(0.85, score)) return 1; // argent
     return 0;
@@ -259,7 +283,7 @@ export function champiHarvest(slotIdx, at, quiet = false) {
     if (!champiSlotReady(sl, t)) return null;
     const sp = CHAMPI_BY_ID[sl.sp];
     const sub = CHAMPI_SUBSTRATES[sl.sub] || CHAMPI_SUBSTRATES.compost;
-    const qty = sp.qty[0] + Math.floor(Math.random() * (sp.qty[1] - sp.qty[0] + 1)) + (sub.qtyBonus || 0);
+    const qty = sp.qty[0] + Math.floor(Math.random() * (sp.qty[1] - sp.qty[0] + 1)) + (sub.qtyBonus || 0) + (sl.v ? varExtra(sl.v) : 0);
     if (barnSpace() < qty) {
         if (!quiet) {
             toast('La grange est pleine !', ['ui', 'barn']);
@@ -268,9 +292,10 @@ export function champiHarvest(slotIdx, at, quiet = false) {
         return null;
     }
     const hum = champiHumidity(t);
-    const q = rollChampiQuality(sp, sub, sl.flush, hum, !!c.up.lamp);
+    const q = rollChampiQuality(sp, sub, sl.flush, hum, !!c.up.lamp, sl.v);
     state.inventory[sp.id] = (state.inventory[sp.id] || 0) + qty;
     if (q > 0) addQuality(sp.id, q, qty);
+    if (sl.v) harvestVariety(sl.v, qty, q);
     addXp(sp.xp);
 
     // Mise à jour du Carnet du myciculteur
@@ -284,7 +309,7 @@ export function champiHarvest(slotIdx, at, quiet = false) {
     if (sl.flush < sl.maxFlushes) {
         sl.flush++;
         sl.start = t;
-        sl.readyAt = t + champiGrowMs(sl.sp, sl.sub, t);
+        sl.readyAt = t + champiGrowMs(sl.sp, sl.sub, t, sl.v);
     } else {
         c.beds[slotIdx] = null;
         state.inventory.fertilizer = (state.inventory.fertilizer || 0) + 1;
@@ -300,7 +325,7 @@ export function champiHarvest(slotIdx, at, quiet = false) {
         else if (compostBack) toast('Meule épuisée : +1 compost récupéré !', ['item', 'fertilizer']);
     }
     emit('changed', 'champi');
-    return { id: sp.id, qty, q, compostBack };
+    return { id: sp.id, qty, q, compostBack, v: sl.v || null };
 }
 
 export function champiHarvestAll(at) {

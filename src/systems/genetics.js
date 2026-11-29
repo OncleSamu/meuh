@@ -14,6 +14,7 @@ import { now } from '../core/clock.js';
 import { fmt, pickRand, qtyName } from '../core/format.js';
 import { emit, toast, sfx, buzz, burst, float, changed } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
+import { CHAMPI_BY_ID } from '../data/champi.js';
 import { ANIMALS } from '../data/animals.js';
 import { RECIPES } from '../data/machines.js';
 import {
@@ -70,7 +71,8 @@ export const geneticsOpen = () => plantLabOpen() || breedOpen();
 export const crossSlots = () => (projectDone(GX.hiveProject) ? GX.crossSlotsHive : 1);
 export const litterSize = () => (labOpen() ? GX.litterLab : GX.litter);
 export const breedSlots = () => GX.breedPens + (labOpen() ? 1 : 0) + (seedbankOpen() ? 1 : 0) + (labOpen() ? labPenBonus() : 0) + domStepSum('annex', 'breed');
-export const isPlant = id => ITEMS[id] && (ITEMS[id].type === 'crop' || ITEMS[id].type === 'tree') && FLAVORS[id];
+export const isPlant = id => !!(ITEMS[id] && (ITEMS[id].type === 'crop' || ITEMS[id].type === 'tree' || CHAMPI_BY_ID[id]) && FLAVORS[id]);
+export const varKind = id => (CHAMPI_BY_ID[id] ? 'champi' : ITEMS[id] && ITEMS[id].type === 'tree' ? 'tree' : 'crop');
 
 export function ensureGenetics() {
     const G = (state.genetics = state.genetics || {});
@@ -351,7 +353,15 @@ export const parentBase = p => (state.genetics.vars[p] ? state.genetics.vars[p].
 export const parentName = p => (state.genetics.vars[p] ? varName(state.genetics.vars[p]) : ITEMS[p] ? `${ITEMS[p].name} (sauvage)` : '?');
 export const parentGen = p => (state.genetics.vars[p] ? state.genetics.vars[p].gen : 0);
 export const plantParents = () => {
-    const wild = Object.keys(FLAVORS).filter(id => ITEMS[id] && (ITEMS[id].type === 'crop' || id === 'grape') && lvOk(ITEMS[id]) && storyOk(ITEMS[id]));
+    const chBuilt = !!(state.champi && state.champi.built);
+    const wild = Object.keys(FLAVORS).filter(id => {
+        const d = ITEMS[id];
+        if (!d) return false;
+        if (d.type === 'crop' || d.type === 'tree') return lvOk(d) && storyOk(d);
+        const sp = CHAMPI_BY_ID[id];
+        if (sp) return chBuilt && state.level >= sp.lvl;
+        return false;
+    });
     return [...varieties().map(v => v.id), ...wild];
 };
 export const crossCost = () => Math.round(GX.crossCost(scaleLvl()) / 10) * 10;
@@ -619,8 +629,12 @@ export function discardVariety(id) {
     return true;
 }
 
-// racheter des graines d'une variété fixée (conservatoire)
-export const seedPrice = v => Math.round(ITEMS[v.base].cost * GX.seedPriceMult) || 50;
+// racheter des graines / spores d'une variété fixée (conservatoire)
+export const seedPrice = v => {
+    const d = ITEMS[v.base] || {};
+    const base = d.cost || Math.round((d.sell || 80) * 0.6);
+    return Math.round(base * GX.seedPriceMult) || 50;
+};
 export function buyVarietySeeds(id, n = 5, at) {
     const v = state.genetics.vars[id];
     if (!v || !v.fixed || !seedbankOpen()) return false;
@@ -739,6 +753,28 @@ export function preferSeed(base) {
         return vid;
     }
     return null;
+}
+export const varTraitOf = (vid, k) => varTrait(vid, k);
+export function canUseVarSeed(vid) {
+    const G = state.genetics,
+        v = G && G.vars[vid];
+    if (!v) return false;
+    return (G.seeds[vid] || 0) > 0 || (v.fixed && seedbankOpen() && state.money >= seedPrice(v));
+}
+export function useVarSeed(vid) {
+    const G = state.genetics,
+        v = G && G.vars[vid];
+    if (!v) return false;
+    if (G.seeds[vid] > 0) {
+        G.seeds[vid]--;
+        return true;
+    }
+    const cost = seedPrice(v);
+    if (v.fixed && seedbankOpen() && state.money >= cost) {
+        spend(cost);
+        return true;
+    }
+    return false;
 }
 
 // une récolte de variété : ses produits gardent leur nom, et parfois une graine tombe

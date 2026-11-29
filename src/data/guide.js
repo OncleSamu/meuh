@@ -1724,9 +1724,10 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Carnet du myciculteur et gastronomie',
+                h: 'Carnet du myciculteur, génétique et gastronomie',
                 b: [
                     'Récoltez les 12 espèces (du niveau 24 au niveau 60) pour remplir le Carnet du myciculteur : quatre paliers de récompenses (3, 6, 9 et 12 espèces), dont +1 Ruban de prestige à 12/12.',
+                    'Les 12 espèces sont compatibles avec le Laboratoire génétique (comme les arbres du verger) : croisez-les pour créer des souches de mycélium plus rapides, plus productives, résistantes au sec, à +1 volée (Repousse) et vendues plus cher.',
                     'Vos 12 espèces alimentent 18 recettes d’atelier (poêlées, veloutés, feuilletés, pâtes aux girolles, bocaux, risotto, pizzas, bouillon impérial et élixir de reishi) accompagnées chacune d’une anecdote de Mamie Odette.',
                 ],
             },

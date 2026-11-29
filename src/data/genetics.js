@@ -282,6 +282,19 @@ const F = {
     quince: '23100',
     almond: '30101',
     barley: '20101',
+    // 1.186 : les 12 champignons nobles de la Champignonnière
+    parisMush: '10004',
+    oysterGrey: '00104',
+    oysterGold: '20004',
+    oysterPink: '11014',
+    chanterelle: '22014',
+    trompette: '00215',
+    piedMouton: '10104',
+    cepe: '10105',
+    enoki: '21003',
+    morille: '01215',
+    lionMane: '20105',
+    reishi: '00514',
 };
 export const FLAVORS = Object.fromEntries(Object.entries(F).map(([id, s]) => [id, [...s].map(Number)]));
 // qualités de culture de base (pousse, soif, rusticité, rendement) : 2 partout

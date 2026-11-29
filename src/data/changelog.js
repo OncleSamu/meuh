@@ -9,7 +9,8 @@ export const CHANGELOG = [
    "Mécanique de substrats & volées successives — choisissez parmi 5 substrats de la ferme (compost, paille, bois, cendre de charbon, chêne dur) ; associer le substrat favori d’une espèce offre +1 volée bonus (3 à 5 récoltes par semis), et chaque bac épuisé rend +1 engrais (compost)",
    "Humidité, brumisation & aménagements — jauge d’humidité en temps réel avec bouton Brumiser gratuit, plus 3 équipements permanents (Brumisateur automatique niv. 28, Ventilation douce niv. 34, Lampe mycélium niv. 42) et prise en charge par Milo dès le niveau 2",
    "Carnet du myciculteur & 18 recettes gastronomiques — 4 paliers de collection (dont +1 Ruban de prestige à 12/12 espèces, conservé au Prestige), 18 plats et préparations d’atelier avec les anecdotes de Mamie Odette, rappels dans le Journal du matin et progression hors-ligne",
-   "Retrait de l’ancienne culture « Champignons » des champs — ses 14 recettes historiques (omelette, risotto, pizza reine, carpe farcie, poulet à la crème, blanquette, pintade au vin, soupe des bois, etc.) sont réparties sur les 12 nouvelles espèces ; les anciens stocks sont convertis en champignons de Paris et les graines remboursées"
+   "Retrait de l’ancienne culture « Champignons » des champs — ses 14 recettes historiques (omelette, risotto, pizza reine, carpe farcie, poulet à la crème, blanquette, pintade au vin, soupe des bois, etc.) sont réparties sur les 12 nouvelles espèces ; les anciens stocks sont convertis en champignons de Paris et les graines remboursées",
+   "Laboratoire génétique étendu aux arbres du verger (60 espèces) et aux 12 champignons — filtre par famille (Champs / Verger / Champis), variétés fruitières plantables directement au verger (vitesse, rendement, qualité, prix ×) et souches de mycélium sélectionnables en galerie (+vitesse, tolérance au sec, +1 volée avec Repousse, stock et Salon)"
   ]
  },
  {

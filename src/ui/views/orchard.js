@@ -7,7 +7,7 @@ import { ITEMS } from '../../data/items.js';
 import { ORCHARD, treeWood } from '../../data/farm.js';
 import { OASIS } from '../../data/oasis.js';
 import * as G from '../../systems/index.js';
-import { blocks, actions, anchorEl, QUIET, byId } from '../dom.js';
+import { blocks, actions, anchorEl, QUIET, byId, esc } from '../dom.js';
 import { longPress } from '../longpress.js';
 import { confirmTap } from '../confirm.js';
 import { askBuy } from '../sheets/askbuy.js';
@@ -79,9 +79,10 @@ export function spot(sl, k, nextLocked, z = 'farm') {
             : t.ground
               ? `<span class="o-tag ready${full ? ' full' : ''}">${ico(['item', t.id])}×${t.ground}</span>`
               : '';
+    const tv = t.v ? G.variety(t.v) : null;
     return `<button class="o-spot ${st}${t.ground ? ' has-fruit' : ''}" data-act="tree" data-k="${k}" data-z="${z}" data-anchor="${anc}">
         ${tag}<span class="o-tree">${treeArt(t)}${groundHtml(t)}</span>
-        <b>${ITEMS[t.id].seedName}</b>
+        <b>${tv ? `${ico(['ui', 'flowers'])}${esc(G.varName(tv))}` : ITEMS[t.id].seedName}</b>
         ${st === 'dead' ? '' : bar(0, `o-bar ${st}${full ? ' full' : ''}`, `tree:${z}-${k}`)}
         ${st === 'dead' ? '' : `<small class="o-when">${full ? 'Sol plein : ramassez !' : `${st === 'young' ? 'Adulte' : 'Fruit'} dans ${timer(now() + left * 1000)}`}</small>`}
     </button>`;
@@ -122,13 +123,31 @@ defineView('farm/orchard', renderOrchard);
 // ---------------- planter ----------------
 const shortDur = sec => (sec < 90 ? `${Math.round(sec)} s` : sec < 5400 ? `${Math.round(sec / 60)} min` : `${Math.round(sec / 360) / 10} h`);
 
+function labTreesHtml(k, z) {
+    const vars = G.varieties().filter(v => ITEMS[v.base] && ITEMS[v.base].type === 'tree' && G.treeZone(ITEMS[v.base]) === z && G.canUseVarSeed(v.id));
+    if (!vars.length) return '';
+    return `<div class="card-sub"><b>${ico(['ui', 'flowers'])}Variétés du laboratoire</b></div>
+        <div class="pick-grid trees">${vars
+            .map(v => {
+                const d = ITEMS[v.base];
+                const seeds = (state.genetics && state.genetics.seeds[v.id]) || 0;
+                const mult = String(Math.round(G.varietyMult(v) * 100) / 100).replace('.', ',');
+                return `<button class="pick-cell" data-act="plantTree" data-k="${k}" data-z="${z}" data-id="${d.id}" data-v="${v.id}">
+                    <span class="pc-art">${art('plant', `${d.id}:2`)}</span><b>${esc(G.varName(v))}</b>
+                    <small>${ico(['item', d.id])}${d.name} · ×${mult}</small>
+                    <span class="pc-cost">${seeds > 0 ? `${seeds} graine${seeds > 1 ? 's' : ''}` : `${fmt(G.seedPrice(v))}${ico(['ui', 'coin'])}`}</span>
+                </button>`;
+            })
+            .join('')}</div>`;
+}
+
 defineSheet('plantTree', {
     title: 'Planter un arbre',
     render(o) {
         const k = +o.k,
             z = o.z || 'farm';
         const list = G.treeList(z).sort((a, b) => a.reqLvl - b.reqLvl);
-        return `${cuttingsHtml(k, z)}<p class="card-sub center">Un arbre vit une centaine de fruits, puis donne du bois en mourant.</p>
+        return `${cuttingsHtml(k, z)}${labTreesHtml(k, z)}<p class="card-sub center">Un arbre vit une centaine de fruits, puis donne du bois en mourant.</p>
             <div class="pick-grid trees">${list
                 .map(d => {
                     const open = G.treeUnlocked(d),
@@ -153,7 +172,9 @@ defineSheet('plantTree', {
 defineSheet('tree', {
     title: o => {
         const t = treeAt(o.z || 'farm', o.k);
-        return t ? `${ico(['item', t.id])}${ITEMS[t.id].seedName}` : '';
+        if (!t) return '';
+        const tv = t.v ? G.variety(t.v) : null;
+        return `${ico(['item', t.id])}${tv ? esc(G.varName(tv)) : ITEMS[t.id].seedName}`;
     },
     render(o) {
         const k = +o.k,
@@ -164,6 +185,12 @@ defineSheet('tree', {
             st = G.treeStage(t);
         const life = G.treeLife(t);
         const info = [];
+        const tv = t.v ? G.variety(t.v) : null;
+        if (tv)
+            info.push([
+                ['ui', 'flowers'],
+                `Variété du laboratoire : <b>${esc(G.varName(tv))}</b> · fruits ×${String(Math.round(G.varietyMult(tv) * 100) / 100).replace('.', ',')}`,
+            ]);
         if (st === 'young') info.push([['ui', 'clock'], `Donnera ses premiers fruits dans ${formatDuration(G.treeLeft(t))}`]);
         else if (st !== 'dead') {
             info.push([
@@ -261,7 +288,7 @@ export function setupOrchard() {
         },
         pickTree: (el, d) => G.pickTree(+d.k, anchorEl(anchorOf(d.z, d.k)) || el, false, d.z || 'farm'),
         plantTree: (el, d) => {
-            if (G.plantTree(+d.k, d.id, anchorEl(anchorOf(d.z, d.k)) || el, d.z || 'farm')) closeSheet('plantTree');
+            if (G.plantTree(+d.k, d.id, anchorEl(anchorOf(d.z, d.k)) || el, d.z || 'farm', d.v || null)) closeSheet('plantTree');
         },
         fellTree: (el, d) => {
             const z = d.z || 'farm',
