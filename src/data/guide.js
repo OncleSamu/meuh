@@ -1339,6 +1339,43 @@ export const GUIDE_PAGES = [
         see: ['cave', 'brewery', 'labplants', 'domaine'],
     },
     {
+        id: 'epicerie',
+        cat: 'craft',
+        name: 'L’Épicerie fine',
+        icon: ['ui', 'epicerie'],
+        lvl: 46,
+        go: 'machines/epicerie',
+        intro: 'Concevez vos propres mélanges d’épices, sels aromatisés, vinaigres et huiles parfumées en mariant 60 aromates issus des six terroirs du jeu.',
+        secs: [
+            {
+                h: 'Quatre métiers et douze contenants artisanaux',
+                b: [
+                    'Mélanges d’épices : bases poivre noir, piment d’Espelette ou cumin doré, en Pot à épices, Boîte fer-blanc ou Moulin bois.',
+                    'Sels aromatisés : Fleur de sel, Sel fumé au hêtre (niv. 50) ou Sel rose cristallin (niv. 58), en Pot en grès, Salin de verre ou Coffret saunier.',
+                    'Vinaigres parfumés : cidre, vin rouge, vin blanc ou riz, en Fiasque verre, Bouteille cire ou Carafe fine.',
+                    'Huiles parfumées : olive vierge, tournesol, noix ou sésame, en Huilier teinté, Amphore huile ou Cruchon vernissé.',
+                ],
+            },
+            {
+                h: 'Terroirs croisés, variétés du Labo et Cuvée d’épicier',
+                b: [
+                    '60 aromates répartis entre Ferme & Verger, Champignonnière, Île, Oasis, Grand Nord et Terres d’Asie (plus toutes vos variétés du Laboratoire génétique, qui ajoutent +20 % de valeur et transmettent leur qualité).',
+                    'Terroirs croisés : associer des aromates de 2 régions différentes accorde +15 % de valeur ; 3 régions différentes accordent +30 % et +1★ d’harmonie.',
+                    'Bocaux d’infusion (2 à 4 avec la Cuisine du domaine) : pendant l’infusion, touchez « Agiter » (gratuit) pour raccourcir le temps restant de 15 %, obtenir la mention Cuvée d’épicier (+25 % de valeur) et gagner +1 rang de qualité (jusqu’à Diamant).',
+                ],
+            },
+            {
+                h: '24 Grands Classiques, Comptoir et Carnet de l’Épicier',
+                b: [
+                    'Découvrez les 24 Grands Classiques (6 par métier : Ras-el-hanout, Épices boréales, Sel à la truffe noire, Vinaigre yuzu & prune ume, Huile truffe & cèpe…) pour obtenir 3★ d’harmonie et +20 % de valeur.',
+                    'Le Comptoir propose jusqu’à 3 commandes régulières (+75 % de paiement, +3 amitié et +1 Renom), et vous pouvez offrir vos flacons aux villageois chaque jour.',
+                    'Le Carnet de l’Épicier récompense 6 paliers (4 à 24 Classiques) et débloque +1 Ruban de prestige dès 16 Classiques découverts (conservé au Prestige).',
+                ],
+            },
+        ],
+        see: ['confiserie', 'brewery', 'perfume', 'champi', 'labplants'],
+    },
+    {
         id: 'confiserie',
         cat: 'craft',
         name: 'L’Atelier Confiserie',
@@ -2255,7 +2292,7 @@ export const GUIDE_PAGES = [
                     'Cuisinier : boulangerie, cuisine, pâtisserie, crêperie, pizzeria, comptoir froid et fours régionaux.',
                     'Vigneron : vignes, cave, pressoir, alambic, brasserie, hydromel, cidre et saké.',
                     'Pêcheur : poissons d’étang, filet de pêche en mer et poissonnerie.',
-                    'Artisan : forge, poterie, métier à tisser, couture, joaillerie, savonnerie, teinturerie, sellerie, emballerie, parfumerie et confiserie.',
+                    'Artisan : forge, poterie, métier à tisser, couture, joaillerie, savonnerie, teinturerie, sellerie, emballerie, épicerie fine, parfumerie et confiserie.',
                 ],
             },
             {

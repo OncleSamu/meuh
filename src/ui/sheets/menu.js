@@ -209,11 +209,11 @@ defineSheet('almanac', {
 // ---------------- la grange ----------------
 const BARN_FAMS = [
     ['all', 'Tout', () => true],
-    ['crop', 'Récoltes', t => t === 'crop' || t === 'tree'],
-    ['product', 'Bêtes', t => t === 'product'],
+    ['crop', 'Récoltes', (t, it) => t === 'crop' || t === 'tree' || !!(it && it.champi)],
+    ['product', 'Bêtes', (t, it) => t === 'product' && !(it && (it.champi || it.sea))],
     ['artisan', 'Atelier', t => t === 'artisan'],
-    ['fish', 'Pêche', t => t === 'fish'],
-    ['other', 'Le reste', t => !['crop', 'tree', 'product', 'artisan', 'fish'].includes(t)],
+    ['fish', 'Pêche', (t, it) => t === 'fish' || !!(it && it.sea)],
+    ['other', 'Le reste', (t, it) => !['crop', 'tree', 'product', 'artisan', 'fish'].includes(t) && !(it && (it.champi || it.sea))],
 ];
 const BARN_SORTS = [
     ['def', 'Rangement habituel'],
@@ -238,11 +238,11 @@ defineSheet('barn', {
         const all = G.barnGoods();
         const q = queryOf('barn');
         // 1.136 : les mêmes familles et les mêmes tris qu'à la vente
-        const fams = BARN_FAMS.map(([id, label, ok]) => [id, label, all.filter(k => ok(ITEMS[k].type)).length]).filter(x => x[2] > 0);
+        const fams = BARN_FAMS.map(([id, label, ok]) => [id, label, all.filter(k => ok(ITEMS[k].type, ITEMS[k])).length]).filter(x => x[2] > 0);
         const cur = fams.some(x => x[0] === ui.sel.barnF) ? ui.sel.barnF : 'all';
         const famOk = BARN_FAMS.find(x => x[0] === cur)[2];
         const sort = sortOf('barn', BARN_SORTS);
-        const goods = all.filter(id => famOk(ITEMS[id].type) && matchQ(q, ITEMS[id].name));
+        const goods = all.filter(id => famOk(ITEMS[id].type, ITEMS[id]) && matchQ(q, ITEMS[id].name));
         if (sort !== 'def') goods.sort(barnCmp(sort));
         // 1.137 : par pages de 60, pour que la grange reste vive avec des centaines de produits
         const pg = page('barn:' + cur, goods, 60);

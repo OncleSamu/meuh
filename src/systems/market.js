@@ -234,7 +234,7 @@ export function sellAllPreview(filterFn) {
         count = 0;
     sellableKeys().forEach(k => {
         if (sellAllSkip(k)) return;
-        if (filterFn && !filterFn(ITEMS[k].type)) return;
+        if (filterFn && !filterFn(ITEMS[k].type, ITEMS[k])) return;
         const n = sellableQty(k);
         if (n <= 0) return;
         const r = sellBatch(k, n, false);
@@ -251,7 +251,7 @@ export function sellAll(at, filterFn) {
     sellableKeys().forEach(k => {
         // les matériaux de la nature (bois, pierre, minerais, lingots, gemmes) se vendent un par un
         if (sellAllSkip(k)) return;
-        if (filterFn && !filterFn(ITEMS[k].type)) return;
+        if (filterFn && !filterFn(ITEMS[k].type, ITEMS[k])) return;
         const n = sellableQty(k);
         if (n <= 0) return;
         const f0 = state.market.f[k];

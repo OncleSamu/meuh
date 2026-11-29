@@ -15,6 +15,7 @@ import { ABBEY } from '../data/abbey.js';
 import { CAVE_LVL } from '../data/cave.js';
 import { PERFUME_LVL } from '../data/perfume.js';
 import { CONF_LVL } from '../data/confiserie.js';
+import { EPICERIE_LVL } from '../data/epicerie.js';
 import { HARAS_LVL } from '../data/haras.js';
 import { CAMPING } from '../data/camping.js';
 import { COMICE, FAIR } from '../data/elevage.js';
@@ -74,6 +75,7 @@ export const TABS = [
             ['counter', 'Comptoir', ['machine', 'counter'], () => MACHINES.counter.reqLvl],
             ['cave', 'Cave', ['ui', 'cave'], () => CAVE_LVL],
             ['brew', 'Brasserie', ['ui', 'beer'], () => ABBEY.lvl],
+            ['epicerie', 'Épicerie', ['ui', 'epicerie'], () => EPICERIE_LVL],
             ['confiserie', 'Confiserie', ['ui', 'confiserie'], () => CONF_LVL],
             ['perfume', 'Parfums', ['ui', 'perfume'], () => PERFUME_LVL],
             ['lab', 'Labo', ['ui', 'flowers'], () => GENETICS.lvl],
@@ -257,6 +259,7 @@ const HELP = {
     'machines/cave': 'cave',
     'machines/perfume': 'perfume',
     'machines/confiserie': 'confiserie',
+    'machines/epicerie': 'epicerie',
     'machines/brew': 'brewery',
     'machines/lab': 'labplants',
     'machines/maison': 'maison',

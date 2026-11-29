@@ -1,0 +1,193 @@
+/* 1.188 : Styles de L'Épicerie fine (bocaux d'infusion, badges terroirs, Carnet & mode sombre) */
+
+.ep-jars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.ep-j-art {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ep-j-art svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ep-jar.care {
+    border-color: #d4942a;
+    background: linear-gradient(180deg, #fffdf4, #fff6df);
+}
+
+.ep-compose {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ep-compose .chips-row {
+    flex-wrap: wrap;
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+    gap: 6px;
+}
+
+.ep-compose .pick-chip.ep-locked {
+    opacity: 0.52;
+    cursor: not-allowed;
+}
+
+.ep-terroir {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid color-mix(in srgb, var(--tc, #8c5e34) 50%, transparent);
+    background: color-mix(in srgb, var(--tc, #8c5e34) 15%, var(--paper-l, #fffdf8));
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.ep-terroir i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tc, #8c5e34);
+    flex: 0 0 7px;
+}
+
+.chip.ep-cuvee {
+    background: #fef3c7;
+    color: #8a4b08;
+    border: 1px solid #e0a832;
+}
+
+.ep-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.ep-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(90, 56, 30, 0.18);
+    background: var(--paper-l, #fffdf8);
+    text-align: center;
+}
+
+.ep-step.ready {
+    border-color: #d4942a;
+    background: #fff7e0;
+}
+
+.ep-step.done {
+    border-color: #5ca248;
+    background: #f0faeb;
+}
+
+.ep-step b {
+    font-size: 0.9rem;
+}
+
+.ep-step small {
+    font-size: 0.74rem;
+    opacity: 0.85;
+}
+
+.ep-classics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+}
+
+.ep-cl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(90, 56, 30, 0.16);
+    background: var(--paper-l, #fffdf8);
+    opacity: 0.72;
+}
+
+.ep-cl-card.ok {
+    opacity: 1;
+    border-color: #5ca248;
+    background: #f1faec;
+}
+
+.ep-cl-card b {
+    font-size: 0.8rem;
+    line-height: 1.2;
+}
+
+.ep-cl-card small {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+.ep-cell-t {
+    font-size: 0.68rem;
+    opacity: 0.72;
+}
+
+@media (max-width: 420px) {
+    .ep-kind-seg button {
+        font-size: 0.76rem;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    .ep-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ep-classics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mode sombre */
+body.dark .ep-jar.care {
+    background: linear-gradient(180deg, #322818, #2a2012);
+    border-color: #c88e28;
+}
+
+body.dark .ep-step,
+body.dark .ep-cl-card {
+    background: var(--paper-l);
+    border-color: rgba(255, 232, 200, 0.16);
+}
+
+body.dark .ep-step.ready {
+    background: #362914;
+    border-color: #d4942a;
+}
+
+body.dark .ep-step.done,
+body.dark .ep-cl-card.ok {
+    background: #1d2f1a;
+    border-color: #5ca248;
+}
+
+body.dark .chip.ep-cuvee {
+    background: #463210;
+    color: #f8d882;
+    border-color: #c08a24;
+}

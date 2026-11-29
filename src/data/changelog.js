@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.188",
+  "title": "L’Épicerie fine : épices, sels, vinaigres & huiles des 6 terroirs + correctif Grange & suppression",
+  "date": "29 novembre 2026",
+  "items": [
+   "Nouvel atelier : L’Épicerie fine (Atelier › Épicerie, dès le niveau 46) — créez vos propres mélanges d’épices, sels aromatisés (fleur de sel, sel fumé, sel rose), vinaigres (cidre, vin rouge/blanc, riz) et huiles parfumées (olive, tournesol, noix, sésame) dans 12 contenants artisanaux sur mesure",
+   "60 aromates de tous les terroirs & Terroirs croisés — puisez dans la Ferme & Verger, la Champignonnière, l’Île, l’Oasis, le Grand Nord et les Terres d’Asie (ainsi que vos variétés du Laboratoire) ; marier 2 ou 3 régions différentes accorde +15 % ou +30 % de valeur",
+   "Bocaux d’infusion & Cuvée d’épicier — 2 à 4 bocaux (avec la Cuisine du domaine) avec geste gratuit « Agiter » en cours d’infusion (-15 % de temps restant, +25 % valeur et +1 rang de qualité jusqu’à Diamant), progression hors-ligne et conservation au Prestige",
+   "24 Grands Classiques, Comptoir & Carnet de l’Épicier — 6 recettes emblématiques par métier, commandes régulières du Comptoir (+75 % de paiement, +3 amitié, +1 Renom), offrandes aux villageois et Carnet à 6 paliers (+1 Ruban de prestige à 16/24)",
+   "Correctif Grange & Marché — les 12 champignons de la Champignonnière sont désormais rangés dans « Récoltes » et les poissons de mer dans « Pêche », au lieu d’apparaître dans « Bêtes » ; suppression sécurisée (double appui) ajoutée sur vos créations (variétés, races, bières, parfums, confiseries et épicerie fine)"
+  ]
+ },
+ {
   "v": "1.187",
   "title": "La Grande Pêche : Fjord glacé, Rivière de bambou, Vivier d’élevage & Pêche en mer à 3 profondeurs",
   "date": "29 novembre 2026",

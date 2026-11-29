@@ -572,10 +572,10 @@ function banners() {
 // 1.38 : le grossiste par familles, les plus belles valeurs d'abord, 15 par page
 const FAMS = [
     ['all', 'Tout', () => true],
-    ['crop', 'Récoltes', t => t === 'crop' || t === 'tree'],
-    ['product', 'Bêtes', t => t === 'product'],
+    ['crop', 'Récoltes', (t, it) => t === 'crop' || t === 'tree' || !!(it && it.champi)],
+    ['product', 'Bêtes', (t, it) => t === 'product' && !(it && (it.champi || it.sea))],
     ['artisan', 'Atelier', t => t === 'artisan'],
-    ['fish', 'Pêche', t => t === 'fish'],
+    ['fish', 'Pêche', (t, it) => t === 'fish' || !!(it && it.sea)],
     ['other', 'Mine et forêt', t => ['gem', 'ore', 'ingot', 'material', 'junk'].includes(t)],
 ];
 const GOODS_PAGE = 15;
@@ -595,7 +595,7 @@ const goodsCmp = sort => (a, b) =>
             ? ITEMS[a].name.localeCompare(ITEMS[b].name, 'fr')
             : G.unitPrice(b, 0) * state.inventory[b] - G.unitPrice(a, 0) * state.inventory[a];
 const activeSellFam = all => {
-    const fams = FAMS.map(([id, label, ok]) => [id, label, all.filter(k => ok(ITEMS[k].type)).length]).filter(([id, , n]) => id === 'all' || n > 0);
+    const fams = FAMS.map(([id, label, ok]) => [id, label, all.filter(k => ok(ITEMS[k].type, ITEMS[k])).length]).filter(([id, , n]) => id === 'all' || n > 0);
     const f = fams.some(([id]) => id === ui.sel.sellF) ? ui.sel.sellF : 'all';
     const def = FAMS.find(x => x[0] === f);
     return { fams, f, label: def[1], ok: def[2] };
@@ -611,7 +611,7 @@ function goodsGrid() {
     const q = queryOf('sell');
     const cmp = goodsCmp(sortOf('sell', GOODS_SORTS));
     const sorted = all
-        .filter(k => ok(ITEMS[k].type) && matchQ(q, ITEMS[k].name))
+        .filter(k => ok(ITEMS[k].type, ITEMS[k]) && matchQ(q, ITEMS[k].name))
         .sort((a, b) => (b === hot) - (a === hot) || cmp(a, b));
     if (!sorted.length && q) return `${sellChips(fams, f, all.length)}${empty(`Aucun produit ne correspond à « ${esc(ui.sel.q.sell)} ».`)}`;
     // 1.74.7 : par pages de 15, comme les graines
@@ -827,11 +827,11 @@ defineSheet('stall', {
         const all = G.stallChoices();
         // 1.137 + 1.185 : recherche, tris, familles et pages, comme au grossiste
         const q = queryOf('stall');
-        const fams = FAMS.map(([id, label, ok]) => [id, label, all.filter(k => ok(ITEMS[k].type)).length]).filter(([id, , n]) => id === 'all' || n > 0);
+        const fams = FAMS.map(([id, label, ok]) => [id, label, all.filter(k => ok(ITEMS[k].type, ITEMS[k])).length]).filter(([id, , n]) => id === 'all' || n > 0);
         const f = fams.some(x => x[0] === ui.sel.stallF) ? ui.sel.stallF : 'all';
         const famOk = FAMS.find(x => x[0] === f)[2];
         const cmp = goodsCmp(sortOf('stall', GOODS_SORTS));
-        const shown = all.filter(k => famOk(ITEMS[k].type) && matchQ(q, ITEMS[k].name)).sort(cmp);
+        const shown = all.filter(k => famOk(ITEMS[k].type, ITEMS[k]) && matchQ(q, ITEMS[k].name)).sort(cmp);
         const pg = page('stall:' + f, shown, 60);
         const list = pg.items;
         const chips = all.length > 12 ? `<div class="chips-row sell-fams">${fams.map(([id, label, n]) => `<button class="pick-chip${id === f ? ' on' : ''}" data-act="stallF" data-f="${id}">${label} · ${n}</button>`).join('')}</div>` : '';

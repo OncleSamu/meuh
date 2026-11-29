@@ -82,6 +82,20 @@ import {
     CAPS,
     CAP_IDS,
 } from '../src/data/perfume.js';
+import {
+    EPICERIE_LVL,
+    EPICERIE_NOTES,
+    EPICERIE_NOTE_COL,
+    EPICERIE_TERROIRS,
+    EPICERIE_TERROIR_IDS,
+    EPICERIE_KINDS,
+    EPICERIE_KIND_IDS,
+    EPICERIE_VESSELS,
+    EPICERIE_INGS,
+    EPICERIE_ING_IDS,
+    EPICERIE_CLASSICS,
+} from '../src/data/epicerie.js';
+import { epicerieSvg } from '../src/art/epicerie.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
@@ -267,6 +281,24 @@ const data = {
         sakeClassics: SAKE_CLASSICS,
         brewable: BREWABLE,
         brewExtra: BREW_EXTRA,
+    },
+    epicerie: {
+        lvl: EPICERIE_LVL,
+        notes: EPICERIE_NOTES,
+        noteCol: EPICERIE_NOTE_COL,
+        terroirs: EPICERIE_TERROIRS,
+        terroirIds: EPICERIE_TERROIR_IDS,
+        kinds: EPICERIE_KINDS,
+        kindIds: EPICERIE_KIND_IDS,
+        vessels: Object.fromEntries(
+            Object.entries(EPICERIE_VESSELS).map(([id, v]) => [
+                id,
+                { ...v, svg: epicerieSvg({ kind: v.kind, vessel: id, ings: [], cuvee: false }) },
+            ]),
+        ),
+        ings: EPICERIE_INGS,
+        ingIds: EPICERIE_ING_IDS,
+        classics: EPICERIE_CLASSICS,
     },
     confiserie: {
         lvl: CONF_LVL,

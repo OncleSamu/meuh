@@ -395,6 +395,7 @@
               <button data-tab="products" class="tab-btn px-3 py-2 cursor-pointer">Produits &amp; Usines</button>
               <button data-tab="genetics" class="tab-btn px-3 py-2 cursor-pointer">Générateur Génétique</button>
               <button data-tab="brewery" class="tab-btn px-3 py-2 cursor-pointer">Brasserie d’Abbaye</button>
+              <button data-tab="epicerie" class="tab-btn px-3 py-2 cursor-pointer">Épicerie fine</button>
               <button data-tab="confiserie" class="tab-btn px-3 py-2 cursor-pointer">Confiserie</button>
               <button data-tab="perfume" class="tab-btn px-3 py-2 cursor-pointer">Parfumerie</button>
               <button data-tab="maison" class="tab-btn px-3 py-2 cursor-pointer">La Maison</button>
@@ -3112,12 +3113,70 @@ function renderMaison() {
   if (mq) mq.oninput = e => { S.maisonSearch = e.target.value; renderMaison(); $('#maison-q').focus(); $('#maison-q').setSelectionRange(S.maisonSearch.length, S.maisonSearch.length); };
 }
 
+function renderEpicerie() {
+  const E = DATA.epicerie;
+  const kind = S.epKind || 'spices';
+  const kDef = E.kinds[kind] || E.kinds.spices;
+  const classics = E.classics.filter(c => c.kind === kind);
+  const vesselsHtml = kDef.vessels.map(vId => {
+    const v = E.vessels[vId];
+    return `<div class="panel rounded-xl p-3 flex flex-col items-center gap-1.5 text-center">
+      <div class="w-14 h-14">${v.svg}</div>
+      <div class="text-xs font-semibold">${esc(v.name)}</div>
+    </div>`;
+  }).join('');
+  const classicsHtml = classics.map(c => {
+    const ings = c.need.map(id => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs chip">${itemSvg(id, 'w-4 h-4')}${esc(DATA.items[id]?.name || id)}</span>`).join(' ');
+    return `<div class="panel rounded-xl p-3 flex flex-col gap-1.5">
+      <div class="font-semibold text-sm">${esc(c.name)}</div>
+      <div class="flex flex-wrap gap-1">${ings}</div>
+    </div>`;
+  }).join('');
+  const terroirsHtml = E.terroirIds.map(tid => {
+    const t = E.terroirs[tid];
+    const ids = E.ingIds.filter(id => E.ings[id].terroir === tid);
+    return `<div class="panel rounded-xl p-3">
+      <div class="font-semibold text-sm mb-2 flex items-center gap-2"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${t.col}"></span>${esc(t.name)} <span class="text-xs muted">(${ids.length})</span></div>
+      <div class="flex flex-wrap gap-1.5">${ids.map(id => {
+        const m = E.ings[id];
+        return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs chip">${itemSvg(id, 'w-4 h-4')}${esc(DATA.items[id]?.name || id)} <small class="muted">· ${esc(E.notes[m.note])}</small></span>`;
+      }).join('')}</div>
+    </div>`;
+  }).join('');
+  $('#main').innerHTML = `<div class="space-y-4">
+    <div class="panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold">L’Épicerie fine <span class="text-xs font-normal muted">dès le niveau ${E.lvl}</span></h2>
+        <p class="text-xs muted">4 métiers · 12 contenants · ${E.ingIds.length} aromates des 6 terroirs · ${E.classics.length} Grands Classiques · Bonus Terroirs croisés (+15 % / +30 %) &amp; Cuvée d’épicier (+25 %, +1 qualité)</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5" id="ep-kinds">${E.kindIds.map(id => `<button data-ek="${id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${id === kind ? 'btn-pri' : 'btn-sec'}">${esc(E.kinds[id].name)}</button>`).join('')}</div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="space-y-3">
+        <div class="panel rounded-2xl p-4 space-y-2">
+          <h3 class="font-bold text-sm">${esc(kDef.full)} — Bases &amp; Contenants</h3>
+          <p class="text-xs muted">${esc(kDef.desc)}</p>
+          <div class="flex flex-wrap gap-1.5">${kDef.bases.map(b => `<span class="px-2.5 py-1 rounded-lg text-xs chip">${esc(b.name)}${b.coins ? ` (${fmt(b.coins)} p.)` : ` (×${b.qty})`}${b.lvl ? ` · niv. ${b.lvl}` : ''}</span>`).join('')}</div>
+          <div class="grid grid-cols-3 gap-2 pt-2">${vesselsHtml}</div>
+        </div>
+      </div>
+      <div class="panel rounded-2xl p-4 space-y-2">
+        <h3 class="font-bold text-sm">Grands Classiques · ${esc(kDef.name)} (${classics.length})</h3>
+        <div class="grid sm:grid-cols-2 gap-2">${classicsHtml}</div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">${terroirsHtml}</div>
+  </div>`;
+  $$('#ep-kinds button').forEach(b => b.onclick = () => { S.epKind = b.dataset.ek; renderEpicerie(); });
+}
+
 function renderActiveTab() {
   $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === S.tab));
   if (S.tab === 'sprites') renderSprites();
   else if (S.tab === 'products') renderProducts();
   else if (S.tab === 'genetics') renderGenetics();
   else if (S.tab === 'perfume') renderPerfumery();
+  else if (S.tab === 'epicerie') renderEpicerie();
   else if (S.tab === 'confiserie') renderConfiserie();
   else if (S.tab === 'maison') renderMaison();
   else if (S.tab === 'people') renderCharacters();

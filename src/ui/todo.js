@@ -168,6 +168,15 @@ export function todoList() {
         if (co) push('machines/confiserie#orders', ['ui', 'confiserie'], `${co} commande${s(co)} gourmande${s(co)} à livrer`, co);
         if (G.confGrimoireClaimable()) push('machines/confiserie#grimoire', ['ui', 'confiserie'], 'Récompense du Grimoire du Confiseur', 1);
     }
+    if (G.epicerieOpen() && state.epicerie) {
+        const er = G.epicerieReadyCount();
+        if (er) push('machines/epicerie#make', ['ui', 'epicerie'], `${er} ${er > 1 ? 'bocaux' : 'bocal'} d’épicerie prêt${s(er)}`, er);
+        const ec = G.epicerieCareCount();
+        if (ec) push('machines/epicerie#make', ['ui', 'epicerie'], `${ec} infusion${s(ec)} d’épicerie à agiter`, ec);
+        const eo = G.epicerieOrdersReadyCount();
+        if (eo) push('machines/epicerie#orders', ['ui', 'epicerie'], `${eo} commande${s(eo)} d’épicerie à livrer`, eo);
+        if (G.epicerieCarnetClaimable()) push('machines/epicerie#carnet', ['ui', 'epicerie'], 'Récompense du Carnet de l’Épicier', 1);
+    }
     // 1.20 : le domaine
     if (G.metierCanRank()) push('sheet:metier', ['ui', 'star'], 'Un rang de métier à passer', 1);
     if (G.clientOpen()) {

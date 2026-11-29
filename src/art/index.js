@@ -105,6 +105,8 @@ import { perfumeUiIcon } from './perfume.js';
 ui.perfume = perfumeUiIcon;
 import { confUiIcon } from './confiserie.js';
 ui.confiserie = confUiIcon;
+import { epicerieUiIcon } from './epicerie.js';
+ui.epicerie = epicerieUiIcon;
 import './champi.js';
 import './peche/moderne.js';
 

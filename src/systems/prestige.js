@@ -59,6 +59,8 @@ export function doPrestige(challenge, theme) {
         perfume: state.perfume ? { ...state.perfume, stock: {}, q: {}, vats: [], orders: [], demand: {} } : null,
         // 1.178 : la confiserie garde ses créations et son Grimoire ; stock, chaudrons et commandes partent avec la ferme
         confiserie: state.confiserie ? { ...state.confiserie, stock: {}, q: {}, kettles: [], orders: [], demand: {} } : null,
+        // 1.188 : l'épicerie fine garde ses créations et son Carnet ; stock, bocaux et commandes partent avec la ferme
+        epicerie: state.epicerie ? { ...state.epicerie, stock: {}, q: {}, jars: [], orders: [], demand: {} } : null,
         // 1.179 : le Comice garde son palmarès, ses paliers, ses cocardes et ses élixirs ; les épreuves en cours repartent avec la ferme
         comice: state.comice
             ? {

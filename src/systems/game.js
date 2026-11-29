@@ -75,6 +75,7 @@ import { herdbookTick } from './herdbook.js';
 import { planTick, planInfo } from './plan.js';
 import { perfumeTick, perfumeOffline } from './perfume.js';
 import { confTick, confOffline } from './confiserie.js';
+import { epicerieTick, epicerieOffline } from './epicerie.js';
 
 // ---------------- chargement ----------------
 // Lit la sauvegarde (ou commence une partie neuve) et complète ce qui manque
@@ -368,6 +369,7 @@ function tickDeliveries() {
     if (brewTick()) changed = true;
     if (perfumeTick()) changed = true;
     if (confTick()) changed = true;
+    if (epicerieTick()) changed = true;
     if (cargoTick()) changed = true;
     if (armandTick()) changed = true;
     if (pondTick()) changed = true;
@@ -489,6 +491,7 @@ export function offlineProgress() {
     const brewReady = brewOfflineReady();
     const perfumes = perfumeOffline();
     const confs = confOffline();
+    const epiceries = epicerieOffline();
     const salon = counterOffline(elapsed); // 1.118 : des clients attendent au comptoir
     const pasture = animalsOffline(elapsed);
     const babies = birthsTick(); // 1.45 : les naissances au pré pendant l'absence
@@ -564,6 +567,7 @@ export function offlineProgress() {
     add(brewReady, ['ui', 'vat'], `${brewReady} cuve${s(brewReady)} de brasserie prête${s(brewReady)} à mettre en bouteille`);
     add(perfumes, ['ui', 'perfume'], `${perfumes} macération${s(perfumes)} de parfum prête${s(perfumes)} à mettre en flacon`);
     add(confs, ['ui', 'confiserie'], `${confs} chaudron${s(confs)} de confiserie prêt${s(confs)} à récolter`);
+    add(epiceries, ['ui', 'epicerie'], `${epiceries} ${epiceries > 1 ? 'bocaux' : 'bocal'} d’épicerie prêt${s(epiceries)} à récolter`);
     add(genReady, ['ui', 'search'], `${genReady} expérience${s(genReady)} prête${s(genReady)} au laboratoire`);
     add(campWait, ['ui', 'tent'], `${campWait} attention${s(campWait)} au camping`);
     add(maisonWait, ['ui', 'house'], `${maisonWait} nouveauté${s(maisonWait)} à la Maison de la ferme`);

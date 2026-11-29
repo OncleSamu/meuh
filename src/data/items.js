@@ -2860,7 +2860,7 @@ Object.assign(ITEMS, {
     orchid: { id: 'orchid', name: 'Orchidée', seedName: 'Orchidée en pot', type: 'crop', cost: 120, sell: 380, time: 900, reqLvl: 68, xp: 13, ghOnly: true },
 });
 // ---------------- 1.186 : 12 champignons nobles de la Champignonnière (avant les recettes ajouts qui s'en servent) ----------------
-for (const [id, name, sell] of CHAMPI_PRODUCTS) ITEMS[id] = { id, name, type: 'product', sell };
+for (const [id, name, sell] of CHAMPI_PRODUCTS) ITEMS[id] = { id, name, type: 'product', sell, champi: true };
 
 // ---------------- 1.17 : le comptoir, les thés et cafés nouveaux ----------------
 // le prix suit les ingrédients (même marge que les anciennes boissons : environ 1,37 fois leur valeur)
