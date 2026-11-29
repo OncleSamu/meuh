@@ -175,31 +175,30 @@ html.night #scene::before {
     transition: opacity 1.5s;
 }
 
-.rain {
+#weather .rain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg stroke='%23dbeeff' stroke-width='1.6' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M10 4l-3 12M48 30l-3 12M78 10l-3 12M28 58l-3 12M66 66l-3 12'/%3E%3C/g%3E%3C/svg%3E");
     /* 1.161 : déplacement GPU (translate3d) sur un multiple exact du motif 90×90 */
     animation: rain 2s linear infinite;
 }
 
-.rain.r2 {
+#weather .rain.r2 {
     background-size: 130px 130px;
     animation-name: rain2;
     animation-duration: 3.2s;
 }
 
-.snow {
+#weather .snow {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='10' cy='14' r='2.6'/%3E%3Ccircle cx='60' cy='40' r='2'/%3E%3Ccircle cx='100' cy='12' r='3'/%3E%3Ccircle cx='34' cy='80' r='2.4'/%3E%3Ccircle cx='86' cy='96' r='2'/%3E%3C/g%3E%3C/svg%3E");
     animation: snow 21s linear infinite;
 }
 
-.snow.s2 {
+#weather .snow.s2 {
     background-size: 180px 180px;
     animation-name: snow2;
     animation-duration: 33s;
-    opacity: 0.7;
 }
 
-.heat {
+#weather .heat {
     inset: 0;
     background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 80, 0.28), transparent 70%);
 }
@@ -340,17 +339,17 @@ html.w-rainbow #weather .rainbow {
     opacity: 1;
 }
 
-.leaves,
-.petals {
+#weather .leaves,
+#weather .petals {
     background-size: 240px 240px;
     animation: leafdrift 18s linear infinite;
 }
 
-.leaves {
+#weather .leaves {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg stroke='%233a2618' stroke-width='1.2'%3E%3Cpath d='M20 20 q8 -8 14 0 q-6 8 -14 0z' fill='%23e8792a'/%3E%3Cpath d='M110 60 q8 -8 14 0 q-6 8 -14 0z' fill='%23c8453a'/%3E%3Cpath d='M60 120 q8 -8 14 0 q-6 8 -14 0z' fill='%23f2c14e'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-.petals {
+#weather .petals {
     background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cg%20stroke='%23d9627f'%20stroke-width='0.9'%20fill='%23ffc2d1'%3E%3Cpath%20transform='translate(22%2030)%20rotate(-20)'%20d='M0%200%20C2%20-5%208%20-6%2011%20-2%20C9%201%204%203%200%200Z'/%3E%3Cpath%20transform='translate(22%2030)%20rotate(-20)'%20d='M2%20-1%20L8%20-2'%20fill='none'%20stroke='%23f59ab1'%20stroke-width='0.8'/%3E%3Cpath%20transform='translate(118%2066)%20rotate(35)'%20d='M0%200%20C2%20-5%208%20-6%2011%20-2%20C9%201%204%203%200%200Z'/%3E%3Cpath%20transform='translate(118%2066)%20rotate(35)'%20d='M2%20-1%20L8%20-2'%20fill='none'%20stroke='%23f59ab1'%20stroke-width='0.8'/%3E%3Cpath%20transform='translate(66%20128)%20rotate(160)'%20d='M0%200%20C2%20-5%208%20-6%2011%20-2%20C9%201%204%203%200%200Z'/%3E%3Cpath%20transform='translate(66%20128)%20rotate(160)'%20d='M2%20-1%20L8%20-2'%20fill='none'%20stroke='%23f59ab1'%20stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E");
 }
 
@@ -448,7 +447,12 @@ body.has-sheet #scene * {
 }
 
 /* 1.44 : les couches de météo invisibles ne s'animent pas (la batterie) */
-#weather > div {
+#weather > div,
+#weather .rain,
+#weather .snow,
+#weather .leaves,
+#weather .petals,
+#weather .flutter {
     animation-play-state: paused;
 }
 html.w-rain #weather .rain,
