@@ -22,11 +22,12 @@ import {
 } from '../../data/confiserie.js';
 import { confSvg } from '../../art/confiserie.js';
 import * as G from '../../systems/index.js';
-import { blocks, actions, esc } from '../dom.js';
+import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { btn, bar, timer, empty, hint } from '../kit.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
+import { confirmTap } from '../confirm.js';
 import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
@@ -305,6 +306,7 @@ function stockHtml() {
                     ${n > 0 ? btn('Offrir', { act: 'confGiftOpen', data: { id: c.id }, size: 'sm', icon: ['ui', 'heart'] }) : ''}
                     ${n > 0 && G.vaultOpen() ? btn('Au coffre', { act: 'vaultConf', data: { id: c.id }, size: 'sm', icon: ['ui', 'vault'] }) : ''}
                     <button class="fav-star${G.isConfFav(c.id) ? ' on' : ''}" data-act="confFav" data-id="${c.id}" aria-label="Favori">${G.isConfFav(c.id) ? '★' : '☆'}</button>
+                    ${btn('Supprimer', { act: 'delConf', data: { id: c.id }, kind: 'red', size: 'sm' })}
                 </div>`;
                 return `<div class="card brew-beer cf-card${n ? '' : ' none'}">
                     <div class="card-art">${confSvg(c)}</div>
@@ -584,6 +586,10 @@ export function setupConfiserie() {
             });
         },
         sellConf: (el, d) => G.sellConf(d.id, +d.n),
+        delConf: (el, d) => {
+            if (!confirmTap('delConf' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            G.deleteConf(d.id);
+        },
         confFav: (el, d) => G.toggleConfFav(d.id),
         confLoad: (el, d) => {
             const k = G.loadConfDraft(d.id);

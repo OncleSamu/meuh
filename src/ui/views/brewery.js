@@ -26,12 +26,13 @@ import {
 } from '../../data/abbey.js';
 import { VILLAGERS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
-import { blocks, actions, esc } from '../dom.js';
+import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
 import { btn, bar, timer, section, empty, hint } from '../kit.js';
 import { defineView, defineLive, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
+import { confirmTap } from '../confirm.js';
 import { page, filterOf, filterChips, searchBox, listBar, sortOf, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { beerSvg } from '../../art/abbey.js';
@@ -380,7 +381,8 @@ function beersHtml() {
                     (b.aged ? '' : btn('Rebrasser', { act: 'rebrew', data: { id: b.id }, kind: 'green', size: 'sm', icon: ['ui', 'loop'] })) +
                     (b.aged ? '' : btn('Planifier', { act: 'planBeer', data: { id: b.id }, kind: 'gold', size: 'sm', title: 'Planifier plusieurs brassins' })) +
                     (n && G.vaultOpen() ? btn('Coffre', { act: 'vaultBeer', data: { id: b.id }, size: 'sm', icon: ['ui', 'vault'] }) : '') +
-                    (b.aged ? '' : `<button class="fav-star${G.isFav(b.id) ? ' on' : ''}" data-act="favBeer" data-id="${b.id}" aria-label="${G.isFav(b.id) ? 'Retirer du carnet' : 'Garder dans le carnet'}">${G.isFav(b.id) ? '★' : '☆'}</button>`);
+                    (b.aged ? '' : `<button class="fav-star${G.isFav(b.id) ? ' on' : ''}" data-act="favBeer" data-id="${b.id}" aria-label="${G.isFav(b.id) ? 'Retirer du carnet' : 'Garder dans le carnet'}">${G.isFav(b.id) ? '★' : '☆'}</button>`) +
+                    btn('Supprimer', { act: 'delBeer', data: { id: b.id }, kind: 'red', size: 'sm' });
                 const renTitle = b.mead ? 'Renommer l’hydromel' : b.cider ? 'Renommer le cidre' : b.sake ? 'Renommer le saké' : 'Renommer la bière';
                 return `<div class="card brew-beer${n ? '' : ' none'}"><div class="card-art">${beerSvg(b)}</div><div class="card-main"><div class="card-title">${esc(b.name)} ${renameBtn('beer', b.id, renTitle)}</div><div class="card-sub">${sub}</div>${again ? `<div class="bb-again">${again}</div>` : ''}</div><div class="card-side">${side}</div></div>`;
             })
@@ -694,6 +696,10 @@ export function setupBrewery() {
         collectVat: (el, d) => G.collectVat(+d.i, el),
         collectAllVats: el => state.brew.vats.forEach((v, i) => G.vatReady(v) && G.collectVat(i, el)),
         sellBeer: (el, d) => G.sellBeer(d.id, +d.n, el),
+        delBeer: (el, d) => {
+            if (!confirmTap('delBeer' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            G.deleteBeer(d.id);
+        },
         claimBeerBook: el => G.claimBeerBook(el),
     });
 }

@@ -644,6 +644,25 @@ export function toggleConfFav(cid) {
     return true;
 }
 
+export function deleteConf(cid) {
+    const C = ensureConf();
+    const c = C.creations[cid];
+    if (!c) return false;
+    if ((C.kettles || []).some(k => k && k.cid === cid)) {
+        toast('Cette confiserie cuit encore dans une bassine', ['ui', 'confiserie']);
+        sfx('error');
+        return false;
+    }
+    delete C.creations[cid];
+    delete C.stock[cid];
+    if (C.q) delete C.q[cid];
+    if (C.demand) delete C.demand[cid];
+    sfx('click');
+    toast(`Confiserie « ${c.name} » supprimée`, ['ui', 'confiserie']);
+    emit('changed', 'confiserie');
+    return true;
+}
+
 export function loadConfDraft(cid) {
     const c = confOf(cid);
     if (!c) return false;

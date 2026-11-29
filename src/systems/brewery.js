@@ -1011,6 +1011,36 @@ export function toggleFav(bid) {
     else B.fav[bid] = 1;
     return true;
 }
+export function deleteBeer(bid) {
+    const B = ensureBrew();
+    const b = B.beers[bid];
+    if (!b) return false;
+    if ((B.vats || []).some(v => v && v.bid === bid)) {
+        toast('Cette boisson fermente encore dans une cuve', ['ui', 'beer']);
+        sfx('error');
+        return false;
+    }
+    if ((B.barrels || []).some(x => x && x.bid === bid)) {
+        toast('Des fûts de cette boisson vieillissent encore', ['ui', 'beer']);
+        sfx('error');
+        return false;
+    }
+    if (state.cave && Array.isArray(state.cave.lots) && state.cave.lots.some(l => l && l.item === 'beer' && l.bid === bid)) {
+        toast('Un lot de cette boisson vieillit encore en cave', ['ui', 'cave']);
+        sfx('error');
+        return false;
+    }
+    for (const [s, id] of Object.entries(B.sig || {})) if (id === bid) delete B.sig[s];
+    delete B.beers[bid];
+    delete B.stock[bid];
+    if (B.q) delete B.q[bid];
+    if (B.fav) delete B.fav[bid];
+    if (B.demand) delete B.demand[bid];
+    sfx('click');
+    toast(`« ${b.name} » supprimée`, ['ui', 'beer']);
+    emit('changed', 'brewery');
+    return true;
+}
 export const favBeers = () => myBeers().filter(b => isFav(b.id) && !b.aged);
 // peut-on la rebrasser maintenant : une cuve libre et tous les ingrédients
 export function canRebrew(bid) {

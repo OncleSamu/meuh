@@ -34,11 +34,12 @@ import {
 } from '../../data/perfume.js';
 import { perfumeSvg } from '../../art/perfume.js';
 import * as G from '../../systems/index.js';
-import { blocks, actions, esc } from '../dom.js';
+import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { btn, bar, timer, empty, hint } from '../kit.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
+import { confirmTap } from '../confirm.js';
 import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
@@ -288,7 +289,7 @@ function bottlesHtml() {
                 const touch = p.touch && PERFUME_TOUCHES[p.touch];
                 const sub = `${stars(p.stars)} ${famBadge(p.family)} <span class="chip">${CONCENTRATIONS[p.conc]?.name || ''}</span>${p.classic ? ' <span class="chip ok">Classique</span>' : ''}${touch ? ` <span class="chip pf-touch">${touch}</span>` : ''}${isSig ? ' <span class="chip pf-sig-chip">Signature</span>' : ''}${chips}
                     <div class="pf-notes-mini">${noteIco(p.head)} ${noteIco(p.heart)} ${noteIco(p.base)} <small>· ${METHODS[p.method]?.name || ''}</small></div>`;
-                const again = `<div class="bb-again">${btn('Recomposer', { act: 'perfLoad', data: { id: p.id }, kind: 'green', size: 'sm', icon: ['ui', 'loop'] })}${canSig ? btn(isSig ? 'Signature ✓' : 'Signature', { act: 'perfSign', data: { id: p.id }, kind: isSig ? 'gold' : '', size: 'sm', title: 'Désigner comme Parfum signature de la ferme' }) : ''}${n > 0 && G.vaultOpen() ? btn('Au coffre', { act: 'vaultPerf', data: { id: p.id }, size: 'sm', icon: ['ui', 'vault'] }) : ''}<button class="fav-star${G.isPerfumeFav(p.id) ? ' on' : ''}" data-act="perfFav" data-id="${p.id}" aria-label="Favori">${G.isPerfumeFav(p.id) ? '★' : '☆'}</button></div>`;
+                const again = `<div class="bb-again">${btn('Recomposer', { act: 'perfLoad', data: { id: p.id }, kind: 'green', size: 'sm', icon: ['ui', 'loop'] })}${canSig ? btn(isSig ? 'Signature ✓' : 'Signature', { act: 'perfSign', data: { id: p.id }, kind: isSig ? 'gold' : '', size: 'sm', title: 'Désigner comme Parfum signature de la ferme' }) : ''}${n > 0 && G.vaultOpen() ? btn('Au coffre', { act: 'vaultPerf', data: { id: p.id }, size: 'sm', icon: ['ui', 'vault'] }) : ''}<button class="fav-star${G.isPerfumeFav(p.id) ? ' on' : ''}" data-act="perfFav" data-id="${p.id}" aria-label="Favori">${G.isPerfumeFav(p.id) ? '★' : '☆'}</button>${btn('Supprimer', { act: 'delPerf', data: { id: p.id }, kind: 'red', size: 'sm' })}</div>`;
                 return `<div class="card brew-beer${n ? '' : ' none'}"><div class="card-art">${perfumeSvg(p)}</div><div class="card-main"><div class="card-title">${esc(p.name)} ${renameBtn('perfume', p.id, 'Renommer le parfum')}</div><div class="card-sub">${sub}</div>${again}</div><div class="card-side">${side}</div></div>`;
             })
             .join('')}</div>${pg.more}`
@@ -426,6 +427,10 @@ export function setupPerfume() {
         bottlePerf: (el, d) => G.bottlePerfume(+d.i, el),
         bottleAllPerf: el => state.perfume.vats.forEach((v, i) => G.perfumeVatReady(v) && G.bottlePerfume(i, el)),
         sellPerf: (el, d) => G.sellPerfume(d.id, +d.n, el),
+        delPerf: (el, d) => {
+            if (!confirmTap('delPerf' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            G.deletePerfume(d.id);
+        },
         perfFav: (el, d) => G.togglePerfumeFav(d.id),
         perfSign: (el, d) => G.setPerfumeSignature(d.id),
         perfLoad: (el, d) => {

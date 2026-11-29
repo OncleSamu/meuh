@@ -578,7 +578,7 @@ defineSheet('variety', {
             ${v.analyzed ? '' : `<p class="card-sub center">« ? » : la version cachée de chaque gène${G.labOpen() ? ', révélée par une analyse' : ''}.</p>`}
             ${fix}
             <div class="row-btns wrap">${actionsHtml}</div>
-            ${v.fixed ? '' : `<div class="row-btns">${btn('Jeter cette variété', { act: 'discardVariety', data: { id: v.id }, kind: 'red', size: 'sm' })}</div>`}
+            ${v.fixed ? `<div class="row-btns">${btn('Supprimer cette création', { act: 'deleteVariety', data: { id: v.id }, kind: 'red', size: 'sm' })}</div>` : `<div class="row-btns">${btn('Jeter cette variété', { act: 'discardVariety', data: { id: v.id }, kind: 'red', size: 'sm' })}</div>`}
         </div>`;
     },
 });
@@ -626,7 +626,7 @@ defineSheet('creations', {
             .map(
                 r => `<div class="card crea-card"><span class="crea-art">${animalArt(r.type, r.g)}</span><div class="card-main"><div class="card-title">${esc(r.name)}${renameBtn('race', r.id, 'Renommer la race')}</div>
                 <div class="card-sub">${ANIMALS[r.type].name} · ${looksText(r.g)} · +${G.animalGain({ type: r.type, g: r.g })} en gènes</div></div>
-                <div class="card-side col">${G.seedbankOpen() ? btn(`Un petit · ${fmt(G.racePrice(r))}${ico(['ui', 'coin'])}`, { act: 'buyRaceBaby', data: { id: r.id }, size: 'sm', kind: 'green' }) : ''}</div></div>`,
+                <div class="card-side col">${G.seedbankOpen() ? btn(`Un petit · ${fmt(G.racePrice(r))}${ico(['ui', 'coin'])}`, { act: 'buyRaceBaby', data: { id: r.id }, size: 'sm', kind: 'green' }) : ''}${btn('Supprimer', { act: 'deleteRace', data: { id: r.id }, size: 'sm', kind: 'red' })}</div></div>`,
             )
             .join('');
         const many = allVars.length + allRaces.length > 15;
@@ -764,6 +764,14 @@ export function setupLab() {
         discardVariety: (el, d) => {
             if (!confirmTap('discard' + d.id, el, 'Toucher encore pour la jeter')) return QUIET;
             if (G.discardVariety(d.id)) closeSheet('variety');
+        },
+        deleteVariety: (el, d) => {
+            if (!confirmTap('delVar' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            if (G.deleteVariety(d.id)) closeSheet('variety');
+        },
+        deleteRace: (el, d) => {
+            if (!confirmTap('delRace' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            G.deleteRace(d.id);
         },
         sowVariety: (el, d) => {
             const v = G.variety(d.id);

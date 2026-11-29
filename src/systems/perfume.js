@@ -609,6 +609,26 @@ export function renamePerfume(pid, name) {
     p.name = n;
     return true;
 }
+export function deletePerfume(pid) {
+    const P = ensurePerfume();
+    const p = P.creations[pid];
+    if (!p) return false;
+    if ((P.vats || []).some(v => v && v.pid === pid)) {
+        toast('Ce parfum macère encore dans une cuve', ['ui', 'perfume']);
+        sfx('error');
+        return false;
+    }
+    for (const [s, id] of Object.entries(P.sig || {})) if (id === pid) delete P.sig[s];
+    delete P.creations[pid];
+    delete P.stock[pid];
+    if (P.q) delete P.q[pid];
+    if (P.demand) delete P.demand[pid];
+    if (P.signature === pid) P.signature = null;
+    sfx('click');
+    toast(`Parfum « ${p.name} » supprimé`, ['ui', 'perfume']);
+    changed('perfume');
+    return true;
+}
 export function loadPerfumeDraft(pid) {
     const p = perfumeOf(pid);
     if (!p) return false;

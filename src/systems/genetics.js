@@ -629,6 +629,54 @@ export function discardVariety(id) {
     return true;
 }
 
+// 1.187 : supprimer une création fixée (variété ou race) en nettoyant catalogue, préférences et références
+export function deleteVariety(id) {
+    const G = state.genetics;
+    const v = G && G.vars && G.vars[id];
+    if (!v) return false;
+    if ((G.crosses || []).some(c => c.a === id || c.b === id)) {
+        toast('Cette variété est en cours de pollinisation', ['ui', 'flowers']);
+        sfx('error');
+        return false;
+    }
+    delete G.vars[id];
+    delete G.seeds[id];
+    delete G.stock[id];
+    if (G.q) delete G.q[id];
+    if (G.prefer && G.prefer[v.base] === id) delete G.prefer[v.base];
+    if (G.tool === id) {
+        G.tool = null;
+        if (state.selectedTool === 'var') state.selectedTool = 'hand';
+    }
+    if (G.cat) {
+        if (Array.isArray(G.cat.ids)) G.cat.ids = G.cat.ids.filter(x => x !== id);
+        if (Array.isArray(G.cat.orders)) G.cat.orders = G.cat.orders.filter(o => o.vid !== id);
+    }
+    if (G.goal && G.goal.vid === id) G.goal = null;
+    sfx('click');
+    toast(`Variété « ${v.name || v.auto || id} » supprimée`, ['ui', 'flowers']);
+    changed('lab');
+    return true;
+}
+
+export function deleteRace(id) {
+    const G = state.genetics;
+    const r = G && G.races && G.races[id];
+    if (!r) return false;
+    delete G.races[id];
+    if (Array.isArray(state.animals)) {
+        for (const a of state.animals) if (a && a.race === id) a.race = null;
+    }
+    // nettoie les stocks de produits étiquetés par cette race
+    const pref = `r:${id}:`;
+    for (const k of Object.keys(G.stock || {})) if (k.startsWith(pref)) delete G.stock[k];
+    if (G.q) for (const k of Object.keys(G.q)) if (k.startsWith(pref)) delete G.q[k];
+    sfx('click');
+    toast(`Race « ${r.name || id} » supprimée`, ['ui', 'trophy']);
+    changed('lab');
+    return true;
+}
+
 // racheter des graines / spores d'une variété fixée (conservatoire)
 export const seedPrice = v => {
     const d = ITEMS[v.base] || {};
