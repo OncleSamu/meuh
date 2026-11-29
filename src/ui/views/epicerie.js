@@ -58,7 +58,7 @@ const currentKind = () => (EPICERIE_KIND_IDS.includes(ui.sel.epicerieKind) ? ui.
 // ---------------- Fermé avant niveau 46 ----------------
 function closedCard() {
     return `<div class="card island-closed">
-        <div class="ic-art">${epicerieSvg({ kind: 'oils', base: 'oliveOil', vessel: 'oilCruet', ings: ['truffle', 'cepe'], cuvee: true })}</div>
+        <div class="ic-art">${epicerieSvg({ kind: 'oils', base: 'oliveOil', vessel: 'oilCruet', ings: ['truffle', 'cepe'], cuvee: true, stars: 3 })}</div>
         <div class="card-title">L’Épicerie fine</div>
         <p class="card-sub">Au niveau ${EPICERIE_LVL}, composez vos propres mélanges d’épices, sels aromatisés, vinaigres et huiles parfumées avec les ingrédients de toutes vos contrées.</p>
     </div>`;
@@ -172,6 +172,7 @@ function composerHtml(kind) {
         vessel: d.vessel,
         ings: pv.ings,
         bases: pv.bases,
+        stars: pv.harmony.stars,
         classic: !!pv.harmony.classic,
     };
 

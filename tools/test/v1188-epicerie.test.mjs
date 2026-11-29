@@ -20,6 +20,7 @@ import {
     EPICERIE_VILLAGERS,
     EPICERIE_PREFS,
 } from '../../src/data/epicerie.js';
+import '../../src/art/index.js';
 import { epicerieSvg, epicerieUiIcon } from '../../src/art/epicerie.js';
 import * as G from '../../src/systems/index.js';
 
@@ -46,10 +47,12 @@ test('v1.188 — données et dessins de L’Épicerie fine cohérents', () => {
     for (const cl of EPICERIE_CLASSICS) {
         for (const id of cl.need) assert.ok(EPICERIE_INGS[id], `ingrédient de classique inconnu : ${id}`);
     }
-    // Tous les 12 contenants + l'icône d'onglet produisent du SVG valide
+    // Tous les 12 contenants + l'icône d'onglet produisent du SVG valide avec étiquettes d'ingrédients (1, 2 ou 3)
     for (const [vId, v] of Object.entries(EPICERIE_VESSELS)) {
-        const out = epicerieSvg({ kind: v.kind, vessel: vId, ings: ['truffle', 'yuzu'], cuvee: true });
+        const out = epicerieSvg({ kind: v.kind, vessel: vId, ings: ['truffle', 'yuzu', 'cepe'], cuvee: true, stars: 3 });
         assert.ok(out.includes('<svg') && out.includes('</svg>'), `SVG invalide pour ${vId}`);
+        const subs = (out.match(/<g transform="translate\(/g) || []).length;
+        assert.ok(subs >= 3, `étiquette d'ingrédients manquante sur ${vId} (${subs})`);
     }
     for (const vid of [...EPICERIE_VILLAGERS, ...Object.keys(EPICERIE_PREFS)]) {
         assert.ok(VILLAGERS[vid], `villageois inconnu dans Épicerie : ${vid}`);

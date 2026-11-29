@@ -291,10 +291,17 @@ const data = {
         kinds: EPICERIE_KINDS,
         kindIds: EPICERIE_KIND_IDS,
         vessels: Object.fromEntries(
-            Object.entries(EPICERIE_VESSELS).map(([id, v]) => [
-                id,
-                { ...v, svg: epicerieSvg({ kind: v.kind, vessel: id, ings: [], cuvee: false }) },
-            ]),
+            Object.entries(EPICERIE_VESSELS).map(([id, v]) => {
+                const sample =
+                    v.kind === 'spices'
+                        ? ['cinnamon', 'nutmeg', 'starAnise']
+                        : v.kind === 'salts'
+                          ? ['truffle', 'thyme']
+                          : v.kind === 'vinegars'
+                            ? ['raspberry', 'fig']
+                            : ['truffle', 'cepe', 'garlic'];
+                return [id, { ...v, svg: epicerieSvg({ kind: v.kind, vessel: id, ings: sample, cuvee: false, stars: 3 }) }];
+            }),
         ),
         ings: EPICERIE_INGS,
         ingIds: EPICERIE_ING_IDS,
