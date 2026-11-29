@@ -10,7 +10,6 @@ export const LV60_ITEM = {
     oat: 26,
     apricot: 27,
     orange: 27,
-    mushroom: 28,
     soy: 28,
     hemp: 29,
     plum: 29,

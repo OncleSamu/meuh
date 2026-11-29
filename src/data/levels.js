@@ -57,8 +57,8 @@ export const LEVELS = {
         asparagus: 26, oat: 26,
         // Niv. 27 — Abricot, Orange
         apricot: 27, orange: 27,
-        // Niv. 28 — Champignons, Soja
-        mushroom: 28, soy: 28,
+        // Niv. 28 — Soja
+        soy: 28,
         // Niv. 29 — Chanvre, Quetsches
         hemp: 29, plum: 29,
         // Niv. 30 — Artichaut, Thé

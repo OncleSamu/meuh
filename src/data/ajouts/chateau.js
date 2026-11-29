@@ -1,7 +1,7 @@
 // 1.37 : le château et ses vignes. Douze recettes autour du vin (plats, confitures, eaux-de-vie, boissons).
 // id, nom, machine, ingrédients, temps (s), niveau
 export const RECIPES_137 = [
-    ['guineaWine', 'Pintade au vin', 'stove', { guineaFowl: 1, redWine: 1, mushroom: 1 }, 360, 57],
+    ['guineaWine', 'Pintade au vin', 'stove', { guineaFowl: 1, redWine: 1, morille: 1 }, 360, 57],
     ['beefBourguignon', 'Bœuf bourguignon', 'stove', { beef: 1, redWine: 1, carrot: 2, onion: 1 }, 480, 55],
     ['eggsMeurette', 'Œufs en meurette', 'kitchen', { egg: 3, redWine: 1, lard: 1 }, 240, 56],
     ['winePears', 'Poires au vin', 'kitchen', { pear: 3, redWine: 1, sugar: 1 }, 300, 55],

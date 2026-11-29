@@ -119,9 +119,9 @@ export const FORAGE = {
     lvl: 20,
     chance: 0.12,
     by: {
-        printemps: ['strawberry', 'mushroom'],
+        printemps: ['strawberry', 'parisMush'],
         ete: ['blueberry', 'strawberry', 'honey'],
-        automne: ['mushroom', 'hazelnut', 'chestnut'],
+        automne: ['chanterelle', 'hazelnut', 'chestnut'],
         hiver: ['hazelnut', 'honey'],
     },
 };

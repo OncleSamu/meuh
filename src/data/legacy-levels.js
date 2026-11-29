@@ -43,7 +43,6 @@ export const LEGACY_LEVELS = {
         cacao: { lvOld: 37, lv108: 34 },
         genepi: { lvOld: 40, lv135: 45, lv108: 52 },
         flax: { lvOld: 14 },
-        mushroom: { lvOld: 21, lv135: 26 },
         vanilla: { lvOld: 32, lv135: 33, lv108: 39 },
         passionFruit: { lvOld: 31, lv135: 38, lv108: 39 },
         sweetPotato: { lvOld: 30, lv108: 38 },

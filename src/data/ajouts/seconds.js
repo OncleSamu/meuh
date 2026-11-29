@@ -44,7 +44,7 @@ export const PRODUCTS_181 = [
 // id, nom, machine, ingrédients, temps (s), niveau de départ (relevé jusqu'à la machine et aux ingrédients)
 export const RECIPES_181 = [
     // le poulet fermier
-    ['chickenCream', 'Poulet à la crème', 'kitchen', { chickenMeat: 1, cream: 1, mushroom: 2 }, 240, 2],
+    ['chickenCream', 'Poulet à la crème', 'kitchen', { chickenMeat: 1, cream: 1, oysterGrey: 2 }, 240, 2],
     ['chickenBasque', 'Poulet basquaise', 'marmite', { chickenMeat: 1, tomato: 2, pepper: 2 }, 300, 2],
     ['smokedChicken', 'Poulet fumé', 'smokehouse', { chickenMeat: 2 }, 180, 2],
     // la caille
@@ -72,7 +72,7 @@ export const RECIPES_181 = [
     ['royalYarn', 'Pelote royale', 'loom', { royalFleece: 2 }, 300, 49],
     ['royalDyed', 'Toison royale teinte', 'dyeworks', { royalFleece: 1, redDye: 1 }, 260, 49],
     // le veau
-    ['blanquette', 'Blanquette de veau', 'marmite', { veal: 1, cream: 1, carrot: 2, mushroom: 1 }, 420, 42],
+    ['blanquette', 'Blanquette de veau', 'marmite', { veal: 1, cream: 1, carrot: 2, parisMush: 1 }, 420, 42],
     ['ossobuco', 'Osso buco', 'stove', { veal: 1, tomato: 2, carrot: 1, lemon: 1 }, 400, 42],
     ['vitello', 'Vitello tonnato', 'deli', { veal: 1, tuna: 1, egg: 1 }, 360, 42],
     // la gelée royale

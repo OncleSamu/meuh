@@ -32,11 +32,11 @@ export const RECIPES_153 = [
     ['eggPie', 'Tourte aux œufs de lagopède', 'tiledStove', { ryeFlour: 2, ptarmiganEgg: 2, butter: 1 }, 400, 60],
     // le chaudron de la taïga
     ['salmonSoup', 'Soupe de saumon', 'taigaPot', { salmon: 1, potato: 2, cream: 1, juniper: 1 }, 480, 60],
-    ['mushroomSoup', 'Soupe de champignons des bois', 'taigaPot', { mushroom: 3, onion: 1, cream: 1 }, 440, 60],
+    ['mushroomSoup', 'Soupe de champignons des bois', 'taigaPot', { lionMane: 2, onion: 1, cream: 1 }, 440, 60],
     ['ryePorridge', 'Bouillie de seigle', 'taigaPot', { rye: 2, reindeerMilk: 1 }, 360, 60],
     ['lingonSoup', 'Soupe d’airelles', 'taigaPot', { lingonberry: 3, sugar: 1, ryeFlour: 1, aronia: 1 }, 420, 60],
     ['lingonStew', 'Ragoût de bœuf aux airelles', 'taigaPot', { beef: 1, lingonberry: 2, onion: 1, potato: 1, juniper: 1 }, 600, 60],
-    ['nordicOmelette', 'Omelette du Nord', 'taigaPot', { ptarmiganEgg: 3, butter: 1, mushroom: 1, cembro: 1 }, 360, 60],
+    ['nordicOmelette', 'Omelette du Nord', 'taigaPot', { ptarmiganEgg: 3, butter: 1, reishi: 1, cembro: 1 }, 360, 60],
     ['kalakukko', 'Kalakukko', 'taigaPot', { ryeFlour: 2, trout: 2, butter: 1 }, 540, 60],
     ['butterPotatoes', 'Pommes de terre au beurre', 'taigaPot', { potato: 3, butter: 1 }, 300, 60],
     // la sucrerie de baies

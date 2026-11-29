@@ -92,7 +92,7 @@ export const RECIPES_135 = [
     ['poachedPigeonEggs', 'Œufs de pigeon pochés', 'kitchen', { pigeonEgg: 3, butter: 1 }, 350, 16],
     ['squabPeas', 'Pigeonneau rôti aux petits pois', 'stove', { squab: 1, peas: 2, butter: 1 }, 390, 17],
     ['pigeonPastilla', 'Pastilla de pigeon', 'kitchen', { squab: 1, pigeonEgg: 1, onion: 1, flour: 1 }, 170, 17],
-    ['pigeonPie', 'Pigeon en croûte', 'bakery', { squab: 1, pigeonEgg: 1, flour: 1, mushroom: 1 }, 110, 18],
+    ['pigeonPie', 'Pigeon en croûte', 'bakery', { squab: 1, pigeonEgg: 1, flour: 1, parisMush: 1 }, 110, 18],
     ['smokedSquab', 'Pigeonneau fumé', 'smokehouse', { squab: 2 }, 210, 17],
     ['pigeonTerrine', 'Terrine de pigeon', 'cannery', { squab: 2, onion: 1, redWine: 1 }, 410, 31],
     // la pintade
@@ -103,10 +103,10 @@ export const RECIPES_135 = [
     ['smokedGuinea', 'Pintade fumée', 'smokehouse', { guineaFowl: 2 }, 190, 33],
     ['guineaRillettes', 'Rillettes de pintade', 'cannery', { guineaFowl: 2, butter: 1 }, 400, 33],
     // le faisan
-    ['pheasantScramble', 'Œufs brouillés de faisan', 'kitchen', { pheasantEgg: 3, cream: 1, mushroom: 1 }, 190, 37],
+    ['pheasantScramble', 'Œufs brouillés de faisan', 'kitchen', { pheasantEgg: 3, cream: 1, trompette: 1 }, 190, 37],
     ['pickledPheasantEggs', 'Œufs de faisan marinés', 'cannery', { pheasantEgg: 3, whiteWine: 1 }, 350, 37],
     ['pheasantApples', 'Faisan rôti aux pommes', 'stove', { pheasant: 1, apple: 2, butter: 1 }, 310, 37],
-    ['pheasantPate', 'Pâté de faisan en croûte', 'bakery', { pheasant: 1, pheasantEgg: 1, flour: 1, mushroom: 1 }, 150, 38],
+    ['pheasantPate', 'Pâté de faisan en croûte', 'bakery', { pheasant: 1, pheasantEgg: 1, flour: 1, cepe: 1 }, 150, 38],
     ['smokedPheasant', 'Faisan fumé', 'smokehouse', { pheasant: 2 }, 200, 37],
     ['pheasantTerrine', 'Terrine de faisan', 'cannery', { pheasant: 2, redWine: 1, onion: 1 }, 510, 38],
     // le yack
@@ -117,7 +117,7 @@ export const RECIPES_135 = [
     ['yakMomos', 'Momos au yack', 'kitchen', { yakMeat: 1, flour: 2, onion: 1 }, 130, 46],
     ['driedYak', 'Yack séché', 'saloir', { yakMeat: 2 }, 210, 46],
     // l'autruche
-    ['giantOmelette', 'Omelette géante', 'kitchen', { ostrichEgg: 1, butter: 1, mushroom: 2 }, 360, 39],
+    ['giantOmelette', 'Omelette géante', 'kitchen', { ostrichEgg: 1, butter: 1, enoki: 2 }, 360, 39],
     ['giantPavlova', 'Pavlova géante', 'pastry', { ostrichEgg: 1, sugar: 2, cream: 1, blueberry: 2 }, 400, 39],
     ['ostrichQuiche', 'Quiche d’autruche', 'kitchen', { ostrichEgg: 1, cream: 1, flour: 1, lard: 1 }, 520, 39],
     ['grilledOstrich', 'Filet d’autruche grillé', 'stove', { ostrichMeat: 1, butter: 1, garlic: 1 }, 330, 39],

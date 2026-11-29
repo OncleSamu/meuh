@@ -27,7 +27,7 @@ export const MAISON_CLIENTS = [
     { id: 'vitrine', name: 'La vitrine du village', tier: 4, pay: 1.8, minQ: 3, say: 'Une vitrine aux couleurs de votre maison' },
 ];
 // des emblèmes : des produits de la ferme, 6 au départ puis 6 de plus à chaque palier
-export const EMBLEMS = ['apple', 'wheat', 'egg', 'milk', 'cheese', 'honey', 'corn', 'carrot', 'grape', 'strawberry', 'cherry', 'pumpkin', 'tomato', 'potato', 'bread', 'butter', 'flour', 'wool', 'pear', 'lemon', 'orange', 'sunflower', 'lavender', 'mushroom', 'pepper', 'pizza', 'carp', 'trout', 'salmon', 'truffle'];
+export const EMBLEMS = ['apple', 'wheat', 'egg', 'milk', 'cheese', 'honey', 'corn', 'carrot', 'grape', 'strawberry', 'cherry', 'pumpkin', 'tomato', 'potato', 'bread', 'butter', 'flour', 'wool', 'pear', 'lemon', 'orange', 'sunflower', 'lavender', 'cepe', 'pepper', 'pizza', 'carp', 'trout', 'salmon', 'truffle'];
 export const PALETTES = [
     { name: 'Crème et bordeaux', bg: '#f7eed9', fg: '#7a1f2b' },
     { name: 'Vert prairie', bg: '#e3f0d0', fg: '#2f6b2f' },

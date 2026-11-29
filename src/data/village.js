@@ -215,7 +215,7 @@ export const VILLAGERS = {
         name: 'Docteure Agathe',
         role: 'La scientifique de la station',
         ch: 15,
-        likes: ['tea', 'honey', 'blueberry', 'coffee', 'cookies', 'mushroom', 'vanilla', 'greenTea'],
+        likes: ['tea', 'honey', 'blueberry', 'coffee', 'cookies', 'chanterelle', 'vanilla', 'greenTea'],
     },
     victor: {
         id: 'victor',

@@ -227,6 +227,15 @@ export function normalizeState() {
     ensureRecipeMoves();
     ensureQuests();
     ensureStall();
+    // 1.186 : les anciens champignons du champ rejoignent la Champignonnière (stock → parisMush, graines remboursées)
+    if (state.inventory && state.inventory.mushroom) {
+        state.inventory.parisMush = (state.inventory.parisMush || 0) + state.inventory.mushroom;
+        delete state.inventory.mushroom;
+    }
+    if (state.seeds && state.seeds.mushroom) {
+        state.money += state.seeds.mushroom * 25;
+        delete state.seeds.mushroom;
+    }
     // 1.149 : purge d'éventuelles parcelles contenant un produit disparu
     for (const p of [...state.grid, ...(state.greenhouse.plots || [])])
         if (p && p.itemId && !ITEMS[p.itemId]) Object.assign(p, { itemId: null, growProgress: 0, isReady: false, isWatered: false, fert: false, pest: false, varId: null });

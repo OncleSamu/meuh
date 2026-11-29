@@ -2468,7 +2468,7 @@ export const RECIPES = {
         id: 'mushroomOmelette',
         machine: 'kitchen',
         ing: {
-            mushroom: 2,
+            chanterelle: 2,
             egg: 2,
         },
         time: 240,
@@ -2481,7 +2481,7 @@ export const RECIPES = {
         machine: 'kitchen',
         ing: {
             rice: 2,
-            mushroom: 2,
+            oysterGold: 2,
             cream: 1,
         },
         time: 360,
@@ -3264,7 +3264,7 @@ Object.assign(RECIPES, {
     perchMeuniere: { id: 'perchMeuniere', machine: 'fishmonger', ing: { perch: 3, butter: 1, flour: 1 }, time: 300, lvl: 31, base: 31, xp: 19 },
     pikeQuenelles: { id: 'pikeQuenelles', machine: 'fishmonger', ing: { pike: 2, egg: 3, flour: 1, cream: 1 }, time: 300, lvl: 34, base: 34, xp: 19 },
     pondRillettes: { id: 'pondRillettes', machine: 'cannery', ing: { roach: 3, carp: 2, catfish: 1 }, time: 300, lvl: 44, base: 43, xp: 19 },
-    stuffedCarp: { id: 'stuffedCarp', machine: 'fishmonger', ing: { carp: 2, mushroom: 3, onion: 3 }, time: 240, lvl: 39, base: 39, xp: 15 },
+    stuffedCarp: { id: 'stuffedCarp', machine: 'fishmonger', ing: { carp: 2, piedMouton: 3, onion: 3 }, time: 240, lvl: 39, base: 39, xp: 15 },
     eelMatelote: { id: 'eelMatelote', machine: 'fishmonger', ing: { eel: 2, cider: 1, onion: 3 }, time: 300, lvl: 30, base: 30, xp: 19 },
     smokedCatfish: { id: 'smokedCatfish', machine: 'smokehouse', ing: { catfish: 1 }, time: 240, lvl: 25, base: 25, xp: 15 },
     catfishBeurreBlanc: { id: 'catfishBeurreBlanc', machine: 'fishmonger', ing: { catfish: 1, butter: 1, leek: 2 }, time: 420, lvl: 25, base: 25, xp: 27 },

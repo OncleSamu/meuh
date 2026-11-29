@@ -1819,18 +1819,6 @@ export const ITEMS = {
         xp: 4,
         seasons: ['printemps', 'ete'],
     },
-    mushroom: {
-        id: 'mushroom',
-        name: 'Champignons',
-        seedName: 'Mycélium de champignons',
-        type: 'crop',
-        cost: 25,
-        sell: 80,
-        time: 800,
-        reqLvl: 28,
-        xp: 7,
-        seasons: ['automne', 'printemps'],
-    },
     vanilla: {
         id: 'vanilla',
         name: 'Vanille',
@@ -1859,13 +1847,13 @@ export const ITEMS = {
         id: 'mushroomOmelette',
         name: 'Omelette aux champignons',
         type: 'artisan',
-        sell: 315,
+        sell: 670,
     },
     mushroomRisotto: {
         id: 'mushroomRisotto',
         name: 'Risotto aux champignons',
         type: 'artisan',
-        sell: 1145,
+        sell: 1350,
     },
     giantOmelette: {
         id: 'giantOmelette',
@@ -2571,7 +2559,7 @@ Object.assign(ITEMS, {
     perchMeuniere: { id: 'perchMeuniere', name: 'Perche meunière', type: 'artisan', sell: 1355 },
     pikeQuenelles: { id: 'pikeQuenelles', name: 'Quenelles de brochet', type: 'artisan', sell: 1240 },
     pondRillettes: { id: 'pondRillettes', name: 'Rillettes de l’étang', type: 'artisan', sell: 1275 },
-    stuffedCarp: { id: 'stuffedCarp', name: 'Carpe farcie', type: 'artisan', sell: 840 },
+    stuffedCarp: { id: 'stuffedCarp', name: 'Carpe farcie', type: 'artisan', sell: 1685 },
     eelMatelote: { id: 'eelMatelote', name: 'Matelote d’anguille au cidre', type: 'artisan', sell: 1415 },
     smokedCatfish: { id: 'smokedCatfish', name: 'Silure fumé', type: 'artisan', sell: 840 },
     catfishBeurreBlanc: { id: 'catfishBeurreBlanc', name: 'Silure au beurre blanc', type: 'artisan', sell: 2285 },
@@ -2870,6 +2858,9 @@ Object.assign(ITEMS, {
     },
     orchid: { id: 'orchid', name: 'Orchidée', seedName: 'Orchidée en pot', type: 'crop', cost: 120, sell: 380, time: 900, reqLvl: 68, xp: 13, ghOnly: true },
 });
+// ---------------- 1.186 : 12 champignons nobles de la Champignonnière (avant les recettes ajouts qui s'en servent) ----------------
+for (const [id, name, sell] of CHAMPI_PRODUCTS) ITEMS[id] = { id, name, type: 'product', sell };
+
 // ---------------- 1.17 : le comptoir, les thés et cafés nouveaux ----------------
 // le prix suit les ingrédients (même marge que les anciennes boissons : environ 1,37 fois leur valeur)
 for (const [id, name, ing, , , tag] of NEW_DRINKS) {
@@ -3087,8 +3078,7 @@ for (const [id, name, ing, , , tag] of NEW_DRINKS_ASIE) {
     };
 }
 
-// ---------------- 1.186 : La Champignonnière (12 espèces & 18 recettes) ----------------
-for (const [id, name, sell] of CHAMPI_PRODUCTS) ITEMS[id] = { id, name, type: 'product', sell };
+// ---------------- 1.186 : 18 recettes de la Champignonnière ----------------
 for (const [id, name, , ing] of CHAMPI_RECIPES) {
     const cost = Object.entries(ing).reduce((a, [k, n]) => a + (ITEMS[k].sell || 0) * n, 0);
     ITEMS[id] = { id, name, type: 'artisan', sell: Math.round((cost * 1.37) / 5) * 5 };

@@ -36,8 +36,6 @@ export function cropRate(id) {
     if (d.type === 'tree')
         f = 1; // 1.13 : la saison de l'espèce joue (treeSeasonMult, systems/orchard.js)
     else f = isInSeason(id) ? 1.3 : sid === 'hiver' ? 0.6 : 1;
-    // les champignons aiment la nuit (1.2)
-    if (id === 'mushroom' && isNight()) f *= 1.3;
     return f * weather().crop * (1 + rank('green') * 0.05) * themeCropMult(id);
 }
 

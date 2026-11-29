@@ -160,3 +160,20 @@ test('1.186 : Carnet du myciculteur — 4 paliers et +1 Ruban à 12/12', () => {
     // Double réclamation impossible
     assert.equal(G.champiClaimCarnet(3), false);
 });
+
+test('1.186 : retrait de la culture champignon des champs, réallocation des recettes et migration de sauvegarde', () => {
+    assert.equal(ITEMS.mushroom, undefined, 'l’ancienne culture mushroom doit être retirée de ITEMS');
+    for (const r of Object.values(RECIPES)) {
+        assert.equal(r.ing && r.ing.mushroom, undefined, `la recette ${r.id} ne doit plus utiliser mushroom`);
+    }
+    fresh(40);
+    state.inventory.mushroom = 15;
+    state.inventory.parisMush = 5;
+    state.seeds.mushroom = 10;
+    const moneyBefore = state.money;
+    G.normalizeState();
+    assert.equal(state.inventory.mushroom, undefined);
+    assert.equal(state.inventory.parisMush, 20, 'le stock existant est converti en Champignons de Paris');
+    assert.equal(state.seeds.mushroom, undefined);
+    assert.equal(state.money, moneyBefore + 250, 'les anciennes graines sont remboursées');
+});

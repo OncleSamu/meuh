@@ -421,7 +421,7 @@ const RAW_CARDS = [
     ['n03', 'nature', 'C', 'horizons', 'Sardine Brillante', ['item', 'sardine'], [4, 4, 2], 'Un banc argenté qui scintille au port.'],
     ['n04', 'nature', 'C', 'horizons', 'Maquereau Bleu', ['item', 'mackerel'], [4, 4, 3], 'Dos zébré et chair savoureuse au barbecue.'],
     ['n05', 'nature', 'C', 'horizons', 'Crevettes Roses', ['item', 'shrimp'], [3, 5, 3], 'Pêchées à marée basse à l’épuisette.'],
-    ['n06', 'nature', 'C', 'potager', 'Champignons des Bois', ['item', 'mushroom'], [5, 4, 2], 'Cueillis à l’aube dans un coin tenu secret.'],
+    ['n06', 'nature', 'C', 'potager', 'Champignons des Bois', ['item', 'chanterelle'], [5, 4, 2], 'Cueillis à l’aube dans un coin tenu secret.'],
     ['n07', 'nature', 'C', 'atelier', 'Bûche de Bois', ['item', 'wood'], [5, 1, 3], 'De quoi bâtir la grange et chauffer l’hiver.'],
     ['n08', 'nature', 'C', 'atelier', 'Pierre de Carrière', ['item', 'stone'], [5, 1, 3], 'Solide comme les murs du vieux moulin.'],
     ['n09', 'nature', 'C', 'atelier', 'Charbon de Mine', ['item', 'coal'], [5, 1, 3], 'Fait rougeoyer la forge jusqu’au soir.'],

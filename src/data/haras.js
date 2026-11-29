@@ -41,7 +41,7 @@ export const RANDO = {
     endurance: 2,
     draws: 3,
     finds: [
-        ['mushroom', 3],
+        ['chanterelle', 3],
         ['chestnut', 3],
         ['wood', 3],
         ['honey', 2],

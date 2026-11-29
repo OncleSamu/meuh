@@ -3,7 +3,7 @@
 export const PIZZERIA = { id: 'pizzeria', name: 'Pizzeria', cost: 9000, reqLvl: 28, desc: 'Un four à bois : pizzas et calzone' };
 export const RECIPES_161 = [
     ['pizzaVeggie', 'Pizza végétarienne', { flour: 2, tomato: 1, pepper: 1, zucchini: 1, eggplant: 1, cheese: 1 }, 420, 28],
-    ['pizzaReine', 'Pizza reine', { flour: 2, tomato: 1, ham: 1, mushroom: 2, cheese: 1 }, 420, 33],
+    ['pizzaReine', 'Pizza reine', { flour: 2, tomato: 1, ham: 1, parisMush: 2, cheese: 1 }, 420, 33],
     ['calzone', 'Calzone', { flour: 2, tomato: 1, ham: 1, cheese: 1, egg: 1 }, 400, 33],
     ['pizzaGoatHoney', 'Pizza chèvre-miel', { flour: 2, cream: 1, goatCheese: 2, honey: 1, walnut: 1 }, 440, 38],
     ['pizzaHawaii', 'Pizza hawaïenne', { flour: 2, tomato: 1, ham: 1, pineapple: 2, cheese: 1 }, 420, 38],

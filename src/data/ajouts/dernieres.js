@@ -4,7 +4,7 @@
 // id, nom, machine, ingrédients, durée (s), niveau (relevé au chargement jusqu'à celui de l'ingrédient le plus tardif)
 export const RECIPES_100 = [
     // la pizzeria
-    ['pizzaTurkeyEgg', 'Pizza à l’œuf de dinde', 'pizzeria', { flour: 2, tomato: 1, cheese: 1, mushroom: 1, turkeyEgg: 1 }, 440, 41],
+    ['pizzaTurkeyEgg', 'Pizza à l’œuf de dinde', 'pizzeria', { flour: 2, tomato: 1, cheese: 1, oysterPink: 1, turkeyEgg: 1 }, 440, 41],
     ['pizzaCrayfish', 'Pizza aux écrevisses', 'pizzeria', { flour: 2, cream: 1, cheese: 1, crayfish: 3, lemon: 1 }, 460, 42],
     ['pizzaZebu', 'Pizza blanche au lait de zébu', 'pizzeria', { flour: 2, zebuMilk: 1, cheese: 1, zucchini: 1 }, 440, 61],
     ['pizzaSorghum', 'Pizza au sorgho', 'pizzeria', { sorghum: 2, tomato: 1, pepper: 1, cheese: 1 }, 440, 59],

@@ -185,7 +185,7 @@ export const SOILS = {
     shade: {
         name: 'Sol ombragé',
         icon: 'soilShade',
-        crops: ['strawberry', 'pumpkin', 'onion', 'radish', 'saffron', 'garlic', 'tea', 'blueberry', 'genepi', 'mushroom', 'leek', 'mustard', 'raspberry'],
+        crops: ['strawberry', 'pumpkin', 'onion', 'radish', 'saffron', 'garlic', 'tea', 'blueberry', 'genepi', 'leek', 'mustard', 'raspberry'],
     },
 };
 
