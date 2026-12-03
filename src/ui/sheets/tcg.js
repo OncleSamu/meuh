@@ -125,6 +125,7 @@ function renderCardHtml(c, opts = {}) {
     const num = String(c.num).padStart(3, '0');
     const ribbon = opts.isNew ? 'NOUVEAU' : opts.isNewVar && variant !== 'std' ? vInfo.name.toUpperCase() : '';
     return `<button type="button" class="${cls}" data-act="${act}" ${extraData} style="--rc:${r.col};--rbg:${r.bg};--fc:${fam.col};--fbg1:${fam.bg1};--fbg2:${fam.bg2}">
+        ${isFullArt ? `<span class="tc2-fullart-bg">${tcgCardBackdrop(c, true)}</span>` : ''}
         <span class="tcg-holo"></span>
         <span class="tcg-glare"></span>
         ${sparks}
@@ -140,7 +141,7 @@ function renderCardHtml(c, opts = {}) {
             </span>
         </span>
         <span class="tcg-art">
-            <span class="tcg-art-bg">${tcgCardBackdrop(c)}</span>
+            ${isFullArt ? '' : `<span class="tcg-art-bg">${tcgCardBackdrop(c)}</span>`}
             <span class="tcg-art-spr">${cardSpriteHtml(c)}</span>
         </span>
         <span class="tcg-foot-glass">
