@@ -1,7 +1,8 @@
 // 1.100 (étape 1) : la carte du camping de la vallée.
 import { fmt } from '../../core/format.js';
 import { state } from '../../core/state.js';
-import { CAMPING, CAMP_UPGRADES, STARS } from '../../data/camping.js';
+import { CAMPING, CAMP_UPGRADES, STARS, CRAFT_SOUVENIRS } from '../../data/camping.js';
+import { KID_WED } from '../../data/family.js';
 import { QUALITY } from '../../data/farm.js';
 import { jobUnit } from '../../data/campers.js';
 import { ITEMS } from '../../data/items.js';
@@ -10,6 +11,9 @@ import { actions, esc } from '../dom.js';
 import { ico } from '../icons.js';
 import { btn, hint, timer } from '../kit.js';
 import { closeSheet } from '../sheets.js';
+
+const hasSingleAdultKid = () => G.familyOpen() && G.kids().some(k => G.isAdultKid(k) && !k.spouse);
+const matchableRes = r => hasSingleAdultKid() && G.resHearts(r) >= KID_WED.hearts;
 
 // 1.102 : ce que le métier d'un résident apporte au camping, et son panier
 export function jobHtml(r, i, vf) {
@@ -23,7 +27,7 @@ export function jobHtml(r, i, vf) {
         basket = btn(ready ? 'Ramasser' : timer(G.resBasketAt(r)), { act: 'campBasket', data: { i }, kind: ready ? 'green' : '', size: 'sm', disabled: !ready });
     }
     const icon = ico(['ui', fx.basket ? 'basket' : 'star']);
-    return vf ? `<div class="vf-line">${icon}<div><b>Son métier au camping</b><small>${txt}.</small></div>${basket}</div>` : `<div class="od-line">${icon}<span><b>Son métier au camping</b><small>${txt}</small></span>${basket}</div>`;
+    return vf ? `<div class="vf-line">${icon}<div><b>Son métier au camping</b><small>${txt}.</small></div>${basket}</div>` : `<div class="od-line">${icon}<span><b>Son métier au camping</b><small>${txt}.</small></span>${basket}</div>`;
 }
 const hearts = n => `<span class="fid">${[1, 2, 3, 4, 5].map(i => `<i class="${n >= i ? 'on' : ''}">♥</i>`).join('')}</span>`;
 export function askCard(a, i) {
@@ -44,7 +48,8 @@ export function residentCard(r, i) {
         .join('');
     const story = r.stories.length ? `<p class="camp-story">${r.stories[r.stories.length - 1]}</p>` : '';
     const sure = G.resConfirming(r);
-    return `<div class="card camp-card"><div class="card-head">${ico(['villager', r.look], 'ico big')}<div class="card-main"><div class="card-title">${r.name} ${r.from}</div><div class="card-sub">${r.job.charAt(0).toUpperCase() + r.job.slice(1)} ${hearts(h)}</div></div></div>
+    const matchTag = matchableRes(r) ? ' <span class="chip ok">Cœur libre</span>' : '';
+    return `<div class="card camp-card"><div class="card-head">${ico(['villager', r.look], 'ico big')}<div class="card-main"><div class="card-title">${r.name} ${r.from}${matchTag}</div><div class="card-sub">${r.job.charAt(0).toUpperCase() + r.job.slice(1)} ${hearts(h)}</div></div></div>
         ${jobHtml(r, i)}${order}<div class="od-line"><span><b>Un petit cadeau</b><small>${G.resGiftReady(r) ? 'Ce qu’il aime : un cadeau toutes les 6 h' : 'Revenez plus tard'}${r.seen ? '' : ' · son préféré se révèle à 3 cœurs'}</small></span></div><div class="od-foot">${gifts}</div>
         ${story}<div class="od-foot">${btn(sure ? 'Sûr ? Appuyez encore' : 'Faire partir', { act: 'campLeave', data: { i }, size: 'sm' })}</div></div>`;
 }
@@ -60,6 +65,16 @@ function pkLine(g, gi) {
     const n = state.maison.stock.filter(c => G.canSellToGuest(c, g)).length;
     return `<div class="od-line">${ico(['ui', 'maison'])}<span><b>Un paquet de ${esc(G.brandName())}</b><small>${n ? `${n} paquet${n > 1 ? 's' : ''} lui convien${n > 1 ? 'nent' : 't'}` : g.star != null ? 'Il en veut un d’argent au moins' : 'Aucun paquet sur l’étagère'}</small></span>${btn('Proposer', { act: 'open', data: { sheet: 'pkGuest', g: gi, n: esc(g.name) }, kind: n ? 'green' : '', size: 'sm', disabled: !n })}</div>`;
 }
+// 1.190 : Souvenir artisanal (envie bonus reliée aux 4 ateliers de Créations)
+function craftLine(g, gi) {
+    if (!g.craft || !CRAFT_SOUVENIRS[g.craft]) return '';
+    const def = CRAFT_SOUVENIRS[g.craft];
+    if (g.craftDone) return `<div class="od-line">${ico(def.icon)}<span><b>Souvenir : ${esc(g.craftDone)}</b><small>Offert ✓ · +2 réputation</small></span></div>`;
+    const best = G.bestCraftFor(g.craft);
+    const price = best ? G.craftPrice(g.craft, g) : 0;
+    const evTag = G.eventBoostsCraft(g.craft) ? ' · soirée +30 %' : '';
+    return `<div class="od-line">${ico(def.icon)}<span><b>Souvenir : ${def.name}</b><small>${best ? `« ${esc(best.name)} » · ${fmt(price)} pièces · +2 réputation${evTag}` : 'Optionnel · aucune création de cet atelier en stock'}</small></span>${btn('Vendre', { act: 'campSellCraft', data: { g: gi, n: esc(g.name) }, kind: best ? 'gold' : '', size: 'sm', disabled: !best })}</div>`;
+}
 // 1.104.5 : retrouver le campeur par son nom (si quelqu'un part entre-temps, sa place dans la liste change)
 export const guestAt = d => {
     const k = G.campGuests().findIndex(x => x.name === d.n);
@@ -73,6 +88,7 @@ function stayHtml(g, gi) {
         <div class="od-foot">${btn(`Accueillir · ${fmt(G.resCabinCost())}${ico(['ui', 'coin'])}`, { act: 'campStay', data: { g: gi, n: esc(g.name) }, kind: ok ? 'green' : '', size: 'sm', disabled: !ok })}${btn('Pas cette fois', { act: 'campNoStay', data: { g: gi, n: esc(g.name) }, size: 'sm' })}</div></div>`;
 }
 export function guestCard(g, gi) {
+    const sellable = G.guestSellableCount(g);
     const wants = g.wants
         .map((w, i) => {
             const n = G.wantN(w),
@@ -85,7 +101,8 @@ export function guestCard(g, gi) {
             return `<div class="od-line">${ico(['item', w.item])}<span><b>${n > 1 ? `${n} × ` : ''}${ITEMS[w.item].name}${w.q ? ` <em class="q-tag q${w.q}">${QUALITY[w.q].name} ou mieux</em>` : ''}</b><small>${sub}</small></span>${w.done ? '' : btn(k ? `Vendre ×${k}` : 'Vendre', { act: 'campSell', data: { g: gi, n: esc(g.name), i }, kind: k ? 'green' : '', size: 'sm', disabled: !k })}</div>`;
         })
         .join('');
-    return `<div class="card camp-card"><div class="card-head">${ico(['villager', g.look], 'ico big')}<div class="card-main"><div class="card-title">${g.star != null ? ico(['ui', 'star']) : ''}${g.name} ${g.from}</div><div class="card-sub">${G.guestTitle(g)} · repart dans ${timer(g.leave)}</div></div></div>${stayHtml(g, gi)}${g.say ? `<p class="camp-say">« ${g.say} »</p>` : ''}${wants}${pkLine(g, gi)}${g.star != null ? hint(`Campeur remarquable : produits d’argent au moins, payés ×${STARS.pay}, et un gros pourboire s’il repart ravi.`) : g.visits > 1 ? hint('Un habitué : son pourboire grandit à chaque séjour.') : ''}</div>`;
+    const sellAllBtn = sellable >= 2 ? `<div class="od-foot">${btn(`Tout vendre (${sellable})`, { act: 'campSellAll', data: { g: gi, n: esc(g.name) }, kind: 'gold', size: 'sm', icon: ['ui', 'coin'] })}</div>` : '';
+    return `<div class="card camp-card"><div class="card-head">${ico(['villager', g.look], 'ico big')}<div class="card-main"><div class="card-title">${g.star != null ? ico(['ui', 'star']) : ''}${g.name} ${g.from}</div><div class="card-sub">${G.guestTitle(g)} · repart dans ${timer(g.leave)}</div></div></div>${stayHtml(g, gi)}${g.say ? `<p class="camp-say">« ${g.say} »</p>` : ''}${sellAllBtn}${wants}${craftLine(g, gi)}${pkLine(g, gi)}${g.star != null ? hint(`Campeur remarquable : produits d’argent au moins, payés ×${STARS.pay}, et un gros pourboire s’il repart ravi.`) : g.visits > 1 ? hint('Un habitué : son pourboire grandit à chaque séjour.') : ''}</div>`;
 }
 export function upsHtml() {
     const ups = Object.entries(CAMP_UPGRADES)
@@ -97,7 +114,7 @@ export function upsHtml() {
 // 1.131 : un résident en une ligne ; sa fiche s'ouvre d'un appui
 function resLine(r, i) {
     const ready = G.resCanDeliver(r);
-    const sub = [r.job, ready ? 'commande prête' : '', G.resGiftReady(r) ? 'cadeau possible' : ''].filter(Boolean).join(' · ');
+    const sub = [r.job, ready ? 'commande prête' : '', G.resGiftReady(r) ? 'cadeau possible' : '', matchableRes(r) ? 'cœur libre' : ''].filter(Boolean).join(' · ');
     return `<div class="vl-row" data-act="campOne" data-kind="res" data-i="${i}" role="button" tabindex="0"><div class="avatar xs">${ico(['villager', r.look])}</div><div class="vl-main"><b>${esc(r.name)}</b><span class="vl-sub"><small class="vl-job">${esc(sub)}</small></span></div>${ready ? `<span class="vl-flag">${ico(['item', r.order.item])}</span>` : ''}<span class="vl-go">›</span></div>`;
 }
 export function campingCard() {
@@ -109,13 +126,14 @@ export function campingCard() {
     }
     const gs = G.campGuests();
     const till = G.tillAmount();
+    const colN = G.campCollectCount();
     const shop = till > 0 || G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'green' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
     const pitch = G.pitchCost() ? `<div class="od-foot">${btn(`Un emplacement de plus · ${fmt(G.pitchCost())}${COIN()}`, { act: 'campPitch', kind: G.canAddPitch() ? 'green' : '', size: 'sm', disabled: !G.canAddPitch() })}</div>` : '';
     const ups = Object.entries(CAMP_UPGRADES)
         .filter(([id]) => !G.campUp(id))
         .map(([id, u]) => `<div class="od-line"><span><b>${u.name}</b><small>${u.desc}</small></span>${btn(costHtml(u.cost), { act: 'campUp', data: { id }, kind: G.upCan(id) ? 'green' : '', size: 'sm', disabled: !G.upCan(id) })}</div>`)
         .join('');
-    return `<div class="camps"><div class="card camp-card"><div class="card-head">${ico(['ui', 'tent'], 'ico big')}<div class="card-main"><div class="card-title">Le camping · ${G.campPitches()} emplacements</div><div class="card-sub">${gs.length} campeur${gs.length > 1 ? 's' : ''} sur place · ${G.campFree()} libre${G.campFree() > 1 ? 's' : ''}</div></div></div>${shop}${pitch}</div>
+    return `<div class="camps"><div class="card camp-card"><div class="card-head">${ico(['ui', 'tent'], 'ico big')}<div class="card-main"><div class="card-title">Le camping · ${G.campPitches()} emplacements</div><div class="card-sub">${gs.length} campeur${gs.length > 1 ? 's' : ''} sur place · ${G.campFree()} libre${G.campFree() > 1 ? 's' : ''}</div></div></div>${colN > 1 ? `<div class="od-foot">${btn(`Tout ramasser (${colN})`, { act: 'campCollectAll', kind: 'gold', size: 'sm', icon: ['ui', 'basket'] })}</div>` : ''}${shop}${pitch}</div>
         ${G.campAsks().map(askCard).join('')}
         ${gs.length ? gs.map(guestCard).join('') : '<p class="card-sub">Un campeur arrive bientôt.</p>'}
         ${G.campRes().length ? `<div class="card-title camp-h">Résidents (${G.campRes().length}/12)</div><div class="vl-list">${G.campRes().map(resLine).join('')}</div>` : ''}
@@ -128,7 +146,11 @@ export function setupCamping() {
         campPitch: () => G.addPitch(),
         campUp: (_, d) => G.buyUp(d.id),
         campTill: el => G.collectTill(el),
+        campCollectAll: el => G.collectAllCamp(el),
         campSell: (el, d) => guestAt(d) >= 0 && G.sellTo(guestAt(d), +d.i, el),
+        campSellAll: (el, d) => guestAt(d) >= 0 && G.sellAllTo(guestAt(d), el),
+        campSellCraft: (el, d) => guestAt(d) >= 0 && G.sellCraftTo(guestAt(d), el),
+        campfireGo: (el, d) => G.runCampfire(d.id, el),
         campAccept: (el, d) => G.resAccept(+d.i, el),
         campStay: (el, d) => guestAt(d) >= 0 && G.resAcceptGuest(guestAt(d), el) && closeSheet('campone'),
         campNoStay: (_, d) => guestAt(d) >= 0 && G.resDeclineGuest(guestAt(d)),

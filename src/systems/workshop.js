@@ -151,12 +151,30 @@ export function queueQuiet(i, id) {
 
 // 1.136 : un appui long sur une recette remplit toute la file (tant qu'il y a de la place et des ingrédients)
 export function fillQueue(i, id, at) {
+    return queueBatch(i, id, 99, at);
+}
+
+// 1.190 : lancement par lot (×1, ×3, Max) et épinglage de machines favorites
+export function queueBatch(i, id, count = 1, at) {
+    const k = Math.max(1, +count || 1);
     if (!queueRecipe(i, id, at)) return 0;
     let n = 1;
-    while (queueQuiet(i, id)) n++;
+    while (n < k && queueQuiet(i, id)) n++;
     if (n > 1) toast(`${ITEMS[id].name} ×${n} dans la file`, ['item', id]);
     return n;
 }
+
+export function toggleMachineFav(i) {
+    const m = state.machines[i];
+    if (!m) return false;
+    m.fav = !m.fav;
+    sfx('pop');
+    toast(m.fav ? `Favori ajouté : ${MACHINES[m.type].name}` : `Favori retiré : ${MACHINES[m.type].name}`, ['machine', m.type]);
+    return m.fav;
+}
+
+export const restartableCount = () =>
+    state.machines.filter(m => m && m.type !== 'counter' && !machineBusy(m) && m.last && RECIPES[m.last] && recipeUnlocked(m.last) && canCook(m.last)).length;
 
 // 1.136 : les programmes de l'atelier. On enregistre les files du moment, on les relance d'un geste.
 export const PRESET_MAX = 3;

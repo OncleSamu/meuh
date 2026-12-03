@@ -1,6 +1,7 @@
 // La brasserie de l'abbaye (1.6) : on compose ses bières (malt, houblon, 1 à 3 ingrédients), on les nomme,
 // on les vend. Depuis 1.6.3, le vieillissement en fût se fait à la cave (le cellier ne sert plus qu'aux anciennes sauvegardes).
 import { metierCellar } from './metier.js';
+import { kidFx } from './family.js';
 import { addRenom, RENOM } from './renom.js';
 import { state, skill } from '../core/state.js';
 import { now } from '../core/clock.js';
@@ -415,7 +416,7 @@ export function brewPreview(d = ensureBrew().draft) {
         cost,
         miss,
         // 1.70 : le talent de Frère Hugues
-        time: Math.round(brewTime(ings, d.malt) * (1 - talentFx('brew')) * (1 - 0.08 * skill('cellarMaster'))),
+        time: Math.round((brewTime(ings, d.malt) * (1 - talentFx('brew')) * (1 - 0.08 * skill('cellarMaster'))) / kidFx('creations')),
         value: ings.length ? brewValue(d.malt, hop, ings, h.stars) : 0,
         name: known ? state.brew.beers[known].name : ings.length ? brewName(d.malt, ings) : '',
         known,

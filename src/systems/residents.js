@@ -10,7 +10,7 @@ import { rng } from '../art/habitants.js';
 import { hasCost, payCost } from './home.js';
 import { earn, addXp } from './player.js';
 import { haveQ, takeQ } from './defis.js';
-import { pickWant, setLeaveHook, setRaviHook, leaveToStay, campGuests, resBonus, jobFx } from './camping.js';
+import { pickWant, setLeaveHook, setRaviHook, leaveToStay, campGuests, resBonus, jobFx, tillAmount, collectTill } from './camping.js';
 
 const C = () => state.camping;
 export const campRes = () => (C() ? C().res || [] : []);
@@ -231,3 +231,15 @@ export function residentTick() {
     return changed;
 }
 export const residentReady = () => campRes().filter(r => resBasketReady(r) || resCanDeliver(r) || (resGiftReady(r) && r.likes.some(id => haveQ(id, 0) >= 1))).length + ((campAsks().length || campGuests().some(g => g.ask)) && resCanAccept() ? 1 : 0);
+
+// 1.190 : tout ramasser au camping en 1 clic (caisse de l'épicerie + paniers des résidents prêts)
+export const campCollectCount = () => (tillAmount() > 0 ? 1 : 0) + campRes().filter(resBasketReady).length;
+export function collectAllCamp(at) {
+    let n = 0;
+    if (tillAmount() > 0 && collectTill(at)) n++;
+    campRes().forEach((r, i) => {
+        if (resBasketReady(r) && resBasket(i, at)) n++;
+    });
+    if (n > 1 && view.started) toast(`${n} gains ramassés au camping`, ['ui', 'basket']);
+    return n;
+}

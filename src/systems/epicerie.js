@@ -3,6 +3,7 @@
 // bocaux d'infusion actifs avec geste gratuit « Agiter » (Cuvée d'épicier), Comptoir, cadeaux et Carnet.
 
 import { state, skill } from '../core/state.js';
+import { kidFx } from './family.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
@@ -498,7 +499,7 @@ export function startEpicerie(kind, draftOverride = null, silent = false) {
         },
         baseQ,
         start: t,
-        until: t + pv.time * 1000,
+        until: t + Math.round((pv.time * 1000) / kidFx('creations')),
         cared: false,
         loop: !!(draftOverride && draftOverride.loop),
         ready: false,

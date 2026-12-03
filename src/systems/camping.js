@@ -5,7 +5,7 @@ import { view } from '../core/view.js';
 import { toast, sfx, burst } from '../core/bus.js';
 import { RECIPES } from '../data/machines.js';
 import { ITEMS } from '../data/items.js';
-import { CAMPING, WANTS, PROFILES, ORIGINS, FIRST_NAMES, CAMP_UPGRADES, SAYINGS, STARS, REGULARS, CAMP_EVENTS, EVENT_BONUS, LOTS, CAMP_REP } from '../data/camping.js';
+import { CAMPING, WANTS, PROFILES, ORIGINS, WORLD_ORIGINS, FIRST_NAMES, CAMP_UPGRADES, SAYINGS, STARS, REGULARS, CAMP_EVENTS, EVENT_BONUS, LOTS, CAMP_REP, CRAFT_SOUVENIRS, CRAFT_SOUVENIR_MULT, CAMPFIRE_WAIT, CAMPFIRE_WAIT_FAST, CAMPFIRE_THEMES } from '../data/camping.js';
 import { RESIDENTS, JOBS, JOB_FX } from '../data/campers.js';
 import { randomId, rng } from '../art/habitants.js';
 import { hasCost, payCost } from './home.js';
@@ -13,6 +13,9 @@ import { earn, addXp } from './player.js';
 import { canGet, haveQ, takeQ } from './defis.js';
 import { ecoLvl } from '../core/state.js';
 import { season } from './world.js';
+
+const LAND_PROJ = { island: 'ferry', oasis: 'oasisWell', nord: 'northStove', asie: 'asiaSluice' };
+const landDone = k => !!(state.projects && state.projects[LAND_PROJ[k]] && state.projects[LAND_PROJ[k]].done);
 
 export const campOpen = () => state.level >= CAMPING.lvl;
 export const campBuilt = () => !!state.camping;
@@ -23,7 +26,7 @@ export const canBuildCamp = () => campOpen() && !state.camping && hasCost(CAMPIN
 export function buildCamp(at) {
     if (!canBuildCamp()) return false;
     payCost(CAMPING.cost);
-    state.camping = { pitches: CAMPING.pitches, guests: [], past: [], next: now(), hosted: 0, up: {}, till: 0, tillAt: now() };
+    state.camping = { pitches: CAMPING.pitches, guests: [], past: [], next: now(), hosted: 0, up: {}, till: 0, tillAt: now(), fireAt: 0 };
     sfx('level');
     burst(at, 'sparkle', 14);
     toast('Le camping de la vallée ouvre ses portes !', ['ui', 'heart']);
@@ -77,6 +80,7 @@ export const campEvent = () => CAMP_EVENTS[dayIndex() % CAMP_EVENTS.length];
 const sets = {};
 export const inKind = (id, k) => (sets[k] = sets[k] || new Set(pool(k))).has(id);
 export const eventBoosts = id => campEvent().kinds.some(k => inKind(id, k));
+export const eventBoostsCraft = kind => !!(campEvent().craftKinds && campEvent().craftKinds.includes(kind));
 
 // ---- les envies ----
 const memo = {};
@@ -95,7 +99,7 @@ export function pickWant(kind, taken, r) {
     const l = ok.length ? ok : all;
     return l.length ? l[Math.floor(r() * l.length)] : null;
 }
-export const starChance = () => STARS.chance + resBonus('star') + CAMP_REP.starChance * campRepTier();
+export const starChance = () => STARS.chance + resBonus('star') + CAMP_REP.starChance * campRepTier() + ((state.camping && state.camping.starBoost) || 0);
 // 1.131 : les lots et la réputation
 export const lotSize = pid => (LOTS[pid] || 3) + Math.min(LOTS.maxExtra, Math.max(0, Math.floor((state.level - CAMPING.lvl) / LOTS.perLvl)));
 export const wantN = w => w.n || 1;
@@ -105,6 +109,58 @@ export const campRepTier = () => CAMP_REP.tiers.filter(t => campRep() >= t.n).le
 export const campRepName = () => CAMP_REP.tiers[campRepTier()].name;
 export const campRepNext = () => CAMP_REP.tiers[campRepTier() + 1] || null;
 export const wantsValue = g => g.wants.reduce((a, w) => a + priceOf(w.item, g) * wantN(w), 0);
+
+// 1.190 : ateliers de Créations ouverts pour les souvenirs artisanaux du camping
+function openCraftKinds() {
+    const out = [];
+    if (state.level >= 36) out.push('brew');
+    if (state.level >= 46) out.push('epicerie');
+    if (state.level >= 54) out.push('confiserie', 'perfume');
+    return out;
+}
+function craftStockMap(kind) {
+    if (kind === 'brew') return { defs: (state.brew && state.brew.beers) || {}, stock: (state.brew && state.brew.stock) || {} };
+    if (kind === 'epicerie') return { defs: (state.epicerie && state.epicerie.creations) || {}, stock: (state.epicerie && state.epicerie.stock) || {} };
+    if (kind === 'confiserie') return { defs: (state.confiserie && state.confiserie.creations) || {}, stock: (state.confiserie && state.confiserie.stock) || {} };
+    if (kind === 'perfume') return { defs: (state.perfume && state.perfume.creations) || {}, stock: (state.perfume && state.perfume.stock) || {} };
+    return { defs: {}, stock: {} };
+}
+export function bestCraftFor(kind) {
+    const { defs, stock } = craftStockMap(kind);
+    let best = null;
+    for (const [id, qty] of Object.entries(stock)) {
+        if ((qty || 0) > 0 && defs[id]) {
+            const val = defs[id].value || 100;
+            if (!best || val > best.value) best = { id, name: defs[id].name, value: val, kind };
+        }
+    }
+    return best;
+}
+export const craftPrice = (kind, g) => {
+    const b = bestCraftFor(kind);
+    if (!b) return 0;
+    return Math.round(b.value * CRAFT_SOUVENIR_MULT * mult('pay') * (eventBoostsCraft(kind) ? EVENT_BONUS : 1) * (g && g.star != null ? STARS.pay : 1));
+};
+export const canSellCraft = g => !!(g && g.craft && !g.craftDone && CRAFT_SOUVENIRS[g.craft] && bestCraftFor(g.craft));
+export function sellCraftTo(gi, at) {
+    const g = campGuests()[gi];
+    if (!g || !canSellCraft(g)) return false;
+    const b = bestCraftFor(g.craft);
+    const { stock } = craftStockMap(g.craft);
+    const gain = craftPrice(g.craft, g);
+    stock[b.id]--;
+    g.craftDone = b.name;
+    earn(gain, at);
+    state.income.camping = (state.income.camping || 0) + gain;
+    state.camping.rep = (state.camping.rep || 0) + 2;
+    addXp(Math.round(CAMPING.xp * 0.6), at);
+    state.stats.campSales = (state.stats.campSales || 0) + 1;
+    sfx('coin');
+    burst(at, 'sparkle', 12);
+    toast(`${g.name} repart ravi avec « ${b.name} » (+2 réputation)`, CRAFT_SOUVENIRS[g.craft].icon);
+    return true;
+}
+
 // opts (tests) : { star: index dans STARS.who, regular: nom d'un ancien campeur, plain: ni l'un ni l'autre }
 export function newGuest(t = now(), seed, opts = {}) {
     const c = state.camping;
@@ -116,6 +172,7 @@ export function newGuest(t = now(), seed, opts = {}) {
     const back = opts.regular ? olds.find(p => p.name === opts.regular) : !opts.plain && opts.star == null && olds.length && r() < REGULARS.chance ? olds[Math.floor(r() * olds.length)] : null;
     const starOk = !c.guests.some(g => g.star != null);
     const star = back ? null : opts.star != null ? opts.star : !opts.plain && starOk && r() < starChance() ? Math.floor(r() * STARS.who.length) : null;
+    if (c.starBoost && star != null) c.starBoost = 0;
     const pid = back ? back.profile : star != null ? STARS.who[star].profile : Object.keys(PROFILES)[Math.floor(r() * Object.keys(PROFILES).length)];
     const woman = back ? !!back.woman : r() < 0.5;
     const stay = (CAMPING.stay[0] + r() * (CAMPING.stay[1] - CAMPING.stay[0])) * mult('stay') * (1 + resBonus('stay'));
@@ -131,10 +188,17 @@ export function newGuest(t = now(), seed, opts = {}) {
     }
     const names = FIRST_NAMES.filter(n => !used.includes(n));
     const say = SAYINGS[pid];
+    // 1.190 : Chalets des Terroirs — voyageurs venus des contrées ouvertes
+    const worldPool = campUp('chalets')
+        ? Object.entries(WORLD_ORIGINS)
+              .filter(([k]) => landDone(k))
+              .flatMap(([, list]) => list)
+        : [];
+    const origins = worldPool.length ? [...ORIGINS, ...worldPool, ...worldPool] : ORIGINS;
     const g = {
         look: back ? back.look : randomId(seed, { ...(woman ? { female: true } : { male: true }), season: season().id }),
         name: back ? back.name : names[Math.floor(r() * names.length)] || FIRST_NAMES[0],
-        from: back ? back.from : ORIGINS[Math.floor(r() * ORIGINS.length)],
+        from: back ? back.from : origins[Math.floor(r() * origins.length)],
         profile: pid,
         woman,
         arrive: t,
@@ -143,6 +207,11 @@ export function newGuest(t = now(), seed, opts = {}) {
         say: star != null ? STARS.who[star].say : say[Math.floor(r() * say.length)],
     };
     if (star != null) g.star = star;
+    // 1.190 : Souvenir artisanal optionnel (Gourmet, Couple, Artiste ou Remarquable)
+    const craftPool = openCraftKinds();
+    if (craftPool.length && (star != null || ['gourmet', 'couple', 'artist'].includes(pid))) {
+        g.craft = craftPool[Math.floor(r() * craftPool.length)];
+    }
     if (back) {
         c.visits = c.visits || {};
         g.visits = (c.visits[back.name] || 1) + 1;
@@ -191,6 +260,71 @@ export function sellTo(gi, i, at) {
     burst(at, 'sparkle', 8);
     return true;
 }
+// 1.190 : vendre toutes les envies disponibles d'un campeur en 1 clic
+export const guestSellableCount = g => (g ? g.wants.filter((_, i) => canSell(g, i)).length : 0);
+export function sellAllTo(gi, at) {
+    const g = campGuests()[gi];
+    if (!g) return 0;
+    let sold = 0;
+    for (let i = 0; i < g.wants.length; i++) {
+        if (sellTo(gi, i, at)) sold++;
+    }
+    return sold;
+}
+
+// ---------------- 1.190 : Les Veillées au Feu de Camp ----------------
+export const campfireWait = () => (campUp('brasero') ? CAMPFIRE_WAIT_FAST : CAMPFIRE_WAIT);
+export const campfireLeft = () => (state.camping ? Math.max(0, (state.camping.fireAt || 0) + campfireWait() - now()) : 0);
+export const campfireReady = () => !!state.camping && campfireLeft() === 0;
+export function campfireOffer(theme) {
+    if (!theme) return null;
+    const craft = bestCraftFor(theme.craftKind);
+    if (craft) return { type: 'craft', ...craft };
+    const id = pool(theme.needKind).find(k => (state.inventory[k] || 0) > 0);
+    return id ? { type: 'item', id, name: ITEMS[id].name } : null;
+}
+export const campfireCan = id => {
+    const t = CAMPFIRE_THEMES.find(x => x.id === id);
+    return !!t && campfireReady() && (state.inventory.wood || 0) >= t.wood && !!campfireOffer(t);
+};
+export function runCampfire(id, at) {
+    const t = CAMPFIRE_THEMES.find(x => x.id === id);
+    if (!t || !campfireCan(id)) return false;
+    const c = state.camping;
+    const offer = campfireOffer(t);
+    state.inventory.wood -= t.wood;
+    if (offer.type === 'craft') craftStockMap(offer.kind).stock[offer.id]--;
+    else state.inventory[offer.id]--;
+    const brMult = campUp('brasero') ? 1.25 : 1;
+    const coupleVisit = !!(state.family && state.family.kids && state.family.kids.some(k => k.spouse));
+    // Effets sur les campeurs présents
+    if (t.stayAdd) {
+        const add = Math.round(t.stayAdd * brMult);
+        for (const g of c.guests) g.leave += add;
+    }
+    if (t.tipBoost) {
+        for (const g of c.guests) g.fireTip = (g.fireTip || 0) + t.tipBoost * brMult;
+    }
+    if (t.starBoost) c.starBoost = Math.min(0.8, (c.starBoost || 0) + t.starBoost * brMult);
+    // Amitié sur tous les résidents
+    const frGain = Math.round(t.fr * brMult);
+    for (const r of c.res || []) r.fr = (r.fr || 0) + frGain;
+    // Réputation et XP
+    const repGain = Math.round(t.rep * brMult) + (coupleVisit ? 2 : 0);
+    c.rep = (c.rep || 0) + repGain;
+    c.fireAt = now();
+    c.fires = (c.fires || 0) + 1;
+    state.stats.campfires = (state.stats.campfires || 0) + 1;
+    addXp(Math.round(CAMPING.xp * 1.5 * brMult * (coupleVisit ? 1.25 : 1)), at);
+    sfx('level');
+    if (at) burst(at, 'sparkle', 22);
+    toast(
+        `Veillée « ${t.name} » réussie (+${repGain} réputation${coupleVisit ? ' · visite de vos jeunes mariés !' : ''})`,
+        t.icon,
+    );
+    return true;
+}
+
 export const guestMood = g => {
     const n = g.wants.filter(w => w.done).length;
     return n === g.wants.length ? 2 : n > 0 || g.wants.some(w => w.sold > 0) ? 1 : 0; // 0 déçu, 1 content (un lot entamé suffit), 2 ravi
@@ -217,7 +351,7 @@ export const leaveToStay = (g, at) => leave(g, at, true);
 function leave(g, at, stay = false) {
     const mood = guestMood(g);
     const loyal = Math.min(REGULARS.tipMax, ((g.visits || 1) - 1) * REGULARS.tip);
-    const tip = mood === 2 ? Math.round(wantsValue(g) * (tipRate() + loyal + (g.star != null ? STARS.tip : 0))) : 0;
+    const tip = mood === 2 ? Math.round(wantsValue(g) * (tipRate() + loyal + (g.fireTip || 0) + (g.star != null ? STARS.tip : 0))) : 0;
     const c = state.camping;
     c.visits = c.visits || {};
     c.visits[g.name] = g.visits || 1;
@@ -241,8 +375,9 @@ function leave(g, at, stay = false) {
     if (view.started && !stay) toast(`${g.name} repart ${MOODS[mood].toLowerCase()}${tip ? ` · pourboire ${tip}` : ''}`, ['ui', 'coin']);
 }
 // ---- l'épicerie : une caisse qui se remplit hors ligne ----
-export const tillCap = () => CAMPING.tillHours * tillPerHour();
-const tillPerHour = () => ecoLvl() * CAMPING.tillRate * (state.camping ? state.camping.pitches : 0) * (1 + resBonus('till'));
+export const tillCap = () => CAMPING.tillHours * mult('tillHours') * tillPerHour();
+const tillPerHour = () =>
+    ecoLvl() * CAMPING.tillRate * (state.camping ? state.camping.pitches : 0) * (1 + resBonus('till') + (campUp('terroirs') ? campRepTier() * CAMP_UPGRADES.terroirs.tillRep : 0));
 export function tillTick() {
     const c = state.camping;
     if (!c || !c.up.shop) return;
@@ -275,4 +410,9 @@ export function campTick() {
     }
     return changed;
 }
-export const campReady = () => (state.camping ? state.camping.guests.filter(g => g.wants.some((_, i) => canSell(g, i))).length + (tillAmount() > 0 ? 1 : 0) : 0);
+export const campReady = () =>
+    state.camping
+        ? state.camping.guests.filter(g => g.wants.some((_, i) => canSell(g, i)) || canSellCraft(g)).length +
+          (tillAmount() > 0 ? 1 : 0) +
+          (campfireReady() && CAMPFIRE_THEMES.some(t => campfireCan(t.id)) ? 1 : 0)
+        : 0;

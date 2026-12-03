@@ -8,6 +8,7 @@ import { ITEMS } from '../data/items.js';
 import { ISLAND, SCHOONER, LAGOON } from '../data/island.js';
 import { BALANCE } from '../data/progress.js';
 import { speedMult, priceMult, earn, addXp, spend, rank, rollYield } from './player.js';
+import { kidFx } from './family.js';
 import { weather } from './world.js';
 import { masterySpeed, addMastery } from './mastery.js';
 import { barnBlocked, rollRare } from './barn.js';
@@ -29,7 +30,7 @@ export const islandPlots = () => (state.island ? state.island.plots : []);
 const openPlots = () => islandPlots().filter(p => p.open).length;
 export const islandPlotCost = () => Math.floor(ISLAND.plotCost * Math.pow(ISLAND.plotMult, Math.max(0, openPlots() - ISLAND.plotsBase)));
 export const islandRate = id => ISLAND.rate * (1 + rank('green') * 0.05 + rank('tropic') * 0.06) * Math.max(0.9, weather().crop) * masterySpeed(id);
-export const islandGrowTime = id => ITEMS[id].time / speedMult();
+export const islandGrowTime = id => ITEMS[id].time / (speedMult() * kidFx('voyages'));
 export const islandPct = p => (p.ready ? 1 : p.id ? Math.min(1, p.prog / islandGrowTime(p.id)) : 0);
 export const islandLeft = p => (p.id && !p.ready ? Math.max(0, (islandGrowTime(p.id) - p.prog) / islandRate(p.id)) : 0);
 

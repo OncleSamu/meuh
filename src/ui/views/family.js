@@ -4,7 +4,7 @@ import { fmt, qtyName } from '../../core/format.js';
 import { VILLAGERS } from '../../data/village.js';
 import { ITEMS } from '../../data/items.js';
 import { LOVES } from '../../data/friends.js';
-import { FAMILY, DATES, FOYER, KIDS, TASKS, KID_WED, KID_METIER, MEAL } from '../../data/family.js';
+import { FAMILY, DATES, FOYER, KIDS, TASKS, KID_WED, KID_METIER, MEAL, FEAST, FAMILY_MILESTONES } from '../../data/family.js';
 import { METIERS } from '../../data/metiers.js';
 import { defineSheet } from '../sheets.js';
 import { renameBtn } from '../sheets/rename.js';
@@ -85,10 +85,18 @@ function spouseCard() {
     const a = G.affection();
     const days = Math.max(0, state.day - (F.wedDay || state.day));
     const wl = G.wordLeft(),
-        bl = G.basketLeft();
+        bl = G.basketLeft(),
+        careN = G.careAllFamilyCount(),
+        fLeft = G.familyFeastLeft(),
+        mClaim = G.milestoneClaimableCount();
+    const feastBanner = fLeft
+        ? `<div class="fm-feast-on">${ico(['machine', 'kitchen'])}<span><b>Élan familial actif</b> · +${Math.round((G.familyFeastMult() - 1) * 100)} % vitesse sur toute la ferme · encore ${timer(Date.now() + fLeft)}</span></div>`
+        : '';
     return `<div class="card fm-court fm-spouse"><div class="fm-head">${portrait(G.artId(vid), 'big')}<div><div class="card-title">${esc(G.vName(vid))}</div><div class="card-sub">Votre ${G.isShe(vid) ? 'épouse' : 'époux'} · ${days ? `mariés depuis ${days} jour${days > 1 ? 's' : ''}` : 'jeunes mariés'}</div>
         <div class="fm-aff">${ico(['ui', a >= FAMILY.aff.keep ? 'heart' : 'heartOff'])}${bar(a / 100, a >= FAMILY.aff.keep ? 'good' : 'bad')}<small>${a} %</small></div></div></div>
+        ${feastBanner}
         <div class="fm-acts">
+            ${careN > 1 ? btn(`Tout choyer (${careN})`, { act: 'fmCareAll', kind: 'gold', size: 'sm', icon: ['ui', 'heart'] }) : ''}
             ${btn(wl ? `Mot doux · ${timer(Date.now() + wl)}` : 'Un mot doux', { act: 'fmWord', kind: wl ? '' : 'green', size: 'sm', disabled: !!wl, icon: ['ui', 'heart'] })}
             ${btn(bl ? `Panier · ${timer(Date.now() + bl)}` : `Son panier (${G.basketQty()} × 3)`, { act: 'fmBasket', kind: bl ? '' : 'gold', size: 'sm', disabled: !!bl, icon: ['ui', 'basket'] })}
         </div>
@@ -98,13 +106,21 @@ function spouseCard() {
                 : '<p class="card-sub">Venu du camping, il ou elle n’a pas de talent d’ami, mais ses paniers sont plus garnis (+30 %).</p>'.replace('il ou elle', G.ilElle(vid))
         }
         ${mealCard()}
+        ${outingsCard()}
+        <div class="fm-acts">
+            ${btn(mClaim ? `Album de famille (${mClaim})` : 'Album de famille', { act: 'open', data: { sheet: 'famAlbum' }, kind: mClaim ? 'gold' : '', size: 'sm', icon: ['ui', 'book'] })}
+            ${btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, size: 'sm', icon: ['ui', 'fmHome'] })}
+        </div>
         ${hint(`La tendresse baisse un peu chaque jour. Au-dessus de ${FAMILY.aff.keep} %, le talent de votre ${G.isShe(vid) ? 'épouse' : 'époux'} monte d’un cran et ses paniers sont pleins. Un mot doux toutes les quatre heures suffit.`)}</div>`;
 }
-// 1.127 : le repas de famille
+// 1.127 : le repas de famille · 1.190 : Repas de fête avec La grande cuisine
 function mealCard() {
     const guests = G.mealGuests();
     const left = G.mealLeft();
     const plan = G.mealPlan();
+    const kLvl = G.roomLvl('kitchen');
+    const pick = kLvl ? G.feastCreationPick() : null;
+    const fDef = kLvl ? FEAST[kLvl] || FEAST[1] : null;
     const faces = guests
         .slice(0, 12)
         .map(p => `<span class="avatar sm" title="${esc(p.name)}">${art('villager', p.kid ? kidPic(p.kid) : p.look)}</span>`)
@@ -116,7 +132,20 @@ function mealCard() {
         <div class="fm-meal"><div class="fm-faces">${faces}${guests.length > 12 ? `<small>+${guests.length - 12}</small>` : ''}</div>
         <small>${guests.length} à table, un plat pour deux : ${dishes}</small>
         <small>Tendresse +${MEAL.aff}, bonheur des enfants +${MEAL.joy}, ${fmt(G.mealXp(guests.length, G.mealVaried(plan)))} d’expérience${G.mealVaried(plan) ? ' (menu varié : +50 %)' : ' (+50 % si tous les plats sont différents)'}</small>
-        ${btn('Passer à table', { act: 'fmMeal', kind: 'gold', size: 'sm', disabled: !G.mealCan(), icon: ['ui', 'cake'] })}</div>`;
+        ${kLvl ? `<small class="fm-feast-hint">${pick ? `Grande cuisine : ajoutez « ${esc(pick.name)} » pour +${Math.round(fDef.speed * 100)} % vitesse (${Math.round(fDef.dur / 3600000)} h).` : 'Grande cuisine : gardez 1 création (Brasserie, Épicerie ou Confiserie) en stock pour le Repas de fête.'}</small>` : ''}
+        <div class="fm-acts">${btn('Passer à table', { act: 'fmMeal', kind: 'gold', size: 'sm', disabled: !G.mealCan(), icon: ['ui', 'cake'] })}${kLvl ? btn(`Repas de fête (+${Math.round(fDef.speed * 100)} %)`, { act: 'fmMealFeast', kind: G.mealFeastCan() ? 'green' : '', size: 'sm', disabled: !G.mealFeastCan(), icon: ['ui', 'sparkle'] }) : ''}</div></div>`;
+}
+// 1.190 : les sorties en famille
+function outingsCard() {
+    const left = G.outingLeft();
+    const list = G.outingsOpen();
+    return `${section('Sortie en famille', left ? `<small class="fm-wait">prochaine dans ${timer(Date.now() + left)}</small>` : '')}
+        <div class="fm-outings">${list
+            .map(
+                o =>
+                    `<button class="fm-outing${G.outingCan(o.id) ? '' : ' off'}" data-act="fmOuting" data-id="${o.id}" ${G.outingCan(o.id) ? '' : 'disabled'}>${ico(o.icon, 'ico')}<span><b>${o.name}</b><small>${o.desc}</small></span><em>+${o.aff} ♥</em></button>`,
+            )
+            .join('')}</div>`;
 }
 function heartTab() {
     const F = G.ensureFamily();
@@ -255,6 +284,32 @@ defineSheet('famTree', {
             ${F.kids.length ? `<div class="ft-row ft-kids">${kidsCols}</div>` : '<p class="empty">Les enfants viendront ici.</p>'}</div>`;
     },
 });
+// 1.190 : l'Album de famille (jalons récompensés + souvenirs chronologiques)
+defineSheet('famAlbum', {
+    title: 'L’album de famille',
+    render() {
+        const ms = FAMILY_MILESTONES.map(m => {
+            const done = G.milestoneDone(m.id);
+            const claimed = G.milestoneClaimed(m.id);
+            const rew = `${fmt(m.coins)}${COIN()}${m.renom ? ` · +${m.renom} Renom` : ''}`;
+            return `<div class="fm-ms${claimed ? ' done' : done ? ' ready' : ''}"><div><b>${m.name}</b><small>${m.desc} · ${rew}</small></div>${
+                claimed
+                    ? '<span class="chip ok">Reçu</span>'
+                    : btn(done ? 'Réclamer' : 'En cours', { act: 'fmMilestone', data: { id: m.id }, kind: done ? 'gold' : '', size: 'sm', disabled: !done })
+            }</div>`;
+        }).join('');
+        const mems = G.familyAlbum();
+        const list = mems.length
+            ? mems
+                  .map(
+                      e =>
+                          `<div class="fm-mem">${ico(e.icon || ['ui', 'heart'])}<div><b>${esc(e.title)}</b>${e.sub ? `<small>${esc(e.sub)}</small>` : ''}</div><small class="fm-day">Jour ${e.day || 1}</small></div>`,
+                  )
+                  .join('')
+            : '<p class="empty">Vos souvenirs de famille s’inscriront ici au fil des jours.</p>';
+        return `${section('Jalons du foyer')}<div class="fm-ms-list">${ms}</div>${section('Souvenirs')}<div class="fm-mem-list">${list}</div>`;
+    },
+});
 // 1.126 : la transmission
 function legacyCard() {
     const F = G.ensureFamily();
@@ -271,6 +326,9 @@ function kidsTab() {
     if (!F.spouse) return empty('Les enfants viendront après la noce.');
     const max = G.kidsMax();
     const left = G.babyLeft();
+    const careN = G.careAllFamilyCount();
+    const mClaim = G.milestoneClaimableCount();
+    const careBar = careN ? `<div class="fm-acts">${btn(`Tout choyer (${careN})`, { act: 'fmCareAll', kind: 'gold', wide: true, size: 'sm', icon: ['ui', 'heart'] })}</div>` : '';
     const head = F.baby
         ? `<div class="card fm-intro">${ico(['ui', 'fmCradle'], 'ico big')}<div><div class="card-title">Un heureux événement</div><div class="card-sub">Le bébé arrive dans ${timer(Date.now() + left)}.</div></div></div>`
         : F.kids.length < KIDS.max
@@ -282,8 +340,8 @@ function kidsTab() {
                       : `${G.vName(F.spouse)} doit se sentir aimé${G.eFem(F.spouse)} (tendresse au-dessus de ${FAMILY.aff.keep} %).`
             }</div></div>${btn('Un bébé', { act: 'fmExpect', kind: 'gold', size: 'sm', disabled: !G.canExpect() })}</div>`
           : '';
-    const tree = F.kids.length || (F.elders || []).length ? btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, kind: 'gold', wide: true, icon: ['ui', 'fmHome'] }) : '';
-    return `${head}${F.kids.map(kidCard).join('')}${legacyCard()}${tree}
+    const foot = `<div class="fm-acts">${btn(mClaim ? `Album de famille (${mClaim})` : 'Album de famille', { act: 'open', data: { sheet: 'famAlbum' }, kind: mClaim ? 'gold' : '', size: 'sm', icon: ['ui', 'book'] })}${F.kids.length || (F.elders || []).length ? btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, kind: 'gold', size: 'sm', icon: ['ui', 'fmHome'] }) : ''}</div>`;
+    return `${careBar}${head}${F.kids.map(kidCard).join('')}${legacyCard()}${foot}
         ${F.kids.length ? hint(`Le bonheur baisse chaque jour : au-dessous de ${KIDS.joy.keep} %, un enfant grandit deux fois moins vite et aide moitié moins. Chaque soin donne du bonheur et fait grandir un peu.`) : ''}`;
 }
 
@@ -317,6 +375,7 @@ export function setupFamily() {
         fmWed: el => G.marry(el),
         fmWord: el => G.sweetWord(el),
         fmBasket: el => G.takeBasket(el),
+        fmCareAll: el => G.careAllFamily(el),
         fmRoom: (el, d) => G.buildRoom(d.id, el),
         fmExpect: () => G.expect(),
         fmCare: (el, d) => G.careKid(d.id, d.c, el),
@@ -327,7 +386,10 @@ export function setupFamily() {
         fmAskNo: (el, d) => G.refuseAsk(d.id),
         fmGkBday: (el, d) => G.gkCelebrate(d.k, d.g, el),
         fmBday: (el, d) => G.celebrate(d.id, el),
-        fmMeal: el => G.familyMeal(el),
+        fmMeal: el => G.familyMeal(el, false),
+        fmMealFeast: el => G.familyMeal(el, true),
+        fmOuting: (el, d) => G.goOuting(d.id, el),
+        fmMilestone: (el, d) => G.claimMilestone(d.id, el),
         fmMetier: (el, d) => G.setKidMetier(d.id, d.m),
         fmKidWed: (el, d) => G.kidWed(d.id, +d.r, el),
         fmLegate: (el, d) => {

@@ -7,7 +7,7 @@ import { fmt, pickRand, qtyName } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
 import { VILLAGERS } from '../data/village.js';
 import { LOVES } from '../data/friends.js';
-import { FAMILY, SUITORS, SHE, DATES, ROSE_LINES, FOYER, KIDS, CARES, SNACKS, TASKS, KID_NAMES, SPOUSE_LOOK, KID_METIER, KID_WED, GRANDKIDS, BDAY, FAVS, GIFT, MEAL, ASKS, GK_BDAY } from '../data/family.js';
+import { FAMILY, SUITORS, SHE, DATES, ROSE_LINES, FOYER, KIDS, CARES, SNACKS, TASKS, KID_NAMES, SPOUSE_LOOK, KID_METIER, KID_WED, GRANDKIDS, BDAY, FAVS, GIFT, MEAL, ASKS, GK_BDAY, FEAST, VERANDA_POOL, OUTING_WAIT, OUTINGS, FAMILY_MILESTONES } from '../data/family.js';
 import { METIERS } from '../data/metiers.js';
 import { metierOf } from './metier.js';
 import { campRes, resHearts } from './residents.js';
@@ -21,6 +21,9 @@ import { addPhoto } from './style.js';
 import { sellPrice } from './market.js';
 
 const DAY = 24 * 3600 * 1000;
+const LAND_PROJ = { island: 'ferry', oasis: 'oasisWell', nord: 'northStove', asie: 'asiaSluice' };
+const landBuilt = k => !k || !!(state.projects && state.projects[LAND_PROJ[k]] && state.projects[LAND_PROJ[k]].done);
+
 export const familyOpen = () => state.level >= FAMILY.lvl;
 export function ensureFamily() {
     if (!state.family || typeof state.family !== 'object') state.family = {};
@@ -32,7 +35,16 @@ export function ensureFamily() {
     F.dateAt = F.dateAt || 0;
     F.kids = F.kids || [];
     if (F.baby === undefined) F.baby = null;
+    F.album = F.album || [];
+    F.milestones = F.milestones || {};
+    F.outings = F.outings || 0;
+    F.outingAt = F.outingAt || 0;
     return F;
+}
+function addAlbum(icon, title, sub = '') {
+    const F = ensureFamily();
+    F.album.unshift({ day: state.day || 1, icon, title, sub });
+    if (F.album.length > 40) F.album.length = 40;
 }
 // 1.126 : un conjoint est un villageois (son identifiant) ou, après une transmission, un ancien résident ({ name, look, woman })
 export const vName = vid => (vid && typeof vid === 'object' ? vid.name : VILLAGERS[vid] ? VILLAGERS[vid].name : '');
@@ -166,6 +178,7 @@ export function marry(at) {
     if (at) burst(at, 'heart', 40);
     F.since = now();
     addPhoto('villager', F.spouse, `Le mariage avec ${vName(F.spouse)}`, 'Tout le village était là');
+    addAlbum(['ui', 'fmRing'], `Mariage avec ${vName(F.spouse)}`, 'Tout le village était réuni');
     toast(`Vive les mariés ! ${vName(F.spouse)} s’installe à la ferme`, ['ui', 'fmRing']);
     emit('wedding', { vid: F.spouse });
     return true;
@@ -177,7 +190,8 @@ function settleAff(t = now()) {
     const F = ensureFamily();
     if (!F.spouse) return;
     const days = Math.max(0, (t - (F.affAt || t)) / DAY);
-    F.aff = Math.max(0, Math.min(FAMILY.aff.max, (F.aff ?? FAMILY.aff.max) - days * FAMILY.aff.decayDay));
+    const keep = Math.min(0.8, roomFx('affKeep'));
+    F.aff = Math.max(0, Math.min(FAMILY.aff.max, (F.aff ?? FAMILY.aff.max) - days * FAMILY.aff.decayDay * (1 - keep)));
     F.affAt = t;
 }
 export const affection = () => {
@@ -198,7 +212,7 @@ export function sweetWord(at) {
     toast(`${vName(F.spouse)} sourit`, ['villager', artId(F.spouse)]);
     return true;
 }
-// le panier : trois produits qu'il ou elle aime, plus garni avec le grand salon et la tendresse
+// le panier : trois produits qu'il ou elle aime, plus garni avec le grand salon, la tendresse et la véranda
 export const basketLeft = () => Math.max(0, (ensureFamily().basketAt || 0) + FAMILY.basket.every - now());
 export const basketReady = () => !!spouseOf() && basketLeft() === 0;
 export const basketMult = () => (1 + roomFx('basket')) * (spouseOf() && typeof spouseOf() === 'object' ? 1.3 : 1); // 1.126 : un conjoint venu du camping garnit mieux ses paniers (il n'a pas de talent d'ami)
@@ -212,6 +226,17 @@ export function takeBasket(at) {
     for (let k = 0; k < FAMILY.basket.items; k++) {
         const id = pickRand(pool);
         got[id] = (got[id] || 0) + n;
+    }
+    const extra = roomFx('basketBonus');
+    if (extra > 0) {
+        const rarePool = [
+            ...VERANDA_POOL.base,
+            ...['island', 'oasis', 'nord', 'asie'].filter(landBuilt).flatMap(k => VERANDA_POOL[k]),
+        ].filter(id => ITEMS[id]);
+        for (let k = 0; k < extra && rarePool.length; k++) {
+            const id = pickRand(rarePool);
+            got[id] = (got[id] || 0) + Math.max(1, Math.round(n * 0.5));
+        }
     }
     Object.entries(got).forEach(([id, q]) => (state.inventory[id] = (state.inventory[id] || 0) + q));
     F.basketAt = now();
@@ -723,26 +748,192 @@ export function mealPlan() {
 export const mealVaried = plan => !!plan && Object.keys(plan).length >= 2 && Object.values(plan).every(n => n === 1);
 export const mealXp = (n = mealGuests().length, varied = false) => Math.round(n * (MEAL.xp + scaleLvl() * 2) * (varied ? 1.5 : 1));
 export const mealCan = () => !!spouseOf() && mealLeft() === 0 && !!mealPlan();
-export function familyMeal(at) {
+// 1.190 : Repas de fête (La grande cuisine + 1 création maison)
+export function feastCreationPick() {
+    if (state.brew && state.brew.stock) {
+        const id = Object.keys(state.brew.stock).find(k => (state.brew.stock[k] || 0) > 0 && state.brew.beers && state.brew.beers[k]);
+        if (id) return { kind: 'brew', id, name: state.brew.beers[id].name };
+    }
+    if (state.epicerie && state.epicerie.stock) {
+        const id = Object.keys(state.epicerie.stock).find(k => (state.epicerie.stock[k] || 0) > 0 && state.epicerie.creations && state.epicerie.creations[k]);
+        if (id) return { kind: 'epicerie', id, name: state.epicerie.creations[id].name };
+    }
+    if (state.confiserie && state.confiserie.stock) {
+        const id = Object.keys(state.confiserie.stock).find(k => (state.confiserie.stock[k] || 0) > 0 && state.confiserie.creations && state.confiserie.creations[k]);
+        if (id) return { kind: 'confiserie', id, name: state.confiserie.creations[id].name };
+    }
+    return null;
+}
+function consumeFeastCreation(p) {
+    if (!p) return false;
+    if (p.kind === 'brew' && state.brew && (state.brew.stock[p.id] || 0) > 0) return (state.brew.stock[p.id]--, true);
+    if (p.kind === 'epicerie' && state.epicerie && (state.epicerie.stock[p.id] || 0) > 0) return (state.epicerie.stock[p.id]--, true);
+    if (p.kind === 'confiserie' && state.confiserie && (state.confiserie.stock[p.id] || 0) > 0) return (state.confiserie.stock[p.id]--, true);
+    return false;
+}
+export const familyFeastLeft = () => Math.max(0, ((state.family && state.family.feastUntil) || 0) - now());
+export const familyFeastMult = () => {
+    if (familyFeastLeft() <= 0) return 1;
+    const def = FEAST[state.family.feastLvl] || FEAST[1];
+    return 1 + def.speed;
+};
+export const mealFeastCan = () => mealCan() && roomLvl('kitchen') > 0 && !!feastCreationPick();
+export function familyMeal(at, withFeast = false) {
     if (!mealCan()) return false;
     const F = ensureFamily();
+    const kLvl = roomLvl('kitchen');
+    const pick = withFeast && kLvl > 0 ? feastCreationPick() : null;
+    if (withFeast && (!kLvl || !pick)) return false;
     const plan = mealPlan();
     Object.entries(plan).forEach(([id, n]) => (state.inventory[id] -= n));
+    if (pick) consumeFeastCreation(pick);
     const n = mealGuests().length;
+    const fDef = pick ? FEAST[kLvl] || FEAST[1] : null;
     settleAff();
-    F.aff = Math.min(FAMILY.aff.max, F.aff + MEAL.aff);
+    F.aff = Math.min(FAMILY.aff.max, F.aff + MEAL.aff + (fDef ? 15 : 0));
     for (const k of F.kids) {
         settleKid(k);
-        k.joy = Math.min(KIDS.joy.max, k.joy + MEAL.joy);
+        k.joy = Math.min(KIDS.joy.max, k.joy + MEAL.joy + (fDef ? 15 : 0));
     }
     F.mealAt = now();
     F.meals = (F.meals || 0) + 1;
     state.stats.familyMeals = (state.stats.familyMeals || 0) + 1;
-    addXp(mealXp(n, mealVaried(plan)), at);
+    if (fDef) {
+        F.feastLvl = kLvl;
+        F.feastUntil = now() + fDef.dur;
+        addAlbum(['machine', 'kitchen'], `Repas de fête avec ${pick.name}`, `${n} à table · élan familial +${Math.round(fDef.speed * 100)} %`);
+    }
+    addXp(Math.round(mealXp(n, mealVaried(plan)) * (fDef ? fDef.xpBonus : 1)), at);
     sfx('harvest');
-    if (at) burst(at, 'heart', 18);
+    if (at) burst(at, 'heart', fDef ? 26 : 18);
     if (F.meals === 1 || F.meals % 10 === 0) addPhoto('villager', meLook(), `Le repas de famille, ${n} à table`, 'La famille');
-    toast(`Un bon repas de famille : ${n} à table`, ['ui', 'cake']);
+    toast(
+        fDef ? `Repas de fête (${pick.name}) : +${Math.round(fDef.speed * 100)} % vitesse sur toute la ferme !` : `Un bon repas de famille : ${n} à table`,
+        ['ui', 'cake'],
+    );
+    return true;
+}
+
+// ---------------- 1.190 : Tout choyer en 1 clic, Sorties & Album de famille ----------------
+const isFreeCare = c => !c.need && !c.snack && !c.coins;
+export function careAllFamilyCount() {
+    const F = ensureFamily();
+    if (!F.spouse) return 0;
+    let n = 0;
+    if (wordLeft() === 0 && affection() < FAMILY.aff.max) n++;
+    if (basketReady()) n++;
+    for (const k of F.kids) {
+        if (findReady(k)) n++;
+        for (const c of caresOf(k)) if (isFreeCare(c) && careCan(k, c) && kidJoy(k) < KIDS.joy.max) n++;
+    }
+    return n;
+}
+export function careAllFamily(at) {
+    const F = ensureFamily();
+    if (!F.spouse) return 0;
+    let done = 0;
+    if (wordLeft() === 0 && affection() < FAMILY.aff.max) {
+        settleAff();
+        F.aff = Math.min(FAMILY.aff.max, F.aff + FAMILY.aff.word);
+        F.wordAt = now();
+        done++;
+    }
+    if (basketReady()) {
+        takeBasket(at);
+        done++;
+    }
+    for (const k of F.kids) {
+        if (findReady(k)) {
+            kidFind(k.id, at);
+            done++;
+        }
+        for (const c of caresOf(k)) {
+            if (isFreeCare(c) && careCan(k, c) && kidJoy(k) < KIDS.joy.max) {
+                careKid(k.id, c.id, at);
+                done++;
+            }
+        }
+    }
+    if (done) {
+        sfx('harvest');
+        if (at) burst(at, 'heart', 18);
+        toast(`Tout le foyer a été choyé (${done} geste${done > 1 ? 's' : ''})`, ['ui', 'heart']);
+    }
+    return done;
+}
+
+export const outingAvailable = o => !!o && landBuilt(o.land);
+export const outingsOpen = () => OUTINGS.filter(outingAvailable);
+export const outingLeft = () => Math.max(0, (ensureFamily().outingAt || 0) + OUTING_WAIT - now());
+export const outingCan = id => !!spouseOf() && outingLeft() === 0 && outingAvailable(OUTINGS.find(o => o.id === id));
+export function goOuting(id, at) {
+    const o = OUTINGS.find(x => x.id === id);
+    if (!o || !outingCan(id)) return false;
+    const F = ensureFamily();
+    settleAff();
+    F.aff = Math.min(FAMILY.aff.max, F.aff + o.aff);
+    for (const k of F.kids) {
+        settleKid(k);
+        k.joy = Math.min(KIDS.joy.max, k.joy + o.joy);
+    }
+    const pool = o.pool.filter(i => ITEMS[i]);
+    const got = {};
+    for (let j = 0; j < o.qty && pool.length; j++) {
+        const it = pickRand(pool);
+        got[it] = (got[it] || 0) + 1;
+    }
+    Object.entries(got).forEach(([it, q]) => (state.inventory[it] = (state.inventory[it] || 0) + q));
+    F.outingAt = now();
+    F.outings = (F.outings || 0) + 1;
+    state.stats.familyOutings = (state.stats.familyOutings || 0) + 1;
+    addXp(Math.round((40 + scaleLvl() * 4) * (1 + F.kids.length * 0.25)), at);
+    addAlbum(o.icon, o.name, `Avec ${vName(F.spouse)}${F.kids.length ? ` et ${F.kids.length} enfant${F.kids.length > 1 ? 's' : ''}` : ''}`);
+    sfx('harvest');
+    if (at) burst(at, 'heart', 20);
+    toast(
+        `${o.name} ! Rapporté : ${Object.entries(got)
+            .map(([it, q]) => `${q} ${ITEMS[it].name.toLowerCase()}`)
+            .join(', ')}`,
+        o.icon,
+    );
+    return got;
+}
+
+export function familyAlbum() {
+    const F = ensureFamily();
+    if (F.album.length) return F.album;
+    // Rétro-remplissage doux pour les sauvegardes existantes
+    const auto = [];
+    if (F.spouse) auto.push({ day: F.wedDay || state.day || 1, icon: ['ui', 'fmRing'], title: `Mariage avec ${vName(F.spouse)}`, sub: 'Début du foyer' });
+    for (const k of F.kids) auto.push({ day: k.bornDay || 1, icon: ['ui', 'fmCradle'], title: `Naissance de ${k.name}`, sub: k.girl ? 'Votre fille' : 'Votre fils' });
+    for (const e of F.elders || []) auto.push({ day: e.day || 1, icon: ['ui', 'fmHome'], title: `Transmission · génération ${e.gen}`, sub: e.heir ? `${e.heir} reprend la ferme` : '' });
+    return auto.reverse();
+}
+export function milestoneDone(id) {
+    const F = ensureFamily();
+    const days = F.spouse ? Math.max(0, state.day - (F.wedDay || state.day)) : 0;
+    const totalGk = [...F.kids, ...(F.kin || [])].reduce((a, k) => a + (k.gk ? k.gk.length : 0), 0);
+    if (id === 'wed') return !!F.spouse || (state.stats.weddings || 0) >= 1;
+    if (id === 'kid') return F.kids.length >= 1 || (state.stats.births2 || 0) >= 1;
+    if (id === 'meals5') return (F.meals || 0) >= 5 || (state.stats.familyMeals || 0) >= 5;
+    if (id === 'outings3') return (F.outings || 0) >= 3 || (state.stats.familyOutings || 0) >= 3;
+    if (id === 'adult') return days >= 25 || F.kids.some(isAdultKid);
+    if (id === 'dynasty') return totalGk >= 1 || (F.meals || 0) + (F.outings || 0) >= 10;
+    return false;
+}
+export const milestoneClaimed = id => !!(ensureFamily().milestones && ensureFamily().milestones[id]);
+export const milestoneClaimable = id => milestoneDone(id) && !milestoneClaimed(id);
+export const milestoneClaimableCount = () => FAMILY_MILESTONES.filter(m => milestoneClaimable(m.id)).length;
+export function claimMilestone(id, at) {
+    const m = FAMILY_MILESTONES.find(x => x.id === id);
+    if (!m || !milestoneClaimable(id)) return false;
+    const F = ensureFamily();
+    F.milestones[id] = 1;
+    earn(m.coins, at);
+    if (m.renom) addRenom(m.renom, `album : ${m.name.toLowerCase()}`);
+    sfx('level');
+    if (at) burst(at, 'sparkle', 20);
+    toast(`Album de famille : « ${m.name} » réclamé !`, ['ui', 'trophy']);
     return true;
 }
 
@@ -830,6 +1021,8 @@ export function familyReady() {
             (wordLeft() === 0 && affection() < FAMILY.aff.max - 10 ? 1 : 0) +
             (canExpect() ? 1 : 0) +
             (mealCan() ? 1 : 0) +
+            (outingLeft() === 0 ? 1 : 0) +
+            milestoneClaimableCount() +
             (cakeOf() ? gkBdays() : 0) +
             F.kids.reduce((a, k) => a + kidReady(k), 0) +
             F.kids.filter(k => isAdultKid(k) && !k.metier).length

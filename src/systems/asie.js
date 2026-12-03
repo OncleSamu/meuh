@@ -12,6 +12,7 @@ import { isAdult } from './animals.js';
 import { inPasture, asiaPavilionOpen, asiaPavilionCap } from './pastures.js';
 import { BALANCE } from '../data/progress.js';
 import { speedMult, addXp, spend, rank, rollYield, earn } from './player.js';
+import { kidFx } from './family.js';
 import { sellPrice } from './market.js';
 import { RECIPES_ASIE } from '../data/ajouts/asie-cuisine.js';
 import { NEW_DRINKS_ASIE } from '../data/counter.js';
@@ -210,7 +211,7 @@ export function asieDrainLph() {
     return lph;
 }
 
-export const asieGrow = id => ITEMS[id].time / speedMult();
+export const asieGrow = id => ITEMS[id].time / (speedMult() * kidFx('voyages'));
 export const asieRate = id => ASIE.rate * (1 + rank('green') * 0.05) * Math.max(0.9, weather().crop) * masterySpeed(id);
 const cropStep = (p, k) => asieRate(p.id) * (p.v ? varGrowth(p.v) : 1) * compSpeed(ASIE_BASE + k);
 

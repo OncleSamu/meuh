@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.190",
+  "title": "Production 2.0, Vie de Famille 2.0 & Camping 2.0",
+  "date": "3 décembre 2026",
+  "items": [
+   "L’Atelier › Production 2.0 — machines favorites épinglées (étoile), filtres « Favoris », « Demandées » et « En boucle », bandeau par famille de machines (Base, Cuisine, Douceurs, Artisanat, Contrées), compteur sur le bouton Relancer, sélecteur de lot ×1 / ×3 / Max dans le tiroir machine et badges Stock & Besoin (commandes, transports, Comptoir, Camping) sur chaque recette",
+   "Vie de Famille 2.0 — bouton « Tout choyer » en 1 clic (mot doux, panier, trouvailles et soins gratuits), 3 nouveaux coups de main pour ados/adultes (Aux créations, Cave & Verger, Contrées & Pêche), 2 nouvelles pièces du Foyer (La véranda et La grande cuisine avec Repas de fête +15 % à +25 % vitesse sur la ferme), Sorties en famille dans vos contrées ouvertes et Album de famille à 6 jalons récompensés",
+   "Camping 2.0 — bouton « Tout vendre » sur les fiches campeurs, « Tout ramasser » en 1 clic (caisse + paniers des résidents), Feu de camp interactif sur la carte avec 3 thèmes de Veillées (Contes & Cidre, Grillades & Épices, Douceurs & Lanternes + visite bonus de vos enfants mariés), envies bonus « Souvenir artisanal » reliées aux 4 ateliers de Créations, 2 nouvelles soirées (Brasserie & Épices, Veillée Gourmande) et 3 nouveaux aménagements (Chalets des Terroirs, Brasero & Guinguette, Comptoir des Terroirs)"
+  ]
+ },
+ {
   "v": "1.189",
   "title": "L’Âge d’Or des Ateliers : Brasserie, Épicerie fine & Confiserie unifiées",
   "date": "29 novembre 2026",

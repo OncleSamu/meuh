@@ -2,6 +2,7 @@
 // Composition libre avec variétés du Labo + miels de fleurs, 3 mini-jeux inédits, qualités Ordinaire→Diamant, Grimoire, Commandes, Cadeaux & Coffre-fort.
 
 import { state, skill } from '../core/state.js';
+import { kidFx } from './family.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
@@ -532,7 +533,7 @@ export function startConfKettle(kind, draftOverride = null, silent = false) {
         },
         baseQ,
         start: t,
-        until: t + pv.time * 1000,
+        until: t + Math.round((pv.time * 1000) / kidFx('creations')),
         ready: false,
         cared: false,
         loop: false,

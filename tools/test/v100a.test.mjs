@@ -99,7 +99,7 @@ test('camping : emplacements jusqu’à 12, améliorations une fois, l’épicer
     assert.equal(state.money - m, till);
     T += 100 * 3600000;
     G.campTick();
-    assert.ok(G.tillAmount() <= CAMPING.tillHours * state.level * CAMPING.tillRate * CAMPING.maxPitches + 1);
+    assert.ok(G.tillAmount() <= G.tillCap() + 1);
 });
 
 test('camping : les améliorations changent vraiment les chiffres', () => {

@@ -16,6 +16,7 @@ import { ASIE_GROVE } from '../data/asie.js';
 import { DAYS_PER_SEASON } from '../data/world.js';
 import { BALANCE } from '../data/progress.js';
 import { speedMult, addXp, spend, rank, rollYield, earn } from './player.js';
+import { kidFx } from './family.js';
 import { cropRate, season, weather, dayInSeason } from './world.js';
 import { masterySpeed, addMastery } from './mastery.js';
 import { barnBlocked, rollRare } from './barn.js';
@@ -146,7 +147,7 @@ export const treeRate = t =>
     (treeStage(t) === 'old' ? ORCHARD.oldRate : 1);
 export const fruitTime = t =>
     (ITEMS[t.id].time * ORCHARD.fruitRate * orchardRate() * (graftOf(t) && graftOf(t).slow ? graftOf(t).slow : 1)) /
-    (speedMult() * (t.v ? varGrowth(t.v) : 1));
+    (speedMult() * (t.v ? varGrowth(t.v) : 1) * kidFx('cave'));
 export const treeGrowPct = t => Math.min(1, t.age / ITEMS[t.id].time);
 export const treeFruitPct = t => Math.min(1, t.prog / fruitTime(t));
 // secondes réelles avant le prochain événement (adulte, ou fruit suivant)

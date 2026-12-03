@@ -2,6 +2,7 @@
 // Pyramide olfactive (Tête · Cœur · Fond), 3 méthodes d'extraction, 3 concentrations,
 // macération active en 3 étapes avec soins, flacons SVG sur mesure, salon de commandes et Orgue à remplir.
 import { state, skill } from '../core/state.js';
+import { kidFx } from './family.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, buzz, burst, float, emit, changed } from '../core/bus.js';
 import { pickRand } from '../core/format.js';
@@ -468,7 +469,7 @@ export function startPerfume(at, d = ensurePerfume().draft) {
         P.creations[pid].bottle = d.bottle || P.creations[pid].bottle;
         P.creations[pid].cap = d.cap || P.creations[pid].cap;
     }
-    const stageSec = Math.max(30, Math.round(pv.stageSec * (1 - 0.08 * skill('cellarMaster'))));
+    const stageSec = Math.max(30, Math.round((pv.stageSec * (1 - 0.08 * skill('cellarMaster'))) / kidFx('creations')));
     P.vats[pv.freeVat] = {
         pid,
         stage: 0,

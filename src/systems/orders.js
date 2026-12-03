@@ -751,25 +751,51 @@ export function dismissBalloon() {
     return true;
 }
 
-// Tout ce que demandent en ce moment les commandes, les transports (train, montgolfière, bateau, avion-cargo), Armand, l'acheteur pressé et les chantiers
-const isStd = x => !!x && !x.pk && !x.pf && !x.cf && !x.br && !!ITEMS[x.id];
-export function wantedItems() {
-    const w = new Set();
-    state.quests.forEach(q => isOpen(q) && q.items.forEach(x => isStd(x) && itemHave(x) < x.qty && w.add(x.id)));
-    if (state.truck.status === 'here') state.truck.slots.forEach(sl => isStd(sl) && !sl.loaded && (state.inventory[sl.id] || 0) < sl.qty && w.add(sl.id));
-    if (state.balloon.status === 'here') state.balloon.items.forEach(x => isStd(x) && itemHave(x) < x.qty && w.add(x.id));
+// Tout ce que demandent en ce moment les commandes, les transports (train, montgolfière, bateau, avion-cargo), Armand, l'acheteur pressé, les chantiers, le Comptoir et le Camping
+const isStd = x => !!x && !x.pk && !x.pf && !x.cf && !x.br && !x.ep && !!ITEMS[x.id];
+export function wantedCounts() {
+    const m = new Map();
+    const add = (id, miss) => {
+        if (!id || !ITEMS[id] || miss <= 0) return;
+        m.set(id, (m.get(id) || 0) + miss);
+    };
+    state.quests.forEach(q => isOpen(q) && q.items.forEach(x => isStd(x) && add(x.id, x.qty - itemHave(x))));
+    if (state.truck.status === 'here') state.truck.slots.forEach(sl => isStd(sl) && !sl.loaded && add(sl.id, sl.qty - (state.inventory[sl.id] || 0)));
+    if (state.balloon.status === 'here') state.balloon.items.forEach(x => isStd(x) && add(x.id, x.qty - itemHave(x)));
     if (state.boat && state.boat.status === 'here')
-        (state.boat.items || []).forEach(cr => isStd(cr) && !cr.loaded && (state.inventory[cr.id] || 0) < cr.qty && w.add(cr.id));
+        (state.boat.items || []).forEach(cr => isStd(cr) && !cr.loaded && add(cr.id, cr.qty - (state.inventory[cr.id] || 0)));
     if (cargoHere() && state.cargo && !state.cargo.done)
-        (state.cargo.holds || []).forEach(h => isStd(h) && h.got < h.qty && (state.inventory[h.id] || 0) < h.qty - h.got && w.add(h.id));
+        (state.cargo.holds || []).forEach(h => isStd(h) && h.got < h.qty && add(h.id, h.qty - h.got - (state.inventory[h.id] || 0)));
     if (armandHere()) {
         for (let i = 0; i < armandSlots(); i++) {
             const o = armandOrder(i);
-            if (o && !o.done && armandDealt(o) && !armandOff(o) && ITEMS[o.id] && (state.inventory[o.id] || 0) < o.qty - o.got) w.add(o.id);
+            if (o && !o.done && armandDealt(o) && !armandOff(o) && ITEMS[o.id]) add(o.id, o.qty - o.got - (state.inventory[o.id] || 0));
         }
     }
-    if (state.incident && state.incident.type === 'express') state.incident.items.forEach(x => w.add(x.id));
-    Object.values(PROJECTS).forEach(p => projectOpen(p.id) && Object.keys(p.need).forEach(id => projectLeft(p.id, id) > state.inventory[id] && w.add(id)));
-    defiWanted().forEach(id => w.add(id));
-    return w;
+    if (state.incident && state.incident.type === 'express') state.incident.items.forEach(x => add(x.id, Math.max(1, (x.qty || 1) - (state.inventory[x.id] || 0))));
+    Object.values(PROJECTS).forEach(p => projectOpen(p.id) && Object.keys(p.need).forEach(id => add(id, projectLeft(p.id, id) - (state.inventory[id] || 0))));
+    defiWanted().forEach(id => add(id, 1));
+    // 1.190 : envies du Camping et clients du Comptoir
+    if (state.camping) {
+        for (const g of state.camping.guests || []) {
+            for (const w of g.wants || []) {
+                if (w && !w.done && ITEMS[w.item]) {
+                    const left = Math.max(0, (w.n || 1) - (w.sold || 0));
+                    add(w.item, left - (state.inventory[w.item] || 0));
+                }
+            }
+        }
+        for (const r of state.camping.res || []) {
+            if (r && r.order && ITEMS[r.order.item]) add(r.order.item, r.order.n - (state.inventory[r.order.item] || 0));
+        }
+    }
+    if (state.counter && Array.isArray(state.counter.seats)) {
+        for (const s of state.counter.seats) {
+            if (s && s.dish && ITEMS[s.dish] && (state.inventory[s.dish] || 0) < 1) add(s.dish, 1);
+        }
+    }
+    return m;
+}
+export function wantedItems() {
+    return new Set(wantedCounts().keys());
 }

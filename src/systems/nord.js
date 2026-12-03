@@ -14,6 +14,7 @@ import { isAdult } from './animals.js';
 import { inPasture, nordBarnOpen, nordBarnCap } from './pastures.js';
 import { BALANCE } from '../data/progress.js';
 import { speedMult, addXp, spend, rank, rollYield, earn } from './player.js';
+import { kidFx } from './family.js';
 import { sellPrice } from './market.js';
 import { RECIPES_153 } from '../data/ajouts/nord-cuisine.js';
 import { NEW_DRINKS_155 } from '../data/counter.js';
@@ -220,7 +221,7 @@ export const isChilly = k => cellGrowing(k) && !isWarm(k);
 export const nordChilly = () => nordPlots().filter((p, k) => p.open && isChilly(k)).length;
 
 // ---------------- la pousse ----------------
-export const nordGrow = id => ITEMS[id].time / speedMult();
+export const nordGrow = id => ITEMS[id].time / (speedMult() * kidFx('voyages'));
 export const nordRate = id => NORD.rate * (1 + rank('green') * 0.05) * Math.max(0.9, weather().crop) * masterySpeed(id);
 const cropStep = (p, k) => nordRate(p.id) * (p.v ? varGrowth(p.v) : 1) * compSpeed(NORD_BASE + k);
 

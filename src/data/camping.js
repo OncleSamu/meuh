@@ -63,6 +63,9 @@ export const CAMP_EVENTS = [
     { id: 'marche', name: 'Marché fermier', kinds: ['fresh'], txt: 'Les produits frais se vendent 30 % plus cher' },
     { id: 'degust', name: 'Dégustation', kinds: ['cheese', 'drink'], txt: 'Fromages et boissons se vendent 30 % plus cher' },
     { id: 'banquet', name: 'Grand banquet', kinds: ['plat'], txt: 'Les plats se vendent 30 % plus cher' },
+    // 1.190 : 2 nouvelles soirées reliées aux ateliers de Créations
+    { id: 'brasserie', name: 'Soirée Brasserie & Épices', kinds: ['drink'], craftKinds: ['brew', 'epicerie'], txt: 'Boissons et créations Brasserie/Épicerie +30 %' },
+    { id: 'gourmand', name: 'Veillée Gourmande', kinds: ['sweet'], craftKinds: ['confiserie', 'perfume'], txt: 'Douceurs et créations Confiserie/Parfums +30 %' },
 ];
 export const EVENT_BONUS = 1.3;
 // 1.131 : un campeur achète par lots, selon son profil ; un peu plus avec le niveau (+1 tous les 8 niveaux après 57, 4 au plus)
@@ -91,6 +94,12 @@ export const PROFILES = {
     couple: { name: 'Couple', wants: ['drink', 'plat', 'sweet'] },
 };
 export const ORIGINS = ['de Bretagne', 'de Provence', 'de Lorraine', 'de Savoie', 'du Québec', 'de Belgique', 'de Suisse', 'd’Espagne', 'du Portugal', 'd’Italie', 'd’Écosse', 'de Norvège', 'du Maroc', 'de Normandie', 'd’Alsace', 'du Pays basque'];
+export const WORLD_ORIGINS = {
+    island: ['des Alizés', 'de l’Archipel'],
+    oasis: ['de l’Oasis', 'du Grand Souk'],
+    nord: ['du Grand Nord', 'du Fjord glacé'],
+    asie: ['des Terres d’Asie', 'de la Rivière de bambou'],
+};
 export const FIRST_NAMES = ['Aurélien', 'Béatrice', 'Cyprien', 'Dominique', 'Éloïse', 'Fabrice', 'Gisèle', 'Hector', 'Irène', 'Joachim', 'Karine', 'Lucien', 'Mathilde', 'Noé', 'Océane', 'Pascal', 'Quentin', 'Rosalie', 'Sylvain', 'Thérèse', 'Ulysse', 'Valérie', 'Wilfried', 'Yvonne', 'Zacharie', 'Alix', 'Bastien', 'Clémence', 'Damien', 'Élise', 'Florian', 'Garance', 'Hugo', 'Inès', 'Jérémie', 'Lola', 'Maël', 'Nina', 'Oscar', 'Perrine'];
 
 // les améliorations : chacune une fois
@@ -100,4 +109,59 @@ export const CAMP_UPGRADES = {
     common: { name: 'Salle commune', desc: 'Soirées jeux et concerts : tout se vend 10 % plus cher au camping', cost: { coins: 900000, plank: 80, beam: 20 }, pay: 1.1 },
     play: { name: 'Terrain de jeux', desc: 'Les familles adorent : les campeurs arrivent 15 % plus vite', cost: { coins: 700000, plank: 60, tools: 5 }, gap: 0.85 },
     shop: { name: 'Épicerie du camping', desc: 'Elle vend vos produits même quand vous n’êtes pas là : une caisse à encaisser', cost: { coins: 1200000, plank: 100, beam: 30 }, till: true },
+    // 1.190 : 3 nouveaux aménagements haut niveau
+    chalets: { name: 'Chalets des Terroirs', desc: 'Attire des voyageurs venus de vos contrées ouvertes et augmente les pourboires (+15 %)', cost: { coins: 2200000, plank: 120, beam: 40, stone: 80 }, tip: 0.15, chalets: true },
+    brasero: { name: 'Brasero & Guinguette', desc: 'Veillées au feu de camp toutes les 8 h (au lieu de 12 h) avec +25 % de récompenses', cost: { coins: 1800000, stone: 100, beam: 30, tools: 10 }, brasero: true },
+    terroirs: { name: 'Comptoir des Terroirs', desc: 'Double la capacité de la caisse de l’épicerie (16 h) et ajoute +10 % par palier de réputation', cost: { coins: 2600000, plank: 140, beam: 40, tools: 15 }, tillHours: 2, tillRep: 0.1 },
 };
+
+// 1.190 : Souvenirs artisanaux (envie bonus des campeurs reliée aux 4 ateliers de Créations)
+export const CRAFT_SOUVENIRS = {
+    brew: { name: 'une boisson de Brasserie', icon: ['ui', 'beer'] },
+    epicerie: { name: 'un pot d’Épicerie fine', icon: ['ui', 'epicerie'] },
+    confiserie: { name: 'une boîte de Confiserie', icon: ['ui', 'confiserie'] },
+    perfume: { name: 'un flacon de Parfum', icon: ['ui', 'perfume'] },
+};
+export const CRAFT_SOUVENIR_MULT = 1.35;
+
+// 1.190 : Les Veillées au Feu de Camp
+export const CAMPFIRE_WAIT = 12 * 3600000;
+export const CAMPFIRE_WAIT_FAST = 8 * 3600000;
+export const CAMPFIRE_THEMES = [
+    {
+        id: 'contes',
+        name: 'Contes & Cidre',
+        icon: ['ui', 'beer'],
+        wood: 8,
+        needKind: 'drink',
+        craftKind: 'brew',
+        desc: 'Prolonge le séjour des campeurs (+3 h), +15 amitié à tous les résidents et +3 réputation.',
+        stayAdd: 3 * 3600000,
+        rep: 3,
+        fr: 15,
+    },
+    {
+        id: 'grillades',
+        name: 'Grillades & Épices',
+        icon: ['ui', 'epicerie'],
+        wood: 8,
+        needKind: 'plat',
+        craftKind: 'epicerie',
+        desc: '+20 % pourboires sur les campeurs présents, +15 amitié à tous les résidents et +4 réputation.',
+        tipBoost: 0.2,
+        rep: 4,
+        fr: 15,
+    },
+    {
+        id: 'lanternes',
+        name: 'Douceurs & Lanternes',
+        icon: ['ui', 'confiserie'],
+        wood: 8,
+        needKind: 'sweet',
+        craftKind: 'confiserie',
+        desc: '+35 % de chance d’attirer un campeur remarquable, +15 amitié résidents et +4 réputation.',
+        starBoost: 0.35,
+        rep: 4,
+        fr: 15,
+    },
+];

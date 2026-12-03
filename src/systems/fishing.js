@@ -2,6 +2,7 @@
 // se bat à sa façon), les nasses qui pêchent seules, le carnet des records, les défis de Marcel,
 // la remontée des saumons et le concours de pêche du week-end.
 import { state, skill } from '../core/state.js';
+import { kidFx } from './family.js';
 import { now } from '../core/clock.js';
 import { RIVAL_STYLE } from './rivals.js';
 import { view } from '../core/view.js';
@@ -886,7 +887,7 @@ export function pondTick() {
 
 // ---------------- 1.187 : Le Vivier d'élevage (aquaculture) ----------------
 export const vivierOpen = () => state.level >= VIVIER.lvl;
-export const vivierCycleMs = () => Math.round(VIVIER.cycleMs * (state.pond && state.pond.vivier && state.pond.vivier.aerator ? VIVIER.aerator.speedMult : 1));
+export const vivierCycleMs = () => Math.round((VIVIER.cycleMs * (state.pond && state.pond.vivier && state.pond.vivier.aerator ? VIVIER.aerator.speedMult : 1)) / kidFx('voyages'));
 export const vivierReady = s => !!(s && s.id && s.start && now() >= s.start + vivierCycleMs());
 export const vivierReadyCount = () => (vivierOpen() && state.pond && state.pond.vivier ? state.pond.vivier.slots.filter(vivierReady).length : 0);
 export const vivierSpeciesOk = id => !!(FISH[id] && !FISH[id].junk && ITEMS[id]);

@@ -1,14 +1,14 @@
 // 1.101 : la carte du camping de la vallée. Un vrai terrain, tout près de la ferme : les emplacements avec leurs tentes, les cabanes
 // des résidents, les aménagements, le feu de camp, la Maison et la tente de la fête. On touche un campeur pour lui parler.
 import { fmt } from '../../core/format.js';
-import { CAMPING, PROFILES, EVENT_BONUS, CAMP_REP } from '../../data/camping.js';
+import { CAMPING, PROFILES, EVENT_BONUS, CAMP_REP, CAMPFIRE_THEMES } from '../../data/camping.js';
 import { now } from '../../core/clock.js';
 import { PALETTES } from '../../data/maison.js';
 import { state } from '../../core/state.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc } from '../dom.js';
 import { ico } from '../icons.js';
-import { btn, hint, bar } from '../kit.js';
+import { btn, hint, bar, timer } from '../kit.js';
 import { defineView, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { SPRITES, TENT_COLORS, CABIN_COLORS, sceneBg } from '../../art/camping.js';
@@ -75,9 +75,9 @@ function sceneHtml() {
         if (g) {
             const k = Object.keys(PROFILES).indexOf(g.profile);
             const next = g.wants.find(w => !w.done);
-            const ready = g.wants.some((w, j) => G.canSell(g, j));
+            const ready = g.wants.some((w, j) => G.canSell(g, j)) || G.canSellCraft(g);
             // 1.104.4 : un campeur qui demande à rester lève une bulle « cabane »
-            const bub = g.ask ? bubble(ico(['ui', 'house']), 'ready stay') : next ? bubble(ico(['item', next.item]), ready ? 'ready' : '') : bubble('✓');
+            const bub = g.ask ? bubble(ico(['ui', 'house']), 'ready stay') : next ? bubble(ico(['item', next.item]), ready ? 'ready' : '') : G.canSellCraft(g) ? bubble(ico(['ui', 'sparkle']), 'ready') : bubble('✓');
             const star = g.star != null ? `<span class="cm-star">${ico(['ui', 'star'])}</span>` : g.visits > 1 ? `<span class="cm-visits">×${g.visits}</span>` : '';
             out.push(spot(x, y, 20, SPRITES.tent(TENT_COLORS[(k + hash(g.name)) % TENT_COLORS.length]) + avatar(g.look) + bub + star, { act: 'campOne', data: { kind: 'guest', i, n: esc(g.name) }, cls: `tent${g.star != null ? ' star' : ''}`, label: g.name }));
         } else if (i < G.campPitches()) out.push(spot(x, y, 20, SPRITES.pitchOpen(), { cls: 'pitch static' }));
@@ -93,8 +93,16 @@ function sceneHtml() {
             );
         } else out.push(spot(x, y, 20, SPRITES.pitchLocked(), { cls: 'pitch static far' }));
     }
-    // le feu de camp, la Maison, la tente de la fête
-    out.push(spot(50, 91, 13, SPRITES.fire(), { cls: 'fire static' }));
+    // 1.190 : le feu de camp devient interactif pour lancer les Veillées !
+    const fireHot = G.campfireReady() && CAMPFIRE_THEMES.some(t => G.campfireCan(t.id));
+    out.push(
+        spot(50, 91, 13, SPRITES.fire() + (fireHot ? bubble(ico(['ui', 'sparkle']), 'ready') : ''), {
+            act: 'open',
+            data: { sheet: 'campfire' },
+            cls: 'fire',
+            label: 'Veillée au feu de camp',
+        }),
+    );
     if (night) lights.push('<span class="cm-glow fire" style="left:50%;top:91%"></span>');
     const mReady = G.maisonReady();
     out.push(
@@ -143,6 +151,9 @@ export function repHtml() {
 }
 function infoHtml() {
     const till = G.tillAmount();
+    const colN = G.campCollectCount();
+    const fireHot = G.campfireReady() && CAMPFIRE_THEMES.some(t => G.campfireCan(t.id));
+    const fireLeft = G.campfireLeft();
     const shop = G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'green' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
     const pitch = G.pitchCost() ? `<div class="od-line"><span><b>Un emplacement de plus</b><small>${G.campPitches()} sur ${CAMPING.maxPitches}</small></span>${btn(`${fmt(G.pitchCost())}${ico(['ui', 'coin'])}`, { act: 'campPitch', kind: G.canAddPitch() ? 'green' : '', size: 'sm', disabled: !G.canAddPitch() })}</div>` : '';
     const ev = G.campEvent();
@@ -154,9 +165,14 @@ function infoHtml() {
     return `<div class="card camp-card"><div class="card-title">Le camping · ${G.campGuests().length}/${G.campPitches()} emplacements · ${G.campRes().length}/12 résidents</div>
         ${repHtml()}
         <div class="od-line">${ico(['ui', 'sparkle'])}<span><b>Aujourd’hui : ${ev.name}</b><small>${ev.txt}</small></span></div>${fx}
-        ${hint('Touchez un campeur pour lui vendre ce qu’il cherche (il achète par lots), une cabane pour parler au résident, un voyageur au portail pour l’accueillir. Les terrains grisés avec un « + » sont à aménager.')}
+        ${hint('Touchez un campeur pour lui vendre ce qu’il cherche, une cabane pour le résident, ou le feu de camp au centre pour lancer une veillée.')}
         ${shop}${pitch}
-        <div class="od-foot">${btn('Aménagements', { act: 'open', data: { sheet: 'campups' }, size: 'sm' })}${btn('Tout le camping', { act: 'campHub', data: { id: 'camping' }, size: 'sm' })}</div></div>`;
+        <div class="od-foot">
+            ${colN > 1 ? btn(`Tout ramasser (${colN})`, { act: 'campCollectAll', kind: 'gold', size: 'sm', icon: ['ui', 'basket'] }) : ''}
+            ${btn(fireLeft ? `Veillée · ${timer(now() + fireLeft)}` : 'Veillée au feu', { act: 'open', data: { sheet: 'campfire' }, kind: fireHot ? 'green' : '', size: 'sm', icon: ['ui', 'sparkle'] })}
+            ${btn('Aménagements', { act: 'open', data: { sheet: 'campups' }, size: 'sm' })}
+            ${btn('Tout le camping', { act: 'campHub', data: { id: 'camping' }, size: 'sm' })}
+        </div></div>`;
 }
 function renderCamp(el) {
     if (!G.campOpen()) return blocks(el, [['closed', `<div class="card"><p class="card-sub">Le camping de la vallée ouvre au niveau ${CAMPING.lvl}.</p></div>`]]);
@@ -179,6 +195,32 @@ defineSheet('campone', {
         }
         if (o.kind === 'res') return G.campRes()[i] ? residentCard(G.campRes()[i], i) : '<p class="empty">Ce résident n’est plus là.</p>';
         return G.campAsks()[i] ? askCard(G.campAsks()[i], i) : '<p class="empty">Ce voyageur est reparti.</p>';
+    },
+});
+// 1.190 : tiroir des Veillées au Feu de Camp
+defineSheet('campfire', {
+    title: 'Veillée au feu de camp',
+    render() {
+        const left = G.campfireLeft();
+        const wood = state.inventory.wood || 0;
+        const brasero = G.campUp('brasero');
+        const couple = !!(state.family && state.family.kids && state.family.kids.some(k => k.spouse));
+        const rows = CAMPFIRE_THEMES.map(t => {
+            const offer = G.campfireOffer(t);
+            const ok = G.campfireCan(t.id);
+            const woodCls = wood >= t.wood ? 'ok' : 'short';
+            const offerTxt = offer ? `« ${esc(offer.name)} »` : '1 boisson, plat ou douceur requis';
+            return `<div class="cf-fire-row">
+                <div class="od-line">${ico(t.icon, 'ico big')}<span><b>${t.name}</b><small>${t.desc}</small><small><span class="${woodCls}">${ico(['item', 'wood'])}${Math.min(wood, t.wood)}/${t.wood}</span> · <span class="${offer ? 'ok' : 'short'}">${offerTxt}</span></small></span>
+                ${btn('Allumer', { act: 'campfireGo', data: { id: t.id }, kind: ok ? 'gold' : '', size: 'sm', disabled: !ok })}</div>
+            </div>`;
+        }).join('');
+        return `<div class="card camp-card">
+            <p class="card-sub">${left ? `Prochaine veillée possible dans ${timer(now() + left)}.` : 'Choisissez un thème pour rassembler campeurs et résidents autour du feu !'}</p>
+            ${brasero ? '<p class="card-sub"><b>Brasero &amp; Guinguette actif</b> : recharge 8 h et +25 % sur tous les bonus.</p>' : ''}
+            ${couple ? '<p class="card-sub"><b>Visite familiale</b> : vos enfants mariés passent à la veillée (+2 réputation et +25 % XP).</p>' : ''}
+            ${rows}
+        </div>`;
     },
 });
 defineSheet('campPitchBuy', {

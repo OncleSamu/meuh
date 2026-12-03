@@ -97,6 +97,27 @@ export const FOYER = [
             { cost: { coins: 22000000, plank: 220, beam: 80, nail: 160 }, fx: 'Coups de main +6 %', help: 0.06 },
         ],
     },
+    // 1.190 : Vie de Famille 2.0 — Véranda & Grande Cuisine
+    {
+        id: 'veranda',
+        name: 'La véranda',
+        icon: ['ui', 'flowers'],
+        desc: 'Un jardin d’hiver lumineux : la tendresse dure plus longtemps et le panier du conjoint rapporte aussi des produits des contrées et champignons.',
+        lv: [
+            { cost: { coins: 2500000, plank: 90, stone: 60, beam: 24 }, fx: 'Tendresse −25 % d’érosion · +1 produit rare au panier', affKeep: 0.25, basketBonus: 1 },
+            { cost: { coins: 10000000, plank: 160, stone: 120, beam: 50 }, fx: 'Tendresse −45 % d’érosion · +2 produits rares au panier', affKeep: 0.45, basketBonus: 2 },
+        ],
+    },
+    {
+        id: 'kitchen',
+        name: 'La grande cuisine',
+        icon: ['machine', 'kitchen'],
+        desc: 'Une grande table de fête : associez une création maison (Brasserie, Épicerie ou Confiserie) au repas de famille pour lancer un élan familial sur toute la ferme.',
+        lv: [
+            { cost: { coins: 4000000, plank: 110, stone: 90, nail: 80 }, fx: 'Repas de fête : +15 % vitesse sur la ferme (1 h)', feast: 1 },
+            { cost: { coins: 15000000, plank: 180, stone: 150, beam: 60 }, fx: 'Repas de fête : +25 % vitesse sur la ferme (2 h)', feast: 2 },
+        ],
+    },
 ];
 
 // ---------------- 1.124 : les enfants ----------------
@@ -141,6 +162,10 @@ export const TASKS = [
     { id: 'animals', name: 'Avec les bêtes', icon: ['animal', 'cow'], text: 'les bêtes produisent plus vite' },
     { id: 'workshop', name: 'À l’atelier', icon: ['ui', 'gear'], text: 'les machines vont plus vite' },
     { id: 'market', name: 'Au marché', icon: ['ui', 'stall'], text: 'tout se vend plus cher au grossiste' },
+    // 1.190 : 3 nouveaux postes reliés aux ateliers récents
+    { id: 'creations', name: 'Aux créations', icon: ['ui', 'sparkle'], text: 'Brasserie, Épicerie, Confiserie et Parfums vont plus vite' },
+    { id: 'cave', name: 'Cave & Verger', icon: ['ui', 'cave'], text: 'la cave et les arbres du verger avancent plus vite' },
+    { id: 'voyages', name: 'Contrées & Pêche', icon: ['ui', 'boat'], text: 'les contrées et le vivier avancent plus vite' },
 ];
 export const KID_NAMES = {
     girl: ['Louise', 'Jeanne', 'Alice', 'Chloé', 'Lina', 'Mila', 'Zoé', 'Camille', 'Anna', 'Margot', 'Léonie', 'Adèle', 'Romane', 'Juliette', 'Clémence', 'Suzanne'],
@@ -235,3 +260,85 @@ export const ASKS = {
 };
 // les anniversaires des petits-enfants : une carte et un gâteau, pour le plaisir (pas de tristesse s'il est oublié)
 export const GK_BDAY = { xp: 15 };
+
+// ---------------- 1.190 : Vie de Famille 2.0 ----------------
+// Bonus familial déclenché par un Repas de fête (La grande cuisine + 1 création maison)
+export const FEAST = {
+    1: { speed: 0.15, dur: 3600 * 1000, xpBonus: 1.35 },
+    2: { speed: 0.25, dur: 2 * 3600 * 1000, xpBonus: 1.6 },
+};
+// Produits rares ajoutés aux paniers du conjoint avec La véranda
+export const VERANDA_POOL = {
+    base: ['cepe', 'chanterelle', 'morille', 'enoki', 'truffle'],
+    island: ['mango', 'pineapple', 'coconut', 'vanilla', 'cacao'],
+    oasis: ['date', 'fig', 'pomegranate', 'saffron', 'almond'],
+    nord: ['cloudberry', 'lingonberry', 'seaBuckthorn', 'juniper'],
+    asie: ['greenTea', 'yuzu', 'rice', 'bambooShoot', 'ginger'],
+};
+// Sorties en famille (1 fois toutes les 18 h)
+export const OUTING_WAIT = 18 * 3600 * 1000;
+export const OUTINGS = [
+    {
+        id: 'orchard',
+        name: 'Pique-nique au verger',
+        icon: ['item', 'apple'],
+        desc: 'Une nappe sous les pommiers, des fruits frais et du miel doré.',
+        pool: ['apple', 'pear', 'cherry', 'peach', 'honey'],
+        aff: 22,
+        joy: 22,
+        qty: 3,
+    },
+    {
+        id: 'island',
+        name: 'Journée à l’Île aux Alizés',
+        icon: ['item', 'mango'],
+        land: 'island',
+        desc: 'Sable chaud, brise marine et paniers de fruits tropicaux.',
+        pool: ['mango', 'pineapple', 'coconut', 'vanilla', 'cacao'],
+        aff: 26,
+        joy: 26,
+        qty: 3,
+    },
+    {
+        id: 'oasis',
+        name: 'Flânerie à l’Oasis',
+        icon: ['item', 'date'],
+        land: 'oasis',
+        desc: 'Souk parfumé, palmeraie ombragée et épices dorées.',
+        pool: ['date', 'fig', 'pomegranate', 'saffron', 'almond'],
+        aff: 26,
+        joy: 26,
+        qty: 3,
+    },
+    {
+        id: 'nord',
+        name: 'Chocolat chaud au Grand Nord',
+        icon: ['item', 'cloudberry'],
+        land: 'nord',
+        desc: 'Feu de bois au fjord, baies boréales et grand air.',
+        pool: ['cloudberry', 'lingonberry', 'seaBuckthorn', 'juniper', 'salmon'],
+        aff: 28,
+        joy: 28,
+        qty: 3,
+    },
+    {
+        id: 'asie',
+        name: 'Balade aux lanternes en Asie',
+        icon: ['item', 'yuzu'],
+        land: 'asie',
+        desc: 'Rivière de bambou, jardins de thé et douceurs parfumées.',
+        pool: ['greenTea', 'yuzu', 'rice', 'bambooShoot', 'ginger'],
+        aff: 28,
+        joy: 28,
+        qty: 3,
+    },
+];
+// Jalons de l'Album de famille (réclamables une fois)
+export const FAMILY_MILESTONES = [
+    { id: 'wed', name: 'Jeunes mariés', desc: 'Célébrer un mariage à la ferme', coins: 250000, renom: 1 },
+    { id: 'kid', name: 'Premiers pas', desc: 'Accueillir un premier enfant au foyer', coins: 400000, renom: 1 },
+    { id: 'meals5', name: 'Table animée', desc: 'Partager 5 repas de famille', coins: 600000, renom: 1 },
+    { id: 'outings3', name: 'Carnets de voyage', desc: 'Faire 3 sorties en famille', coins: 750000, renom: 1 },
+    { id: 'adult', name: 'Noces d’argent', desc: '25 jours de mariage ou 1 enfant adulte', coins: 1200000, renom: 2 },
+    { id: 'dynasty', name: 'Grande lignée', desc: '1 petit-enfant ou 10 sorties & repas cumulés', coins: 2000000, renom: 2 },
+];

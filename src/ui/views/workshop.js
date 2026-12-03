@@ -21,14 +21,23 @@ const puffs = m => (G.machineBusy(m) ? '<i class="puff"></i><i class="puff p2"><
 defineLive('mac', i => G.machinePct(state.machines[i] || { queue: [] }));
 defineLive('mac2', i => G.machinePct2(state.machines[i] || { queue: [] }));
 
-function tile(m, i) {
+function machineWantedCount(m, wanted) {
+    let n = 0;
+    for (const r of G.recipesOf(m.type)) if (G.recipeUnlocked(r.id) && wanted.has(r.id)) n++;
+    return n;
+}
+
+function tile(m, i, wanted) {
     const d = MACHINES[m.type];
     const cur = m.queue[0];
     const ready = Object.entries(m.out).filter(([, n]) => n > 0);
+    const needN = machineWantedCount(m, wanted);
     const status = cur
         ? `<div class="m-now">${ico(['item', cur])}<span>${ITEMS[cur].name}</span></div>${bar(G.machinePct(m), 'm-bar', `mac:${i}`)}<div class="m-time">${timer(now() + G.machineLeft(m) * 1000)}${m.queue.length > 1 ? ` · +${m.queue.length - 1} en file` : ''}</div>`
         : `<div class="m-idle">${m.loop ? 'En boucle : ingrédients manquants' : 'À l’arrêt'}</div>`;
-    return `<div class="mtile${G.machineBusy(m) ? ' working' : ''}${ready.length ? ' has-out' : ''}" data-anchor="machine:${i}">
+    return `<div class="mtile${G.machineBusy(m) ? ' working' : ''}${ready.length ? ' has-out' : ''}${m.fav ? ' is-fav' : ''}${needN ? ' wanted' : ''}" data-anchor="machine:${i}">
+        <button class="mtile-fav${m.fav ? ' on' : ''}" data-act="toggleMachineFav" data-i="${i}" aria-label="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}" title="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}">${ico(['ui', 'star'])}</button>
+        ${needN ? `<span class="mtile-need" title="${needN} recette${needN > 1 ? 's' : ''} demandée${needN > 1 ? 's' : ''}">Demandé</span>` : ''}
         <button class="mtile-main" data-act="open" data-sheet="machine" data-i="${i}">
             <span class="m-art">${art('machine', m.type)}${puffs(m)}</span>
             <span class="m-name">${d.name}${m.loop ? ico(['ui', 'loop'], 'ico m-loop') : ''}</span>
@@ -40,47 +49,103 @@ function tile(m, i) {
 
 // 1.38 : un filtre en haut de l'atelier ; les machines prêtes passent devant, les machines oubliées depuis 7 jours derrière
 // 1.145 : le comptoir a son propre onglet Atelier › Comptoir et ne figure plus dans la grille Production
+// 1.190 : Production 2.0 — favoris épinglés, filtres Demandées / En boucle et familles de machines
 const WEEK = 7 * 864e5;
 const isProdMachine = m => m && m.type !== 'counter';
 const mState = m => (G.outCount(m) > 0 ? 'ready' : G.machineBusy(m) ? 'busy' : 'idle');
+export const MACHINE_CATS = {
+    base: new Set(['mill', 'dairy', 'alpineDairy', 'sawmill', 'oilmill', 'sugarmill', 'malthouse', 'dryer', 'saloir']),
+    cook: new Set(['bakery', 'kitchen', 'smokehouse', 'pastaworks', 'cannery', 'deli', 'fishmonger', 'stove', 'crepery', 'marmite', 'pizzeria']),
+    sweet: new Set(['press', 'confectionery', 'icecream', 'brewery', 'chocolatier', 'winery', 'still', 'pastry']),
+    craft: new Set(['loom', 'tailor', 'soapworks', 'forge', 'pottery', 'dyeworks', 'jewelry', 'perfumery', 'saddlery', 'emballerie']),
+    world: new Set(['juiceBar', 'islandBakery', 'rumDistillery', 'earthOven', 'tajine', 'orientalSweets', 'tiledStove', 'taigaPot', 'berryKettle', 'wok', 'steamer', 'wagashi']),
+};
+const MCAT_LABELS = [
+    ['all', 'Toutes familles'],
+    ['base', 'Base'],
+    ['cook', 'Cuisine'],
+    ['sweet', 'Douceurs'],
+    ['craft', 'Artisanat'],
+    ['world', 'Contrées'],
+];
 const MFILTERS = [
     ['all', 'Toutes'],
+    ['fav', 'Favoris'],
+    ['wanted', 'Demandées'],
     ['ready', 'Prêtes'],
     ['busy', 'En marche'],
+    ['loop', 'En boucle'],
     ['idle', 'À l’arrêt'],
 ];
 function machineMatches(m, q) {
     if (!q) return true;
     const d = MACHINES[m.type];
     if (d && matchQ(q, d.name)) return true;
-    return Object.values(RECIPES).some(r => r.machine === m.type && G.recipeUnlocked(r.id) && matchQ(q, ITEMS[r.id]?.name || ''));
+    return G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && matchQ(q, ITEMS[r.id]?.name || ''));
 }
-function machineList() {
+function machineList(wanted) {
     const f = ui.sel.mfilter || 'all',
+        cat = ui.sel.mcat || 'all',
         q = queryOf('workshop'),
         rank = { ready: 0, busy: 1, idle: 2 },
         t = now();
     return state.machines
         .map((m, i) => [m, i])
-        .filter(([m]) => isProdMachine(m) && (f === 'all' || mState(m) === f) && machineMatches(m, q))
-        .sort(([a, i], [b, j]) => rank[mState(a)] - rank[mState(b)] || (t - (a.used || 0) > WEEK) - (t - (b.used || 0) > WEEK) || i - j);
+        .filter(([m]) => {
+            if (!isProdMachine(m)) return false;
+            if (cat !== 'all' && MACHINE_CATS[cat] && !MACHINE_CATS[cat].has(m.type)) return false;
+            if (f === 'fav' && !m.fav) return false;
+            else if (f === 'wanted' && !machineWantedCount(m, wanted)) return false;
+            else if (f === 'loop' && !m.loop) return false;
+            else if (f !== 'all' && f !== 'fav' && f !== 'wanted' && f !== 'loop' && mState(m) !== f) return false;
+            return machineMatches(m, q);
+        })
+        .sort(([a, i], [b, j]) => {
+            const ra = rank[mState(a)],
+                rb = rank[mState(b)];
+            if (ra === 0 || rb === 0) if (ra !== rb) return ra - rb;
+            if (!!b.fav !== !!a.fav) return (b.fav ? 1 : 0) - (a.fav ? 1 : 0);
+            if (ra !== rb) return ra - rb;
+            return (t - (a.used || 0) > WEEK) - (t - (b.used || 0) > WEEK) || i - j;
+        });
 }
-function machineFilter() {
+function machineFilter(wanted) {
     const prod = state.machines.filter(isProdMachine);
-    if (prod.length < 9) return '';
+    if (prod.length < 6) return '';
     const f = ui.sel.mfilter || 'all';
-    const n = k => (k === 'all' ? prod.length : prod.filter(m => mState(m) === k).length);
-    return `<div class="chips-row mfilter">${MFILTERS.map(([k, label]) => `<button class="pick-chip${f === k ? ' on' : ''}" data-act="mfilter" data-f="${k}">${label} · ${n(k)}</button>`).join('')}</div>`;
+    const cat = ui.sel.mcat || 'all';
+    const countOf = k =>
+        k === 'all'
+            ? prod.length
+            : k === 'fav'
+              ? prod.filter(m => m.fav).length
+              : k === 'wanted'
+                ? prod.filter(m => machineWantedCount(m, wanted) > 0).length
+                : k === 'loop'
+                  ? prod.filter(m => m.loop).length
+                  : prod.filter(m => mState(m) === k).length;
+    const statusChips = MFILTERS.filter(([k]) => k === 'all' || k === 'ready' || k === 'busy' || k === 'idle' || k === f || countOf(k) > 0)
+        .map(([k, label]) => `<button class="pick-chip${f === k ? ' on' : ''}" data-act="mfilter" data-f="${k}">${label} · ${countOf(k)}</button>`)
+        .join('');
+    const catChips =
+        prod.length >= 12
+            ? `<div class="chips-row mcat">${MCAT_LABELS.filter(([k]) => k === 'all' || k === cat || prod.some(m => MACHINE_CATS[k].has(m.type)))
+                  .map(([k, label]) => `<button class="pick-chip sm${cat === k ? ' on' : ''}" data-act="mcat" data-c="${k}">${label}</button>`)
+                  .join('')}</div>`
+            : '';
+    return `<div class="chips-row mfilter">${statusChips}</div>${catChips}`;
 }
 
 function renderWorkshop(el) {
     const prod = state.machines.filter(isProdMachine);
     const any = prod.some(m => G.outCount(m) > 0);
-    const list = machineList();
+    const restN = G.restartableCount();
+    const wanted = G.wantedCounts();
+    const list = machineList(wanted);
     blocks(el, [
         [
             'top',
-            `<div class="view-top end"><div class="actions">${btn('Relancer', { act: 'restartMachines', size: 'sm', icon: ['ui', 'loop'] })}${btn('Tout récupérer', { act: 'collectMachines', kind: any ? 'gold' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !any })}</div></div>`,
+            `<div class="view-top end"><div class="actions">${btn(restN ? `Relancer (${restN})` : 'Relancer', { act: 'restartMachines', kind: restN ? 'green' : '', size: 'sm', icon: ['ui', 'loop'], disabled: !restN })}${btn('Tout récupérer', { act: 'collectMachines', kind: any ? 'gold' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !any })}</div></div>`,
         ],
         // 1.137 : un plan en cours garde sa carte ; sinon, plan et programmes tiennent sur une ligne, et seulement quand il y a assez de machines
         [
@@ -96,10 +161,10 @@ function renderWorkshop(el) {
         [
             'grid',
             prod.length
-                ? `${machineFilter()}${list.length ? `<div class="mgrid">${list.map(([m, i]) => tile(m, i)).join('')}</div>` : empty('Aucun atelier ne correspond à ce filtre.')}`
+                ? `${machineFilter(wanted)}${list.length ? `<div class="mgrid">${list.map(([m, i]) => tile(m, i, wanted)).join('')}</div>` : empty('Aucun atelier ne correspond à ce filtre.')}`
                 : empty('Aucune machine pour le moment. Le moulin s’achète au marché dès le niveau 3.'),
         ],
-        ['hint', tip15('Touchez une machine pour choisir ses recettes. Chacune enchaîne plusieurs lots, même différents.')],
+        ['hint', tip15('Touchez l’étoile d’une machine pour l’épingler en favori. Dans son tiroir, choisissez ×1, ×3 ou Max pour remplir la file d’un geste.')],
     ]);
 }
 defineView('machines/workshop', renderWorkshop);
@@ -164,19 +229,22 @@ defineSheet('machine', {
         const full = m.queue.length >= G.machineSlots(m.type);
         const ready = Object.entries(m.out).filter(([, n]) => n > 0);
         const f = ui.sel.recipeFilter || 'all',
-            wanted = G.wantedItems();
+            batch = +(ui.sel.mBatch || 1),
+            wanted = G.wantedCounts();
         // 1.136 : une recherche par nom de recette ou d'ingrédient
         const allRecs = G.recipesOf(m.type);
         const q = queryOf('rec');
         const list = allRecs
             .filter(r => f === 'all' || (f === 'can' ? G.recipeUnlocked(r.id) && G.canCook(r.id) : wanted.has(r.id)))
             .filter(r => matchQ(q, ITEMS[r.id].name, ...Object.keys(r.ing).map(k => ITEMS[k].name)))
-            .sort((a, b) => wanted.has(b.id) - wanted.has(a.id) || G.recipeUnlocked(b.id) - G.recipeUnlocked(a.id) || a.lvl - b.lvl);
+            .sort((a, b) => (wanted.has(b.id) ? 1 : 0) - (wanted.has(a.id) ? 1 : 0) || G.recipeUnlocked(b.id) - G.recipeUnlocked(a.id) || a.lvl - b.lvl);
         const tiles = list
             .map(r => {
                 const it = ITEMS[r.id],
                     open = G.recipeUnlocked(r.id),
-                    ok = open && G.canCook(r.id);
+                    ok = open && G.canCook(r.id),
+                    have = state.inventory[r.id] || 0,
+                    needN = wanted.get(r.id) || 0;
                 const ings = Object.entries(r.ing)
                     .map(
                         ([k, n]) =>
@@ -190,9 +258,11 @@ defineSheet('machine', {
                 const qb = pv && pv.q ? `<span class="rt-q" title="Sortira en ${QUALITY[pv.q].name}">${qStar(pv.q)}</span>` : '';
                 const qtxt = pv && pv.q ? `<small class="rt-qtxt">sortira en ${QUALITY[pv.q].name}</small>` : '';
                 const price = it.sell ? `${fmt(G.sellPrice(r.id))}${ico(['ui', 'coin'])}` : r.outQty ? `${r.outQty} sacs` : 'pour les chantiers';
-                return `<button class="rtile${open ? (ok ? ' ok' : ' short') : ' locked'}${wanted.has(r.id) ? ' wanted' : ''}${o.focus === r.id ? ' focus' : ''}" data-act="queue" data-i="${i}" data-id="${r.id}" data-anchor="recipe:${r.id}">
+                const stockMeta = open ? `<span class="rt-meta"><small class="rt-have">Stock : ${fmt(have)}</small>${needN ? `<small class="rt-need">Besoin : ${needN}</small>` : ''}</span>` : '';
+                return `<button class="rtile${open ? (ok ? ' ok' : ' short') : ' locked'}${needN ? ' wanted' : ''}${o.focus === r.id ? ' focus' : ''}" data-act="queue" data-i="${i}" data-id="${r.id}" data-anchor="recipe:${r.id}">
                     <span class="rt-art">${art('item', r.id)}${r.outQty ? `<em>×${r.outQty}</em>` : ''}${teacherBadge(r)}${qb}</span>
                     <b>${it.name}</b>${cep ? `<small class="rt-cep">« ${esc(G.varName(G.vdef(cep)))} »</small>` : ''}
+                    ${stockMeta}
                     ${open ? `<span class="ings">${ings}</span>${qtxt}<small>${ico(['ui', 'clock'])}${formatDuration(G.recipeTime(r.id))} · ${price}</small>` : `<small class="lock-txt">${ico(['ui', 'lock'])}${G.recipeLockText(r)}</small>`}
                 </button>`;
             })
@@ -201,6 +271,11 @@ defineSheet('machine', {
             ['all', 'Toutes'],
             ['can', 'Faisables'],
             ['wanted', 'Demandées'],
+        ];
+        const batches = [
+            [1, '×1'],
+            [3, '×3'],
+            [99, 'Max'],
         ];
         return [
             [
@@ -211,7 +286,8 @@ defineSheet('machine', {
             [
                 'out',
                 `<div class="row-btns">${ready.length ? btn(`Récupérer ${ready.map(([id, n]) => `${ico(['item', id])}×${n * (RECIPES[id].outQty || 1)}`).join(' ')}`, { act: 'collectMachine', data: { i }, kind: 'gold' }) : ''}
-                ${btn(m.loop ? 'En boucle' : 'Boucle', { act: 'toggleLoop', data: { i }, icon: ['ui', 'loop'], cls: m.loop ? 'on' : '', title: 'Relancer automatiquement la dernière recette' })}</div>`,
+                ${btn(m.loop ? 'En boucle' : 'Boucle', { act: 'toggleLoop', data: { i }, icon: ['ui', 'loop'], cls: m.loop ? 'on' : '', title: 'Relancer automatiquement la dernière recette' })}
+                ${btn(m.fav ? 'Favori' : 'Épingler', { act: 'toggleMachineFav', data: { i }, icon: ['ui', 'star'], cls: m.fav ? 'on' : '', title: 'Garder cette machine en tête de la grille Production' })}</div>`,
             ],
             ['cep', cepRow(m, i)],
             ['lane2', lane2Row(m, i)],
@@ -231,7 +307,7 @@ defineSheet('machine', {
             ['search', allRecs.length > 12 ? searchBox('rec', 'Chercher une recette ou un ingrédient') : ''],
             [
                 'filters',
-                `<div class="chips-row">${filters.map(([k, t]) => `<button class="pick-chip${f === k ? ' on' : ''}" data-act="recipeFilter" data-f="${k}">${t}</button>`).join('')}</div>`,
+                `<div class="ws-filter-bar"><div class="chips-row">${filters.map(([k, t]) => `<button class="pick-chip${f === k ? ' on' : ''}" data-act="recipeFilter" data-f="${k}">${t}</button>`).join('')}</div><div class="ws-batch" role="group" aria-label="Quantité par appui">${batches.map(([k, t]) => `<button class="pick-chip sm${batch === k ? ' on' : ''}" data-act="mBatch" data-n="${k}">${t}</button>`).join('')}</div></div>`,
             ],
             [
                 'grid',
@@ -296,7 +372,7 @@ export function setupWorkshop() {
         queue: (el, d) => {
             // 1.60 : une recette ouverte dont il manque un ingrédient : la liste de ce qu'il faut, avec où le trouver
             if (G.recipeUnlocked(d.id) && !G.canCook(d.id)) return openSheet('needs', { id: d.id });
-            return G.queueRecipe(+d.i, d.id, el);
+            return G.queueBatch(+d.i, d.id, +(ui.sel.mBatch || 1), el);
         },
         presetSave: (el, d) => G.savePreset(+d.k),
         presetRun: (el, d) => G.runPreset(+d.k, el),
@@ -304,12 +380,15 @@ export function setupWorkshop() {
         buyLane2: (el, d) => G.buyLane2(+d.i, el),
         cancelQueued: (el, d) => G.cancelQueued(+d.i, +d.k),
         toggleLoop: (el, d) => G.toggleLoop(+d.i),
+        toggleMachineFav: (el, d) => G.toggleMachineFav(+d.i),
         recipeFilter: (el, d) => (ui.sel.recipeFilter = d.f),
+        mBatch: (el, d) => (ui.sel.mBatch = +d.n || 1),
         setCep: (el, d) => {
             const m = state.machines[+d.i];
             if (m) m.cep = d.v || null;
         },
         mfilter: (el, d) => (ui.sel.mfilter = d.f),
+        mcat: (el, d) => (ui.sel.mcat = d.c),
         toggleBest: () => (state.genetics.bestFirst = !state.genetics.bestFirst),
     });
 }

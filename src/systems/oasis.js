@@ -14,6 +14,7 @@ import { NEW_DRINKS_154 } from '../data/counter.js';
 import { ANIMALS } from '../data/animals.js';
 import { BALANCE } from '../data/progress.js';
 import { speedMult, addXp, spend, rank, rollYield, earn } from './player.js';
+import { kidFx } from './family.js';
 import { hour, weather } from './world.js';
 import { masterySpeed, addMastery } from './mastery.js';
 import { barnBlocked, rollRare } from './barn.js';
@@ -158,7 +159,7 @@ export function cellNeighbors(k) {
 export const isShaded = k => cellNeighbors(k).some(j => shadeCrop(oasisPlots()[j]));
 
 // ---------------- ce que boit une case (litres par seconde) ----------------
-export const cropGrowTime = id => ITEMS[id].time / speedMult();
+export const cropGrowTime = id => ITEMS[id].time / (speedMult() * kidFx('voyages'));
 export const oasisRate = id => OASIS.rate * (1 + rank('green') * 0.05) * Math.max(0.9, weather().crop) * masterySpeed(id);
 const cropStep = (p, k) => oasisRate(p.id) * (p.v ? varGrowth(p.v) : 1) * compSpeed(OASIS_BASE + k);
 // le facteur de soif : l'ombre, la chaleur (heat : 1 hors des heures chaudes), la variété

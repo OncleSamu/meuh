@@ -1,0 +1,262 @@
+/* 1.190 : Production 2.0, Vie de Famille 2.0 & Camping 2.0 */
+
+/* ---- Production 2.0 ---- */
+.mtile {
+    position: relative;
+}
+.mtile-fav {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 250, 238, 0.78);
+    cursor: pointer;
+    opacity: 0.45;
+    padding: 0;
+    transition: opacity 0.15s ease, transform 0.12s ease;
+}
+.mtile-fav .ico {
+    width: 15px;
+    height: 15px;
+}
+.mtile-fav.on {
+    opacity: 1;
+    background: #fff3c4;
+    box-shadow: 0 1px 3px rgba(138, 92, 18, 0.25);
+}
+.mtile-fav:active {
+    transform: scale(0.9);
+}
+.mtile.is-fav {
+    border-color: #c78d24;
+}
+.mtile-need {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    z-index: 2;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #d94b38;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.mcat {
+    margin-top: 6px;
+}
+.pick-chip.sm {
+    padding: 4px 9px;
+    font-size: 0.76rem;
+}
+.ws-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.ws-batch {
+    display: inline-flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.rt-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin: 2px 0;
+}
+.rt-have {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.rt-need {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #fde2dc;
+    color: #a62b1c;
+}
+
+/* ---- Vie de Famille 2.0 ---- */
+.fm-feast-on {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fff5d0, #fae19e);
+    border: 2px solid #c78d24;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #4a2e08;
+}
+.fm-feast-on .ico {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+.fm-feast-hint {
+    display: block;
+    color: #7c4e0f;
+    font-weight: 700;
+}
+.fm-outings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 6px 0 8px;
+}
+.fm-outing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    text-align: left;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: #fffaf0;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+}
+.fm-outing.off {
+    opacity: 0.55;
+    cursor: default;
+}
+.fm-outing .ico {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+.fm-outing > span {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.fm-outing b {
+    font-size: 0.86rem;
+}
+.fm-outing small {
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+}
+.fm-outing em {
+    font-style: normal;
+    font-weight: 900;
+    font-size: 0.78rem;
+    color: #c24236;
+    flex-shrink: 0;
+}
+.fm-ms-list,
+.fm-mem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.fm-ms,
+.fm-mem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 2px solid rgba(58, 38, 24, 0.22);
+    border-radius: 12px;
+    background: #fffaf0;
+}
+.fm-ms.ready {
+    border-color: #c78d24;
+    background: #fff4d2;
+}
+.fm-ms.done {
+    opacity: 0.72;
+}
+.fm-ms > div,
+.fm-mem > div {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.fm-ms b,
+.fm-mem b {
+    font-size: 0.86rem;
+}
+.fm-ms small,
+.fm-mem small {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+}
+.fm-mem .ico {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+.fm-day {
+    flex-shrink: 0;
+    font-weight: 800;
+}
+
+/* ---- Camping 2.0 ---- */
+.cf-fire-row {
+    padding: 4px 0;
+    border-top: 1px dashed rgba(58, 38, 24, 0.18);
+}
+.cf-fire-row:first-of-type {
+    border-top: 0;
+}
+
+/* ---- Mode sombre ---- */
+body.dark .mtile-fav {
+    background: rgba(36, 33, 28, 0.85);
+}
+body.dark .mtile-fav.on {
+    background: #4b3a17;
+}
+body.dark .rt-need {
+    background: #4e221e;
+    color: #ffb8af;
+}
+body.dark .fm-feast-on {
+    background: linear-gradient(180deg, #4b3a17, #382a0f);
+    border-color: #d9a035;
+    color: #ffe9b3;
+}
+body.dark .fm-feast-hint {
+    color: #f4cb77;
+}
+body.dark .fm-outing,
+body.dark .fm-ms,
+body.dark .fm-mem {
+    background: #24211c;
+    border-color: rgba(255, 232, 190, 0.18);
+    color: #efe4d0;
+}
+body.dark .fm-ms.ready {
+    background: #3d3015;
+    border-color: #d9a035;
+}
+body.dark .cf-fire-row {
+    border-top-color: rgba(255, 232, 190, 0.14);
+}

@@ -1,6 +1,6 @@
 // Le joueur : argent, expérience et niveaux, équipement, compétences, succès et cadeau du jour.
 import { state, lvOk } from '../core/state.js';
-import { today } from '../core/clock.js';
+import { today, now } from '../core/clock.js';
 import { fmt, dateKey, fill } from '../core/format.js';
 import { emit, toast, sfx, buzz, burst, float } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
@@ -73,7 +73,11 @@ const msBonus = key => {
     return n >= ids.length ? w.fullPct / 100 : n >= Math.ceil(ids.length / 2) ? w.halfPct / 100 : 0;
 };
 export const effectiveRubans = (r = (state.prestige && state.prestige.rubans) || 0) => (r <= 15 ? r : 15 + Math.sqrt((r - 15) * 15));
-export const speedMult = () => (1 + state.upgrades.speed * 0.1) * (1 + effectiveRubans() * 0.03);
+const feastMult = () => {
+    const f = state.family;
+    return f && f.feastUntil && now() < f.feastUntil ? 1 + (f.feastLvl >= 2 ? 0.25 : 0.15) : 1;
+};
+export const speedMult = () => (1 + state.upgrades.speed * 0.1) * (1 + effectiveRubans() * 0.03) * feastMult();
 export const priceMult = () => (1 + state.upgrades.price * 0.1) * (1 + effectiveRubans() * 0.05) * (1 + rank('gab') * 0.04) * (1 + msBonus('sell'));
 export const rollYield = kind =>
     Math.random() < state.upgrades.yield * 0.1 + (kind === 'crop' ? rank('bounty') * 0.04 : kind === 'animal' ? rank('pasture') * 0.05 : 0) ? 2 : 1;
