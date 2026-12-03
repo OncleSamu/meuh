@@ -64,8 +64,10 @@ function seatCard(s, i) {
     const treatRow = s.treat
         ? `<div class="cs-treat">${s.treat === 'confiserie' ? ico(['ui', 'confiserie']) : ico(['item', s.treat])}<span><b>Pause gourmande</b> : ${
               s.treat === 'confiserie' ? 'une boîte de Confiserie' : ITEMS[s.treat].name
-          } ${treatHave ? `<em class="ok">en stock · ×${TREAT_MULT}</em>` : '<em class="short">optionnel</em>'}</span></div>`
+          } ${treatHave ? `<em class="ok">en stock · ×${String(TREAT_MULT).replace('.', ',')}</em>` : '<em class="short">optionnel</em>'}</span></div>`
         : '';
+    const canCookNow = G.canCook(s.drink);
+    const showHandBtn = ok || have || canCookNow;
     return `<div class="cseat${s.treat ? ' gourmand' : ''}">
         <div class="avatar sm">${art('villager', s.vid)}</div>
         <div class="card-main">
@@ -73,14 +75,14 @@ function seatCard(s, i) {
             <div class="cs-order">${ico(['item', s.drink])}<span>${ITEMS[s.drink].name}</span></div>
             ${treatRow}
             ${bar(0, 'thin cs-pat', `seat:${i}`)}
-            <small>${fmt(priceStock)}${COIN()} du stock${priceFormula ? ` · <b>${fmt(priceFormula)}${COIN()} en formule</b>` : ''} · ${fmt(priceHand)}${COIN()} à la main (×${HAND_PAY_MULT})${sp ? ' · assaisonné' : ''}</small>
+            <small>${fmt(priceStock)}${COIN()} du stock${priceFormula ? ` · <b>${fmt(priceFormula)}${COIN()} en formule</b>` : ''} · ${fmt(priceHand)}${COIN()} à la main (×${String(HAND_PAY_MULT).replace('.', ',')})${sp ? ' · assaisonné' : ''}</small>
             <div class="cs-acts">
-                ${have && treatHave ? btn(`Formule + douceur`, { act: 'seatTreat', data: { i }, kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] }) : ''}
+                ${have && treatHave ? btn('Formule + douceur', { act: 'seatTreat', data: { i }, kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] }) : ''}
                 ${have ? btn(`Du stock ×${have}${sq ? ` ${qStar(sq)}` : ''}`, { act: 'seatStock', data: { i }, kind: treatHave ? '' : 'green', size: 'sm' }) : ''}
-                ${btn('À la main', { act: 'seatBrew', data: { id: s.drink, vid: s.vid }, kind: have ? '' : 'gold', size: 'sm', disabled: !ok, icon: ['ui', 'star'] })}
+                ${showHandBtn ? btn('À la main', { act: 'seatBrew', data: { id: s.drink, vid: s.vid }, kind: have ? '' : 'gold', size: 'sm', disabled: !ok, icon: ['ui', 'star'] }) : ''}
                 ${btn('', { act: 'seatAway', data: { i }, size: 'sm', icon: ['ui', 'cross'], kind: 'ghost', title: 'Renvoyer' })}
             </div>
-            ${ok || have ? '' : G.canCook(s.drink) ? '<small class="short">Le comptoir se repose…</small>' : `<button class="short link" data-act="needs" data-id="${s.drink}">Il manque ${G.missingFor(s.drink).join(', ')} ›</button>`}
+            ${ok || have ? '' : canCookNow ? '<small class="cs-rest">Le comptoir se repose…</small>' : `<button class="cs-miss" data-act="needs" data-id="${s.drink}"><span><b>Manque :</b> ${G.missingFor(s.drink).join(', ')}</span><em>Voir ›</em></button>`}
         </div></div>`;
 }
 // 1.118 : la carte du salon · 1.191 : 4 à 6 boissons + bouton Infuser la carte
