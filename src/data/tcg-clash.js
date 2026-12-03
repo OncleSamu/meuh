@@ -1,0 +1,358 @@
+// 1.193 : MeuhCG 2.0 — Terrains de Clash 3-Terrains, Pouvoirs Signatures, Maîtrise & Arène Draft.
+// 0 émoji Unicode : uniquement des icônes SVG du kit.
+import { TCG_CARDS, TCG_RARITY_ORDER } from './tcg.js';
+
+export const TCG_CLASH_TURNS = 4;
+export const TCG_CLASH_ENERGY = [2, 3, 4, 5];
+export const TCG_CLASH_MAX_SLOTS = 4;
+export const TCG_CLASH_DECK_SIZE = 8;
+export const TCG_ARENA_COST = 60;
+export const TCG_ARENA_MAX_WINS = 5;
+export const TCG_ARENA_MAX_LOSSES = 2;
+
+export const TCG_LOCATIONS = [
+    {
+        id: 'champ_dore',
+        name: 'Champ Doré',
+        short: '+3 Potager',
+        desc: 'Les cartes Potager gagnent +3 ici.',
+        icon: ['item', 'wheat'],
+        col: '#3d9942',
+        fam: 'potager',
+        famBonus: 3,
+    },
+    {
+        id: 'pre_royal',
+        name: 'Pré Royal',
+        short: '+3 Élevage',
+        desc: 'Les cartes Élevage gagnent +3 ici.',
+        icon: ['animal', 'cow'],
+        col: '#c47b33',
+        fam: 'elevage',
+        famBonus: 3,
+    },
+    {
+        id: 'table_fete',
+        name: 'Table de Fête',
+        short: '+3 Terroir',
+        desc: 'Les cartes Terroir gagnent +3 ici.',
+        icon: ['item', 'cheese'],
+        col: '#d98a1c',
+        fam: 'terroir',
+        famBonus: 3,
+    },
+    {
+        id: 'port_iles',
+        name: 'Port des Îles',
+        short: '+3 Horizons',
+        desc: 'Les cartes Horizons gagnent +3 ici.',
+        icon: ['item', 'mango'],
+        col: '#1f9aa8',
+        fam: 'horizons',
+        famBonus: 3,
+    },
+    {
+        id: 'atelier_maitre',
+        name: 'Atelier du Maître',
+        short: '+3 Ateliers',
+        desc: 'Les cartes Ateliers gagnent +3 ici.',
+        icon: ['ui', 'gear'],
+        col: '#6366c9',
+        fam: 'atelier',
+        famBonus: 3,
+    },
+    {
+        id: 'place_bourg',
+        name: 'Place du Bourg',
+        short: '+3 Village',
+        desc: 'Les cartes Village gagnent +3 ici.',
+        icon: ['ui', 'village'],
+        col: '#c94b6b',
+        fam: 'village',
+        famBonus: 3,
+    },
+    {
+        id: 'la_forge',
+        name: 'La Forge',
+        short: '1re carte ×2',
+        desc: 'Ta 1re carte jouée ici double sa puissance de base.',
+        icon: ['machine', 'forge'],
+        col: '#d9532f',
+        kind: 'doubleFirst',
+    },
+    {
+        id: 'orage_inverse',
+        name: 'Orage Inversé',
+        short: 'Plus faible gagne',
+        desc: 'Ici, le camp avec le PLUS PETIT total (non nul) remporte le terrain !',
+        icon: ['ui', 'bolt'],
+        col: '#5b4bdb',
+        kind: 'invert',
+    },
+    {
+        id: 'grand_banquet',
+        name: 'Grand Banquet',
+        short: '3+ cartes : +4',
+        desc: 'Avoir au moins 3 cartes ici donne +4 au terrain.',
+        icon: ['item', 'honey'],
+        col: '#c98212',
+        kind: 'banquet',
+    },
+    {
+        id: 'cave_secrete',
+        name: 'Cave Secrète',
+        short: 'Carte seule : +5',
+        desc: 'Si tu n’as qu’une seule carte ici, elle gagne +5.',
+        icon: ['item', 'emerald'],
+        col: '#267d62',
+        kind: 'soloLoc',
+    },
+    {
+        id: 'le_marche',
+        name: 'Grand Marché',
+        short: '1re : +1 Énergie',
+        desc: 'Ta 1re carte jouée ici donne +1 Énergie au tour suivant.',
+        icon: ['ui', 'tcgToken'],
+        col: '#b87a08',
+        kind: 'marketEnergy',
+    },
+    {
+        id: 'terre_fertile',
+        name: 'Terre Fertile',
+        short: '+2 chaque tour',
+        desc: 'Toutes tes cartes ici gagnent +2 à chaque fin de tour.',
+        icon: ['item', 'sunflower'],
+        col: '#4a9e38',
+        kind: 'growTurn',
+    },
+    {
+        id: 'moule_dor',
+        name: 'Moule d’Or',
+        short: 'Rare+ : +3',
+        desc: 'Les cartes Rare, Foil, Légendaire et Secrète gagnent +3 ici.',
+        icon: ['ui', 'star'],
+        col: '#d48c00',
+        kind: 'rareBoost',
+    },
+    {
+        id: 'grange_hantee',
+        name: 'Grange Brumeuse',
+        short: '−2 aux cartes',
+        desc: 'Chaque carte ici perd −2 (sauf protégée par Rempart).',
+        icon: ['item', 'pumpkin'],
+        col: '#6e4c7a',
+        kind: 'haunted',
+    },
+    {
+        id: 'le_verrou',
+        name: 'Le Verrou',
+        short: 'Fermé au Tour 4',
+        desc: 'Impossible de jouer de nouvelles cartes ici au Tour 4 !',
+        icon: ['machine', 'mill'],
+        col: '#4e5d73',
+        kind: 'lockLast',
+    },
+    {
+        id: 'foire_vallee',
+        name: 'Foire de la Vallée',
+        short: 'Révélations ×2',
+        desc: 'Les pouvoirs Révélation déclenchés ici sont doublés !',
+        icon: ['ui', 'sparkle'],
+        col: '#c43b7d',
+        kind: 'doubleReveal',
+    },
+];
+
+export const TCG_LOCATION_BY_ID = Object.fromEntries(TCG_LOCATIONS.map(l => [l.id, l]));
+
+export const TCG_ABILITIES = {
+    reveal_buff: {
+        id: 'reveal_buff',
+        name: 'Élan',
+        kind: 'Révélation',
+        short: '+2 alliés ici',
+        desc: 'Révélation : donne +2 à chacune de tes autres cartes sur ce terrain.',
+        col: '#2e8b57',
+    },
+    sabotage: {
+        id: 'sabotage',
+        name: 'Sabotage',
+        kind: 'Révélation',
+        short: '−2 ennemi ici',
+        desc: 'Révélation : retire −2 à la carte adverse la plus forte sur ce terrain.',
+        col: '#c93b4b',
+    },
+    solo: {
+        id: 'solo',
+        name: 'Solitaire',
+        kind: 'Continu',
+        short: '+4 si seule',
+        desc: 'Continu : +4 si c’est ta seule carte sur ce terrain.',
+        col: '#3b73c9',
+    },
+    swarm: {
+        id: 'swarm',
+        name: 'Troupeau',
+        kind: 'Continu',
+        short: '+2 / même fam.',
+        desc: 'Continu : +2 par autre carte de sa famille sur ce terrain.',
+        col: '#c47b33',
+    },
+    adjacent: {
+        id: 'adjacent',
+        name: 'Rayonnement',
+        kind: 'Continu',
+        short: '+2 terrains voisins',
+        desc: 'Continu : donne +2 aux terrains adjacents (gauche et droite).',
+        col: '#d98a00',
+    },
+    energy: {
+        id: 'energy',
+        name: 'Récolte',
+        kind: 'Révélation',
+        short: '+1 Énergie',
+        desc: 'Révélation : +1 Énergie au tour suivant.',
+        col: '#1f9aa8',
+    },
+    mirror: {
+        id: 'mirror',
+        name: 'Embuscade',
+        kind: 'Révélation',
+        short: '+3 si ennemi ici',
+        desc: 'Révélation : gagne +3 si l’adversaire a déjà au moins une carte ici.',
+        col: '#7c45c9',
+    },
+    finisher: {
+        id: 'finisher',
+        name: 'Apothéose',
+        kind: 'Continu',
+        short: '+4 au Tour 4',
+        desc: 'Continu : gagne +4 si jouée au dernier tour (Tour 4).',
+        col: '#b8326a',
+    },
+    feast: {
+        id: 'feast',
+        name: 'Festin',
+        kind: 'Révélation',
+        short: '+2 si combo (2+)',
+        desc: 'Révélation : gagne +2 si tu joues au moins 2 cartes pendant ce tour.',
+        col: '#d97218',
+    },
+    shield: {
+        id: 'shield',
+        name: 'Rempart',
+        kind: 'Continu',
+        short: 'Protège +2',
+        desc: 'Continu : annule les malus adverses et de terrain ici, et gagne +2.',
+        col: '#4a54b5',
+    },
+    double: {
+        id: 'double',
+        name: 'Savoir-faire',
+        kind: 'Révélation',
+        short: '+3 si favorable',
+        desc: 'Révélation : gagne +3 si le terrain donne un bonus ou accueille un allié.',
+        col: '#5865c4',
+    },
+    chroma: {
+        id: 'chroma',
+        name: 'Aura Chroma',
+        kind: 'Révélation',
+        short: '+2 tous terrains',
+        desc: 'Révélation : donne +2 de puissance à TES 3 terrains !',
+        col: '#d63384',
+    },
+};
+
+const FAM_ABILITY_POOLS = {
+    potager: ['energy', 'reveal_buff', 'feast', 'swarm'],
+    elevage: ['swarm', 'solo', 'shield', 'reveal_buff'],
+    terroir: ['feast', 'reveal_buff', 'adjacent', 'double'],
+    horizons: ['mirror', 'sabotage', 'solo', 'energy'],
+    atelier: ['double', 'shield', 'adjacent', 'finisher'],
+    village: ['reveal_buff', 'adjacent', 'feast', 'mirror'],
+};
+
+function cardHash(id) {
+    let h = 2166136261;
+    const s = String(id || '');
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+
+export function tcgCardAbility(card) {
+    if (!card) return TCG_ABILITIES.reveal_buff;
+    if (card.rarity === 'S') return TCG_ABILITIES.chroma;
+    if (card.rarity === 'L') {
+        const legPool = ['adjacent', 'finisher', 'sabotage', 'reveal_buff'];
+        return TCG_ABILITIES[legPool[cardHash(card.id) % legPool.length]];
+    }
+    const pool = FAM_ABILITY_POOLS[card.family] || FAM_ABILITY_POOLS.potager;
+    return TCG_ABILITIES[pool[cardHash(card.id) % pool.length]];
+}
+
+const RARITY_ENERGY = { C: 1, U: 2, R: 2, F: 3, L: 4, S: 4 };
+
+export function tcgCardClashStats(card) {
+    if (!card) return { energy: 1, power: 3, ability: TCG_ABILITIES.reveal_buff };
+    const energy = RARITY_ENERGY[card.rarity] || 1;
+    const avg = Math.round((card.stats[0] + card.stats[1] + card.stats[2]) / 3);
+    const power = Math.max(2, avg);
+    const ability = tcgCardAbility(card);
+    return { energy, power, ability };
+}
+
+export const TCG_MASTERY_TIERS = [
+    { level: 1, need: 2, name: 'Cadre 3D', short: 'Niv. 1', desc: 'Relief gravé autour de la carte.' },
+    { level: 2, need: 5, name: 'Frame Break', short: 'Niv. 2', desc: 'L’illustration jaillit hors du cadre !' },
+    { level: 3, need: 10, name: 'Holo Prismatique', short: 'Niv. 3', desc: 'Éclat prismatique permanent en classeur et en duel.' },
+    { level: 4, need: 20, name: 'Sceau d’Or', short: 'MAX', desc: 'Couronne dorée et +1 Puissance permanent en Clash !' },
+];
+
+export function tcgMasteryInfo(wins = 0) {
+    const w = Math.max(0, Number(wins) || 0);
+    let level = 0;
+    let current = null;
+    let next = TCG_MASTERY_TIERS[0];
+    for (let i = 0; i < TCG_MASTERY_TIERS.length; i++) {
+        const t = TCG_MASTERY_TIERS[i];
+        if (w >= t.need) {
+            level = t.level;
+            current = t;
+            next = TCG_MASTERY_TIERS[i + 1] || null;
+        }
+    }
+    const prevNeed = current ? current.need : 0;
+    const pct = next ? Math.min(100, Math.round(((w - prevNeed) / (next.need - prevNeed)) * 100)) : 100;
+    return { level, wins: w, current, next, pct };
+}
+
+export const TCG_ARENA_REWARDS = [
+    { wins: 0, tokens: 20, dust: 15, packs: 0, goldPacks: 0, leaguePts: 5, title: 'Coffre d’Initiation' },
+    { wins: 1, tokens: 45, dust: 25, packs: 0, goldPacks: 0, leaguePts: 12, title: 'Coffre de Bronze' },
+    { wins: 2, tokens: 80, dust: 40, packs: 0, goldPacks: 0, leaguePts: 22, title: 'Coffre d’Argent' },
+    { wins: 3, tokens: 115, dust: 60, packs: 1, goldPacks: 0, leaguePts: 36, title: 'Coffre d’Or' },
+    { wins: 4, tokens: 160, dust: 100, packs: 1, goldPacks: 0, leaguePts: 56, title: 'Coffre de Platine' },
+    { wins: 5, tokens: 220, dust: 150, packs: 0, goldPacks: 1, leaguePts: 90, title: 'Coffre de Champion' },
+];
+
+const CHASE_CACHE = {};
+
+export function tcgSeriesChaseCards(seriesId) {
+    if (CHASE_CACHE[seriesId]) return CHASE_CACHE[seriesId];
+    const pool = seriesId === 'gold' ? TCG_CARDS : TCG_CARDS.filter(c => c.series === seriesId);
+    const ranked = [...pool].sort((a, b) => {
+        const ra = TCG_RARITY_ORDER.indexOf(a.rarity);
+        const rb = TCG_RARITY_ORDER.indexOf(b.rarity);
+        if (rb !== ra) return rb - ra;
+        const sa = a.stats[0] + a.stats[1] + a.stats[2];
+        const sb = b.stats[0] + b.stats[1] + b.stats[2];
+        return sb - sa;
+    });
+    const out = ranked.slice(0, 3);
+    CHASE_CACHE[seriesId] = out;
+    return out;
+}

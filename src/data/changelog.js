@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.193",
+  "title": "MeuhCG 2.0 : L’Âme d’un vrai TCG (Clash 3-Terrains, Arène Draft & Frame Break 3D)",
+  "date": "3 décembre 2026",
+  "items": [
+   "Refonte visuelle des 370 cartes — chaque carte bénéficie désormais d’un vrai décor vectoriel illustré selon sa famille et sa série (Potager, Élevage, Terroir, Horizons, Ateliers, Village, Asie, Profondeurs, Légendes), d’un effet Frame Break 3D sur les Foil/Légendaires/Secrètes et cartes maîtrisées, et de statistiques colorées à lecture immédiate",
+   "Rituel d’ouverture de booster 2.0 — vitrine des 3 cartes phares « À chasser » sur chaque série de booster, révélation en pile 1-par-1 plein cadre avec tranche lumineuse qui teinte selon la rareté de la carte suivante (Saphir, Améthyste, Or, Chroma), bannière d’impact, secousse et arpège sonore dédié sur les Secrètes et God Packs",
+   "Nouveau mode Clash 3-Terrains (4 tours, Énergie 2 → 3 → 4 → 5) — affrontez villageois, campeurs et famille sur 3 terrains parmi 16 aux règles dramatiques (La Forge ×2, Orage Inversé, Grand Banquet, Le Verrou, Foire de la Vallée Révélations ×2…), avec 12 pouvoirs signatures (Élan, Sabotage, Solitaire, Rayonnement, Rempart, Aura Chroma…), ruban d’enchaînements façon combo et tension poker « MEUH ! ×2 » (double la mise jusqu’à ×8) ou « Se coucher » pour sauver sa mise",
+   "Arène Draft quotidienne — 1 ticket gratuit par jour (ou 60 jetons) pour composer un deck éphémère de 8 cartes parmi les 370 du jeu (Légendaires et Secrètes garanties !) et viser 5 victoires avant 2 défaites pour décrocher jusqu’au Coffre de Champion (+220 jetons, +150 poussière, +1 Booster Doré et +90 pts Ligue)",
+   "Maîtrise des cartes (conservée au Prestige) — chaque victoire avec une carte fait progresser sa Maîtrise en 4 paliers visuels et ludiques (Cadre 3D, Frame Break 3D, Holo Prismatique et Sceau d’Or +1 Puissance en Clash), consultables dans le zoom 3D"
+  ]
+ },
+ {
   "v": "1.192",
   "title": "La Table d’hôtes : menus gastronomiques, accords & 5 Toques",
   "date": "3 décembre 2026",

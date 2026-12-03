@@ -81,6 +81,10 @@ export function ensureTcg() {
             wonderPick: null,
             lastPack: null, // { seriesId, cards: [{ id, isNew, variant, isNewVar }], torn, revealed: [bool...], godPack }
             duel: null,
+            mastery: {}, // 1.193 : { cardId: victoires }
+            clash: null, // 1.193 : partie Clash 3-Terrains en cours
+            arena: null, // 1.193 : run Arène Draft en cours
+            arenaFreeDay: 0,
         };
     }
     const T = state.tcg;
@@ -106,8 +110,14 @@ export function ensureTcg() {
     T.beaten = T.beaten || {};
     T.milestones = T.milestones || {};
     T.leagueClaimed = T.leagueClaimed || {};
+    T.mastery = T.mastery && typeof T.mastery === 'object' ? T.mastery : {};
+    if (!Number.isFinite(T.arenaFreeDay)) T.arenaFreeDay = 0;
     dailyWinsBox(T);
     return T;
+}
+
+export function tcgDailyWinsBox(T) {
+    return dailyWinsBox(T);
 }
 
 function dailyWinsBox(T) {
@@ -399,12 +409,15 @@ export function tcgRevealCard(idx) {
     const c = TCG_CARD_BY_ID[entry.id];
     const bigVar = entry.variant === 'gold' || entry.variant === 'fullart';
     const midVar = entry.variant === 'reverse' || entry.variant === 'sketch';
+    const isSecretHit = (c && c.rarity === 'S') || (p.godPack && c && c.rarity === 'L');
     sfx(
-        bigVar || (c && (c.rarity === 'L' || c.rarity === 'S'))
-            ? 'tcgRare'
-            : midVar || (c && (c.rarity === 'R' || c.rarity === 'F'))
-              ? 'tcgWin'
-              : 'tcgFlip',
+        isSecretHit
+            ? 'tcgSecret'
+            : bigVar || (c && c.rarity === 'L')
+              ? 'tcgRare'
+              : midVar || (c && (c.rarity === 'R' || c.rarity === 'F'))
+                ? 'tcgWin'
+                : 'tcgFlip',
     );
     return true;
 }
@@ -573,6 +586,10 @@ export function tcgClaimLeague(rankId) {
     if (l.goldPacks) parts.push(`+${l.goldPacks} Booster${l.goldPacks > 1 ? 's' : ''} Doré${l.goldPacks > 1 ? 's' : ''}`);
     toast(`${l.name} atteinte : ${parts.join(' et ')} !`, ['ui', 'trophy']);
     return true;
+}
+
+export function tcgAwardLeaguePts(T, pts) {
+    return awardLeaguePts(T, pts);
 }
 
 function awardLeaguePts(T, pts) {
@@ -1678,6 +1695,9 @@ export function tcgPlayDuelCard(handIdx) {
         if (D.pScore > D.oScore) {
             D.result = 'win';
             T.wins++;
+            (T.deck || []).forEach(cid => {
+                T.mastery[cid] = (T.mastery[cid] || 0) + 1;
+            });
             const first = !T.beaten[D.oppId];
             T.beaten[D.oppId] = (T.beaten[D.oppId] || 0) + 1;
             if (!alreadyToday) {

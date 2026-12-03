@@ -93,6 +93,7 @@ export * from './epicerie.js';
 export * from './champi.js';
 
 export * from './tcg.js';
+export * from './tcg-clash.js';
 export * from './cloud.js';
 export * from './mine.js';
 export * from './museum.js';

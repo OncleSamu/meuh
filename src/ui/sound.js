@@ -217,6 +217,21 @@ export const SoundEngine = (() => {
             case 'tcgWin':
                 [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.22, { type: 'triangle', vol: 0.11 }));
                 break;
+            case 'tcgSnap':
+                tone(130, t, 0.22, { type: 'sawtooth', vol: 0.12, glide: 65 });
+                noise(t, 0.09, { vol: 0.22, freq: 1400, type: 'bandpass', q: 1.4 });
+                [440, 659, 880].forEach((f, i) => tone(f, t + 0.06 + i * 0.04, 0.18, { type: 'triangle', vol: 0.11 }));
+                break;
+            case 'tcgSecret':
+                [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + i * 0.055, 0.45, { type: 'sine', vol: 0.12 }));
+                tone(262, t, 0.42, { type: 'triangle', vol: 0.1, glide: 523 });
+                break;
+            case 'tcgCombo':
+                [587, 740, 880, 1175].forEach((f, i) => tone(f, t + i * 0.045, 0.16, { type: 'triangle', vol: 0.1 }));
+                break;
+            case 'tcgRetreat':
+                [440, 349, 294].forEach((f, i) => tone(f, t + i * 0.065, 0.16, { type: 'triangle', vol: 0.08 }));
+                break;
             case 'chicken':
             case 'quail':
                 tone(900, t, 0.06, { type: 'square', vol: 0.04, glide: 1300 });
