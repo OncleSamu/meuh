@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.194",
+  "title": "Passe d’Épuration, Finition & Confort",
+  "date": "3 décembre 2026",
+  "items": [
+   "Correctifs visuels majeurs — réparation de l’affichage « Renom » coupé en deux dans la barre supérieure au niveau 100 (et lisibilité du chiffre sur l’étoile en mode sombre), réparation des noms de prés affichés « undefined » sur certaines sauvegardes dans Animaux › Prés",
+   "Barre Atelier sur une seule ligne & Pêche épurée — les 6 volets de l’Atelier (Production, Comptoir, Cave, Créations, Labo, Maison) tiennent désormais sur une seule rangée équilibrée sur mobile (+52 px libérés sur chaque écran d’atelier), et l’en-tête de la Pêche retire les doublons d’appâts pour ne plus rogner la pilule de canne à droite",
+   "Villageois : Tournée cadeaux en 1 clic — nouveau bouton « Tournée (N) » dans Village › Villageois pour offrir en un geste un cadeau aimé ou adoré à tous les habitants disponibles (priorité aux anniversaires ×3 et produits adorés, respect strict des produits cadenassés au marché), avec filtres regroupés",
+   "Lisibilité & finition globale — noms de bâtiments complets sur la carte du village (« La boutique », « La boulangerie »), contraste nettement renforcé des onglets actifs en mode sombre, associations de prés en bandeau compact sur 1 ligne, bulles de récolte animales mieux placées, badge « Demandé » affiné en Production et en-tête du Champ allégé"
+  ]
+ },
+ {
   "v": "1.193",
   "title": "MeuhCG 2.0 : L’Âme d’un vrai TCG (Clash 3-Terrains, Arène Draft & Frame Break 3D)",
   "date": "3 décembre 2026",

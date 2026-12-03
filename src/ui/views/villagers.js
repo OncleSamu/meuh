@@ -111,13 +111,19 @@ export function villagersCard(flat = false) {
               .join('')}</div>`
         : '';
     const story = ids.filter(storyOpen);
-    const opts = [['all', 'Tous', ids.length + rsn + fmn], ['gift', 'Cadeau possible', gift], ...(story.length ? [['story', 'Histoire', story.length]] : []), ...(fmn ? [['fam', 'Famille', fmn]] : []), ...(rsn ? [['res', 'Résidents', rsn]] : [])];
+    const tourN = G.giftTourCount(ids);
+    const opts = [['all', 'Tous', ids.length + rsn + fmn], ['gift', 'À gâter', gift], ...(story.length ? [['story', 'Histoires', story.length]] : []), ...(fmn ? [['fam', 'Famille', fmn]] : []), ...(rsn ? [['res', 'Résidents', rsn]] : [])];
     const f = filterOf('villagers', opts);
     const list = f === 'res' || f === 'fam' ? [] : f === 'gift' ? ids.filter(id => !G.giftedToday(id) && G.giftable(id).length) : f === 'story' ? story : ids;
     const pg = page('villagers:' + f, list, 14);
+    const tourBar =
+        tourN >= 2
+            ? `<div class="vl-tour-bar"><span><b>${tourN}</b> villageois à gâter aujourd’hui <small>(hors produits cadenassés)</small></span>${btn(`Tournée (${tourN})`, { act: 'giveAllGifts', kind: 'gold', size: 'sm', icon: ['ui', 'heart'] })}</div>`
+            : '';
     const body =
         hint('Touchez un villageois pour sa fiche : cœurs, goûts, anniversaire, talent et histoire. Un cadeau par jour chacun.') +
         cal +
+        tourBar +
         filterChips('villagers', opts, f) +
         pg.top +
         (pg.items.length ? `<div class="vl-list">${pg.items.map(rowHtml).join('')}</div>` : f === 'res' || f === 'fam' ? '' : empty('Personne ici pour le moment.')) +
@@ -301,6 +307,7 @@ export function setupVillagers() {
             if (s) s.tab = d.v;
         },
         giveDuo: (el, d) => G.giveDuoStory(d.k.split('-'), el),
+        giveAllGifts: el => G.giveAllGifts(G.presentVillagers(), el),
         giftPk: (el, d) => G.giftPaquet(d.v, +d.uid, el),
         giftPerf: (el, d) => G.giftPerfume(d.v, d.id, el),
         pkAskGo: () => {

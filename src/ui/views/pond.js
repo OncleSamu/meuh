@@ -32,11 +32,10 @@ function topRow() {
     const p = state.pond;
     const lc = G.logCounts();
     const worm = `<span class="mat big">${ico(['ui', 'worm'])}${p.worms}${p.worms < WORMS.max ? `<small>+1 dans ${timer(G.nextWorm())}</small>` : ''}</span>`;
-    const fly = G.baitOpen('fly') ? `<span class="mat big">${ico(['ui', 'fly'])}${p.flies}</span>` : '';
-    const nb = G.baitOpen('nordBait') ? `<span class="mat big">${ico(['ui', 'nordBait'])}${p.nordBait || 0}</span>` : '';
-    const ab = G.baitOpen('asiaBait') ? `<span class="mat big">${ico(['ui', 'asiaBait'])}${p.asiaBait || 0}</span>` : '';
+    const rodName = G.rodNow().name.replace(/^Canne\s+(en\s+|de\s+)?/i, '');
+    const rod = `<span class="mat big pond-rod" title="${G.rodNow().name}">${ico(['ui', 'rod'])}<span>${cap(rodName)}</span></span>`;
     const logBtn = btn(`Carnet ${lc.got}/${lc.total}`, { act: 'open', data: { sheet: 'fishLog' }, size: 'sm', kind: 'gold', icon: ['ui', 'book'] });
-    return `<div class="view-top pond-top"><div class="mats">${worm}${fly}${nb}${ab}<span class="mat big">${ico(['ui', 'rod'])}${G.rodNow().name.replace('Canne ', '')}</span></div>${logBtn}</div>`;
+    return `<div class="view-top pond-top"><div class="mats">${worm}${rod}</div>${logBtn}</div>`;
 }
 
 // ---------------- les grands moments : remontée des saumons, résultat du concours ----------------

@@ -78,8 +78,10 @@
 .xp-bar > small {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
     padding-left: 12px;
     font-size: 0.72rem;
     font-weight: 900;

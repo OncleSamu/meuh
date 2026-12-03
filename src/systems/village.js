@@ -145,3 +145,62 @@ export function giveGift(vid, id, at) {
     if (p && kind !== 'meh' && state.villagers[p]) addFriendship(p, 1, null);
     return true;
 }
+
+// 1.194 : Tournée cadeaux 1-clic (respecte les cadenas du marché, priorise anniversaires ×3 et cadeaux adorés)
+function bestUnlockedGift(vid) {
+    const locked = state.locked || {};
+    const cands = giftable(vid).filter(id => !locked[id] && (state.inventory[id] || 0) > 0);
+    if (!cands.length) return null;
+    const love = LOVES[vid];
+    if (love && cands.includes(love)) return love;
+    // Sinon préférer un produit brut abondant ou un produit aimé avec le plus grand stock
+    cands.sort((a, b) => (state.inventory[b] || 0) - (state.inventory[a] || 0));
+    return cands[0];
+}
+
+export function giftTourCount(ids) {
+    return (ids || []).filter(vid => !giftedToday(vid) && !!bestUnlockedGift(vid)).length;
+}
+
+export function giveAllGifts(ids, at) {
+    const list = (ids || []).filter(vid => !giftedToday(vid));
+    // Priorité aux anniversaires du jour (×3) puis aux villageois pas encore à 5 cœurs
+    list.sort((a, b) => (isBirthday(b) ? 1 : 0) - (isBirthday(a) ? 1 : 0) || heartsOf(a) - heartsOf(b));
+    let count = 0;
+    let bdays = 0;
+    for (const vid of list) {
+        const id = bestUnlockedGift(vid);
+        if (!id) continue;
+        const v = state.villagers[vid];
+        if (!v || v.giftDay === state.day || !(state.inventory[id] > 0)) continue;
+        state.inventory[id]--;
+        v.giftDay = state.day;
+        const kind = giftKind(vid, id);
+        const bday = isBirthday(vid);
+        if (bday) bdays++;
+        let pts = kind === 'love' ? GIFT_PTS.love : ITEMS[id].type === 'artisan' ? GIFT_PTS.likeCraft : GIFT_PTS.likeRaw;
+        if (bday) pts *= GIFT_PTS.birthday;
+        if (kind === 'love' && !v.love) v.love = true;
+        if (kind === 'love' && bday) {
+            const coins = Math.round((300 + state.level * state.level * 4) / 10) * 10;
+            earn(coins, null);
+        }
+        if (pts) addFriendship(vid, pts, null);
+        giftLove(vid, kind, null);
+        const p = partnerOf(vid);
+        if (p && state.villagers[p]) addFriendship(p, 1, null);
+        count++;
+    }
+    if (!count) {
+        toast('Aucun cadeau libre à offrir aujourd’hui (les produits cadenassés sont protégés).', ['ui', 'heart']);
+        return 0;
+    }
+    sfx('level');
+    buzz(22);
+    if (at) burst(at, 'sparkle', 14);
+    toast(
+        `Tournée cadeaux : ${count} villageois gâté${count > 1 ? 's' : ''}${bdays ? ` (dont ${bdays} anniversaire${bdays > 1 ? 's' : ''} ×3 !)` : ' !'}`,
+        ['ui', 'heart'],
+    );
+    return count;
+}

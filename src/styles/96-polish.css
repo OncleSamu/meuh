@@ -554,9 +554,15 @@ html.contrast :focus-visible {
     min-width: 32px;
     min-height: 32px;
 }
-.vbld span,
+.vbld span:not(.vlabel),
 .vbld b {
     max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.vbld .vlabel {
+    max-width: 112px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

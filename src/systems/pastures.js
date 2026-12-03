@@ -106,6 +106,12 @@ const newPasture = k => ({ name: PASTURE_NAMES[k] || `Pré ${k + 1}` });
 // Anciennes sauvegardes : autant de prés que nécessaire, offerts, et chaque bête rangée
 export function ensurePastures() {
     if (!Array.isArray(state.pastures) || !state.pastures.length) state.pastures = [newPasture(0)];
+    state.pastures = state.pastures.map((p, k) => {
+        const defName = PASTURE_NAMES[k] || `Pré ${k + 1}`;
+        if (!p || typeof p !== 'object') return { name: defName };
+        if (typeof p.name !== 'string' || !p.name.trim()) return { ...p, name: defName };
+        return p;
+    });
     const need = Math.min(PASTURE.max, Math.max(1, Math.ceil(state.animals.length / penCap())));
     while (state.pastures.length < need) state.pastures.push(newPasture(state.pastures.length));
     // bêtes sans pré, ou dans un pré qui n'existe pas ou qui déborde

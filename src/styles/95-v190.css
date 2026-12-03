@@ -39,18 +39,18 @@
 }
 .mtile-need {
     position: absolute;
-    top: 5px;
-    left: 5px;
+    top: 3px;
+    left: 3px;
     z-index: 2;
-    padding: 1px 6px;
+    padding: 0 5px;
     border-radius: 999px;
     background: #d94b38;
     color: #fff;
-    font-size: 9.5px;
+    font-size: 8.5px;
     font-weight: 800;
-    line-height: 1.4;
+    line-height: 1.45;
     pointer-events: none;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .mcat {
     margin-top: 6px;
@@ -856,3 +856,61 @@ html.dark .th-ready {
     background: linear-gradient(180deg, #4b3a17, #35270f);
     border-color: #d9a035;
 }
+
+/* ---- 1.194 : Passe d’Épuration, Finition & Confort ---- */
+.pond-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.pond-top .mats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+.pond-rod {
+    white-space: nowrap;
+}
+.o-spot > b {
+    font-size: 0.67rem;
+    padding: 1px 5px;
+}
+.vl-tour-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 8px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fff6dd, #fce8b8);
+    border: 1.5px solid #d49b2a;
+    font-size: 0.78rem;
+}
+.vl-tour-bar small {
+    display: block;
+    font-size: 0.66rem;
+    color: var(--ink-soft);
+}
+html.dark .vl-tour-bar {
+    background: linear-gradient(135deg, #3c2f18, #2b2112);
+    border-color: #a87b24;
+    color: #f6e7c8;
+}
+/* Épuration légère de l'empilement haut du Champ pour montrer plus de parcelles d'un coup */
+#view-field .goal-line {
+    padding: 6px 10px;
+    margin-bottom: 5px;
+}
+#view-field .todo-bar {
+    margin-bottom: 5px;
+}
+#view-field .card.banner {
+    padding: 7px 11px;
+    margin-bottom: 6px;
+}
+
