@@ -258,6 +258,52 @@ export const FAVORITE = {
 // le prix des décors du salon
 export const DECOR_COST = { plant: 1500, lamp: 4000, rug: 9000, garland: 18000, sign: 30000 };
 
-// 1.118 : la carte du salon (quatre boissons au plus) : 70 % des commandes s'y font, elles se paient 10 % de plus,
+// 1.118 : la carte du salon (quatre boissons au plus, six dès le salon niveau 3) : 70 % des commandes s'y font, elles se paient 10 % de plus,
 // et un habitué dont la boisson préférée est à la carte vient plus souvent. Au retour dans le jeu, trois clients au plus attendent.
-export const CARTE = { max: 4, share: 0.7, pay: 0.1, fans: 0.5, away: 3 };
+export const CARTE = { max: 4, maxUp: 6, share: 0.7, pay: 0.1, fans: 0.5, away: 3 };
+
+// ---------------- 1.191 : Salon 2.0 ----------------
+// Effet actif de chaque décor (en plus des +10 % de patience)
+export const DECOR_FX = {
+    plant: { label: '+12 % prix des thés & tisanes', teaPay: 0.12 },
+    lamp: { label: '+25 % pourboires', tipMult: 0.25 },
+    rug: { label: '+1 amitié par client servi', friendAdd: 1 },
+    garland: { label: '+15 % clients « Pause gourmande »', treatChance: 0.15 },
+    sign: { label: '+2 clients/jour et arrivées +15 %', dailyAdd: 2, speedMult: 0.85 },
+};
+
+// 4 thèmes quotidiens en rotation au salon
+export const SALON_THEMES = [
+    { id: 'coffee', name: 'Matinée Torréfaction', mult: 1.75, txt: 'Les cafés se paient ×1,75 au salon' },
+    { id: 'tea', name: 'Heure du Thé', mult: 1.75, txt: 'Les thés se paient ×1,75 au salon' },
+    { id: 'other', name: 'Pause Tisanes & Laits', mult: 1.75, txt: 'Tisanes, infusions et laits ×1,75 au salon' },
+    { id: 'world', name: 'Saveurs des Contrées', mult: 2.0, txt: 'Boissons de l’Île, Oasis, Nord & Asie ×2 au salon' },
+];
+
+// Accompagnements « Pause gourmande » (optionnels sur les clients)
+export const TREAT_POOL = ['crepes', 'cookies', 'waffles', 'pie', 'spongeCake', 'strawberryCake', 'chocCake', 'peachTart', 'apricotTart', 'vanillaIce', 'croissant', 'brioche'];
+export const TREAT_MULT = 2.4; // multiplicateur total quand on sert boisson + douceur
+export const HAND_PAY_MULT = 1.75; // bonus paiement quand on prépare au doigt (mini-jeu)
+
+// Jauge de Service du jour (3 paliers quotidiens réclamables)
+export const SALON_DAILY_TIERS = [
+    { pts: 3, name: 'Service du matin', coins: 25000, xp: 180 },
+    { pts: 6, name: 'Belle affluence', coins: 75000, xp: 350, gift: ['tea', 'greenCoffee', 'honey', 'vanilla', 'saffron', 'yuzu'] },
+    { pts: 10, name: 'Salon complet', coins: 180000, xp: 600, renom: 1 },
+];
+
+// Paliers réclamables du Carnet des boissons préférées
+export const FAV_MILESTONES = [
+    { n: 5, name: 'Bons habitués', coins: 60000, renom: 1 },
+    { n: 10, name: 'Mémoire d’éléphant', coins: 180000, renom: 1 },
+    { n: 15, name: 'Maître barista', coins: 450000, renom: 1 },
+    { n: 20, name: 'Grand salon de la vallée', coins: 900000, renom: 2, ruban: 1 },
+    { n: 25, name: 'Légende du comptoir', coins: 1800000, renom: 2 },
+];
+
+// Percolateur / Infuseur automatique (file d'infusion sans mini-jeu)
+export const AUTO_BREW = {
+    baseSlots: 3, // +1 par niveau de salon (jusqu'à 6)
+    timeScale: 0.25, // 25 % du temps de référence (min 15 s)
+    minSec: 15,
+};

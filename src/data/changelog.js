@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.191",
+  "title": "Le Salon 2.0 : Percolateur automatique, Pauses gourmandes & Carnet récompensé",
+  "date": "3 décembre 2026",
+  "items": [
+   "Percolateur automatique (Atelier › Comptoir › Recettes) — préparez vos thés, cafés, tisanes et boissons du monde en file automatique de 3 à 6 emplacements (en direct et hors-ligne), sans mini-jeu obligatoire, plus le bouton « Infuser la carte » pour lancer en 1 clic les boissons de votre carte du salon",
+   "Mini-jeu barista « À la main » en bonus rentable — le mini-jeu au doigt devient facultatif et récompense votre coup de main avec ×1,75 paiement, ×2 pourboires et une qualité garantie selon votre précision",
+   "Pauses gourmandes & Tout servir — 1 client sur 2 arrive avec une envie optionnelle d’accompagnement (pâtisserie, crêpe, glace ou boîte de Confiserie) pour une Formule + douceur payée ×2,4 (+3 amitié, +2 points de service) ; le bouton « Tout servir (N) » permet de servir en 1 clic tous les clients prêts",
+   "Économie de standing, Thèmes & Service du jour — paiements du salon rééquilibrés avec un multiplicateur de standing progressif selon le niveau du salon et du joueur, 4 Thèmes du jour (×1,75 sur les cafés, thés ou tisanes/laits, et ×2 sur les Saveurs des Contrées) et 3 paliers quotidiens « Service du jour » (pièces, aromates et Renom)",
+   "Décors actifs, Carte à 6 & Carnet des préférées récompensé — les 5 décors du salon accordent chacun un bonus concret (+12 % prix des thés & tisanes, +25 % pourboires, +1 amitié, +15 % clients Pause gourmande, +2 clients/jour et arrivées +15 %), la carte du salon passe à 6 boissons dès le niveau 3, le Carnet des préférées offre 5 paliers réclamables (dont +1 Ruban de Prestige à 20 préférées) et les quantités de boissons du Comptoir dans les commandes, la Montgolfière, le Train et l’Avion-cargo sont désormais plafonnées à de petits lots (1–3 ou 1–4)"
+  ]
+ },
+ {
   "v": "1.190",
   "title": "Production 2.0, Vie de Famille 2.0 & Camping 2.0",
   "date": "3 décembre 2026",

@@ -105,8 +105,11 @@ export const orderSlots = () =>
     Math.min(ORDER_MAX + extraOrders(), 3 + Math.floor(scaleLvl() / 2) + (projectDone('bakery') ? 1 : 0) + extraOrders()) + (cupHas(3) ? 1 : 0);
 export const xpBonus = () => (projectDone('school') ? 1.1 : 1) * (1 + workFx('library')) * eldersMult(); // 1.107 : la bibliothèque du domaine ; 1.126 : les anciens
 
-// Quantité qui donne à peu près la valeur visée, bornée
-export const qtyFor = (it, target, max = 12) => Math.max(1, Math.min(max, Math.round(target / it.sell)));
+// Quantité qui donne à peu près la valeur visée, bornée (1.191 : boissons du Comptoir plafonnées à 3 en commande / 4 en transport)
+export const qtyFor = (it, target, max = 12) => {
+    const cap = RECIPES[it.id] && RECIPES[it.id].machine === 'counter' ? Math.min(max, max <= 18 ? 3 : 4) : max;
+    return Math.max(1, Math.min(cap, Math.round(target / it.sell)));
+};
 
 // Plus une chaîne de production est longue (ou demande de pêcher, en mer ou à l'étang, ou de monter aux estives),
 // plus le produit est rare dans les commandes
