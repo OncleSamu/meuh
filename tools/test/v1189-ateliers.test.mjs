@@ -298,3 +298,34 @@ test('v1.189 Chantier 4 — Offrandes Brasserie & Concours saisonnier 4 boissons
     assert.equal(scSake.drink, 0);
     assert.ok(scCider.total <= 20);
 });
+
+test('v1.189 Atelier › Créations — regroupement des 4 ateliers & agrégation des pastilles', async () => {
+    const { readFileSync } = await import('node:fs');
+    const appSrc = readFileSync(new URL('../../src/ui/app.js', import.meta.url), 'utf8');
+    const creaSrc = readFileSync(new URL('../../src/ui/views/creations.js', import.meta.url), 'utf8');
+
+    const mStart = appSrc.indexOf("id: 'machines'");
+    const mEnd = appSrc.indexOf("id: 'village'", mStart);
+    assert.ok(mStart > 0 && mEnd > mStart, 'bloc Atelier trouvé dans TABS');
+    const mBlock = appSrc.slice(mStart, mEnd);
+    assert.ok(mBlock.includes("['creations', 'Créations'"), 'volet Créations présent dans Atelier');
+    for (const old of ["'brew'", "'epicerie'", "'confiserie'", "'perfume'"]) {
+        assert.equal(mBlock.includes(old), false, `ancien volet direct ${old} remplacé par Créations`);
+    }
+    for (const id of ['brew', 'epicerie', 'confiserie', 'perfume']) {
+        assert.ok(creaSrc.includes(`id: '${id}'`), `atelier ${id} présent dans creations.js`);
+    }
+
+    const { todoCounts } = await import('../../src/ui/todo.js');
+    const counts = todoCounts([
+        { go: 'machines/brew#make', n: 2 },
+        { go: 'machines/epicerie#orders', n: 1 },
+        { go: 'machines/confiserie#make', n: 1, urgent: true },
+        { go: 'machines/perfume#salon', n: 3 },
+        { go: 'machines/workshop', n: 1 },
+    ]);
+    assert.equal(counts['machines/creations'], 4, 'les 4 ateliers remontent dans machines/creations');
+    assert.equal(counts['!machines/creations'], 1, 'les alertes urgentes remontent aussi');
+    assert.equal(counts.machines, 5, 'pas de double comptage sur l’onglet Atelier');
+});
+

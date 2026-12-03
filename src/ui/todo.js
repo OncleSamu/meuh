@@ -329,6 +329,7 @@ export function todoCat(t) {
 }
 
 // total par onglet (farm, animals, machines, village, market, menu) et par volet (farm/nature, machines/cave…)
+const CREA_PATHS = new Set(['machines/brew', 'machines/epicerie', 'machines/confiserie', 'machines/perfume']);
 export function todoCounts(list) {
     const c = {};
     for (const t of list) {
@@ -337,11 +338,17 @@ export function todoCounts(list) {
         const n = t.n ? 1 : 0;
         c[tab] = (c[tab] || 0) + n;
         const path = t.go.split('#')[0];
-        if (path.includes('/')) c[path] = (c[path] || 0) + n;
+        if (path.includes('/')) {
+            c[path] = (c[path] || 0) + n;
+            if (CREA_PATHS.has(path)) c['machines/creations'] = (c['machines/creations'] || 0) + n;
+        }
         // 1.73 : ce qui presse (citerne vide, grange pleine, anniversaire…) compte à part : pastille rouge chiffrée
         if (t.urgent) {
             c['!' + tab] = (c['!' + tab] || 0) + 1;
-            if (path.includes('/')) c['!' + path] = (c['!' + path] || 0) + 1;
+            if (path.includes('/')) {
+                c['!' + path] = (c['!' + path] || 0) + 1;
+                if (CREA_PATHS.has(path)) c['!machines/creations'] = (c['!machines/creations'] || 0) + 1;
+            }
         }
     }
     // la maison et la grange s'ouvrent depuis la ferme : pas dans le menu

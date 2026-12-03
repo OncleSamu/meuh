@@ -13,9 +13,6 @@ import { ISLAND } from '../data/island.js';
 import { GENETICS } from '../data/genetics.js';
 import { ABBEY } from '../data/abbey.js';
 import { CAVE_LVL } from '../data/cave.js';
-import { PERFUME_LVL } from '../data/perfume.js';
-import { CONF_LVL } from '../data/confiserie.js';
-import { EPICERIE_LVL } from '../data/epicerie.js';
 import { HARAS_LVL } from '../data/haras.js';
 import { CAMPING } from '../data/camping.js';
 import { COMICE, FAIR } from '../data/elevage.js';
@@ -74,10 +71,7 @@ export const TABS = [
             ['workshop', 'Production', ['machine', 'mill']],
             ['counter', 'Comptoir', ['machine', 'counter'], () => MACHINES.counter.reqLvl],
             ['cave', 'Cave', ['ui', 'cave'], () => CAVE_LVL],
-            ['brew', 'Brasserie', ['ui', 'beer'], () => ABBEY.lvl],
-            ['epicerie', 'Épicerie', ['ui', 'epicerie'], () => EPICERIE_LVL],
-            ['confiserie', 'Confiserie', ['ui', 'confiserie'], () => CONF_LVL],
-            ['perfume', 'Parfums', ['ui', 'perfume'], () => PERFUME_LVL],
+            ['creations', 'Créations', ['ui', 'sparkle'], () => ABBEY.lvl],
             ['lab', 'Labo', ['ui', 'flowers'], () => GENETICS.lvl],
             ['maison', 'Maison', ['ui', 'maison'], () => 62],
         ],
@@ -142,6 +136,17 @@ export function go(path, opts = {}) {
     // 1.185 : Place du marché et Foire aux bestiaux ont leurs propres volets
     if (path === 'market/shop#neighbors') path = 'market/place';
     if (path === 'market/sell#beasts') path = 'market/fair';
+    // 1.189 : Brasserie, Épicerie, Confiserie et Parfums réunis dans Atelier › Créations
+    const creaM = path.match(/^machines\/(brew|epicerie|confiserie|perfume)(?:#(.+))?$/);
+    if (creaM) {
+        const [, which, inner] = creaM;
+        ui.sel.creations = which;
+        if (inner) {
+            ui.sel[which] = inner;
+            ui.sel['it:' + which] = inner;
+        }
+        path = 'machines/creations';
+    }
     // « market/shop#neighbors » ou « machines/cave#sales » : ouvre le volet sur un rayon ou onglet interne
     const [path0, hash] = path.split('#');
     const [tab, sub0] = path0.split('/');
@@ -292,7 +297,9 @@ function renderSubnav() {
                   ? 'museum'
                   : currentPath() === 'farm/nature' && ui.sel.natTab === 'champi'
                     ? 'champi'
-                    : HELP[currentPath()];
+                    : currentPath() === 'machines/creations'
+                      ? HELP['machines/' + (ui.sel.creations || 'brew')]
+                      : HELP[currentPath()];
     const prevSeg = el.querySelector('.strip > .seg');
     const prevScroll = prevSeg ? prevSeg.scrollLeft : null;
     // 1.73 : chaque volet garde son nom ; s'ils ne tiennent pas, la bande défile et le volet ouvert se centre
@@ -583,7 +590,12 @@ export function setupApp() {
     // l'onglet de la dernière fois
     const last = state.settings.lastView;
     if (last && state.tutorial.done) {
-        const [tab, sub] = String(last).split('/');
+        const [tab, sub0] = String(last).split('/');
+        let sub = sub0;
+        if (tab === 'machines' && ['brew', 'epicerie', 'confiserie', 'perfume'].includes(sub)) {
+            ui.sel.creations = sub;
+            sub = 'creations';
+        }
         if (tabDef(tab) && !tabLocked(tab)) {
             ui.tab = tab;
             if (sub && (tabDef(tab).subs || []).some(s => s[0] === sub) && !subLocked(tab, sub)) ui.sub[tab] = sub;

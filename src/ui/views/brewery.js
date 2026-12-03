@@ -485,7 +485,7 @@ function bookHtml() {
     );
 }
 
-function renderBrew(el) {
+export function renderBrew(el) {
     if (!G.brewOpen()) return blocks(el, [['closed', closedCard()]]);
     G.ensureBrew();
     // 1.73 : quatre onglets au lieu d'une page de dix écrans

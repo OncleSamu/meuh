@@ -363,7 +363,9 @@ test('UI et documentation en jeu (1.146) : actions, onglet, barre des niveaux, g
     for (const act of ['perfPick', 'perfSet', 'perfMethod', 'perfConc', 'perfBottle', 'perfCap', 'perfBest', 'perfStart', 'carePerf', 'bottlePerf', 'sellPerf', 'perfSign', 'perfOrder', 'perfOrganClaim']) {
         assert.match(viewSrc, new RegExp(`\\n {8}${act}: `), `action ${act} dans views/perfume.js`);
     }
-    assert.ok(appSrc.includes("['perfume', 'Parfums'"), 'onglet Parfums enregistré dans Atelier');
+    const creaSrc = readFileSync(new URL('../../src/ui/views/creations.js', import.meta.url), 'utf8');
+    assert.ok(appSrc.includes("['creations', 'Créations'"), 'onglet Créations enregistré dans Atelier');
+    assert.ok(creaSrc.includes("id: 'perfume'") && creaSrc.includes("name: 'Parfums'"), 'Parfums enregistré dans Atelier › Créations');
     assert.ok(appSrc.includes("'machines/perfume': 'perfume'"), 'aide contextuelle branchée');
 
     const ver = readFileSync(new URL('../../VERSION', import.meta.url), 'utf8').trim();

@@ -422,7 +422,7 @@ function carnetHtml() {
 }
 
 // ---------------- Vue principale ----------------
-function renderEpicerie(el) {
+export function renderEpicerie(el) {
     if (!G.epicerieOpen()) return blocks(el, [['closed', closedCard()]]);
     G.ensureEpicerie();
     const E = state.epicerie;

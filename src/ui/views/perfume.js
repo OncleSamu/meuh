@@ -336,7 +336,7 @@ function organHtml() {
 }
 
 // ---------------- vue principale ----------------
-function renderPerfume(el) {
+export function renderPerfume(el) {
     if (!G.perfumeOpen()) return blocks(el, [['closed', closedCard()]]);
     G.ensurePerfume();
     const ready = G.perfumeReadyCount() + G.perfumeCareCount();

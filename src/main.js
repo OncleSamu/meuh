@@ -42,6 +42,7 @@ import { setupBrewery } from './ui/views/brewery.js';
 import { setupPerfume } from './ui/views/perfume.js';
 import { setupConfiserie } from './ui/views/confiserie.js';
 import { setupEpicerie } from './ui/views/epicerie.js';
+import { setupCreations } from './ui/views/creations.js';
 import { setupCounter } from './ui/views/counter.js';
 import { setupFamily } from './ui/views/family.js';
 import { setupPlan } from './ui/sheets/plan.js';
@@ -126,6 +127,7 @@ function start() {
     setupPerfume();
     setupConfiserie();
     setupEpicerie();
+    setupCreations();
     setupCounter();
     setupFamily();
     setupPlan();

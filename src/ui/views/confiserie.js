@@ -398,7 +398,7 @@ function grimoireHtml() {
 }
 
 // ---------------- Vue principale (4 onglets comme la Brasserie) ----------------
-function renderConfiserie(el) {
+export function renderConfiserie(el) {
     if (!G.confOpen()) return blocks(el, [['closed', closedCard()]]);
     G.ensureConf();
     const C = state.confiserie;
