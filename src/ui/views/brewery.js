@@ -23,6 +23,7 @@ import {
     SAKE_CLASSICS,
     BARRELS,
     BEER_BOOK,
+    BREW_PREFS,
 } from '../../data/abbey.js';
 import { VILLAGERS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
@@ -380,6 +381,7 @@ function beersHtml() {
                 const again =
                     (b.aged ? '' : btn('Rebrasser', { act: 'rebrew', data: { id: b.id }, kind: 'green', size: 'sm', icon: ['ui', 'loop'] })) +
                     (b.aged ? '' : btn('Planifier', { act: 'planBeer', data: { id: b.id }, kind: 'gold', size: 'sm', title: 'Planifier plusieurs brassins' })) +
+                    (n ? btn('Offrir', { act: 'beerGiftOpen', data: { id: b.id }, size: 'sm', icon: ['ui', 'heart'] }) : '') +
                     (n && G.vaultOpen() ? btn('Coffre', { act: 'vaultBeer', data: { id: b.id }, size: 'sm', icon: ['ui', 'vault'] }) : '') +
                     (b.aged ? '' : `<button class="fav-star${G.isFav(b.id) ? ' on' : ''}" data-act="favBeer" data-id="${b.id}" aria-label="${G.isFav(b.id) ? 'Retirer du carnet' : 'Garder dans le carnet'}">${G.isFav(b.id) ? '★' : '☆'}</button>`) +
                     btn('Supprimer', { act: 'delBeer', data: { id: b.id }, kind: 'red', size: 'sm' });
@@ -391,7 +393,7 @@ function beersHtml() {
 }
 
 // ---------------- les commandes de bière ----------------
-// 1.120 : le concours de bière de la saison
+// 1.120 → 1.189 : le concours saisonnier de la brasserie (bières, cidres, hydromels et sakés)
 function festHtml() {
     G.festTick();
     const F = G.fest();
@@ -403,10 +405,11 @@ function festHtml() {
         .join('');
     const left = G.seasonDaysLeft();
     const last = F.last ? `<p class="card-sub">La saison passée : ${esc(F.last.name)} a fini ${F.last.r === 1 ? '<b>première</b>' : `${F.last.r}e`} (${esc(F.last.theme)}).</p>` : '';
+    const drinkSpot = th.drinkLabel ? ` · <b>${esc(th.drinkLabel)}</b> à l’honneur (+2 pts)` : '';
     return `<div class="card salon-card fest-card"><div class="card-head">${ico(['ui', 'trophy'], 'ico big')}<div class="card-main"><div class="card-title">Concours : ${th.name}</div>
-        <div class="card-sub">Le jury veut une boisson <b class="note-word" style="background:color-mix(in srgb, ${NOTE_COL[th.note]} 50%, var(--paper-l))">${th.want}</b> · encore ${left} jour${left > 1 ? 's' : ''} de jeu</div></div></div>
+        <div class="card-sub">Le jury veut une boisson <b class="note-word" style="background:color-mix(in srgb, ${NOTE_COL[th.note]} 50%, var(--paper-l))">${th.want}</b>${drinkSpot} · encore ${left} jour${left > 1 ? 's' : ''} de jeu</div></div></div>
         <ol class="ranking">${rows}</ol>
-        <p class="card-sub">Note sur 20 : 4 par étoile, 4 si la note du goût est celle du thème, 1 par rang de la meilleure bouteille. Le jury goûte deux bouteilles. Premier prix : des pièces, de l’expérience et 2 points de renommée.</p>
+        <p class="card-sub">Note sur 20 : 4 par étoile, 4 si la note du goût est celle du thème, 1 par rang de la meilleure bouteille${th.drinkLabel ? `, +2 pour un ${th.drinkLabel}` : ''}. Le jury goûte deux bouteilles. Premier prix : des pièces, de l’expérience et 2 points de renommée.</p>
         ${last}
         ${btn(F.entry ? 'Changer de boisson' : 'Inscrire une boisson', { act: 'open', data: { sheet: 'festPick' }, kind: F.entry ? '' : 'gold', wide: true })}</div>`;
 }
@@ -415,12 +418,13 @@ defineSheet('festPick', {
     render() {
         const list = G.festCandidates();
         if (!list.length) return empty('Il faut au moins deux bouteilles d’une boisson en stock.');
-        return `<p class="card-sub center">${G.festTheme().name} : le jury veut une boisson ${G.festTheme().want}. Il goûte deux bouteilles.</p><div class="list">${list
+        const th = G.festTheme();
+        return `<p class="card-sub center">${th.name} : le jury veut une boisson ${th.want}${th.drinkLabel ? ` (${th.drinkLabel} à l’honneur : +2 pts)` : ''}. Il goûte deux bouteilles.</p><div class="list">${list
             .slice(0, 30)
             .map(c => {
                 const b = G.beerOf(c.id);
                 const s = c.score;
-                return `<button class="row" data-act="festEnter" data-id="${c.id}">${bottle(b)}<span class="row-main"><span>${esc(c.name)} ${stars(b.stars)}</span><small>étoiles ${s.stars}${s.theme ? ` · thème +${s.theme}` : ' · pas le goût du thème'}${s.rank ? ` · rang +${s.rank}` : ''} · ${G.beerStock(c.id)} en stock</small></span><b>${s.total}/20</b></button>`;
+                return `<button class="row" data-act="festEnter" data-id="${c.id}">${bottle(b)}<span class="row-main"><span>${esc(c.name)} ${stars(b.stars)}</span><small>étoiles ${s.stars}${s.theme ? ` · thème +${s.theme}` : ' · pas le goût du thème'}${s.drink ? ` · à l’honneur +${s.drink}` : ''}${s.rank ? ` · rang +${s.rank}` : ''} · ${G.beerStock(c.id)} en stock</small></span><b>${s.total}/20</b></button>`;
             })
             .join('')}</div>`;
     },
@@ -652,10 +656,47 @@ defineSheet('brewHoneyPick', {
     },
 });
 
+// 1.189 : offrir une bouteille de la brasserie à un villageois
+defineSheet('beerGift', {
+    title: o => {
+        const b = G.beerOf(o.id);
+        return b ? `Offrir : ${esc(b.name)}` : 'Offrir une bouteille';
+    },
+    render(o) {
+        const b = G.beerOf(o.id);
+        if (!b || G.beerStock(b.id) < 1) return empty('Plus de bouteille en stock.');
+        const B = G.ensureBrew();
+        const day = state.day || 1;
+        const givenMap = B.gifts && B.gifts.day === day ? B.gifts.given || {} : {};
+        const kind = G.beerKind(b);
+        const rows = Object.values(VILLAGERS)
+            .sort((a, b2) => (BREW_PREFS[b2.id] === kind ? 1 : 0) - (BREW_PREFS[a.id] === kind ? 1 : 0) || a.name.localeCompare(b2.name, 'fr'))
+            .map(v => {
+                const given = !!givenMap[v.id];
+                const fav = BREW_PREFS[v.id] === kind;
+                const pts = G.beerGiftPts(v.id, b.id);
+                return `<div class="card cf-gift-row">
+                    <div class="card-art">${art('villager', v.id)}</div>
+                    <div class="card-main">
+                        <div class="card-title">${esc(v.name)}${fav ? ' <span class="chip ok">Adore</span>' : ''}</div>
+                        <div class="card-sub">+${pts} amitié</div>
+                    </div>
+                    <div class="card-side">${btn(given ? 'Offert' : 'Offrir', { act: 'beerGiftDo', data: { vid: v.id, bid: b.id }, kind: 'green', size: 'sm', disabled: given })}</div>
+                </div>`;
+            })
+            .join('');
+        return `<div class="list">${rows}</div>`;
+    },
+});
+
 export function setupBrewery() {
     actions({
         festEnter: (el, d) => {
             if (G.enterFest(d.id)) closeSheet('festPick');
+        },
+        beerGiftOpen: (el, d) => openSheet('beerGift', { id: d.id }),
+        beerGiftDo: (el, d) => {
+            if (G.giftBeer(d.vid, d.bid, el)) closeSheet('beerGift');
         },
         goCave: () => go('machines/cave'),
         goAbbey: () => {

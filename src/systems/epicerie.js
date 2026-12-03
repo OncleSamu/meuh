@@ -472,7 +472,7 @@ function consumeEpicerieCost(cost) {
     return units ? Math.min(4, Math.floor(pts / units + 0.35)) : 0;
 }
 
-export function startEpicerie(kind, draftOverride = null) {
+export function startEpicerie(kind, draftOverride = null, silent = false) {
     if (!epicerieOpen()) return false;
     const E = ensureEpicerie();
     const pv = epiceriePreview(kind, draftOverride);
@@ -500,10 +500,13 @@ export function startEpicerie(kind, draftOverride = null) {
         start: t,
         until: t + pv.time * 1000,
         cared: false,
+        loop: !!(draftOverride && draftOverride.loop),
         ready: false,
     };
-    sfx('machine');
-    emit('changed', 'epicerie');
+    if (!silent) {
+        sfx('machine');
+        emit('changed', 'epicerie');
+    }
     return true;
 }
 
@@ -511,6 +514,16 @@ export function startEpicerieById(cid) {
     const c = epicerieOf(cid);
     if (!c) return false;
     return startEpicerie(c.kind, c);
+}
+
+export function toggleEpicerieLoop(idx) {
+    const E = ensureEpicerie();
+    const j = E.jars[idx];
+    if (!j) return false;
+    j.loop = !j.loop;
+    sfx('click');
+    emit('changed', 'epicerie');
+    return true;
 }
 
 export const epicerieJarReady = j => !!(j && (j.ready || now() >= j.until));
@@ -541,7 +554,7 @@ function addEpicerieQuality(E, cid, qRank, qty) {
     E.q[cid][k] = (E.q[cid][k] || 0) + qty;
 }
 
-export function collectEpicerieJar(idx) {
+export function collectEpicerieJar(idx, silent = false) {
     const E = ensureEpicerie();
     const j = E.jars[idx];
     if (!j || !epicerieJarReady(j)) return null;
@@ -583,11 +596,13 @@ export function collectEpicerieJar(idx) {
     for (const bId of existing.bases) E.usedIngs[bId] = true;
     if (existing.classic && !E.carnet[existing.classic]) {
         E.carnet[existing.classic] = true;
-        toast(`Grand Classique de l’Épicerie découvert : ${existing.name} !`, ['ui', 'epicerie']);
+        if (!silent) toast(`Grand Classique de l’Épicerie découvert : ${existing.name} !`, ['ui', 'epicerie']);
     }
     addXp(Math.round(40 + pv.stars * 20 + (cuvee ? 20 : 0) + (existing.terroirs.length >= 2 ? 15 : 0)));
-    sfx(cuvee ? 'level' : 'harvest');
-    emit('changed', 'epicerie');
+    if (!silent) {
+        sfx(cuvee ? 'level' : 'harvest');
+        emit('changed', 'epicerie');
+    }
     return { id: existing.id, qty: pv.batch, q: finalQ, cuvee };
 }
 
@@ -912,9 +927,18 @@ export function epicerieTick() {
     const E = ensureEpicerie();
     const t = now();
     let dirty = false;
-    for (const j of E.jars) {
-        if (j && !j.ready && t >= j.until) {
+    for (let i = 0; i < E.jars.length; i++) {
+        const j = E.jars[i];
+        if (!j) continue;
+        if (!j.ready && t >= j.until) {
             j.ready = true;
+            dirty = true;
+        }
+        if (j.loop && j.ready) {
+            const pv = j.pv;
+            const kind = j.kind;
+            collectEpicerieJar(i, true);
+            startEpicerie(kind, { ...pv, loop: true }, true);
             dirty = true;
         }
     }
@@ -931,8 +955,29 @@ export function epicerieOffline() {
     const E = ensureEpicerie();
     const t = now();
     let done = 0;
-    for (const j of E.jars) {
-        if (j && !j.ready && t >= j.until) {
+    for (let i = 0; i < E.jars.length; i++) {
+        let j = E.jars[i];
+        if (!j) continue;
+        if (j.loop) {
+            let guard = 0;
+            while (j && j.loop && t >= j.until && guard < 48) {
+                guard++;
+                const pv = j.pv;
+                const kind = j.kind;
+                const finishedAt = j.until;
+                j.ready = true;
+                collectEpicerieJar(i, true);
+                done++;
+                if (startEpicerie(kind, { ...pv, loop: true }, true)) {
+                    const dur = E.jars[i].until - E.jars[i].start;
+                    E.jars[i].start = finishedAt;
+                    E.jars[i].until = finishedAt + dur;
+                    j = E.jars[i];
+                } else {
+                    j = null;
+                }
+            }
+        } else if (!j.ready && t >= j.until) {
             j.ready = true;
             done++;
         }
@@ -942,4 +987,127 @@ export function epicerieOffline() {
         E.nextOrder = t + ORDERS_EVERY * 1000;
     }
     return done;
+}
+
+// ---------------- 1.189 : Coffre-fort, Cave, Comptoir & Transports ----------------
+export function epicerieBestQuality(cid) {
+    const q = epicerieQual(cid);
+    if (q.d > 0) return 4;
+    if (q.p > 0) return 3;
+    if (q.g > 0) return 2;
+    if (q.s > 0) return 1;
+    return 0;
+}
+
+export function takeEpicerieUnitsForUse(cid, qty, minQ = 0) {
+    const E = ensureEpicerie();
+    const c = epicerieOf(cid);
+    if (!c || qty <= 0) return null;
+    const pulled = pullEpicerieUnits(E, cid, qty, minQ);
+    if (!pulled) return null;
+    emit('changed', 'epicerie');
+    return pulled;
+}
+
+export function takeEpicerieForVault(cid) {
+    const E = ensureEpicerie();
+    const c = epicerieOf(cid);
+    if (!c || epicerieStock(cid) < 1) return null;
+    const topQ = epicerieBestQuality(cid);
+    const pulled = pullEpicerieUnits(E, cid, 1, topQ);
+    if (!pulled) return null;
+    emit('changed', 'epicerie');
+    return {
+        cid: c.id,
+        name: c.name,
+        kind: c.kind,
+        base: c.base,
+        vessel: c.vessel,
+        ings: [...(c.ings || [])],
+        bases: [...(c.bases || [])],
+        terroirs: [...(c.terroirs || [])],
+        stars: c.stars || 1,
+        classic: c.classic || null,
+        cuvee: !!c.cuvee,
+        q: topQ,
+        value: Math.round(c.value * QUALITY[topQ].mult),
+    };
+}
+
+export function restoreEpicerieFromVault(ep) {
+    if (!ep || !ep.cid) return false;
+    const E = ensureEpicerie();
+    E.stock[ep.cid] = (E.stock[ep.cid] || 0) + 1;
+    if (ep.q) addEpicerieQuality(E, ep.cid, ep.q, 1);
+    emit('changed', 'epicerie');
+    return true;
+}
+
+export const epTransportOk = () => epicerieOpen() && myEpiceries().some(c => (c.made || 0) > 0);
+
+export function epReq() {
+    const madeKinds = [...new Set(myEpiceries().filter(c => (c.made || 0) > 0).map(c => c.kind))];
+    const pool = [...madeKinds, ...EPICERIE_KIND_IDS, null, null];
+    const kind = pickRand(pool);
+    const minStars = Math.random() < 0.4 ? 2 : 1;
+    const minTerroirs = Math.random() < 0.35 ? 2 : 1;
+    return { kind, minStars, minTerroirs };
+}
+
+export const epReqTxt = req => {
+    const k = req && req.kind && EPICERIE_KINDS[req.kind] ? EPICERIE_KINDS[req.kind].full : 'Épicerie fine';
+    const parts = [k];
+    if (req && req.minStars >= 2) parts.push(`${req.minStars}★+`);
+    if (req && req.minTerroirs >= 2) parts.push(`${req.minTerroirs} terroirs+`);
+    return parts.join(', ');
+};
+
+export const epReqTag = req => {
+    const parts = [];
+    if (req && req.kind && EPICERIE_KINDS[req.kind]) parts.push(EPICERIE_KINDS[req.kind].name.toLowerCase());
+    if (req && req.minStars >= 2) parts.push(`${req.minStars}★+`);
+    if (req && req.minTerroirs >= 2) parts.push(`${req.minTerroirs} terr.`);
+    return parts.join(' · ');
+};
+
+const epFits = (c, req) =>
+    !!c &&
+    epicerieStock(c.id) > 0 &&
+    (!req || ((!req.kind || c.kind === req.kind) && (c.stars || 0) >= (req.minStars || 0) && (c.terroirs || []).length >= (req.minTerroirs || 1)));
+
+export function epEstimate(req) {
+    const all = myEpiceries().filter(c => (c.made || 0) > 0);
+    const matching = all.filter(
+        c => !req || ((!req.kind || c.kind === req.kind) && (c.stars || 0) >= (req.minStars || 0) && (c.terroirs || []).length >= (req.minTerroirs || 1)),
+    );
+    const list = matching.length ? matching : all;
+    if (!list.length) return 320;
+    return Math.max(200, Math.round(list.reduce((a, c) => a + (c.value || 320), 0) / list.length));
+}
+
+export const epHave = req =>
+    myEpiceries()
+        .filter(c => epFits(c, req))
+        .reduce((a, c) => a + epicerieStock(c.id), 0);
+
+export function pullEp(req, n) {
+    if (epHave(req) < n) return 0;
+    const E = ensureEpicerie();
+    const list = myEpiceries()
+        .filter(c => epFits(c, req))
+        .sort((a, b) => (a.value || 0) - (b.value || 0));
+    let left = n;
+    let val = 0;
+    for (const c of list) {
+        if (left <= 0) break;
+        const have = epicerieStock(c.id);
+        const take = Math.min(left, have);
+        if (take <= 0) continue;
+        const pulled = pullEpicerieUnits(E, c.id, take, 0);
+        if (!pulled) continue;
+        val += Math.round((c.value || 320) * pulled.multSum);
+        left -= take;
+    }
+    emit('changed', 'epicerie');
+    return val;
 }

@@ -29,7 +29,7 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { btn, bar, timer, empty, hint } from '../kit.js';
-import { defineView, defineLive, ui } from '../app.js';
+import { defineView, defineLive, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
 import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '../pager.js';
@@ -96,7 +96,7 @@ function jarsHtml() {
                         : canCare
                           ? btn('Agiter', { act: 'epCare', data: { i }, kind: 'gold', size: 'sm', title: 'Gratuit : −15 % temps, +25 % valeur et +1 qualité' })
                           : '<span class="chip ok">Cuvée</span>'
-                }</div>
+                }${btn(j.loop ? 'En boucle' : 'Boucle', { act: 'epLoop', data: { i }, kind: j.loop ? 'blue' : '', size: 'sm', icon: ['ui', 'loop'], title: 'Récolter et relancer cette recette automatiquement' })}</div>
             </div>`;
         })
         .join('')}</div>`;
@@ -303,7 +303,9 @@ function stockHtml() {
                     <div class="cf-ings-mini">${(c.ings || []).map(id => `<span class="cf-ing-tag">${ingIco(id)}<span>${esc(G.epicerieIngName(id))}</span></span>`).join('<span class="cf-sep">·</span>')}</div>`;
                 const again = `<div class="bb-again">
                     ${btn('Recomposer', { act: 'epLoad', data: { id: c.id }, kind: 'green', size: 'sm', icon: ['ui', 'loop'] })}
+                    ${btn('Planifier', { act: 'planEpicerie', data: { id: c.id }, kind: 'gold', size: 'sm', title: 'Planifier plusieurs bocaux' })}
                     ${n > 0 ? btn('Offrir', { act: 'epGiftOpen', data: { id: c.id }, size: 'sm', icon: ['ui', 'heart'] }) : ''}
+                    ${n > 0 && G.vaultOpen() ? btn('Au coffre', { act: 'vaultEp', data: { id: c.id }, size: 'sm', icon: ['ui', 'vault'] }) : ''}
                     <button class="fav-star${G.isEpicerieFav(c.id) ? ' on' : ''}" data-act="epFav" data-id="${c.id}" aria-label="Favori">${G.isEpicerieFav(c.id) ? '★' : '☆'}</button>
                     ${btn('Supprimer', { act: 'delEp', data: { id: c.id }, kind: 'red', size: 'sm' })}
                 </div>`;
@@ -317,7 +319,13 @@ function stockHtml() {
                     <div class="card-side">${side}</div>
                 </div>`;
             })
-            .join('')}</div>${pg.more}`
+            .join('')}</div>${pg.more}${
+            G.caveOpen()
+                ? `<div class="card"><div class="card-head">${ico(['ui', 'cave'], 'ico big')}<div class="card-main"><div class="card-title">Vieillissement balsamique en cave</div><div class="card-sub">Vos vinaigres maison vieillissent en fût à la cave jusqu’au rang « Vénérable » (×10 valeur). ${
+                      G.caveVinegars().length ? `${G.caveVinegars().length} recette${G.caveVinegars().length > 1 ? 's' : ''} prête${G.caveVinegars().length > 1 ? 's' : ''} en stock.` : 'Préparez un vinaigre pour l’affiner en fût.'
+                  }</div></div><div class="card-side">${btn('Aller à la cave', { act: 'epCave', kind: 'gold', size: 'sm', icon: ['ui', 'cave'] })}</div></div></div>`
+                : ''
+        }`
     );
 }
 
@@ -557,9 +565,14 @@ export function setupEpicerie() {
         },
         epStart: (el, d) => G.startEpicerie(d.k),
         epCare: (el, d) => G.careEpicerieJar(+d.i),
+        epLoop: (el, d) => G.toggleEpicerieLoop(+d.i),
         epCollect: (el, d) => G.collectEpicerieJar(+d.i),
         epCollectAll: () => G.collectAllEpicerieJars(),
         sellEp: (el, d) => G.sellEpicerie(d.id, +d.n, el),
+        vaultEp: (el, d) => {
+            if (G.vaultPutEpicerie(d.id)) toast('Création d’épicerie rangée au coffre-fort !', ['ui', 'vault']);
+        },
+        epCave: () => go('machines/cave'),
         delEp: (el, d) => {
             if (!confirmTap('delEp' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
             G.deleteEpicerie(d.id);

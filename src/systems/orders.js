@@ -6,6 +6,7 @@ import { pkTransportOk, pkReq, pkEstimate, pkHave, pullPk } from './maison.js';
 import { pfTransportOk, pfReq, pfEstimate, pfHave, pullPf } from './perfume.js';
 import { cfTransportOk, cfReq, cfEstimate, cfHave, pullCf } from './confiserie.js';
 import { brTransportOk, brReq, brEstimate, brHave, pullBr } from './brewery.js';
+import { epTransportOk, epReq, epEstimate, epHave, pullEp } from './epicerie.js';
 import { islandOpen } from './island.js';
 import { oasisOpen } from './oasis.js';
 import { nordOpen } from './nord.js';
@@ -269,9 +270,11 @@ export const itemHave = x =>
             ? cfHave(x.cf)
             : x.br
               ? brHave(x.br)
-              : x.q
-                ? haveQ(x.id, x.q)
-                : state.inventory[x.id] || 0;
+              : x.ep
+                ? epHave(x.ep)
+                : x.q
+                  ? haveQ(x.id, x.q)
+                  : state.inventory[x.id] || 0;
 export const hasAll = items => items.every(x => itemHave(x) >= x.qty);
 export const checkQuestReady = q => isOpen(q) && hasAll(q.items);
 
@@ -281,6 +284,7 @@ export function payItems(items) {
         else if (x.pf) pullPf(x.pf, x.qty);
         else if (x.cf) pullCf(x.cf, x.qty);
         else if (x.br) pullBr(x.br, x.qty);
+        else if (x.ep) pullEp(x.ep, x.qty);
         else if (x.q) takeQ(x.id, x.qty, x.q);
         else {
             state.inventory[x.id] -= x.qty;
@@ -382,7 +386,9 @@ const TRAIN_PK = 0.35,
     TRAIN_CF = 0.35,
     TRAIN_CF_PAY = 1.75,
     TRAIN_BR = 0.35,
-    TRAIN_BR_PAY = 1.7;
+    TRAIN_BR_PAY = 1.7,
+    TRAIN_EP = 0.35,
+    TRAIN_EP_PAY = 1.75;
 // 1.106 : la valeur de marchandises demandée par wagon. Avant, elle grandissait en ligne droite (1 250 au niveau 60) alors que
 // la production de la ferme double tous les huit niveaux : un train plein ne pesait plus rien. Elle suit maintenant la production
 // (environ 600 au niveau 15, 5 000 au niveau 40, 30 000 au niveau 60), et un wagon peut demander jusqu'à 60 produits.
@@ -397,7 +403,9 @@ export const slotHave = sl =>
             ? cfHave(sl.cf) >= sl.qty
             : sl.br
               ? brHave(sl.br) >= sl.qty
-              : (state.inventory[sl.id] || 0) >= sl.qty;
+              : sl.ep
+                ? epHave(sl.ep) >= sl.qty
+                : (state.inventory[sl.id] || 0) >= sl.qty;
 export const trainOpen = () => projectDone('station');
 // chaque cheval fait revenir le train 10 % plus tôt (30 % au plus)
 export const trainAway = () => TRAIN_AWAY * (1 - Math.min(0.3, 0.1 * state.animals.filter(a => a.type === 'horse' && isAdult(a)).length));
@@ -441,6 +449,12 @@ function makeSpecialtyWagon(kind, mult) {
         const gold = round5(cfEstimate(cf) * qty * TRAIN_CF_PAY * mult);
         return { id: 'confCustom', cf, qty, mult, loaded: false, gold, xp: Math.max(5, Math.round(gold * BALANCE.truckXp * xpBonus() * 2)), mat: Math.random() < 0.5 ? pickRand(RARE) : null };
     }
+    if (kind === 'ep') {
+        const ep = epReq();
+        const qty = 2 + Math.floor(Math.random() * 3);
+        const gold = round5(epEstimate(ep) * qty * TRAIN_EP_PAY * mult);
+        return { id: 'epicerieCustom', ep, qty, mult, loaded: false, gold, xp: Math.max(5, Math.round(gold * BALANCE.truckXp * xpBonus() * 2)), mat: Math.random() < 0.5 ? pickRand(RARE) : null };
+    }
     const br = brReq();
     const qty = 2 + Math.floor(Math.random() * 3);
     const gold = round5(brEstimate(br) * qty * TRAIN_BR_PAY * mult);
@@ -479,12 +493,13 @@ function makeTruck() {
             mat: Math.random() < 0.25 ? pickRand(RARE) : null,
         };
     });
-    // 1.104.1, 1.146 & 1.183 : jusqu'à deux wagons d'ateliers spécialisés (paquets, parfums, confiseries, brasserie)
+    // 1.104.1, 1.146, 1.183 & 1.189 : jusqu'à deux wagons d'ateliers spécialisés (paquets, parfums, confiseries, brasserie, épicerie)
     const specPool = [];
     if (pkTransportOk()) specPool.push(['pk', TRAIN_PK]);
     if (pfTransportOk()) specPool.push(['pf', TRAIN_PF]);
     if (cfTransportOk()) specPool.push(['cf', TRAIN_CF]);
     if (brTransportOk()) specPool.push(['br', TRAIN_BR]);
+    if (epTransportOk()) specPool.push(['ep', TRAIN_EP]);
     if (specPool.length) {
         const first = pickRand(specPool);
         if (Math.random() < Math.min(0.65, first[1] + (specPool.length - 1) * 0.1)) {
@@ -496,7 +511,7 @@ function makeTruck() {
             }
         }
     }
-    const isSpec = sl => !!(sl.pk || sl.pf || sl.cf || sl.br);
+    const isSpec = sl => !!(sl.pk || sl.pf || sl.cf || sl.br || sl.ep);
     const sum = slots.reduce((a, sl) => a + sl.gold, 0);
     const xpSum = slots.reduce((a, sl) => a + (isSpec(sl) ? sl.xp / 2 : sl.xp), 0);
     Object.assign(t, {
@@ -547,11 +562,15 @@ export function loadSlot(k, at) {
         const val = pullBr(sl.br, sl.qty);
         sl.gold = round5(val * TRAIN_BR_PAY * (sl.mult || 1));
         sl.xp = Math.max(5, Math.round(sl.gold * BALANCE.truckXp * xpBonus() * 2));
+    } else if (sl.ep) {
+        const val = pullEp(sl.ep, sl.qty);
+        sl.gold = round5(val * TRAIN_EP_PAY * (sl.mult || 1));
+        sl.xp = Math.max(5, Math.round(sl.gold * BALANCE.truckXp * xpBonus() * 2));
     } else {
         state.inventory[sl.id] -= sl.qty;
         clampQuality(sl.id);
     }
-    if (sl.pk || sl.pf || sl.cf || sl.br) {
+    if (sl.pk || sl.pf || sl.cf || sl.br || sl.ep) {
         t.gold = round5(t.slots.reduce((a, x) => a + x.gold, 0) * 0.5);
     }
     sl.loaded = true;
@@ -623,11 +642,12 @@ export function balloonTick() {
                 prestige = true;
             }
         }
-        // 3e ligne : parfois une création d'atelier (parfum, confiserie ou cuvée d'abbaye)
+        // 3e ligne : parfois une création d'atelier (parfum, confiserie, cuvée d'abbaye ou épicerie fine)
         const craftPool = [];
         if (pfTransportOk()) craftPool.push('pf');
         if (cfTransportOk()) craftPool.push('cf');
         if (brTransportOk()) craftPool.push('br');
+        if (epTransportOk()) craftPool.push('ep');
         if (craftPool.length && Math.random() < 0.55) {
             const cKind = pickRand(craftPool);
             if (cKind === 'pf') {
@@ -638,6 +658,10 @@ export function balloonTick() {
                 const cf = cfReq();
                 const qty = 1 + Math.floor(Math.random() * 2);
                 items[2] = { id: 'confCustom', cf, qty, est: Math.round(cfEstimate(cf) * 1.65) };
+            } else if (cKind === 'ep') {
+                const ep = epReq();
+                const qty = 1 + Math.floor(Math.random() * 2);
+                items[2] = { id: 'epicerieCustom', ep, qty, est: Math.round(epEstimate(ep) * 1.65) };
             } else {
                 const br = brReq();
                 const qty = 1 + Math.floor(Math.random() * 2);
@@ -680,7 +704,7 @@ export function sendBalloon(at) {
     if (b.status !== 'here' || !hasAll(b.items)) return false;
     let totalGold = b.gold;
     // Si la nacelle contient une création artisanale, on recalcule sa part sur la valeur réelle prélevée
-    const hasSpec = b.items.some(x => x.pf || x.cf || x.br || x.pk);
+    const hasSpec = b.items.some(x => x.pf || x.cf || x.br || x.ep || x.pk);
     if (hasSpec) {
         let stdVal = 0;
         let specVal = 0;
@@ -688,6 +712,7 @@ export function sendBalloon(at) {
             if (x.pf) specVal += pullPf(x.pf, x.qty) * 1.65;
             else if (x.cf) specVal += pullCf(x.cf, x.qty) * 1.65;
             else if (x.br) specVal += pullBr(x.br, x.qty) * 1.6;
+            else if (x.ep) specVal += pullEp(x.ep, x.qty) * 1.65;
             else if (x.pk) specVal += pullPk(x.pk, x.qty) * 1.6;
             else {
                 if (x.q) takeQ(x.id, x.qty, x.q);

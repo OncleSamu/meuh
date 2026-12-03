@@ -154,11 +154,11 @@ export function reservedQty(id) {
     state.quests.forEach(q => {
         if (isOpen(q)) q.items.forEach(x => x.id === id && (n += x.qty));
     });
-    if (state.balloon.status === 'here') state.balloon.items.forEach(x => !x.pk && !x.pf && !x.cf && !x.br && x.id === id && (n += x.qty));
+    if (state.balloon.status === 'here') state.balloon.items.forEach(x => !x.pk && !x.pf && !x.cf && !x.br && !x.ep && x.id === id && (n += x.qty));
     if (state.boat && state.boat.status === 'here')
-        (state.boat.items || []).forEach(cr => !cr.loaded && !cr.pk && !cr.pf && !cr.cf && !cr.br && cr.id === id && (n += cr.qty));
+        (state.boat.items || []).forEach(cr => !cr.loaded && !cr.pk && !cr.pf && !cr.cf && !cr.br && !cr.ep && cr.id === id && (n += cr.qty));
     if (cargoHere() && state.cargo && !state.cargo.done)
-        (state.cargo.holds || []).forEach(h => !h.pk && !h.pf && !h.cf && !h.br && h.got < h.qty && h.id === id && (n += h.qty - h.got));
+        (state.cargo.holds || []).forEach(h => !h.pk && !h.pf && !h.cf && !h.br && !h.ep && h.got < h.qty && h.id === id && (n += h.qty - h.got));
     if (armandHere()) {
         for (let i = 0; i < armandSlots(); i++) {
             const o = armandOrder(i);
@@ -171,7 +171,7 @@ export function reservedQty(id) {
     n += planReserve(id); // 1.133 : le plan de production
     if (state.truck.status === 'here')
         state.truck.slots.forEach(sl => {
-            if (!sl.loaded && !sl.pk && !sl.pf && !sl.cf && !sl.br && sl.id === id) n += sl.qty;
+            if (!sl.loaded && !sl.pk && !sl.pf && !sl.cf && !sl.br && !sl.ep && sl.id === id) n += sl.qty;
         });
     if (eventActive())
         state.event.goals.forEach(x => {

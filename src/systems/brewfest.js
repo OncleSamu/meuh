@@ -16,18 +16,24 @@ export const fest = () => {
     B.fest = B.fest && typeof B.fest === 'object' ? B.fest : null;
     return B.fest;
 };
-export const festTheme = (k = seasonKey()) => BREWFEST.themes[((k % 4) + 4) % 4];
+export const festTheme = (k = seasonKey()) => {
+    const n = BREWFEST.themes.length;
+    return BREWFEST.themes[((k % n) + n) % n];
+};
 export const festNoteName = () => NOTES[festTheme().note];
 
-// la note d'une bière pour le thème de la saison : { total, stars, theme, rank }
+// la note d'une boisson pour le thème de la saison : { total, stars, theme, rank, drink }
 export function festScore(bid) {
     const b = beerOf(bid);
     if (!b) return null;
     const W = BREWFEST.w;
+    const th = festTheme();
     const stars = (b.stars || 0) * W.star;
-    const theme = beerNote(b) === festTheme().note ? W.theme : 0;
+    const theme = beerNote(b) === th.note ? W.theme : 0;
     const rank = beerPutQuality(bid, 1) * W.rank;
-    return { total: stars + theme + rank, stars, theme, rank };
+    const kind = b.sake ? 'sake' : b.cider ? 'cider' : b.mead ? 'mead' : 'beer';
+    const drink = th.drink && th.drink === kind ? W.drink || 2 : 0;
+    return { total: Math.min(20, stars + theme + rank + drink), stars, theme, rank, drink };
 }
 export const festCandidates = () =>
     myBeers()

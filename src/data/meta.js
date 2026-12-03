@@ -80,6 +80,10 @@ export const ACHIEVEMENTS = [
     { id: 'sakes', name: 'Maître toji', desc: 'Brasser {n} bouteille{s} de saké', icon: ['ui', 'sake'], tiers: [6, 100, 800] },
     { id: 'campGuests', name: 'Hôte de la vallée', desc: 'Accueillir {n} campeur{s} au camping', icon: ['ui', 'tent'], tiers: [5, 35, 150] },
     { id: 'familyMeals', name: 'Grande tablée', desc: 'Partager {n} repas de famille', icon: ['ui', 'fmHome'], tiers: [3, 20, 80] },
+    // 1.189 : L'Épicerie fine
+    { id: 'epiceries', name: 'Maître épicier', desc: 'Préparer {n} création{s} d’épicerie fine', icon: ['ui', 'epicerie'], tiers: [12, 120, 1000] },
+    { id: 'epicerieOrders', name: 'Comptoir aux épices', desc: 'Livrer {n} commande{s} d’épicerie fine', icon: ['ui', 'epicerie'], tiers: [5, 25, 80] },
+    { id: 'epicerieClassics', name: 'Carnet de l’épicier', desc: 'Découvrir {n} Grand{s} Classique{s} d’épicerie fine', icon: ['ui', 'epicerie'], tiers: [3, 12, 24], calc: true },
 ];
 
 // ---------------- Compétences ----------------

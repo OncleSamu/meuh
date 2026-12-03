@@ -8,14 +8,15 @@ import { toast } from '../../core/bus.js';
 import { VILLAGERS } from '../../data/village.js';
 import { BREW, CLIENT, DECORS, DECOR_COST, DECOR_PATIENCE, SALON, FAVORITE, CARTE } from '../../data/counter.js';
 import { salonScene } from '../../art/village/salon.js';
+import { epicerieSvg } from '../../art/epicerie.js';
 import * as G from '../../systems/index.js';
-import { blocks, actions } from '../dom.js';
+import { blocks, actions, esc } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
 import { btn, bar, hint, segmented, section, hearts, costRow } from '../kit.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { openBrew } from '../brew.js';
-import { openSheet, defineSheet } from '../sheets.js';
+import { openSheet, closeSheet, defineSheet } from '../sheets.js';
 import { page, searchBox, queryOf, matchQ } from '../pager.js';
 
 const tab = () => ui.sel.counterTab || 'salon';
@@ -52,14 +53,17 @@ function seatCard(s, i) {
     const have = state.inventory[s.drink] || 0;
     const ok = G.counterCanBrew(s.drink);
     const fav = G.counterFavorite(s.vid) === s.drink;
-    const price = Math.round(G.sellPrice(s.drink) * CLIENT.premium * (1 + CLIENT.heart * G.heartsOf(s.vid)));
+    const sp = G.counterSpice();
+    const price = Math.round(
+        G.sellPrice(s.drink) * CLIENT.premium * (1 + CLIENT.heart * G.heartsOf(s.vid)) * (sp ? 1 + G.counterSpiceBonus(sp) : 1),
+    );
     return `<div class="cseat">
         <div class="avatar sm">${art('villager', s.vid)}</div>
         <div class="card-main">
             <div class="cs-name"><b>${v.name}</b>${hearts(G.heartsOf(s.vid))}${fav ? `<span class="cs-fav" title="Sa boisson préférée">${ico(['ui', 'heart'])}</span>` : ''}</div>
             <div class="cs-order">${ico(['item', s.drink])}<span>${ITEMS[s.drink].name}</span></div>
             ${bar(0, 'thin cs-pat', `seat:${i}`)}
-            <small>${fmt(price)} ${COIN()} à 1 étoile, plus avec une belle note</small>
+            <small>${fmt(price)} ${COIN()} à 1 étoile${sp ? ' (assaisonné)' : ''}, plus avec une belle note</small>
             <div class="cs-acts">
                 ${btn('Préparer', { act: 'seatBrew', data: { id: s.drink, vid: s.vid }, kind: 'gold', size: 'sm', disabled: !ok, icon: ['ui', 'clock'] })}
                 ${have ? btn(`Du stock ×${have}${stockQ(s.drink) ? ` ${qStar(stockQ(s.drink))}` : ''}`, { act: 'seatStock', data: { i }, kind: 'green', size: 'sm' }) : ''}
@@ -82,6 +86,39 @@ function carteHtml() {
         carte.length ? `Les clients y commandent surtout, et la paient ${Math.round(CARTE.pay * 100)} % plus cher.` : 'Choisissez jusqu’à quatre boissons : les clients les commanderont surtout, et les habitués viendront pour leur préférée.'
     }</div></div>${btn(carte.length ? 'Changer' : 'Composer', { act: 'open', data: { sheet: 'carte' }, size: 'sm' })}</div>${carte.length ? `<div class="carte-items">${cells}</div>` : ''}</div>`;
 }
+// 1.189 : assaisonnement du comptoir avec une création d'Épicerie fine (5 services parfumés)
+function spiceHtml() {
+    if (!G.epicerieOpen() && !G.counterSpice()) return '';
+    const sp = G.counterSpice();
+    const ep = sp ? G.epicerieOf(sp.eid) : null;
+    const pct = sp ? Math.round(G.counterSpiceBonus(sp) * 100) : 0;
+    const hasStock = G.myEpiceries().some(c => G.epicerieStock(c.id) > 0);
+    return `<div class="card carte-card"><div class="cut-row"><div class="card-head" style="margin:0">${
+        ep ? `<span class="pc-art" style="width:40px;height:40px">${epicerieSvg(ep, 'sm')}</span>` : ico(['ui', 'epicerie'], 'ico big')
+    }<div class="card-main"><div class="card-title">${
+        sp ? `Assaisonnement : ${esc(sp.name)}` : 'Assaisonnement d’Épicerie fine'
+    }</div><div class="card-sub">${
+        sp
+            ? `${sp.left} service${sp.left > 1 ? 's' : ''} restant${sp.left > 1 ? 's' : ''} · +${pct} % paiement & +2 amitié par client`
+            : 'Posez un pot d’Épicerie fine sur le comptoir : 5 services parfumés (+25 % à +40 % paiement & +2 amitié).'
+    }</div></div></div>${btn(sp ? 'Changer' : 'Poser un pot', { act: 'open', data: { sheet: 'counterSpice' }, size: 'sm', kind: sp ? '' : 'gold', disabled: !hasStock })}</div></div>`;
+}
+defineSheet('counterSpice', {
+    title: 'Assaisonner le comptoir',
+    render() {
+        const list = G.myEpiceries()
+            .filter(c => G.epicerieStock(c.id) > 0)
+            .sort((a, b) => (b.stars || 1) - (a.stars || 1) || (b.cuvee ? 1 : 0) - (a.cuvee ? 1 : 0) || (b.value || 0) - (a.value || 0));
+        if (!list.length)
+            return '<p class="empty">Aucune création d’Épicerie fine en stock. Préparez un mélange d’épices, un sel, un vinaigre ou une huile dans Atelier › Épicerie.</p>';
+        return `${hint('Consomme 1 unité de votre stock pour parfumer les 5 prochains clients servis au salon (+25 % à +40 % paiement et +2 amitié).')}<div class="pick-grid">${list
+            .map(c => {
+                const pct = Math.round((0.2 + 0.05 * (c.stars || 1) + (c.cuvee ? 0.05 : 0)) * 100);
+                return `<button class="pick-cell" data-act="setCounterSpice" data-id="${c.id}"><span class="pc-art">${epicerieSvg(c, 'sm')}</span><b>${esc(c.name)}</b><small>×${G.epicerieStock(c.id)} · +${pct} %${c.cuvee ? ' · Cuvée' : ''}</small></button>`;
+            })
+            .join('')}</div>`;
+    },
+});
 defineSheet('carte', {
     title: 'La carte du salon',
     render() {
@@ -109,6 +146,7 @@ function salonHtml() {
         <div class="card-title">Salon · ${d.seats} places</div>
         <div class="card-sub">Clients servis aujourd’hui : ${C.served}/${CLIENT.daily(C.lvl)} · pourboires ${C.tips}/${CLIENT.tipMax}</div></div></div>
         ${carteHtml()}
+        ${spiceHtml()}
         ${rows.join('')}
         ${hint('Les clients ne s’impatientent que lorsque vous êtes ici ; pendant votre absence, trois au plus s’installent et vous attendent. Un client paie plus que le marché ; une belle note et les cœurs d’amitié augmentent le prix.')}`;
 }
@@ -278,5 +316,6 @@ export function setupCounter() {
         upSalon: () => G.upgradeSalon(),
         buyDecor: (el, d) => G.buyDecor(d.id),
         carteToggle: (el, d) => G.toggleCarte(d.id),
+        setCounterSpice: (el, d) => G.setCounterSpice(d.id) && closeSheet('counterSpice'),
     });
 }

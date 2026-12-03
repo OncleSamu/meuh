@@ -148,7 +148,7 @@ function train() {
         return `<div class="card away">${ico(['ui', 'trainIcon'], 'ico big')}<div class="card-main"><div class="card-title">Train de marchandises</div><div class="card-sub">Prochain passage dans ${timer(t.arriveAt, 'b')}</div></div></div>`;
     const wagons = t.slots
         .map((sl, k) => {
-            const isSpec = !!(sl.pk || sl.pf || sl.cf || sl.br);
+            const isSpec = !!(sl.pk || sl.pf || sl.cf || sl.br || sl.ep);
             const have = sl.pk
                     ? G.pkHave(sl.pk)
                     : sl.pf
@@ -157,9 +157,11 @@ function train() {
                         ? G.cfHave(sl.cf)
                         : sl.br
                           ? G.brHave(sl.br)
-                          : state.inventory[sl.id] || 0,
+                          : sl.ep
+                            ? G.epHave(sl.ep)
+                            : state.inventory[sl.id] || 0,
                 ok = have >= sl.qty;
-            // 1.104.1 : paquets ; 1.146 : parfums ; 1.183 : confiseries et boissons de la brasserie
+            // 1.104.1 : paquets ; 1.146 : parfums ; 1.183 : confiseries & brasserie ; 1.189 : épicerie fine
             const goBtn = sl.pk
                 ? `<button class="wagon-load go" data-act="pkGoShelf" aria-label="${esc(G.pkReqTxt(sl.pk))}">${ico(['ui', 'maison'])}<b>×${sl.qty}</b>${G.pkReqTag(sl.pk) ? `<i class="wagon-tag">${esc(G.pkReqTag(sl.pk))}</i>` : ''}</button>`
                 : sl.pf
@@ -168,7 +170,9 @@ function train() {
                     ? `<button class="wagon-load go" data-act="cfGoAtelier" aria-label="${esc(G.cfReqTxt(sl.cf))}">${ico(['ui', 'confiserie'])}<b>×${sl.qty}</b>${G.cfReqTag(sl.cf) ? `<i class="wagon-tag">${esc(G.cfReqTag(sl.cf))}</i>` : ''}</button>`
                     : sl.br
                       ? `<button class="wagon-load go" data-act="brGoAtelier" aria-label="${esc(G.brReqTxt(sl.br))}">${ico(['ui', 'beer'])}<b>×${sl.qty}</b>${G.brReqTag(sl.br) ? `<i class="wagon-tag">${esc(G.brReqTag(sl.br))}</i>` : ''}</button>`
-                      : `<button class="wagon-load go" data-act="produce" data-id="${sl.id}" aria-label="Aller produire">${ico(['item', sl.id])}<b>×${sl.qty}</b></button>`;
+                      : sl.ep
+                        ? `<button class="wagon-load go" data-act="epGoAtelier" aria-label="${esc(G.epReqTxt(sl.ep))}">${ico(['ui', 'epicerie'])}<b>×${sl.qty}</b>${G.epReqTag(sl.ep) ? `<i class="wagon-tag">${esc(G.epReqTag(sl.ep))}</i>` : ''}</button>`
+                        : `<button class="wagon-load go" data-act="produce" data-id="${sl.id}" aria-label="Aller produire">${ico(['item', sl.id])}<b>×${sl.qty}</b></button>`;
             return `<div class="wagon${sl.loaded ? ' loaded' : ''}" data-anchor="wagon:${k}">
                 ${sl.loaded ? `<div class="wagon-load"><div class="crate">${art('ui', 'crate')}</div></div>` : goBtn}
                 <div class="wagon-spr">${SPR.wagon(WAGON_COLORS[k])}</div>
@@ -195,7 +199,7 @@ function cargoCard() {
         return `<div class="card away">${ico(['ui', 'plane'], 'ico big')}<div class="card-main"><div class="card-title">Avion-cargo</div><div class="card-sub">Prochain atterrissage dans ${timer(G.cargoArrive(), 'b')} · il vient toutes les 48 heures et reste 24 heures, même jeu fermé</div></div></div>`;
     const holds = c.holds
         .map((h, i) => {
-            const isSpec = !!(h.pk || h.pf || h.cf || h.br);
+            const isSpec = !!(h.pk || h.pf || h.cf || h.br || h.ep);
             const have = G.holdHave(h),
                 left = h.qty - h.got,
                 full = left <= 0;
@@ -207,7 +211,9 @@ function cargoCard() {
                     ? `<button class="hold-item" data-act="cfGoAtelier" aria-label="Atelier Confiserie">${ico(['ui', 'confiserie'], 'ico big')}</button>`
                     : h.br
                       ? `<button class="hold-item" data-act="brGoAtelier" aria-label="Brasserie d’Abbaye">${ico(['ui', 'beer'], 'ico big')}</button>`
-                      : `<button class="hold-item" data-act="produce" data-id="${h.id}" aria-label="Aller produire">${ico(['item', h.id], 'ico big')}</button>`;
+                      : h.ep
+                        ? `<button class="hold-item" data-act="epGoAtelier" aria-label="L’Épicerie fine">${ico(['ui', 'epicerie'], 'ico big')}</button>`
+                        : `<button class="hold-item" data-act="produce" data-id="${h.id}" aria-label="Aller produire">${ico(['item', h.id], 'ico big')}</button>`;
             const label = h.pk
                 ? esc(G.pkReqTxt(h.pk))
                 : h.pf
@@ -216,8 +222,10 @@ function cargoCard() {
                     ? esc(G.cfReqTxt(h.cf))
                     : h.br
                       ? esc(G.brReqTxt(h.br))
-                      : ITEMS[h.id].name;
-            const goAct = h.pk ? 'pkGoShelf' : h.pf ? 'pfGoAtelier' : h.cf ? 'cfGoAtelier' : h.br ? 'brGoAtelier' : 'produce';
+                      : h.ep
+                        ? esc(G.epReqTxt(h.ep))
+                        : ITEMS[h.id].name;
+            const goAct = h.pk ? 'pkGoShelf' : h.pf ? 'pfGoAtelier' : h.cf ? 'cfGoAtelier' : h.br ? 'brGoAtelier' : h.ep ? 'epGoAtelier' : 'produce';
             const goLbl = h.br ? 'Brasser' : isSpec ? 'Composer' : 'Produire';
             return `<div class="hold${full ? ' full' : ''}">${head}
                 <div class="hold-main"><b>${label}</b>${bar(h.got / h.qty)}<small>${fmt(h.got)} / ${fmt(h.qty)}${full ? '' : ` · ${fmt(have)} en stock${have ? ` · ${isSpec ? '≈ ' : ''}${fmt(G.holdPay(h, Math.min(have, left)))}${ico(['ui', 'coin'])}` : ''}`}</small></div>
@@ -444,10 +452,10 @@ function boatCard() {
 function balloonSpecLine(x) {
     const have = G.itemHave(x);
     const ok = have >= x.qty;
-    const ic = x.pf ? ['ui', 'perfume'] : x.cf ? ['ui', 'confiserie'] : x.br ? ['ui', 'beer'] : ['ui', 'maison'];
-    const name = x.pf ? G.pfReqTxt(x.pf) : x.cf ? G.cfReqTxt(x.cf) : x.br ? G.brReqTxt(x.br) : G.pkReqTxt(x.pk);
-    const where = x.pf ? 'Atelier du Parfumeur' : x.cf ? 'Atelier Confiserie' : x.br ? 'Brasserie d’Abbaye' : 'La Maison';
-    const act = x.pf ? 'pfGoAtelier' : x.cf ? 'cfGoAtelier' : x.br ? 'brGoAtelier' : 'pkGoShelf';
+    const ic = x.pf ? ['ui', 'perfume'] : x.cf ? ['ui', 'confiserie'] : x.br ? ['ui', 'beer'] : x.ep ? ['ui', 'epicerie'] : ['ui', 'maison'];
+    const name = x.pf ? G.pfReqTxt(x.pf) : x.cf ? G.cfReqTxt(x.cf) : x.br ? G.brReqTxt(x.br) : x.ep ? G.epReqTxt(x.ep) : G.pkReqTxt(x.pk);
+    const where = x.pf ? 'Atelier du Parfumeur' : x.cf ? 'Atelier Confiserie' : x.br ? 'Brasserie d’Abbaye' : x.ep ? 'L’Épicerie fine' : 'La Maison';
+    const act = x.pf ? 'pfGoAtelier' : x.cf ? 'cfGoAtelier' : x.br ? 'brGoAtelier' : x.ep ? 'epGoAtelier' : 'pkGoShelf';
     return `<${ok ? 'div' : 'button'} class="oline${ok ? ' ok' : ' go'}"${ok ? '' : ` data-act="${act}"`}>${ico(ic)}<span class="oline-main"><span>${esc(name)}</span><small>${where}</small></span><b>${Math.min(have, x.qty)} / ${x.qty}</b>${ok ? ico(['ui', 'check'], 'ico tick') : ico(['ui', 'arrow'], 'ico go-arrow')}</${ok ? 'div' : 'button'}>`;
 }
 
@@ -457,7 +465,7 @@ function balloonCard() {
     if (b.status !== 'here')
         return `<div class="card away">${ico(['ui', 'balloon'], 'ico big')}<div class="card-main"><div class="card-title">Montgolfière express</div><div class="card-sub">Elle revient dans ${timer(b.arriveAt, 'b')} · courrier léger de prestige (+2 Renom)</div></div></div>`;
     const ok = G.hasAll(b.items);
-    const lines = (b.items || []).map(x => (x.pf || x.cf || x.br || x.pk ? balloonSpecLine(x) : itemLine(x, G.itemHave(x)))).join('');
+    const lines = (b.items || []).map(x => (x.pf || x.cf || x.br || x.ep || x.pk ? balloonSpecLine(x) : itemLine(x, G.itemHave(x)))).join('');
     return `<div class="card delivery-card balloon-card here">
         <div class="delivery-art">${SPR.balloon()}</div>
         <div class="card-main">
@@ -481,6 +489,11 @@ function atelierSummary() {
         const ready = G.caveOrdersReady();
         const total = (state.cave.orders || []).length;
         if (total > 0 || ready > 0) list.push({ id: 'cave', name: 'La Cave', icon: ['ui', 'cave'], ready, total, path: 'machines/cave#orders' });
+    }
+    if (G.epicerieOpen() && state.epicerie) {
+        const ready = G.epicerieOrdersReadyCount();
+        const total = (state.epicerie.orders || []).length;
+        if (total > 0 || ready > 0) list.push({ id: 'epicerie', name: 'L’Épicerie fine', icon: ['ui', 'epicerie'], ready, total, path: 'machines/epicerie#orders' });
     }
     if (G.confOpen() && state.confiserie) {
         const ready = G.confOrdersReady();
@@ -844,6 +857,10 @@ export function setupOrders() {
         brGoAtelier: () => {
             closeSheet('hub');
             go('machines/brew');
+        },
+        epGoAtelier: () => {
+            closeSheet('hub');
+            go('machines/epicerie');
         },
         goAtelierOrders: (el, d) => {
             closeSheet('hub');

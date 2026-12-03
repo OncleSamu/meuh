@@ -116,6 +116,22 @@ export const PRESTIGE_COFFRETS = [
         match: (d, c, p) => (d.kind === 'mead' || d.kind === 'beer' || d.kind === 'cave') && (c.kind === 'berlingot' || c.kind === 'caramel') && ['epice', 'frais', 'boise'].includes(p.family),
     },
     {
+        id: 'tableTerroirs',
+        name: 'Coffret Table des Terroirs',
+        desc: 'Une cuvée, une confiserie et une création d’Épicerie fine aux terroirs croisés (2+ régions)',
+        mult: 2.85,
+        renom: 4,
+        match: (d, c, p) => p.kind === 'epicerie' && (p.terroirs || 1) >= 2,
+    },
+    {
+        id: 'gastronome',
+        name: 'Coffret du Gastronome',
+        desc: 'Une cuvée, une douceur et un pot ou flacon d’Épicerie fine',
+        mult: 2.7,
+        renom: 3,
+        match: (d, c, p) => p.kind === 'epicerie',
+    },
+    {
         id: 'terroirOr',
         name: 'Coffret Terroir d’Or',
         desc: 'L’alliance signature de trois grands ateliers de la vallée',

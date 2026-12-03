@@ -16,6 +16,19 @@ import { planCap } from './estate.js';
 import { brewOpen, ciderOpen, meadOpen, sakeOpen, beerOf, brewCost, brewTime, ingHave, ingBase, recipeOf, startBrew, vatReady, collectVat, ensureBrew, vatCount } from './brewery.js';
 import { perfumeOpen, perfumeOf, perfumeCost, perfumeNoteHave, startPerfume, perfumeVatReady, bottlePerfume, ensurePerfume, perfumeVatCount } from './perfume.js';
 import { confOpen, confOf, confCost, confIngHave, startConfById, collectConfKettle, ensureConf, confKettleCount } from './confiserie.js';
+import {
+    epicerieOpen,
+    epicerieOf,
+    epicerieBaseDef,
+    epicerieCost,
+    epicerieIngHave,
+    startEpicerieById,
+    collectEpicerieJar,
+    epicerieJarReady,
+    ensureEpicerie,
+    epicerieJarCount,
+} from './epicerie.js';
+import { EPICERIE_KINDS } from '../data/epicerie.js';
 import { projectOpen, projectDone, givenOf, storyOk } from './story.js';
 import { isOpen } from './orders.js';
 import { cargoHere } from './cargo.js';
@@ -46,13 +59,14 @@ export const brewPlannable = bid => {
     if (b.sake && !sakeOpen()) return false;
     return true;
 };
-// 1.186 : Parfums et Confiseries maison planifiables
+// 1.186 → 1.189 : Parfums, Confiseries et Épicerie fine maison planifiables
 export const perfumePlannable = pid => perfumeOpen() && !!perfumeOf(pid);
 export const confPlannable = cid => confOpen() && !!confOf(cid);
+export const epiceriePlannable = eid => epicerieOpen() && !!epicerieOf(eid);
 const outQty = id => (RECIPES[id] && RECIPES[id].outQty) || 1;
 const slotsOf = type => state.machines.filter(m => m.type === type).length * Math.max(1, Math.min(2, machineSlots(type)));
 
-// normalise un plan (ancien format plat unique ou nouveau format multi-produits / bière / parfum / confiserie) en liste d'entrées
+// normalise un plan (ancien format plat unique ou nouveau format multi-produits / bière / parfum / confiserie / épicerie) en liste d'entrées
 export function planEntries(p = planOf()) {
     if (!p) return [];
     if (Array.isArray(p.items) && p.items.length) return p.items;
@@ -61,7 +75,8 @@ export function planEntries(p = planOf()) {
 const isBeerEntry = e => e && e.kind === 'beer';
 const isPerfumeEntry = e => e && e.kind === 'perfume';
 const isConfEntry = e => e && e.kind === 'conf';
-const isCustomEntry = e => isBeerEntry(e) || isPerfumeEntry(e) || isConfEntry(e);
+const isEpicerieEntry = e => e && e.kind === 'epicerie';
+const isCustomEntry = e => isBeerEntry(e) || isPerfumeEntry(e) || isConfEntry(e) || isEpicerieEntry(e);
 const beerCostOf = bid => {
     const b = beerOf(bid);
     return b ? brewCost(b.malt, b.hop, b.ings) : {};
@@ -74,7 +89,19 @@ const confCostOf = cid => {
     const c = confOf(cid);
     return c ? confCost(c.base, c.ings || []) : {};
 };
-// résumé sûr pour l'interface et le récapitulatif d'absence (plat unique, bière, parfum, confiserie, ou commande multi-produits)
+const epicerieCostOf = eid => {
+    const ep = epicerieOf(eid);
+    if (!ep) return {};
+    const base = epicerieBaseDef(ep.kind, ep.base);
+    return base ? epicerieCost(base, ep.ings || []).items : {};
+};
+const epicerieCoinsOf = eid => {
+    const ep = epicerieOf(eid);
+    if (!ep) return 0;
+    const base = epicerieBaseDef(ep.kind, ep.base);
+    return (base && base.coins) || 0;
+};
+// résumé sûr pour l'interface et le récapitulatif d'absence (plat unique, bière, parfum, confiserie, épicerie, ou commande multi-produits)
 export function planInfo(p = planOf()) {
     if (!p) return null;
     const list = planEntries(p);
@@ -104,6 +131,14 @@ export function planInfo(p = planOf()) {
             return {
                 icon: ['ui', 'confiserie'],
                 title: `${e.n} chaudron${e.n > 1 ? 's' : ''} · ${cf ? cf.name : 'confiserie maison'}`,
+                multi: false,
+            };
+        }
+        if (isEpicerieEntry(e)) {
+            const ep = epicerieOf(e.eid);
+            return {
+                icon: ['ui', 'epicerie'],
+                title: `${e.n} ${e.n > 1 ? 'bocaux' : 'bocal'} · ${ep ? ep.name : 'épicerie fine'}`,
                 multi: false,
             };
         }
@@ -177,6 +212,13 @@ export function treeForEntries(entries, extraRaws = []) {
             const ekids = Object.entries(cost).map(([k, q]) => planTree(k, q * left, pool, 1));
             kids.push(...ekids);
             targets.push({ kind: 'conf', cid: e.cid, make: left });
+        } else if (isEpicerieEntry(e)) {
+            const ep = epicerieOf(e.eid);
+            if (!ep) continue;
+            const cost = epicerieCostOf(e.eid);
+            const ekids = Object.entries(cost).map(([k, q]) => planTree(k, q * left, pool, 1));
+            kids.push(...ekids);
+            targets.push({ kind: 'epicerie', eid: e.eid, make: left });
         } else if (RECIPES[e.id]) {
             const r = RECIPES[e.id];
             const ekids = Object.entries(r.ing).map(([k, q]) => planTree(k, q * left, pool, 1));
@@ -197,11 +239,12 @@ export function planNow() {
     if (list.length === 1 && !isCustomEntry(list[0]) && !(p.raws && p.raws.length)) return rootFor(list[0].id, list[0].n - list[0].queued);
     return treeForEntries(list, p.raws);
 }
-// avant de lancer : ce que coûterait un plat, une bière, un parfum, une confiserie, ou une liste d'entrées
+// avant de lancer : ce que coûterait un plat, une bière, un parfum, une confiserie, une épicerie fine, ou une liste d'entrées
 export const prodPreview = (id, n) => planSummary(rootFor(id, n));
 export const beerPreview = (bid, n) => planSummary(treeForEntries([{ kind: 'beer', bid, n, queued: 0 }]));
 export const perfumePlanPreview = (pid, n) => planSummary(treeForEntries([{ kind: 'perfume', pid, n, queued: 0 }]));
 export const confPlanPreview = (cid, n) => planSummary(treeForEntries([{ kind: 'conf', cid, n, queued: 0 }]));
+export const epiceriePlanPreview = (eid, n) => planSummary(treeForEntries([{ kind: 'epicerie', eid, n, queued: 0 }]));
 export const prodMultiPreview = (entries, extraRaws = []) => planSummary(treeForEntries(entries, extraRaws));
 
 const walk = (node, fn) => {
@@ -224,7 +267,7 @@ export function planSummary(tree = planNow()) {
         }),
     );
     const list = Object.entries(steps).map(([id, n]) => ({ id, n, machine: RECIPES[id].machine }));
-    // une estimation : le temps de la machine la plus chargée, plus les produits finaux (ou cuves/chaudrons)
+    // une estimation : le temps de la machine la plus chargée, plus les produits finaux (ou cuves/chaudrons/bocaux)
     const load = {};
     list.forEach(s => (load[s.machine] = (load[s.machine] || 0) + (recipeTime(s.id) * s.n) / Math.max(1, slotsOf(s.machine))));
     let finTime = 0;
@@ -233,6 +276,7 @@ export function planSummary(tree = planNow()) {
         let vatTime = 0;
         let perfTime = 0;
         let confTime = 0;
+        let epTime = 0;
         for (const t of tree.targets) {
             if (t.kind === 'beer') {
                 const b = beerOf(t.bid);
@@ -241,12 +285,16 @@ export function planSummary(tree = planNow()) {
                 perfTime += (3600 * t.make) / Math.max(1, perfumeVatCount());
             } else if (t.kind === 'conf') {
                 confTime += (420 * t.make) / Math.max(1, confKettleCount());
+            } else if (t.kind === 'epicerie') {
+                const ep = epicerieOf(t.eid);
+                const sec = ep && EPICERIE_KINDS[ep.kind] ? EPICERIE_KINDS[ep.kind].time / 1000 : 360;
+                epTime += (sec * t.make) / Math.max(1, epicerieJarCount());
             } else {
                 const fin = RECIPES[t.id];
                 if (fin) finLoad[fin.machine] = (finLoad[fin.machine] || 0) + (recipeTime(t.id) * t.make) / Math.max(1, slotsOf(fin.machine));
             }
         }
-        finTime = Math.max(vatTime, perfTime, confTime, 0, ...Object.values(finLoad));
+        finTime = Math.max(vatTime, perfTime, confTime, epTime, 0, ...Object.values(finLoad));
     } else if (tree.id && RECIPES[tree.id]) {
         const fin = RECIPES[tree.id];
         finTime = (recipeTime(tree.id) * tree.make) / Math.max(1, slotsOf(fin.machine));
@@ -330,7 +378,22 @@ export function startConfPlan(cid, n) {
     planTick(true);
     return true;
 }
-// lance un plan multi-produits (plats, bières, parfums, confiseries) ; hors commande, limité par le Tableau d'intendance du domaine
+export function startEpiceriePlan(eid, n) {
+    if (!epiceriePlannable(eid) || !(n > 0)) return false;
+    const qty = Math.min(PLAN_MAX, Math.round(n));
+    state.plan = {
+        id: 'epicerie:' + eid,
+        n: qty,
+        queued: 0,
+        at: now(),
+        items: [{ kind: 'epicerie', eid, n: qty, queued: 0 }],
+    };
+    resCache = null;
+    sfx('click');
+    planTick(true);
+    return true;
+}
+// lance un plan multi-produits (plats, bières, parfums, confiseries, épicerie fine) ; hors commande, limité par le Tableau d'intendance du domaine
 export function startMultiPlan(entries, opts = {}) {
     if (!Array.isArray(entries) || !entries.length) return false;
     const merged = [];
@@ -355,6 +418,12 @@ export function startMultiPlan(entries, opts = {}) {
             const prev = merged.find(x => x.kind === 'conf' && x.cid === cid);
             if (prev) prev.n = Math.min(PLAN_MAX, prev.n + qty);
             else merged.push({ kind: 'conf', cid, n: qty, queued: 0 });
+        } else if (raw.kind === 'epicerie' || raw.eid) {
+            const eid = raw.eid || raw.id;
+            if (!epiceriePlannable(eid)) continue;
+            const prev = merged.find(x => x.kind === 'epicerie' && x.eid === eid);
+            if (prev) prev.n = Math.min(PLAN_MAX, prev.n + qty);
+            else merged.push({ kind: 'epicerie', eid, n: qty, queued: 0 });
         } else {
             if (!plannable(raw.id)) continue;
             const prev = merged.find(x => x.kind === 'recipe' && x.id === raw.id);
@@ -371,7 +440,16 @@ export function startMultiPlan(entries, opts = {}) {
     const first = items[0];
     const total = items.reduce((a, x) => a + x.n, 0);
     state.plan = {
-        id: first.kind === 'beer' ? 'beer:' + first.bid : first.kind === 'perfume' ? 'perfume:' + first.pid : first.kind === 'conf' ? 'conf:' + first.cid : first.id,
+        id:
+            first.kind === 'beer'
+                ? 'beer:' + first.bid
+                : first.kind === 'perfume'
+                  ? 'perfume:' + first.pid
+                  : first.kind === 'conf'
+                    ? 'conf:' + first.cid
+                    : first.kind === 'epicerie'
+                      ? 'epicerie:' + first.eid
+                      : first.id,
         n: total,
         queued: 0,
         at: now(),
@@ -420,7 +498,7 @@ export function orderPlanData(kind, ref) {
         if (!t || t.status !== 'here') return null;
         return buildOrderPlan(
             'Train de marchandises',
-            t.slots.filter(sl => !sl.loaded && !sl.pk && !sl.pf && !sl.cf && !sl.br).map(sl => ({ id: sl.id, qty: sl.qty })),
+            t.slots.filter(sl => !sl.loaded && !sl.pk && !sl.pf && !sl.cf && !sl.br && !sl.ep).map(sl => ({ id: sl.id, qty: sl.qty })),
         );
     }
     if (kind === 'balloon') {
@@ -428,7 +506,7 @@ export function orderPlanData(kind, ref) {
         if (!b || b.status !== 'here') return null;
         return buildOrderPlan(
             'Montgolfière',
-            (b.items || []).filter(x => !x.pk && !x.pf && !x.cf && !x.br),
+            (b.items || []).filter(x => !x.pk && !x.pf && !x.cf && !x.br && !x.ep),
         );
     }
     if (kind === 'boat') {
@@ -436,7 +514,7 @@ export function orderPlanData(kind, ref) {
         if (!b || b.status !== 'here') return null;
         return buildOrderPlan(
             'Bateau de livraison',
-            (b.items || []).filter(cr => !cr.loaded && !cr.pk && !cr.pf && !cr.cf && !cr.br),
+            (b.items || []).filter(cr => !cr.loaded && !cr.pk && !cr.pf && !cr.cf && !cr.br && !cr.ep),
         );
     }
     if (kind === 'project') {
@@ -458,7 +536,7 @@ export function orderPlanData(kind, ref) {
         if (!cargoHere() || !c || c.done || !c.holds || !c.holds.length) return null;
         return buildOrderPlan(
             'Avion-cargo',
-            c.holds.filter(h => !h.pk && !h.pf && !h.cf && !h.br && h.got < h.qty).map(h => ({ id: h.id, qty: h.qty - h.got })),
+            c.holds.filter(h => !h.pk && !h.pf && !h.cf && !h.br && !h.ep && h.got < h.qty).map(h => ({ id: h.id, qty: h.qty - h.got })),
         );
     }
     if (kind === 'armand') {
@@ -616,6 +694,11 @@ export function entryReady(e) {
         const cost = confCostOf(e.cid);
         return Object.entries(cost).every(([k, q]) => confIngHave(k) >= q);
     }
+    if (isEpicerieEntry(e)) {
+        const cost = epicerieCostOf(e.eid);
+        const coins = epicerieCoinsOf(e.eid);
+        return state.money >= coins && Object.entries(cost).every(([k, q]) => epicerieIngHave(k) >= q);
+    }
     const r = RECIPES[e.id];
     return !!r && Object.entries(r.ing).every(([k, n]) => (state.inventory[k] || 0) >= n * left);
 }
@@ -643,7 +726,7 @@ export function planTick(force) {
     state.machines.forEach((m, i) => {
         if (m.out && Object.keys(m.out).some(k => m.out[k] > 0 && parts.has(k)) && collectMachine(i, null, true)) ch = true;
     });
-    // 2. les produits finaux (brassins, macérations, chaudrons) prêts à partir
+    // 2. les produits finaux (brassins, macérations, chaudrons, bocaux) prêts à partir
     for (const e of list) {
         if (e.queued >= e.n) continue;
         if (isBeerEntry(e)) {
@@ -686,6 +769,20 @@ export function planTick(force) {
                     else break;
                 }
                 if (startConfById(e.cid)) {
+                    e.queued++;
+                    ch = true;
+                } else break;
+            }
+        } else if (isEpicerieEntry(e)) {
+            if (!epiceriePlannable(e.eid)) continue;
+            const E = ensureEpicerie();
+            while (e.queued < e.n && entryReady(e)) {
+                if (!E.jars.some(j => !j)) {
+                    const rdy = E.jars.findIndex(j => j && epicerieJarReady(j));
+                    if (rdy >= 0 && collectEpicerieJar(rdy)) ch = true;
+                    else break;
+                }
+                if (startEpicerieById(e.eid)) {
                     e.queued++;
                     ch = true;
                 } else break;

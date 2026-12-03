@@ -22,6 +22,7 @@ import { sellPrice } from './market.js';
 import { mExtraYield } from './buildings.js';
 import { domStepSum } from './estate.js';
 import { talentFx } from './friends.js';
+import { epicerieOpen, epicerieOf, epicerieStock, takeEpicerieUnitsForUse } from './epicerie.js';
 
 const DAY = 86400000;
 // le jour du téléphone (minuit à l'heure locale)
@@ -260,7 +261,9 @@ function serve(seat, id, tier, stars, at) {
     if (!s) return;
     const hearts = heartsOf(s.vid);
     const base = sellPrice(id);
-    // 1.75.3 : le talent d'Inès
+    const sp = counterSpice();
+    const spMult = sp ? 1 + counterSpiceBonus(sp) : 1;
+    // 1.75.3 : le talent d'Inès ; 1.189 : assaisonnement d'Épicerie fine
     const price = Math.round(
         base *
             CLIENT.premium *
@@ -268,7 +271,8 @@ function serve(seat, id, tier, stars, at) {
             (1 + CLIENT.heart * hearts) *
             (1 + talentFx('counter')) *
             (counterCarte().includes(id) ? 1 + CARTE.pay : 1) *
-            (1 + 0.06 * skill('hospitality')),
+            (1 + 0.06 * skill('hospitality')) *
+            spMult,
     ); // 1.118 : la carte
     earn(price, at);
     state.income.counter = (state.income.counter || 0) + price;
@@ -282,13 +286,38 @@ function serve(seat, id, tier, stars, at) {
     const fav = FAVORITE[s.vid] === id;
     // 1.76 : le carnet du salon retient les boissons préférées découvertes
     if (fav) (C.favs = C.favs || {})[s.vid] = true;
-    addFriendship(s.vid, (stars === 3 ? 4 : stars === 2 ? 3 : 2) + (fav ? 3 : 0), at);
+    addFriendship(s.vid, (stars === 3 ? 4 : stars === 2 ? 3 : 2) + (fav ? 3 : 0) + (sp ? 2 : 0), at);
+    if (sp) {
+        sp.left--;
+        if (sp.left <= 0) C.spice = null;
+    }
     C.seats.splice(seat, 1);
     C.served++;
     C.total++;
     state.stats.clients = (state.stats.clients || 0) + 1;
-    toast(`${VILLAGERS[s.vid].name} paie ${price}${tip ? ` + ${tip} de pourboire` : ''}${fav ? ' (sa préférée !)' : ''}`, ['villager', s.vid]);
+    toast(
+        `${VILLAGERS[s.vid].name} paie ${price}${tip ? ` + ${tip} de pourboire` : ''}${fav ? ' (sa préférée !)' : ''}${sp ? ' · assaisonné' : ''}`,
+        ['villager', s.vid],
+    );
     emit('counterServed', { seat });
+}
+// 1.189 : assaisonnement au comptoir (consomme 1 pot d'Épicerie fine pour 5 services parfumés)
+export const counterSpice = () => {
+    const s = ensureCounter().spice;
+    return s && s.left > 0 ? s : null;
+};
+export const counterSpiceBonus = (s = counterSpice()) => (!s ? 0 : 0.2 + 0.05 * (s.stars || 1) + (s.cuvee ? 0.05 : 0));
+export function setCounterSpice(eid) {
+    if (!epicerieOpen()) return null;
+    const ep = epicerieOf(eid);
+    if (!ep || epicerieStock(eid) < 1) return null;
+    if (!takeEpicerieUnitsForUse(eid, 1)) return null;
+    const C = ensureCounter();
+    C.spice = { eid, name: ep.name, kind: ep.kind, stars: ep.stars || 1, cuvee: !!ep.cuvee, left: 5 };
+    sfx('pop');
+    if (view.started) toast(`Comptoir assaisonné : ${ep.name} (5 services parfumés)`, ['ui', 'epicerie']);
+    emit('changed', 'counter');
+    return C.spice;
 }
 export function counterSendAway(seat) {
     const C = ensureCounter();

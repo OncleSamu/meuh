@@ -18,6 +18,7 @@ import { pkTransportOk, pkReq, pkEstimate, pkHave, pullPk } from './maison.js';
 import { pfTransportOk, pfReq, pfEstimate, pfHave, pullPf } from './perfume.js';
 import { cfTransportOk, cfReq, cfEstimate, cfHave, pullCf } from './confiserie.js';
 import { brTransportOk, brReq, brEstimate, brHave, pullBr } from './brewery.js';
+import { epTransportOk, epReq, epEstimate, epHave, pullEp } from './epicerie.js';
 import { wagonTarget } from './orders.js';
 import { metierTransportPay } from './metier.js';
 
@@ -48,6 +49,10 @@ function makeSpecHold(kind) {
         const cf = cfReq();
         return { id: 'confCustom', cf, qty: 3 + Math.floor(Math.random() * 4), got: 0, est: Math.round(cfEstimate(cf) * CARGO_CF_PAY) };
     }
+    if (kind === 'ep') {
+        const ep = epReq();
+        return { id: 'epicerieCustom', ep, qty: 3 + Math.floor(Math.random() * 4), got: 0, est: Math.round(epEstimate(ep) * CARGO_EP_PAY) };
+    }
     const br = brReq();
     return { id: 'brewCustom', br, qty: 3 + Math.floor(Math.random() * 4), got: 0, est: Math.round(brEstimate(br) * CARGO_BR_PAY) };
 }
@@ -74,12 +79,13 @@ function makeHolds() {
         qty: Math.max(CARGO.min, Math.min(CARGO.max, Math.round((value * (0.8 + Math.random() * 0.4)) / Math.max(1, it.sell)))),
         got: 0,
     }));
-    // 1.104.1, 1.146 & 1.183 : jusqu'à deux soutes spécialisées (paquets, parfums, confiseries, brasserie)
+    // 1.104.1, 1.146, 1.183 & 1.189 : jusqu'à deux soutes spécialisées (paquets, parfums, confiseries, brasserie, épicerie)
     const specPool = [];
     if (pkTransportOk()) specPool.push(['pk', CARGO_PK]);
     if (pfTransportOk()) specPool.push(['pf', CARGO_PF]);
     if (cfTransportOk()) specPool.push(['cf', CARGO_CF]);
     if (brTransportOk()) specPool.push(['br', CARGO_BR]);
+    if (epTransportOk()) specPool.push(['ep', CARGO_EP]);
     if (specPool.length && holds.length) {
         const first = pickRand(specPool);
         if (Math.random() < Math.min(0.75, first[1] + (specPool.length - 1) * 0.1)) {
@@ -100,9 +106,12 @@ const CARGO_PK = 0.5,
     CARGO_CF = 0.45,
     CARGO_CF_PAY = 1.75,
     CARGO_BR = 0.45,
-    CARGO_BR_PAY = 1.7;
-const isSpecHold = h => !!(h && (h.pk || h.pf || h.cf || h.br));
-const haveFor = h => (h.pk ? pkHave(h.pk) : h.pf ? pfHave(h.pf) : h.cf ? cfHave(h.cf) : h.br ? brHave(h.br) : state.inventory[h.id] || 0);
+    CARGO_BR_PAY = 1.7,
+    CARGO_EP = 0.45,
+    CARGO_EP_PAY = 1.75;
+const isSpecHold = h => !!(h && (h.pk || h.pf || h.cf || h.br || h.ep));
+const haveFor = h =>
+    h.pk ? pkHave(h.pk) : h.pf ? pfHave(h.pf) : h.cf ? cfHave(h.cf) : h.br ? brHave(h.br) : h.ep ? epHave(h.ep) : state.inventory[h.id] || 0;
 export const holdHave = h => haveFor(h);
 export const holdPay = (h, n) => round5((isSpecHold(h) ? h.est : ITEMS[h.id].sell * metierTransportPay(h.id)) * n * CARGO.pay);
 export const cargoTotal = () => (state.cargo && state.cargo.holds ? state.cargo.holds.reduce((a, h) => a + holdPay(h, h.qty), 0) : 0);
@@ -147,12 +156,13 @@ export function loadHold(i, at, n) {
     else if (h.pf) val = pullPf(h.pf, can);
     else if (h.cf) val = pullCf(h.cf, can);
     else if (h.br) val = pullBr(h.br, can);
+    else if (h.ep) val = pullEp(h.ep, can);
     else {
         state.inventory[h.id] -= can;
         clampQuality(h.id);
     }
     h.got += can;
-    // 1.104.5 & 1.183 : une soute spécialisée paie selon la valeur réelle des lots chargés
+    // 1.104.5, 1.183 & 1.189 : une soute spécialisée paie selon la valeur réelle des lots chargés
     const gold = h.pk
         ? round5(val * CARGO_PK_PAY * CARGO.pay)
         : h.pf
@@ -161,7 +171,9 @@ export function loadHold(i, at, n) {
             ? round5(val * CARGO_CF_PAY * CARGO.pay)
             : h.br
               ? round5(val * CARGO_BR_PAY * CARGO.pay)
-              : holdPay(h, can);
+              : h.ep
+                ? round5(val * CARGO_EP_PAY * CARGO.pay)
+                : holdPay(h, can);
     earn(gold, at);
     // l'expérience reste à l'échelle d'avant la 1.106
     addXp(Math.round(gold * CARGO.xp * xpScale(h)), at);

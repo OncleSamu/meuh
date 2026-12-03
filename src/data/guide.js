@@ -1361,19 +1361,20 @@ export const GUIDE_PAGES = [
                 b: [
                     '60 aromates répartis entre Ferme & Verger, Champignonnière, Île, Oasis, Grand Nord et Terres d’Asie (plus toutes vos variétés du Laboratoire génétique, qui ajoutent +20 % de valeur et transmettent leur qualité).',
                     'Terroirs croisés : associer des aromates de 2 régions différentes accorde +15 % de valeur ; 3 régions différentes accordent +30 % et +1★ d’harmonie.',
-                    'Bocaux d’infusion (2 à 4 avec la Cuisine du domaine) : pendant l’infusion, touchez « Agiter » (gratuit) pour raccourcir le temps restant de 15 %, obtenir la mention Cuvée d’épicier (+25 % de valeur) et gagner +1 rang de qualité (jusqu’à Diamant).',
+                    'Bocaux d’infusion (2 à 4 avec la Cuisine du domaine) : pendant l’infusion, touchez « Agiter » (gratuit) pour raccourcir le temps restant de 15 %, obtenir la mention Cuvée d’épicier (+25 % de valeur) et gagner +1 rang de qualité (jusqu’à Diamant). Le mode « Boucle » récolte et relance vos bocaux automatiquement, même hors-ligne.',
                 ],
             },
             {
-                h: '24 Grands Classiques, Comptoir et Carnet de l’Épicier',
+                h: 'Passerelles dans la vallée, Comptoir et Carnet',
                 b: [
                     'Découvrez les 24 Grands Classiques (6 par métier : Ras-el-hanout, Épices boréales, Sel à la truffe noire, Vinaigre yuzu & prune ume, Huile truffe & cèpe…) pour obtenir 3★ d’harmonie et +20 % de valeur.',
-                    'Le Comptoir propose jusqu’à 3 commandes régulières (+75 % de paiement, +3 amitié et +1 Renom), et vous pouvez offrir vos flacons aux villageois chaque jour.',
-                    'Le Carnet de l’Épicier récompense 6 paliers (4 à 24 Classiques) et débloque +1 Ruban de prestige dès 16 Classiques découverts (conservé au Prestige).',
+                    'Vieillissement balsamique en cave : vos vinaigres maison vieillissent en fût à la cave (Jeune, Ambré, Réserve, Balsamique, Vénérable jusqu’à ×10 valeur) et peuvent être vendus aux enchères ou en commandes de cave.',
+                    'Assaisonnement au Comptoir : posez un pot d’Épicerie fine au salon du Comptoir pour parfumer les 5 prochains services (+25 % à +40 % paiement et +2 amitié par client).',
+                    'Intégration complète : livrez vos créations dans le Train, l’Avion-cargo et la Montgolfière, planifiez-les au Plan de production, exposez-les au Coffre-fort, composez 2 Coffrets Prestige gastronomiques à la Maison (Table des Terroirs, Gastronome) et complétez le Carnet de l’Épicier (+1 Ruban à 16/24).',
                 ],
             },
         ],
-        see: ['confiserie', 'brewery', 'perfume', 'champi', 'labplants'],
+        see: ['confiserie', 'brewery', 'cave', 'counter', 'perfume', 'champi', 'labplants'],
     },
     {
         id: 'confiserie',
@@ -1394,13 +1395,13 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Quatre mini-jeux inédits et Finition Miroir',
+                h: 'Quatre mini-jeux, Glaçage satiné et Mode Boucle',
                 b: [
                     'Tempérage sur marbre (Chocolat) : maintenez la température dans les 3 paliers successifs (50 °C, 28 °C, 31 °C) pour faire briller le beurre de cacao.',
                     'L’Instant Ambré (Caramel) : guettez la teinte ambrée au chaudron et glissez le beurre ou le miel au moment exact sur deux cuissons.',
                     'La Coupe au Ciseau (Berlingots) : tranchez le ruban de sucre rayé pile au passage des six losanges.',
                     'Le Montage en Neige (Nougats & Calissons) : fouettez en rythme dans la zone verte pendant que le miel chaud coule pour monter des blancs bien fermes.',
-                    'Un mini-jeu est instantané : réussir 3★ offre la Finition Miroir (+30 % de valeur et +1 cran de qualité, jusqu’à Diamant !). Vous pouvez aussi cuire passivement dans vos 2 à 4 chaudrons.',
+                    'Un mini-jeu est instantané : réussir 3★ offre la Finition Miroir (+30 % de valeur et +1 cran de qualité, jusqu’à Diamant !). Au chaudron passif, le geste gratuit « Lustrer » offre le Glaçage satiné (−15 % de temps, +20 % valeur et +1 qualité), et le mode « Boucle » enchaîne vos fournées même hors-ligne.',
                 ],
             },
             {
@@ -1412,7 +1413,7 @@ export const GUIDE_PAGES = [
                 ],
             },
         ],
-        see: ['brewery', 'perfume', 'labplants', 'domaine'],
+        see: ['epicerie', 'brewery', 'perfume', 'labplants', 'domaine'],
     },
     {
         id: 'brewery',
@@ -1421,7 +1422,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'beer'],
         lvl: 36,
         go: 'machines/brew',
-        intro: 'Composez vos propres bières, cidres & poirés et hydromels avec vos malts, fruits du verger, miels et récoltes de la ferme.',
+        intro: 'Composez vos propres bières, cidres & poirés, hydromels et sakés, offrez vos cuvées aux villageois et participez au concours saisonnier.',
         secs: [
             {
                 h: 'Composer une bière',

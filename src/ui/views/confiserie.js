@@ -81,15 +81,22 @@ function kettlesHtml() {
     return `${allBtn}<div class="cf-kettles">${C.kettles
         .map((k, i) => {
             if (!k) return `<div class="brew-vat empty">${ico(['ui', 'confiserie'])}<span>Chaudron libre</span></div>`;
-            const ready = k.ready || now() >= k.until;
+            const ready = G.confKettleReady(k);
+            const canCare = G.confKettleCanCare(k);
             const p = k.pv;
-            return `<div class="brew-vat cf-kettle${ready ? ' ready' : ''}">
-                <span class="cf-k-art">${confSvg(p)}</span>
+            return `<div class="brew-vat cf-kettle${ready ? ' ready' : canCare ? ' care' : ''}">
+                <span class="cf-k-art">${confSvg({ ...p, mirror: !!k.cared })}</span>
                 <div class="bv-main"><b>${esc(p.name)}</b>
-                    <div class="card-sub">${ready ? `${p.batch} pièces prêtes` : `${CONF_KINDS[k.kind]?.name || 'Cuisson'} · ${p.batch} pièces`}</div>
+                    <div class="card-sub">${ready ? `${p.batch} pièces prêtes${k.cared ? ' · Glaçage satiné' : ''}` : `${CONF_KINDS[k.kind]?.name || 'Cuisson'} · ${p.batch} pièces${k.cared ? ' · Satiné' : ''}`}</div>
                     ${ready ? '' : `${bar(0, 'thin', `ck:${i}`)}<small>${timer(k.until)}</small>`}
                 </div>
-                <div class="bv-btns">${ready ? btn('Récolter', { act: 'confCollect', data: { i }, kind: 'green', size: 'sm' }) : '<span class="chip">En cours</span>'}</div>
+                <div class="bv-btns">${
+                    ready
+                        ? btn('Récolter', { act: 'confCollect', data: { i }, kind: 'green', size: 'sm' })
+                        : canCare
+                          ? btn('Lustrer', { act: 'confCare', data: { i }, kind: 'gold', size: 'sm', title: 'Gratuit : −15 % temps, Glaçage satiné +20 % valeur et +1 qualité' })
+                          : '<span class="chip ok">Satiné</span>'
+                }${btn(k.loop ? 'En boucle' : 'Boucle', { act: 'confLoop', data: { i }, kind: k.loop ? 'blue' : '', size: 'sm', icon: ['ui', 'loop'], title: 'Récolter et relancer ce chaudron automatiquement' })}</div>
             </div>`;
         })
         .join('')}</div>`;
@@ -207,7 +214,7 @@ function composerHtml(kind) {
                     ${btn(`${kDef.miniName} · instantané`, { act: 'confMini', data: { k: kind }, kind: 'gold', wide: true, size: 'lg', icon: ['ui', 'sparkle'] })}
                     ${btn(canKettle ? `Cuire au chaudron (${formatDuration(pv.time)})` : 'Chaudrons pleins', { act: 'confKettle', data: { k: kind }, kind: 'green', wide: true, size: 'lg', disabled: !canKettle })}
                 </div>
-                <p class="pf-hint cf-mini-tip">3★ au mini-jeu : Finition Miroir (+30 % valeur et +1 qualité, jusqu’à Diamant).</p>`
+                <p class="pf-hint cf-mini-tip">3★ au mini-jeu : Finition Miroir (+30 % valeur et +1 qualité). Au chaudron, « Lustrer » (gratuit) offre le Glaçage satiné (−15 % temps, +20 % valeur et +1 qualité).</p>`
                 : `<p class="state-line">${
                       !d.ings.length
                           ? 'Ajoutez au moins un ingrédient pour lancer une fournée.'
@@ -396,12 +403,13 @@ function renderConfiserie(el) {
     G.ensureConf();
     const C = state.confiserie;
     const ready = G.confReadyCount();
+    const care = G.confCareCount();
     const ord = G.confOrdersReady();
     const grim = G.confGrimoireClaimable();
     const T = innerTabs(
         'confiserie',
         [
-            ['make', 'Confectionner', null, ready],
+            ['make', 'Confectionner', null, ready + care],
             ['stock', 'Créations', null, 0],
             ['orders', 'Commandes', null, ord],
             ['grimoire', 'Grimoire', null, grim],
@@ -577,6 +585,8 @@ export function setupConfiserie() {
         },
         confMini: (el, d) => launchConfMini(d.k),
         confKettle: (el, d) => G.startConfKettle(d.k),
+        confCare: (el, d) => G.careConfKettle(+d.i),
+        confLoop: (el, d) => G.toggleConfLoop(+d.i),
         confCollect: (el, d) => G.collectConfKettle(+d.i),
         confCollectAll: () => {
             const C = state.confiserie;

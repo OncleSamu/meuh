@@ -7,6 +7,7 @@ import { RECIPES, MACHINES } from '../../data/machines.js';
 import { DOMAINE_LVL, PLAN_UPGRADE } from '../../data/domaine.js';
 import { ABBEY } from '../../data/abbey.js';
 import { beerSvg } from '../../art/abbey.js';
+import { epicerieSvg } from '../../art/epicerie.js';
 import * as G from '../../systems/index.js';
 import { defineSheet, openSheet, closeAll } from '../sheets.js';
 import { actions, esc } from '../dom.js';
@@ -25,6 +26,7 @@ const rawArt = id => (ITEMS[id] ? art('item', id) : art('item', G.ingBase(id)));
 const rawHave = id => (ITEMS[id] ? state.inventory[id] || 0 : G.ingHave(id));
 const rawName = id => (ITEMS[id] ? ITEMS[id].name : G.ingName(id));
 const beerArt = b => `<span class="rneed-art plan-beer-art">${beerSvg(b)}</span>`;
+const epArt = ep => `<span class="rneed-art plan-beer-art">${epicerieSvg(ep, 'sm')}</span>`;
 
 // la liste : étapes à lancer, produits bruts qui manquent, ce qui bloque
 function chain(sum, finals = '') {
@@ -75,6 +77,11 @@ function targetRows(list) {
                 const label = cf ? esc(cf.name) : 'Confiserie maison';
                 return `<div class="rneed${done || ready ? ' ok' : ''}"><span class="rneed-art">${art('ui', 'confiserie')}</span><span class="row-main"><b>${e.n} chaudron${e.n > 1 ? 's' : ''} · ${label}</b><small>Confiserie · ${e.queued} lancé${e.queued > 1 ? 's' : ''} sur ${e.n}</small></span>${ico(['ui', done || ready ? 'check' : 'clock'])}</div>`;
             }
+            if (e.kind === 'epicerie') {
+                const ep = G.epicerieOf(e.eid);
+                const label = ep ? esc(ep.name) : 'Épicerie fine';
+                return `<div class="rneed${done || ready ? ' ok' : ''}">${ep ? epArt(ep) : `<span class="rneed-art">${art('ui', 'epicerie')}</span>`}<span class="row-main"><b>${e.n} ${e.n > 1 ? 'bocaux' : 'bocal'} · ${label}</b><small>Épicerie fine · ${e.queued} lancé${e.queued > 1 ? 's' : ''} sur ${e.n}</small></span>${ico(['ui', done || ready ? 'check' : 'clock'])}</div>`;
+            }
             return `<div class="rneed${done || ready ? ' ok' : ''}"><span class="rneed-art">${art('item', e.id)}</span><span class="row-main"><b>${e.n} ${plainName(e.id)}</b><small>${MACHINES[RECIPES[e.id].machine].name} · ${e.queued} lancé${e.queued > 1 ? 's' : ''} sur ${e.n}</small></span>${ico(['ui', done || ready ? 'check' : 'clock'])}</div>`;
         })
         .join('');
@@ -84,7 +91,7 @@ function current(p) {
     const sum = G.planSummary();
     const list = G.planEntries(p);
     const info = G.planInfo(p);
-    const hasCustom = list.some(e => e.kind === 'beer' || e.kind === 'perfume' || e.kind === 'conf');
+    const hasCustom = list.some(e => e.kind === 'beer' || e.kind === 'perfume' || e.kind === 'conf' || e.kind === 'epicerie');
     const ready = G.finalReady() || p.go;
     const state2 =
         G.barnSpace() <= 0
@@ -95,14 +102,14 @@ function current(p) {
                 ? 'Il manque des produits du champ, des bêtes ou du rucher : le plan reprend tout seul dès qu’ils sont en grange.'
                 : ready
                   ? hasCustom
-                      ? 'Les ingrédients sont prêts : les lots, brassins, macérations et chaudrons partent dès qu’une place se libère.'
+                      ? 'Les ingrédients sont prêts : les lots, brassins, macérations, chaudrons et bocaux partent dès qu’une place se libère.'
                       : 'Tout est prêt : les produits finaux partent dès qu’une place se libère.'
                   : 'Les machines préparent les ingrédients. Chaque produit final partira tout seul dès que tout est réuni.';
     return `${p.label || list.length > 1 ? `<div class="card-head">${ico(info.icon, 'ico big')}<div class="card-main"><div class="card-title">${esc(info.title)}</div><div class="card-sub">${p.queued} / ${p.n} lancé${p.queued > 1 ? 's' : ''}</div></div></div>` : ''}
         <p class="card-sub">${state2}${sum.time ? ` Encore environ ${dur(sum.time)}.` : ''}</p>
         ${bar(p.n ? p.queued / p.n : 0)}
         ${chain(sum, targetRows(list))}
-        <p class="card-sub">Ce que le plan garde ne part ni au grossiste ni à l’étal. Il ramasse lui-même les étapes${hasCustom ? ' et enchaîne automatiquement vos cuves et chaudrons' : ''} ; le résultat vous attend à l’atelier.</p>
+        <p class="card-sub">Ce que le plan garde ne part ni au grossiste ni à l’étal. Il ramasse lui-même les étapes${hasCustom ? ' et enchaîne automatiquement vos cuves, chaudrons et bocaux' : ''} ; le résultat vous attend à l’atelier.</p>
         <div class="row-btns">${btn('Arrêter le plan', { act: 'planStop', size: 'sm' })}${btn('Nouveau plan', { act: 'planPick', size: 'sm', icon: ['ui', 'loop'] })}</div>`;
 }
 
@@ -116,14 +123,16 @@ const sameEntry = (a, b) =>
           ? b.kind === 'perfume' && a.pid === b.pid
           : a.kind === 'conf'
             ? b.kind === 'conf' && a.cid === b.cid
-            : b.kind === 'recipe' && a.id === b.id;
+            : a.kind === 'epicerie'
+              ? b.kind === 'epicerie' && a.eid === b.eid
+              : b.kind === 'recipe' && a.id === b.id;
 
 function upsellHtml() {
     if (G.planCap() > 1) return '';
     if (G.domaineOpen()) {
         return `<div class="plan-upsell"><span><b>Plusieurs plats en un seul plan ?</b><small>${PLAN_UPGRADE.name} (Domaine) permet d’enchaîner jusqu’à ${PLAN_UPGRADE.caps.at(-1)} créations ensemble.</small></span>${btn('Domaine', { act: 'planDomaine', size: 'sm', kind: 'gold' })}</div>`;
     }
-    return `<p class="card-sub">Au niveau ${DOMAINE_LVL}, le <b>${PLAN_UPGRADE.name}</b> (Domaine) permet d’enchaîner plusieurs plats, bières, parfums et confiseries dans un même plan.</p>`;
+    return `<p class="card-sub">Au niveau ${DOMAINE_LVL}, le <b>${PLAN_UPGRADE.name}</b> (Domaine) permet d’enchaîner plusieurs plats, bières, parfums, confiseries et épiceries dans un même plan.</p>`;
 }
 
 function draftBox() {
@@ -136,18 +145,38 @@ function draftBox() {
         .map((e, k) => {
             const isB = e.kind === 'beer',
                 isP = e.kind === 'perfume',
-                isC = e.kind === 'conf';
+                isC = e.kind === 'conf',
+                isE = e.kind === 'epicerie';
             const b = isB ? G.beerOf(e.bid) : null;
             const pf = isP ? G.perfumeOf(e.pid) : null;
             const cf = isC ? G.confOf(e.cid) : null;
-            const name = isB ? (b ? esc(b.name) : 'Bière') : isP ? (pf ? esc(pf.name) : 'Parfum') : isC ? (cf ? esc(cf.name) : 'Confiserie') : ITEMS[e.id].name;
+            const ep = isE ? G.epicerieOf(e.eid) : null;
+            const name = isB
+                ? b
+                    ? esc(b.name)
+                    : 'Bière'
+                : isP
+                  ? pf
+                      ? esc(pf.name)
+                      : 'Parfum'
+                  : isC
+                    ? cf
+                        ? esc(cf.name)
+                        : 'Confiserie'
+                    : isE
+                      ? ep
+                          ? esc(ep.name)
+                          : 'Épicerie fine'
+                      : ITEMS[e.id].name;
             const sub = isB
                 ? `${e.n} brassin${e.n > 1 ? 's' : ''} · ${e.n * ABBEY.bottles} bout.`
                 : isP
                   ? `${e.n} macération${e.n > 1 ? 's' : ''} · Parfumerie`
                   : isC
                     ? `${e.n} chaudron${e.n > 1 ? 's' : ''} · Confiserie`
-                    : MACHINES[RECIPES[e.id].machine].name;
+                    : isE
+                      ? `${e.n} ${e.n > 1 ? 'bocaux' : 'bocal'} · Épicerie fine`
+                      : MACHINES[RECIPES[e.id].machine].name;
             const iconHtml =
                 isB && b
                     ? beerArt(b)
@@ -155,7 +184,11 @@ function draftBox() {
                       ? `<span class="rneed-art">${art('ui', 'perfume')}</span>`
                       : isC
                         ? `<span class="rneed-art">${art('ui', 'confiserie')}</span>`
-                        : `<span class="rneed-art">${art('item', e.id)}</span>`;
+                        : isE && ep
+                          ? epArt(ep)
+                          : isE
+                            ? `<span class="rneed-art">${art('ui', 'epicerie')}</span>`
+                            : `<span class="rneed-art">${art('item', e.id)}</span>`;
             return `<div class="rneed">${iconHtml}<span class="row-main"><b>${name}</b><small>${sub}</small></span>
                 <div class="stepper">${btn('', { act: 'planDraftQty', data: { k, d: -1 }, icon: ['ui', 'minus'], size: 'sm', disabled: e.n <= 1 })}<b>×${e.n}</b>${btn('', { act: 'planDraftQty', data: { k, d: 1 }, icon: ['ui', 'plus'], size: 'sm', disabled: e.n >= G.PLAN_MAX })}</div>
                 ${btn('', { act: 'planDraftDel', data: { k }, icon: ['ui', 'cross'], kind: 'ghost', size: 'sm', title: 'Retirer' })}</div>`;
@@ -170,15 +203,17 @@ function draftBox() {
     </div>`;
 }
 
-function choose(id, bid, pid, cid) {
+function choose(id, bid, pid, cid, eid) {
     const isBeer = !!bid,
         isPerf = !!pid,
-        isConf = !!cid;
-    const isCustom = isBeer || isPerf || isConf;
+        isConf = !!cid,
+        isEp = !!eid;
+    const isCustom = isBeer || isPerf || isConf || isEp;
     const b = isBeer ? G.beerOf(bid) : null;
     const pf = isPerf ? G.perfumeOf(pid) : null;
     const cf = isConf ? G.confOf(cid) : null;
-    if ((isBeer && !b) || (isPerf && !pf) || (isConf && !cf)) return picker();
+    const ep = isEp ? G.epicerieOf(eid) : null;
+    if ((isBeer && !b) || (isPerf && !pf) || (isConf && !cf) || (isEp && !ep)) return picker();
     const n = clampN(ui.sel.planN || (isCustom ? 3 : 10));
     const sum = isBeer
         ? G.beerPreview(bid, n)
@@ -186,7 +221,9 @@ function choose(id, bid, pid, cid) {
           ? G.perfumePlanPreview(pid, n)
           : isConf
             ? G.confPlanPreview(cid, n)
-            : G.prodPreview(id, n);
+            : isEp
+              ? G.epiceriePlanPreview(eid, n)
+              : G.prodPreview(id, n);
     const ok = !sum.blocked.length;
     const raw = ui.sel.planRaw !== undefined ? ui.sel.planRaw : String(n);
     const cap = G.planCap();
@@ -197,7 +234,9 @@ function choose(id, bid, pid, cid) {
           ? { kind: 'perfume', pid, n }
           : isConf
             ? { kind: 'conf', cid, n }
-            : { kind: 'recipe', id, n };
+            : isEp
+              ? { kind: 'epicerie', eid, n }
+              : { kind: 'recipe', id, n };
     const inDraft = draft.some(x => sameEntry(x, entry));
     const canAdd = cap > 1 && (inDraft || draft.length < cap);
     const headHtml = isBeer
@@ -206,10 +245,12 @@ function choose(id, bid, pid, cid) {
           ? `<div class="card-head">${ico(['ui', 'perfume'], 'ico big')}<div class="card-main"><div class="card-title">${n} macération${n > 1 ? 's' : ''} · ${esc(pf.name)}</div><div class="card-sub">Parfumerie · environ ${dur(sum.time)} · en stock : ${fmt(G.perfumeStock(pid))}</div></div></div>`
           : isConf
             ? `<div class="card-head">${ico(['ui', 'confiserie'], 'ico big')}<div class="card-main"><div class="card-title">${n} chaudron${n > 1 ? 's' : ''} · ${esc(cf.name)}</div><div class="card-sub">Confiserie · environ ${dur(sum.time)} · en stock : ${fmt(G.confStock(cid))}</div></div></div>`
-            : `<div class="card-head">${ico(['item', id], 'ico big')}<div class="card-main"><div class="card-title">${n} ${plainName(id)}</div><div class="card-sub">${MACHINES[RECIPES[id].machine].name} · environ ${dur(sum.time)} · en stock : ${fmt(state.inventory[id] || 0)}</div></div></div>`;
+            : isEp
+              ? `<div class="card-head"><span class="plan-beer-big">${epicerieSvg(ep, 'sm')}</span><div class="card-main"><div class="card-title">${n} ${n > 1 ? 'bocaux' : 'bocal'} · ${esc(ep.name)}</div><div class="card-sub">Épicerie fine · environ ${dur(sum.time)} · en stock : ${fmt(G.epicerieStock(eid))}</div></div></div>`
+              : `<div class="card-head">${ico(['item', id], 'ico big')}<div class="card-main"><div class="card-title">${n} ${plainName(id)}</div><div class="card-sub">${MACHINES[RECIPES[id].machine].name} · environ ${dur(sum.time)} · en stock : ${fmt(state.inventory[id] || 0)}</div></div></div>`;
     const presets = isCustom ? [1, 2, 3, 5, 10] : G.PLAN_QTYS;
-    const goData = isBeer ? { bid } : isPerf ? { pid } : isConf ? { cid } : { id };
-    const backLbl = isBeer ? 'Autres cuvées' : isPerf ? 'Autres parfums' : isConf ? 'Autres confiseries' : 'Changer de plat';
+    const goData = isBeer ? { bid } : isPerf ? { pid } : isConf ? { cid } : isEp ? { eid } : { id };
+    const backLbl = isBeer ? 'Autres cuvées' : isPerf ? 'Autres parfums' : isConf ? 'Autres confiseries' : isEp ? 'Autres créations' : 'Changer de plat';
     const btns = canAdd
         ? `${btn('Retour', { act: 'planPick', size: 'sm' })}${btn(inDraft ? 'Mettre à jour' : `Ajouter (${draft.length}/${cap})`, { act: 'planDraftAdd', data: goData, size: 'sm', kind: 'green' })}${btn(`Lancer seul`, { act: 'planGo', data: goData, kind: 'gold', disabled: !ok, icon: ['ui', 'loop'], size: 'sm' })}`
         : `${btn(backLbl, { act: 'planPick', size: 'sm' })}${btn(`Tout lancer · ${n}`, { act: 'planGo', data: goData, kind: 'gold', disabled: !ok, icon: ['ui', 'loop'] })}`;
@@ -225,7 +266,7 @@ function choose(id, bid, pid, cid) {
         ['chain', chain(sum) || `<p class="card-sub">Tout est déjà en grange : le plan lance ${isCustom ? 'les lots' : 'le plat'} tout de suite.</p>`],
         [
             'note',
-            `<p class="card-sub">${sum.raws.length ? 'Les produits qui manquent sont seulement signalés : le plan attend qu’ils soient en grange.' : 'Rien ne manque du champ ni des bêtes.'} ${isCustom ? `Les ${n} lots s’enchaînent automatiquement dans vos cuves ou chaudrons libres.` : `Le plat final part tout seul quand il y a de quoi faire les ${n}.`}</p>
+            `<p class="card-sub">${sum.raws.length ? 'Les produits qui manquent sont seulement signalés : le plan attend qu’ils soient en grange.' : 'Rien ne manque du champ ni des bêtes.'} ${isCustom ? `Les ${n} lots s’enchaînent automatiquement dans vos cuves, chaudrons ou bocaux libres.` : `Le plat final part tout seul quand il y a de quoi faire les ${n}.`}</p>
             ${G.planOf() ? `<p class="card-sub short">Un plan est déjà en cours (${esc(G.planInfo().title)}) : il sera remplacé.</p>` : ''}
             ${upsellHtml()}`,
         ],
@@ -237,10 +278,12 @@ function picker() {
     const beers = G.brewOpen() ? G.myBeers().filter(b => G.brewPlannable(b.id)) : [];
     const perfumes = G.perfumeOpen() ? G.myPerfumes().filter(p => G.perfumePlannable(p.id)) : [];
     const confs = G.confOpen() ? G.myConfs().filter(c => G.confPlannable(c.id)) : [];
+    const eps = G.epicerieOpen() ? G.myEpiceries().filter(e => G.epiceriePlannable(e.id)) : [];
     const availTabs = [['dish', 'Plats']];
     if (beers.length) availTabs.push(['beer', `Brasserie (${beers.length})`]);
     if (perfumes.length) availTabs.push(['perfume', `Parfums (${perfumes.length})`]);
     if (confs.length) availTabs.push(['conf', `Confiseries (${confs.length})`]);
+    if (eps.length) availTabs.push(['epicerie', `Épicerie (${eps.length})`]);
     const tab = availTabs.some(([k]) => k === ui.sel.planTab) ? ui.sel.planTab : 'dish';
     const q = queryOf('plan');
     const tabsHtml = availTabs.length > 1 ? segmented(availTabs, tab, 'planTab') : '';
@@ -281,6 +324,18 @@ function picker() {
                   )
                   .join('')}</div>`
             : empty('Aucune confiserie maison ne correspond.');
+    } else if (tab === 'epicerie') {
+        const list = (q ? eps.filter(e => matchQ(q, e.name)) : eps)
+            .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (b.stars || 1) - (a.stars || 1) || (b.value || 0) - (a.value || 0))
+            .slice(0, 40);
+        listHtml = list.length
+            ? `<div class="rneeds">${list
+                  .map(
+                      e =>
+                          `<button class="rneed" data-act="planPick" data-eid="${e.id}">${epArt(e)}<span class="row-main"><b>${esc(e.name)}</b><small>${'★'.repeat(e.stars || 1)} · ${G.epicerieStock(e.id)} en stock</small></span>${ico(['ui', 'arrow'])}</button>`,
+                  )
+                  .join('')}</div>`
+            : empty('Aucune création d’épicerie fine ne correspond.');
     } else {
         const all = Object.values(RECIPES)
             .filter(r => G.plannable(r.id) && Object.keys(r.ing).some(k => RECIPES[k]))
@@ -303,11 +358,21 @@ function picker() {
               ? 'Planifiez vos parfums maison : le plan prépare les essences nécessaires et enchaîne vos macérations.'
               : tab === 'conf'
                 ? 'Planifiez vos confiseries maison : les ingrédients sont préparés puis les chaudrons se relancent tout seuls.'
-                : cap > 1
-                  ? `Composez un plan jusqu’à ${cap} créations : toute la chaîne et les ingrédients communs sont calculés ensemble.`
-                  : 'Les plats qui passent par plusieurs machines. Choisissez-en un : le plan calcule toute la chaîne.';
+                : tab === 'epicerie'
+                  ? 'Planifiez vos mélanges d’épices, sels, vinaigres et huiles : les ingrédients sont préparés puis les bocaux s’enchaînent.'
+                  : cap > 1
+                    ? `Composez un plan jusqu’à ${cap} créations : toute la chaîne et les ingrédients communs sont calculés ensemble.`
+                    : 'Les plats qui passent par plusieurs machines. Choisissez-en un : le plan calcule toute la chaîne.';
     const placeholder =
-        tab === 'beer' ? 'Chercher une cuvée maison' : tab === 'perfume' ? 'Chercher un parfum maison' : tab === 'conf' ? 'Chercher une confiserie' : 'Chercher un plat';
+        tab === 'beer'
+            ? 'Chercher une cuvée maison'
+            : tab === 'perfume'
+              ? 'Chercher un parfum maison'
+              : tab === 'conf'
+                ? 'Chercher une confiserie'
+                : tab === 'epicerie'
+                  ? 'Chercher une création d’épicerie'
+                  : 'Chercher un plat';
     return [
         ['draft', draftBox()],
         ['tabs', tabsHtml],
@@ -321,10 +386,11 @@ defineSheet('plan', {
     title: `${ico(['ui', 'loop'])}Plan de production`,
     render(o) {
         const p = G.planOf();
-        if (o.bid && G.brewPlannable(o.bid)) return choose(null, o.bid, null, null);
-        if (o.pid && G.perfumePlannable(o.pid)) return choose(null, null, o.pid, null);
-        if (o.cid && G.confPlannable(o.cid)) return choose(null, null, null, o.cid);
-        if (o.id && RECIPES[o.id]) return choose(o.id, null, null, null);
+        if (o.bid && G.brewPlannable(o.bid)) return choose(null, o.bid, null, null, null);
+        if (o.pid && G.perfumePlannable(o.pid)) return choose(null, null, o.pid, null, null);
+        if (o.cid && G.confPlannable(o.cid)) return choose(null, null, null, o.cid, null);
+        if (o.eid && G.epiceriePlannable(o.eid)) return choose(null, null, null, null, o.eid);
+        if (o.id && RECIPES[o.id]) return choose(o.id, null, null, null, null);
         if (p && !o.pick) return current(p);
         return picker();
     },
@@ -334,7 +400,7 @@ defineSheet('plan', {
 export function planCard() {
     const p = G.planOf();
     if (!p)
-        return `<button class="plan-strip" data-act="open" data-sheet="plan">${ico(['ui', 'loop'])}<span><b>Plan de production</b><small>Plats, brasserie, parfums ou confiseries : toute la chaîne d’un coup</small></span>${ico(['ui', 'arrow'])}</button>`;
+        return `<button class="plan-strip" data-act="open" data-sheet="plan">${ico(['ui', 'loop'])}<span><b>Plan de production</b><small>Plats, brasserie, parfums, confiseries ou épicerie : toute la chaîne d’un coup</small></span>${ico(['ui', 'arrow'])}</button>`;
     const sum = G.planSummary();
     const info = G.planInfo(p);
     const what = sum.blocked.length
@@ -354,7 +420,7 @@ export function planCard() {
 export function setupPlan() {
     actions({
         planTab: (el, d) => {
-            ui.sel.planTab = ['beer', 'perfume', 'conf'].includes(d.v) ? d.v : 'dish';
+            ui.sel.planTab = ['beer', 'perfume', 'conf', 'epicerie'].includes(d.v) ? d.v : 'dish';
         },
         planN: (el, d) => {
             ui.sel.planN = clampN(+d.n);
@@ -382,6 +448,9 @@ export function setupPlan() {
             } else if (d.cid) {
                 ui.sel.planN = 3;
                 openSheet('plan', { cid: d.cid });
+            } else if (d.eid) {
+                ui.sel.planN = 3;
+                openSheet('plan', { eid: d.eid });
             } else if (d.id) {
                 ui.sel.planN = 10;
                 openSheet('plan', { id: d.id });
@@ -393,16 +462,24 @@ export function setupPlan() {
             ui.sel.planN = 3;
             openSheet('plan', { bid: d.id });
         },
+        planEpicerie: (el, d) => {
+            delete ui.sel.planRaw;
+            ui.sel.planTab = 'epicerie';
+            ui.sel.planN = 3;
+            openSheet('plan', { eid: d.id });
+        },
         planGo: (el, d) => {
             delete ui.sel.planRaw;
-            const n = clampN(ui.sel.planN || (d.bid || d.pid || d.cid ? 3 : 10));
+            const n = clampN(ui.sel.planN || (d.bid || d.pid || d.cid || d.eid ? 3 : 10));
             const ok = d.bid
                 ? G.startBeerPlan(d.bid, n)
                 : d.pid
                   ? G.startPerfumePlan(d.pid, n)
                   : d.cid
                     ? G.startConfPlan(d.cid, n)
-                    : G.startPlan(d.id, n);
+                    : d.eid
+                      ? G.startEpiceriePlan(d.eid, n)
+                      : G.startPlan(d.id, n);
             if (ok) {
                 if (G.planOf()) openSheet('plan', {});
                 else closeAll();
@@ -410,14 +487,16 @@ export function setupPlan() {
         },
         planDraftAdd: (el, d) => {
             delete ui.sel.planRaw;
-            const n = clampN(ui.sel.planN || (d.bid || d.pid || d.cid ? 3 : 10));
+            const n = clampN(ui.sel.planN || (d.bid || d.pid || d.cid || d.eid ? 3 : 10));
             const entry = d.bid
                 ? { kind: 'beer', bid: d.bid, n }
                 : d.pid
                   ? { kind: 'perfume', pid: d.pid, n }
                   : d.cid
                     ? { kind: 'conf', cid: d.cid, n }
-                    : { kind: 'recipe', id: d.id, n };
+                    : d.eid
+                      ? { kind: 'epicerie', eid: d.eid, n }
+                      : { kind: 'recipe', id: d.id, n };
             const draft = getDraft();
             const idx = draft.findIndex(x => sameEntry(x, entry));
             if (idx >= 0) draft[idx].n = n;

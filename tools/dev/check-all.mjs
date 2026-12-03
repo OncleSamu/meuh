@@ -116,7 +116,7 @@ for (const it of Object.values(ITEMS)) {
 for (const a of Object.values(ANIMALS)) if (!SPR.has.animals[a.id] || !okSvg(SPR.animal(a.id))) errors.push(`Animal ${a.id} : dessin manquant ou invalide`);
 for (const m of Object.values(MACHINES)) if (!SPR.has.machines[m.id] || !okSvg(SPR.machine(m.id))) errors.push(`Machine ${m.id} : dessin manquant ou invalide`);
 for (const id of Object.keys(BLD)) if (!okSvg(SPR.building(id, false))) errors.push(`Bâtiment ${id} : dessin invalide`);
-for (const id of Object.keys(CAVE_ITEMS)) if (id !== 'beer' && !ITEMS[id]) errors.push(`Cave ${id} : produit inconnu`);
+for (const id of Object.keys(CAVE_ITEMS)) if (id !== 'beer' && id !== 'epicerieVin' && !ITEMS[id]) errors.push(`Cave ${id} : produit inconnu`);
 for (const id of Object.keys(HONEYS)) if (!HONEY_COL[id]) errors.push(`Miel ${id} : couleur absente de HONEY_COL`);
 for (const id of Object.keys(PERFUME_NOTES)) if (!ITEMS[id]) errors.push(`Parfumerie ${id} : essence absente de ITEMS`);
 for (const vid of PERFUME_ORDERS.villagers) if (!VILLAGERS[vid]) errors.push(`Parfumerie Salon : villageois inconnu « ${vid} »`);

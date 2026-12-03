@@ -155,9 +155,9 @@ const ENTRIES = {
         Object.keys(CAVE_ITEMS).map(id => ({
             key: 'cave_' + id,
             kind: 'item',
-            id: id === 'beer' ? null : id,
-            icon: id === 'beer' ? ['ui', 'beer'] : ['item', id],
-            name: id === 'beer' ? 'Bière de garde' : ITEMS[id].name,
+            id: id === 'beer' || id === 'epicerieVin' ? null : id,
+            icon: id === 'beer' ? ['ui', 'beer'] : id === 'epicerieVin' ? ['ui', 'epicerie'] : ['item', id],
+            name: id === 'beer' ? 'Bière de garde' : id === 'epicerieVin' ? 'Vinaigre balsamique' : ITEMS[id].name,
             hint: `Sortez-en un lot au moins « ${CAVE_FAMILIES[CAVE_ITEMS[id]].ranks[3]} »`,
             star: true,
         })),

@@ -378,4 +378,28 @@ export const SAKE_CLASSICS = [
     },
 ];
 
+// 1.189 : préférences des villageois pour les offrandes de la brasserie (bière, cidre, hydromel, saké)
+export const BREW_PREFS = {
+    gaston: 'beer',
+    marcel: 'beer',
+    hugues: 'beer',
+    bruno: 'beer',
+    gaspard: 'beer',
+    odette: 'cider',
+    odile: 'cider',
+    yann: 'cider',
+    jules: 'cider',
+    paul: 'cider',
+    lucie: 'mead',
+    rose: 'mead',
+    agathe: 'mead',
+    tuomas: 'mead',
+    ingrid: 'mead',
+    mei: 'sake',
+    kenji: 'sake',
+    idris: 'sake',
+    yasmine: 'sake',
+    octave: 'sake',
+};
+
 

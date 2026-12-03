@@ -628,6 +628,7 @@ const ACH_CALC = {
     landHarvest: () => (state.stats.islandHarvest || 0) + (state.stats.oasisHarvest || 0) + (state.stats.nordHarvest || 0) + (state.stats.asieHarvest || 0),
     museumDonated: () => (state.museum && state.museum.donated ? Object.keys(state.museum.donated).filter(k => state.museum.donated[k]).length : 0),
     tcgCards: () => (state.tcg && state.tcg.owned ? Object.keys(state.tcg.owned).filter(k => state.tcg.owned[k] > 0).length : 0),
+    epicerieClassics: () => (state.epicerie && state.epicerie.carnet ? Object.keys(state.epicerie.carnet).length : 0),
 };
 export const achValue = a => (a.calc && ACH_CALC[a.id] ? ACH_CALC[a.id]() : state.stats[a.id] || 0);
 export const achClaimable = a => achClaimed(a) < 3 && achValue(a) >= a.tiers[achClaimed(a)];

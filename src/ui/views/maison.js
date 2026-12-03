@@ -148,13 +148,13 @@ function prestigeTab() {
             </div></div>
             <div class="od-foot" style="margin-top:8px">${btn(`Composer & Vendre · ${fmt(pv.gold)}${COIN()}`, { act: 'pboxCraft', kind: 'gold', wide: true, icon: ['ui', 'maison'] })}</div>
         </div>`
-        : `<div class="card camp-card"><p class="card-sub">Réunissez <b>1 cuvée</b> (Brasserie ou Cave), <b>1 confiserie</b> et <b>1 parfum</b> pour composer un Coffret Prestige multi-ateliers vendu jusqu’à ×2,8 avec bonus de Renom !</p></div>`;
+        : `<div class="card camp-card"><p class="card-sub">Réunissez <b>1 cuvée</b> (Brasserie ou Cave), <b>1 confiserie</b> et <b>1 parfum ou création d’Épicerie fine</b> pour composer un Coffret Prestige multi-ateliers vendu jusqu’à ×2,85 avec bonus de Renom !</p></div>`;
     const found = G.prestigeBookCount();
     const canClaim = G.prestigeBookClaimable();
     const catalog = `<div class="card camp-card">
         <div class="card-head">${ico(['ui', 'book'], 'ico big')}<div class="card-main">
             <div class="card-title">Catalogue Prestige · ${found} / ${PRESTIGE_COFFRETS.length}</div>
-            <div class="card-sub">${PB.claimed ? 'Récompense complète réclamée (+2 Rubans) !' : 'Découvrez les 6 Coffrets Prestige pour gagner +2 Rubans et 50 000 pièces.'}</div>
+            <div class="card-sub">${PB.claimed ? 'Récompense complète réclamée (+2 Rubans) !' : `Découvrez les ${PRESTIGE_COFFRETS.length} Coffrets Prestige pour gagner +2 Rubans et 50 000 pièces.`}</div>
         </div>${canClaim ? btn('Réclamer +2 Rubans', { act: 'pboxClaimBook', kind: 'gold', size: 'sm', icon: ['ui', 'ribbon'] }) : ''}</div>
         <div class="rneeds" style="margin-top:8px">${PRESTIGE_COFFRETS.map(t => {
             const n = PB.book[t.id] || 0;
@@ -165,7 +165,7 @@ function prestigeTab() {
         summary +
         slotBox('drink', '1. Cuvée (Brasserie ou Cave)', ['ui', 'beer'], pv.d, pv.drinks) +
         slotBox('conf', '2. Confiserie ou Douceur', ['ui', 'confiserie'], pv.c, pv.confs) +
-        slotBox('perf', '3. Flacon de Parfum', ['ui', 'perfume'], pv.p, pv.perfs) +
+        slotBox('perf', '3. Parfum ou Épicerie fine', ['ui', 'perfume'], pv.p, pv.perfs) +
         catalog
     );
 }

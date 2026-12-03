@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.189",
+  "title": "L’Âge d’Or des Ateliers : Brasserie, Épicerie fine & Confiserie unifiées",
+  "date": "29 novembre 2026",
+  "items": [
+   "Intégration complète de L’Épicerie fine dans la vallée — livraisons dans le Train, l’Avion-cargo et la Montgolfière, rangement et exposition au Coffre-fort, Plan de production (simple et multi-produits), 2 nouveaux Coffrets Prestige gastronomiques à la Maison (Table des Terroirs ×2,85 et Gastronome ×2,7) et 3 nouveaux succès (Maître épicier, Comptoir aux épices, Carnet de l’épicier)",
+   "Passerelles uniques de L’Épicerie fine — vieillissement des vinaigres maison en fût à la Cave façon balsamique (5 rangs jusqu’à Vénérable ×10, enchères, commandes de cave et trophées) et Assaisonnement au Comptoir (posez 1 pot pour 5 services parfumés : +25 % à +40 % paiement et +2 amitié par client)",
+   "Confort unifié sur les 3 ateliers — mode Boucle automatique (en direct et hors-ligne) ajouté sur les bocaux d’Épicerie fine et les chaudrons de Confiserie, plus le geste gratuit « Lustrer » en Confiserie (−15 % de temps restant, Glaçage satiné +20 % valeur et +1 qualité jusqu’à Diamant)",
+   "Brasserie enrichie — offrandes quotidiennes de vos bières, cidres, hydromels et sakés aux villageois (avec préférences dédiées et bonus d’amitié sur les cuvées vieillies) et Concours saisonnier étendu aux 4 familles de boissons (Fête du cidre & poiré, Gala de l’hydromel, Bière de garde et Coupe du maître saké avec bonus +2 pts à l’honneur)",
+   "Étiquettes illustrées & Codex complet — étiquettes crème illustrées aux ingrédients sur les 12 contenants d’Épicerie fine et compositeur interactif complet intégré au Codex"
+  ]
+ },
+ {
   "v": "1.188",
   "title": "L’Épicerie fine : épices, sels, vinaigres & huiles des 6 terroirs + correctif Grange & suppression",
   "date": "29 novembre 2026",

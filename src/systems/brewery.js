@@ -33,6 +33,7 @@ import {
     SAKE_BASES,
     SAKE_IDS,
     SAKE_CLASSICS,
+    BREW_PREFS,
 } from '../data/abbey.js';
 import { HONEYS, HONEY_COL } from '../data/honey.js';
 import { VILLAGERS } from '../data/village.js';
@@ -1211,5 +1212,45 @@ export function restoreBeerFromVault(br) {
         if (k) q[k] = (q[k] || 0) + 1;
     }
     return true;
+}
+
+// ---------------- 1.189 : Offrandes aux villageois ----------------
+export const beerKind = b => (!b ? 'beer' : b.sake ? 'sake' : b.cider ? 'cider' : b.mead ? 'mead' : 'beer');
+export function beerGiftPts(vid, bid) {
+    const b = beerOf(bid);
+    if (!b) return 0;
+    const pref = BREW_PREFS[vid] === beerKind(b);
+    return 2 + (b.stars || 1) + (pref ? 2 : 0) + (b.aged ? 1 : 0);
+}
+export function giftBeer(vid, bid, at) {
+    if (!brewOpen() || !VILLAGERS[vid]) return 0;
+    const B = ensureBrew();
+    const b = beerOf(bid);
+    const have = beerStock(bid);
+    if (!b || have < 1) return 0;
+    const day = state.day || 1;
+    if (!B.gifts || B.gifts.day !== day) B.gifts = { day, given: {} };
+    if (B.gifts.given[vid]) return 0;
+    // Prélever 1 bouteille en gardant les meilleures qualités si possible
+    const q = beerQual(bid);
+    const ord = Math.max(0, have - ((q.s || 0) + (q.g || 0) + (q.p || 0) + (q.d || 0)));
+    if (ord <= 0) {
+        for (const k of ['s', 'g', 'p', 'd']) {
+            if ((q[k] || 0) > 0) {
+                q[k]--;
+                break;
+            }
+        }
+    }
+    B.stock[bid] = have - 1;
+    beerQual(bid);
+    const pts = beerGiftPts(vid, bid);
+    B.gifts.given[vid] = true;
+    state.stats.beerGifts = (state.stats.beerGifts || 0) + 1;
+    addFriendship(vid, pts, at);
+    sfx('pop');
+    if (view.started) toast(`${VILLAGERS[vid].name} savoure « ${b.name} » : +${pts} amitié !`, ['villager', vid]);
+    emit('changed', 'brewery');
+    return pts;
 }
 

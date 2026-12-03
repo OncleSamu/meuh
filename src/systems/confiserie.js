@@ -430,12 +430,14 @@ function addConfQuality(C, cid, qRank, qty) {
     C.q[cid][k] = (C.q[cid][k] || 0) + qty;
 }
 
-function registerBatch(C, pv, baseQ, miniStars) {
+function registerBatch(C, pv, baseQ, miniStars, opts = {}) {
     const mirror = miniStars >= 3;
-    const finalQ = Math.min(4, baseQ + (mirror ? 1 : 0));
+    const satin = !mirror && !!opts.satin;
+    const finalQ = Math.min(4, baseQ + (mirror || satin ? 1 : 0));
     const sig = confSig(pv.kind, pv.base, pv.ings, pv.shape);
     let existing = Object.values(C.creations).find(x => x.sig === sig);
-    const val = Math.round(pv.value * CONF_MINI_MULT[miniStars || 0]);
+    const mult = mirror ? CONF_MINI_MULT[miniStars || 0] : satin ? 1.2 : CONF_MINI_MULT[miniStars || 0];
+    const val = Math.round(pv.value * mult);
     if (!existing) {
         const id = 'cf' + C.nextId++;
         existing = {
@@ -454,6 +456,7 @@ function registerBatch(C, pv, baseQ, miniStars) {
             accentCol: pv.accentCol,
             value: val,
             mirror,
+            satin,
             bestMini: miniStars || 0,
             fav: false,
             made: 0,
@@ -462,6 +465,7 @@ function registerBatch(C, pv, baseQ, miniStars) {
     } else {
         if (val > existing.value) existing.value = val;
         if (mirror) existing.mirror = true;
+        if (satin) existing.satin = true;
         if ((miniStars || 0) > (existing.bestMini || 0)) existing.bestMini = miniStars;
     }
     existing.made = (existing.made || 0) + pv.batch;
@@ -481,12 +485,12 @@ function registerBatch(C, pv, baseQ, miniStars) {
     if (existing.classic && !C.grimoire['C:' + existing.classic]) {
         C.grimoire['C:' + existing.classic] = true;
         news++;
-        toast(`Grand Classique découvert : ${existing.name} !`, ['ui', 'confiserie']);
-    } else if (news) {
+        if (!opts.silent) toast(`Grand Classique découvert : ${existing.name} !`, ['ui', 'confiserie']);
+    } else if (news && !opts.silent) {
         toast(`Grimoire du Confiseur : +${news} découverte${news > 1 ? 's' : ''} !`, ['ui', 'confiserie']);
     }
-    addXp(Math.round(35 + pv.harmony.stars * 18 + (miniStars || 0) * 15));
-    return { id: existing.id, qty: pv.batch, q: finalQ, mirror };
+    addXp(Math.round(35 + pv.harmony.stars * 18 + (miniStars || 0) * 15 + (satin ? 15 : 0)));
+    return { id: existing.id, qty: pv.batch, q: finalQ, mirror, satin };
 }
 
 // Lancement direct par mini-jeu (prêt aussitôt avec bonus finition miroir +1 qualité sur 3★ !)
@@ -504,7 +508,7 @@ export function finishConfMini(kind, stars) {
 }
 
 // Lancement en atelier passif dans un chaudron libre
-export function startConfKettle(kind, draftOverride = null) {
+export function startConfKettle(kind, draftOverride = null, silent = false) {
     if (!confOpen()) return false;
     const C = ensureConf();
     const pv = confPreview(kind, draftOverride);
@@ -530,9 +534,13 @@ export function startConfKettle(kind, draftOverride = null) {
         start: t,
         until: t + pv.time * 1000,
         ready: false,
+        cared: false,
+        loop: false,
     };
-    sfx('machine');
-    emit('changed', 'confiserie');
+    if (!silent) {
+        sfx('machine');
+        emit('changed', 'confiserie');
+    }
     return true;
 }
 
@@ -542,14 +550,45 @@ export function startConfById(cid) {
     return startConfKettle(c.kind, c);
 }
 
-export function collectConfKettle(idx) {
+export const confKettleReady = k => !!(k && (k.ready || now() >= k.until));
+export const confKettleCanCare = k => !!(k && !confKettleReady(k) && !k.cared);
+
+// 1.189 : geste gratuit « Lustrer » pendant la cuisson au chaudron (−15 % temps restant, Glaçage satiné +20 % valeur & +1 qualité)
+export function careConfKettle(idx) {
+    const C = ensureConf();
+    const k = C.kettles[idx];
+    if (!confKettleCanCare(k)) return false;
+    const t = now();
+    const rem = Math.max(0, k.until - t);
+    k.until = t + Math.round(rem * 0.85);
+    k.cared = true;
+    if (k.until <= t) k.ready = true;
+    sfx('pop');
+    toast('Glaçage satiné réussi : −15 % temps, +20 % valeur et +1 qualité !', ['ui', 'confiserie']);
+    emit('changed', 'confiserie');
+    return true;
+}
+
+export function toggleConfLoop(idx) {
+    const C = ensureConf();
+    const k = C.kettles[idx];
+    if (!k) return false;
+    k.loop = !k.loop;
+    sfx('click');
+    emit('changed', 'confiserie');
+    return true;
+}
+
+export function collectConfKettle(idx, silent = false) {
     const C = ensureConf();
     const k = C.kettles[idx];
     if (!k || (!k.ready && now() < k.until)) return null;
     C.kettles[idx] = null;
-    const res = registerBatch(C, k.pv, k.baseQ, 0);
-    sfx('harvest');
-    emit('changed', 'confiserie');
+    const res = registerBatch(C, k.pv, k.baseQ, 0, { satin: !!k.cared, silent });
+    if (!silent) {
+        sfx('harvest');
+        emit('changed', 'confiserie');
+    }
     return res;
 }
 
@@ -876,7 +915,12 @@ export function confReadyCount() {
     const C = state.confiserie;
     if (!C || !Array.isArray(C.kettles)) return 0;
     const t = now();
-    return C.kettles.filter(k => k && (k.ready || t >= k.until)).length;
+    return C.kettles.filter(k => k && !k.loop && (k.ready || t >= k.until)).length;
+}
+export function confCareCount() {
+    const C = state.confiserie;
+    if (!C || !Array.isArray(C.kettles)) return 0;
+    return C.kettles.filter(k => confKettleCanCare(k)).length;
 }
 export function confOrdersReady() {
     const C = state.confiserie;
@@ -885,7 +929,36 @@ export function confOrdersReady() {
 }
 export function confBadge() {
     if (!confOpen()) return 0;
-    return confReadyCount() + confOrdersReady() + (confGrimoireClaimable() > 0 ? 1 : 0);
+    return confReadyCount() + confCareCount() + confOrdersReady() + (confGrimoireClaimable() > 0 ? 1 : 0);
+}
+
+function restartLoopedKettle(C, i, prev, startAt) {
+    const pv = confPreview(prev.kind, prev.pv);
+    if (!pv.can) return false;
+    const baseQ = consumeCost(pv.cost);
+    C.kettles[i] = {
+        kind: prev.kind,
+        pv: {
+            kind: pv.kind,
+            base: pv.base,
+            shape: pv.shape,
+            ings: [...pv.ings],
+            harmony: { stars: pv.harmony.stars, classic: pv.harmony.classic ? { id: pv.harmony.classic.id } : null },
+            batch: pv.batch,
+            value: pv.value,
+            name: prev.pv.name || pv.name,
+            baseCol: pv.baseCol,
+            baseCol2: pv.baseCol2,
+            accentCol: pv.accentCol,
+        },
+        baseQ,
+        start: startAt,
+        until: startAt + pv.time * 1000,
+        ready: false,
+        cared: false,
+        loop: true,
+    };
+    return true;
 }
 
 export function confTick() {
@@ -893,9 +966,17 @@ export function confTick() {
     const C = ensureConf();
     const t = now();
     let dirty = false;
-    for (const k of C.kettles) {
-        if (k && !k.ready && t >= k.until) {
+    for (let i = 0; i < C.kettles.length; i++) {
+        const k = C.kettles[i];
+        if (!k) continue;
+        if (!k.ready && t >= k.until) {
             k.ready = true;
+            dirty = true;
+        }
+        if (k.loop && k.ready) {
+            const prev = k;
+            collectConfKettle(i, true);
+            restartLoopedKettle(C, i, prev, t);
             dirty = true;
         }
     }
@@ -912,10 +993,24 @@ export function confOffline() {
     const C = ensureConf();
     const t = now();
     let done = 0;
-    for (const k of C.kettles) {
-        if (k && !k.ready && t >= k.until) {
-            k.ready = true;
-            done++;
+    for (let i = 0; i < C.kettles.length; i++) {
+        let guard = 0;
+        while (C.kettles[i] && t >= C.kettles[i].until && guard < 48) {
+            const k = C.kettles[i];
+            if (k.loop) {
+                const prevUntil = k.until;
+                k.ready = true;
+                collectConfKettle(i, true);
+                done++;
+                guard++;
+                if (!restartLoopedKettle(C, i, k, prevUntil)) break;
+            } else {
+                if (!k.ready) {
+                    k.ready = true;
+                    done++;
+                }
+                break;
+            }
         }
     }
     while (C.orders.length < CONF_ORDERS.max && t >= (C.nextOrder || 0)) {

@@ -8,6 +8,8 @@ import { perfumeSvg } from '../../art/perfume.js';
 import { CONF_KINDS } from '../../data/confiserie.js';
 import { confSvg } from '../../art/confiserie.js';
 import { beerSvg } from '../../art/abbey.js';
+import { EPICERIE_KINDS } from '../../data/epicerie.js';
+import { epicerieSvg } from '../../art/epicerie.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
 import { genWrap } from '../genlook.js';
@@ -52,12 +54,16 @@ const slotHtml = (s, i, sel) => {
         const br = s.br;
         return `<button class="vslot lot${sel === i ? ' sel' : ''}" data-act="vaultSel" data-i="${i}" title="${esc(br.name)}"><span class="vs-art">${beerSvg(br)}</span>${br.q ? `<i class="vs-q">${qStar(br.q)}</i>` : ''}<b>×1</b></button>`;
     }
+    if (s.kind === 'epicerie') {
+        const ep = s.ep;
+        return `<button class="vslot lot${sel === i ? ' sel' : ''}" data-act="vaultSel" data-i="${i}" title="${esc(ep.name)}"><span class="vs-art">${epicerieSvg(ep)}</span>${ep.q ? `<i class="vs-q">${qStar(ep.q)}</i>` : ''}<b>×1</b></button>`;
+    }
     return `<button class="vslot${sel === i ? ' sel' : ''}${s.v ? ' var' : ''}" data-act="vaultSel" data-i="${i}" title="${esc(G.vaultSlotName(s))}"><span class="vs-art">${slotArt(s)}</span>${s.q ? `<i class="vs-q">${qStar(s.q)}</i>` : ''}<b>×${s.n}</b></button>`;
 };
 
 const detail = (s, i) => {
     if (!s)
-        return '<p class="card-sub center">Touchez un emplacement pour le reprendre. Pour en ranger, touchez un produit dans la grange, un lot de cave, une cuvée, un parfum ou une confiserie.</p>';
+        return '<p class="card-sub center">Touchez un emplacement pour le reprendre. Pour en ranger, touchez un produit dans la grange, un lot de cave, une cuvée, un parfum, une confiserie ou une épicerie fine.</p>';
     if (s.kind === 'lot') {
         const l = s.lot;
         return `<div class="card vault-item"><div class="card-head">${lotIco(l, 'ico big')}<div class="card-main"><div class="card-title">${esc(G.lotName(l))} ×${l.n}</div>
@@ -85,6 +91,13 @@ const detail = (s, i) => {
         return `<div class="card vault-item"><div class="card-head"><span class="ico big">${beerSvg(br)}</span><div class="card-main"><div class="card-title">${esc(br.name)}</div>
             <div class="card-sub">${dName}${br.stars ? ` · ${'★'.repeat(br.stars)}` : ''}${br.q ? ` · ${qStar(br.q)} ${qname(br.q)}` : ''} · vaut ${fmt(G.vaultSlotValue(s))}${COIN()}</div></div></div>
             <div class="row-btns">${btn('Remettre à la brasserie', { act: 'vaultTakeBeer', data: { i }, size: 'sm', kind: 'green' })}</div></div>`;
+    }
+    if (s.kind === 'epicerie') {
+        const ep = s.ep;
+        const kName = (EPICERIE_KINDS[ep.kind] && EPICERIE_KINDS[ep.kind].full) || 'Épicerie fine';
+        return `<div class="card vault-item"><div class="card-head"><span class="ico big">${epicerieSvg(ep)}</span><div class="card-main"><div class="card-title">${esc(ep.name)}</div>
+            <div class="card-sub">${kName}${ep.cuvee ? ' · Cuvée d’épicier' : ''}${ep.q ? ` · ${qStar(ep.q)} ${qname(ep.q)}` : ''} · vaut ${fmt(G.vaultSlotValue(s))}${COIN()}</div></div></div>
+            <div class="row-btns">${btn('Remettre à l’épicerie', { act: 'vaultTakeEp', data: { i }, size: 'sm', kind: 'green' })}</div></div>`;
     }
     return `<div class="card vault-item"><div class="card-head"><span class="ico big">${slotArt(s)}</span><div class="card-main"><div class="card-title">${esc(G.vaultSlotName(s))} ×${s.n}</div>
         <div class="card-sub">${s.v ? `${G.vdef(s.v) && G.vdef(s.v).kind === 'race' ? 'race' : 'variété'} · ` : ''}${s.q ? `${qStar(s.q)} qualité ${qname(s.q)} · ` : ''}vaut ${fmt(G.vaultSlotValue(s))}${COIN()}</div></div></div>
@@ -193,6 +206,9 @@ export function setupVault() {
         },
         vaultTakeBeer: (el, d) => {
             if (G.vaultTake(+d.i)) toast('La cuvée est revenue à la Brasserie', ['ui', 'beer']);
+        },
+        vaultTakeEp: (el, d) => {
+            if (G.vaultTake(+d.i)) toast('La création est revenue à L’Épicerie fine', ['ui', 'epicerie']);
         },
         vaultUp: () => G.upgradeVault(),
         vaultAdd: (el, d) => openSheet('vaultPut', { id: d.id }),

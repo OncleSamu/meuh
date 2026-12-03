@@ -6,9 +6,14 @@ export const BREWFEST = {
         { note: 0, name: 'Bière d’été', want: 'douce et sucrée' },
         { note: 2, name: 'Bière d’automne', want: 'amère' },
         { note: 3, name: 'Bière d’hiver', want: 'épicée' },
+        // 1.189 : 4 thèmes supplémentaires mettant à l'honneur Cidre, Hydromel, Bière de garde et Saké
+        { note: 1, name: 'Fête du cidre & poiré', want: 'acidulée', drink: 'cider', drinkLabel: 'cidre ou poiré' },
+        { note: 0, name: 'Gala de l’hydromel', want: 'douce et sucrée', drink: 'mead', drinkLabel: 'hydromel' },
+        { note: 2, name: 'Concours de bière de garde', want: 'amère', drink: 'beer', drinkLabel: 'bière' },
+        { note: 4, name: 'Coupe du maître saké', want: 'umami', drink: 'sake', drinkLabel: 'saké' },
     ],
-    // note sur 20 : étoiles ×4, la note du thème +4, le rang de la meilleure bouteille +1 par rang
-    w: { star: 4, theme: 4, rank: 1 },
+    // note sur 20 : étoiles ×4, la note du thème +4, le rang de la meilleure bouteille +1 par rang, +2 si boisson mise à l'honneur (plafond 20)
+    w: { star: 4, theme: 4, rank: 1, drink: 2 },
     prize: [0, 9000, 4500, 2000, 800],
     renom: [0, 2, 1, 0, 0],
     xp: [0, 900, 500, 250, 100],

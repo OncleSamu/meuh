@@ -7,6 +7,7 @@ import { CAVE_FAMILIES, CAVE_IDEAL, CAVE_SHELVES, CAVE_GEAR, CAVE_MULT, NEGOCIAN
 import { BARRELS } from '../../data/abbey.js';
 import { VILLAGERS } from '../../data/village.js';
 import { beerSvg } from '../../art/abbey.js';
+import { epicerieSvg } from '../../art/epicerie.js';
 import { wineBottle, LABEL_STYLES } from '../../art/items2.js';
 import { renameBtn } from '../sheets/rename.js';
 import '../sheets/bottle.js';
@@ -25,19 +26,24 @@ import { innerTabs } from '../innertabs.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const findIcon = k => AUCTION_FINDS[k].icon;
-// l'icône d'un lot : sa bouteille pour une bière, sinon le produit
+// l'icône d'un lot : sa bouteille pour une bière ou un vinaigre d'épicerie, sinon le produit
 export const lotIco = (l, cls = 'ico') =>
     l.id === 'beer' && G.beerOf(l.bid)
         ? `<i class="${cls}">${beerSvg(G.beerOf(l.bid))}</i>`
-        : l.vy && G.vintageOf(l)
-          ? `<i class="${cls}" data-act="open" data-sheet="bottle" data-uid="${l.uid}" role="button" aria-label="Voir la bouteille en grand"><svg viewBox="0 0 64 64">${wineBottle(l.id, { year: l.vy, vq: l.vq, ls: l.ls })}</svg></i>`
-          : ico(['item', l.id], cls);
+        : l.id === 'epicerieVin' && G.epicerieOf(l.eid)
+          ? `<i class="${cls}">${epicerieSvg(G.epicerieOf(l.eid), 'sm')}</i>`
+          : l.id === 'epicerieVin'
+            ? ico(['ui', 'epicerie'], cls)
+            : l.vy && G.vintageOf(l)
+              ? `<i class="${cls}" data-act="open" data-sheet="bottle" data-uid="${l.uid}" role="button" aria-label="Voir la bouteille en grand"><svg viewBox="0 0 64 64">${wineBottle(l.id, { year: l.vy, vq: l.vq, ls: l.ls })}</svg></i>`
+              : ico(['item', l.id], cls);
 const bottleTools = l =>
     l.vy && G.vintageOf(l)
         ? `<span class="bottle-tools">${renameBtn('lot', l.uid, 'Nommer la cuvée')}<button class="rename-btn" data-act="cycleLabel" data-uid="${l.uid}" aria-label="Changer l’étiquette" title="Étiquette : ${LABEL_STYLES[l.ls || 0].name}">${ico(['ui', 'price'])}</button></span>`
         : '';
 export const lotSub = l =>
     (l.id === 'beer' && BARRELS[l.k] ? ` · ${BARRELS[l.k].name.toLowerCase()}` : '') +
+    (l.id === 'epicerieVin' ? ' · fût balsamique' : '') +
     (G.vintageOf(l) ? ` · ${G.vintageOf(l).name.toLowerCase()} ${l.vy}` : '');
 
 // ---------------- climat ----------------
@@ -178,7 +184,12 @@ function millHtml() {
     const M = G.ensureMill();
     const b = M.best;
     const daysLeft = 4 * DAYS_PER_SEASON - ((state.day - 1) % (4 * DAYS_PER_SEASON));
-    const pic = x => (x.id === 'beer' && G.beerOf(x.bid) ? `<i class="ico big">${beerSvg(G.beerOf(x.bid))}</i>` : ico(x.id === 'beer' ? ['ui', 'beer'] : ['item', x.id], 'ico big'));
+    const pic = x =>
+        x.id === 'beer' && G.beerOf(x.bid)
+            ? `<i class="ico big">${beerSvg(G.beerOf(x.bid))}</i>`
+            : x.id === 'epicerieVin' && G.epicerieOf(x.eid)
+              ? `<i class="ico big">${epicerieSvg(G.epicerieOf(x.eid), 'sm')}</i>`
+              : ico(x.id === 'beer' ? ['ui', 'beer'] : x.id === 'epicerieVin' ? ['ui', 'epicerie'] : ['item', x.id], 'ico big');
     const list = M.list
         .slice(0, 6)
         .map(x => `<div class="trophy cave-legend">${pic(x)}<b>${esc(x.name)}</b><small>Année ${x.y}</small><small>${fmt(x.prize)}${COIN()}</small></div>`)
@@ -201,7 +212,9 @@ export function legendCell(f, x) {
     const icon =
         x.id === 'beer' && G.beerOf(x.bid)
             ? `<i class="ico big">${beerSvg(G.beerOf(x.bid))}</i>`
-            : ico(x.id === 'beer' ? ['ui', 'beer'] : ['item', x.id], 'ico big');
+            : x.id === 'epicerieVin' && G.epicerieOf(x.eid)
+              ? `<i class="ico big">${epicerieSvg(G.epicerieOf(x.eid), 'sm')}</i>`
+              : ico(x.id === 'beer' ? ['ui', 'beer'] : x.id === 'epicerieVin' ? ['ui', 'epicerie'] : ['item', x.id], 'ico big');
     return `<div class="trophy cave-legend">${icon}<b>${x.name}</b><small>${CAVE_FAMILIES[f].name} · ${x.n} légendaire${x.n > 1 ? 's' : ''}</small><small>${fmt(x.best)}${COIN()}</small></div>`;
 }
 
@@ -382,11 +395,24 @@ defineView('machines/cave', renderCave);
 
 // ---------------- mettre en cave ----------------
 // o.id : un produit, ou 'beer:<bid>' pour une bière de la brasserie (qui choisit aussi son fût, o.k)
-// 1.62 : 'cep:<cid>' pour une cuvée de cépage
-const putList = () => [...G.cepBottles().map(e => 'cep:' + e.id), ...G.caveCandidates(), ...G.caveBeers().map(b => 'beer:' + b.id)];
+// 1.62 : 'cep:<cid>' pour une cuvée de cépage ; 1.189 : 'epvin:<eid>' pour un vinaigre d'Épicerie fine
+const putList = () => [
+    ...G.cepBottles().map(e => 'cep:' + e.id),
+    ...G.caveCandidates(),
+    ...G.caveBeers().map(b => 'beer:' + b.id),
+    ...G.caveVinegars().map(v => 'epvin:' + v.id),
+];
 const putBid = o => (o.id && o.id.startsWith('beer:') ? o.id.slice(5) : null);
 const putCep = o => (o.id && o.id.startsWith('cep:') ? o.id.slice(4) : null);
-const putHave = o => (putBid(o) ? G.beerStock(putBid(o)) : putCep(o) ? G.cepCount(putCep(o)) : state.inventory[o.id] || 0);
+const putVin = o => (o.id && o.id.startsWith('epvin:') ? o.id.slice(6) : null);
+const putHave = o =>
+    putBid(o)
+        ? G.beerStock(putBid(o))
+        : putCep(o)
+          ? G.cepCount(putCep(o))
+          : putVin(o)
+            ? G.epicerieStock(putVin(o))
+            : state.inventory[o.id] || 0;
 const barrelCanPay = k => (BARRELS[k].item ? G.barrelOk(k) : state.money >= BARRELS[k].cost);
 defineSheet('cavePut', {
     title: 'Mettre en cave',
@@ -400,13 +426,15 @@ defineSheet('cavePut', {
         const list = putList();
         if (o.id && !list.includes(o.id)) o.id = list[0] || null;
         if (!list.length)
-            return `<p class="empty">Rien à mettre en cave pour l’instant. Fabriquez du fromage à la laiterie ou du cidre au pressoir${G.projectDone('chai') ? ', du vin à la cuverie' : ''}${G.cellarOpen() ? ', ou brassez une bière' : ''}.</p>`;
+            return `<p class="empty">Rien à mettre en cave pour l’instant. Fabriquez du fromage à la laiterie ou du cidre au pressoir${G.projectDone('chai') ? ', du vin à la cuverie' : ''}${G.cellarOpen() ? ', brassez une bière' : ''}${G.epicerieOpen() ? ', ou préparez un vinaigre à l’Épicerie fine' : ''}.</p>`;
         const max = Math.min(G.caveLotMax(), putHave(o));
         o.n = Math.max(1, Math.min(o.n, max));
         const bid = putBid(o),
             beer = bid && G.beerOf(bid),
             cid = putCep(o),
-            cep = cid && G.ensureCepage().list[cid];
+            cep = cid && G.ensureCepage().list[cid],
+            vid = putVin(o),
+            vin = vid && G.epicerieOf(vid);
         const cells = list
             .map(id => {
                 if (id.startsWith('cep:')) {
@@ -416,6 +444,10 @@ defineSheet('cavePut', {
                 if (id.startsWith('beer:')) {
                     const b = G.beerOf(id.slice(5));
                     return `<button class="pick-cell${o.id === id ? ' on' : ''}" data-act="cavePick" data-id="${id}"><span class="pc-art">${beerSvg(b)}</span><b>${esc(b.name)}</b><small>×${G.beerStock(b.id)} · ${b.mead ? 'hydromel' : b.cider ? 'cidre' : b.sake ? 'saké' : 'bière'}</small></button>`;
+                }
+                if (id.startsWith('epvin:')) {
+                    const v = G.epicerieOf(id.slice(6));
+                    return `<button class="pick-cell${o.id === id ? ' on' : ''}" data-act="cavePick" data-id="${id}"><span class="pc-art">${epicerieSvg(v, 'sm')}</span><b>${esc(v.name)}</b><small>×${G.epicerieStock(v.id)} · vinaigre</small></button>`;
                 }
                 return `<button class="pick-cell${o.id === id ? ' on' : ''}" data-act="cavePick" data-id="${id}">${ico(['item', id], 'ico big')}<b>${ITEMS[id].name}</b><small>×${state.inventory[id]} · ${G.caveFam(id).name.toLowerCase()}</small></button>`;
             })
@@ -429,17 +461,17 @@ defineSheet('cavePut', {
                   )
                   .join('')}</div>`
             : '';
-        const unit = beer ? beer.value * BARRELS[o.k].mult : cep ? ITEMS[cep.item].sell * cep.mult : ITEMS[o.id].sell;
-        const step = G.caveStep(beer ? 'beer' : cep ? cep.item : o.id);
-        const lq = beer ? G.beerPutQuality(bid, o.n) : cep ? G.cepPutQuality(cid, o.n) : o.id ? G.putQuality(o.id, o.n) : 0;
+        const unit = beer ? beer.value * BARRELS[o.k].mult : cep ? ITEMS[cep.item].sell * cep.mult : vin ? G.epiceriePrice(vid) : ITEMS[o.id].sell;
+        const step = G.caveStep(beer ? 'beer' : cep ? cep.item : vin ? 'epicerieVin' : o.id);
+        const lq = beer ? G.beerPutQuality(bid, o.n) : cep ? G.cepPutQuality(cid, o.n) : vin ? G.vinPutQuality(vid, o.n) : o.id ? G.putQuality(o.id, o.n) : 0;
         return `<div class="pick-grid">${cells}</div>${kinds}
            ${lq ? `<p class="card-sub center cave-q">${qStar(lq)} Lot en ${QUALITY[lq].name} : il gardera sa qualité (vaut ×${String(QUALITY[lq].mult).replace('.', ',')}) et vieillit un peu mieux.</p>` : ''}
-           <div class="stepper big">${btn('', { act: 'caveQty', data: { d: -1 }, icon: ['ui', 'minus'], disabled: o.n <= 1, title: 'Moins' })}<span><b>${o.n}</b> × ${beer || cep ? 'bouteille' + (o.n > 1 ? 's' : '') : ITEMS[o.id].name.toLowerCase()}</span>${btn('', { act: 'caveQty', data: { d: 1 }, icon: ['ui', 'plus'], disabled: o.n >= max, title: 'Plus' })}</div>
-           <p class="card-sub center">Une étape toutes les ${formatDuration(step / 1000)}, un soin par étape. Valeur jeune : ${fmt(unit * o.n)}${COIN()}, légendaire : ${fmt(unit * o.n * CAVE_MULT[4])}${COIN()}</p>`;
+           <div class="stepper big">${btn('', { act: 'caveQty', data: { d: -1 }, icon: ['ui', 'minus'], disabled: o.n <= 1, title: 'Moins' })}<span><b>${o.n}</b> × ${beer || cep || vin ? 'bouteille' + (o.n > 1 ? 's' : '') : ITEMS[o.id].name.toLowerCase()}</span>${btn('', { act: 'caveQty', data: { d: 1 }, icon: ['ui', 'plus'], disabled: o.n >= max, title: 'Plus' })}</div>
+           <p class="card-sub center">Une étape toutes les ${formatDuration(step / 1000)}, un soin par étape. Valeur jeune : ${fmt(unit * o.n)}${COIN()}, ${vin ? 'vénérable' : 'légendaire'} : ${fmt(unit * o.n * CAVE_MULT[4])}${COIN()}</p>`;
     },
     foot: o =>
         o.id
-            ? btn(putBid(o) ? 'Mettre en fût' : 'Mettre en cave', {
+            ? btn(putBid(o) || putVin(o) ? 'Mettre en fût' : 'Mettre en cave', {
                   act: 'putInCave',
                   kind: 'green',
                   wide: true,
@@ -487,9 +519,18 @@ export function setupCave() {
         caveQty: (el, d) => (put().n += +d.d),
         putInCave: el => {
             const o = put(),
-                bid = putBid(o);
-            const cid = putCep(o);
-            if (bid ? G.putBeerInCave(+o.slot, bid, o.n, o.k, el) : cid ? G.putCepageInCave(+o.slot, cid, o.n, el) : G.putInCave(+o.slot, o.id, o.n, el))
+                bid = putBid(o),
+                cid = putCep(o),
+                vid = putVin(o);
+            if (
+                bid
+                    ? G.putBeerInCave(+o.slot, bid, o.n, o.k, el)
+                    : cid
+                      ? G.putCepageInCave(+o.slot, cid, o.n, el)
+                      : vid
+                        ? G.putVinegarInCave(+o.slot, vid, o.n, el)
+                        : G.putInCave(+o.slot, o.id, o.n, el)
+            )
                 closeSheet('cavePut');
         },
         caveOrder: (el, d) => G.deliverCaveOrder(d.id, el),

@@ -1294,7 +1294,9 @@ function renderProducts() {
             <div class="flex flex-wrap gap-1.5">
               ${ids.map(id => id === 'beer'
                 ? `<span class="card rounded px-2 py-1 text-xs flex items-center gap-1"><span class="w-4 h-4 spr-box inline-block">${uiSvg('beer')}</span>Bières d’abbaye</span>`
-                : `<button onclick="inspectProduct('${esc(id)}')" class="card rounded px-2 py-1 text-xs flex items-center gap-1 cursor-pointer hover:opacity-80"><span class="w-4 h-4 spr-box inline-block">${itemSvg(id)}</span>${esc(DATA.items[id]?.name || id)}</button>`
+                : id === 'epicerieVin'
+                  ? `<span class="card rounded px-2 py-1 text-xs flex items-center gap-1"><span class="w-4 h-4 spr-box inline-block">${uiSvg('epicerie')}</span>Vinaigres balsamiques</span>`
+                  : `<button onclick="inspectProduct('${esc(id)}')" class="card rounded px-2 py-1 text-xs flex items-center gap-1 cursor-pointer hover:opacity-80"><span class="w-4 h-4 spr-box inline-block">${itemSvg(id)}</span>${esc(DATA.items[id]?.name || id)}</button>`
               ).join('')}
             </div>
           </div>`).join('')}

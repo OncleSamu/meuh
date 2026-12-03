@@ -56,6 +56,15 @@ export const CAVE_FAMILIES = {
         careIcon: 'barrel',
         careDone: 'Fûts roulés',
     },
+    // 1.189 : les vinaigres d'Épicerie fine vieillissent en fût façon balsamique
+    vinegar: {
+        name: 'Vinaigres balsamiques',
+        step: 14400000,
+        ranks: ['Jeune', 'Ambré', 'Réserve', 'Balsamique', 'Vénérable'],
+        care: 'Transvaser',
+        careIcon: 'barrel',
+        careDone: 'Fûts transvasés',
+    },
 };
 
 export const CAVE_ITEMS = {
@@ -102,6 +111,7 @@ export const CAVE_ITEMS = {
     nashiCider: 'cider',
     umeshu: 'cider',
     beer: 'beer', // un lot de bière garde sa recette (bid) et son fût (k)
+    epicerieVin: 'vinegar', // 1.189 : vinaigre d'Épicerie fine vieilli en fût (eid)
 };
 
 export const CAVE_MULT = [1, 1.8, 3.2, 5.5, 10];
@@ -223,6 +233,7 @@ export const BIDDERS = {
         taste: {
             cheese: 1.25,
             wine: 1.15,
+            vinegar: 1.3,
         },
         budget: 1,
         villager: true,
@@ -241,6 +252,7 @@ export const BIDDERS = {
         taste: {
             cheese: 1.2,
             cider: 1.1,
+            vinegar: 1.15,
         },
         budget: 0.6,
         villager: true,
@@ -307,6 +319,7 @@ export const BIDDERS = {
         taste: {
             wine: 1.3,
             champagne: 1.2,
+            vinegar: 1.25,
         },
         budget: 1.6,
         villager: true,
@@ -316,6 +329,7 @@ export const BIDDERS = {
         taste: {
             wine: 1.45,
             champagne: 1.3,
+            vinegar: 1.35,
         },
         budget: 4,
         big: true,
@@ -326,6 +340,7 @@ export const BIDDERS = {
             champagne: 1.45,
             wine: 1.25,
             cheese: 1.1,
+            vinegar: 1.3,
         },
         budget: 3,
         big: true,
