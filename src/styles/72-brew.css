@@ -49,9 +49,12 @@
     height: 34px;
     flex: none;
 }
+.card.brew-compose,
+.card.pf-compose,
 .brew-compose {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 10px;
 }
 .bc-row {

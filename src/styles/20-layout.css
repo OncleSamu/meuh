@@ -210,10 +210,12 @@
     display: block;
     /* 1.75.1 : l'animation d'entrée est posée par go() (enter-f, enter-r, enter-l) ; l'ancien fondu la rejouait une deuxième fois */
 }
-.view > .block + .block {
+.view > .block + .block,
+.crea-body > .block + .block {
     margin-top: 10px;
 }
-.view > .block:empty {
+.view > .block:empty,
+.crea-body > .block:empty {
     display: none;
 }
 .view-top {
