@@ -18,8 +18,15 @@ import { defineView, defineLive, ui } from '../app.js';
 import { openBrew } from '../brew.js';
 import { openSheet, closeSheet, defineSheet } from '../sheets.js';
 import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { tableHtml, setupTableActions } from './table.js';
 
-const tab = () => ui.sel.counterTab || 'salon';
+const tab = () => {
+    if (ui.sel.counter === 'table') {
+        ui.sel.counterTab = 'table';
+        ui.sel.counter = '';
+    }
+    return ui.sel.counterTab || 'salon';
+};
 const COIN = () => ico(['ui', 'coin']);
 
 defineLive('seat', i => {
@@ -359,6 +366,7 @@ function renderCounter(el) {
     if (!G.counterOwned()) return blocks(el, [['closed', closedCard()]]);
     const t = tab();
     const salonDot = G.counterSeats().length + G.salonDailyClaimableCount();
+    const tableDot = G.tableWaiting();
     const recDot = G.autoBrewOutCount();
     const batDot = G.favMilestoneClaimableCount();
     blocks(el, [
@@ -367,6 +375,7 @@ function renderCounter(el) {
             segmented(
                 [
                     ['salon', 'Salon', ['ui', 'heart'], salonDot],
+                    ['table', 'Table', ['ui', 'tableHotes'], tableDot],
                     ['atelier', 'Recettes', ['machine', 'counter'], recDot],
                     ['bat', 'Bâtiment', ['ui', 'gear'], batDot],
                 ],
@@ -374,12 +383,13 @@ function renderCounter(el) {
                 'counterTab',
             ),
         ],
-        ...(t === 'atelier' ? atelierBlocks() : [['body', t === 'salon' ? salonHtml() : batHtml()]]),
+        ...(t === 'atelier' ? atelierBlocks() : [['body', t === 'salon' ? salonHtml() : t === 'table' ? tableHtml() : batHtml()]]),
     ]);
 }
 defineView('machines/counter', renderCounter);
 
 export function setupCounter() {
+    setupTableActions();
     actions({
         counterTab: (el, d) => {
             ui.sel.counterTab = d.v;

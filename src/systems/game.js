@@ -20,6 +20,7 @@ import { ensureGhPlots, seedList, plotRate, ghTick, ghOffline, clampAllQuality }
 import { ensureAnimalData, animalsTick, growTick, animalsOffline } from './animals.js';
 import { ensureNature } from './nature.js';
 import { migrateCounter, counterTick, counterOffline } from './counter.js';
+import { tableTick, tableOffline } from './table.js';
 import { ensureMachineData, ensureRecipeMoves, workshopTick, advanceMachine } from './workshop.js';
 import { ensureQuests, truckTick, balloonTick, checkQuestReady } from './orders.js';
 import { ensureStall, stallTick, neighborTick, neighborsReady } from './stall.js';
@@ -370,6 +371,7 @@ function tickDeliveries() {
     if (perfumeTick()) changed = true;
     if (confTick()) changed = true;
     if (epicerieTick()) changed = true;
+    if (tableTick()) changed = true;
     if (cargoTick()) changed = true;
     if (armandTick()) changed = true;
     if (pondTick()) changed = true;
@@ -493,6 +495,7 @@ export function offlineProgress() {
     const confs = confOffline();
     const epiceries = epicerieOffline();
     const salon = counterOffline(elapsed); // 1.118 : des clients attendent au comptoir
+    const tableReadyOff = tableOffline(); // 1.192 : service de la Table d'hôtes terminé pendant l'absence
     const pasture = animalsOffline(elapsed);
     const babies = birthsTick(); // 1.45 : les naissances au pré pendant l'absence
     let artisan = 0;
@@ -572,6 +575,7 @@ export function offlineProgress() {
     add(campWait, ['ui', 'tent'], `${campWait} attention${s(campWait)} au camping`);
     add(maisonWait, ['ui', 'house'], `${maisonWait} nouveauté${s(maisonWait)} à la Maison de la ferme`);
     add(salon, ['machine', 'counter'], `${salon} client${s(salon)} vous attend${salon > 1 ? 'ent' : ''} au comptoir`);
+    add(tableReadyOff, ['ui', 'tableHotes'], 'Service de la Table d’hôtes terminé et prêt à encaisser');
     add(hand.crops, ['villager', 'theo'], `Théo, votre commis, a récolté ${hand.crops} produit${s(hand.crops)}`);
     add(teamOff.lina, ['villager', 'lina'], `Lina a veillé sur les prés (${teamOff.lina} action${s(teamOff.lina)})`);
     add(teamOff.henri, ['villager', 'henri'], `Henri a maintenu vos stocks d’atelier (${teamOff.henri} lot${s(teamOff.henri)})`);

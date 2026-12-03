@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.192",
+  "title": "La Table d’hôtes : menus gastronomiques, accords & 5 Toques",
+  "date": "3 décembre 2026",
+  "items": [
+   "Nouvel onglet « Table » dans Atelier › Comptoir (dès le niveau 38) — séparation claire entre Le Salon (boissons rapides au comptoir) et La Table d’hôtes (vrais repas gastronomiques complets servis à table aux villageois)",
+   "Composer un menu complet en 5 choix (1 unité consommée par plat) — Entrée, Plat principal, Dessert (pâtisseries, glaces ou boîte de Confiserie maison), Accord boisson optionnel (bouteille affinée de la Cave, cuvée de Brasserie ou boisson du Comptoir/terroir) et Touche d’Épicerie fine optionnelle, avec le bouton « Meilleur accord » en 1 clic",
+   "Note gastronomique de 1 à 5 Toques & Accords — cumulez 3 ateliers variés (+25 %), Accord Terroir (+30 %) ou Tour des Terroirs (+35 %), Accord Cave/Brasserie (+20 % à +67 %), Touche d’Épicerie (+20 % à +35 %), Thème gastronomique du jour (6 thèmes adaptés à vos contrées ouvertes, ×1,45 à ×1,55) et Souhait de l’Invité d’honneur (×1,35 à ×1,4 et +1 Renom)",
+   "Services en direct et hors-ligne — jusqu’à 3 services par jour (4 avec la dépendance du Domaine « La table d’hôtes » niv. 2+) pour des tablées de 3 à 7 convives : gros gains ajustés au standing, +4 à +10 amitié à toute la tablée et +1 à +3 Renom du domaine",
+   "Le Livre d’Or & les 5 Toques (conservés au Prestige) — 5 paliers permanents réclamables offrant +10 % à +50 % de gains permanents à la Table, pièces, Renom et +1 Ruban de Prestige à la 4e Toque, plus synergie directe avec la dépendance du Domaine « La table d’hôtes » (+15 % à +50 % paiement, −10 % à −30 % durée et +1 convive)"
+  ]
+ },
+ {
   "v": "1.191",
   "title": "Le Salon 2.0 : Percolateur automatique, Pauses gourmandes & Carnet récompensé",
   "date": "3 décembre 2026",

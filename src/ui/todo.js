@@ -142,6 +142,8 @@ export function todoList() {
     add('market/fair', ['ui', 'hEcusson'], `${fr} acheteur${s(fr)} à la foire`, fr);
     const cw = G.counterWaiting();
     add('machines/counter', ['machine', 'counter'], `${cw} client${s(cw)} au comptoir`, cw);
+    const tw = G.tableWaiting();
+    add('machines/counter#table', ['ui', 'tableHotes'], 'Table d’hôtes : service ou Toque prête', tw);
     if (G.holidayReady()) push('village/orders#event', ['ui', HOLIDAYS[state.holiday.id].deco], `${HOLIDAYS[state.holiday.id].name} : panier à remplir`, 1);
     const bq = bookCounts().quarters;
     if (bq) push('sheet:book', ['ui', 'book'], 'Récompense du livre', bq);
