@@ -342,29 +342,55 @@ function cheeseBody(shapeId, milk, rind, heart, uid) {
     }
 
     if (shapeId === 'tomme') {
+        // Tomme fermière : plus compacte, haute et bombée en dôme (rx=33, ry=14, H=22),
+        // entamée proprement (68°, θ1=20° → θ2=88°) en vrai ordre 3D arrière → avant
+        // Centre dessus bombé (55,46.5), bords (55,51), dessous (55,73) ; A(20°)=(86.0,55.8) ; B(88°)=(56.2,65.0)
+        const pastePoly = 'M55 46.5 Q71 49 86 55.8 L86 77.8 L55 71.5 Z';
         return `<g>
-            <path d="M17 52 L17 70 C17 79.5 34 85.5 55 85.5 C76 85.5 93 79.5 93 70 L93 52 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.2"/>
-            <ellipse cx="55" cy="52" rx="38" ry="17.5" fill="${rGrad}" stroke="${ink}" stroke-width="2.2"/>
-            ${rindSurfaceTexture(rind.id, 48, 49, 28, 12)}
-            <path d="M23 50 Q42 39.5 66 43.5" fill="none" stroke="#fff" stroke-width="2.1" opacity="0.48" stroke-linecap="round"/>
-            <path d="M55 52 L93 52 L93 70 C91 77.5 79 82.5 67 84.5 L67 66.5 Z" fill="${pGrad}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
-            <polygon points="55,52 67,66.5 67,84.5 55,70" fill="${shade}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>
-            ${pasteDetails(rind.id, heart, 79, 67, 22, 22)}
-            ${topGarnish(heart, 45, 45)}
+            <defs><clipPath id="fr-cp-${uid}"><path d="${pastePoly}"/></clipPath></defs>
+            <!-- Petite croûte droite visible entre 0° et 20° -->
+            <path d="M86 55.8 L86 77.8 A33 14 0 0 0 88 73 C89.2 66 89.2 58 88 51 A33 14 0 0 1 86 55.8 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+            <!-- Paroi intérieure coupée (pâte visible face arrière-droite) -->
+            <path d="${pastePoly}" fill="${pGrad}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/>
+            <g clip-path="url(#fr-cp-${uid})">
+                <path d="M55 46.5 Q71 49 86 55.8 L86 59.8 Q71 53 55 50.5 Z" fill="${shade}" opacity="0.25"/>
+                ${pasteDetails(rind.id, heart, 72, 63, 26, 20)}
+            </g>
+            <!-- Croûte extérieure bombée avant-gauche (180° → 88°) -->
+            <path d="M22 51 C20.2 59 20.2 66 22 73 A33 14 0 0 0 56.2 87 L56.2 65 A33 14 0 0 1 22 51 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M25 56 C25 65 37 72 53 73" fill="none" stroke="${rc}" stroke-width="2.2" opacity="0.32" stroke-linecap="round"/>
+            <!-- Dessus bombé en dôme (Pac-Man 292° dessiné au-dessus des parois : zéro fuite) -->
+            <path d="M55 46.5 L56.2 65 A33 14 0 1 1 86 55.8 Q71 49 55 46.5 Z" fill="${rGrad}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+            ${rindSurfaceTexture(rind.id, 46, 48, 22, 9.5)}
+            <path d="M28 47 Q43 37.5 67 41.5" fill="none" stroke="#fff" stroke-width="2.1" opacity="0.48" stroke-linecap="round"/>
+            ${topGarnish(heart, 44, 43)}
         </g>`;
     }
 
-    // Grande Meule alpine (par défaut) avec large coupe triangulaire et arête ombrée
+    // Grande Meule alpine (par défaut) : large meule plate (rx=40, ry=14.8, H=21)
+    // avec vraie découpe en V réaliste de 72° (θ1=22° → θ2=96°) révélant les 2 faces de pâte en 3D
+    // Centre dessus (54,48), dessous (54,69) ; A(22°)=(91.1,53.5) ; B(96°)=(49.8,62.7) ; droite(0°)=(94,48) ; gauche(180°)=(14,48)
+    const meuleRightWall = 'M54 48 L91.1 53.5 L91.1 74.5 L54 69 Z';
     return `<g>
-        <path d="M13.5 48 L13.5 70 C13.5 80 32 86.5 55 86.5 C78 86.5 95.5 80 95.5 70 L95.5 48 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.2"/>
-        <ellipse cx="54.5" cy="48" rx="41" ry="16.2" fill="${rGrad}" stroke="${ink}" stroke-width="2.2"/>
-        <ellipse cx="54.5" cy="47" rx="33" ry="11.5" fill="none" stroke="${rcd}" stroke-width="1.3" opacity="0.45"/>
-        ${rindSurfaceTexture(rind.id, 48, 46, 30, 11)}
-        <path d="M22 45 Q40 36.5 64 39.5" fill="none" stroke="#fff" stroke-width="2.3" opacity="0.52" stroke-linecap="round"/>
-        <path d="M55 48 L95.5 48 L95.5 70 C93.5 78 80 84.5 65 86 L65 63.5 Z" fill="${pGrad}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>
-        <polygon points="55,48 65,63.5 65,86 55,70" fill="${shade}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>
-        ${pasteDetails(rind.id, heart, 80, 66, 24, 26)}
-        ${topGarnish(heart, 45, 43)}
+        <defs><clipPath id="fr-cp-${uid}"><path d="${meuleRightWall}"/></clipPath></defs>
+        <!-- Petite croûte droite visible entre 0° et 22° -->
+        <path d="M91.1 53.5 L91.1 74.5 A40 14.8 0 0 0 94 69 L94 48 A40 14.8 0 0 1 91.1 53.5 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+        <!-- Face intérieure coupée droite (pâte lumineuse) -->
+        <path d="${meuleRightWall}" fill="${pGrad}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/>
+        <g clip-path="url(#fr-cp-${uid})">
+            ${pasteDetails(rind.id, heart, 73, 61.5, 32, 20)}
+        </g>
+        <!-- Face intérieure coupée gauche (pâte ombrée vers le centre) -->
+        <polygon points="54,48 49.8,62.7 49.8,83.7 54,69" fill="${shade}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/>
+        <!-- Croûte extérieure courbe avant-gauche (180° → 96°) -->
+        <path d="M14 48 L14 69 A40 14.8 0 0 0 49.8 83.7 L49.8 62.7 A40 14.8 0 0 1 14 48 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+        <!-- Dessus de la meule (Pac-Man 286° : de B(96°) horaire jusqu'à A(22°)) -->
+        <path d="M54 48 L49.8 62.7 A40 14.8 0 1 1 91.1 53.5 Z" fill="${rGrad}" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+        <!-- Cercle gravé d'affinage sur le plateau supérieur -->
+        <path d="M51 58.6 A33 11.2 0 1 1 85.2 52" fill="none" stroke="${rcd}" stroke-width="1.3" opacity="0.48"/>
+        ${rindSurfaceTexture(rind.id, 48, 44, 28, 10)}
+        <path d="M22 44 Q40 35.5 66 38.5" fill="none" stroke="#fff" stroke-width="2.2" opacity="0.48" stroke-linecap="round"/>
+        ${topGarnish(heart, 45, 42)}
     </g>`;
 }
 
