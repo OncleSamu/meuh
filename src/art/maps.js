@@ -18,11 +18,44 @@ export const MAP_BG = {
     <g fill="#6cc04a"><circle cx="8" cy="40" r="5"/><circle cx="150" cy="96" r="6"/><circle cx="64" cy="22" r="4"/><circle cx="118" cy="100" r="5"/><circle cx="150" cy="24" r="4"/></g>
 </svg>`,
     port: `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
-    <rect width="160" height="110" fill="#5aa9e6"/>
-    <path d="M0 0 L160 0 L160 46 Q120 52 90 44 Q60 36 30 46 Q12 52 0 48Z" fill="#e9d6a8"/>
-    <path d="M0 0 L160 0 L160 30 Q120 36 80 28 Q40 20 0 30Z" fill="#9bd96f"/>
-    <path d="M10 70 Q20 67 30 69 M70 82 Q80 79 90 81 M120 64 Q130 61 140 63 M40 96 Q50 93 60 95" stroke="#bfe6fb" stroke-width="1" fill="none"/>
-    <path d="M70 46 L70 76 L100 76 L100 70 L76 70 L76 46Z" fill="#a8693a" opacity=".9"/>
+    <rect width="160" height="110" fill="#4da2df"/>
+    <path d="M96 48 L160 44 L160 110 L0 110 L0 90 L94 90Z" fill="#3f91cf" opacity=".45"/>
+    <path d="M0 0 L160 0 L160 52 Q142 54 122 49 Q104 45 92 50 L0 52Z" fill="#e9d6a8"/>
+    <path d="M94 50 Q106 47 122 50 Q142 55 160 53" stroke="#bfe6fb" stroke-width="1.6" fill="none" opacity=".85"/>
+    <path d="M0 0 L160 0 L160 31 Q124 37 92 29 Q56 22 30 34 Q14 40 0 36Z" fill="#9bd96f"/>
+    <path d="M0 0 L160 0 L160 14 Q118 22 76 12 Q36 4 0 16Z" fill="#89cb5e" opacity=".6"/>
+    <g fill="#6cc04a"><circle cx="6" cy="14" r="5"/><circle cx="152" cy="14" r="5"/><circle cx="116" cy="10" r="4"/><circle cx="38" cy="10" r="4"/></g>
+    <g>
+        <path d="M0 37 Q16 34 32 39 Q40 42 42 48 L0 49Z" fill="#a8a094"/>
+        <ellipse cx="14" cy="43" rx="9" ry="4.5" fill="#948c80"/>
+        <ellipse cx="28" cy="44" rx="10" ry="4.5" fill="#b7afa3"/>
+        <ellipse cx="36" cy="46" rx="6" ry="3.2" fill="#8e867a"/>
+    </g>
+    <path d="M0 91 L89 91 Q98 91 98 82 L98 55 Q98 49 91 49 L0 49Z" fill="#2c6f9e" opacity=".45"/>
+    <path d="M0 88 L89 88 Q97 88 97 80 L97 54 Q97 48 90 48 L0 48Z" fill="#8f8679"/>
+    <path d="M0 85 L88 85 Q96 85 96 78 L96 53 Q96 47 89 47 L0 47Z" fill="#dfd4be" stroke="#afa490" stroke-width="1"/>
+    <path d="M0 64 L95 64 M0 75 L95 75 M24 48 L24 84 M54 48 L54 84 M82 48 L82 84" stroke="#c8bc9f" stroke-width=".7" opacity=".7"/>
+    <path d="M82 39 Q79 45 77 50 Q73 61 54 64 L18 65" stroke="#f0d9ab" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M77 48 Q92 49 116 42" stroke="#f0d9ab" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <g fill="#5b5349">
+        <circle cx="12" cy="83.5" r="1.1"/><circle cx="38" cy="83.5" r="1.1"/><circle cx="62" cy="83.5" r="1.1"/><circle cx="86" cy="83.5" r="1.1"/>
+        <circle cx="94" cy="58" r="1.1"/><circle cx="94" cy="69" r="1.1"/>
+    </g>
+    <g stroke="#7a4c25" stroke-width="1.6" stroke-linecap="round">
+        <path d="M128 44 L126 57 M138 44 L136 57"/>
+        <path d="M127 47 L138 47 M126.5 51 L137.5 51 M126 55 L137 55" stroke="#a8693a" stroke-width="1.2"/>
+    </g>
+    <g>
+        <path d="M95 79 L115 79 L115 84.5 L95 84.5Z" fill="#a8693a" stroke="#6f4320" stroke-width=".8"/>
+        <path d="M99 79 L99 84.5 M103 79 L103 84.5 M107 79 L107 84.5 M111 79 L111 84.5" stroke="#7d4c25" stroke-width=".7"/>
+        <path d="M98 84.5 L98 90 M105 84.5 L105 90 M112 84.5 L112 90" stroke="#5e3a1e" stroke-width="1.4"/>
+    </g>
+    <g stroke="#bfe6fb" stroke-width="1.1" fill="none" stroke-linecap="round">
+        <path d="M12 98 Q22 95 32 97"/><path d="M56 101 Q66 98 76 100"/>
+        <path d="M108 61 Q118 58 128 60"/><path d="M142 64 Q150 62 156 64"/>
+        <path d="M138 98 Q147 95 155 97"/>
+    </g>
+    <circle cx="44" cy="98" r="1.6" fill="#e2582f" stroke="#3a2618" stroke-width=".6"/>
 </svg>`,
     alpine: `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
     <rect width="160" height="110" fill="#bfe6fb"/>

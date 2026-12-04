@@ -562,7 +562,7 @@ html.contrast :focus-visible {
     white-space: nowrap;
 }
 .vbld .vlabel {
-    max-width: 112px;
+    max-width: max(112px, 34cqi);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
