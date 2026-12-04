@@ -588,19 +588,7 @@ export function setupVillage() {
             ui.sel.map = d.m;
             ui.sel.proj = null;
         },
-        proj: (el, d) => {
-            ui.sel.proj = d.p;
-            if (d.p === 'inn' && state.level >= 100) {
-                const t = Date.now();
-                innTaps = [...innTaps.filter(x => t - x < 1200), t];
-                if (innTaps.length >= 3) {
-                    innTaps = [];
-                    openSheet('innCellar');
-                }
-            } else {
-                innTaps = [];
-            }
-        },
+        proj: (el, d) => (ui.sel.proj = d.p),
         giveProject: (el, d) => G.giveToProject(d.p, d.item, el),
         giveAllProject: (el, d) => G.giveAllToProject(d.p, el),
         finishProject: (el, d) => G.finishProject(d.p, el),
@@ -620,18 +608,3 @@ export function setupVillage() {
         },
     });
 }
-
-let innTaps = [];
-defineSheet('innCellar', {
-    title: () => 'La trappe sous l’Auberge',
-    render: () => {
-        const farm = (state.profile && state.profile.farm) || 'la Vallée';
-        const url = `https://onclesamu.github.io/beuh/?from=meuh&farm=${encodeURIComponent(farm)}`;
-        return `<div class="card">
-            <div class="card-head"><div class="avatar sm">${art('villager', 'gaston')}</div><div class="card-main"><div class="card-title">Un escalier caché derrière les fûts…</div>
-            <div class="card-sub">En tapotant trois fois sur le plancher de l’Auberge, une vieille trappe s’entrouvre sur une cave éclairée au néon.</div></div></div>
-            <p class="card-sub" style="margin:8px 0 12px">Votre partie de <b>Meuh</b> reste intacte et totalement séparée. En bas, c’est <b>Beuh</b> : un jeu parallèle nocturne indépendant.</p>
-            <a class="btn green wide" href="${url}" target="_blank" rel="noopener">Descendre dans la Cave (Beuh)</a>
-        </div>`;
-    },
-});
