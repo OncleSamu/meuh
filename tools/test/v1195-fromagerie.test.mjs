@@ -123,6 +123,11 @@ test('v1.195 : cycle complet claie, Retourner & Brosser (Affinage Maître), Gran
     assert.equal(G.fromageStock(res.id), FROMAGE_BATCH);
     assert.equal(state.fromagerie.book.brie_truffe, true, 'Grand Classique inscrit au Carnet');
     assert.equal(G.fromageOf(res.id).name, 'Mon Brie Truffé');
+    const prog = G.fromageIngredientProgress();
+    assert.equal(prog.milksDone, 1, 'Lait travaillé suivi au Carnet');
+    assert.equal(prog.rindsDone, 1, 'Croûte travaillée suivie au Carnet');
+    assert.equal(prog.heartsDone, 1, 'Cœur travaillé suivi au Carnet');
+    assert.equal(prog.shapesDone, 1, 'Moule travaillé suivi au Carnet');
 
     // Renommer & vendre
     assert.equal(G.fromageRename(res.id, 'Brie Suprême'), true);

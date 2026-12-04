@@ -93,6 +93,10 @@ export function ensureFromagerie() {
             q: {},
             book: {},
             claimed: {},
+            usedMilks: {},
+            usedRinds: {},
+            usedHearts: {},
+            usedShapes: {},
             orders: [],
             nextOrderAt: 0,
             demand: {},
@@ -119,6 +123,17 @@ export function ensureFromagerie() {
     F.q = F.q && typeof F.q === 'object' ? F.q : {};
     F.book = F.book && typeof F.book === 'object' ? F.book : {};
     F.claimed = F.claimed && typeof F.claimed === 'object' ? F.claimed : {};
+    F.usedMilks = F.usedMilks && typeof F.usedMilks === 'object' ? F.usedMilks : {};
+    F.usedRinds = F.usedRinds && typeof F.usedRinds === 'object' ? F.usedRinds : {};
+    F.usedHearts = F.usedHearts && typeof F.usedHearts === 'object' ? F.usedHearts : {};
+    F.usedShapes = F.usedShapes && typeof F.usedShapes === 'object' ? F.usedShapes : {};
+    for (const c of Object.values(F.creations)) {
+        if (!c) continue;
+        if (c.milk) F.usedMilks[c.milk] = true;
+        if (c.rind) F.usedRinds[c.rind] = true;
+        if (c.heart) F.usedHearts[c.heart] = true;
+        if (c.shape) F.usedShapes[c.shape] = true;
+    }
     F.orders = Array.isArray(F.orders) ? F.orders : [];
     F.demand = F.demand && typeof F.demand === 'object' ? F.demand : {};
     const day = state.day || 1;
@@ -540,6 +555,10 @@ export function fromageCollect(idx, silent = false) {
     if (finalVal > (F.bestVal || 0)) F.bestVal = finalVal;
 
     state.stats.fromages = (state.stats.fromages || 0) + pv.batch;
+    if (existing.milk) F.usedMilks[existing.milk] = true;
+    if (existing.rind) F.usedRinds[existing.rind] = true;
+    if (existing.heart) F.usedHearts[existing.heart] = true;
+    if (existing.shape) F.usedShapes[existing.shape] = true;
     if (existing.classic && !F.book[existing.classic]) {
         F.book[existing.classic] = true;
         if (!silent) toast(`Grand Classique fromager découvert : ${existing.name} !`, ['ui', 'fromagerie']);
@@ -789,6 +808,30 @@ export function fromageOrdersReady() {
 export function fromageBookCount() {
     if (!state.fromagerie || !state.fromagerie.book) return 0;
     return FROMAGE_CLASSICS.filter(c => state.fromagerie.book[c.id]).length;
+}
+
+export function fromageIngredientProgress() {
+    const F = ensureFromagerie();
+    const milksDone = FROMAGE_MILKS.filter(m => F.usedMilks[m.id]).length;
+    const rindsDone = FROMAGE_RINDS.filter(r => F.usedRinds[r.id]).length;
+    const heartsDone = FROMAGE_HEARTS.filter(h => F.usedHearts[h.id]).length;
+    const shapesDone = FROMAGE_SHAPES.filter(s => F.usedShapes[s.id]).length;
+    const milksTotal = FROMAGE_MILKS.length;
+    const rindsTotal = FROMAGE_RINDS.length;
+    const heartsTotal = FROMAGE_HEARTS.length;
+    const shapesTotal = FROMAGE_SHAPES.length;
+    return {
+        milksDone,
+        milksTotal,
+        rindsDone,
+        rindsTotal,
+        heartsDone,
+        heartsTotal,
+        shapesDone,
+        shapesTotal,
+        totalDone: milksDone + rindsDone + heartsDone + shapesDone,
+        totalAll: milksTotal + rindsTotal + heartsTotal + shapesTotal,
+    };
 }
 
 export function fromageBookClaimable() {

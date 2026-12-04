@@ -165,22 +165,206 @@ items.reindeerCheese = () =>
     ) +
     HL(24, 34, 5, 1.2, -6, 0.4);
 
-// le roquefort : dans son papier d'argent, ouvert sur une pâte persillée, le sceau rouge à la brebis
+// ---------------- 1.195 : Refonte haute qualité des 6 fromages de la laiterie ----------------
+
+// 1. Roquefort : vraie part triangulaire 3D persillée de veines bleu-vert, papier d'argent plissé au dos et sceau rouge
 items.roquefort = () =>
-    SHADOW(32, 56, 24, 3.5) +
-    P('M10 30 L10 46 Q32 55 54 46 L54 30 Z', '#c9d2da', 2.4) +
-    L('M14 34 L16 48 M22 36 L23 51 M30 37 L30 52 M38 37 L37 52 M46 35 L44 50', 1, '#9aa6b0') +
-    E(32, 30, 22, 7.5, '#f4f1e2', 0, 2.4) +
-    spots([
-        [22, 29, '#3f6f8f', 1.4],
-        [28, 32, '#5a8fb0', 1.1],
-        [33, 27.5, '#3f6f8f', 1.5],
-        [39, 31, '#5a8fb0', 1.2],
-        [44, 28.5, '#3f6f8f', 1.1],
-        [26, 26.5, '#5a8fb0', 0.9],
-        [36, 33, '#3f6f8f', 0.9],
-    ]) +
-    P('M10 30 Q16 23 24 24 Q16 27 13 33 Z', '#dfe6ec', 1.6) +
-    P('M54 30 Q48 23 40 24 Q48 27 51 33 Z', '#dfe6ec', 1.6) +
-    C(32, 45, 4.6, '#c8453a', 1.6) +
-    FE(32, 45, 2.2, 1.5, '#fff', 0.85);
+    SHADOW(32, 56, 25, 3.8) +
+    // Papier d'argent plissé dépassant légèrement au dos de la part
+    P('M44 17 L57 24 L59 42 L48 49 L44 34 Z', '#c4d0db', 2) +
+    P('M46 19 L55 24 L57 41 L51 45 Z', '#e2eaf2', 1.4) +
+    L('M51 24 L52 42 M54 27 L55 40', 1, '#8c9aa8') +
+    // Face supérieure triangulaire bien pointue (vraie part de Roquefort)
+    P('M8 35 L46 19 Q52 24 54 31 L8 35 Z', '#fbf7e8', 2.2) +
+    F('M26 27.5 L46 19 Q51 24 53 30 L28 32.5 Z', '#ede4c8', 0.5) +
+    // Face avant coupée (haute tranche persillée lumineuse)
+    P('M8 35 L54 31 L54 47 L8 49 Z', '#f4eed9', 2.2) +
+    F('M8 43.5 L54 41 L54 47 L8 49 Z', '#ded3b2', 0.45) +
+    // Dos courbe enveloppé de la part
+    P('M54 31 L58 29 L58 44 L54 47 Z', '#c8c0a6', 1.8) +
+    // Veines bleu-vert organiques (dessus + face coupée)
+    L('M24 30 Q32 27 38 28 M36 24 Q42 25 46 23', 1.4, '#2b6b68') +
+    L('M16 38 Q21 42 18 46.5 M27 36 Q32 41 28 46 M38 34.5 Q43 39.5 40 44.5 M23 41.5 Q30 39.5 36 42.5', 1.65, '#225d5a') +
+    spots(
+        [
+            [23, 38.5, '#2b6b68', 1.3],
+            [34, 37.5, '#3c857e', 1.2],
+            [45, 36.5, '#225d5a', 1.3],
+            [31, 44.5, '#3c857e', 1.1],
+            [47, 42, '#2b6b68', 1.1],
+            [31, 29, '#3c857e', 1],
+        ],
+        0.9,
+    ) +
+    // Sceau rouge emblématique posé sur la base droite
+    C(47, 46, 5.2, '#c9382e', 1.7) +
+    C(47, 46, 3.4, 'none', 0.9) +
+    FE(47, 46, 2.2, 1.3, '#fff4e6', 0.92) +
+    HL(24, 30.5, 5.5, 1.1, -18, 0.5);
+
+// 2. Brie truffé : large meule plate à croûte fleurie veloutée, vraie découpe 3D en V révélant la double strate de truffe noire
+items.truffleBrie = () =>
+    SHADOW(32, 56, 27, 4) +
+    // Petite planche fine dorée dessous
+    E(32, 49, 27, 7.5, '#c78c48', 0, 2) +
+    E(32, 47.5, 25, 6, '#e2b06f', 0, 1.2) +
+    // Petite croûte droite entre 0° et 22°
+    P('M52.5 34.5 L52.5 44.5 A22 8.2 0 0 0 54 42 L54 32 A22 8.2 0 0 1 52.5 34.5 Z', '#d4cab5', 2) +
+    // Face coupée intérieure droite (pâte crémeuse + strate de truffe noire centrale)
+    P('M32 32 L52.5 34.5 L52.5 44.5 L32 42 Z', '#fff2c2', 1.9) +
+    P('M32 36.2 L52.5 38.7 L52.5 40.9 L32 38.4 Z', '#2b221e', 0.8) +
+    spots(
+        [
+            [38, 35, '#3b2f2a', 1.1],
+            [45, 36.5, '#2b221e', 1.2],
+            [42, 41.5, '#3b2f2a', 1.1],
+            [49, 42, '#2b221e', 1],
+        ],
+        0.9,
+    ) +
+    // Face coupée intérieure gauche (ombrée)
+    P('M32 32 L29.6 40.1 L29.6 50.1 L32 42 Z', '#e6cf8a', 1.8) +
+    // Croûte extérieure courbe avant-gauche (180° → 96°)
+    P('M10 32 L10 42 A22 8.2 0 0 0 29.6 50.1 L29.6 40.1 A22 8.2 0 0 1 10 32 Z', '#dfd7c5', 2.1) +
+    // Dessus croûte fleurie veloutée (Pac-Man 286°)
+    P('M32 32 L29.6 40.1 A22 8.2 0 1 1 52.5 34.5 Z', '#faf6eb', 2.1) +
+    // Duvet blanc & lamelles de truffe noire sur le dessus
+    spots(
+        [
+            [18, 31, '#ffffff', 1.4],
+            [24, 27, '#ffffff', 1.2],
+            [40, 27, '#ffffff', 1.3],
+        ],
+        0.75,
+    ) +
+    E(28, 29, 5.5, 2.7, '#29211d', -10, 1.5) +
+    L('M24.5 29 Q28 27.6 31.5 29', 0.9, '#8c7a70') +
+    E(35, 30.5, 3.8, 1.9, '#3a2f2a', 12, 1.3) +
+    HL(19, 29, 5, 1.3, -12, 0.55);
+
+// 3. Fromage au poivre : tomme bombée 3D enrobée de poivre noir & baies roses concassés, entamée proprement
+items.pepperCheese = () =>
+    SHADOW(32, 55, 25, 4) +
+    // Petite croûte droite
+    P('M51.5 34.5 L51.5 47.5 A21 8.8 0 0 0 53 44.5 C53.8 40 53.8 36 53 31.5 A21 8.8 0 0 1 51.5 34.5 Z', '#967c56', 2) +
+    // Paroi coupée intérieure (pâte crème piquetée de poivre fin)
+    P('M32 29 Q42 30.5 51.5 34.5 L51.5 47.5 L32 44 Z', '#fff0bf', 1.9) +
+    F('M32 29 Q42 30.5 51.5 34.5 L51.5 37.5 Q42 33.5 32 32 Z', '#e3c778', 0.35) +
+    spots(
+        [
+            [37, 36, '#362c26', 1.1],
+            [43, 39, '#52443c', 1.2],
+            [48, 37.5, '#362c26', 1],
+            [40, 42.5, '#362c26', 1.1],
+            [47, 43.5, '#b83c35', 1.1],
+        ],
+        0.9,
+    ) +
+    // Croûte bombée avant-gauche (180° → 88°)
+    P('M11 31.5 C9.8 37 9.8 41 11 45 A21 8.8 0 0 0 32.8 53.8 L32.8 40.3 A21 8.8 0 0 1 11 31.5 Z', '#b5996e', 2.1) +
+    // Dessus bombé recouvert de poivre concassé
+    P('M32 29 L32.8 40.3 A21 8.8 0 1 1 51.5 34.5 Q42 30.5 32 29 Z', '#dbc497', 2.1) +
+    // Grains de poivre concassés (noir, gris, baies roses) sur le dessus et le flanc
+    spots(
+        [
+            [18, 30, '#2e2622', 1.4],
+            [23, 27, '#4a3f38', 1.2],
+            [29, 25.5, '#2e2622', 1.5],
+            [36, 26, '#c23b34', 1.3],
+            [43, 28, '#2e2622', 1.4],
+            [26, 32, '#2e2622', 1.3],
+            [20, 34.5, '#c23b34', 1.2],
+            [29, 36, '#4a3f38', 1.2],
+            [15, 39, '#2e2622', 1.3],
+            [21, 43, '#2e2622', 1.4],
+            [27, 46, '#c23b34', 1.3],
+            [18, 45, '#4a3f38', 1.1],
+            [30, 49, '#2e2622', 1.2],
+        ],
+        0.95,
+    ) +
+    HL(21, 28, 4.5, 1.2, -14, 0.45);
+
+// 4. Valençay : véritable pyramide tronquée cendrée 3D sur feuille de châtaignier, coupe fine sur le flanc droit
+items.valencay = () =>
+    SHADOW(32, 56, 25, 3.8) +
+    // Feuille de châtaignier nervurée dessous
+    P('M6 48 Q16 37 33 38 Q50 38 58 47 Q49 56 32 56 Q16 56 6 48 Z', '#478f3c', 2) +
+    L('M9 48 Q32 43 55 47', 1.4, '#88d474') +
+    L('M22 46 L17 42 M33 45 L30 40 M44 45 L47 42 M26 48 L22 53 M39 48 L42 53', 1, '#265c1f') +
+    // Corps de la pyramide tronquée cendrée (face gauche lumineuse, arête centrale, coupe droite)
+    P('M21 15 L43 15 L52 46 L12 46 Z', '#5b6370', 2.2) +
+    F('M21 15 L33 15 L33 46 L12 46 Z', '#6e7887', 0.6) +
+    // Poudre de cendre subtile sur le flanc gauche
+    spots(
+        [
+            [20, 32, '#343a42', 1.1],
+            [26, 24, '#343a42', 1],
+            [18, 40, '#8994a6', 1.1],
+            [27, 38, '#343a42', 1.1],
+            [24, 30, '#8994a6', 0.9],
+        ],
+        0.65,
+    ) +
+    // Tranche coupée à droite révélant la pâte de chèvre blanc pur
+    P('M33 18 L43.5 16.5 L50.5 46 L33 48.5 Z', '#fffef7', 2) +
+    F('M33 18 L38 17.3 L38 47.8 L33 48.5 Z', '#ebe4d1', 0.45) +
+    // Fine ligne de cendre + ombre intérieure sur la pâte
+    L('M34.5 33 Q41 34 47.5 32.5', 1.3, '#464d59') +
+    // Sommet tronqué plat caractéristique du Valençay
+    E(32, 15, 11, 3.6, '#6e7785', 0, 2) +
+    L('M12 46 Q32 51 52 46', 2, '#3a2618') +
+    HL(27, 14.5, 4, 1, -4, 0.45);
+
+// 5. Fromage de chèvre : bûche fermière affinée 3D sur planche de chêne avec rondelle tranchée devant et brin de thym
+items.goatCheese = () =>
+    SHADOW(32, 56, 26, 3.8) +
+    // Planche de chêne
+    P('M52 45 L60 45 C62 45 62 49 60 49 L52 49 Z', '#9e6230', 1.7) +
+    E(30, 48, 24, 7, '#a86b38', 0, 2) +
+    E(30, 46.5, 22.5, 5.5, '#d49558', 0, 1.1) +
+    // Bûche cylindrique posée en biais
+    P('M12 24 C7 27 7 40 13 43 L42 46 C48 45 50 31 43 26 Z', '#f5eedc', 2.2) +
+    F('M10 35 C12 41 28 44 42 46 L44 39 C29 38 14 36 10 35 Z', '#dfd5bc', 0.65) +
+    L('M15 29 L38 31 M14 35 L37 37', 1.1, '#cfc3a6') +
+    // Tranche coupée à l'extrémité droite de la bûche
+    E(43, 36, 6.8, 10, '#dfd5bc', 0, 2.1) +
+    E(43, 36, 5.1, 8.2, '#fffef7', 0, 1.1) +
+    FC(43, 36, 1.2, '#c8b88a', 0.8) +
+    // Rondelle de chèvre fraîchement coupée posée en avant sur la planche
+    P('M43 44 L43 48.5 A9 4.5 0 0 0 58 48.5 L58 44 Z', '#dfd5bc', 1.9) +
+    E(50.5, 44, 7.5, 4, '#fffef7', 0, 1.9) +
+    FC(50.5, 44, 1.1, '#c8b88a', 0.75) +
+    // Petit brin de thym frais sur la bûche
+    L('M21 25 Q27 22 34 21', 1.4, '#2f6627') +
+    FE(24, 22.5, 2.5, 1.2, '#4f9940', 1, -28) +
+    FE(29.5, 21, 2.5, 1.2, '#7bc466', 1, 20) +
+    FE(32.5, 23.5, 2.2, 1.1, '#4f9940', 1, -15) +
+    HL(22, 27, 6, 1.4, 5, 0.55);
+
+// 6. Caillé doux au lait de sika : bol céramique indigo sur soucoupe bambou, caillé soyeux blanc-ivoire, zeste de yuzu, goutte de miel & cuillère bois
+items.sikaTofuCheese = () =>
+    SHADOW(32, 56, 25, 3.8) +
+    // Soucoupe ronde en bambou clair
+    E(32, 49, 25, 6.5, '#c99b52', 0, 2) +
+    E(32, 47.5, 23, 5.2, '#e6c27a', 0, 1.1) +
+    // Petite cuillère en bois glissée sur le rebord droit
+    P('M41 25 L56 15 C58 14 59.5 16.5 57.5 18 L43 29 Z', '#b87a3d', 1.8) +
+    // Bol en céramique japonaise bleu indigo profond
+    P('M12 29 C12 44 20 50 32 50 C44 50 52 44 52 29 Z', '#2e4a6b', 2.2) +
+    F('M14 38 C17 45 24 49 32 49 C40 49 47 45 50 38 C45 43 39 46 32 46 C25 46 19 43 14 38 Z', '#1d324a', 0.65) +
+    // Liseré doré / grès sur le bol
+    L('M15 35 Q32 41 49 35', 1.3, '#8fb4d9') +
+    // Caillé soyeux blanc-crème bombé et brillant
+    E(32, 29, 20, 7.5, '#3b5d85', 0, 2.1) +
+    P('M14 29 Q20 18 32 18 Q44 18 50 29 Q32 35 14 29 Z', '#fffdf4', 2) +
+    F('M16 28.5 Q32 33.5 48 28.5 Q44 31.5 32 32.5 Q20 31.5 16 28.5 Z', '#ede2c5', 0.75) +
+    // Goutte de miel doré nappée sur le caillé
+    P('M25 22 Q32 19.5 39 22.5 Q37 26 33.5 26 Q32 29 30.5 26 Q26 26 25 22 Z', '#eba117', 1.3) +
+    L('M28 22 Q32 21 36 22.5', 1.2, '#ffe885') +
+    // Zeste / quartier de yuzu jaune-or + petite feuille fraîche
+    P('M20 26 A6.5 6.5 0 0 1 32 24 Z', '#f5c71a', 1.5) +
+    P('M22 25.3 A4.5 4.5 0 0 1 30 23.8 Z', '#fff099', 0.8) +
+    FE(40, 24.5, 3.6, 1.8, '#58a845', 1, -24) +
+    HL(21, 21.5, 3.5, 1.1, -25, 0.7);
+

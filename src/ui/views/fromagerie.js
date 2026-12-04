@@ -410,11 +410,12 @@ function ordersHtml() {
         .join('')}</div>`;
 }
 
-// ---------------- Onglet Carnet (18 Grands Classiques + 5 paliers) ----------------
+// ---------------- Onglet Carnet (18 Grands Classiques + Ingrédients travaillés + 5 paliers) ----------------
 function carnetHtml() {
     const F = G.ensureFromagerie();
     const got = G.fromageBookCount();
     const total = FROMAGE_CLASSICS.length;
+    const prog = G.fromageIngredientProgress();
 
     const tiers = FROMAGE_BOOK_TIERS.map(t => {
         const done = !!F.claimed[t.id];
@@ -433,6 +434,26 @@ function carnetHtml() {
                       : `<span class="chip">${t.need} requis</span>`
             }</div>
         </div>`;
+    }).join('');
+
+    const milksGrid = FROMAGE_MILKS.map(m => {
+        const ok = !!F.usedMilks[m.id];
+        return `<span class="pf-org-cell${ok ? ' ok' : ''}" title="${esc(m.name)}">${ico(['item', m.id])}<span>${esc(m.short)}</span></span>`;
+    }).join('');
+
+    const rindsGrid = FROMAGE_RINDS.map(r => {
+        const ok = !!F.usedRinds[r.id];
+        return `<span class="pf-org-cell${ok ? ' ok' : ''}" title="${esc(r.name)}"><i class="fm-dot" style="background:${r.col};border-color:${r.colDark}"></i><span>${esc(r.short)}</span></span>`;
+    }).join('');
+
+    const heartsGrid = FROMAGE_HEARTS.map(h => {
+        const ok = !!F.usedHearts[h.id];
+        return `<span class="pf-org-cell${ok ? ' ok' : ''}" title="${esc(h.name)}">${ico(['item', h.id])}<span>${esc(h.short)}</span></span>`;
+    }).join('');
+
+    const shapesGrid = FROMAGE_SHAPES.map(sh => {
+        const ok = !!F.usedShapes[sh.id];
+        return `<span class="pf-org-cell${ok ? ' ok' : ''}" title="${esc(sh.name)}"><span>${esc(sh.name)}</span></span>`;
     }).join('');
 
     const cards = FROMAGE_CLASSICS.map(cl => {
@@ -458,11 +479,30 @@ function carnetHtml() {
             ${ico(['ui', 'fromagerie'], 'ico big')}
             <div class="card-main">
                 <div class="card-title">Carnet du Maître Fromager (${got}/${total})</div>
-                <div class="card-sub">Les 18 Grands Classiques accordent 3★, +30 % de valeur et jusqu’à +2 Rubans de Prestige.</div>
+                <div class="card-sub">Les 18 Grands Classiques (+30 % valeur, +2 Rubans) · ${prog.milksDone}/${prog.milksTotal} laits · ${prog.rindsDone}/${prog.rindsTotal} croûtes · ${prog.heartsDone}/${prog.heartsTotal} cœurs travaillés.</div>
             </div>
         </div>
         ${bar(got / Math.max(1, total), 'gold')}
         <div class="fm-tiers">${tiers}</div>
+    </div>
+    <div class="card fm-ing-book">
+        <div class="card-title">Ingrédients &amp; Savoir-faire travaillés (${prog.totalDone}/${prog.totalAll})</div>
+        <div class="pf-org-sec">
+            <h4>Laits de terroir (${prog.milksDone}/${prog.milksTotal})</h4>
+            <div class="pf-org-grid">${milksGrid}</div>
+        </div>
+        <div class="pf-org-sec">
+            <h4>Croûtes &amp; Affinages (${prog.rindsDone}/${prog.rindsTotal})</h4>
+            <div class="pf-org-grid">${rindsGrid}</div>
+        </div>
+        <div class="pf-org-sec">
+            <h4>Cœurs de terroir (${prog.heartsDone}/${prog.heartsTotal})</h4>
+            <div class="pf-org-grid">${heartsGrid}</div>
+        </div>
+        <div class="pf-org-sec">
+            <h4>Moules façonnés (${prog.shapesDone}/${prog.shapesTotal})</h4>
+            <div class="pf-org-grid">${shapesGrid}</div>
+        </div>
     </div>
     <div class="fm-cl-grid">${cards}</div>`;
 }

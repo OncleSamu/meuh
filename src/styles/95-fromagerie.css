@@ -555,6 +555,17 @@
     color: var(--ink-m, #6b543c);
 }
 
+.fm-ing-book {
+    margin-top: 10px;
+}
+.fm-ing-book .pf-org-sec {
+    margin-top: 8px;
+}
+.fm-ing-book .pf-org-cell .fm-dot {
+    width: 10px;
+    height: 10px;
+}
+
 .fm-cl-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
