@@ -25,6 +25,8 @@ import { caveOpen, lotUnit, lotName, rankName } from './cave.js';
 import { brewOpen, myBeers, beerStock, beerPrice, takeBeerForVault } from './brewery.js';
 import { confOpen, myConfs, confStock, confPrice, takeConfForVault } from './confiserie.js';
 import { epicerieOpen, myEpiceries, epicerieStock, epiceriePrice, takeEpicerieUnitsForUse } from './epicerie.js';
+import { fromageOpen, myFromages, fromageStock, fromagePrice, takeFromageUnitsForUse } from './fromagerie.js';
+import { FROMAGE_MILK_BY_ID } from '../data/fromagerie.js';
 
 const DAY = 86400000;
 const dayNum = () => Math.floor((now() - new Date(now()).getTimezoneOffset() * 60000) / DAY);
@@ -272,6 +274,28 @@ export function tableEntryInfo(slotId, ref) {
         };
     }
 
+    if (kind === 'fromage' && slot.allowFromage) {
+        const fm = state.fromagerie && state.fromagerie.creations && state.fromagerie.creations[id];
+        const have = fromageStock(id);
+        if (!fm) return null;
+        const mReg = FROMAGE_MILK_BY_ID[fm.milk]?.region || 'ferme';
+        const region = mReg === 'oasis' || mReg === 'nord' || mReg === 'asie' ? mReg : 'valley';
+        return {
+            ref,
+            kind,
+            id,
+            name: fm.name,
+            value: fromagePrice(id),
+            quality: Math.min(4, Math.max(1, (fm.stars || 2) - 1 + (fm.cared ? 1 : 0))),
+            machine: 'fromagerie',
+            region,
+            sea: false,
+            icon: ['ui', 'fromagerie'],
+            have,
+            sub: `Fromagerie ${fm.stars || 2}★ · ×${have}`,
+        };
+    }
+
     return null;
 }
 
@@ -287,6 +311,14 @@ export function tableCandidates(slotId) {
             if (!((state.inventory[r.id] || 0) > 0)) continue;
             const info = tableEntryInfo(slotId, 'item:' + r.id);
             if (info) out.push(info);
+        }
+    }
+    if (slot.allowFromage && fromageOpen()) {
+        for (const fm of myFromages()) {
+            if (fromageStock(fm.id) > 0) {
+                const info = tableEntryInfo(slotId, 'fromage:' + fm.id);
+                if (info) out.push(info);
+            }
         }
     }
     if (slot.allowConf && confOpen()) {
@@ -469,6 +501,11 @@ export function tablePreview(draft = ensureTable().draft) {
             score += 0.5;
             tags.push({ id: 'drink', label: 'Accord boisson +20 %', kind: 'ok' });
         }
+        if (items.starter && items.starter.kind === 'fromage' && (items.drink.kind === 'cave' || items.drink.kind === 'beer')) {
+            mult *= 1.2;
+            score += 0.45;
+            tags.push({ id: 'fromageAccord', label: 'Accord Fromage & Cuvée +20 %', kind: 'gold' });
+        }
     }
 
     // 4. Touche d'Épicerie fine
@@ -557,6 +594,7 @@ function consumeEntry(e) {
         state.inventory[e.id]--;
         return true;
     }
+    if (e.kind === 'fromage') return !!takeFromageUnitsForUse(e.id, 1);
     if (e.kind === 'conf') return !!takeConfForVault(e.id);
     if (e.kind === 'beer') return !!takeBeerForVault(e.id);
     if (e.kind === 'ep') return !!takeEpicerieUnitsForUse(e.id, 1);

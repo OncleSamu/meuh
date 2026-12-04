@@ -1339,6 +1339,34 @@ export const GUIDE_PAGES = [
         see: ['cave', 'brewery', 'labplants', 'domaine'],
     },
     {
+        id: 'fromagerie',
+        cat: 'craft',
+        name: 'La Fromagerie d’Artisan',
+        icon: ['ui', 'fromagerie'],
+        lvl: 36,
+        go: 'machines/fromagerie',
+        intro: 'Façonnez vos propres fromages d’artisan sur mesure en mariant 11 laits des contrées, 6 croûtes d’affinage, 20 cœurs de terroir, 6 moules, 5 supports et 5 sceaux héraldiques.',
+        secs: [
+            {
+                h: 'Studio d’artisan et personnalisation visuelle',
+                b: [
+                    'Choisissez le moule (Grande Meule, Tomme Fermière, Bûche Affineur, Pyramide du Val, Cœur de Vallée, Étoile d’Alpage), le support (Planche de chêne, Ardoise, Feuille de châtaignier, Cloche en verre, Plateau d’or & ruban) et votre Sceau de Maître Fromager.',
+                    '11 laits réels de la ferme et des contrées (vache, chèvre, brebis, bufflonne, alpage, ânesse, chamelle, zébu, renne, yack, sika) et 6 affinages (croûte fleurie, pâte pressée, persillée bleu, cendrée au charbon, lavée au vin rouge ou à la bière ambrée).',
+                    '20 cœurs de terroir (truffe noire, noix, thym, lavande, miel, figue, Espelette, safran, pistache, airelles, yuzu, wasabi…) : associer un lait et un cœur de deux régions différentes accorde le bonus Terroirs croisés (+20 %).',
+                ],
+            },
+            {
+                h: 'Claies d’affinage, Affinage Maître et Carnet',
+                b: [
+                    'Vous disposez de 2 à 4 claies d’affinage en bois (selon le niveau et la Cuisine du domaine), avec mode Boucle automatique même hors-ligne.',
+                    'Pendant l’affinage, touchez « Retourner » (gratuit) pour raccourcir le temps restant de 15 %, obtenir la mention Affinage Maître (+25 % de valeur) et gagner +1 rang de qualité (jusqu’à Diamant).',
+                    'Découvrez les 18 Grands Classiques du Carnet du Maître Fromager (+30 % de valeur, 3★, et jusqu’à +2 Rubans de Prestige). Vos fromages se servent aussi en Entrée à la Table d’hôtes (Accord Fromage & Cuvée +20 % avec un vin de la Cave ou une bière) et dans les Coffrets Prestige de la Maison.',
+                ],
+            },
+        ],
+        see: ['epicerie', 'brewery', 'cave', 'counter'],
+    },
+    {
         id: 'epicerie',
         cat: 'craft',
         name: 'L’Épicerie fine',

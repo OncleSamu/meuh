@@ -181,6 +181,15 @@ export function todoList() {
         if (eo) push('machines/epicerie#orders', ['ui', 'epicerie'], `${eo} commande${s(eo)} d’épicerie à livrer`, eo);
         if (G.epicerieCarnetClaimable()) push('machines/epicerie#carnet', ['ui', 'epicerie'], 'Récompense du Carnet de l’Épicier', 1);
     }
+    if (G.fromageOpen() && state.fromagerie) {
+        const fr = G.fromageReadyCount();
+        if (fr) push('machines/fromagerie#make', ['ui', 'fromagerie'], `${fr} claie${s(fr)} de fromagerie prête${s(fr)}`, fr);
+        const fc = G.fromageCareCount();
+        if (fc) push('machines/fromagerie#make', ['ui', 'fromagerie'], `${fc} fromage${s(fc)} à retourner et brosser`, fc);
+        const fo = G.fromageOrdersReady();
+        if (fo) push('machines/fromagerie#orders', ['ui', 'fromagerie'], `${fo} commande${s(fo)} fromagère${s(fo)} à livrer`, fo);
+        if (G.fromageBookClaimable()) push('machines/fromagerie#carnet', ['ui', 'fromagerie'], 'Récompense du Carnet du Maître Fromager', 1);
+    }
     // 1.20 : le domaine
     if (G.metierCanRank()) push('sheet:metier', ['ui', 'star'], 'Un rang de métier à passer', 1);
     if (G.clientOpen()) {
@@ -331,7 +340,7 @@ export function todoCat(t) {
 }
 
 // total par onglet (farm, animals, machines, village, market, menu) et par volet (farm/nature, machines/cave…)
-const CREA_PATHS = new Set(['machines/brew', 'machines/epicerie', 'machines/confiserie', 'machines/perfume']);
+const CREA_PATHS = new Set(['machines/brew', 'machines/fromagerie', 'machines/epicerie', 'machines/confiserie', 'machines/perfume']);
 export function todoCounts(list) {
     const c = {};
     for (const t of list) {

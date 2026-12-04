@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.195",
+  "title": "La Fromagerie d’Artisan : studio SVG sur mesure, claies d’affinage & 18 Grands Classiques",
+  "date": "3 décembre 2026",
+  "items": [
+   "5e atelier de création dans Atelier › Créations (dès le niveau 36) — façonnez vos fromages d’artisan sur mesure avec un studio vectoriel SVG en temps réel : 6 moules sculptés (Grande Meule, Tomme Fermière, Bûche Affineur, Pyramide du Val, Cœur de Vallée, Étoile d’Alpage), 5 supports de présentation (Planche de chêne avec couteau, Ardoise des monts, Feuille de châtaignier, Cloche en verre, Plateau d’or & ruban) et 5 sceaux héraldiques d’artisan",
+   "11 laits des 6 terroirs, 6 croûtes & 20 cœurs de terroir — mariez vos laits réels (vache, chèvre, brebis, bufflonne, alpage, ânesse, chamelle, zébu, renne, yack, sika), vos affinages (croûte fleurie, pâte pressée à yeux, bleu persillé, cendrée au charbon avec ligne de cendre, lavée au vin rouge ou à la bière ambrée) et 20 cœurs (truffe noire, noix, thym, lavande, miel, figue, Espelette, safran, pistache, airelles, yuzu, wasabi…) avec bonus Terroirs croisés (+20 %) et « Meilleur accord » en 1 clic",
+   "Claies d’affinage en bois & Affinage Maître — 2 à 4 claies actives avec mode Boucle automatique (même hors-ligne) et geste gratuit « Retourner » pendant l’affinage (−15 % de temps restant, mention Affinage Maître +25 % de valeur et +1 rang de qualité jusqu’à Diamant)",
+   "Carnet du Maître Fromager (18 Grands Classiques) — chaque classique illustré en SVG dans le Carnet accorde 3★, +30 % de valeur et 5 paliers récompensés (dont +1 Ruban de Prestige à 12/18 et 18/18), tous conservés au Prestige avec vos créations",
+   "Passerelles complètes dans la vallée — servez vos fromages d’artisan en Entrée à la Table d’hôtes (nouvel Accord Fromage & Cuvée +20 % avec un vin de la Cave ou une bière), composez des Coffrets Prestige à la Maison, livrez les commandes fromagères (×1,75 et +1 Renom) et offrez vos plateaux aux villageois"
+  ]
+ },
+ {
   "v": "1.194",
   "title": "Passe d’Épuration, Finition & Confort",
   "date": "3 décembre 2026",

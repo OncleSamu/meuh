@@ -23,6 +23,7 @@ import { lotValue } from './cave.js';
 import { myPerfumes, perfumeStock, perfumePrice, ensurePerfume } from './perfume.js';
 import { myConfs, confStock, confPrice, ensureConf } from './confiserie.js';
 import { myEpiceries, epicerieStock, epiceriePrice, takeEpicerieUnitsForUse } from './epicerie.js';
+import { myFromages, fromageStock, fromagePrice, takeFromageUnitsForUse } from './fromagerie.js';
 import { ecoLvl } from '../core/state.js';
 
 const M = () => state.maison;
@@ -506,6 +507,21 @@ export function prestigePerfs() {
             });
         }
     }
+    for (const c of myFromages()) {
+        if (fromageStock(c.id) > 0) {
+            out.push({
+                ref: 'fm:' + c.id,
+                id: c.id,
+                name: c.name,
+                sub: `Fromagerie · ${fromageStock(c.id)} en stock`,
+                val: fromagePrice(c.id),
+                kind: 'fromagerie',
+                stars: c.stars || 1,
+                family: '',
+                icon: ['ui', 'fromagerie'],
+            });
+        }
+    }
     return out.sort((a, b) => b.val - a.val);
 }
 
@@ -556,13 +572,15 @@ export function craftPrestigeBox(at) {
         if ((state.inventory[pv.c.id] || 0) < 1) return null;
         state.inventory[pv.c.id]--;
     }
-    // Consommer 1 parfum ou 1 création d'Épicerie fine
+    // Consommer 1 parfum, 1 création d'Épicerie fine ou 1 fromage d'artisan
     if (pv.p.ref.startsWith('perf:')) {
         const P = ensurePerfume();
         if ((P.stock[pv.p.id] || 0) < 1) return null;
         P.stock[pv.p.id]--;
     } else if (pv.p.ref.startsWith('ep:')) {
         if (!takeEpicerieUnitsForUse(pv.p.id, 1)) return null;
+    } else if (pv.p.ref.startsWith('fm:')) {
+        if (!takeFromageUnitsForUse(pv.p.id, 1)) return null;
     }
     const PB = ensurePrestigeBoxes();
     PB.made = (PB.made || 0) + 1;

@@ -90,6 +90,7 @@ export * from './plan.js';
 export * from './perfume.js';
 export * from './confiserie.js';
 export * from './epicerie.js';
+export * from './fromagerie.js';
 export * from './champi.js';
 
 export * from './tcg.js';

@@ -77,6 +77,7 @@ import { planTick, planInfo } from './plan.js';
 import { perfumeTick, perfumeOffline } from './perfume.js';
 import { confTick, confOffline } from './confiserie.js';
 import { epicerieTick, epicerieOffline } from './epicerie.js';
+import { fromagerieTick, fromagerieOffline } from './fromagerie.js';
 
 // ---------------- chargement ----------------
 // Lit la sauvegarde (ou commence une partie neuve) et complète ce qui manque
@@ -371,6 +372,7 @@ function tickDeliveries() {
     if (perfumeTick()) changed = true;
     if (confTick()) changed = true;
     if (epicerieTick()) changed = true;
+    if (fromagerieTick()) changed = true;
     if (tableTick()) changed = true;
     if (cargoTick()) changed = true;
     if (armandTick()) changed = true;
@@ -494,6 +496,7 @@ export function offlineProgress() {
     const perfumes = perfumeOffline();
     const confs = confOffline();
     const epiceries = epicerieOffline();
+    const fromages = fromagerieOffline();
     const salon = counterOffline(elapsed); // 1.118 : des clients attendent au comptoir
     const tableReadyOff = tableOffline(); // 1.192 : service de la Table d'hôtes terminé pendant l'absence
     const pasture = animalsOffline(elapsed);
@@ -571,6 +574,7 @@ export function offlineProgress() {
     add(perfumes, ['ui', 'perfume'], `${perfumes} macération${s(perfumes)} de parfum prête${s(perfumes)} à mettre en flacon`);
     add(confs, ['ui', 'confiserie'], `${confs} chaudron${s(confs)} de confiserie prêt${s(confs)} à récolter`);
     add(epiceries, ['ui', 'epicerie'], `${epiceries} ${epiceries > 1 ? 'bocaux' : 'bocal'} d’épicerie prêt${s(epiceries)} à récolter`);
+    add(fromages, ['ui', 'fromagerie'], `${fromages} claie${s(fromages)} de fromagerie prête${s(fromages)} à récolter`);
     add(genReady, ['ui', 'search'], `${genReady} expérience${s(genReady)} prête${s(genReady)} au laboratoire`);
     add(campWait, ['ui', 'tent'], `${campWait} attention${s(campWait)} au camping`);
     add(maisonWait, ['ui', 'house'], `${maisonWait} nouveauté${s(maisonWait)} à la Maison de la ferme`);

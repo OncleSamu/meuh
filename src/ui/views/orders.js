@@ -490,6 +490,11 @@ function atelierSummary() {
         const total = (state.cave.orders || []).length;
         if (total > 0 || ready > 0) list.push({ id: 'cave', name: 'La Cave', icon: ['ui', 'cave'], ready, total, path: 'machines/cave#orders' });
     }
+    if (G.fromageOpen() && state.fromagerie) {
+        const ready = G.fromageOrdersReady();
+        const total = (state.fromagerie.orders || []).length;
+        if (total > 0 || ready > 0) list.push({ id: 'fromagerie', name: 'La Fromagerie d’Artisan', icon: ['ui', 'fromagerie'], ready, total, path: 'machines/fromagerie#orders' });
+    }
     if (G.epicerieOpen() && state.epicerie) {
         const ready = G.epicerieOrdersReadyCount();
         const total = (state.epicerie.orders || []).length;

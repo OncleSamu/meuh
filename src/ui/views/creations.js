@@ -1,8 +1,9 @@
-// Atelier | Créations : regroupe les 4 ateliers de création sur mesure
-// (Brasserie, Épicerie fine, Confiserie, Parfums) sous un onglet commun clair et compact.
+// Atelier | Créations : regroupe les 5 ateliers de création sur mesure
+// (Brasserie, Fromagerie, Épicerie fine, Confiserie, Parfums) sous un onglet commun clair et compact.
 import { state } from '../../core/state.js';
 import { emit } from '../../core/bus.js';
 import { ABBEY } from '../../data/abbey.js';
+import { FROMAGE_LVL } from '../../data/fromagerie.js';
 import { EPICERIE_LVL } from '../../data/epicerie.js';
 import { CONF_LVL } from '../../data/confiserie.js';
 import { PERFUME_LVL } from '../../data/perfume.js';
@@ -11,6 +12,7 @@ import { blocks, actions } from '../dom.js';
 import { ico } from '../icons.js';
 import { defineView, ui } from '../app.js';
 import { renderBrew } from './brewery.js';
+import { renderFromagerie } from './fromagerie.js';
 import { renderEpicerie } from './epicerie.js';
 import { renderConfiserie } from './confiserie.js';
 import { renderPerfume } from './perfume.js';
@@ -26,6 +28,14 @@ const ATELIERS = [
                 ? state.brew.vats.filter(v => G.vatReady(v) && !v.loop).length + G.beerOrdersReady() + (G.beerBookClaimable() ? 1 : 0)
                 : 0,
         render: renderBrew,
+    },
+    {
+        id: 'fromagerie',
+        name: 'Fromagerie',
+        icon: ['ui', 'fromagerie'],
+        lvl: () => FROMAGE_LVL,
+        badge: () => G.fromageBadge(),
+        render: renderFromagerie,
     },
     {
         id: 'epicerie',

@@ -136,8 +136,8 @@ export function go(path, opts = {}) {
     // 1.185 : Place du marché et Foire aux bestiaux ont leurs propres volets
     if (path === 'market/shop#neighbors') path = 'market/place';
     if (path === 'market/sell#beasts') path = 'market/fair';
-    // 1.189 : Brasserie, Épicerie, Confiserie et Parfums réunis dans Atelier › Créations
-    const creaM = path.match(/^machines\/(brew|epicerie|confiserie|perfume)(?:#(.+))?$/);
+    // 1.189 / 1.195 : Brasserie, Fromagerie, Épicerie, Confiserie et Parfums réunis dans Atelier › Créations
+    const creaM = path.match(/^machines\/(brew|fromagerie|epicerie|confiserie|perfume)(?:#(.+))?$/);
     if (creaM) {
         const [, which, inner] = creaM;
         ui.sel.creations = which;
@@ -265,6 +265,7 @@ const HELP = {
     'machines/perfume': 'perfume',
     'machines/confiserie': 'confiserie',
     'machines/epicerie': 'epicerie',
+    'machines/fromagerie': 'fromagerie',
     'machines/brew': 'brewery',
     'machines/lab': 'labplants',
     'machines/maison': 'maison',
@@ -592,7 +593,7 @@ export function setupApp() {
     if (last && state.tutorial.done) {
         const [tab, sub0] = String(last).split('/');
         let sub = sub0;
-        if (tab === 'machines' && ['brew', 'epicerie', 'confiserie', 'perfume'].includes(sub)) {
+        if (tab === 'machines' && ['brew', 'fromagerie', 'epicerie', 'confiserie', 'perfume'].includes(sub)) {
             ui.sel.creations = sub;
             sub = 'creations';
         }

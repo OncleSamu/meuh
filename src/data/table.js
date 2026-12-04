@@ -21,8 +21,9 @@ export const TABLE_SLOTS = [
         id: 'starter',
         name: 'Entrée',
         req: true,
-        hint: 'Salades, soupes, fromages, charcuterie, pains, vapeurs ou conserves fines',
+        hint: 'Salades, soupes, fromages d’artisan, charcuterie, pains, vapeurs ou conserves fines',
         machines: ['deli', 'marmite', 'saloir', 'smokehouse', 'dairy', 'alpineDairy', 'steamer', 'cannery', 'bakery'],
+        allowFromage: true,
     },
     {
         id: 'main',
