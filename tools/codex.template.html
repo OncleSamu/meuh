@@ -395,10 +395,13 @@
               <button data-tab="products" class="tab-btn px-3 py-2 cursor-pointer">Produits &amp; Usines</button>
               <button data-tab="genetics" class="tab-btn px-3 py-2 cursor-pointer">Générateur Génétique</button>
               <button data-tab="brewery" class="tab-btn px-3 py-2 cursor-pointer">Brasserie d’Abbaye</button>
+              <button data-tab="fromagerie" class="tab-btn px-3 py-2 cursor-pointer">Fromagerie</button>
               <button data-tab="epicerie" class="tab-btn px-3 py-2 cursor-pointer">Épicerie fine</button>
               <button data-tab="confiserie" class="tab-btn px-3 py-2 cursor-pointer">Confiserie</button>
               <button data-tab="perfume" class="tab-btn px-3 py-2 cursor-pointer">Parfumerie</button>
               <button data-tab="maison" class="tab-btn px-3 py-2 cursor-pointer">La Maison</button>
+              <button data-tab="table" class="tab-btn px-3 py-2 cursor-pointer">Table d’hôtes</button>
+              <button data-tab="tcg" class="tab-btn px-3 py-2 cursor-pointer">MeuhCG 2.0</button>
               <button data-tab="people" class="tab-btn px-3 py-2 cursor-pointer">Personnages</button>
             </nav>
             <button id="theme-btn" class="btn-sec rounded-lg px-2.5 py-1 text-xs cursor-pointer" title="Changer le thème clair / sombre">🌙</button>
@@ -949,6 +952,17 @@ const S = {
   epCuvee: true,
   epTerroir: 'all',
   epQ: '',
+  fmMilk: 'milk',
+  fmRind: 'fleurie',
+  fmHeart: 'truffle',
+  fmShape: 'meule',
+  fmBoard: 'or',
+  fmSeal: 'royal',
+  fmCared: true,
+  tcgSub: 'cards',
+  tcgSet: 'all',
+  tcgRar: 'all',
+  tcgQ: '',
   pfHead: 'lemon',
   pfHeart: 'lavender',
   pfBase: 'resin',
@@ -3405,15 +3419,522 @@ function renderEpicerie() {
   if (eq) eq.oninput = e => { S.epQ = e.target.value; renderEpicerie(); $('#ep-q').focus(); $('#ep-q').setSelectionRange(S.epQ.length, S.epQ.length); };
 }
 
+// ==================== 9. LA FROMAGERIE D'ARTISAN (1.195) ====================
+let _fmSvgSeq = 1;
+function renderFromagerieSvg(spec) {
+  const F = DATA.fromagerie;
+  const uid = _fmSvgSeq++;
+  const milk = F.milks.find(m => m.id === spec?.milk) || F.milks[0];
+  const rind = F.rinds.find(r => r.id === spec?.rind) || F.rinds[0];
+  const heart = spec?.heart ? F.hearts.find(h => h.id === spec.heart) || null : null;
+  const shapeId = spec?.shape || 'meule';
+  const boardId = F.boards.some(b => b.id === spec?.board) ? spec.board : 'planche';
+  const seal = F.seals.find(sl => sl.id === spec?.seal) || F.seals[0];
+
+  const boardStops = boardId === 'ardoise'
+    ? '<stop offset="0%" stop-color="#69778c"/><stop offset="100%" stop-color="#434d5e"/>'
+    : boardId === 'feuille'
+      ? '<stop offset="0%" stop-color="#63b054"/><stop offset="100%" stop-color="#38752f"/>'
+      : boardId === 'or'
+        ? '<stop offset="0%" stop-color="#ffe787"/><stop offset="100%" stop-color="#d99a1c"/>'
+        : boardId === 'cloche'
+          ? '<stop offset="0%" stop-color="#a86a38"/><stop offset="100%" stop-color="#70401d"/>'
+          : '<stop offset="0%" stop-color="#dea062"/><stop offset="100%" stop-color="#b5743c"/>';
+
+  const board = boardId === 'ardoise'
+    ? `<g><ellipse cx="55" cy="95" rx="45" ry="8.5" fill="#12161e" opacity="0.28"/><polygon points="8,84 20,73 96,72 103,85 89,95 13,94" fill="#323947" stroke="#1e242e" stroke-width="2" stroke-linejoin="round"/><polygon points="10,81 21,72 94,71 100,82 88,91 14,90" fill="url(#fr-b-${uid})"/><path d="M16 89 L88 90 L99 82" fill="none" stroke="#222833" stroke-width="1.4" opacity="0.6"/><path d="M22 76 L52 75 M66 85 L88 83 M25 84 L40 85" stroke="#8b9ab2" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/></g>`
+    : boardId === 'feuille'
+      ? `<g><ellipse cx="55" cy="95" rx="43" ry="8" fill="#183314" opacity="0.24"/><path d="M10 85 Q18 72 34 70 Q44 66 58 68 Q75 67 88 74 Q99 78 102 84 Q92 94 74 96 Q54 98 32 95 Q18 93 10 85 Z" fill="url(#fr-b-${uid})" stroke="#1f4d1a" stroke-width="2" stroke-linejoin="round"/><path d="M14 84 Q55 77 98 84" fill="none" stroke="#8bd478" stroke-width="1.9" opacity="0.8" stroke-linecap="round"/><path d="M32 82 L24 75 M48 80 L42 72 M66 80 L63 72 M82 82 L88 77 M38 84 L30 92 M58 84 L55 93 M76 85 L82 92" stroke="#265e20" stroke-width="1.4" opacity="0.55" stroke-linecap="round"/><path d="M4 88 Q9 85 13 85" fill="none" stroke="#3c6e2f" stroke-width="2.6" stroke-linecap="round"/></g>`
+      : boardId === 'or'
+        ? `<g><ellipse cx="55" cy="96" rx="45" ry="8.5" fill="#422a08" opacity="0.28"/><ellipse cx="55" cy="87.5" rx="45" ry="12.5" fill="#b87810" stroke="#5c3804" stroke-width="2"/><ellipse cx="55" cy="84.5" rx="42" ry="10.2" fill="url(#fr-b-${uid})"/><ellipse cx="55" cy="84" rx="35" ry="7.6" fill="#fff0b8" stroke="#d49218" stroke-width="1.2" stroke-dasharray="3.5 2"/><path d="M18 87 Q55 96.5 92 87" fill="none" stroke="#fff8db" stroke-width="1.8" opacity="0.82" stroke-linecap="round"/><g transform="translate(17,85)"><path d="M-7 -3 Q-2 -6 0 -1 Q-4 2 -8 1 Z" fill="#c72b3e" stroke="#5e111b" stroke-width="1.2"/><path d="M7 -2 Q2 -6 0 -1 Q4 2 8 1 Z" fill="#d9384c" stroke="#5e111b" stroke-width="1.2"/><path d="M-1 0 L-5 7 L-2 6 L0 2 M1 0 L4 7 L1 6 L0 2" fill="#b52032" stroke="#5e111b" stroke-width="1"/><circle cx="0" cy="-1" r="2.2" fill="#ffe173" stroke="#6b4304" stroke-width="1"/></g></g>`
+        : boardId === 'cloche'
+          ? `<g><ellipse cx="55" cy="96" rx="44" ry="8" fill="#2b190c" opacity="0.26"/><ellipse cx="55" cy="88" rx="43" ry="11.5" fill="#6b3e1d" stroke="#361c0a" stroke-width="2"/><ellipse cx="55" cy="85" rx="40.5" ry="9.5" fill="url(#fr-b-${uid})"/><ellipse cx="55" cy="84.5" rx="36" ry="7.6" fill="none" stroke="#e8c37a" stroke-width="1.4" opacity="0.8"/></g>`
+          : `<g><ellipse cx="53" cy="95" rx="44" ry="8.5" fill="#3a2210" opacity="0.24"/><path d="M89 81.5 L103 81.5 C106.5 81.5 106.5 87.5 103 87.5 L89 87.5 Z" fill="#9c602e" stroke="#472811" stroke-width="1.8"/><circle cx="100.5" cy="84.5" r="1.7" fill="#472811"/><ellipse cx="50" cy="86.5" rx="42" ry="11.8" fill="#8f5425" stroke="#472811" stroke-width="2"/><ellipse cx="50" cy="83.5" rx="40.2" ry="9.8" fill="url(#fr-b-${uid})"/><path d="M18 83 Q50 78.5 80 83 M25 87.5 Q52 84 76 87.5 M34 80 Q50 78 66 80" fill="none" stroke="#995d2c" stroke-width="1.15" opacity="0.52" stroke-linecap="round"/><g transform="translate(17,90) rotate(-14)"><rect x="-8" y="-1.8" width="9" height="3.6" rx="1.5" fill="#6e3c1b" stroke="#331a09" stroke-width="1.1"/><path d="M1 -1.5 L15 -2.2 L17 0.2 L13 2 L1 1.5 Z" fill="#e5ebf2" stroke="#475569" stroke-width="1.1" stroke-linejoin="round"/><circle cx="10.5" cy="0" r="0.9" fill="#94a3b8"/></g></g>`;
+
+  const rindTex = (cx, cy, rx, ry) => {
+    if (rind.id === 'fleurie') return `<g fill="#ffffff" opacity="0.65"><circle cx="${cx - rx * 0.45}" cy="${cy - ry * 0.25}" r="1.4"/><circle cx="${cx - rx * 0.15}" cy="${cy - ry * 0.45}" r="1.2"/><circle cx="${cx + rx * 0.2}" cy="${cy - ry * 0.3}" r="1.5"/><circle cx="${cx - rx * 0.55}" cy="${cy + ry * 0.15}" r="1.1"/><circle cx="${cx - rx * 0.25}" cy="${cy + ry * 0.2}" r="1.3"/></g>`;
+    if (rind.id === 'cendree') return `<g fill="#23272e" opacity="0.42"><circle cx="${cx - rx * 0.48}" cy="${cy - ry * 0.2}" r="1.2"/><circle cx="${cx - rx * 0.22}" cy="${cy - ry * 0.35}" r="1"/><circle cx="${cx + rx * 0.12}" cy="${cy - ry * 0.28}" r="1.3"/><circle cx="${cx - rx * 0.38}" cy="${cy + ry * 0.18}" r="1.1"/><circle cx="${cx + rx * 0.34}" cy="${cy - ry * 0.1}" r="1"/></g>`;
+    if (rind.id === 'lavee_vin') return `<path d="M${cx - rx * 0.55} ${cy - ry * 0.15} Q${cx - rx * 0.1} ${cy - ry * 0.52} ${cx + rx * 0.35} ${cy - ry * 0.2}" fill="none" stroke="#f0a8b8" stroke-width="2.2" opacity="0.52" stroke-linecap="round"/>`;
+    if (rind.id === 'lavee_biere') return `<g fill="none" stroke="#ffd28a" opacity="0.48" stroke-linecap="round"><path d="M${cx - rx * 0.52} ${cy - ry * 0.22} Q${cx - rx * 0.12} ${cy - ry * 0.48} ${cx + rx * 0.3} ${cy - ry * 0.25}" stroke-width="2"/><path d="M${cx - rx * 0.4} ${cy + ry * 0.08} Q${cx - rx * 0.05} ${cy - ry * 0.08} ${cx + rx * 0.25} ${cy + ry * 0.05}" stroke-width="1.2"/></g>`;
+    return '';
+  };
+
+  const pasteDet = (cx, cy, w, h) => {
+    let out = '';
+    if (rind.id === 'pressee') {
+      out += `<g>${[[cx - w * 0.22, cy - h * 0.14, 3.3], [cx + w * 0.17, cy + h * 0.13, 2.7], [cx - w * 0.05, cy + h * 0.22, 2.1], [cx + w * 0.25, cy - h * 0.18, 2]].map(([ex, ey, r]) => `<circle cx="${ex}" cy="${ey}" r="${r}" fill="#c4831f" opacity="0.62"/><circle cx="${ex + r * 0.22}" cy="${ey + r * 0.22}" r="${r * 0.72}" fill="#e6b14c" opacity="0.55"/>`).join('')}</g>`;
+    }
+    if (rind.id === 'persillee') {
+      out += `<g fill="none" stroke="#225f5c" stroke-linecap="round" opacity="0.78"><path d="M${cx - w * 0.32} ${cy - h * 0.22} Q${cx - w * 0.08} ${cy - h * 0.04} ${cx - w * 0.18} ${cy + h * 0.22}" stroke-width="2.2"/><path d="M${cx + w * 0.06} ${cy - h * 0.26} Q${cx + w * 0.18} ${cy} ${cx + w * 0.04} ${cy + h * 0.26}" stroke-width="2"/><path d="M${cx - w * 0.15} ${cy + h * 0.04} Q${cx} ${cy - h * 0.06} ${cx + w * 0.2} ${cy - h * 0.03}" stroke-width="1.6"/><circle cx="${cx + w * 0.23}" cy="${cy + h * 0.13}" r="1.6" fill="#225f5c" stroke="none"/><circle cx="${cx - w * 0.25}" cy="${cy + h * 0.14}" r="1.4" fill="#225f5c" stroke="none"/></g>`;
+    }
+    if (rind.id === 'cendree') {
+      out += `<path d="M${cx - w * 0.42} ${cy + 0.5} Q${cx} ${cy + 2.8} ${cx + w * 0.42} ${cy - 0.8}" fill="none" stroke="#262b33" stroke-width="2.5" stroke-dasharray="4.5 1.4" opacity="0.88"/>`;
+    }
+    if (heart) {
+      if (heart.style === 'truffle') out += `<g fill="${heart.col}"><ellipse cx="${cx - w * 0.2}" cy="${cy - h * 0.08}" rx="3.6" ry="1.8" transform="rotate(-18 ${cx - w * 0.2} ${cy - h * 0.08})"/><ellipse cx="${cx + w * 0.12}" cy="${cy + h * 0.12}" rx="3.4" ry="1.6" transform="rotate(14 ${cx + w * 0.12} ${cy + h * 0.12})"/><ellipse cx="${cx + w * 0.02}" cy="${cy - h * 0.17}" rx="2.6" ry="1.3"/><circle cx="${cx - w * 0.08}" cy="${cy + h * 0.2}" r="1.7"/></g>`;
+      else if (heart.style === 'nut') out += `<g><ellipse cx="${cx - w * 0.18}" cy="${cy - h * 0.08}" rx="3.4" ry="2.2" fill="${heart.col2}" stroke="${heart.col}" stroke-width="1.15"/><ellipse cx="${cx + w * 0.16}" cy="${cy + h * 0.1}" rx="3.1" ry="2" fill="${heart.col2}" stroke="${heart.col}" stroke-width="1.15"/><circle cx="${cx + w * 0.02}" cy="${cy + h * 0.19}" r="1.8" fill="${heart.col}"/></g>`;
+      else if (heart.style === 'herb' || heart.style === 'flower') out += `<g fill="${heart.col}"><ellipse cx="${cx - w * 0.2}" cy="${cy - h * 0.06}" rx="2.5" ry="1.15" transform="rotate(-30 ${cx - w * 0.2} ${cy - h * 0.06})"/><ellipse cx="${cx + w * 0.15}" cy="${cy - h * 0.14}" rx="2.3" ry="1.05" transform="rotate(24 ${cx + w * 0.15} ${cy - h * 0.14})"/><ellipse cx="${cx + w * 0.06}" cy="${cy + h * 0.14}" rx="2.6" ry="1.15" transform="rotate(-12 ${cx + w * 0.06} ${cy + h * 0.14})"/><circle cx="${cx - w * 0.06}" cy="${cy + h * 0.16}" r="1.5" fill="${heart.col2}"/></g>`;
+      else if (heart.style === 'berry' || heart.style === 'citrus') out += `<g><circle cx="${cx - w * 0.18}" cy="${cy - h * 0.06}" r="2.7" fill="${heart.col}"/><circle cx="${cx + w * 0.14}" cy="${cy + h * 0.12}" r="2.5" fill="${heart.col}"/><circle cx="${cx + w * 0.04}" cy="${cy - h * 0.14}" r="1.9" fill="${heart.col2}"/></g>`;
+      else if (heart.style === 'honey') out += `<path d="M${cx - w * 0.22} ${cy - h * 0.24} Q${cx - w * 0.06} ${cy} ${cx - w * 0.12} ${cy + h * 0.16} M${cx + w * 0.1} ${cy - h * 0.24} Q${cx + w * 0.18} ${cy - h * 0.04} ${cx + w * 0.14} ${cy + h * 0.1}" fill="none" stroke="${heart.col}" stroke-width="2.7" stroke-linecap="round" opacity="0.88"/>`;
+      else out += `<g fill="${heart.col}"><circle cx="${cx - w * 0.24}" cy="${cy - h * 0.1}" r="1.6"/><circle cx="${cx - w * 0.06}" cy="${cy + h * 0.08}" r="1.7"/><circle cx="${cx + w * 0.14}" cy="${cy - h * 0.12}" r="1.5"/><circle cx="${cx + w * 0.22}" cy="${cy + h * 0.14}" r="1.6"/><circle cx="${cx + w * 0.02}" cy="${cy - h * 0.02}" r="1.4" fill="${heart.col2}"/></g>`;
+    }
+    return out;
+  };
+
+  const garnish = (tx, ty) => {
+    if (!heart) return '';
+    if (heart.style === 'truffle') return `<g transform="translate(${tx},${ty})"><ellipse cx="-3" cy="1" rx="9" ry="4.6" fill="#29211e" stroke="#120d0b" stroke-width="1.3"/><ellipse cx="4" cy="2.5" rx="6.5" ry="3.4" fill="#3a2f2a" stroke="#120d0b" stroke-width="1.1"/><path d="M-8 1 Q-3 -1.6 2 1 M-5 3 Q-1 1.4 3 2.5 M2 2 Q5 1 8 2.5" fill="none" stroke="#9e897d" stroke-width="1" opacity="0.72"/></g>`;
+    if (heart.style === 'nut') return `<g transform="translate(${tx},${ty})"><ellipse cx="-3.5" cy="1" rx="6.2" ry="4.4" fill="${heart.col}" stroke="#3d220e" stroke-width="1.3"/><ellipse cx="4.5" cy="2" rx="5.2" ry="3.6" fill="${heart.col2}" stroke="#3d220e" stroke-width="1.2"/><path d="M-7 1 Q-3.5 -0.8 0 1 M2 2 L7 2" stroke="#3d220e" stroke-width="1" fill="none"/></g>`;
+    if (heart.style === 'herb') return `<g transform="translate(${tx},${ty})"><path d="M-9 4 Q0 -1 10 -3.5" fill="none" stroke="#285921" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="-4.5" cy="0" rx="4.5" ry="2.3" transform="rotate(-28 -4.5 0)" fill="${heart.col}" stroke="#1f4519" stroke-width="1"/><ellipse cx="3" cy="-2.2" rx="4.4" ry="2.2" transform="rotate(18 3 -2.2)" fill="${heart.col2}" stroke="#1f4519" stroke-width="1"/><ellipse cx="7.5" cy="2" rx="3.8" ry="2" transform="rotate(-12 7.5 2)" fill="${heart.col}" stroke="#1f4519" stroke-width="1"/></g>`;
+    if (heart.style === 'flower') return `<g transform="translate(${tx},${ty})"><path d="M-9 3.5 Q0 0 9 -2.5" fill="none" stroke="#456e35" stroke-width="1.6" stroke-linecap="round"/><circle cx="-3.5" cy="-1" r="2.9" fill="${heart.col}"/><circle cx="2" cy="-2.8" r="2.9" fill="${heart.col2}"/><circle cx="7" cy="-1.2" r="2.6" fill="${heart.col}"/><circle cx="1.5" cy="1.6" r="2.3" fill="${heart.col}"/></g>`;
+    if (heart.style === 'berry') return `<g transform="translate(${tx},${ty})"><circle cx="-4.2" cy="1.2" r="4.2" fill="${heart.col}" stroke="#4a0f1f" stroke-width="1.2"/><circle cx="3.8" cy="1.6" r="3.8" fill="${heart.col}" stroke="#4a0f1f" stroke-width="1.2"/><circle cx="0" cy="-2.6" r="3.5" fill="${heart.col2}" stroke="#4a0f1f" stroke-width="1.1"/><circle cx="-5.3" cy="-0.2" r="1.1" fill="#fff" opacity="0.75"/></g>`;
+    if (heart.style === 'honey') return `<g transform="translate(${tx},${ty})"><path d="M-13 1 Q-4 -4.2 4.5 0 Q10.5 3.2 14 -1 Q11.5 5.2 6.2 5.2 Q2 5.2 0 10 Q-2.2 5.2 -7.5 4.2 Q-13 4.2 -13 1 Z" fill="${heart.col}" stroke="#8c5404" stroke-width="1.2" opacity="0.94"/><path d="M-8 0.3 Q-1 -1.8 6 0.4" fill="none" stroke="${heart.col2}" stroke-width="1.7" stroke-linecap="round"/></g>`;
+    if (heart.style === 'citrus') return `<g transform="translate(${tx},${ty})"><path d="M-8.5 3.2 A8.5 8.5 0 0 1 8.5 3.2 Z" fill="${heart.col}" stroke="#7a5e00" stroke-width="1.25"/><path d="M-6.3 2.2 A6.3 6.3 0 0 1 6.3 2.2 Z" fill="${heart.col2}"/><path d="M0 2.2 L0 -3.2 M0 2.2 L-4.2 -1.2 M0 2.2 L4.2 -1.2" stroke="${heart.col}" stroke-width="1.05"/></g>`;
+    return `<g transform="translate(${tx},${ty})"><path d="M-7 1 Q-2 -3 3 0 M-3 3 Q2 -1 7 1.5" fill="none" stroke="${heart.col}" stroke-width="1.8" stroke-linecap="round"/><circle cx="-6" cy="1.2" r="2.2" fill="${heart.col}"/><circle cx="0" cy="-1.6" r="2.5" fill="${heart.col}"/><circle cx="5.8" cy="1.1" r="2.1" fill="${heart.col2}"/><circle cx="-1" cy="2.6" r="1.9" fill="${heart.col2}"/></g>`;
+  };
+
+  const shade = milk.pasteShade, rc = rind.col, rcd = rind.colDark, ink = '#3b2414';
+  const rGrad = `url(#fr-r-${uid})`, pGrad = `url(#fr-p-${uid})`;
+  const body = shapeId === 'buche'
+    ? `<g><path d="M21 44 C13 48 13 71 23 76 L74 81 C85 79 89 55 77 46 Z" fill="${rGrad}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M25 51 L64 54 M23 61 L61 64 M27 69 L60 72" stroke="${rcd}" stroke-width="1.35" opacity="0.45" stroke-linecap="round"/>${rindTex(46, 56, 24, 12)}<ellipse cx="75" cy="63.5" rx="12" ry="17" fill="${rcd}" stroke="${ink}" stroke-width="2.2"/><ellipse cx="75" cy="63.5" rx="9.3" ry="14.2" fill="${pGrad}"/><ellipse cx="75" cy="63.5" rx="7.2" ry="11.5" fill="${shade}" opacity="0.28"/>${pasteDet(75, 63.5, 16, 22)}${garnish(45, 43)}</g>`
+    : shapeId === 'pyramide'
+      ? `<g><polygon points="35,29 75,29 89,78 21,78" fill="${rGrad}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/><polygon points="55,29 75,29 89,78 55,78" fill="${rcd}" opacity="0.32"/><ellipse cx="55" cy="29" rx="20" ry="5.8" fill="${rc}" stroke="${ink}" stroke-width="2"/>${rindTex(43, 52, 16, 18)}<polygon points="56,33 74,31 87,78 56,82.5" fill="${pGrad}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><polygon points="56,33 65,32 65,81 56,82.5" fill="${shade}" opacity="0.3"/>${pasteDet(70, 59, 22, 34)}<path d="M21 78 Q55 86.5 89 78" fill="none" stroke="${ink}" stroke-width="2.2"/>${garnish(53, 27)}</g>`
+      : shapeId === 'coeur'
+        ? `<g><path d="M55 84 C25 71 15 54 20 40 C24 30 39 29 55 42 C71 29 86 30 90 40 C95 54 85 71 55 84 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M55 77 C27 65 18 49 22 37 C26 28 40 27 55 39 C70 27 84 28 88 37 C92 49 83 65 55 77 Z" fill="${rGrad}" stroke="${ink}" stroke-width="2"/>${rindTex(40, 48, 16, 12)}<path d="M55 41 C68 31 81 33 84 41 C87 50 79 63 55 73 Z" fill="${pGrad}" stroke="${ink}" stroke-width="1.8"/><path d="M55 41 C63 35 72 37 74 44 C76 50 70 59 55 68 Z" fill="${shade}" opacity="0.26"/>${pasteDet(67, 52, 20, 22)}<path d="M29 41 Q38 34 47 40" fill="none" stroke="#fff" stroke-width="2.2" opacity="0.58" stroke-linecap="round"/>${garnish(42, 43)}</g>`
+        : shapeId === 'etoile'
+          ? `<g><path d="M55 24 L65 34 L80 32 L82 47 L93 58 L82 69 L79 81 L64 81 L55 88 L46 81 L31 81 L28 69 L17 58 L28 47 L30 32 L45 34 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M55 20 L64 30 L78 28 L80 42 L90 52 L80 62 L77 74 L63 74 L55 81 L47 74 L33 74 L30 62 L20 52 L30 42 L32 28 L46 30 Z" fill="${rGrad}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>${rindTex(46, 48, 22, 16)}<polygon points="55,50 87,52 77,74 55,81" fill="${pGrad}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>${pasteDet(68, 63, 22, 20)}<circle cx="55" cy="50" r="14.5" fill="none" stroke="${rcd}" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.55"/>${garnish(51, 41)}</g>`
+          : shapeId === 'tomme'
+            ? `<g><path d="M17 52 L17 70 C17 79.5 34 85.5 55 85.5 C76 85.5 93 79.5 93 70 L93 52 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.2"/><ellipse cx="55" cy="52" rx="38" ry="17.5" fill="${rGrad}" stroke="${ink}" stroke-width="2.2"/>${rindTex(48, 49, 28, 12)}<path d="M23 50 Q42 39.5 66 43.5" fill="none" stroke="#fff" stroke-width="2.1" opacity="0.48" stroke-linecap="round"/><path d="M55 52 L93 52 L93 70 C91 77.5 79 82.5 67 84.5 L67 66.5 Z" fill="${pGrad}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><polygon points="55,52 67,66.5 67,84.5 55,70" fill="${shade}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>${pasteDet(79, 67, 22, 22)}${garnish(45, 45)}</g>`
+            : `<g><path d="M13.5 48 L13.5 70 C13.5 80 32 86.5 55 86.5 C78 86.5 95.5 80 95.5 70 L95.5 48 Z" fill="${rcd}" stroke="${ink}" stroke-width="2.2"/><ellipse cx="54.5" cy="48" rx="41" ry="16.2" fill="${rGrad}" stroke="${ink}" stroke-width="2.2"/><ellipse cx="54.5" cy="47" rx="33" ry="11.5" fill="none" stroke="${rcd}" stroke-width="1.3" opacity="0.45"/>${rindTex(48, 46, 30, 11)}<path d="M22 45 Q40 36.5 64 39.5" fill="none" stroke="#fff" stroke-width="2.3" opacity="0.52" stroke-linecap="round"/><path d="M55 48 L95.5 48 L95.5 70 C93.5 78 80 84.5 65 86 L65 63.5 Z" fill="${pGrad}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><polygon points="55,48 65,63.5 65,86 55,70" fill="${shade}" stroke="${ink}" stroke-width="1.8" stroke-linejoin="round"/>${pasteDet(80, 66, 24, 26)}${garnish(45, 43)}</g>`;
+
+  const emblem = seal.id === 'vallee'
+    ? `<path d="M0 4.2 Q-4.2 1 -2.8 -2.8 Q0 -4.8 3.2 -2.2 Q4.2 1.2 0 4.2 Z" fill="${seal.accent}"/><path d="M0 4 L0 -2.2" stroke="#1e592d" stroke-width="1" stroke-linecap="round"/>`
+    : seal.id === 'alpage'
+      ? `<polygon points="-5,3 -1.2,-3.5 1.8,0.5 3.4,-2 5.4,3" fill="${seal.accent}"/>`
+      : seal.id === 'abbaye'
+        ? `<path d="M0 -4.2 L0 4.2 M-3.8 -0.8 L3.8 -0.8" stroke="${seal.accent}" stroke-width="2.1" stroke-linecap="round"/>`
+        : seal.id === 'royal'
+          ? `<polygon points="-4.6,3 -4.6,-1.6 -2,0.5 0,-3.6 2,0.5 4.6,-1.6 4.6,3" fill="${seal.accent}"/>`
+          : `<polygon points="0,-4.4 1.3,-1.3 4.5,-1.3 1.9,0.8 2.8,4 0,2 -2.8,4 -1.9,0.8 -4.5,-1.3 -1.3,-1.3" fill="${seal.accent}"/>`;
+  const sealSvg = `<g transform="translate(87,77)"><circle cx="0" cy="1.2" r="9.4" fill="#1f1208" opacity="0.22"/><circle cx="0" cy="0" r="9.2" fill="${seal.col}" stroke="#2e1b0d" stroke-width="1.6"/><circle cx="0" cy="0" r="6.7" fill="none" stroke="${seal.accent}" stroke-width="1.05" stroke-dasharray="2.1 1.4"/>${emblem}</g>`;
+  const cloche = boardId === 'cloche'
+    ? `<g pointer-events="none"><path d="M14 81 C14 23 29 13 55 13 C81 13 96 23 96 81 Z" fill="rgba(216,243,255,0.22)" stroke="#6fb0d6" stroke-width="2"/><path d="M24 68 C24 33 35 22 46 19.5" fill="none" stroke="#ffffff" stroke-width="3.4" opacity="0.7" stroke-linecap="round"/><path d="M84 42 C87 52 88 64 88 73" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.45" stroke-linecap="round"/><ellipse cx="55" cy="80.5" rx="40.5" ry="5.2" fill="none" stroke="#bce6ff" stroke-width="1.5" opacity="0.72"/><circle cx="55" cy="10" r="5.2" fill="#dff4ff" stroke="#5391b8" stroke-width="1.8"/><circle cx="53.3" cy="8.4" r="1.6" fill="#ffffff"/></g>`
+    : '';
+  const glow = (spec?.classic || spec?.cared)
+    ? `<g fill="${spec.classic ? '#ffdf6b' : '#fff2b2'}" opacity="0.9"><path d="M18 24 L19.6 28.4 L24 30 L19.6 31.6 L18 36 L16.4 31.6 L12 30 L16.4 28.4 Z"/><path d="M90 22 L91.2 25 L94 26 L91.2 27 L90 30 L88.8 27 L86 26 L88.8 25 Z" opacity="0.82"/></g>`
+    : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 105"><defs><linearGradient id="fr-r-${uid}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="${rc}"/><stop offset="100%" stop-color="${rcd}"/></linearGradient><linearGradient id="fr-p-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${milk.paste}"/><stop offset="100%" stop-color="${shade}"/></linearGradient><linearGradient id="fr-b-${uid}" x1="0" y1="0" x2="0" y2="1">${boardStops}</linearGradient></defs>${glow}${board}${body}${sealSvg}${cloche}</svg>`;
+}
+
+function evalFromagerie(spec, cared) {
+  const F = DATA.fromagerie;
+  const milk = F.milks.find(m => m.id === spec.milk) || F.milks[0];
+  const rind = F.rinds.find(r => r.id === spec.rind) || F.rinds[0];
+  const heart = spec.heart ? F.hearts.find(h => h.id === spec.heart) || null : null;
+  const shape = F.shapes.find(s => s.id === spec.shape) || F.shapes[0];
+  const classic = F.classics.find(c => c.milk === milk.id && c.rind === rind.id && (c.heart || null) === (heart ? heart.id : null)) || null;
+  const cross = !!(heart && milk.region !== heart.region);
+  const cost = { [milk.id]: milk.qty || 2 };
+  if (rind.need) cost[rind.need] = (cost[rind.need] || 0) + 1;
+  if (heart) cost[heart.id] = (cost[heart.id] || 0) + 1;
+  let stars = 1;
+  const reasons = [];
+  if (classic) { stars = 3; reasons.push(`Grand Classique : ${classic.name} (+30 % valeur)`); }
+  if (cross) { stars = Math.min(3, stars + 1); reasons.push('Terroirs croisés : lait & cœur de deux régions (+20 %)'); }
+  if (rind.need) { stars = Math.min(3, stars + 1); reasons.push(`Affinage noble : ${rind.name.toLowerCase()}`); }
+  else if (heart && !cross && !classic) { stars = Math.min(3, stars + 1); reasons.push(`Garniture : ${heart.name}`); }
+  if (!reasons.length) reasons.push('Pur lait traditionnel — ajoutez un cœur ou une croûte lavée pour enrichir.');
+  let raw = 0;
+  for (const [id, n] of Object.entries(cost)) raw += (DATA.items[id]?.sell || 50) * n;
+  const baseMult = 2.05 * milk.mult * rind.mult * (heart ? heart.mult : 1) * (shape.bonus || 1);
+  const starBonus = stars === 3 ? 1.22 : stars === 2 ? 1.1 : 1;
+  const val = Math.max(120, Math.round((raw * baseMult * starBonus * (classic ? 1.3 : 1) * (cross ? 1.2 : 1)) / F.batch / 5) * 5);
+  const finalVal = Math.round((val * (cared ? 1.25 : 1)) / 5) * 5;
+  const time = Math.max(180, Math.round(milk.time * rind.timeMult * (cared ? 1 - F.careReduce : 1)));
+  const shapeShort = { meule: 'Meule', tomme: 'Tomme', buche: 'Bûche', pyramide: 'Pyramide', coeur: 'Cœur', etoile: 'Étoile' };
+  const rindAdj = { fleurie: 'fleurie', pressee: 'd’alpage', persillee: 'persillée', cendree: 'cendrée', lavee_vin: 'au vin', lavee_biere: 'd’abbaye' };
+  const name = classic ? classic.name : `${shapeShort[shape.id] || 'Tomme'} ${rindAdj[rind.id] || ''}${milk.id === 'milk' ? '' : ` · ${milk.short}`}${heart ? ` (${heart.short})` : ''}`;
+  return { milk, rind, heart, shape, classic, cross, cost, stars, reasons, finalVal, time, name };
+}
+
+function renderFromagerie() {
+  const F = DATA.fromagerie;
+  const spec = { milk: S.fmMilk, rind: S.fmRind, heart: S.fmHeart, shape: S.fmShape, board: S.fmBoard, seal: S.fmSeal };
+  const ev = evalFromagerie(spec, S.fmCared);
+  const svgStr = renderFromagerieSvg({ ...spec, classic: !!ev.classic, cared: S.fmCared });
+  window.__lastFmSvg = svgStr;
+  const REG_LBL = { ferme: 'Vallée', alpage: 'Alpage', oasis: 'Oasis', nord: 'Nord', asie: 'Asie' };
+  const SHAPE_SHORT = { meule: 'Meule', tomme: 'Tomme', buche: 'Bûche', pyramide: 'Pyramide', coeur: 'Cœur', etoile: 'Étoile' };
+  const BOARD_SHORT = { planche: 'Chêne', ardoise: 'Ardoise', feuille: 'Feuille', cloche: 'Cloche', or: 'Or & ruban' };
+
+  $('#main').innerHTML = `
+    <div class="space-y-4">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 spr-box">${uiSvg('fromagerie')}</span>
+          <div>
+            <h2 class="text-base font-bold">La Fromagerie d’Artisan · Niveau ${F.lvl}</h2>
+            <p class="text-xs muted">11 laits des 6 terroirs · 6 croûtes · 20 cœurs · 6 moules · 5 plateaux · 5 sceaux · 18 Grands Classiques</p>
+          </div>
+        </div>
+        <label class="flex items-center gap-1.5 text-xs cursor-pointer surf px-3 py-1.5 rounded-lg">
+          <input id="fm-cared" type="checkbox" ${S.fmCared ? 'checked' : ''} />
+          <span>Affinage Maître (« Retourner » : −15 % temps · +25 % valeur · +1 qualité)</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 card rounded-xl p-5 space-y-4">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-48 h-44 checker rounded-2xl border border-[var(--border,#e2d8c5)] p-3 spr-box">${svgStr}</div>
+            <h3 class="text-lg font-bold mt-3">${esc(ev.name)}</h3>
+            <div class="text-xl tracking-widest mt-1">${[1,2,3].map(i => `<span style="color:${i <= ev.stars ? '#e5a417' : 'rgba(128,128,128,.3)'}">★</span>`).join('')}</div>
+            <div class="mt-2 flex flex-wrap justify-center gap-1.5">
+              ${ev.classic ? `<span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">Grand Classique +30 %</span>` : ''}
+              ${ev.cross ? `<span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300">Terroirs croisés +20 %</span>` : ''}
+              ${S.fmCared ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full surf">Affinage Maître</span>` : ''}
+            </div>
+            <button onclick="copyText(window.__lastFmSvg, 'SVG du fromage copié !')" class="btn-sec text-xs px-3 py-1 rounded-lg mt-2 cursor-pointer">Copier le SVG</button>
+          </div>
+
+          <div class="surf rounded-xl p-3 space-y-1 text-xs">
+            <div class="font-bold">${esc(ev.milk.name)} · ${esc(ev.rind.name)}${ev.heart ? ` · ${esc(ev.heart.name)}` : ' · Pur lait'}</div>
+            ${ev.reasons.map(r => `<div class="muted">• ${esc(r)}</div>`).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Valeur / unité (${S.fmCared ? 'Maître' : 'Standard'})</div>
+              <div class="text-base font-bold mt-0.5">${fmt(ev.finalVal)} pièces</div>
+              <div class="text-[11px] muted">Claie ×${F.batch} (${fmt(ev.finalVal * F.batch)} p.) · ${fmtDur(ev.time)}</div>
+            </div>
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Ingrédients consommés</div>
+              <div class="mt-1 flex flex-wrap gap-1">
+                ${Object.entries(ev.cost).map(([id, n]) => `<span class="card rounded px-1.5 py-0.5 inline-flex items-center gap-1"><span class="w-3.5 h-3.5 spr-box inline-block">${itemSvg(id)}</span>${n} ${esc(DATA.items[id]?.name?.toLowerCase() || id)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="surf rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-bold">5 paliers du Carnet du Maître Fromager (+2 Rubans)</div>
+            ${F.tiers.map(t => `<div class="flex items-center justify-between gap-2"><span><b>${esc(t.name)}</b> (${t.need}/18)</span><span class="muted">${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · <b>+${t.rubans} Ruban</b>` : ''}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="card rounded-xl p-4 space-y-3 text-xs">
+            <div>
+              <div class="font-bold mb-1.5">1. Moule &amp; Silhouette (6 formes)</div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                ${F.shapes.map(sh => `<button data-fmsh="${sh.id}" class="pill ${S.fmShape === sh.id ? 'active' : ''} rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
+                  <span class="w-12 h-11 spr-box">${renderFromagerieSvg({ ...spec, shape: sh.id })}</span>
+                  <span class="font-semibold">${esc(SHAPE_SHORT[sh.id] || sh.name)}</span>
+                  <span class="text-[10px] opacity-75">+${Math.round((sh.bonus - 1) * 100)} %</span>
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold mb-1.5">2. Lait de terroir (11 laits)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${F.milks.map(m => `<button data-fmm="${m.id}" class="pill ${S.fmMilk === m.id ? 'active' : ''} rounded-full px-2.5 py-1 flex items-center gap-1.5 cursor-pointer">
+                  <span class="w-3 h-3 rounded-full border border-black/25" style="background:${m.paste}"></span>
+                  <span>${esc(m.short)}</span>
+                  <span class="opacity-70">${REG_LBL[m.region] || ''} · ×${m.qty}</span>
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold mb-1.5">3. Croûte &amp; Affinage (6 styles)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${F.rinds.map(r => `<button data-fmr="${r.id}" class="pill ${S.fmRind === r.id ? 'active' : ''} rounded-full px-2.5 py-1 flex items-center gap-1.5 cursor-pointer" title="${esc(r.desc)}">
+                  <span class="w-3 h-3 rounded-full border border-black/25" style="background:${r.col}"></span>
+                  <span>${esc(r.name)}</span>
+                  ${r.need ? `<span class="opacity-75">+ ${esc(DATA.items[r.need]?.name?.toLowerCase() || r.need)}</span>` : ''}
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold mb-1.5">4. Cœur &amp; Garniture (Pur lait + 20 terroirs · « + » = Terroirs croisés)</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-fmh="" class="pill ${!S.fmHeart ? 'active' : ''} rounded-full px-2.5 py-1 cursor-pointer">Pur lait</button>
+                ${F.hearts.map(h => `<button data-fmh="${h.id}" class="pill ${S.fmHeart === h.id ? 'active' : ''} rounded-full px-2.5 py-1 flex items-center gap-1.5 cursor-pointer" title="${esc(h.name)} (${REG_LBL[h.region] || ''})">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${h.col}"></span>
+                  <span>${esc(h.short)}</span>
+                  ${h.region !== ev.milk.region ? '<span class="font-bold opacity-80">+</span>' : ''}
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold mb-1.5">5. Plateau de présentation (5 supports)</div>
+              <div class="grid grid-cols-5 gap-2">
+                ${F.boards.map(b => `<button data-fmb="${b.id}" class="pill ${S.fmBoard === b.id ? 'active' : ''} rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
+                  <span class="w-11 h-10 spr-box">${renderFromagerieSvg({ ...spec, board: b.id })}</span>
+                  <span class="font-semibold text-[11px] text-center">${esc(BOARD_SHORT[b.id] || b.name)}</span>
+                </button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold mb-1.5">6. Sceau héraldique (5 cachets)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${F.seals.map(sl => `<button data-fms="${sl.id}" class="pill ${S.fmSeal === sl.id ? 'active' : ''} rounded-full px-3 py-1 flex items-center gap-1.5 cursor-pointer">
+                  <span class="w-3 h-3 rounded-full border" style="background:${sl.col};border-color:${sl.accent}"></span>
+                  <span>${esc(sl.name)}</span>
+                </button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">Galerie des 18 Grands Classiques du Maître Fromager (cliquer pour charger dans le studio)</h3>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-xs">
+          ${F.classics.map(cl => {
+            const m = F.milks.find(x => x.id === cl.milk);
+            const r = F.rinds.find(x => x.id === cl.rind);
+            const h = cl.heart ? F.hearts.find(x => x.id === cl.heart) : null;
+            return `<button data-fmcl="${cl.id}" class="surf hover:shadow rounded-xl p-2.5 flex flex-col items-center text-center gap-1 cursor-pointer">
+              <span class="w-20 h-18 spr-box">${renderFromagerieSvg({ ...cl, classic: true })}</span>
+              <span class="font-bold leading-tight">${esc(cl.name)}</span>
+              <span class="text-[10px] muted">${esc(m?.short || '')} · ${esc(r?.short || '')} · ${esc(h ? h.short : 'Pur lait')}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  $('#fm-cared').onchange = e => { S.fmCared = e.target.checked; renderFromagerie(); };
+  $$('[data-fmsh]').forEach(b => b.onclick = () => { S.fmShape = b.dataset.fmsh; renderFromagerie(); });
+  $$('[data-fmm]').forEach(b => b.onclick = () => { S.fmMilk = b.dataset.fmm; renderFromagerie(); });
+  $$('[data-fmr]').forEach(b => b.onclick = () => { S.fmRind = b.dataset.fmr; renderFromagerie(); });
+  $$('[data-fmh]').forEach(b => b.onclick = () => { S.fmHeart = b.dataset.fmh || null; renderFromagerie(); });
+  $$('[data-fmb]').forEach(b => b.onclick = () => { S.fmBoard = b.dataset.fmb; renderFromagerie(); });
+  $$('[data-fms]').forEach(b => b.onclick = () => { S.fmSeal = b.dataset.fms; renderFromagerie(); });
+  $$('[data-fmcl]').forEach(b => b.onclick = () => {
+    const cl = F.classics.find(x => x.id === b.dataset.fmcl);
+    if (cl) {
+      S.fmMilk = cl.milk; S.fmRind = cl.rind; S.fmHeart = cl.heart || null;
+      S.fmShape = cl.shape; S.fmBoard = cl.board; S.fmSeal = cl.seal;
+      renderFromagerie();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+}
+
+// ==================== 10. LA TABLE D'HÔTES (1.192 / 1.195) ====================
+function renderTable() {
+  const T = DATA.table;
+  $('#main').innerHTML = `
+    <div class="space-y-4">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 spr-box">${uiSvg('tableHotes')}</span>
+          <div>
+            <h2 class="text-base font-bold">La Table d’hôtes · Niveau ${T.lvl} (Atelier › Comptoir › Table)</h2>
+            <p class="text-xs muted">Menus gastronomiques en 5 choix · ${T.cfg.dailyBase} à ${T.cfg.dailyBase + 1} services/jour · ${T.cfg.baseGuests} à 7 convives · Note de 1 à 5 Toques · Base ×${String(T.cfg.basePayMult).replace('.', ',')}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs surf px-3 py-1.5 rounded-lg">
+          <span class="w-5 h-5 spr-box">${uiSvg('fromagerie')}</span>
+          <span><b>Synergie v1.195 :</b> Fromage d’artisan en Entrée + vin de la Cave ou bière = <b>Accord Fromage &amp; Cuvée +20 %</b></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+        ${T.slots.map(sl => `<div class="card rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold">${esc(sl.name)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] ${sl.req ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold' : 'surf muted'}">${sl.req ? 'Requis' : 'Bonus'}</span>
+          </div>
+          <p class="muted leading-snug">${esc(sl.hint)}</p>
+          <div class="flex flex-wrap gap-1 pt-1">
+            ${sl.allowFromage ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Fromagerie</span>' : ''}
+            ${sl.allowConf ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Confiserie</span>' : ''}
+            ${sl.allowCave ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Cave</span>' : ''}
+            ${sl.allowBeer ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Brasserie</span>' : ''}
+            ${sl.allowEpicerie ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Épicerie fine</span>' : ''}
+          </div>
+        </div>`).join('')}
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="card rounded-xl p-4 space-y-2.5">
+          <h3 class="text-sm font-bold">6 Thèmes gastronomiques du jour</h3>
+          ${T.themes.map(th => `<div class="surf rounded-lg p-2.5 flex items-center justify-between gap-2">
+            <div><div class="font-bold">${esc(th.name)}</div><div class="muted">${esc(th.txt)}</div></div>
+            <span class="font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">×${String(th.mult).replace('.', ',')}</span>
+          </div>`).join('')}
+        </div>
+
+        <div class="space-y-4">
+          <div class="card rounded-xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">6 Souhaits d’Invité d’honneur</h3>
+            ${T.wishes.map(w => `<div class="surf rounded-lg p-2.5 flex items-center justify-between gap-2">
+              <span>${esc(w.label)}</span>
+              <span class="font-bold shrink-0">×${String(w.mult).replace('.', ',')} · +${w.renom} Renom</span>
+            </div>`).join('')}
+          </div>
+
+          <div class="card rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2"><span class="w-6 h-6 spr-box">${uiSvg('toque')}</span><h3 class="text-sm font-bold">Le Livre d’Or — 5 Toques permanentes (conservées au Prestige)</h3></div>
+            ${T.toques.map(tq => `<div class="surf rounded-lg p-2.5 flex items-center justify-between gap-2">
+              <div><b>${tq.n} Toque${tq.n > 1 ? 's' : ''} · ${esc(tq.name)}</b> <span class="muted">(${tq.pts} pts)</span></div>
+              <span class="text-right"><b>+${Math.round(tq.permBonus * 100)} %</b> · ${fmt(tq.coins)} p. · +${tq.renom} Renom${tq.ruban ? ` · <b>+${tq.ruban} Ruban</b>` : ''}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 11. MEUHCG 2.0 (1.193) ====================
+function tcgCardArt(spr) {
+  if (!Array.isArray(spr)) return uiSvg('meuhcg');
+  const [g, id] = spr;
+  if (g === 'item') return itemSvg(id);
+  if (g === 'animal') return animSvg(id);
+  if (g === 'machine') return machSvg(id);
+  if (g === 'villager') return svgWrap(SPR.people[id] || '');
+  if (g === 'building') return svgWrap(SPR.buildings[id] || '');
+  return uiSvg(id);
+}
+
+function renderTcg() {
+  const G = DATA.tcg;
+  const sub = S.tcgSub || 'cards';
+  const q = norm(S.tcgQ);
+  const filtered = G.cards.filter(c => {
+    if (S.tcgSet !== 'all' && c.series !== S.tcgSet) return false;
+    if (S.tcgRar !== 'all' && c.rarity !== S.tcgRar) return false;
+    if (!q) return true;
+    const ab = c.ability ? G.abilities[c.ability]?.name || '' : '';
+    return norm(c.name).includes(q) || norm(c.flavor).includes(q) || norm(ab).includes(q) || norm(G.families[c.family]?.name || '').includes(q);
+  });
+
+  $('#main').innerHTML = `
+    <div class="space-y-4">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 spr-box">${uiSvg('meuhcg')}</span>
+          <div>
+            <h2 class="text-base font-bold">MeuhCG 2.0 — ${G.cards.length} Cartes · ${G.locations.length} Terrains Clash · ${Object.keys(G.abilities).length} Pouvoirs</h2>
+            <p class="text-xs muted">Frame Break 3D · Full Art plein cadre · Clash 3-Terrains (4 tours, Énergie 2→5, MEUH ! ×2/×4/×8) · Arène Draft 8 cartes · Maîtrise conservée au Prestige</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs" id="tcg-subs">
+          <button data-tsub="cards" class="pill ${sub === 'cards' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">Cartes (${G.cards.length})</button>
+          <button data-tsub="locs" class="pill ${sub === 'locs' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">16 Terrains Clash</button>
+          <button data-tsub="powers" class="pill ${sub === 'powers' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">12 Pouvoirs, Maîtrise &amp; Arène</button>
+        </div>
+      </div>
+
+      ${sub === 'cards' ? `
+        <div class="card rounded-xl p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" id="tcg-rars">
+              <button data-trar="all" class="pill ${S.tcgRar === 'all' ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">Toutes raretés</button>
+              ${G.rarityOrder.map(r => `<button data-trar="${r}" class="pill ${S.tcgRar === r ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">${esc(G.rarities[r].name)} (${G.cards.filter(c => c.rarity === r).length})</button>`).join('')}
+            </div>
+            <input id="tcg-q" type="search" value="${esc(S.tcgQ)}" placeholder="Chercher une carte, famille ou pouvoir…" class="surf rounded-lg px-2.5 py-1.5 w-60 outline-none" />
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="tcg-sets">
+            <button data-tset="all" class="pill ${S.tcgSet === 'all' ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">Toutes séries (${G.cards.length})</button>
+            ${G.setIds.map(sid => `<button data-tset="${sid}" class="pill ${S.tcgSet === sid ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">${esc(G.series[sid]?.name || sid)} (${G.cards.filter(c => c.series === sid).length})</button>`).join('')}
+          </div>
+          <div class="muted">${filtered.length} carte${filtered.length > 1 ? 's' : ''} affichée${filtered.length > 1 ? 's' : ''}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+            ${filtered.slice(0, 150).map(c => {
+              const rar = G.rarities[c.rarity] || { name: c.rarity, col: '#94a3b8' };
+              const ab = c.ability ? G.abilities[c.ability] : null;
+              const fam = G.families[c.family]?.name || c.family;
+              return `<div class="surf rounded-xl p-2.5 flex flex-col gap-1.5 border" style="border-color:${rar.col}66">
+                <div class="flex items-center justify-between gap-1 text-[10px]">
+                  <span class="font-bold px-1.5 py-0.5 rounded" style="background:${rar.col}26;color:${rar.col}">${esc(rar.name)}</span>
+                  <span class="font-bold">Én. ${c.cost} · Puis. ${c.power}</span>
+                </div>
+                <div class="w-16 h-16 mx-auto spr-box">${tcgCardArt(c.spr)}</div>
+                <div class="font-bold text-center leading-tight">${esc(c.name)}</div>
+                <div class="text-[10px] muted text-center">${esc(G.series[c.series]?.name || c.series)} · ${esc(fam)}</div>
+                ${ab ? `<div class="text-[10px] font-semibold text-center px-1.5 py-0.5 rounded" style="background:${ab.col}22;color:${ab.col}" title="${esc(ab.desc)}">${esc(ab.name)}</div>` : ''}
+                <div class="flex justify-center gap-2 text-[10px] muted mt-auto pt-1 border-t border-black/10 dark:border-white/10">
+                  <span>T:${c.stats[0]}</span><span>S:${c.stats[1]}</span><span>P:${c.stats[2]}</span>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+          ${filtered.length > 150 ? `<div class="text-center muted pt-2">Affichage limité aux 150 premières cartes — utilisez les filtres par série ou rareté pour affiner.</div>` : ''}
+        </div>
+      ` : sub === 'locs' ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          ${G.locations.map(loc => `<div class="card rounded-xl p-3.5 space-y-1.5" style="border-top:4px solid ${loc.col}">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 spr-box shrink-0">${tcgCardArt(loc.icon)}</span>
+              <div><div class="font-bold">${esc(loc.name)}</div><div class="text-[10px] muted">${esc(loc.short)}</div></div>
+            </div>
+            <p class="muted leading-snug">${esc(loc.desc)}</p>
+          </div>`).join('')}
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+          <div class="lg:col-span-7 card rounded-xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">12 Pouvoirs Signatures en Clash</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${Object.values(G.abilities).map(ab => `<div class="surf rounded-lg p-2.5 space-y-0.5" style="border-left:3px solid ${ab.col}">
+                <div class="font-bold flex items-center justify-between"><span>${esc(ab.name)}</span><span class="text-[10px] muted">${esc(ab.kind)}</span></div>
+                <div class="muted">${esc(ab.desc)}</div>
+              </div>`).join('')}
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-4">
+            <div class="card rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-bold">4 Paliers de Maîtrise (conservés au Prestige)</h3>
+              ${G.masteryTiers.map(m => `<div class="surf rounded-lg p-2.5 flex items-center justify-between gap-2">
+                <div><b>${esc(m.name)}</b> <span class="muted">(${m.need} victoires)</span><div class="muted">${esc(m.desc)}</div></div>
+              </div>`).join('')}
+            </div>
+            <div class="card rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-bold">Récompenses de l’Arène Draft (8 cartes · 5 victoires max)</h3>
+              ${G.arenaRewards.map(ar => `<div class="surf rounded-lg p-2 flex items-center justify-between gap-2">
+                <span><b>${ar.wins} vic.</b> · ${esc(ar.title)}</span>
+                <span class="muted">${ar.tokens} jetons · ${ar.dust} pouss.${ar.goldPacks ? ` · <b>${ar.goldPacks} Doré</b>` : ar.packs ? ` · ${ar.packs} booster` : ''} · +${ar.leaguePts} Ligue</span>
+              </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `}
+    </div>
+  `;
+
+  $$('#tcg-subs button').forEach(b => b.onclick = () => { S.tcgSub = b.dataset.tsub; renderTcg(); });
+  $$('#tcg-rars button').forEach(b => b.onclick = () => { S.tcgRar = b.dataset.trar; renderTcg(); });
+  $$('#tcg-sets button').forEach(b => b.onclick = () => { S.tcgSet = b.dataset.tset; renderTcg(); });
+  const tq = $('#tcg-q');
+  if (tq) tq.oninput = e => { S.tcgQ = e.target.value; renderTcg(); $('#tcg-q').focus(); $('#tcg-q').setSelectionRange(S.tcgQ.length, S.tcgQ.length); };
+}
+
 function renderActiveTab() {
   $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === S.tab));
   if (S.tab === 'sprites') renderSprites();
   else if (S.tab === 'products') renderProducts();
   else if (S.tab === 'genetics') renderGenetics();
+  else if (S.tab === 'fromagerie') renderFromagerie();
   else if (S.tab === 'perfume') renderPerfumery();
   else if (S.tab === 'epicerie') renderEpicerie();
   else if (S.tab === 'confiserie') renderConfiserie();
   else if (S.tab === 'maison') renderMaison();
+  else if (S.tab === 'table') renderTable();
+  else if (S.tab === 'tcg') renderTcg();
   else if (S.tab === 'people') renderCharacters();
   else renderBrewery();
 }

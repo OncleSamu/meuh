@@ -97,6 +97,23 @@ import {
     EPICERIE_CLASSICS,
     EPICERIE_CARNET,
 } from '../src/data/epicerie.js';
+import {
+    FROMAGE_LVL,
+    FROMAGE_BATCH,
+    FROMAGE_MAX_CREATIONS,
+    FROMAGE_CARE_REDUCE,
+    FROMAGE_SHAPES,
+    FROMAGE_BOARDS,
+    FROMAGE_SEALS,
+    FROMAGE_MILKS,
+    FROMAGE_RINDS,
+    FROMAGE_HEARTS,
+    FROMAGE_CLASSICS,
+    FROMAGE_BOOK_TIERS,
+} from '../src/data/fromagerie.js';
+import { TABLE_LVL, TABLE_CFG, TABLE_SLOTS, TABLE_THEMES, TABLE_WISHES, TABLE_TOQUES } from '../src/data/table.js';
+import { TCG_RARITIES, TCG_RARITY_ORDER, TCG_FAMILIES, TCG_SERIES, TCG_SET_IDS, TCG_CARDS } from '../src/data/tcg.js';
+import { TCG_LOCATIONS, TCG_ABILITIES, TCG_MASTERY_TIERS, TCG_ARENA_REWARDS, tcgCardAbility, tcgCardClashStats } from '../src/data/tcg-clash.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
@@ -357,6 +374,59 @@ const data = {
         names: FIRST_NAMES,
         origins: ORIGINS,
         profiles: Object.values(PROFILES).map(p => p.name),
+    },
+    fromagerie: {
+        lvl: FROMAGE_LVL,
+        batch: FROMAGE_BATCH,
+        maxCreations: FROMAGE_MAX_CREATIONS,
+        careReduce: FROMAGE_CARE_REDUCE,
+        shapes: FROMAGE_SHAPES,
+        boards: FROMAGE_BOARDS,
+        seals: FROMAGE_SEALS,
+        milks: FROMAGE_MILKS,
+        rinds: FROMAGE_RINDS,
+        hearts: FROMAGE_HEARTS,
+        classics: FROMAGE_CLASSICS,
+        tiers: FROMAGE_BOOK_TIERS,
+    },
+    table: {
+        lvl: TABLE_LVL,
+        cfg: TABLE_CFG,
+        slots: TABLE_SLOTS,
+        themes: TABLE_THEMES,
+        wishes: TABLE_WISHES,
+        toques: TABLE_TOQUES,
+    },
+    tcg: {
+        rarities: TCG_RARITIES,
+        rarityOrder: TCG_RARITY_ORDER,
+        families: TCG_FAMILIES,
+        series: Object.fromEntries(
+            Object.entries(TCG_SERIES).map(([k, s]) => [k, { id: s.id, name: s.name, sub: s.sub || '', col: s.col || '#d99a1c', price: s.price || 0, lvl: s.lvl || 1 }]),
+        ),
+        setIds: TCG_SET_IDS,
+        cards: TCG_CARDS.map(c => {
+            const st = tcgCardClashStats(c);
+            const ab = tcgCardAbility(c);
+            return {
+                id: c.id,
+                num: c.num,
+                series: c.series,
+                rarity: c.rarity,
+                family: c.family,
+                name: c.name,
+                spr: c.spr,
+                stats: c.stats,
+                flavor: c.flavor || '',
+                cost: st.energy,
+                power: st.power,
+                ability: ab ? ab.id : null,
+            };
+        }),
+        locations: TCG_LOCATIONS,
+        abilities: TCG_ABILITIES,
+        masteryTiers: TCG_MASTERY_TIERS,
+        arenaRewards: TCG_ARENA_REWARDS,
     },
     hab: {
         traits: TRAITS,
