@@ -543,14 +543,14 @@ export function orderPlanData(kind, ref) {
         if (!armandHere()) return null;
         if (ref !== undefined && ref !== null && ref !== '') {
             const o = armandOrder(+ref);
-            if (!o || o.done || armandTalking(o) || armandOff(o)) return null;
+            if (!o || o.done || armandTalking(o) || armandOff(o) || !ITEMS[o.id]) return null;
             const left = Math.max(0, o.qty - o.got);
-            return buildOrderPlan(`Armand · ${ITEMS[o.id] ? ITEMS[o.id].name : o.id}`, [{ id: o.id, qty: left }]);
+            return buildOrderPlan(`Armand · ${ITEMS[o.id].name}`, [{ id: o.id, qty: left }]);
         }
         const lines = [];
         for (let i = 0; i < armandSlots(); i++) {
             const o = armandOrder(i);
-            if (o && !o.done && !armandTalking(o) && !armandOff(o) && o.got < o.qty) lines.push({ id: o.id, qty: o.qty - o.got });
+            if (o && !o.done && !armandTalking(o) && !armandOff(o) && ITEMS[o.id] && o.got < o.qty) lines.push({ id: o.id, qty: o.qty - o.got });
         }
         return lines.length ? buildOrderPlan('Armand, chef du Grand Hôtel', lines) : null;
     }

@@ -106,7 +106,9 @@ function neededSeedsSet() {
     if (G.armandHere()) {
         for (let i = 0; i < G.armandSlots(); i++) {
             const o = G.armandOrder(i);
-            if (o && !o.done && G.armandDealt(o) && !G.armandOff(o)) mark(o.id);
+            if (!o || o.done || !G.armandDealt(o) || G.armandOff(o)) continue;
+            const info = G.armandInfo(o.id);
+            mark(info && info.kind === 'var' ? info.base : o.id);
         }
     }
     const ps = G.planSummary && G.planSummary();

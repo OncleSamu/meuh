@@ -717,6 +717,76 @@ button.bgood {
     opacity: 0.75;
     font-weight: 700;
 }
+.arm-svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+}
+.arm-svg.big {
+    width: 40px;
+    height: 40px;
+}
+.arm-svg > svg,
+.arm-svg .gen-art,
+.arm-svg .gen-art > svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.arm-tag {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    font-size: 0.66rem;
+    font-weight: 800;
+    line-height: 1.3;
+    vertical-align: middle;
+    background: #f5ebd2;
+    color: var(--ink);
+}
+.arm-tag-var {
+    background: #dff3d8;
+}
+.arm-tag-brew {
+    background: #f9e3b4;
+}
+.arm-tag-fromage {
+    background: #fff0c2;
+}
+.arm-tag-epicerie {
+    background: #f8d8c8;
+}
+.arm-tag-conf {
+    background: #fadce8;
+}
+.arm-tag-perfume {
+    background: #e5dcf8;
+}
+.arm-pick-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 10px;
+}
+.arm-pick-tab {
+    padding: 5px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper-l, #fff8e6);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.arm-pick-tab.on {
+    background: var(--gold, #f3c64f);
+}
 
 /* 1.185 : refonte du Marché (lot ×10/×50, revente graines, places enclos, cadenas rapide, bandeaux compacts) */
 .shop-bulk {

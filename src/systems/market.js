@@ -30,7 +30,7 @@ import { kidFx, kidMetierMult } from './family.js';
 import { metierPrice } from './metier.js';
 import { planReserve } from './plan.js';
 import { cargoHere } from './cargo.js';
-import { armandHere, armandSlots, armandOrder, armandDealt, armandOff } from './armand.js';
+import { armandHere, armandSlots, armandOrder, armandDealt, armandOff, armandInfo } from './armand.js';
 
 const COIN = ['ui', 'coin'];
 
@@ -162,7 +162,9 @@ export function reservedQty(id) {
     if (armandHere()) {
         for (let i = 0; i < armandSlots(); i++) {
             const o = armandOrder(i);
-            if (o && !o.done && armandDealt(o) && !armandOff(o) && o.id === id) n += Math.max(0, o.qty - o.got);
+            if (!o || o.done || !armandDealt(o) || armandOff(o)) continue;
+            const info = armandInfo(o.id);
+            if (o.id === id || (info && info.kind === 'var' && info.base === id)) n += Math.max(0, o.qty - o.got);
         }
     }
     if (state.incident && state.incident.type === 'express') state.incident.items.forEach(x => x.id === id && (n += x.qty));

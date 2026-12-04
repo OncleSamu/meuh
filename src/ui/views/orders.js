@@ -24,6 +24,11 @@ import { rareCard, holidayCard, contractCard, farmSeasonCard, neighborsBody } fr
 import { HOLIDAYS } from '../../data/world.js';
 import { RARE_EVENTS } from '../../data/surprises.js';
 import { perfumeSvg } from '../../art/perfume.js';
+import { beerSvg } from '../../art/abbey.js';
+import { fromageSvg } from '../../art/fromagerie.js';
+import { epicerieSvg } from '../../art/epicerie.js';
+import { confSvg } from '../../art/confiserie.js';
+import { genWrap } from '../genlook.js';
 
 // ---------------- la fête de saison ----------------
 function eventCard() {
@@ -297,6 +302,28 @@ function mamieCard() {
     </div>`;
 }
 const portrait = ico(['villager', 'armand'], 'ico big');
+function armandArt(ref, big = true) {
+    const info = G.armandInfo(ref);
+    if (!info) return ico(['ui', 'star'], big ? 'ico big' : 'ico');
+    if (info.kind === 'std') return ico(['item', info.id], big ? 'ico big' : 'ico');
+    if (info.kind === 'var') {
+        if (info.v.kind === 'honey') return ico(['item', 'honey_' + info.v.honey], big ? 'ico big' : 'ico');
+        if (info.v.kind === 'race') return ico(['item', info.base], big ? 'ico big' : 'ico');
+        return `<span class="arm-svg${big ? ' big' : ''}">${genWrap(art('item', info.v.g.form || info.base), info.v.g)}</span>`;
+    }
+    const svg =
+        info.kind === 'brew'
+            ? beerSvg(info.c)
+            : info.kind === 'fromage'
+              ? fromageSvg(info.c, 'sm')
+              : info.kind === 'epicerie'
+                ? epicerieSvg(info.c)
+                : info.kind === 'conf'
+                  ? confSvg(info.c)
+                  : perfumeSvg(info.c);
+    return `<span class="arm-svg${big ? ' big' : ''}">${svg}</span>`;
+}
+const armandTag = info => (info && info.kind !== 'std' ? `<span class="arm-tag arm-tag-${info.kind}">${esc(info.tag)}</span>` : '');
 function armandCard() {
     if (!G.armandOpen()) return null;
     const slots = G.armandSlots(),
@@ -305,28 +332,36 @@ function armandCard() {
     let plannableCount = 0;
     const rows = Array.from({ length: slots }, (_, i) => {
         const f = G.armandFlagship(i),
-            o = G.armandOrder(i);
+            o = G.armandOrder(i),
+            fi = f ? G.armandInfo(f) : null;
         const pick = btn(f ? 'Changer' : 'Choisir', { act: 'armandPick', data: { slot: i }, size: 'sm', disabled: !G.armandCanChange(i) });
         if (!here || !o)
-            return `<div class="hold">${f ? ico(['item', f], 'ico big') : ico(['ui', 'star'], 'ico big')}<div class="hold-main"><b>${f ? ITEMS[f].name : 'Place libre'}</b>
-                <small>${f ? `fidélité ${fidStars(f)}` : 'Choisissez un produit phare'}</small></div>${pick}</div>`;
+            return `<div class="hold">${armandArt(f)}<div class="hold-main"><b>${fi ? `${esc(fi.name)}${armandTag(fi)}` : 'Place libre'}</b>
+                <small>${fi ? `fidélité ${fidStars(f)}` : 'Choisissez un produit phare'}</small></div>${pick}</div>`;
+        const oi = G.armandInfo(o.id);
         // 1.66 : une commande à discuter, ou retirée pour la semaine
         if (G.armandTalking(o))
-            return `<div class="hold talk">${ico(['item', o.id], 'ico big')}<div class="hold-main"><b>${ITEMS[o.id].name} · ${fmt(o.qty)}</b><small>Armand propose ${fmt(G.armandPay(o, 1))} pièces l’unité · à discuter</small></div>
+            return `<div class="hold talk">${armandArt(o.id)}<div class="hold-main"><b>${esc(oi.name)}${armandTag(oi)} · ${fmt(o.qty)}</b><small>Armand propose ${fmt(G.armandPay(o, 1))} pièces l’unité · à discuter</small></div>
                 ${btn('Négocier', { act: 'open', data: { sheet: 'armandTalk', slot: i }, kind: 'gold', size: 'sm' })}</div>`;
         if (G.armandOff(o))
-            return `<div class="hold off">${ico(['item', o.id], 'ico big')}<div class="hold-main"><b>${ITEMS[o.id].name}</b><small>Pas de commande cette semaine : « ${esc(o.say || '')} »</small></div></div>`;
-        const have = state.inventory[o.id] || 0,
+            return `<div class="hold off">${armandArt(o.id)}<div class="hold-main"><b>${esc(oi.name)}${armandTag(oi)}</b><small>Pas de commande cette semaine : « ${esc(o.say || '')} »</small></div></div>`;
+        const have = G.armandStock(o.id),
             n = Math.min(have, o.qty - o.got);
         const canP = !o.done && G.canPlanOrder('armand', i);
         if (canP) plannableCount++;
-        return `<div class="hold${o.done ? ' full' : ''}"><button class="hold-item" data-act="produce" data-id="${o.id}" aria-label="Aller produire">${ico(['item', o.id], 'ico big')}</button>
-            <div class="hold-main"><b>${ITEMS[o.id].name} · ${fmt(o.qty)}</b>${bar(o.got / o.qty)}<small>${fmt(o.got)} / ${fmt(o.qty)}${o.done ? ' · terminée' : ` · ${fmt(G.armandPay(o, 1))} pièces l’unité · ${fmt(have)} en stock`} · fidélité ${fidStars(o.id)}</small></div>
-            ${o.done ? ico(['ui', 'check'], 'ico tick') : `<span class="cut-btns">${canP ? btn('Planifier', { act: 'planOrder', data: { kind: 'armand', ref: i }, kind: 'gold', size: 'sm', icon: ['ui', 'loop'] }) : ''}${btn(have ? `Livrer ${fmt(n)}` : 'Produire', { act: have ? 'armandGive' : 'produce', data: have ? { slot: i } : { id: o.id }, kind: have ? 'green' : '', size: 'sm' })}</span>`}</div>`;
+        const goAct = oi.kind === 'std' ? 'produce' : 'armandGo';
+        const goData = oi.kind === 'std' ? { id: o.id } : { path: oi.goPath };
+        const iconBtn =
+            oi.kind === 'std'
+                ? `<button class="hold-item" data-act="produce" data-id="${o.id}" aria-label="Aller produire">${armandArt(o.id)}</button>`
+                : `<button class="hold-item" data-act="armandGo" data-path="${oi.goPath}" aria-label="Aller à l’atelier">${armandArt(o.id)}</button>`;
+        return `<div class="hold${o.done ? ' full' : ''}">${iconBtn}
+            <div class="hold-main"><b>${esc(oi.name)}${armandTag(oi)} · ${fmt(o.qty)}</b>${bar(o.got / o.qty)}<small>${fmt(o.got)} / ${fmt(o.qty)}${o.done ? ' · terminée' : ` · ${fmt(G.armandPay(o, 1))} pièces l’unité · ${fmt(have)} en stock`} · fidélité ${fidStars(o.id)}</small></div>
+            ${o.done ? ico(['ui', 'check'], 'ico tick') : `<span class="cut-btns">${canP ? btn('Planifier', { act: 'planOrder', data: { kind: 'armand', ref: i }, kind: 'gold', size: 'sm', icon: ['ui', 'loop'] }) : ''}${btn(have ? `Livrer ${fmt(n)}` : 'Produire', { act: have ? 'armandGive' : goAct, data: have ? { slot: i } : goData, kind: have ? 'green' : '', size: 'sm' })}</span>`}</div>`;
     }).join('');
     const sub = here
-        ? 'Il passe en cuisine : chaque unité livrée est payée tout de suite, au prix fixé, quel que soit le marché. Commande finie : bonus et matériaux rares.'
-        : 'Dites-lui votre produit phare : il vous en commandera des quantités énormes. Il passe une fois par semaine et reste trois jours.';
+        ? 'Il passe en cuisine : chaque unité livrée est payée tout de suite, au prix fixé, quel que soit le marché. Produits maîtrisés, variétés génétiques et créations d’atelier.'
+        : 'Dites-lui votre produit phare (produit maîtrisé, variété génétique ou création d’atelier) : il passe une fois par semaine et reste trois jours.';
     const when = here
         ? `<span class="timer-pill" title="Temps réel">${ico(['ui', 'clock'])}${timer(G.armandLeave())}</span>`
         : `<span class="timer-pill" title="Temps réel">${ico(['ui', 'clock'])}dans ${timer(G.armandArrive(), 'b')}</span>`;
@@ -351,6 +386,7 @@ defineSheet('armandTalk', {
         const slot = +(op && op.slot) || 0;
         const o = G.armandOrder(slot);
         if (!o) return '<p class="empty">Armand est reparti.</p>';
+        const info = G.armandInfo(o.id);
         const say = G.armandSay(slot);
         const talking = G.armandTalking(o);
         const mood = G.armandMood(slot);
@@ -362,7 +398,7 @@ defineSheet('armandTalk', {
         const diff = unit > base ? ` <em class="up">+${Math.round((unit / base - 1) * 100)} %</em>` : '';
         const head = `<div class="at-head">${ico(['villager', 'armand'], 'ico huge')}<div class="at-bubble">${esc(say)}</div></div>`;
         const offer = `<div class="at-offer${o.counter ? ' counter' : ''}"><small>${talking ? (o.counter ? 'Sa contre-proposition' : 'Son offre') : G.armandDealt(o) ? 'Marché conclu' : 'Pas de commande cette semaine'}</small>
-            <div class="at-line">${ico(['item', o.id], 'ico big')}<b>${fmt(deal.qty)} × ${ITEMS[o.id].name.toLowerCase()}</b></div>
+            <div class="at-line">${armandArt(o.id)}<b>${fmt(deal.qty)} × ${esc(info.kind === 'std' ? info.name.toLowerCase() : info.name)}${armandTag(info)}</b></div>
             <div class="at-price"><span>${fmt(unit)}${ico(['ui', 'coin'])} l’unité${diff}</span><b>${fmt(total)}${ico(['ui', 'coin'])}</b></div></div>`;
         if (!talking) return `${head}${offer}${btn('Retour aux commandes', { act: 'armandClose', kind: G.armandDealt(o) ? 'green' : '', wide: true })}`;
         const ask = (k, label, sub) => {
@@ -388,19 +424,41 @@ defineSheet('armandPick', {
     title: () => 'Produit phare d’Armand',
     render(o) {
         const slot = (o && o.slot) || 0;
-        const list = G.armandCandidates();
         const f = G.armandFlagship(slot);
         const taken = i => [...Array(G.armandSlots()).keys()].some(k => k !== slot && G.armandFlagship(k) === i);
-        const rows = list
+        const all = G.armandCandidates()
             .filter(id => !taken(id))
+            .map(id => G.armandInfo(id))
+            .filter(Boolean);
+        const counts = {
+            all: all.length,
+            std: all.filter(x => x.group === 'std').length,
+            gen: all.filter(x => x.group === 'gen').length,
+            creation: all.filter(x => x.group === 'creation').length,
+        };
+        const hasExtra = counts.gen > 0 || counts.creation > 0;
+        const curTab = hasExtra && ['all', 'std', 'gen', 'creation'].includes(ui.sel.armandPickTab) ? ui.sel.armandPickTab : 'all';
+        const tabsHtml = hasExtra
+            ? `<div class="arm-pick-tabs">${[
+                  ['all', 'Tous'],
+                  ['std', 'Produits'],
+                  ['gen', 'Génétique'],
+                  ['creation', 'Créations'],
+              ]
+                  .filter(([k]) => k === 'all' || counts[k] > 0)
+                  .map(([k, lbl]) => `<button class="arm-pick-tab${curTab === k ? ' on' : ''}" data-act="armandPickTab" data-v="${k}">${lbl} (${counts[k]})</button>`)
+                  .join('')}</div>`
+            : '';
+        const list = curTab === 'all' ? all : all.filter(x => x.group === curTab);
+        const rows = list
             .map(
-                id => `<div class="hold${id === f ? ' full' : ''}">${ico(['item', id], 'ico big')}<div class="hold-main"><b>${ITEMS[id].name}</b>
-                <small>${fmt(G.armandQty(id))} unités · ${fmt(G.armandPay({ id }, 1))} pièces l’unité · fidélité ${G.armandFid(id)}/5</small></div>
-                ${id === f ? ico(['ui', 'check'], 'ico tick') : btn('Choisir', { act: 'armandSet', data: { id, slot }, kind: 'green', size: 'sm' })}</div>`,
+                info => `<div class="hold${info.ref === f ? ' full' : ''}">${armandArt(info.ref)}<div class="hold-main"><b>${esc(info.name)}${armandTag(info)}</b>
+                <small>${fmt(G.armandQty(info.ref))} unités · ${fmt(G.armandPay({ id: info.ref }, 1))} pièces l’unité · ${fmt(G.armandStock(info.ref))} en stock · fidélité ${G.armandFid(info.ref)}/5</small></div>
+                ${info.ref === f ? ico(['ui', 'check'], 'ico tick') : btn('Choisir', { act: 'armandSet', data: { id: info.ref, slot }, kind: 'green', size: 'sm' })}</div>`,
             )
             .join('');
-        return `<div class="armand-pick"><p class="card-sub">Armand ne commande que ce que vous maîtrisez (au moins une étoile). Sa commande grossit avec la maîtrise et la fidélité, de ${fmt(60)} à ${fmt(1200)} unités.</p>
-            <div class="holds">${rows || '<p class="card-sub center">Aucun produit disponible : gagnez une étoile de maîtrise (livre des produits).</p>'}</div></div>`;
+        return `<div class="armand-pick"><p class="card-sub">Armand commande vos produits maîtrisés (au moins une étoile), vos variétés génétiques et vos créations d’atelier (brasserie, fromagerie, épicerie fine, confiserie, parfumerie).</p>${tabsHtml}
+            <div class="holds">${rows || '<p class="card-sub center">Aucun produit disponible : gagnez une étoile de maîtrise ou créez une spécialité à l’atelier.</p>'}</div></div>`;
     },
 });
 
@@ -532,7 +590,6 @@ function ateliersCard() {
 // Chaque ligne dit en un mot où on en est ; la toucher ouvre la carte complète en fiche. Ce qui est prêt remonte.
 const left = at => timer(at);
 const leftSec = secs => timer(Math.round((now() + secs * 1000) / 10000) * 10000);
-const has = (id, n) => (state.inventory[id] || 0) >= n;
 const ROWS = [
     // ---- à livrer ----
     {
@@ -617,7 +674,7 @@ const ROWS = [
         ready: () =>
             G.armandHere() &&
             Array.from({ length: G.armandSlots() }, (_, i) => G.armandOrder(i)).some(
-                o => o && (G.armandTalking(o) || (!o.done && !G.armandOff(o) && G.armandDealt(o) && has(o.id, 1))),
+                o => o && (G.armandTalking(o) || (!o.done && !G.armandOff(o) && G.armandDealt(o) && G.armandStock(o.id) > 0)),
             ),
         html: armandCard,
     },
@@ -890,7 +947,14 @@ export function setupOrders() {
         armandAsk: (el, d) => G.armandTalk(+d.slot || 0, d.a),
         armandClose: () => closeSheet('armandTalk'),
         armandPick: (el, d) => openSheet('armandPick', { slot: +d.slot || 0 }),
+        armandPickTab: (el, d) => (ui.sel.armandPickTab = d.v),
         armandSet: (el, d) => G.setFlagship(d.id, +d.slot || 0) && closeSheet('armandPick'),
+        armandGo: (el, d) => {
+            closeSheet('hub');
+            closeSheet('armandPick');
+            closeSheet('armandTalk');
+            if (d.path) go(d.path);
+        },
         chef: (el, d) => G.deliverChef(d.id, el),
         loadWagon: (el, d) => G.loadSlot(+d.k, el.closest('[data-anchor]')),
         sendBalloon: el => G.sendBalloon(el),
