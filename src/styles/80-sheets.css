@@ -22,14 +22,6 @@
     right: 8px;
 }
 
-html.season-automne #hills .tree-top {
-    fill: #e8792a;
-}
-
-html.season-hiver #hills .tree-top {
-    fill: #dfeaf0;
-}
-
 .alm-season {
     display: flex;
     align-items: center;

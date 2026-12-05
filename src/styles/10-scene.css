@@ -235,64 +235,12 @@ html.w-heat #weather .heat {
 
 #hills path,
 #hills circle,
-#hills ellipse {
-    transition: fill 2s;
-}
-
-html.season-printemps #hills .h0 {
-    fill: #cdeeb8;
-}
-
-html.season-printemps #hills .h1 {
-    fill: #b9e59a;
-}
-
-html.season-printemps #hills .h2 {
-    fill: #93d46a;
-}
-
-html.season-automne #hills .h0 {
-    fill: #ebd49e;
-}
-
-html.season-automne #hills .h1 {
-    fill: #e3c27a;
-}
-
-html.season-automne #hills .h2 {
-    fill: #c9a24e;
-}
-
-html.season-automne #hills .h3 {
-    fill: #a9b84e;
-}
-
-html.season-automne #hills .tree-top {
-    fill: #e8792a;
-}
-
-html.season-hiver #hills .h0 {
-    fill: #e5eff5;
-}
-
-html.season-hiver #hills .h1 {
-    fill: #eef5f9;
-}
-
-html.season-hiver #hills .h2 {
-    fill: #e1edf3;
-}
-
-html.season-hiver #hills .h3 {
-    fill: #d3e4ec;
-}
-
-html.season-hiver #hills .tree-top {
-    fill: #dfeaf0;
-}
-
-html.night #hills .h0 {
-    opacity: 0.24;
+#hills ellipse,
+#hills rect {
+    transition:
+        fill 1.4s ease,
+        stroke 1.4s ease,
+        opacity 1.4s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

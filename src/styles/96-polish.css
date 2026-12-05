@@ -7,6 +7,20 @@
 }
 
 /* ---------------- 1. Décor & horizon vivants ---------------- */
+:root {
+    --mist-c: #fff9ea;
+    --mtn-t: #89b3d6;
+    --mtn-b: #cde3f3;
+    --h0-t: #bce2a4;
+    --h0-b: #92c87b;
+    --h1-t: #a4dc7a;
+    --h1-b: #74b750;
+    --h2-t: #84ce58;
+    --h2-b: #57a138;
+    --h3-t: #67be45;
+    --h3-b: #458d2d;
+}
+
 #sun {
     box-shadow:
         0 0 28px 8px rgba(255, 226, 110, 0.42),
@@ -17,21 +31,333 @@ html.night #stars {
     animation: starTwinkle 5.5s ease-in-out infinite alternate;
 }
 
+/* Nuages plus doux et volumineux */
+.cloud {
+    filter: drop-shadow(0 5px 10px rgba(68, 112, 152, 0.14));
+}
+
+.cloud span {
+    background: linear-gradient(to bottom, #ffffff 44%, #e5f1fa 100%);
+}
+
+.cloud::before,
+.cloud::after {
+    background: linear-gradient(to bottom, #ffffff 55%, #eef6fc 100%);
+}
+
+html.season-automne .cloud span {
+    background: linear-gradient(to bottom, #fffdf8 44%, #f5e6d0 100%);
+}
+
+html.season-hiver .cloud span {
+    background: linear-gradient(to bottom, #ffffff 44%, #dae9f6 100%);
+}
+
+html.night .cloud {
+    opacity: 0.26;
+    filter: drop-shadow(0 4px 10px rgba(10, 18, 44, 0.35));
+}
+
+html.night .cloud span,
+html.night .cloud::before,
+html.night .cloud::after {
+    background: linear-gradient(to bottom, #a9bede 35%, #758eb5 100%);
+}
+
+/* Panorama des collines */
+#hills {
+    height: 52%;
+}
+
 #hills .hill-sails {
     transform-origin: 30px 20px;
     animation: hillSpin 22s linear infinite;
 }
 
+#hills .hill-smoke {
+    opacity: 0.24;
+    animation: smokeDrift 4.8s ease-in-out infinite alternate;
+}
+
+@keyframes smokeDrift {
+    0% {
+        transform: translate(0, 0);
+    }
+    100% {
+        transform: translate(2.5px, -3.5px);
+    }
+}
+
+html.calm #hills .hill-sails,
+html.calm #hills .hill-smoke {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #hills .hill-sails,
+    #hills .hill-smoke {
+        animation: none !important;
+    }
+}
+
+/* --- Printemps : prairies tendres & cerisiers en fleurs --- */
+html.season-printemps {
+    --mist-c: #fff5f8;
+    --mtn-t: #94bcda;
+    --mtn-b: #d4e8f6;
+    --h0-t: #c7ebb8;
+    --h0-b: #9fd88c;
+    --h1-t: #b4e496;
+    --h1-b: #82c462;
+    --h2-t: #94d76e;
+    --h2-b: #64b044;
+    --h3-t: #78c854;
+    --h3-b: #509c34;
+}
+
+html.season-printemps #hills .oak {
+    fill: #f3a2bf;
+}
+
+html.season-printemps #hills .oak-alt {
+    fill: #69c155;
+}
+
+html.season-printemps #hills .oak-hi {
+    fill: #fff6fa;
+    opacity: 0.42;
+}
+
+html.season-printemps #hills .hill-hay {
+    opacity: 0;
+}
+
+html.season-printemps #hills .meadow-dots .md1 {
+    fill: #ffffff;
+}
+
+html.season-printemps #hills .meadow-dots .md2 {
+    fill: #ff9ec2;
+}
+
+/* --- Automne : coteaux dorés, érables flamboyants & sapins profonds --- */
+html.season-automne {
+    --mist-c: #ffeed2;
+    --mtn-t: #98a6be;
+    --mtn-b: #dad6cc;
+    --h0-t: #e6d19a;
+    --h0-b: #cfa968;
+    --h1-t: #e3be74;
+    --h1-b: #c08e44;
+    --h2-t: #cc9e4c;
+    --h2-b: #9b6f30;
+    --h3-t: #b39240;
+    --h3-b: #80682a;
+}
+
+html.season-automne #hills .h1-rim,
+html.season-automne #hills .h2-rim,
+html.season-automne #hills .h3-rim {
+    stroke: #fff0be;
+}
+
+html.season-automne #hills .field-patch {
+    fill: #f0ce76;
+    opacity: 0.52;
+}
+
+html.season-automne #hills .oak {
+    fill: #dd6926;
+}
+
+html.season-automne #hills .oak-alt {
+    fill: #eba52e;
+}
+
+html.season-automne #hills .oak-hi {
+    fill: #ffe07a;
+    opacity: 0.55;
+}
+
+html.season-automne #hills .pine {
+    fill: #2f5d3e;
+}
+
+html.season-automne #hills .pine-hi {
+    fill: #417751;
+}
+
+html.season-automne #hills .hill-smoke {
+    opacity: 0.55;
+}
+
+html.season-automne #hills .meadow-dots .md1 {
+    fill: #f4a63a;
+}
+
+html.season-automne #hills .meadow-dots .md2 {
+    fill: #d95b2b;
+}
+
+/* --- Hiver : carte postale alpine, sapins enneigés & fenêtres chaleureuses --- */
+html.season-hiver {
+    --mist-c: #edf6fc;
+    --mtn-t: #789dc2;
+    --mtn-b: #bcd5ea;
+    --h0-t: #c2d9ec;
+    --h0-b: #9bbbd6;
+    --h1-t: #e7f2fa;
+    --h1-b: #b6d1e6;
+    --h2-t: #f2f8fd;
+    --h2-b: #c2dbef;
+    --h3-t: #dfeef8;
+    --h3-b: #a8c7e0;
+}
+
+html.season-hiver #hills .mtn {
+    opacity: 0.88;
+}
+
+html.season-hiver #hills .mtn-shade {
+    fill: #3d648a;
+    opacity: 0.25;
+}
+
+html.season-hiver #hills .mtn-snow {
+    opacity: 0.96;
+}
+
+html.season-hiver #hills .h1-rim,
+html.season-hiver #hills .h2-rim,
+html.season-hiver #hills .h3-rim {
+    stroke: #ffffff;
+    opacity: 0.92;
+}
+
+html.season-hiver #hills .field-patch {
+    fill: #c8dfef;
+    opacity: 0.14;
+}
+
+html.season-hiver #hills .hill-lane {
+    fill: #c4d7e6;
+    opacity: 0.85;
+}
+
+html.season-hiver #hills .hill-fence {
+    stroke: #6e523e;
+    opacity: 0.88;
+}
+
+html.season-hiver #hills .hill-hay {
+    opacity: 0;
+}
+
+html.season-hiver #hills .pine {
+    fill: #235344;
+}
+
+html.season-hiver #hills .pine-hi {
+    fill: #346f5c;
+}
+
+html.season-hiver #hills .oak {
+    fill: #69899f;
+}
+
+html.season-hiver #hills .oak-alt {
+    fill: #7d9cb2;
+}
+
+html.season-hiver #hills .oak-hi {
+    fill: #bdd4e4;
+    opacity: 0.58;
+}
+
+html.season-hiver #hills .snow-cap {
+    opacity: 0.96;
+}
+
+html.season-hiver #hills .roof-snow {
+    opacity: 0.95;
+}
+
+html.season-hiver #hills .tree-shadow {
+    fill: #5a7fa0;
+    opacity: 0.26;
+}
+
+html.season-hiver #hills .win-lit {
+    fill: #ffd454;
+    filter: drop-shadow(0 0 3px rgba(255, 198, 66, 0.85));
+}
+
+html.season-hiver #hills .hill-smoke {
+    opacity: 0.72;
+}
+
+html.season-hiver #hills .meadow-dots .md1,
+html.season-hiver #hills .meadow-dots .md2 {
+    fill: #ffffff;
+    opacity: 0.92;
+}
+
+html.season-hiver #hills .hill-birds {
+    stroke: #567390;
+    opacity: 0.42;
+}
+
+/* --- Nuit : vallée apaisée & lueurs chaudes aux fenêtres --- */
+html.night {
+    --mist-c: #3b5280;
+    --mtn-t: #2b3c64;
+    --mtn-b: #3d527d;
+    --h0-t: #354b72;
+    --h0-b: #283a5c;
+}
+
+html.night.season-hiver {
+    --h1-t: #9bb4cf;
+    --h1-b: #7492b5;
+    --h2-t: #aec5dd;
+    --h2-b: #829fc0;
+    --h3-t: #98b2cd;
+    --h3-b: #6e8db0;
+}
+
+html.night #hills .mtn {
+    opacity: 0.62;
+}
+
+html.night #hills .mtn-snow {
+    opacity: 0.34;
+}
+
+html.night #hills .h0 {
+    opacity: 0.72;
+}
+
 html.night #hills .hill-mist {
-    opacity: 0.08;
+    opacity: 0.1;
 }
 
-html.season-printemps #hills .tree-top:nth-of-type(even) {
-    fill: #f6b2ca;
+html.night #hills .h1-rim,
+html.night #hills .h2-rim,
+html.night #hills .h3-rim {
+    opacity: 0.16;
 }
 
-html.season-automne #hills .tree-top:nth-of-type(even) {
-    fill: #f0b23a;
+html.night #hills .hill-birds {
+    opacity: 0;
+}
+
+html.night #hills .hill-smoke {
+    opacity: 0.24;
+}
+
+html.night #hills .win-lit {
+    fill: #ffe26a;
+    filter: drop-shadow(0 0 5px rgba(255, 206, 70, 0.95));
 }
 
 /* ---------------- 2. Le Champ, la Serre & la Cour ---------------- */
