@@ -50,6 +50,20 @@
                         <stop offset="0%" style="stop-color: var(--h3-t, #6cc048)" />
                         <stop offset="100%" style="stop-color: var(--h3-b, #4a9330)" />
                     </linearGradient>
+                    <g id="hayBale">
+                        <ellipse cx="-0.5" cy="5.8" rx="9.2" ry="2.2" fill="#2e5924" opacity=".24" />
+                        <!-- cylindre de paille dorée -->
+                        <path d="M-7.2 -4.6 L4.2 -4.6 A4.2 5.1 0 0 1 4.2 5.6 L-7.2 5.6 A4.2 5.1 0 0 1 -7.2 -4.6Z" fill="#dfa73c" stroke="#6b4a1e" stroke-width="1.25" stroke-linejoin="round" />
+                        <!-- reflet ensoleillé sur le dessus & ombre basse -->
+                        <path d="M-6.4 -3.2 L3.4 -3.2" stroke="#fae28e" stroke-width="1.5" stroke-linecap="round" opacity=".78" />
+                        <path d="M-6.4 4.2 L3.2 4.2" stroke="#b57d24" stroke-width="1.2" stroke-linecap="round" opacity=".55" />
+                        <!-- liens de ficelle autour de la botte -->
+                        <path d="M-4 -4.5 Q-2.2 0.5 -4 5.5 M-0.2 -4.5 Q1.6 0.5 -0.2 5.5" fill="none" stroke="#8e5e1f" stroke-width=".95" opacity=".72" />
+                        <!-- face enroulée en spirale -->
+                        <ellipse cx="4.2" cy="0.5" rx="4.2" ry="5.1" fill="#f6d87e" stroke="#6b4a1e" stroke-width="1.25" />
+                        <path d="M4.2 -2.3 A2.3 2.8 0 1 1 2.2 1.8 A1.4 1.7 0 1 1 5.1 -0.2" fill="none" stroke="#9e6d24" stroke-width="1.05" stroke-linecap="round" />
+                        <circle cx="4.1" cy="0.6" r=".75" fill="#9e6d24" />
+                    </g>
                 </defs>
 
                 <!-- 1. Crêtes de montagnes lointaines dans la brume -->
@@ -275,14 +289,12 @@
                     <line x1="834" y1="185" x2="834" y2="197" />
                 </g>
 
-                <!-- petites bottes de foin (cachées en hiver) -->
-                <g class="hill-hay" opacity=".92">
-                    <ellipse cx="826" cy="204" rx="7.5" ry="5" fill="#e6be5c" stroke="#856224" stroke-width="1.2" />
-                    <circle cx="829" cy="204" r="4.4" fill="#f3d47c" stroke="#856224" stroke-width="1" />
-                    <ellipse cx="640" cy="190" rx="7" ry="4.6" fill="#e6be5c" stroke="#856224" stroke-width="1.2" />
-                    <circle cx="643" cy="190" r="4" fill="#f3d47c" stroke="#856224" stroke-width="1" />
-                    <ellipse cx="984" cy="190" rx="7" ry="4.6" fill="#e6be5c" stroke="#856224" stroke-width="1.2" />
-                    <circle cx="987" cy="190" r="4" fill="#f3d47c" stroke="#856224" stroke-width="1" />
+                <!-- bottes de foin roulées (cachées en hiver et au printemps) -->
+                <g class="hill-hay" opacity=".96">
+                    <use href="#hayBale" transform="translate(836 202) scale(.84)" />
+                    <use href="#hayBale" transform="translate(822 205) scale(.96)" />
+                    <use href="#hayBale" transform="translate(640 191) scale(.88)" />
+                    <use href="#hayBale" transform="translate(984 191) scale(.88)" />
                 </g>
 
                 <!-- arbres détaillés de premier plan (cadrant les côtés sur mobile et la vallée sur desktop) -->
