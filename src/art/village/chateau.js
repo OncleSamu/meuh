@@ -1,6 +1,6 @@
 // Le château de Margaux (1.37) : ses six chantiers, la carte, l'œnologue Octave.
-import { BLD, KINDS, C, E, HL, L, P, R, people } from '../kit.js';
-
+import { BLD, KINDS, C, E, FC, HL, L, P, R, SHADOW, people } from '../kit.js';
+import { scaffold, grey, greyD, subAny } from '../buildings.js';
 import { bust, face } from '../people.js';
 import { house2 } from '../buildings2.js';
 import { MAP_BG } from '../maps.js';
@@ -42,17 +42,6 @@ const CH_BLD = {
             door: 'arch',
             wins: [20, 38, 62, 80],
             top: ({ x0, x1, y0, ruin, g }) => turret(x0 + 2, y0 + 14, ruin, g) + turret(x1 - 2, y0 + 14, ruin, g),
-            noFlowers: true,
-        },
-    },
-    chateauVines: {
-        cfg: { w: 58, h: 22, wall: '#d8c9a0', roof: '#8a5a2e', sign: ['item', 'grape'] },
-        st: {
-            roof: 'gable',
-            tex: 'planks',
-            door: 'barn',
-            wins: [],
-            props: ({ x0, x1 }) => [x0 - 8, x0 - 2, x1 + 2, x1 + 8].map(x => vineRow(x, 86)).join(''),
             noFlowers: true,
         },
     },
@@ -113,6 +102,71 @@ for (const [id, d] of Object.entries(CH_BLD)) {
     BLD[id] = { ...d.cfg, st: d.st, kind: 'h2_' + id };
     KINDS['h2_' + id] = s => house2(BLD[id], s);
 }
+
+// Les vignes du château : portail de pierre, pergola couverte de ceps, rangs de vigne et paniers de vendange
+BLD.chateauVines = { kind: 'ch_vines' };
+KINDS.ch_vines = s => {
+    const ruin = s === 0;
+    const st = ruin ? grey : STONE,
+        stD = ruin ? greyD : '#cfc3a6',
+        wood = ruin ? greyD : '#7c4d26';
+    let o =
+        SHADOW(50, 87, 46, 3.8) +
+        // trois rangs de vigne en perspective en arrière-plan
+        P('M8 86 Q28 58 50 56 Q72 58 92 86Z', ruin ? '#9fa392' : '#9ed468', 1.5);
+    if (!ruin) {
+        o += [22, 36, 64, 78]
+            .map(
+                x =>
+                    L(`M${x} 82 L${x} 54`, 1.8, '#6e4522') +
+                    C(x, 58, 5, '#59a63e', 1.2) +
+                    C(x, 68, 4.5, '#68b848', 1.1) +
+                    FC(x - 2, 62, 1.8, '#7b3f9e') +
+                    FC(x + 2, 65, 1.8, '#8d4cb0'),
+            )
+            .join('');
+    }
+    // deux piliers de pierre de taille encadrant l'allée + murets bas
+    o +=
+        R(6, 72, 14, 14, 1.5, st) +
+        R(80, 72, 14, 14, 1.5, st) +
+        R(18, 36, 13, 50, 1.5, st) +
+        R(69, 36, 13, 50, 1.5, st) +
+        L('M18 52 L31 52 M18 68 L31 68 M69 52 L82 52 M69 68 L82 68', 1.1, stD) +
+        // chapiteaux & boules de pierre au sommet des piliers
+        R(16, 32, 17, 5, 1.2, stD, 1.5) +
+        R(67, 32, 17, 5, 1.2, stD, 1.5) +
+        C(24.5, 28, 3.6, st, 1.5) +
+        C(75.5, 28, 3.6, st, 1.5) +
+        // pergola en bois cintré au-dessus du portail
+        P('M14 33 Q50 18 86 33 L84 38 Q50 25 16 38Z', wood, 1.6);
+    if (!ruin) {
+        // pampres de vigne & grappes suspendues le long de la pergola
+        o += [24, 34, 44, 56, 66, 76]
+            .map((vx, k) => {
+                const vy = 32 - Math.sin(((vx - 20) / 60) * Math.PI) * 8;
+                return (
+                    C(vx, vy, 5.2, k % 2 ? '#4f9938' : '#65b446', 1.2) +
+                    (k % 2 ? FC(vx, vy + 5, 2.2, '#7b3f9e') + FC(vx - 1.5, vy + 7, 1.8, '#8e4eb2') + FC(vx + 1.5, vy + 7, 1.8, '#6a2e8c') : '')
+                );
+            })
+            .join('');
+    }
+    if (s === 2) {
+        // médaillon raisin au centre de la tonnelle + deux paniers de vendange pleins devant
+        o +=
+            C(50, 22, 7.5, '#fff', 1.8) +
+            subAny('item', 'grape', 43.5, 15.5, 13) +
+            P('M34 75 L46 75 L44 86 L36 86Z', '#d6a460', 1.5) +
+            FC(38, 74, 2.4, '#7b3f9e') +
+            FC(42, 74, 2.4, '#8e4eb2') +
+            P('M54 75 L66 75 L64 86 L56 86Z', '#d6a460', 1.5) +
+            FC(58, 74, 2.4, '#7b3f9e') +
+            FC(62, 74, 2.4, '#8e4eb2');
+    }
+    if (s === 1) o += scaffold(18, 34, 82);
+    return o;
+};
 
 // ======================= la carte : parc, vignes en rangs, allée de gravier bordée de cyprès =======================
 MAP_BG.chateau = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">

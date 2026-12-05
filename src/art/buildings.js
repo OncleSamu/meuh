@@ -79,52 +79,94 @@ export const scaffold = (x0, y0, x1) =>
     R(x1 - 10, 78, 10, 8, 1.5, '#5aa9e6', 1.8);
 
 export function fountain(s) {
-    let o = SHADOW(50, 86, 36, 4);
-    if (s === 0)
+    const ruin = s === 0;
+    const st = ruin ? grey : '#e5dcc8',
+        stD = ruin ? greyD : '#c8bca2';
+    let o =
+        SHADOW(50, 87, 42, 3.8) +
+        // socle emmarché en pierre taillée & grand bassin circulaire
+        E(50, 81, 40, 8, stD) +
+        R(14, 71, 72, 10, 2, st) +
+        L('M32 71 L32 81 M50 71 L50 81 M68 71 L68 81', 1.1, stD) +
+        E(50, 71, 36, 7.5, st) +
+        E(50, 70, 30, 5.2, ruin ? '#7e7566' : '#58aee8', 0, 1.5);
+    if (ruin) {
         return (
             o +
-            E(50, 78, 34, 9, grey) +
-            E(50, 76, 28, 6, '#8f8574', 0, 1.6) +
-            R(46, 52, 8, 24, 1.5, grey) +
-            P('M40 52 L60 52 L57 46 L44 48Z', greyD, 2) +
-            L('M30 78 L36 74 L34 80', 1.4, '#6d6457') +
-            R(68, 78, 8, 6, 1.5, greyD, 1.6) +
-            R(22, 80, 6, 5, 1.5, greyD, 1.6)
+            R(45, 50, 10, 21, 1.5, grey) +
+            P('M38 50 L62 50 L58 44 L44 46Z', greyD, 1.8) +
+            L('M28 76 L34 73 L32 79', 1.3, '#6d6457') +
+            R(70, 77, 8, 6, 1.5, greyD, 1.5) +
+            R(20, 79, 6, 5, 1.5, greyD, 1.5)
         );
+    }
     o +=
-        E(50, 78, 34, 9, '#d8d0c2') +
-        E(50, 76, 28, 6, '#5aa9e6', 0, 1.6) +
-        HL(40, 75, 8, 1.5, 0, 0.6) +
-        R(46, 44, 8, 32, 1.5, '#d8d0c2') +
-        E(50, 46, 14, 4, '#d8d0c2');
-    if (s === 2)
+        // reflets d'eau + colonne sculptée à double vasque
+        HL(38, 69, 9, 1.4, 0, 0.55) +
+        P('M44 70 L46 46 L54 46 L56 70Z', st) +
+        E(50, 48, 19, 5, stD) +
+        E(50, 46, 17, 4.2, '#6cc0f2', 0, 1.4) +
+        P('M47 46 L48 31 L52 31 L53 46Z', st) +
+        E(50, 32, 9.5, 3, st) +
+        C(50, 28, 3, stD, 1.4);
+    if (s === 2) {
         o +=
-            L('M50 42 Q50 22 50 18', 4, '#bfe6fb') +
-            L('M50 26 Q36 30 30 72 M50 26 Q64 30 70 72', 2.4, '#8fd0f7') +
-            FC(50, 18, 4, '#bfe6fb') +
+            // panache d'eau central & cascades en arcs depuis les deux vasques
+            L('M50 25 L50 13', 3.4, '#bfe8fc') +
+            FC(50, 12, 3.6, '#dff5ff') +
+            L('M50 15 Q42 18 42 30 M50 15 Q58 18 58 30', 1.8, '#8fd0f7') +
+            L('M36 46 Q28 52 26 68 M64 46 Q72 52 74 68', 2.2, '#8fd0f7') +
+            L('M42 48 Q38 54 37 68 M58 48 Q62 54 63 68', 1.6, '#cceeff') +
             [
-                [26, 76],
-                [74, 74],
-                [34, 70],
+                [26, 69],
+                [37, 69],
+                [63, 69],
+                [74, 69],
             ]
-                .map(([x, y]) => FC(x, y, 1.6, '#fff'))
-                .join('');
-    else o += scaffold(30, 50, 70);
+                .map(([x, y]) => FC(x, y, 2, '#fff', 0.9))
+                .join('') +
+            flowerRow([16, 22, 78, 84]);
+    } else o += scaffold(28, 44, 72);
     return o;
 }
 
 export function pontoon(s) {
-    let o = F('M0 70 Q50 60 100 70 L100 90 L0 90Z', '#5aa9e6') + L('M8 78 Q16 75 24 78 M60 82 Q68 79 76 82', 1.4, '#bfe6fb');
-    const planks = [10, 22, 34, 46, 58, 70, 82];
-    o += L('M18 62 L18 88 M82 62 L82 88 M50 62 L50 88', 4, '#5e3a1e');
-    planks.forEach((x, k) => {
-        if (s === 0 && (k === 2 || k === 5)) return;
-        o += R(x, 58, 10, 6, 1, s === 0 ? grey : '#d9a066', 1.6);
-    });
-    o += R(60, 36, 28, 22, 1.5, s === 0 ? grey : '#f2d6a2') + P('M56 38 L74 24 L92 38Z', s === 0 ? greyD : '#2f7f8f');
-    o += R(68, 44, 10, 14, 1, s === 0 ? '#6d6457' : '#8b5a2b', 1.8);
-    if (s === 2) o += P('M14 50 L30 50 L28 56 L16 56Z', '#e2412f', 2) + L('M22 50 L22 34 L32 46', 1.6) + subAny('item', 'trout', 72, 26, 12);
-    if (s === 1) o += scaffold(60, 36, 88);
+    const ruin = s === 0;
+    const wood = ruin ? grey : '#d49a5c',
+        woodD = ruin ? greyD : '#6e4522',
+        wall = ruin ? grey : '#f3e3c2',
+        roof = ruin ? greyD : '#2f7f8f';
+    let o =
+        // rivière en deux tons & reflets
+        F('M0 64 Q50 56 100 64 L100 90 L0 90Z', '#4fa5e0') +
+        F('M0 74 Q50 68 100 74 L100 90 L0 90Z', '#3d90cc', 0.45) +
+        L('M8 82 Q18 79 28 82 M64 84 Q74 81 84 84', 1.3, '#ccf0fc') +
+        // pilotis & tablier en planches du ponton (à droite et centre)
+        [34, 54, 74, 90].map(x => R(x - 2.5, 58, 5, 29, 1, woodD)).join('') +
+        R(28, 54, 68, 7, 1.5, wood) +
+        [38, 48, 58, 68, 78, 88].map(x => (ruin && x === 48 ? '' : L(`M${x} 54 L${x} 61`, 1.1, woodD))).join('') +
+        // cabane de pêcheur en bois sur le ponton
+        R(54, 28, 34, 26, 1.5, wall) +
+        L('M54 36 L88 36 M54 44 L88 44', 1, 'rgba(58,38,24,.22)') +
+        P('M49 30 L71 14 L93 30Z', roof) +
+        R(60, 38, 11, 16, 1.2, ruin ? '#5e5548' : '#7c4c24', 1.8) +
+        R(74, 36, 9, 9, 1.2, ruin ? '#5e5548' : '#bfe6fb', 1.5) +
+        // bitte d'amarrage en bois au bout du ponton
+        R(32, 46, 5, 9, 1.2, woodD);
+    if (s === 2) {
+        o +=
+            // barque de pêche rouge & crème amarrée DANS L'EAU à gauche + corde & voile
+            L('M34 50 Q26 56 26 65', 1.3, '#c9b492') +
+            P('M6 68 Q20 79 38 68 L35 61 L9 61Z', '#d94536', 2) +
+            L('M10 65 Q22 70 34 65', 1.4, '#fff7e6') +
+            L('M21 61 L21 38', 2, '#5e3a1e') +
+            P('M22 40 Q33 48 34 58 L22 58Z', '#fff9ea', 1.5) +
+            // enseigne truite & lanterne sur la cabane
+            C(71, 22, 6.5, '#fff', 1.6) +
+            subAny('item', 'trout', 65.5, 16.5, 11) +
+            C(49, 36, 2.4, '#ffe066', 1.2);
+    }
+    if (s === 1) o += scaffold(52, 28, 90);
     return o;
 }
 
@@ -196,18 +238,41 @@ Object.assign(KINDS, {
         return o;
     },
     washhouse(s) {
-        let o = SHADOW(50, 87, 44, 3) + R(10, 70, 80, 16, 2, s === 0 ? grey : '#d8cbb4') + R(16, 72, 68, 8, 2, s === 0 ? greyD : '#5aa9e6', 1.6);
-        if (s) o += HL(30, 75, 10, 1.5, 0, 0.6);
-        o += [14, 50, 86].map(x => R(x - 2.5, 40, 5, 30, 1, s === 0 ? greyD : '#8b5a2b', 1.8)).join('');
-        if (s === 0) o += P('M6 44 L50 28 L60 34 L70 30 L94 44 L80 42 L60 40Z', greyD);
-        else o += P('M4 44 L50 22 L96 44Z', '#c8453a') + L('M14 40 L50 26', 1.4, 'rgba(255,255,255,.35)');
-        if (s === 2)
+        const ruin = s === 0;
+        const st = ruin ? grey : '#dfd4be',
+            stD = ruin ? greyD : '#bfb298',
+            wood = ruin ? greyD : '#8e5a2e';
+        let o =
+            SHADOW(50, 87, 45, 3.5) +
+            // muret & bassin en pierre de taille avec margelle inclinée
+            R(8, 66, 84, 20, 2, st) +
+            L('M28 66 L28 86 M50 66 L50 86 M72 66 L72 86', 1.1, stD) +
+            R(14, 68, 72, 10, 2, ruin ? greyD : '#5ab2e8', 1.6) +
+            (ruin ? '' : HL(34, 72, 14, 1.5, 0, 0.55) + L('M56 75 Q64 73 72 75', 1.1, '#d2f2ff')) +
+            // charpente bois avec poteaux & contrefiches
+            [14, 50, 86].map(x => R(x - 2.5, 34, 5, 32, 1, wood, 1.7)).join('') +
+            L('M16 44 L24 36 M84 44 L76 36 M48 42 L42 36 M52 42 L58 36', 2, wood);
+        if (ruin) {
+            o += P('M4 38 L50 22 L62 28 L72 24 L96 38 L80 36 L60 35Z', greyD);
+        } else {
+            // toit à croupes en tuiles terre cuite
             o +=
-                L('M20 56 L80 56', 1.2, '#6d6457') +
-                R(26, 55, 10, 9, 1, '#f6a5b5', 1.4) +
-                R(44, 55, 10, 9, 1, '#bfe6fb', 1.4) +
-                R(62, 55, 10, 9, 1, '#ffd23f', 1.4);
-        if (s === 1) o += scaffold(10, 44, 90);
+                P('M4 38 L18 18 L82 18 L96 38Z', '#c8503e') +
+                L('M14 32 L86 32 M18 26 L82 26', 1.2, 'rgba(58,38,24,.28)') +
+                L('M18 18 L82 18', 2.2, '#8e2c22');
+        }
+        if (s === 2) {
+            // corde souple avec vrai linge suspendu (chemise, drap, tablier) + seau en bois
+            o +=
+                L('M18 46 Q50 53 82 46', 1.2, '#5e5548') +
+                P('M23 48 L35 49 L34 61 L24 60Z', '#f6a5b5', 1.4) +
+                P('M42 50 L58 50 L59 55 L55 56 L55 62 L45 62 L45 56 L41 55Z', '#eef8ff', 1.4) +
+                P('M65 49 L76 48 L77 60 L64 61Z', '#ffd95a', 1.4) +
+                // seau en bois devant
+                P('M80 76 L91 76 L89 86 L82 86Z', '#b88248', 1.5) +
+                L('M81 80 L90 80', 1.1, '#5e3a1e');
+        }
+        if (s === 1) o += scaffold(10, 36, 90);
         return o;
     },
     windmill(s) {
@@ -231,19 +296,42 @@ Object.assign(KINDS, {
         return o;
     },
     bandstand(s) {
-        let o = SHADOW(50, 87, 38, 3) + R(14, 74, 72, 12, 3, s === 0 ? grey : '#d8cbb4');
-        o += [22, 40, 60, 78].map((x, k) => (s === 0 && k === 2 ? '' : R(x - 2, 44, 4, 30, 1, s === 0 ? greyD : '#f7f3ea', 1.6))).join('');
-        if (s === 0) o += P('M14 48 L40 32 L56 38 L50 46Z', greyD);
-        else o += P('M12 46 Q50 8 88 46Z', '#3f6fb5') + R(12, 44, 76, 5, 2, '#ffd23f', 1.6) + L('M50 16 L50 6', 1.8) + C(50, 5, 2.4, '#ffd23f', 1.4);
-        if (s === 2)
+        const ruin = s === 0;
+        const st = ruin ? grey : '#dfd4be',
+            stD = ruin ? greyD : '#c2b498',
+            col = ruin ? greyD : '#fff9ec';
+        let o =
+            SHADOW(50, 87, 42, 3.5) +
+            // podium octogonal en pierre & marches devant
+            R(12, 71, 76, 15, 2.5, st) +
+            L('M32 71 L32 86 M68 71 L68 86 M12 77 L88 77', 1.1, stD) +
+            R(40, 76, 20, 10, 1, ruin ? grey : '#efe6d2', 1.5) +
+            L('M40 81 L60 81', 1.2, stD) +
+            // colonnes blanches & garde-corps ouvragé
+            [18, 38, 62, 82].map((x, k) => (ruin && k === 2 ? '' : R(x - 2, 38, 4, 33, 1, col, 1.5))).join('') +
+            (ruin ? '' : R(16, 61, 24, 10, 1, 'none', 1.4) + R(60, 61, 24, 10, 1, 'none', 1.4) + L('M22 61 L22 71 M28 61 L28 71 M34 61 L34 71 M66 61 L66 71 M72 61 L72 71 M78 61 L78 71', 1.1, '#6d5b4a'));
+        if (ruin) {
+            o += P('M12 42 L40 26 L56 32 L50 40Z', greyD);
+        } else {
+            // coupole ardoise galbée avec lambrequin doré & épi de faîtage
             o +=
-                L('M16 74 Q33 66 50 74 Q67 66 84 74', 1.6, '#e8364b') +
-                L('M30 34 L30 26 L36 24 L36 32', 1.4) +
-                FC(28.5, 34, 2, O) +
-                FC(34.5, 32, 2, O) +
-                L('M64 30 L64 22', 1.4) +
-                FC(62.5, 30, 2, O);
-        if (s === 1) o += scaffold(14, 46, 86);
+                P('M8 40 Q26 16 50 12 Q74 16 92 40Z', '#3d6ea8') +
+                L('M34 19 Q30 28 28 38 M50 12 L50 38 M66 19 Q70 28 72 38', 1.2, 'rgba(255,255,255,.32)') +
+                R(9, 37, 82, 5.5, 2, '#f4c648', 1.6) +
+                P('M46 13 L50 2 L54 13Z', '#f4c648', 1.4);
+        }
+        if (s === 2) {
+            // guirlandes rouges festives + pupitre à musique au centre + notes
+            o +=
+                L('M18 42 Q28 49 38 42 Q50 50 62 42 Q72 49 82 42', 1.8, '#e04248') +
+                L('M50 71 L50 56', 1.8, '#5e3a1e') +
+                P('M44 54 L56 54 L54 59 L46 59Z', '#fff9ec', 1.3) +
+                L('M30 28 L30 21 L36 19 L36 26', 1.4) +
+                FC(28.8, 28.5, 1.9, O) +
+                FC(34.8, 26.5, 1.9, O) +
+                flowerRow([14, 86]);
+        }
+        if (s === 1) o += scaffold(14, 40, 86);
         return o;
     },
 });
@@ -265,21 +353,82 @@ Object.assign(BLD, {
 
 Object.assign(KINDS, {
     lighthouse(s) {
-        const c1 = s === 0 ? grey : '#f7f3ea',
-            c2 = s === 0 ? greyD : '#e2412f';
-        let o = SHADOW(50, 87, 20, 3) + P('M38 86 L42 26 L58 26 L62 86Z', c1);
-        o += P('M40 66 L60 66 L61 76 L39 76Z M41 46 L59 46 L60 56 L40 56Z', c2, 1.6);
-        o += R(40, 14, 20, 12, 2, s === 0 ? '#5e5548' : '#ffe48a') + P('M38 14 L50 2 L62 14Z', c2);
-        if (s === 2) o += P('M60 18 L96 8 L96 28Z', '#ffe48a', 0) + P('M40 18 L4 8 L4 28Z', '#ffe48a', 0);
-        if (s === 1) o += scaffold(38, 30, 62);
+        const ruin = s === 0;
+        const c1 = ruin ? grey : '#f8f4ea',
+            c2 = ruin ? greyD : '#d94234';
+        let o =
+            // mer & rocher granitique au pied du phare
+            F('M0 78 Q50 72 100 78 L100 90 L0 90Z', '#4aa0dc') +
+            P('M14 86 Q22 72 36 74 Q50 68 66 74 Q78 72 86 86Z', ruin ? greyD : '#8e8a82') +
+            L('M10 85 Q24 82 38 85 M62 85 Q76 82 90 85', 1.6, '#dff5ff');
+        // faisceaux lumineux doux translucides (avant la lanterne)
+        if (s === 2) {
+            o +=
+                F('M58 14 L98 2 L98 28 L58 20Z', '#ffe47a', 0.42) +
+                F('M42 14 L2 2 L2 28 L42 20Z', '#ffe47a', 0.42);
+        }
+        // tour tronconique rayée rouge & blanc + porte + hublots
+        o +=
+            P('M36 76 L41 24 L59 24 L64 76Z', c1) +
+            P('M38 58 L62 58 L63 67 L37 67Z M39.5 39 L60.5 39 L61.5 48 L38.5 48Z', c2, 1.5) +
+            R(46, 66, 8, 10, 1.2, ruin ? '#5e5548' : '#7a4a22', 1.6) +
+            C(50, 53, 2.4, ruin ? '#5e5548' : '#bfe6fb', 1.3) +
+            C(50, 34, 2.4, ruin ? '#5e5548' : '#bfe6fb', 1.3) +
+            // galerie / balcon de la lanterne avec rambarde
+            R(35, 22, 30, 4, 1.2, ruin ? greyD : '#4c5866', 1.6) +
+            L('M37 18 L63 18 M37 18 L37 22 M44 18 L44 22 M56 18 L56 22 M63 18 L63 22', 1.2, '#3a2618') +
+            // chambre vitrée & coupole rouge
+            R(41, 10, 18, 12, 1.5, ruin ? '#5e5548' : '#ffe684', 1.8) +
+            (ruin ? '' : FE(50, 16, 4.5, 4.5, '#fffdf0', 0.85) + L('M47 10 L47 22 M53 10 L53 22', 1, '#6b4a1e')) +
+            P('M39 11 Q50 -2 61 11Z', c2) +
+            L('M50 0 L50 -6', 1.8) +
+            C(50, -6.5, 1.8, ruin ? grey : '#ffd23f', 1.1);
+        if (s === 1) o += scaffold(36, 26, 64);
         return o;
     },
     quay(s) {
-        let o = F('M0 64 Q50 56 100 64 L100 92 L0 92Z', '#5aa9e6') + L('M10 78 Q18 75 26 78 M66 82 Q74 79 82 82', 1.4, '#bfe6fb');
-        o += R(6, 52, 88, 10, 2, s === 0 ? grey : '#a8693a') + [14, 34, 54, 74].map(x => L(`M${x} 62 L${x} 88`, 4, s === 0 ? greyD : '#5e3a1e')).join('');
-        if (s === 0) o += R(40, 50, 14, 4, 1, '#5aa9e6', 0);
-        if (s === 2) o += `<g transform="translate(46 10) scale(.6)">${ui.boat()}</g>` + C(20, 48, 4, '#e2412f', 1.4);
-        if (s === 1) o += scaffold(10, 50, 90);
+        const ruin = s === 0;
+        const wood = ruin ? grey : '#a8693a',
+            woodD = ruin ? greyD : '#5e3a1e',
+            stone = ruin ? grey : '#dfd4be';
+        let o =
+            // eau du port & reflets
+            F('M0 64 Q50 56 100 64 L100 90 L0 90Z', '#4aa0dc') +
+            F('M0 74 Q50 68 100 74 L100 90 L0 90Z', '#3b8dc7', 0.45) +
+            L('M10 82 Q20 79 30 82 M66 84 Q76 81 86 84', 1.4, '#cceeff') +
+            // quai solide en pierre & bois sur pilotis (partie gauche & centre)
+            [10, 26, 42, 58].map(x => R(x, 60, 5, 28, 1, woodD)).join('') +
+            R(4, 52, 62, 11, 2, stone) +
+            R(4, 50, 62, 5, 1.5, wood) +
+            L('M20 55 L20 63 M38 55 L38 63 M54 55 L54 63', 1.1, ruin ? greyD : '#b5a88e') +
+            // bornes d'amarrage en fonte
+            R(12, 46, 5, 5, 1, '#4c5259', 1.4) +
+            R(56, 46, 5, 5, 1, '#4c5259', 1.4);
+        if (!ruin) {
+            // grue portuaire en bois & poulie
+            o +=
+                R(22, 22, 6, 28, 1.2, '#7c4c24') +
+                L('M25 24 L48 16 M28 32 L38 20', 3, '#7c4c24') +
+                L('M47 17 L47 32', 1.4, '#3a2618') +
+                C(47, 33, 2.4, '#ffd23f', 1.2) +
+                // caisses de marée & tonneau sur le quai
+                R(30, 40, 12, 10, 1.2, '#d9a066', 1.5) +
+                L('M30 45 L42 45', 1.1, '#7c4c24') +
+                R(44, 41, 9, 9, 2, '#c8453a', 1.5);
+        }
+        if (s === 2) {
+            // chalutier amarré à droite DANS L'EAU
+            o +=
+                P('M60 66 Q76 76 95 66 L93 58 L62 58Z', '#2f6ea8', 2) +
+                L('M63 62 Q78 67 93 62', 1.5, '#e2412f') +
+                R(70, 44, 15, 14, 1.5, '#fff9ea', 1.8) +
+                R(73, 47, 9, 6, 1, '#bfe6fb', 1.3) +
+                R(80, 36, 4.5, 9, 1, '#d94536', 1.4) +
+                FC(83, 32, 2.6, '#fff', 0.72) +
+                C(10, 56, 3.6, '#e2412f', 1.3) +
+                C(10, 56, 1.4, '#fff', 0.9);
+        }
+        if (s === 1) o += scaffold(10, 44, 72);
         return o;
     },
     shipyard(s) {

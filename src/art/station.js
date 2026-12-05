@@ -3,20 +3,58 @@ import { BLD, C, E, F, FC, HL, KINDS, L, P, R, SHADOW, people } from './kit.js';
 import { bust, face } from './people.js';
 import { scaffold, subAny, grey, greyD } from './buildings.js';
 
-// une serre en verre (pollinisation)
+// une serre de pollinisation : grande verrière botanique victorienne sur muret de briques
 function glasshouse(s) {
     const ruin = s === 0;
-    let o = SHADOW(50, 87, 40, 4);
-    o += P('M14 86 L14 52 L50 30 L86 52 L86 86Z', ruin ? '#d8d0c2' : '#dff4ff');
-    if (!ruin)
+    const glass = ruin ? '#d4ccc0' : '#d8f4ff',
+        frame = ruin ? greyD : '#fffaf0',
+        brick = ruin ? grey : '#c67a58';
+    let o =
+        SHADOW(50, 87, 45, 3.8) +
+        // grande verrière galbée avec lanternon au sommet
+        P('M10 86 L10 46 Q10 34 24 30 L50 18 L76 30 Q90 34 90 46 L90 86Z', glass) +
+        // soubassement de briques chaudes
+        R(10, 71, 80, 15, 1.5, brick) +
+        L('M10 78 L90 78 M26 71 L26 78 M50 71 L50 78 M74 71 L74 78 M38 78 L38 86 M62 78 L62 86', 1, 'rgba(58,38,24,.28)');
+    if (!ruin) {
         o +=
-            F('M18 84 L18 54 L50 34 L50 84Z', '#ffffff', 0.35) +
-            L('M32 86 L32 42 M50 86 L50 30 M68 86 L68 42 M14 68 L86 68', 1.6, '#5aa9e6') +
-            [24, 40, 60, 76].map((x, k) => C(x, 80, 4, ['#e8364b', '#ffd23f', '#b58ad6', '#f6a5b5'][k], 1.4)).join('');
-    else o += L('M30 50 L40 64 L34 76 M62 44 L70 58', 2, '#6d6457') + L('M14 86 L14 52 L50 30 L86 52 L86 86', 2, greyD);
-    o += P('M14 86 L14 52 L50 30 L86 52 L86 86Z', 'none');
-    if (s === 2) o += C(50, 22, 8.5, '#fff', 2) + subAny('item', 'strawberry', 42.5, 14.5, 15);
-    if (s === 1) o += scaffold(14, 40, 86);
+            // reflets de lumière sur le verre
+            F('M14 70 L14 46 Q14 37 26 33 L50 22 L50 70Z', '#ffffff', 0.42) +
+            // bancs de fleurs & plants colorés visibles derrière la vitre
+            R(14, 64, 24, 5, 1, '#a8693a', 1.2) +
+            R(62, 64, 24, 5, 1, '#a8693a', 1.2) +
+            [
+                [19, 60, '#e8485a'],
+                [26, 58, '#ffd23f'],
+                [33, 60, '#b58ad6'],
+                [67, 60, '#ff8cb0'],
+                [74, 58, '#ffd23f'],
+                [81, 60, '#e8485a'],
+            ]
+                .map(([fx, fy, c]) => C(fx, fy + 2, 3.6, '#58a846', 1) + FC(fx, fy, 2.3, c))
+                .join('') +
+            // arceaux blancs & meneaux fins de la verrière
+            L('M28 71 L28 30 M50 71 L50 18 M72 71 L72 30 M10 48 L90 48', 2.2, frame) +
+            L('M28 71 L28 30 M50 71 L50 18 M72 71 L72 30 M10 48 L90 48', 1, '#5d9ec4');
+    } else {
+        o += L('M24 44 L36 60 L30 70 M64 40 L74 58', 2, '#6d6457');
+    }
+    // contour + porte vitrée cintrée au centre + crête du toit
+    o +=
+        P('M10 86 L10 46 Q10 34 24 30 L50 18 L76 30 Q90 34 90 46 L90 86Z', 'none') +
+        P('M41 86 L41 58 Q41 48 50 48 Q59 48 59 58 L59 86Z', ruin ? greyD : '#eaf8ff', 2) +
+        L('M50 48 L50 86 M41 64 L59 64', 1.3, ruin ? '#5e5548' : '#5d9ec4');
+    if (s === 2) {
+        o +=
+            // médaillon fraise + deux petits papillons colorés autour de la serre
+            C(50, 17, 7.5, '#fff', 1.8) +
+            subAny('item', 'strawberry', 43.5, 10.5, 13) +
+            E(22, 22, 2.8, 1.8, '#ffd23f', -25, 1) +
+            E(25, 22, 2.8, 1.8, '#ff9a3c', 25, 1) +
+            E(76, 24, 2.8, 1.8, '#ff8cb0', -20, 1) +
+            E(79, 24, 2.8, 1.8, '#b58ad6', 20, 1);
+    }
+    if (s === 1) o += scaffold(14, 36, 86);
     return o;
 }
 // une ruche de sélection : rucher-pavillon en bois abritant deux grandes ruches Dadant

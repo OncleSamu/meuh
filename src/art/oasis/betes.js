@@ -2,6 +2,7 @@
 // la caravane, le souk, la tempête de sable, et Yasmine l'herboriste. Animaux : cadre 80 × 80, ombre vers y = 72.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, animals, items, ui, people, BLD, KINDS } from '../kit.js';
 import { house2 } from '../buildings2.js';
+import { scaffold, grey, greyD, subAny } from '../buildings.js';
 import { leg, eye } from '../animals.js';
 import { milkB } from '../items2.js';
 import { bust, face } from '../people.js';
@@ -327,19 +328,6 @@ people.yasmine = () =>
 // ======================= le chapitre 22 : les chantiers =======================
 const ADOBE = '#e2c08a';
 const OA2 = {
-    oasisPen: {
-        cfg: { w: 30, h: 16, wall: ADOBE, roof: '#c8945e', sign: ['item', 'camelMilk'] },
-        st: {
-            roof: 'flat',
-            door: 'plain',
-            wins: [],
-            props: ({ x0, x1, ruin }) =>
-                [x0 - 18, x0 - 12, x0 - 6, x1 + 6, x1 + 12, x1 + 18]
-                    .map(x => L(`M${x} 86 L${x} 74`, 3.2) + L(`M${x} 86 L${x} 74`, 1.6, ruin ? '#a89a88' : '#c8a46a'))
-                    .join('') + L(`M${x0 - 20} 78 L${x0} 78 M${x1} 78 L${x1 + 20} 78`, 1.8, '#8b5a2b'),
-            noFlowers: true,
-        },
-    },
     caravanserai: {
         cfg: { w: 64, h: 28, wall: '#e8cc98', roof: '#c8945e', sign: ['ui', 'oaCaravane'] },
         st: {
@@ -377,5 +365,56 @@ for (const [id, d] of Object.entries(OA2)) {
     BLD[id] = { ...d.cfg, st: d.st, kind: 'h2_' + id };
     KINDS['h2_' + id] = st => house2(BLD[id], st);
 }
+
+// L'enclos de la palmeraie : abri en pisé ombragé de palmes, clôture en bois, abreuvoir d'eau claire & palmier
+BLD.oasisPen = { kind: 'oa_pen' };
+KINDS.oa_pen = s => {
+    const ruin = s === 0;
+    const adobe = ruin ? grey : '#e6c690',
+        adobeD = ruin ? greyD : '#c4945a',
+        wood = ruin ? greyD : '#9c6838';
+    let o =
+        SHADOW(50, 87, 46, 3.8) +
+        // sol sablonneux de l'enclos
+        E(50, 82, 44, 7, ruin ? grey : '#edd29c', 0, 1.5);
+    // palmier dattier qui ombrage l'enclos à droite
+    if (!ruin) {
+        o +=
+            P('M76 80 Q80 54 74 30 L80 30 Q86 54 82 80Z', '#a87442', 1.8) +
+            L('M76 68 L83 66 M77 56 L83 54 M76 44 L82 42', 1.1, '#6e4522') +
+            palmFrond(77, 30, 21, -165, '#4e963a', -0.4) +
+            palmFrond(77, 30, 19, -125, '#62ad48', -0.3) +
+            palmFrond(77, 30, 15, -88, '#7cc04a', 0.1) +
+            palmFrond(77, 30, 19, -45, '#4e963a', 0.3) +
+            palmFrond(77, 30, 20, -10, '#62ad48', 0.4) +
+            FC(75, 34, 2.2, '#b86824') +
+            FC(79, 34, 2.2, '#c8782c');
+    }
+    // abri ouvert en pisé & auvent de palmes tressées à gauche
+    o +=
+        R(10, 44, 44, 40, 2, adobe) +
+        R(16, 56, 32, 28, 1.5, ruin ? '#5e5548' : '#734b2a', 1.6) +
+        // arc mauresque sur l'abri
+        P('M16 58 Q32 45 48 58 L48 56 L16 56Z', adobeD, 1.3) +
+        // toit plat en pisé + canisse de palmes en surplomb
+        R(6, 40, 52, 6, 1.5, adobeD) +
+        (ruin ? '' : R(54, 42, 20, 5, 1.5, '#d6b05c', 1.5) + R(70, 47, 4, 37, 1, wood, 1.4));
+    // clôture bois de l'enclos au premier plan (droite et devant)
+    o +=
+        [52, 64, 76, 88].map(x => R(x - 1.8, 66, 3.6, 18, 1, wood, 1.4)).join('') +
+        L('M50 71 L90 71 M50 78 L90 78', 2.2, wood);
+    if (s === 2) {
+        // abreuvoir en pierre rempli d'eau turquoise + foin doré + médaillon lait de chamelle
+        o +=
+            R(54, 72, 24, 12, 2, '#d8ccb4', 1.6) +
+            R(57, 74, 18, 5, 1.2, '#4fb5e0', 1.2) +
+            HL(64, 76, 5, 1, 0, 0.65) +
+            P('M20 76 Q32 68 44 76 L42 84 L22 84Z', '#e8c052', 1.4) +
+            C(32, 37, 7.5, '#fff', 1.8) +
+            subAny('item', 'camelMilk', 25.5, 30.5, 13);
+    }
+    if (s === 1) o += scaffold(14, 44, 84);
+    return o;
+};
 
 export const OASIS_ANIMALS_ART = ['dromedary', 'zebu', 'barbarySheep'];

@@ -534,28 +534,64 @@ Object.assign(machines, {
 });
 
 // ---------------- bâtiments ----------------
-// une paillote sur pilotis, au toit de paille
+// une paillote / kiosque tropical sur terrasse bois avec comptoir en bambou et toit de palmes
 function hut(b, s) {
     const ruin = s === 0;
     const x0 = 50 - b.w / 2,
         x1 = 50 + b.w / 2,
         y0 = 86 - b.h;
-    let o = SHADOW(50, 87, b.w / 2 + 8, 3);
-    o += L(`M${x0 + 4} 88 L${x0 + 4} ${y0} M${x1 - 4} 88 L${x1 - 4} ${y0}`, 4, ruin ? greyD : '#8b5a2b');
-    o += R(x0, y0 + b.h - 22, b.w, 14, 2, ruin ? grey : b.wall);
-    if (ruin)
+    const post = ruin ? greyD : '#9c6634',
+        wall = ruin ? grey : b.wall;
+    let o =
+        SHADOW(50, 87, b.w / 2 + 12, 3.8) +
+        // terrasse / estrade en bois sur petits pilotis
+        R(x0 - 4, 78, b.w + 8, 8, 2, ruin ? greyD : '#b87f44') +
+        L(`M${x0 + 8} 78 L${x0 + 8} 86 M50 78 L50 86 M${x1 - 8} 78 L${x1 - 8} 86`, 1.1, ruin ? '#6d6457' : '#7a4a22') +
+        // fond abrité + poteaux de bambou + contrefiches
+        R(x0 + 3, y0 + 2, b.w - 6, 76 - y0, 1.5, ruin ? '#6d6457' : '#4f3522') +
+        R(x0, y0, 5.5, 78 - y0, 1.2, post) +
+        R(x1 - 5.5, y0, 5.5, 78 - y0, 1.2, post) +
+        L(`M${x0 + 5.5} ${y0 + 12} L${x0 + 14} ${y0 + 3} M${x1 - 5.5} ${y0 + 12} L${x1 - 14} ${y0 + 3}`, 2, post) +
+        // comptoir en bambou tressé + plateau bois
+        R(x0 + 1, 58, b.w - 2, 20, 1.5, wall) +
+        [0.2, 0.4, 0.6, 0.8].map(t => L(`M${(x0 + 2 + t * (b.w - 4)).toFixed(1)} 58 L${(x0 + 2 + t * (b.w - 4)).toFixed(1)} 78`, 1.1, 'rgba(58,38,24,.3)')).join('') +
+        R(x0 - 3, 55, b.w + 6, 4.5, 1.5, ruin ? greyD : '#e8be7a');
+    if (ruin) {
         o +=
-            P(`M${x0 - 6} ${y0 + 2} L${x0 + 18} ${y0 - 12} L${x1 - 10} ${y0 - 4} L${x1 + 6} ${y0 + 4}Z`, '#b9ad9a') +
+            P(`M${x0 - 8} ${y0 + 3} L${x0 + 18} ${y0 - 12} L${x1 - 10} ${y0 - 4} L${x1 + 8} ${y0 + 5}Z`, '#b9ad9a') +
             L(`M${x0 + 10} ${y0 - 6} L${x0 + 24} ${y0 + 6}`, 2, '#6d6457');
-    else o += strawRoof(x0 - 8, x1 + 8, y0 + 4, 24);
-    if (!ruin) o += C(50, y0 + b.h - 15, 7.5, '#fff', 2) + subAny(b.sign[0], b.sign[1], 43.5, y0 + b.h - 21.5, 13);
-    if (s === 2 && b.bunting)
-        o +=
-            L(`M${x0 - 8} ${y0 + 6} Q50 ${y0 + 16} ${x1 + 8} ${y0 + 6}`, 1.2) +
-            [0.15, 0.32, 0.5, 0.68, 0.85]
-                .map((t, k) => P(`M${x0 - 8 + t * (b.w + 16) - 3} ${y0 + 10} l3 7 l3 -7Z`, ['#e8364b', '#ffd23f', '#5aa9e6', '#9be06b', '#f6a5b5'][k], 1))
-                .join('');
-    if (s === 2) o += [x0 - 2, x1 + 2].map(fx => C(fx, 84, 3, '#fff', 1.4) + FC(fx, 84, 1.2, '#ffd23f')).join('');
+    } else {
+        // grand toit de palmes / chaume tropical + nervures & faîtage
+        o += strawRoof(x0 - 10, x1 + 10, y0 + 4, 24);
+        if (b.bunting) {
+            // kiosque du carnaval : guirlande festive colorée + tambour & fleurs
+            o +=
+                L(`M${x0 - 8} ${y0 + 7} Q50 ${y0 + 17} ${x1 + 8} ${y0 + 7}`, 1.3) +
+                [0.14, 0.32, 0.5, 0.68, 0.86]
+                    .map((t, k) => P(`M${x0 - 8 + t * (b.w + 16) - 3.5} ${y0 + 10} l3.5 8 l3.5 -8Z`, ['#e8364b', '#ffd23f', '#5aa9e6', '#7bd65b', '#ff85b4'][k], 1.1))
+                    .join('') +
+                // marches festives & coupes colorées sur le comptoir
+                R(41, 78, 18, 8, 1, '#fff3d6', 1.4) +
+                C(x0 + 14, 51, 3.2, '#ff6b7a', 1.2) +
+                C(x1 - 14, 51, 3.2, '#ffd23f', 1.2);
+        } else {
+            // paillote : deux tabourets en bois devant & verres de jus tropicaux sur le bar
+            o +=
+                R(x0 + 8, 70, 10, 3.5, 1, '#e8be7a', 1.3) +
+                L(`M${x0 + 10} 73.5 L${x0 + 9} 85 M${x0 + 16} 73.5 L${x0 + 17} 85`, 1.8, '#6e4522') +
+                R(x1 - 18, 70, 10, 3.5, 1, '#e8be7a', 1.3) +
+                L(`M${x1 - 16} 73.5 L${x1 - 17} 85 M${x1 - 10} 73.5 L${x1 - 9} 85`, 1.8, '#6e4522') +
+                R(x0 + 11, 47, 6, 8, 1.2, '#ffd23f', 1.3) +
+                L(`M${x0 + 15} 47 L${x0 + 18} 43`, 1.2, '#e8364b') +
+                C(x1 - 14, 51, 4, '#7a4a22', 1.3) +
+                L(`M${x1 - 13} 47 L${x1 - 10} 43`, 1.2, '#6cc04a');
+        }
+        // enseigne centrée sur le comptoir
+        o += C(50, 68, 7.5, '#fff', 1.8) + subAny(b.sign[0], b.sign[1], 43.5, 61.5, 13);
+    }
+    if (s === 2) {
+        o += [x0 - 4, x1 + 4].map(fx => C(fx, 83, 3.4, '#ff789e', 1.3) + FC(fx, 83, 1.3, '#ffd23f')).join('');
+    }
     if (s === 1) o += scaffold(x0, y0, x1);
     return o;
 }
