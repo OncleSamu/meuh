@@ -1,7 +1,7 @@
 // 1.171 : Les Terres d'Asie — 4 cultures en terrasses, 6 arbres du verger d'Asie, badiane étoilée,
 // 2 miels, rucher des terrasses, icônes UI, décors, Mei & Kenji, 6 chantiers et la carte des Terres d'Asie.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, leaf, mound, stem, items, ui, people, youngExtra, readyExtra, BLD, KINDS } from '../kit.js';
-import { house2 } from '../buildings2.js';
+import { scaffold, grey, greyD } from '../buildings.js';
 import { MAP_BG } from '../maps.js';
 import { bust, face } from '../people.js';
 import { fruitExtra, treeArt } from '../plants.js';
@@ -412,35 +412,276 @@ people.kenji = () =>
     FC(32, 22.5, 2.2, '#c83c34', 0.9);
 
 // ======================= 6 chantiers & la carte des Terres d'Asie =======================
+// toit asiatique recourbé réutilisable
+const asiaRoof = (x0, x1, y, h, col) =>
+    P(`M${x0 - 6} ${y - 2} Q${x0 + 6} ${y + 5} ${x0 + 14} ${y - h} L${x1 - 14} ${y - h} Q${x1 - 6} ${y + 5} ${x1 + 6} ${y - 2} L${x1 - 2} ${y + 4} L${x0 + 2} ${y + 4}Z`, col) +
+    L(`M${x0 + 14} ${y - h} L${x1 - 14} ${y - h}`, 2.2, '#3a2618');
+
 const AS_B = {
-    asiaSluice: {
-        cfg: { w: 34, h: 18, wall: '#8c9a9e', roof: '#3c7a62', sign: ['ui', 'asBassin'] },
-        st: { roof: 'hip', tex: 'stone', door: 'arch', wins: [12], noFlowers: false },
+    // 1. La grande écluse : deux piles de pierre, vanne coulissante en bois, cascade turquoise & roue de manœuvre
+    asiaSluice(s) {
+        const ruin = s === 0;
+        const st = ruin ? grey : '#9aa6a8',
+            stD = ruin ? greyD : '#6e7b7e',
+            wood = ruin ? greyD : '#8e5c32';
+        let o =
+            // bassin d'eau en aval
+            F('M0 68 Q50 62 100 68 L100 90 L0 90Z', '#4aa8c8') +
+            L('M8 80 Q20 77 32 80 M68 82 Q80 79 92 82', 1.4, '#c8f2fc') +
+            // deux massifs de pierre de l'écluse
+            R(6, 30, 24, 56, 2, st) +
+            R(70, 30, 24, 56, 2, st) +
+            L('M6 46 L30 46 M6 62 L30 62 M70 46 L94 46 M70 62 L94 62 M18 30 L18 46 M82 46 L82 62', 1.1, stD) +
+            // passerelle de manœuvre en haut
+            R(4, 24, 92, 8, 1.5, ruin ? greyD : '#b8834a') +
+            // cascade d'eau & vanne en bois
+            (ruin
+                ? R(30, 44, 40, 24, 1, greyD) + L('M34 48 L66 64 M66 48 L34 64', 2.4, '#5e5548')
+                : F('M30 46 L70 46 L70 76 L30 76Z', '#62c4df', 0.92) +
+                  L('M38 48 L38 72 M50 48 L50 74 M62 48 L62 72', 2.2, '#ccf6ff') +
+                  R(30, 32, 40, 16, 1.5, wood) +
+                  L('M30 38 L70 38 M30 43 L70 43', 1.2, '#5e3a1e') +
+                  // écume au pied de la cascade
+                  [34, 43, 52, 61, 67].map(fx => FC(fx, 74, 3.6, '#eafbff', 0.92)).join(''));
+        if (s === 2) {
+            // portique d'écluse, treuil & roue de manœuvre
+            o +=
+                R(38, 10, 4, 16, 1, '#7a4a22', 1.4) +
+                R(58, 10, 4, 16, 1, '#7a4a22', 1.4) +
+                asiaRoof(34, 66, 10, 8, JADE) +
+                C(50, 22, 5.5, 'none', 1.8) +
+                L('M50 17 L50 27 M45 22 L55 22', 1.3, '#5e3a1e');
+        }
+        if (s === 1) o += scaffold(22, 32, 78);
+        return o;
     },
-    asiaWheel: {
-        cfg: { w: 32, h: 18, wall: '#b8945a', roof: '#4a7a3a', sign: ['ui', 'asRoue'] },
-        st: { roof: 'gable', tex: 'planks', door: 'plain', wins: [14], noFlowers: false },
+    // 2. La roue à eau en bambou : grande roue circulaire en bambou doré avec godets & goulotte d'irrigation
+    asiaWheel(s) {
+        const ruin = s === 0;
+        const bam = ruin ? grey : '#c9a64c',
+            bamD = ruin ? greyD : '#8e6e28';
+        let o =
+            // ruisseau bleu
+            F('M0 72 Q50 66 100 72 L100 90 L0 90Z', WATER) +
+            L('M10 82 Q22 79 34 82 M66 84 Q78 81 90 84', 1.3, '#c8f2fc') +
+            // tréteau bois & goulotte en bambou
+            P('M12 86 L24 44 L32 44 L24 86Z', ruin ? greyD : '#8b5a2b') +
+            P('M70 86 L64 46 L72 46 L82 86Z', ruin ? greyD : '#8b5a2b') +
+            // grande roue en bambou (anneau + 8 rayons + godets)
+            C(48, 46, 26, 'none', 4.5) +
+            C(48, 46, 26, 'none', 2.4) +
+            `<circle cx="48" cy="46" r="26" fill="none" stroke="${bam}" stroke-width="3.6"/>` +
+            `<circle cx="48" cy="46" r="19" fill="none" stroke="${bamD}" stroke-width="1.4"/>`;
+        for (let a = 0; a < 360; a += 45) {
+            if (ruin && (a === 45 || a === 135)) continue;
+            const rad = (a * Math.PI) / 180;
+            const x2 = (48 + Math.cos(rad) * 26).toFixed(1),
+                y2 = (46 + Math.sin(rad) * 26).toFixed(1);
+            o += L(`M48 46 L${x2} ${y2}`, 2, bamD);
+            if (!ruin) {
+                const bx = (48 + Math.cos(rad) * 29).toFixed(1),
+                    by = (46 + Math.sin(rad) * 29).toFixed(1);
+                o += C(Number(bx), Number(by), 3.2, '#6fa843', 1.4);
+            }
+        }
+        o += C(48, 46, 5.5, ruin ? grey : '#7a4a22', 1.8) + FC(48, 46, 2, '#ffd23f');
+        if (s === 2) {
+            // goulotte d'irrigation en bambou vert & éclaboussures
+            o +=
+                P('M62 24 L96 34 L94 40 L60 30Z', BAMBOO, 1.8) +
+                L('M72 27 L70 33 M84 31 L82 37', 1.2, BAMBOO_D) +
+                L('M94 40 L94 72', 3, '#8ce0ee') +
+                [42, 50, 58, 92].map(fx => FC(fx, 73, 3, '#eafbff', 0.9)).join('');
+        }
+        if (s === 1) o += scaffold(24, 34, 76);
+        return o;
     },
-    asiaGrove: {
-        cfg: { w: 36, h: 18, wall: '#efe6d4', roof: '#c83c34', sign: ['item', 'yuzu'] },
-        st: { roof: 'hip', tex: 'planks', door: 'arch', wins: [10, 26], noFlowers: false },
+    // 3. La bambouseraie en fleurs : hautes tiges de bambou, portique torii vermillon, cerisiers sakura & lanterne de pierre
+    asiaGrove(s) {
+        const ruin = s === 0;
+        const torii = ruin ? grey : '#c83c34',
+            b1 = ruin ? greyD : BAMBOO,
+            b2 = ruin ? grey : BAMBOO_L;
+        const stalk = (x, topY, c) =>
+            R(x - 2.5, topY, 5, 86 - topY, 1.2, c, 1.4) +
+            [topY + 14, topY + 28, topY + 42, topY + 56]
+                .filter(y => y < 84)
+                .map(y => L(`M${x - 3} ${y} L${x + 3} ${y}`, 1.3, ruin ? '#5e5548' : BAMBOO_D))
+                .join('');
+        let o =
+            SHADOW(50, 87, 44, 3.5) +
+            // hautes tiges de bambou à gauche & droite
+            stalk(14, 14, b1) +
+            stalk(23, 22, b2) +
+            stalk(78, 20, b2) +
+            stalk(87, 12, b1) +
+            // grand portique torii traditionnel au centre
+            R(33, 30, 6, 56, 1.2, torii) +
+            R(61, 30, 6, 56, 1.2, torii) +
+            R(26, 36, 48, 5, 1.2, torii) +
+            P('M20 26 Q50 32 80 26 L78 32 Q50 36 22 32Z', torii) +
+            P('M22 24 Q50 30 78 24 L76 27 Q50 32 24 27Z', ruin ? greyD : '#3a2618', 1.2) +
+            R(46, 30, 8, 9, 1, ruin ? greyD : '#2a221c', 1.4);
+        if (!ruin) {
+            // feuillage de bambou & fleurs de sakura roses
+            o +=
+                E(16, 14, 8, 3.5, BAMBOO_L, -20, 1.2) +
+                E(85, 14, 8, 3.5, BAMBOO_L, 20, 1.2) +
+                [
+                    [26, 22, 6.5],
+                    [74, 22, 6.5],
+                    [18, 34, 5.5],
+                    [82, 34, 5.5],
+                ]
+                    .map(([cx, cy, r]) => C(cx, cy, r, SAKURA, 1.3) + FC(cx - 1.5, cy - 1.5, r * 0.45, '#ffe0ea'))
+                    .join('');
+        }
+        if (s === 2) {
+            // lanterne de pierre tōrō & allée dallée au centre
+            o +=
+                E(50, 84, 12, 3.2, '#e2d8c2', 0, 1.2) +
+                R(46, 74, 8, 10, 1, '#c2beb2', 1.4) +
+                R(45, 66, 10, 8, 1.2, '#ffe28a', 1.4) +
+                P('M41 67 L50 60 L59 67Z', '#a8a498', 1.4) +
+                FC(36, 76, 2, SAKURA) +
+                FC(64, 78, 2, SAKURA);
+        }
+        if (s === 1) o += scaffold(22, 32, 78);
+        return o;
     },
-    asiaPavilion: {
-        cfg: { w: 38, h: 20, wall: '#d8c28a', roof: '#2f7a5a', sign: ['ui', 'asPavillon'] },
-        st: { roof: 'hip', tex: 'planks', door: 'arch', wins: [10, 28], noFlowers: false },
+    // 4. Le pavillon de bambou : vraie pagode à double toit vert jade recourbé, colonnes & panneaux shoji
+    asiaPavilion(s) {
+        const ruin = s === 0;
+        const rf = ruin ? greyD : JADE,
+            col = ruin ? grey : '#b88242',
+            shoji = ruin ? '#8f8574' : '#fff5dc';
+        let o =
+            SHADOW(50, 87, 45, 3.5) +
+            // socle de pierre & escalier
+            R(14, 78, 72, 8, 2, ruin ? greyD : '#cfc8b8') +
+            R(42, 78, 16, 8, 1, ruin ? grey : '#e6dfd0', 1.4) +
+            // rez-de-chaussée : colonnes laquées, panneaux shoji lumineux & balustrade rouge
+            R(20, 48, 60, 30, 1.5, shoji) +
+            L('M32 48 L32 78 M44 48 L44 78 M56 48 L56 78 M68 48 L68 78 M20 62 L80 62', 1.1, ruin ? greyD : '#b89f78') +
+            R(18, 48, 5, 30, 1, col) +
+            R(77, 48, 5, 30, 1, col) +
+            R(16, 68, 26, 4, 1, ruin ? greyD : '#c83c34', 1.3) +
+            R(58, 68, 26, 4, 1, ruin ? greyD : '#c83c34', 1.3) +
+            // premier grand toit recourbé vert jade
+            asiaRoof(10, 90, 46, 15, rf) +
+            // étage supérieur de la pagode
+            R(30, 18, 40, 18, 1.5, shoji) +
+            L('M42 18 L42 36 M58 18 L58 36 M30 27 L70 27', 1.1, ruin ? greyD : '#b89f78') +
+            R(28, 18, 4, 18, 1, col) +
+            R(68, 18, 4, 18, 1, col) +
+            // second toit recourbé + flèche dorée
+            asiaRoof(20, 80, 17, 13, rf);
+        if (s === 2) {
+            o +=
+                L('M50 4 L50 -5', 2, '#d49a2a') +
+                C(50, -6, 2.8, '#ffd23f', 1.3) +
+                // deux lanternes rouges sous l'auvent
+                L('M22 50 L22 54 M78 50 L78 54', 1.2) +
+                E(22, 57, 3, 4, '#e03e32', 0, 1.2) +
+                E(78, 57, 3, 4, '#e03e32', 0, 1.2);
+        }
+        if (s === 1) o += scaffold(16, 36, 84);
+        return o;
     },
-    asiaJunk: {
-        cfg: { w: 34, h: 18, wall: '#a86e40', roof: '#c83c34', sign: ['ui', 'asJonque'] },
-        st: { roof: 'gable', tex: 'planks', door: 'plain', wins: [14], noFlowers: false },
+    // 5. L'embarcadère de la jonque : quai sur pilotis + vraie jonque traditionnelle à voile nervurée rouge
+    asiaJunk(s) {
+        const ruin = s === 0;
+        const wood = ruin ? grey : '#a8693a',
+            woodD = ruin ? greyD : '#6b4222',
+            sail = ruin ? greyD : '#c83c34';
+        let o =
+            // eau & reflets
+            F('M0 68 Q50 62 100 68 L100 90 L0 90Z', '#4aa8c8') +
+            L('M8 80 Q20 77 32 80 M66 84 Q78 81 90 84', 1.4, '#ccf2fc') +
+            // embarcadère sur pilotis à gauche
+            R(0, 56, 32, 7, 1.5, wood) +
+            R(6, 63, 5, 25, 1, woodD) +
+            R(22, 63, 5, 25, 1, woodD) +
+            // petite arche de quai avec lanterne
+            R(14, 34, 4, 22, 1, woodD) +
+            L('M16 36 L26 36', 1.8, woodD) +
+            (ruin ? '' : E(25, 42, 3, 4, '#e84838', 0, 1.2) + FC(25, 42, 1.3, '#ffe28a')) +
+            // coque haute caractéristique de la jonque
+            P('M32 62 Q40 78 68 78 Q88 78 96 54 L84 56 L78 64 L40 64Z', ruin ? grey : '#8e552e') +
+            L('M38 69 Q62 73 86 64', 1.6, ruin ? greyD : '#f2d6a2') +
+            // petite cabine de poupe
+            R(72, 48, 16, 14, 1.5, ruin ? greyD : '#d8b47c', 1.6) +
+            P('M70 50 Q80 42 90 50Z', ruin ? greyD : JADE, 1.4);
+        if (!ruin) {
+            // grand mât & grande voile nervurée de jonque
+            o +=
+                L('M56 64 L56 12', 2.6, '#5e3a1e') +
+                P('M40 54 Q42 26 56 14 Q74 20 76 52 Q58 58 40 54Z', sail) +
+                // lattes horizontales caractéristiques des voiles de jonque
+                L('M43 26 L70 24 M41 36 L74 34 M40 46 L75 44', 1.4, '#f5d68e');
+        }
+        if (s === 2) {
+            // petit fanion doré au sommet du mât
+            o += P('M56 12 L68 15 L56 18Z', '#ffd23f', 1.2);
+        }
+        if (s === 1) o += scaffold(32, 36, 88);
+        return o;
     },
-    asiaLanterns: {
-        cfg: { w: 36, h: 18, wall: '#f4e6d2', roof: '#b8322a', sign: ['ui', 'asHanami'] },
-        st: { roof: 'hip', tex: 'planks', door: 'arch', wins: [12, 24], noFlowers: false },
+    // 6. Le marché aux lanternes : grande halle asiatique ouverte, guirlande de lanternes rouges & étals colorés
+    asiaLanterns(s) {
+        const ruin = s === 0;
+        const rf = ruin ? greyD : '#b8322a',
+            col = ruin ? grey : '#8e4a28';
+        let o =
+            SHADOW(50, 87, 45, 3.5) +
+            // fond sombre chaleureux de la halle & colonnes vermillon
+            R(14, 42, 72, 44, 2, ruin ? '#6d6457' : '#4a2b20') +
+            R(12, 38, 6, 48, 1.2, col) +
+            R(82, 38, 6, 48, 1.2, col) +
+            // comptoirs d'étals à gauche & droite
+            R(16, 66, 26, 20, 1.5, ruin ? grey : '#d9a466') +
+            R(58, 66, 26, 20, 1.5, ruin ? grey : '#d9a466') +
+            // grand toit recourbé rouge laqué
+            asiaRoof(6, 94, 38, 17, rf);
+        if (!ruin) {
+            // marchandise (théières, soieries, bols) sur les étals
+            o +=
+                C(24, 62, 4, JADE, 1.3) +
+                C(34, 62, 3.5, '#f6d25a', 1.3) +
+                R(62, 58, 8, 8, 1.2, '#f8b4c8', 1.3) +
+                R(72, 58, 8, 8, 1.2, '#6cc4df', 1.3) +
+                // guirlande de 5 lanternes lumineuses rouge & or suspendues sous le toit
+                L('M16 42 Q50 50 84 42', 1.3, '#3a2618') +
+                [
+                    [24, 47, '#e83e32'],
+                    [37, 50, '#ffb830'],
+                    [50, 51, '#e83e32'],
+                    [63, 50, '#ffb830'],
+                    [76, 47, '#e83e32'],
+                ]
+                    .map(
+                        ([lx, ly, c]) =>
+                            E(lx, ly, 4.2, 5.2, c, 0, 1.4) +
+                            FE(lx, ly, 2, 2.6, '#fff4b8', 0.65) +
+                            L(`M${lx} ${ly + 5.2} L${lx} ${ly + 8.5}`, 1.2, '#ffd23f'),
+                    )
+                    .join('');
+        }
+        if (s === 2) {
+            // faîtage doré & petits lampions sur les bords
+            o +=
+                L('M24 21 L76 21', 2.4, '#ffd23f') +
+                C(50, 28, 6.5, '#fff', 1.6) +
+                FC(50, 28, 3.2, '#e83e32') +
+                FC(50, 28, 1.4, '#ffe680');
+        }
+        if (s === 1) o += scaffold(14, 38, 86);
+        return o;
     },
 };
-for (const [id, d] of Object.entries(AS_B)) {
-    BLD[id] = { ...d.cfg, st: d.st, kind: 'h2_' + id };
-    KINDS['h2_' + id] = st => house2(BLD[id], st);
+for (const [id, fn] of Object.entries(AS_B)) {
+    BLD[id] = { kind: 'a_' + id };
+    KINDS['a_' + id] = fn;
 }
 
 // La carte des Terres d'Asie : montagnes brumeuses, rizières en terrasses, pagode et cerisiers en fleurs

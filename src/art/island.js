@@ -559,17 +559,50 @@ function hut(b, s) {
     if (s === 1) o += scaffold(x0, y0, x1);
     return o;
 }
-// le bac : un radeau tiré sur un câble entre deux pontons
+// le bac : un radeau tropical sur câble entre deux appontements en bois
 function ferry(s) {
     const ruin = s === 0;
-    let o = F('M0 64 Q50 56 100 64 L100 90 L0 90Z', '#5aa9e6') + L('M10 74 Q18 71 26 74 M64 80 Q72 77 80 80', 1.4, '#bfe6fb');
-    o += L('M4 50 L4 88 M96 50 L96 88', 4, ruin ? greyD : '#5e3a1e');
-    o += L(ruin ? 'M4 52 Q30 70 46 62' : 'M4 52 L96 52', 1.4, ruin ? '#6d6457' : '#3a2618');
-    o +=
-        R(26, 60, 48, 10, 2, ruin ? grey : '#d9a066') +
-        L('M34 60 L34 70 M42 60 L42 70 M50 60 L50 70 M58 60 L58 70 M66 60 L66 70', 1.2, ruin ? '#8f8574' : '#a8693a');
-    if (!ruin) o += L('M50 60 L50 52', 1.6) + R(40, 44, 20, 16, 2, '#f2d6a2') + P('M36 46 L50 36 L64 46Z', '#2f7f8f') + subAny('item', 'banana', 44, 46, 12);
-    if (s === 1) o += scaffold(30, 46, 70);
+    const wood = ruin ? grey : '#c98e4e',
+        woodD = ruin ? greyD : '#7a4a22';
+    let o =
+        // eau du lagon & reflets
+        F('M0 66 Q50 58 100 66 L100 90 L0 90Z', '#49b0d8') +
+        F('M0 74 Q50 68 100 74 L100 90 L0 90Z', '#3798c4', 0.5) +
+        L('M10 78 Q20 75 30 78 M64 82 Q74 79 84 82', 1.4, '#ccf2fc') +
+        // deux appontements bois & mâts de câble
+        R(0, 58, 14, 7, 1.5, wood) +
+        R(86, 58, 14, 7, 1.5, wood) +
+        R(3, 24, 5, 64, 1.2, woodD) +
+        R(92, 24, 5, 64, 1.2, woodD) +
+        // câble guide tendu au-dessus du toit
+        L(ruin ? 'M8 28 Q30 56 46 46' : 'M8 26 L92 26', 1.6, ruin ? '#6d6457' : '#3a2618') +
+        // coque & pont en planches du bac
+        P('M20 72 L24 62 L76 62 L80 72 Q50 78 20 72Z', ruin ? grey : '#a8693a') +
+        R(22, 58, 56, 7, 1.5, ruin ? grey : '#e2b172') +
+        L('M32 58 L32 65 M42 58 L42 65 M52 58 L52 65 M62 58 L62 65 M70 58 L70 65', 1.1, woodD);
+    if (!ruin) {
+        o +=
+            // rambardes bois
+            L('M24 52 L76 52 M26 52 L26 58 M74 52 L74 58', 1.6, woodD) +
+            // cabine de pilotage à auvent rayé
+            R(36, 40, 28, 18, 2, '#fff5de') +
+            R(40, 44, 9, 8, 1.2, '#bfe6fb', 1.4) +
+            R(51, 44, 9, 8, 1.2, '#bfe6fb', 1.4) +
+            P('M32 42 L50 31 L68 42Z', '#2f7f8f') +
+            L('M41 36 L41 42 M50 32 L50 42 M59 36 L59 42', 1.8, '#fff7e6') +
+            // poulie accrochée au câble au-dessus du toit
+            L('M50 26 L50 32', 1.8, '#5e5548') +
+            C(50, 26, 2.6, '#ffd23f', 1.3);
+        if (s === 2) {
+            o +=
+                // caisse de bananes & bouée de sauvetage rouge
+                R(64, 48, 10, 10, 1.2, '#d9a066', 1.5) +
+                subAny('item', 'banana', 64, 44, 10) +
+                C(29, 55, 4, '#e2412f', 1.4) +
+                C(29, 55, 1.7, '#fff', 1);
+        }
+    }
+    if (s === 1) o += scaffold(26, 40, 74);
     return o;
 }
 const HUTS = {

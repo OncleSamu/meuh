@@ -1,7 +1,7 @@
 // 1.51 : le Grand Nord. Le seigle, l'airelle, le chicoutai, l'argousier, l'épicéa, le sorbier ;
 // le poêle, la réserve de bois, le fendage, le froid ; Tuomas l'éleveur et Ingrid la boulangère.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, leaf, mound, stem, items, ui, people, youngExtra, readyExtra, BLD, KINDS } from '../kit.js';
-import { house2 } from '../buildings2.js';
+import { scaffold, grey, greyD, subAny } from '../buildings.js';
 import { MAP_BG } from '../maps.js';
 import { bust, face } from '../people.js';
 import { fruitExtra, treeArt, canopy } from '../plants.js';
@@ -539,33 +539,137 @@ people.ingrid = () =>
 
 // ======================= le chapitre 23 : les chantiers et la carte =======================
 const LOG = '#a8693a',
-    SNOWROOF = '#e8f0f6';
+    LOG_D = '#754623',
+    SNOWROOF = '#eff6fb';
+const snowCap = d => P(d, SNOWROOF, 1.8);
 const NB = {
-    northStove: {
-        cfg: { w: 34, h: 18, wall: LOG, roof: SNOWROOF, sign: ['ui', 'noPoeleOn'] },
-        st: { roof: 'chalet', tex: 'planks', snow: true, door: 'plain', wins: [14], chim: 'r', noFlowers: true },
+    // Le premier poêle : grande cabane en rondins avec cheminée de pierre, fumée & fenêtre rougeoyante
+    northStove(s) {
+        const ruin = s === 0;
+        const w = ruin ? grey : LOG,
+            wd = ruin ? greyD : LOG_D,
+            rf = ruin ? greyD : '#5e3a1e';
+        let o =
+            SHADOW(50, 87, 42, 3.5) +
+            // cheminée en pierre épaisse & fumée chaude
+            R(65, 16, 13, 30, 1.5, ruin ? greyD : '#8f98a0') +
+            L('M65 24 L78 24 M65 32 L78 32 M71 16 L71 24 M74 24 L74 32', 1.1, '#5e666e') +
+            (s === 2 ? FC(73, 10, 4.2, '#fff', 0.8) + FC(78, 3, 5.5, '#fff', 0.62) + FC(84, -3, 4.5, '#fff', 0.45) : '') +
+            // murs en rondins empilés
+            R(18, 48, 64, 38, 2, w) +
+            [55, 62, 69, 76].map(y => L(`M16 ${y} L84 ${y}`, 1.3, wd)).join('') +
+            // toit chalet enneigé
+            P('M10 50 L50 24 L90 50Z', rf) +
+            (ruin ? '' : snowCap('M10 49 L50 23 L90 49 Q78 53 68 47 Q54 53 40 47 Q24 53 10 49Z')) +
+            // porte bois massif + fenêtre éclairée d'une lueur de feu de poêle
+            R(43, 62, 14, 24, 1.5, ruin ? '#5e5548' : '#6b4222', 1.8) +
+            FC(54, 74, 1.3, '#ffd23f') +
+            R(23, 56, 14, 13, 1.5, ruin ? '#5e5548' : '#ffb84a', 1.8) +
+            (ruin ? '' : FE(30, 63, 5, 4, '#fff2b0', 0.7) + L('M30 56 L30 69 M23 62.5 L37 62.5', 1.2, '#5e3a1e')) +
+            R(63, 56, 14, 13, 1.5, ruin ? '#5e5548' : '#ffd068', 1.8) +
+            (ruin ? '' : L('M70 56 L70 69 M63 62.5 L77 62.5', 1.2, '#5e3a1e'));
+        if (s === 2) {
+            o +=
+                // tas de bûches contre le mur & enseigne poêle
+                C(50, 39, 7.5, '#fff', 1.8) +
+                subAny('ui', 'noPoeleOn', 43.5, 32.5, 13) +
+                `<g transform="translate(8 74) scale(.34)">${logEnd(16, 16, 14)}</g>` +
+                `<g transform="translate(15 74) scale(.34)">${logEnd(16, 16, 14)}</g>` +
+                `<g transform="translate(11.5 68) scale(.34)">${logEnd(16, 16, 14)}</g>`;
+        }
+        if (s === 1) o += scaffold(16, 44, 84);
+        return o;
     },
-    northWood: {
-        cfg: { w: 30, h: 16, wall: '#9a6a3e', roof: SNOWROOF, sign: ['ui', 'noBois'] },
-        st: {
-            roof: 'gable',
-            tex: 'planks',
-            snow: true,
-            door: 'plain',
-            wins: [],
-            props: ({ x0, ruin }) =>
-                ruin ? '' : [0, 1, 2].map(k => `<g transform="translate(${x0 - 14 + k * 5} 74) scale(.3)">${logEnd(16, 16, 14)}</g>`).join(''),
-            noFlowers: true,
-        },
+    // La réserve de bois : vrai bûcher couvert à poteaux rempli de rondins empilés + billot & hache
+    northWood(s) {
+        const ruin = s === 0;
+        const w = ruin ? grey : '#9a6538',
+            wd = ruin ? greyD : LOG_D;
+        let o =
+            SHADOW(50, 87, 44, 3.5) +
+            // fond sombre de l'abri & poteaux porteurs
+            R(14, 46, 72, 40, 2, ruin ? '#6d6457' : '#52341c') +
+            R(12, 42, 6, 44, 1.2, w) +
+            R(47, 42, 6, 44, 1.2, w) +
+            R(82, 42, 6, 44, 1.2, w) +
+            L('M18 52 L25 45 M82 52 L75 45', 2, wd);
+        // piles de rondins sous l'abri
+        if (!ruin) {
+            const rows = [
+                [21, 76],
+                [30, 76],
+                [39, 76],
+                [25.5, 68],
+                [34.5, 68],
+                [30, 60],
+                [56, 76],
+                [65, 76],
+                [74, 76],
+                [60.5, 68],
+                [69.5, 68],
+                [65, 60],
+            ];
+            for (const [lx, ly] of rows) o += C(lx, ly, 4.6, '#d9b078', 1.4) + C(lx, ly, 2, '#b88850', 0.9);
+        }
+        // toit incliné recouvert de neige
+        o +=
+            P('M6 46 L50 22 L94 46Z', ruin ? greyD : '#6e4726') +
+            (ruin ? '' : snowCap('M6 45 L50 21 L94 45 Q76 49 62 44 Q44 50 28 44 Q16 49 6 45Z'));
+        if (s === 2) {
+            o +=
+                // billot & hachette plantée devant à droite + enseigne bois
+                C(50, 35, 7.5, '#fff', 1.8) +
+                subAny('ui', 'noBois', 43.5, 28.5, 13) +
+                R(79, 74, 12, 12, 2, '#c89a64', 1.5) +
+                E(85, 74, 6, 2.2, '#e6c898', 0, 1.3) +
+                L('M85 73 L93 61', 2.2, '#7a4a22') +
+                P('M82 69 L88 67 L89 73 L83 73Z', '#9fb0be', 1.2);
+        }
+        if (s === 1) o += scaffold(14, 42, 86);
+        return o;
     },
-    northGreenhouse: {
-        cfg: { w: 38, h: 20, wall: '#cfe6ee', roof: '#e0eef4', sign: ['item', 'cloudberry'] },
-        st: { roof: 'hip', tex: 'planks', snow: true, door: 'arch', wins: [10, 28], noFlowers: true },
+    // La serre de rondins : vraie serre boréale à soubassement de rondins et grande verrière lumineuse
+    northGreenhouse(s) {
+        const ruin = s === 0;
+        const w = ruin ? grey : LOG,
+            glass = ruin ? '#b9ad9a' : '#d8f2fc';
+        let o =
+            SHADOW(50, 87, 44, 3.5) +
+            // grande verrière & soubassement de rondins
+            P('M14 86 L14 48 L50 24 L86 48 L86 86Z', glass) +
+            R(14, 68, 72, 18, 1.5, w) +
+            L('M12 74 L88 74 M12 80 L88 80', 1.2, ruin ? greyD : LOG_D);
+        if (!ruin) {
+            // reflets vitrés, montants bois & buissons de chicoutai/baies dorées à l'intérieur
+            o +=
+                F('M18 66 L18 49 L50 28 L50 66Z', '#ffffff', 0.42) +
+                [26, 40, 60, 74]
+                    .map(
+                        (bx, k) =>
+                            C(bx, 63, 5.5, '#468c48', 1.2) +
+                            FC(bx - 1.8, 61, 1.6, k % 2 ? '#f0a02c' : '#d63a4a') +
+                            FC(bx + 1.8, 63, 1.5, k % 2 ? '#f5be48' : '#e85260'),
+                    )
+                    .join('') +
+                L('M32 68 L32 36 M50 68 L50 24 M68 68 L68 36 M14 52 L86 52', 1.6, '#7a4d28');
+        } else {
+            o += L('M28 46 L38 60 M62 42 L72 58', 1.8, '#6d6457');
+        }
+        // contour structure & congères de neige sur l'arête du toit
+        o +=
+            P('M14 86 L14 48 L50 24 L86 48 L86 86Z', 'none') +
+            R(43, 62, 14, 24, 1.5, ruin ? greyD : '#7c4c24', 1.8) +
+            (ruin ? '' : P('M12 49 L50 23 L88 49 L83 51 L50 29 L17 51Z', SNOWROOF, 1.5));
+        if (s === 2) {
+            o += C(50, 20, 7.5, '#fff', 1.8) + subAny('item', 'cloudberry', 43.5, 13.5, 13);
+        }
+        if (s === 1) o += scaffold(14, 38, 86);
+        return o;
     },
 };
-for (const [id, d] of Object.entries(NB)) {
-    BLD[id] = { ...d.cfg, st: d.st, kind: 'h2_' + id };
-    KINDS['h2_' + id] = st => house2(BLD[id], st);
+for (const [id, fn] of Object.entries(NB)) {
+    BLD[id] = { kind: 'n_' + id };
+    KINDS['n_' + id] = fn;
 }
 
 // la carte : un ciel qui vire à l'aurore, la neige, les sapins, un feu de poêle à la fenêtre

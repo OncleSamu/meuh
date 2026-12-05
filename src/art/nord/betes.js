@@ -1,7 +1,7 @@
 // 1.52 : les bêtes du Grand Nord (le renne, le bœuf musqué, le lagopède) et leurs produits.
 // Animaux : cadre 80 × 80, ombre vers y = 72, tournés vers la droite.
-import { C, E, F, FC, FE, HL, L, P, SHADOW, animals, items, BLD, KINDS } from '../kit.js';
-import { house2 } from '../buildings2.js';
+import { C, E, F, FC, FE, HL, L, P, R, SHADOW, animals, items, BLD, KINDS } from '../kit.js';
+import { scaffold, grey, greyD, subAny } from '../buildings.js';
 import { leg, eye } from '../animals.js';
 import { milkB } from '../items2.js';
 
@@ -225,89 +225,141 @@ Object.assign(items, {
 });
 export const NORD_BEASTS_ART = ['reindeer', 'muskox', 'ptarmigan'];
 
-// ======================= le chapitre 24 : l'étable de rondins =======================
-const NB2 = {
-    northStable: {
-        cfg: { w: 46, h: 20, wall: '#9a6a3e', roof: '#e8f0f6', sign: ['item', 'reindeerMilk'] },
-        st: {
-            roof: 'gable',
-            tex: 'planks',
-            snow: true,
-            door: 'plain',
-            wins: [12, 36],
-            // des bois de renne cloués au pignon, une botte de foin devant
-            props: ({ x0, x1, ruin }) =>
-                ruin
-                    ? ''
-                    : L(
-                          `M${(x0 + x1) / 2 - 6} 52 Q${(x0 + x1) / 2 - 10} 46 ${(x0 + x1) / 2 - 9} 41 M${(x0 + x1) / 2 - 9} 46 L${(x0 + x1) / 2 - 13} 44`,
-                          1.8,
-                          '#dcc9a0',
-                      ) +
-                      L(
-                          `M${(x0 + x1) / 2 + 6} 52 Q${(x0 + x1) / 2 + 10} 46 ${(x0 + x1) / 2 + 9} 41 M${(x0 + x1) / 2 + 9} 46 L${(x0 + x1) / 2 + 13} 44`,
-                          1.8,
-                          '#dcc9a0',
-                      ) +
-                      E(x1 + 8, 82, 7, 5, '#d9b84a', 0, 1.8) +
-                      L(`M${x1 + 3} 80 L${x1 + 13} 84 M${x1 + 3} 84 L${x1 + 13} 80`, 1, '#a88a2a'),
-            noFlowers: true,
-        },
-    },
-};
-for (const [id, d] of Object.entries(NB2)) {
-    BLD[id] = { ...d.cfg, st: d.st, kind: 'h2_' + id };
-    KINDS['h2_' + id] = st => house2(BLD[id], st);
-}
-
-// ======================= 1.52.1 : le relais des traîneaux et le marché de glace =======================
-const ICE = '#bfe4f2',
-    ICED = '#7fb8d4';
-// un traîneau de bois (pour le relais) : deux patins relevés, une caisse, des brancards
+// ======================= le chapitre 24 : l'étable de rondins, le relais et le marché de glace =======================
+const ICE = '#bfe6f7',
+    ICED = '#7ab8d8',
+    SNOWROOF = '#eff6fb';
+// un traîneau de bois (pour le relais) : deux patins relevés, caisse bouleau & liseré rouge
 const sledProp = (x, y, k = 1) =>
     `<g transform="translate(${x} ${y}) scale(${k})">` +
-    L('M-12 8 Q-16 8 -16 4 M-12 8 L12 8 Q16 8 16 4', 3, '#5e3a1e') +
-    P('M-11 -2 L11 -2 L9 6 L-9 6Z', '#a8693a', 1.6) +
-    L('M-11 -2 L-17 -6 M11 -2 L17 -6', 1.6, '#5e3a1e') +
+    L('M-12 8 Q-16 8 -16 4 M-12 8 L12 8 Q16 8 16 4', 2.8, '#3a2618') +
+    P('M-11 -3 L11 -3 L9 6 L-9 6Z', '#ecc982', 1.6) +
+    L('M-10 1 L10 1', 2, '#c8453a') +
+    L('M-11 -3 L-17 -7 M11 -3 L17 -7', 1.6, '#5e3a1e') +
     `</g>`;
 const iceBlock = (x, y, w, h) =>
     P(`M${x} ${y} L${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h}Z`, ICE, 1.6) +
-    F(`M${x + 1.5} ${y + 1.5} L${x + w * 0.45} ${y + 1.5} L${x + 1.5} ${y + h * 0.6}Z`, '#fff', 0.7) +
-    L(`M${x + w * 0.6} ${y + 2} L${x + w * 0.4} ${y + h - 2}`, 0.8, ICED);
-const NB3 = {
-    northSled: {
-        cfg: { w: 40, h: 18, wall: '#9a6a3e', roof: '#e8f0f6', sign: ['ui', 'noTraineau'] },
-        st: {
-            roof: 'chalet',
-            tex: 'planks',
-            snow: true,
-            door: 'plain',
-            wins: [10],
-            props: ({ x1, ruin }) => (ruin ? '' : sledProp(x1 + 12, 80, 0.9)),
-            noFlowers: true,
-        },
+    F(`M${x + 1.5} ${y + 1.5} L${x + w * 0.48} ${y + 1.5} L${x + 1.5} ${y + h * 0.65}Z`, '#fff', 0.72) +
+    L(`M${x + w * 0.62} ${y + 2} L${x + w * 0.42} ${y + h - 2}`, 0.9, ICED);
+
+const NB_ALL = {
+    // L'étable de rondins : grande étable boréale à double porte, bois de renne au pignon & botte de foin
+    northStable(s) {
+        const ruin = s === 0;
+        const w = ruin ? grey : '#9a653a',
+            wd = ruin ? greyD : '#6d4423';
+        let o =
+            SHADOW(50, 87, 44, 3.5) +
+            // murs en rondins empilés pleine taille
+            R(14, 48, 72, 38, 2, w) +
+            [56, 64, 72, 80].map(y => L(`M12 ${y} L88 ${y}`, 1.3, wd)).join('') +
+            // toit grange enneigé
+            P('M8 50 L50 22 L92 50Z', ruin ? greyD : '#5e3a1e') +
+            (ruin ? '' : P('M8 49 L50 21 L92 49 Q76 53 62 47 Q46 53 32 47 Q18 53 8 49Z', SNOWROOF, 1.8)) +
+            // grande double porte de grange en X
+            R(36, 56, 28, 30, 1.5, ruin ? '#5e5548' : '#7a4a24', 1.8) +
+            L('M50 56 L50 86 M36 56 L50 86 M50 56 L36 86 M50 56 L64 86 M64 56 L50 86', 1.3, ruin ? greyD : '#4f2e15') +
+            // deux petites fenêtres d'étable
+            R(19, 58, 12, 11, 1.5, ruin ? '#5e5548' : '#ffe08a', 1.6) +
+            R(69, 58, 12, 11, 1.5, ruin ? '#5e5548' : '#ffe08a', 1.6);
+        if (!ruin) {
+            o +=
+                // bois de renne bien contrastés au pignon
+                L('M44 43 Q37 36 39 29 M39 36 L34 34 M56 43 Q63 36 61 29 M61 36 L66 34', 3.4, '#5e3a1e') +
+                L('M44 43 Q37 36 39 29 M39 36 L34 34 M56 43 Q63 36 61 29 M61 36 L66 34', 1.8, '#e8d4aa') +
+                C(50, 43, 6.5, '#fff', 1.6) +
+                subAny('item', 'reindeerMilk', 44.5, 37.5, 11);
+        }
+        if (s === 2) {
+            // petite clôture bois à gauche + botte de foin roulée à droite
+            o +=
+                L('M4 76 L16 76 M4 81 L16 81 M7 72 L7 86 M13 72 L13 86', 1.8, '#6d4423') +
+                P('M76 74 L88 74 A4.5 5.5 0 0 1 88 85 L76 85 A4.5 5.5 0 0 1 76 74Z', '#dfa73c', 1.5) +
+                E(88, 79.5, 4.5, 5.5, '#f6d87e', 0, 1.5) +
+                C(88, 79.5, 2, 'none', 1);
+        }
+        if (s === 1) o += scaffold(14, 44, 86);
+        return o;
     },
-    northIce: {
-        cfg: { w: 42, h: 17, wall: '#c9a06a', roof: '#dfeaf2', sign: ['item', 'cloudberry'] },
-        st: {
-            roof: 'gable',
-            tex: 'planks',
-            snow: true,
-            door: 'plain',
-            wins: [],
-            // des blocs de glace et un auvent d'étal
-            props: ({ x0, x1, ruin }) =>
-                ruin
-                    ? ''
-                    : iceBlock(x0 - 14, 74, 9, 10) +
-                      iceBlock(x0 - 14, 64, 9, 10) +
-                      iceBlock(x1 + 6, 76, 10, 8) +
-                      L(`M${x0 - 16} 64 L${x0 - 16} 86`, 2, '#5e3a1e'),
-            noFlowers: true,
-        },
+    // Le relais des traîneaux : refuge d'étape nordique à auvent, lanterne dorée & grand traîneau devant
+    northSled(s) {
+        const ruin = s === 0;
+        const w = ruin ? grey : '#a26a3d',
+            wd = ruin ? greyD : '#6b4222';
+        let o =
+            SHADOW(50, 87, 45, 3.5) +
+            // bâtiment du relais en rondins
+            R(14, 44, 58, 42, 2, w) +
+            [52, 60, 68, 76].map(y => L(`M12 ${y} L74 ${y}`, 1.2, wd)).join('') +
+            // auvent latéral pour abriter les attelages
+            R(72, 54, 18, 32, 1.5, ruin ? '#6d6457' : '#52341c') +
+            R(86, 54, 5, 32, 1, w) +
+            // grand toit enneigé asymétrique
+            P('M6 46 L44 20 L94 54 L94 57 L6 49Z', ruin ? greyD : '#5e3a1e') +
+            (ruin ? '' : P('M6 45 L44 19 L94 53 Q74 56 58 46 Q34 50 6 45Z', SNOWROOF, 1.8)) +
+            // porte & fenêtre chaleureuse
+            R(24, 60, 14, 26, 1.5, ruin ? '#5e5548' : '#6b4222', 1.8) +
+            R(44, 54, 18, 13, 1.5, ruin ? '#5e5548' : '#ffd872', 1.8) +
+            (ruin ? '' : L('M53 54 L53 67 M44 60.5 L62 60.5', 1.2, '#5e3a1e'));
+        if (!ruin) {
+            // lanterne suspendue + enseigne traîneau
+            o +=
+                L('M80 56 L80 62', 1.4, '#3a2618') +
+                C(80, 65, 3.2, '#ffe066', 1.4) +
+                C(44, 34, 7.5, '#fff', 1.8) +
+                subAny('ui', 'noTraineau', 37.5, 27.5, 13);
+        }
+        if (s === 2) {
+            o += sledProp(74, 81, 1.12);
+        }
+        if (s === 1) o += scaffold(14, 42, 86);
+        return o;
+    },
+    // Le marché de glace : étal polaire sculpté en blocs de glace cristalline sous auvent rayé
+    northIce(s) {
+        const ruin = s === 0;
+        const wood = ruin ? grey : '#9e683b',
+            stripe1 = ruin ? greyD : '#4b92c8',
+            stripe2 = ruin ? grey : '#f2f9fd';
+        let o =
+            SHADOW(50, 87, 44, 3.5) +
+            // poteaux bois de la halle
+            R(14, 36, 6, 50, 1.2, wood) +
+            R(80, 36, 6, 50, 1.2, wood) +
+            // grand comptoir en blocs de glace taillés
+            (ruin
+                ? R(16, 62, 68, 24, 2, grey)
+                : iceBlock(16, 62, 22, 24) + iceBlock(38, 62, 24, 24) + iceBlock(62, 62, 22, 24)) +
+            // tablette bois sur le comptoir
+            R(12, 58, 76, 5, 1.5, ruin ? greyD : '#d6a468') +
+            // auvent rayé bleu-glacier / neige
+            P('M6 38 L16 18 L84 18 L94 38Z', stripe1) +
+            (ruin
+                ? ''
+                : P('M22 38 L28 18 L40 18 L36 38Z', stripe2, 1.4) +
+                  P('M52 38 L54 18 L66 18 L68 38Z', stripe2, 1.4) +
+                  P('M14 19 L86 19 Q72 13 50 15 Q28 13 14 19Z', SNOWROOF, 1.5));
+        if (s === 2) {
+            // blocs de glace empilés sur le côté + étalage de baies & enseigne
+            o +=
+                iceBlock(6, 74, 12, 12) +
+                iceBlock(82, 74, 12, 12) +
+                iceBlock(84, 63, 10, 11) +
+                // caisses sur l'étal
+                R(22, 48, 16, 10, 1.5, '#c98e4e', 1.5) +
+                FC(27, 50, 2.2, '#f0a02c') +
+                FC(32, 50, 2.2, '#f4ba42') +
+                R(62, 48, 16, 10, 1.5, '#c98e4e', 1.5) +
+                FC(67, 50, 2.2, '#d63a4a') +
+                FC(72, 50, 2.2, '#e85260') +
+                C(50, 29, 7.5, '#fff', 1.8) +
+                subAny('item', 'cloudberry', 43.5, 22.5, 13);
+        }
+        if (s === 1) o += scaffold(14, 36, 86);
+        return o;
     },
 };
-for (const [id, d] of Object.entries(NB3)) {
-    BLD[id] = { ...d.cfg, st: d.st, kind: 'h2_' + id };
-    KINDS['h2_' + id] = st => house2(BLD[id], st);
+for (const [id, fn] of Object.entries(NB_ALL)) {
+    BLD[id] = { kind: 'n_' + id };
+    KINDS['n_' + id] = fn;
 }

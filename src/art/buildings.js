@@ -283,22 +283,82 @@ Object.assign(KINDS, {
         return o;
     },
     shipyard(s) {
-        let o = SHADOW(50, 87, 40, 3) + L('M14 86 L14 30 M86 86 L86 30 M14 30 L86 30', 4, s === 0 ? greyD : '#8b5a2b');
-        o += P('M24 70 Q50 84 76 70 L72 58 L28 58Z', s === 0 ? grey : '#c8453a') + L('M30 62 L70 62', 1.4, s === 0 ? greyD : '#8e2c22');
-        if (s === 2) o += L('M50 58 L50 34', 2.4) + P('M50 36 L66 54 L50 54Z', '#f7f3ea', 1.6) + C(80, 82, 2.4, '#ffd23f', 1.4);
-        if (s === 1) o += scaffold(24, 50, 76);
+        const ruin = s === 0;
+        const wood = ruin ? grey : '#a8693a',
+            woodD = ruin ? greyD : '#6d4423',
+            hull = ruin ? grey : '#c8453a',
+            hullD = ruin ? greyD : '#8e2c22';
+        let o =
+            F('M0 74 Q50 68 100 74 L100 90 L0 90Z', '#5aa9e6') +
+            L('M8 82 Q18 79 28 82 M68 84 Q78 81 88 84', 1.3, '#bfe6fb') +
+            // cale inclinée en bois & berceau
+            P('M6 86 L6 66 L78 76 L78 86Z', ruin ? greyD : '#c9b392') +
+            L('M10 68 L74 77', 1.6, woodD) +
+            // grand portique de chantier avec entretoises & palan
+            R(12, 20, 6, 60, 1.2, wood) +
+            R(82, 20, 6, 60, 1.2, wood) +
+            P('M8 22 L50 8 L92 22 L92 27 L8 27Z', ruin ? greyD : '#3f6fb5') +
+            L('M18 32 L28 24 M82 32 L72 24', 2.4, woodD) +
+            L('M50 26 L50 38', 1.6, ruin ? greyD : '#5e5548') +
+            C(50, 39, 3, ruin ? grey : '#ffd23f', 1.5);
+        // coque de bateau sur cales
+        o +=
+            R(30, 68, 6, 8, 1, woodD, 1.4) +
+            R(62, 70, 6, 8, 1, woodD, 1.4) +
+            P('M22 68 Q50 80 78 68 L74 56 L26 56Z', hull) +
+            L('M26 62 Q50 68 74 62', 1.6, ruin ? greyD : '#f7f3ea') +
+            L('M28 65 L72 65', 1.2, hullD);
+        if (s === 2) {
+            o +=
+                // cabine, mât & grande voile
+                R(34, 46, 16, 10, 1.5, '#f7f3ea', 1.8) +
+                C(42, 51, 2.4, '#bfe6fb', 1.2) +
+                L('M54 56 L54 30', 2.4, '#5e3a1e') +
+                P('M55 32 Q69 42 71 53 L55 53Z', '#fff9ea', 1.6) +
+                // pile de planches & bouée
+                R(76, 68, 16, 4, 1, '#d9a066', 1.4) +
+                R(78, 64, 12, 4, 1, '#e6b87a', 1.4) +
+                C(20, 56, 4, '#e2412f', 1.4) +
+                C(20, 56, 1.6, '#fff', 1);
+        }
+        if (s === 1) o += scaffold(22, 46, 78);
         return o;
     },
     cablecar(s) {
-        let o = SHADOW(50, 87, 30, 3) + L('M0 20 L100 70', 1.8, s === 0 ? greyD : '#3a2618');
-        o += R(8, 20, 14, 66, 2, s === 0 ? grey : '#8f9aa6') + R(78, 58, 14, 28, 2, s === 0 ? grey : '#8f9aa6');
-        if (s !== 0)
+        const ruin = s === 0;
+        const wall = ruin ? grey : '#f3e7d0',
+            roof = ruin ? greyD : '#7a4a2a',
+            steel = ruin ? greyD : '#6b7a8c';
+        let o =
+            SHADOW(50, 87, 42, 3) +
+            // câbles porteur & tracteur
+            L('M18 22 L92 50', 1.8, ruin ? greyD : '#3a2618') +
+            L('M18 27 L92 55', 1.1, steel) +
+            // pylône treillis à droite
+            P('M76 86 L82 44 L88 44 L94 86Z', ruin ? '#b9ad9a' : '#8fa0b2') +
+            L('M78 76 L92 76 M80 64 L90 64 M81 54 L89 54 M79 76 L89 64 M91 76 L81 64', 1.3, steel) +
+            R(78, 42, 14, 5, 1.5, steel, 1.6) +
+            C(80, 48, 2.6, ruin ? grey : '#ffd23f', 1.2) +
+            C(90, 48, 2.6, ruin ? grey : '#ffd23f', 1.2) +
+            // gare de départ alpine en pierre & bois à gauche
+            R(6, 56, 26, 30, 1.5, ruin ? greyD : '#b8b0a0') +
+            R(6, 28, 26, 30, 1.5, wall) +
+            P('M2 30 L19 14 L36 30Z', roof) +
+            R(14, 66, 10, 20, 1.5, ruin ? '#5e5548' : '#5e3a1e', 1.8) +
+            R(11, 36, 16, 10, 1.5, ruin ? '#5e5548' : '#bfe6fb', 1.6) +
+            L('M19 36 L19 46', 1.2);
+        if (!ruin) {
+            // chariot & cabine panoramique rouge/crème
             o +=
-                L('M50 46 L50 52', 2) +
-                R(40, 52, 20, 16, 3, s === 2 ? '#e2412f' : '#c9c2b8') +
-                R(43, 55, 6, 6, 1, '#bfe6fb', 1.2) +
-                R(51, 55, 6, 6, 1, '#bfe6fb', 1.2);
-        if (s === 1) o += scaffold(30, 50, 70);
+                L('M55 36 L55 48', 2.2, '#3a2618') +
+                R(49, 34, 12, 4, 1.5, steel, 1.4) +
+                R(42, 48, 26, 20, 4, s === 2 ? '#d94235' : '#c9c2b8') +
+                R(42, 48, 26, 9, 3, s === 2 ? '#fff7e6' : '#d8d0c2') +
+                R(45, 51, 9, 7, 1.2, '#bfe6fb', 1.3) +
+                R(56, 51, 9, 7, 1.2, '#bfe6fb', 1.3) +
+                L('M42 58 L68 58', 1.5, '#ffd23f');
+        }
+        if (s === 1) o += scaffold(26, 46, 74);
         return o;
     },
 });
@@ -314,16 +374,55 @@ Object.assign(BLD, {
 
 Object.assign(KINDS, {
     crayere(s) {
-        const chalk = s === 0 ? grey : '#f3ede0',
-            dark = s === 0 ? '#5e5548' : '#3a2618';
-        let o = SHADOW(50, 87, 42, 3) + P('M4 88 Q10 40 50 34 Q90 40 96 88Z', chalk);
-        o += L('M18 70 Q24 60 30 66 M70 60 Q76 52 84 58 M40 48 Q46 44 52 46', 1.4, s === 0 ? greyD : '#d8d0c2');
-        o += P('M36 88 L36 68 Q36 54 50 54 Q64 54 64 68 L64 88Z', dark);
-        if (s === 0) o += L('M38 66 L62 84 M62 66 L38 84', 3, '#a8693a');
-        else o += `<g transform="translate(40 60) scale(.32)">${ui.riddle()}</g>`;
-        if (s === 2)
-            o += `<g transform="translate(70 30) scale(.3)">${items.champagne()}</g>` + C(22, 84, 2.6, '#ffd23f', 1.2) + C(80, 84, 2.6, '#f6a5b5', 1.2);
-        if (s === 1) o += scaffold(32, 54, 68);
+        const ruin = s === 0;
+        const chalk = ruin ? grey : '#f3ede0',
+            chalkS = ruin ? greyD : '#dfd6c2',
+            grass = ruin ? '#8f9682' : '#7ac454';
+        let o =
+            SHADOW(50, 87, 45, 3) +
+            // coteau de craie blanche surmonté d'herbe & vignes
+            P('M4 86 Q10 38 50 32 Q90 38 96 86Z', chalk) +
+            P('M12 48 Q50 28 88 48 Q74 34 50 32 Q26 34 12 48Z', grass, 1.8) +
+            L('M18 66 Q26 58 32 64 M68 62 Q76 54 84 60', 1.3, chalkS);
+        // ceps de vigne sur le haut du coteau
+        if (!ruin) {
+            o += [26, 40, 60, 74]
+                .map(
+                    x =>
+                        L(`M${x} 38 L${x} 26`, 1.4, '#6d4423') +
+                        C(x, 26, 4, '#549c3a', 1.2) +
+                        FC(x - 1.5, 29, 1.2, '#7d3b8f') +
+                        FC(x + 1.5, 29, 1.2, '#7d3b8f'),
+                )
+                .join('');
+        }
+        // portail en pierre taillée & voûte de cave
+        o +=
+            P('M29 86 L29 63 Q29 45 50 45 Q71 45 71 63 L71 86Z', ruin ? greyD : '#cfc5b0') +
+            P('M35 86 L35 64 Q35 51 50 51 Q65 51 65 64 L65 86Z', ruin ? '#5e5548' : '#3d281a') +
+            // claveaux autour de l'arche
+            L('M32 64 L36 64 M64 64 L68 64 M37 52 L40 55 M63 52 L60 55 M50 45 L50 51', 1.3, '#8f8470');
+        if (ruin) {
+            o += L('M37 64 L63 82 M63 64 L37 82', 3, '#a8693a');
+        } else {
+            // lueur chaude intérieure + pupitre / tonneaux
+            o +=
+                FE(50, 72, 12, 11, '#ffd466', 0.24) +
+                `<g transform="translate(39 58) scale(.34)">${ui.riddle()}</g>` +
+                // grille fer forgé entrouverte sur les côtés
+                L('M39 56 L39 86 M61 56 L61 86', 1.5, '#2b2520');
+        }
+        if (s === 2) {
+            o +=
+                // tonneaux & enseigne champagne sur la clé de voûte
+                C(50, 43, 7, '#fff', 1.8) +
+                subAny('item', 'champagne', 44, 37, 12) +
+                R(16, 74, 11, 12, 2.5, '#a8693a', 1.6) +
+                L('M16 78 L27 78 M16 82 L27 82', 1.2, '#5e3a1e') +
+                R(73, 74, 11, 12, 2.5, '#a8693a', 1.6) +
+                L('M73 78 L84 78 M73 82 L84 82', 1.2, '#5e3a1e');
+        }
+        if (s === 1) o += scaffold(28, 48, 72);
         return o;
     },
 });
