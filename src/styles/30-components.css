@@ -243,8 +243,12 @@ button.card {
     margin-bottom: 8px;
 }
 .card.locked {
-    filter: saturate(0.4);
-    opacity: 0.75;
+    background: linear-gradient(180deg, #f3ecda 0%, #e7dec8 100%);
+    opacity: 1;
+}
+.card.locked > * {
+    filter: saturate(0.42);
+    opacity: 0.78;
 }
 .card.away {
     opacity: 0.9;

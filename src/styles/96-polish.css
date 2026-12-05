@@ -464,11 +464,12 @@ html.night .field::before {
 /* Carte de la Maison : vrai petit décor de jardin et halo chaud la nuit */
 .farmyard {
     background:
-        linear-gradient(180deg, rgba(220, 244, 255, 0.55) 0 46%, rgba(162, 218, 118, 0.36) 46% 100%),
-        linear-gradient(#fffbee, var(--paper));
+        radial-gradient(ellipse 90px 44px at 36px 50%, rgba(164, 218, 114, 0.34), transparent 76%),
+        linear-gradient(180deg, #fffdf5 0%, #f9efd8 66%, #eef2d6 100%);
     box-shadow:
         0 4px 0 var(--wood-d),
-        inset 0 2px 0 rgba(255, 255, 255, 0.7);
+        inset 0 2px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -3px 0 rgba(138, 108, 66, 0.12);
     transition: transform 0.08s ease;
 }
 
@@ -484,6 +485,22 @@ html.night .field::before {
 
 html.night .farmyard .yard-house {
     filter: drop-shadow(0 0 10px rgba(255, 214, 102, 0.65)) drop-shadow(0 3px 0 rgba(58, 38, 24, 0.35));
+}
+
+/* Barre d'outils : plateau en bois chaleureux avec léger relief */
+#toolbar .tools {
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 248, 224, 0.06) 0 18px,
+            rgba(92, 56, 28, 0.05) 18px 36px
+        ),
+        linear-gradient(180deg, #f0d7a6 0%, #dfc088 100%);
+    box-shadow:
+        0 5px 0 var(--wood-d),
+        0 10px 18px rgba(58, 38, 24, 0.2),
+        inset 0 2px 0 rgba(255, 250, 232, 0.62),
+        inset 0 -3px 0 rgba(122, 80, 42, 0.18);
 }
 
 /* Bandeaux À faire & Objectif : plus nets et tactiles */

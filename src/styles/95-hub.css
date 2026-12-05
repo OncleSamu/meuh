@@ -170,20 +170,33 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 3px;
+    gap: 2px 5px;
     font-size: 0.72rem;
     color: var(--ink-l, #7a5a3a);
 }
 .srow-main small .ico {
     width: 13px;
     height: 13px;
+    flex: none;
+}
+.srow-main small .in,
+.srow-main small .out,
+.srow-main small .meta-it {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
 }
 .srow-main small .in {
     color: #3f8f2e;
     font-weight: 800;
 }
+.srow-main small .out {
+    color: #8c633b;
+}
 .srow-main small .st {
     color: var(--ink);
+    white-space: nowrap;
 }
 .srow-btns {
     display: flex;

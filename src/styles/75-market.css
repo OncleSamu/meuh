@@ -791,13 +791,15 @@ button.bgood {
 /* 1.185 : refonte du Marché (lot ×10/×50, revente graines, places enclos, cadenas rapide, bandeaux compacts) */
 .shop-bulk {
     display: inline-flex;
+    align-self: flex-start;
     align-items: center;
     gap: 6px;
     margin: 2px 0 6px;
-    padding: 2px 6px 2px 10px;
+    padding: 3px 6px 3px 11px;
     border: 2px solid var(--ink);
     border-radius: 999px;
     background: var(--paper-l, #fff7e0);
+    box-shadow: 0 2px 0 rgba(58, 38, 24, 0.22);
     font-size: 0.76rem;
     font-weight: 800;
     color: var(--ink);

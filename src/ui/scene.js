@@ -41,10 +41,20 @@ export function updateScene() {
     const scene = byId('scene');
     const g = weather().gray;
     const tint = c => (g > 0 ? mix(c, '#7d8894', g) : g < 0 ? mix(c, '#ffb46b', -g) : c);
+    // Nuance saisonnière subtile en journée pour harmoniser le ciel avec le paysage
+    const dayW = h < 5.5 || h >= 20.5 ? 0 : h < 7.5 ? (h - 5.5) / 2 : h > 18.5 ? (20.5 - h) / 2 : 1;
+    const sId = season().id;
+    const sTint = (c, isBot) => {
+        if (dayW <= 0) return c;
+        if (sId === 'hiver') return mix(c, isBot ? '#e6f4fd' : '#74b4e6', (isBot ? 0.28 : 0.16) * dayW);
+        if (sId === 'automne') return mix(c, isBot ? '#fce6c2' : '#85b2d6', (isBot ? 0.22 : 0.1) * dayW);
+        if (sId === 'printemps') return mix(c, isBot ? '#edf8ff' : '#73c6f2', (isBot ? 0.16 : 0.08) * dayW);
+        return c;
+    };
     // 1.44 : le ciel ne se repeint que s'il a changé ; un fondu seulement pour un vrai saut (la météo),
     // sinon le fondu tournerait sans arrêt et repeindrait tout l'écran à chaque image
-    const top = tint(mix(t0, t1, t)),
-        bot = tint(mix(b0, b1, t));
+    const top = tint(sTint(mix(t0, t1, t), false)),
+        bot = tint(sTint(mix(b0, b1, t), true));
     if (top + bot !== lastSky) {
         const jump = lastSky && Math.max(...hex(top).map((v, k) => Math.abs(v - hex(lastSky.slice(0, 7))[k]))) > 12;
         if (jump) fadeUntil = Date.now() + 1300;

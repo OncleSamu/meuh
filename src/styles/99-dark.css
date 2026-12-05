@@ -60,6 +60,9 @@ html.dark .farmyard {
         0 3px 0 #120b06,
         inset 0 1px 0 rgba(255, 232, 190, 0.1);
 }
+html.dark .card.locked {
+    background: linear-gradient(180deg, #32261c 0%, #271d15 100%);
+}
 html.dark .me-panel {
     background: rgba(255, 255, 255, 0.04);
     border-color: rgba(242, 228, 200, 0.22);

@@ -208,7 +208,7 @@ function seeds() {
                 (needed.has(i.id) ? '<span class="need-dot">Commande</span>' : '') + sellBack;
             return {
                 html: `<div class="srow"><span class="srow-art">${art('seed', i.id)}</span><div class="srow-main"><b>${i.seedName}</b>
-                    <small>${ico(['ui', 'clock'])}${formatDuration(i.time / sm)} · ${ico(['ui', 'coin'])}${fmt(G.sellPrice(i.id))}${soil ? ` · ${ico(['ui', SOILS[soil].icon])}` : ''}${i.seasons ? ` · <span class="${inS ? 'in' : 'out'}">${ico(['ui', SEASONS.find(sv => sv.id === i.seasons[0]).icon])}${inS ? 'de saison' : 'hors saison'}</span>` : ''}${st ? ` · <b class="st">${fmt(st)} en stock</b>` : ''}${i.ghOnly ? ' · serre' : ''}</small>${badges ? `<div class="srow-tags">${badges}</div>` : ''}</div>
+                    <small><span class="meta-it">${ico(['ui', 'clock'])}${formatDuration(i.time / sm)}</span><span class="meta-it">${ico(['ui', 'coin'])}${fmt(G.sellPrice(i.id))}</span>${soil ? `<span class="meta-it">${ico(['ui', SOILS[soil].icon])}</span>` : ''}${i.seasons ? `<span class="${inS ? 'in' : 'out'}">${ico(['ui', SEASONS.find(sv => sv.id === i.seasons[0]).icon])}${inS ? 'de saison' : 'hors saison'}</span>` : ''}${st ? `<b class="st">${fmt(st)} en stock</b>` : ''}${i.ghOnly ? '<span class="meta-it">serre</span>' : ''}</small>${badges ? `<div class="srow-tags">${badges}</div>` : ''}</div>
                     <div class="srow-btns">${btns}</div></div>`,
                 locked,
                 lvl: i.reqLvl,
