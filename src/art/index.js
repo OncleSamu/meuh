@@ -122,6 +122,7 @@ import './retouches/recoltes-champs.js';
 import './retouches/recoltes-champs2.js';
 import './retouches/artisan-phase1.js';
 import './retouches/artisan-phase2.js';
+import './retouches/artisan-phase3.js';
 
 export const SPR = {
     farmhouse(l, roof) {

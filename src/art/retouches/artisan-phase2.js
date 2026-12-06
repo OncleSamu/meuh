@@ -1,21 +1,11 @@
-// Phase 2 des produits transformés : 48 icônes phares de Cuisine, Pâtisserie, Confiserie, Chocolaterie & Pizzeria.
+// Phase 2 des produits transformés : 44 icônes phares de Cuisine, Pâtisserie, Confiserie & Chocolaterie (pizzas conservées d'origine).
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, items, leaf } from '../kit.js';
-
-// Base de pizza napolitaine ronde à croûte alvéolée dorée
-const pizzaBase = (sauceCol = '#dc3226', cheeseCol = '#fae288') =>
-    SHADOW(32, 56, 25, 3.2) +
-    E(32, 37, 26, 17, '#d89238', 0, 2.1) +
-    F('M10 42 C18 52 46 52 54 42 C48 54 16 54 10 42Z', '#a46018', 0.48) +
-    E(32, 36.5, 21.5, 13.5, sauceCol, 0, 1.5) +
-    E(32, 36.5, 19.2, 11.6, cheeseCol, 0, 0) +
-    // découpe discrète en parts
-    L('M12 36.5 L52 36.5 M32 23.5 L32 49.5', 0.9, 'rgba(130,68,20,.25)');
 
 Object.assign(items, {
     // =============== CUISINE — 14 CLASSIQUES ===============
     sauce: () =>
         SHADOW(32, 58, 16, 3) +
-        // pot en verre de sauce tomate maison coiffé d'un couvercle rouge vichy
+        // pot en verre de sauce tomate maison coiffé d'un couvercle vert
         R(16, 20, 32, 37, 9, '#df2c24', 2.1) +
         F('M37 21 L41 21 Q47 21 47 29 L47 48 Q47 56 39 56 L35 56 Q41 50 41 36 Q41 25 37 21Z', '#9e1414', 0.45) +
         F('M20 26 L23.5 26 L23.5 51 L20 51Z', '#fff', 0.4) +
@@ -42,18 +32,19 @@ Object.assign(items, {
 
     jam: () =>
         SHADOW(32, 58, 16, 3) +
-        // pot de confiture de fraises coiffé de tissu vichy rouge noué d'une ficelle
-        R(16, 22, 32, 35, 9, '#d62238', 2.1) +
-        F('M37 23 L41 23 Q47 23 47 30 L47 48 Q47 56 39 56 L35 56 Q41 50 41 37 Q41 26 37 23Z', '#880e20', 0.48) +
-        F('M20 28 L23.5 28 L23.5 51 L20 51Z', '#fff', 0.42) +
-        R(16, 22, 32, 35, 9, 'none', 2.1) +
-        // chapeau vichy rouge et blanc
-        P('M13 21 Q15 11 32 11 Q49 11 51 21 Q46 25 41 22 Q36 25 32 22 Q28 25 23 22 Q18 25 13 21Z', '#fff6f0', 1.95) +
-        L('M20 13 L20 22 M28 11 L28 22 M36 11 L36 22 M44 13 L44 22 M15 17 L49 17', 1.6, '#e2343c') +
-        L('M17 22 Q32 25 47 22', 2.2, '#c89a56') +
-        R(21, 34, 22, 15, 2.5, '#fffdf6', 1.55) +
-        P('M32 37 C28 37 27 40 28 43 C29 45 31 46 32 46 C33 46 35 45 36 43 C37 40 36 37 32 37Z', '#e42638', 1.1) +
-        FC(32, 37, 1.5, '#44a038'),
+        // pot de confiture de fraises rubis avec couvercle biseauté laqué rouge, liseré crème et ficelle dorée
+        R(16, 21, 32, 36, 9, '#d62238', 2.1) +
+        F('M37 22 L41 22 Q47 22 47 30 L47 48 Q47 56 39 56 L35 56 Q41 50 41 37 Q41 26 37 22Z', '#880e20', 0.48) +
+        F('M20 27 L23.5 27 L23.5 51 L20 51Z', '#fff', 0.45) +
+        R(16, 21, 32, 36, 9, 'none', 2.1) +
+        // couvercle bombé élégant rouge cerise avec col doré soigné
+        R(14, 12, 36, 9.5, 4, '#e43a44', 2) +
+        F('M36 12.5 L46 12.5 Q49.5 12.5 49.5 16.5 L49.5 18 Q49.5 21 46 21 L36 21Z', '#a81c28', 0.42) +
+        HL(24, 15.2, 6.5, 1.3, 0, 0.55) +
+        R(16.5, 19.8, 31, 3.6, 1.4, '#e8c474', 1.4) +
+        R(21, 33, 22, 15.5, 2.5, '#fffdf6', 1.55) +
+        P('M32 36.5 C28 36.5 27 39.5 28 42.5 C29 44.5 31 45.5 32 45.5 C33 45.5 35 44.5 36 42.5 C37 39.5 36 36.5 32 36.5Z', '#e42638', 1.15) +
+        FC(32, 36.5, 1.6, '#44a038'),
 
     soup: () =>
         SHADOW(32, 57, 22, 3) +
@@ -643,54 +634,4 @@ Object.assign(items, {
             one(32, 31, 11)
         );
     },
-
-    // =============== PIZZERIA — 4 PIZZAS EMBLÉMATIQUES ===============
-    pizza: () =>
-        pizzaBase('#dc3226', '#fae284') +
-        // mozzarella fondante + rondelles de tomate + feuilles de basilic frais
-        E(22, 34, 4.8, 3, '#fffdf6', -10, 1.2) +
-        E(41, 34, 4.8, 3, '#fffdf6', 12, 1.2) +
-        E(32, 42, 5, 3, '#fffdf6', 0, 1.2) +
-        E(29, 32, 4.4, 2.8, '#e23026', 0, 1.1) +
-        E(39, 41, 4.2, 2.6, '#e23026', 8, 1.1) +
-        leaf(24, 40, 9, -135, '#3c9a38', 0.48) +
-        leaf(36, 33, 9, -40, '#4eb046', 0.48) +
-        leaf(44, 38, 8, -25, '#3c9a38', 0.48),
-
-    pizzaVeggie: () =>
-        pizzaBase('#d83226', '#fae07e') +
-        // légumes colorés : poivrons, courgettes, champignons et olives noires
-        E(22, 33, 4.2, 2.6, '#58b442', -10, 1.15) +
-        E(41, 34, 4.2, 2.6, '#58b442', 12, 1.15) +
-        E(32, 42, 4.2, 2.6, '#f69820', 0, 1.15) +
-        E(26, 40, 3.8, 2.5, '#e8dac2', -8, 1.1) +
-        E(37, 31, 3.8, 2.5, '#e8dac2', 10, 1.1) +
-        C(31, 34, 2.6, '#2d2428', 1.1) +
-        C(43, 40, 2.6, '#2d2428', 1.1) +
-        C(19, 39, 2.6, '#2d2428', 1.1),
-
-    pizzaReine: () =>
-        pizzaBase('#dc3226', '#fae284') +
-        // jambon rosé, champignons tranchés, olives noires et origan
-        R(18, 31, 8, 4.5, 2, '#f28c92', 1.2) +
-        R(36, 32, 8, 4.5, 2, '#f28c92', 1.2) +
-        R(28, 40, 8, 4.5, 2, '#f28c92', 1.2) +
-        E(31, 32, 4, 2.6, '#e6d6bc', 0, 1.15) +
-        E(22, 40, 4, 2.6, '#e6d6bc', -10, 1.15) +
-        E(42, 39, 4, 2.6, '#e6d6bc', 10, 1.15) +
-        C(35, 38, 2.4, '#2d2428', 1.1) +
-        C(25, 36, 2.2, '#2d2428', 1.1),
-
-    calzone: () =>
-        SHADOW(32, 57, 25, 3.2) +
-        L('M27 21 Q25 16 28 12 M37 21 Q35 16 38 12', 1.6, '#c4ced8') +
-        // chausson calzone bien doré à bord torsadé et coulure de sauce tomate
-        P('M9 47 C9 25 22 19 32 19 C42 19 55 25 55 47 Q32 54 9 47Z', '#e29838', 2.1) +
-        F('M36 20 C48 24 54 34 54 47 Q43 51 32 51 C44 47 46 33 36 20Z', '#b46a18', 0.48) +
-        // ourlet torsadé en bordure basse
-        L('M12 46 Q17 42 22 47 Q27 43 32 48 Q37 43 42 47 Q47 42 52 46', 2, '#b46a18') +
-        // trait de sauce tomate et basilic sur le dessus
-        L('M22 33 Q32 29 42 33', 2.8, '#dc3024') +
-        leaf(33, 30, 9, -35, '#42a03c', 0.48) +
-        HL(24, 27, 4.5, 1.8, -18, 0.55),
 });
