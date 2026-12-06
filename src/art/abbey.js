@@ -94,22 +94,36 @@ Object.assign(readyExtra, {
 // ======================= la malterie =======================
 machines.malthouse = () =>
     SHADOW(32, 60, 28, 3) +
-    // le four à touraille, son toit en pointe et sa fumée
-    R(8, 26, 30, 32, 2, '#d8c8a8') +
-    L('M8 36 L38 36 M8 46 L38 46 M18 26 L18 36 M28 36 L28 46 M18 46 L18 58', 1, 'rgba(58,38,24,.25)') +
-    P('M6 28 L23 8 L40 28Z', '#a8432a') +
-    R(20, 6, 6, 6, 1, '#8b5a2b', 1.8) +
-    L('M23 5 Q20 3 24 1.5', 1.6, '#c8c8c8') +
-    R(16, 44, 14, 14, 6, '#3a2618') +
-    FC(23, 52, 4, '#e8792a', 0.9) +
-    // l'aire de germination et ses grains
-    R(38, 44, 22, 12, 2, '#c08b52') +
-    [42, 46, 50, 54, 44, 48, 52, 56]
+    // fumée douce sortant de la cheminée-pagode (touraille)
+    L('M22 4 Q19 2 23 0.5 M26 5 Q29 2.5 25.5 0.5', 1.5, '#cbd4dc') +
+    // touraille en pierre calcaire d'abbaye
+    R(6, 26, 32, 32, 2.5, '#dfd0b2', 2.4) +
+    F('M31 28 L37 28 L37 57 L31 57Z', '#a49172', 0.35) +
+    L('M7 34 L37 34 M7 42 L37 42 M7 50 L37 50 M16 26 L16 34 M28 26 L28 34 M12 34 L12 42 M24 34 L24 42 M33 42 L33 50', 1.1, 'rgba(58,38,24,.26)') +
+    // toit pyramidal de touraille en tuiles chaudes et lanterneau orientable
+    P('M3 28 L15 11 L29 11 L41 28Z', '#b84c30', 2.4) +
+    L('M10 23 L34 23 M13 17 L31 17', 1.2, '#7d2f1a') +
+    R(18, 6, 8, 6, 1.2, '#9e6234', 1.8) +
+    P('M15 7 L22 3 L29 7Z', '#7a4a24', 1.8) +
+    L('M20 9 L24 9', 1.2, '#3a2618') +
+    // bouche voûtée du four de touraillage avec braises dorées
+    P('M13 58 L13 44 Q22 36 31 44 L31 58Z', '#3a2618', 2.2) +
+    P('M15 58 Q18 49 22 52 Q24 47 28 53 Q29 55 29 58Z', '#f28c24', 1) +
+    F('M18 58 Q20 53 22 55 Q24 52 26 58Z', '#ffe066') +
+    // épis d'orge derrière le bac de germination
+    sub('barley', 41, 18, 20) +
+    // râteau de malteur appuyé contre la touraille
+    L('M42 54 L37 29', 2.2, '#8b5a2b') +
+    L('M34 31 L40 28', 2.2, '#6b4020') +
+    // caisse de germination en bois garnie de grains de malt variés
+    P('M37 44 L60 44 L58 58 L39 58Z', '#b5743e', 2.2) +
+    L('M38 51 L59 51', 1.2, '#7a4a24') +
+    P('M37 44 Q48.5 39 60 44 L59 47 Q48.5 44 38 47Z', '#e4bc68', 1.6) +
+    [41, 45, 49, 53, 43, 47, 51, 55]
         .map((x, k) =>
-            E(x, k < 4 ? 47 : 51, 1.6, 1, [MALTS.maltBlond.color, MALTS.maltAmber.color, MALTS.maltBrown.color, MALTS.maltBlack.color][k % 4], 20, 0.8),
+            E(x, k < 4 ? 43.2 : 45.2, 1.8, 1.05, [MALTS.maltBlond.color, MALTS.maltAmber.color, MALTS.maltBrown.color, MALTS.maltBlack.color][k % 4], 18, 0.8),
         )
-        .join('') +
-    sub('barley', 40, 22, 20);
+        .join('');
 
 // ======================= les icônes =======================
 // une chope moussue

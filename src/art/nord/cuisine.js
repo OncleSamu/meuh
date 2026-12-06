@@ -456,30 +456,100 @@ Object.assign(items, D);
 
 // ---------------- les trois machines ----------------
 Object.assign(machines, {
-    // le poêle-four : une tour de carreaux blancs liserés de bleu, une porte de fonte, un tuyau
+    // le poêle-four nordique (kakelugn) : carreaux de faïence bleus, porte de laiton flambante et bûches de bouleau
     tiledStove: () =>
         SHADOW(32, 60, 26, 3) +
-        R(16, 12, 32, 46, 4, SNOW, 2.6) +
-        [22, 32, 42].map(y => L(`M16 ${y} L48 ${y}`, 1, '#8ab0d0')).join('') +
-        [24, 32, 40].map(x => L(`M${x} 12 L${x} 58`, 1, '#8ab0d0')).join('') +
-        R(22, 34, 20, 18, 3, '#3a3a40', 2) +
-        P('M25 50 Q28 42 32 44 Q34 38 38 44 Q40 46 39 50Z', '#ffa630', 1) +
-        R(26, 6, 12, 8, 2, '#3a3a40', 1.8) +
-        L('M32 6 Q28 2 32 -2', 1.6, 'rgba(255,255,255,.8)') +
-        HL(20, 24, 3, 8, 15, 0.4),
-    // le chaudron de la taïga : un chaudron noir au bout d'une potence, des bûches dessous
+        // fumée douce du conduit
+        L('M32 5 Q29 2.5 32.5 0.5', 1.6, 'rgba(255,255,255,.82)') +
+        // tuyau de fonte supérieur
+        R(27, 4, 10, 7, 1.8, '#4a4e58', 2) +
+        // corniche moulurée en faïence blanche et bleue
+        R(13, 10, 38, 5, 2, '#e4eef6', 2.2) +
+        L('M15 12.5 L49 12.5', 1.5, '#5b8ec4') +
+        // corps de faïence blanche à carreaux vernissés
+        R(15, 15, 34, 34, 2, SNOW, 2.4) +
+        F('M42 16 L48 16 L48 48 L42 48Z', '#b8cde0', 0.45) +
+        [23, 31, 39].map(y => L(`M16 ${y} L48 ${y}`, 1, '#9ab8d6')).join('') +
+        [24, 32, 40].map(x => L(`M${x} 16 L${x} 48`, 1, '#9ab8d6')).join('') +
+        // petits motifs floraux bleu de Delft sur les carreaux supérieurs
+        [
+            [20, 19],
+            [28, 19],
+            [36, 19],
+            [44, 19],
+            [20, 27],
+            [44, 27],
+        ]
+            .map(([x, y]) => FC(x, y, 1.3, '#4c7fb8') + FC(x - 1.5, y, 0.65, '#7aaad8') + FC(x + 1.5, y, 0.65, '#7aaad8'))
+            .join('') +
+        // double porte cintrée de fonte et laiton entrouverte sur les flammes
+        P('M22 44 L22 32 Q22 25 32 25 Q42 25 42 32 L42 44Z', '#3a3d46', 2.2) +
+        P('M24.5 43 L24.5 33 Q24.5 28 32 28 Q39.5 28 39.5 33 L39.5 43Z', '#2b1a10', 1.4) +
+        F('M26 43 Q28 35 31 38 Q33 32 36 38 Q38 40 37.5 43Z', '#f59822') +
+        F('M29 43 Q31 38 32.5 40 Q34 37 35 43Z', '#ffe262') +
+        // barreaux et poignées de laiton
+        L('M32 27 L32 43', 1.4, '#d9a43c') +
+        FC(29.5, 36, 1.1, '#e8be54') +
+        FC(34.5, 36, 1.1, '#e8be54') +
+        // socle inférieur et niche garnie de bûches de bouleau
+        R(12, 47, 40, 11, 2.2, '#e4eef6', 2.4) +
+        L('M13 50 L51 50', 1.4, '#5b8ec4') +
+        P('M20 58 L20 54 Q20 50.5 32 50.5 Q44 50.5 44 54 L44 58Z', '#3a2618', 1.8) +
+        C(25, 55.5, 2.4, '#d9aa6e', 1.3) +
+        C(30, 55.5, 2.4, '#e6be86', 1.3) +
+        C(35, 55.5, 2.4, '#d9aa6e', 1.3) +
+        C(39.5, 55.5, 2.2, '#e6be86', 1.3) +
+        C(27.5, 52.5, 2.1, '#ebe6dc', 1.2) +
+        C(32.5, 52.5, 2.1, '#ebe6dc', 1.2) +
+        C(37, 52.5, 2, '#d9aa6e', 1.2) +
+        HL(18.5, 22, 1.4, 5, 0, 0.55),
+    // le chaudron de la taïga : trépied de bouleau, marmite de fonte suspendue et feu de camp cerclé de pierres
     taigaPot: () =>
-        SHADOW(32, 61, 26, 3) +
-        L('M10 58 L10 8 L40 8', 4, '#5e3a1e') +
-        L('M40 8 L40 22', 1.6, '#3a3a40') +
-        P('M20 28 Q20 56 40 56 Q60 56 60 28Z', '#3a3a40', 2.4).replace('M20 28', 'M16 30') +
-        E(38, 30, 22, 5, '#5a4a40', 0, 2) +
-        E(38, 30, 18, 3.4, '#a8662a', 0, 1) +
-        L('M16 40 Q38 46 60 40', 1.2, 'rgba(255,255,255,.2)') +
-        L('M18 58 L58 58 M22 61 L54 55', 3, '#7a4a22') +
-        FC(26, 57, 2.4, '#ffa630') +
-        FC(40, 57, 2.6, '#e8501e') +
-        steamF.replace(/M24 12/, 'M30 14'),
+        SHADOW(32, 61, 27, 3) +
+        // troisième perche arrière du trépied
+        L('M32 8 L45 52', 3.4, '#3a2618') +
+        L('M32 8 L45 52', 1.7, '#b58d5e') +
+        // deux perches avant en bouleau croisées et ligaturées au sommet
+        L('M32 7 L8 58 M32 7 L56 58', 4.6, '#3a2618') +
+        L('M32 7 L8 58 M32 7 L56 58', 2.4, '#d9c6a4') +
+        L('M22 28 L25 27 M17 39 L20 38 M42 29 L45 30 M47 41 L50 42', 1.3, '#5a3c24') +
+        // ligature en cuir et chaîne de fer
+        R(28.5, 6.5, 7, 3.5, 1.2, '#7a4a24', 1.5) +
+        L('M32 10 L32 23', 2.2, '#3a3d46') +
+        C(32, 14, 1.5, 'none', 1.4) +
+        C(32, 18.5, 1.5, 'none', 1.4) +
+        // fumée / vapeur appétissante
+        L('M25 21 Q23 16 26 12 M39 20 Q41 15 38 11', 1.5, 'rgba(255,255,255,.78)') +
+        // louche en bois qui dépasse du ragoût
+        L('M36 26 L46 16', 3, '#3a2618') +
+        L('M36 26 L46 16', 1.5, '#c88c4a') +
+        // chaudron ventru en fonte noire
+        P('M17 26 L47 26 Q49 46 32 47 Q15 46 17 26Z', '#3b3e46', 2.4) +
+        L('M17 31 Q32 34.5 47 31', 1.2, '#626874') +
+        HL(22, 36, 2, 5.2, 12, 0.32) +
+        // anses latérales et rebord
+        L('M16 29 Q12.5 31 16 34 M48 29 Q51.5 31 48 34', 2, '#3a2618') +
+        E(32, 26, 15.5, 4.2, '#545864', 0, 2) +
+        // ragoût fumant doré-ambré garni d'herbes
+        E(32, 26, 12.8, 2.8, '#c96b28', 0, 1.2) +
+        FC(26, 25.8, 1.5, '#e8a23a') +
+        FC(32, 26.5, 1.4, '#5ea23a') +
+        FC(37, 25.5, 1.5, '#f0be58') +
+        // feu de camp vif et bûches croisées dessous
+        L('M18 56 L46 53 M20 53 L44 57', 4.4, '#3a2618') +
+        L('M18 56 L46 53 M20 53 L44 57', 2.4, '#8b5a2b') +
+        F('M21 55 C20 48 25 46 28 42 C30 46 33 43 35 41 C38 45 43 49 41 55Z', '#f2781e') +
+        F('M26 55 C25 50 29 48 31.5 45 C34 48 37 51 36 55Z', '#ffe062') +
+        // couronne de galets de rivière autour du feu
+        [
+            [17, 57, 4, 2.6, '#8a8f98'],
+            [24, 58.5, 4.2, 2.5, '#9ea3ac'],
+            [32, 59, 4.4, 2.5, '#7c818a'],
+            [40, 58.5, 4.2, 2.5, '#9ea3ac'],
+            [47, 57, 4, 2.6, '#8a8f98'],
+        ]
+            .map(([x, y, rx, ry, c]) => E(x, y, rx, ry, c, 0, 1.8))
+            .join(''),
     // la sucrerie de baies : une grande bassine de cuivre pleine de baies, une louche
     berryKettle: () =>
         SHADOW(32, 61, 26, 3) +

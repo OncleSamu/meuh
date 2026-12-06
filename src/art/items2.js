@@ -1611,23 +1611,44 @@ const MACH = () => ({
         L('M14 14 L26 14', 3, '#8b5a2b') +
         P('M10 56 Q12 50 16 54 Q18 48 21 54 Q24 49 26 56Z', '#f28c28', 1.4) +
         R(6, 54, 28, 4, 2, '#5e5548'),
-    // la chocolaterie : une marmite où fond le chocolat qui coule dans un moule à tablettes
+    // la chocolaterie : tempéreuse de cuivre sur marbre, tablette moulée et truffes
     chocolatier:
         SHADOW(32, 60, 29, 3) +
-        R(4, 46, 56, 12, 3, '#d9b07a') +
-        L('M4 50 L60 50', 1.2, '#a8793a') +
-        R(30, 38, 26, 10, 2, '#5e3a1e', 1.8) +
-        L('M38.6 38 L38.6 48 M47.2 38 L47.2 48', 1.2, '#3a2618') +
-        FE(36, 41, 2, 1, '#8b5a2b', 1) +
-        P('M6 16 L32 16 L30 40 Q30 44 26 44 L12 44 Q8 44 8 40Z', '#c9d3dc') +
-        E(19, 16, 13, 3.6, '#5e3a1e') +
-        E(19, 16, 13, 3.6, 'none') +
-        P('M30 18 Q38 18 40 26 L40 40 Q40 42 38 40 L36 28 Q34 22 30 22Z', '#5e3a1e', 1.6) +
-        FC(39, 42, 1.6, '#5e3a1e') +
-        L('M12 6 L22 16', 2.6) +
-        E(11, 5, 4, 2.4, '#d8d0c2', 40, 1.4) +
-        HL(10, 24, 1.4, 6, 0, 0.6) +
-        L('M2 22 L6 22 M32 22 L36 22', 2.4),
+        // établi de chocolatier en noyer coiffé d'une plaque de marbre veiné
+        R(5, 45, 54, 13, 2.5, '#7a4a2a', 2.4) +
+        R(9, 49, 46, 6, 1.5, '#945c36', 1.4) +
+        R(4, 41, 56, 6, 2, '#f5efe6', 2.2) +
+        L('M10 44 Q16 42.5 22 44.5 M42 43.5 Q48 45 54 43', 1, '#d3c8b8') +
+        // réchaud sous la bassine de cuivre à gauche
+        R(9, 37, 22, 5, 1.5, '#5a5f68', 1.8) +
+        F('M15 41 Q18 37.5 20 40 Q22 37.5 25 41Z', '#f5a623') +
+        // spatule de chocolatier en bois inclinée
+        L('M24 18 L34 6', 3.4, '#3a2618') +
+        L('M24 18 L34 6', 1.8, '#d49a5a') +
+        // bassine de tempérage en cuivre martelé
+        P('M6 19 L34 19 Q35 37 26 39 L14 39 Q5 37 6 19Z', '#d47c3c', 2.4) +
+        F('M24 21 L32 21 Q33 35 25 37 L20 37 Q26 32 24 21Z', '#8c4218', 0.35) +
+        HL(11, 28, 1.8, 5, 10, 0.45) +
+        L('M5 23 Q2 25 5 28 M35 23 Q38 25 35 28', 2, '#3a2618') +
+        // chocolat noir fondu brillant et tourbillon crémeux
+        E(20, 19, 14.5, 4.4, '#e8a258', 0, 2) +
+        E(20, 19, 12.2, 3.2, '#4a2512', 0, 1.2) +
+        L('M14 19 Q18 17.2 22 19.2 Q25 20.5 27 18.8', 1.5, '#8a4c2a') +
+        // ruban de chocolat coulant vers le moule
+        P('M32 21 Q37 21 38 28 L38 35 Q38 37 36 35 L35 29 Q34 24 31 24Z', '#5a2e16', 1.4) +
+        // tablette de chocolat moulée à carrés biseautés + papier doré
+        P('M35 33 L56 33 L58 41 L33 41Z', '#542a14', 2) +
+        L('M41 33.5 L40 40.5 M47 33.5 L47 40.5 M52.5 33.5 L53.5 40.5 M34.5 37 L56.8 37', 1.2, '#2d1508') +
+        FE(38, 35.2, 1.8, 0.7, '#945834', 0.85) +
+        FE(44, 35.2, 1.8, 0.7, '#945834', 0.85) +
+        // papier doré replié sur le côté droit de la tablette
+        P('M49 32.5 L57 32.5 L59 41.5 L51 41.5Z', '#e8b83a', 1.8) +
+        L('M52 34 L55 39', 1.1, '#fff3b8') +
+        // deux truffes poudrées posées sur le marbre devant la tablette
+        C(27, 43, 3.1, '#5a3019', 1.6) +
+        FC(26.1, 41.9, 0.85, '#b67d52') +
+        C(32.5, 43.4, 2.8, '#6b3a1e', 1.6) +
+        FC(31.7, 42.4, 0.75, '#c89468'),
     // la conserverie : un tapis où défilent les boîtes, la sertisseuse au-dessus
     cannery:
         SHADOW(32, 60, 29, 3) +

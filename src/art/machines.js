@@ -1,6 +1,6 @@
 // Les machines de l’atelier.
-import { BLUE_B, C, CLAY, E, F, FC, GOLD, HL, L, P, R, SHADOW, dots, fishShape, grapesArt, items, machines } from './kit.js';
-import { caneStalk, sunHead } from './plants.js';
+import { BLUE_B, C, CLAY, E, F, FC, FE, GOLD, HL, L, P, R, SHADOW, dots, fishShape, grapesArt, machines } from './kit.js';
+import { sunHead } from './plants.js';
 
 Object.assign(machines, {
     kitchen: () =>
@@ -126,16 +126,48 @@ Object.assign(machines, {
         C(26, 26, 5, '#ffe9a8', 1.8) +
         C(37, 26, 5, '#f6a5b5', 1.8),
     soapworks: () =>
-        SHADOW(32, 60, 24, 3) +
-        L('M14 18 L14 4 L50 4 L50 18', 3) +
-        P('M10 22 L54 22 Q56 46 44 56 L20 56 Q8 46 10 22Z', '#c97a3a') +
-        E(32, 22, 22, 5, '#c6a8e8') +
-        C(26, 18, 3, '#f0e6ff', 1.4) +
-        C(36, 16, 2, '#f0e6ff', 1.2) +
-        HL(18, 34, 2, 7, 10, 0.4) +
-        R(16, 42, 12, 8, 2, '#f7f3ea', 1.6) +
-        R(32, 44, 14, 8, 2, '#c6a8e8', 1.6) +
-        F('M18 58 L46 58 L42 61 L22 61Z', '#e2412f', 0.7),
+        SHADOW(32, 60, 27, 3) +
+        // socle de briques et foyer doux
+        P('M8 58 L10 47 L42 47 L44 58Z', '#b86246', 2.2) +
+        L('M10 52 L42 52 M18 47 L18 52 M34 47 L34 52 M26 52 L26 58', 1.2, '#7d3a24') +
+        P('M19 58 L19 52 Q26 48 33 52 L33 58Z', '#3a2618', 1.6) +
+        F('M21 58 Q23 52 26 54 Q28 50 31 54 Q32 56 31 58Z', '#f5a623') +
+        F('M24 58 Q26 54 28 58Z', '#ffe066') +
+        // spatule en bois qui dépasse du chaudron
+        L('M32 23 L43 10', 3.4, '#3a2618') +
+        L('M32 23 L43 10', 1.8, '#c08b52') +
+        // chaudron de cuivre martelé
+        P('M8 25 L44 25 Q46 46 35 49 L17 49 Q6 46 8 25Z', '#cf7838', 2.4) +
+        F('M32 27 L42 27 Q43 44 34 47 L28 47 Q35 42 32 27Z', '#8a4318', 0.35) +
+        L('M8 31 Q26 35 44 31', 1.4, '#944a1c') +
+        HL(15, 35, 2.2, 6.5, 10, 0.45) +
+        // anses latérales en fer
+        L('M7 29 Q3 31 7 35 M45 29 Q49 31 45 35', 2.2, '#3a2618') +
+        // bord roulé et pâte de savon à la lavande
+        E(26, 25, 18.5, 5, '#e8a258', 0, 2.2) +
+        E(26, 25, 15.5, 3.6, '#d3b5f0', 0, 1.4) +
+        // mousse crémeuse et bulles irisées
+        FC(17, 23, 3.2, '#f6efff') +
+        FC(23, 22, 3.6, '#fff8ff') +
+        FC(30, 23, 3, '#efe4ff') +
+        FC(36, 24, 2.4, '#f6efff') +
+        C(17, 14, 3.2, '#e8f4ff', 1.4) +
+        FC(15.8, 12.8, 0.9, '#fff', 0.9) +
+        C(27, 9, 4, '#f5e4ff', 1.4) +
+        FC(25.5, 7.6, 1.2, '#fff', 0.9) +
+        C(35, 16, 2.3, '#e4f7ff', 1.2) +
+        FC(34.3, 15.2, 0.7, '#fff', 0.9) +
+        // clayette en bois et pains de savon empilés à droite
+        R(41, 54, 19, 4.5, 1.5, '#a8693a', 1.8) +
+        R(43, 47, 15, 7, 2, '#f6eedb', 1.8) +
+        L('M45 50.5 L56 50.5', 1, 'rgba(58,38,24,.22)') +
+        R(44, 40, 13, 7, 2, '#c8a6e8', 1.8) +
+        HL(48, 42.2, 2.5, 0.9, 0, 0.55) +
+        R(46, 34, 10, 6, 1.8, '#a7cf82', 1.8) +
+        // brin de lavande décoratif
+        L('M57 46 L59 35', 1.4, '#5a8f3a') +
+        FC(59, 34, 1.5, '#9b6ad6') +
+        FC(58.4, 37, 1.4, '#b58ae8'),
 });
 
 Object.assign(machines, {
@@ -150,35 +182,97 @@ Object.assign(machines, {
         E(14, 50, 8, 4, '#a8693a', 0, 2) +
         E(8, 50, 3, 4, '#e8c38c', 0, 1.6),
     forge: () =>
-        SHADOW(32, 60, 26, 3) +
-        R(6, 30, 30, 28, 3, '#8a8f98') +
-        L('M6 38 L36 38 M6 46 L36 46 M18 30 L18 38 M24 38 L24 46 M14 46 L14 58', 1.4, '#5e6268') +
-        R(12, 46, 18, 12, 3, '#3a2618', 2) +
-        F('M15 56 C14 52 18 50 19 47 C21 50 23 48 23 45 C26 48 28 52 27 56Z', '#f5a623') +
-        R(14, 14, 10, 16, 1.5, '#5e6268') +
-        P('M38 44 L58 44 L54 50 L42 50Z', '#3a3a3a') +
-        R(44, 50, 6, 8, 1, '#3a3a3a') +
-        L('M50 26 L58 38', 3, '#a8693a') +
-        R(44, 22, 10, 7, 1.5, '#8a8f98', 2),
+        SHADOW(32, 60, 28, 3) +
+        // fumée de cheminée
+        L('M20 7 Q16 4 21 1.5 M24 8 Q27 4 23 1', 1.8, '#c9d3dc') +
+        // hotte et cheminée de pierre
+        R(15, 8, 12, 11, 1.8, '#7c818a', 2.2) +
+        R(13, 6, 16, 4, 1.5, '#636870', 2) +
+        P('M9 28 L15 17 L27 17 L33 28Z', '#8e939c', 2.2) +
+        // corps de forge en pierres taillées
+        R(5, 28, 31, 30, 3, '#979ca6', 2.4) +
+        F('M28 30 L35 30 L35 57 L28 57Z', '#5a5f68', 0.25) +
+        L('M6 36 L35 36 M6 44 L35 44 M6 52 L35 52 M15 28 L15 36 M26 28 L26 36 M11 36 L11 44 M30 36 L30 44', 1.2, '#5e636d') +
+        // foyer voûté rempli de braises et de flammes
+        P('M10 56 L10 42 Q20.5 34 31 42 L31 56Z', '#2d1c12', 2.2) +
+        F('M12 56 Q16 50 20 52 Q24 49 29 56Z', '#d9451c') +
+        F('M13 55 C12 49 16 47 18 42 C20 46 22 43 23 40 C26 44 29 49 27 55Z', '#f59820') +
+        F('M17 55 C16 51 19 49 20.5 46 C22 49 24 51 24 55Z', '#ffe262') +
+        FC(16, 39, 1.1, '#ffe262') +
+        FC(26, 37, 0.9, '#ffa630') +
+        // billot de chêne à droite
+        P('M41 44 L57 44 L59 58 L39 58Z', '#8b5a2b', 2.2) +
+        L('M45 45 L44 57 M50 45 L50 57 M54 45 L55 57', 1.1, '#5a3618') +
+        E(49, 44, 8, 2.2, '#c89b62', 0, 1.8) +
+        // enclume de forgeron (corne à gauche, table plate, talon)
+        P('M35 35 L58 35 L58 39 L53 40 L54 44 L44 44 L45 40 L40 39 Q36 38 35 35Z', '#434852', 2.2) +
+        L('M37 36.2 L56.5 36.2', 1.5, '#9ea7b5') +
+        // fer à cheval rougi posé sur l'enclume
+        P('M43 34 Q46 29 50 34', 'none', 2.6) +
+        L('M43 34 Q46 29 50 34', 1.5, '#ff7a22') +
+        // marteau de forgeron posé en biais près de l'enclume
+        L('M48 30 L58 20', 3.2, '#3a2618') +
+        L('M48 30 L58 20', 1.6, '#c88c4a') +
+        P('M42 25 L49 20 L53 25 L46 30Z', '#6f7782', 2) +
+        L('M44 24.5 L48.5 21.5', 1.1, '#cad2dc'),
     oilmill: () =>
-        SHADOW(32, 60, 24, 3) +
-        R(12, 34, 40, 24, 4, '#a8693a') +
-        L('M32 6 L32 34', 4) +
-        R(14, 6, 36, 6, 3, '#8a8f98') +
-        C(32, 26, 6, '#8a8f98', 2) +
-        E(32, 34, 18, 4, '#f2c14e') +
-        R(46, 44, 10, 14, 3, '#fff8e0', 1.8) +
-        F('M47 50 L55 50 L55 56 L47 56Z', '#f2c14e', 0.9) +
-        sunHead(18, 46, 5),
+        SHADOW(32, 60, 27, 3) +
+        // auge circulaire en pierre taillée
+        P('M5 38 L45 38 L43 56 Q25 60 7 56Z', '#bfb5a2', 2.4) +
+        F('M34 39 L44 39 L42 55 L32 57Z', '#8a806e', 0.32) +
+        L('M7 46 Q25 50 43 46', 1.2, '#8a806e') +
+        E(25, 38, 20, 6.2, '#dcd4c4', 0, 2.2) +
+        // bain d'huile dorée dans l'auge
+        E(25, 38, 16.5, 4.4, '#eab832', 0, 1.5) +
+        FE(20, 37.5, 5, 1.3, '#fff4b8', 0.55) +
+        // poutre et axe central en bois
+        R(22, 6, 6, 30, 2, '#9e6234', 2.2) +
+        R(3, 14, 42, 6, 2.5, '#b67642', 2.2) +
+        L('M6 17 L42 17', 1.1, '#7a4a24') +
+        // meule verticale en granit
+        C(25, 29, 12.5, '#92969c', 2.4) +
+        C(25, 29, 9.2, '#a7abb2', 1.2) +
+        L('M25 18 L25 40 M14 29 L36 29 M17.5 21.5 L32.5 36.5 M32.5 21.5 L17.5 36.5', 1, '#6f747c') +
+        C(25, 29, 3.2, '#7a4a2a', 1.8) +
+        // bec verseur en pierre et filet d'huile dorée
+        P('M43 40 L51 42 L49 46 L42 45Z', '#b8ae9b', 1.8) +
+        L('M50 44 Q52 47 51 50', 2.6, '#f4c438') +
+        // cruche en terre cuite qui recueille l'huile
+        P('M46 49 L56 49 Q60 54 57 59 L45 59 Q42 54 46 49Z', '#c96f3a', 2.2) +
+        R(48, 46, 6, 4, 1.5, '#d8824c', 1.8) +
+        L('M56 50 Q61 51 58 56', 2, '#3a2618') +
+        HL(47.5, 53.5, 1.4, 2.8, 12, 0.45) +
+        // tournesol d'accent au premier plan gauche
+        sunHead(11, 51, 4.5),
     pottery: () =>
-        SHADOW(32, 60, 24, 3) +
-        E(32, 52, 22, 6, '#8a8f98') +
-        R(28, 46, 8, 6, 1, '#5e6268') +
-        E(32, 46, 18, 4.5, '#a8a8a8') +
-        P('M22 44 Q20 28 28 22 L36 22 Q44 28 42 44Z', CLAY) +
-        E(32, 22, 4, 1.5, '#a8552e', 0, 1.6) +
-        L('M24 34 Q32 38 40 34', 1.4, '#a8552e') +
-        HL(26, 30, 1.5, 6, 0, 0.4),
+        SHADOW(32, 60, 27, 3) +
+        // bâti bois du tour de potier et volant d'inertie
+        R(13, 39, 4.5, 19, 1.5, '#8b5a2b', 2) +
+        R(35, 39, 4.5, 19, 1.5, '#8b5a2b', 2) +
+        R(10, 38, 32, 4.5, 1.8, '#b5743e', 2) +
+        R(24, 37, 4.5, 19, 1, '#6b7078', 1.8) +
+        E(26.2, 53, 13.5, 3.8, '#9e6234', 0, 2.2) +
+        E(26.2, 52, 11, 2.4, '#c0844a', 0, 1) +
+        // girelle métallique en rotation
+        E(26.2, 37, 14.5, 3.8, '#9ea5ae', 0, 2.2) +
+        E(26.2, 36.4, 11.5, 2.4, '#c4cbd4', 0, 1) +
+        // amphore en argile fraîchement tournée
+        P('M19 36 Q14 27 19 19 Q21.5 16 21 12 L31.4 12 Q30.9 16 33.4 19 Q38.4 27 33.4 36Z', CLAY, 2.4) +
+        F('M28 14 L30.6 14 Q36 25 32 35 L27 35 Q31 26 28 14Z', '#9a4622', 0.32) +
+        E(26.2, 12, 5.4, 1.8, '#df8a56', 0, 2) +
+        E(26.2, 12, 3.4, 1, '#7a3518', 0, 1) +
+        L('M17.5 24 Q26.2 27 34.8 24 M17.5 29 Q26.2 32 34.8 29', 1.2, '#9a4622') +
+        HL(21, 23, 1.8, 5, 12, 0.45) +
+        // petit bol d'eau/barbotine à gauche
+        P('M4 52 L14 52 Q13 58 9 58 Q5 58 4 52Z', '#a8552e', 1.8) +
+        E(9, 52, 5, 1.6, '#d9b58a', 0, 1.2) +
+        // pichet émaillé fini posé à droite
+        R(43, 52, 16, 6, 1.5, '#a8693a', 1.8) +
+        P('M46 52 Q43 44 47 38 L55 38 Q59 44 56 52Z', '#f4efe2', 2.2) +
+        F('M45.5 44 Q51 46 56.5 44 L56.2 47.5 Q51 49.5 45.8 47.5Z', '#4d82c4', 0.9) +
+        E(51, 38, 4.2, 1.4, '#e5dcc8', 0, 1.6) +
+        L('M56 40 Q61 42 57 48', 2, '#3a2618') +
+        HL(48, 43, 1.2, 3, 8, 0.55),
     pastaworks: () =>
         SHADOW(32, 60, 26, 3) +
         R(14, 22, 30, 26, 4, '#e8e1d2') +
@@ -189,28 +283,68 @@ Object.assign(machines, {
         [20, 26, 32, 38].map(x => L(`M${x} 38 Q${x + 1} 46 ${x - 1} 52`, 2.2, '#f7d374')).join(''),
     dyeworks: () =>
         SHADOW(32, 60, 28, 3) +
+        // portique en bois pour sécher les étoffes teintes
+        R(6, 8, 4, 46, 1.2, '#7a4a2a', 2) +
+        R(54, 8, 4, 46, 1.2, '#7a4a2a', 2) +
+        R(4, 8, 56, 4, 1.5, '#9e6234', 2) +
+        // trois lés de tissu drapés qui sèchent sur la barre
+        P('M12 12 L22 12 L21 28 Q17 30 12 27Z', '#d93838', 1.8) +
+        L('M15.5 13 L15 26 M18.5 13 L18 27', 1, 'rgba(58,38,24,.3)') +
+        P('M27 12 L37 12 L37 29 Q32 27 27 29Z', BLUE_B, 1.8) +
+        L('M30.5 13 L30.5 27 M34 13 L34 27', 1, 'rgba(58,38,24,.3)') +
+        P('M42 12 L52 12 L51 27 Q47 29 42 26Z', '#f2bd38', 1.8) +
+        L('M45.5 13 L45 25 M48.5 13 L48 26', 1, 'rgba(58,38,24,.28)') +
+        // légères volutes de vapeur au-dessus des cuves
+        L('M13 31 Q11 28 13.5 25 M32 30 Q34 27 31.5 24 M51 31 Q49 28 51.5 25', 1.3, 'rgba(255,255,255,.7)') +
+        // trois cuves de chêne cerclées remplies de bains colorés
         [
-            [14, '#e2412f'],
-            [32, BLUE_B],
-            [50, '#ffd23f'],
+            [13, '#d93838', '#f47a7a'],
+            [32, BLUE_B, '#8cc4f6'],
+            [51, '#f2bd38', '#ffe48a'],
         ]
             .map(
-                ([x, c]) =>
-                    P(`M${x - 9} 34 L${x + 9} 34 L${x + 7} 58 L${x - 7} 58Z`, '#a8693a') + E(x, 34, 9, 3, c) + L(`M${x - 9} 44 L${x + 9} 44`, 1.4, '#7a4a2a'),
+                ([x, c, hi]) =>
+                    P(`M${x - 9.5} 36 L${x + 9.5} 36 L${x + 8} 58 L${x - 8} 58Z`, '#b3743e', 2.2) +
+                    L(`M${x - 3} 37 L${x - 2.6} 57 M${x + 3} 37 L${x + 2.6} 57`, 1, '#7a4a24') +
+                    L(`M${x - 9} 43 L${x + 9} 43 M${x - 8.4} 52 L${x + 8.4} 52`, 2.2, '#5a5f68') +
+                    E(x, 36, 9.5, 3.3, '#8b5a2b', 0, 2) +
+                    E(x, 36, 7.6, 2.3, c, 0, 1.2) +
+                    FE(x - 2.2, 35.6, 2.5, 0.7, hi, 0.75),
             )
-            .join('') +
-        L('M8 14 L56 14', 2.6, '#8b5a2b') +
-        P('M16 14 L16 28 L22 26 L22 14Z', '#e2412f', 1.6) +
-        P('M36 14 L36 26 L42 28 L42 14Z', BLUE_B, 1.6),
+            .join(''),
     jewelry: () =>
-        SHADOW(32, 60, 26, 3) +
-        R(8, 26, 48, 32, 3, '#f7f3ea') +
-        P('M4 26 L60 26 L56 14 L8 14Z', '#9a6fd0') +
-        R(14, 34, 36, 16, 3, '#bfe6fb', 2) +
-        P('M26 40 L32 34 L38 40 L32 48Z', '#9a6fd0', 1.8) +
-        C(20, 44, 2.5, GOLD, 1.4) +
-        C(44, 44, 2.5, GOLD, 1.4) +
-        FC(30, 38, 1.2, '#fff', 0.8),
+        SHADOW(32, 60, 27, 3) +
+        // comptoir en noyer sculpté avec tiroir à poignée dorée
+        R(7, 39, 50, 19, 2.5, '#7a4a2a', 2.4) +
+        R(11, 43, 42, 11, 1.8, '#945c36', 1.6) +
+        C(32, 48.5, 2, GOLD, 1.4) +
+        L('M7 40 L57 40', 2, '#d4a238') +
+        // vitrine cintrée en verre et cadre laiton
+        P('M9 39 L9 22 Q9 10 32 10 Q55 10 55 22 L55 39Z', '#dff3fc', 2.4) +
+        // fond velours grenat
+        P('M12 39 L12 24 Q12 14 32 14 Q52 14 52 24 L52 39Z', '#7c1e34', 1.6) +
+        // coussins de velours et présentoir central
+        R(24, 33, 16, 6, 2, '#a32844', 1.6) +
+        R(13, 35, 10, 4, 1.5, '#a32844', 1.4) +
+        R(41, 35, 10, 4, 1.5, '#a32844', 1.4) +
+        // diadème / couronne royale au centre avec saphir
+        P('M25 33 L26 24 L29.5 28 L32 21 L34.5 28 L38 24 L39 33Z', GOLD, 1.8) +
+        P('M32 25 L34.5 28.5 L32 32 L29.5 28.5Z', '#4d92f2', 1.2) +
+        // bague en or sertie d'un rubis à gauche
+        C(18, 32.5, 3.2, 'none', 2) +
+        L('M15 32.5 A3 3 0 1 0 21 32.5 A3 3 0 1 0 15 32.5', 1.4, GOLD) +
+        P('M18 27 L20 29.5 L18 31.5 L16 29.5Z', '#e8364b', 1.1) +
+        // pendentif émeraude à droite
+        P('M46 27 L49 31 L46 35 L43 31Z', '#42b868', 1.4) +
+        L('M42 22 Q46 29 50 22', 1.2, GOLD) +
+        // reflets diagonaux sur la vitre et éclats lumineux
+        F('M16 17 L22 17 L15 34 L12 34Z', '#fff', 0.35) +
+        F('M25 15 L28 15 L20 35 L18 35Z', '#fff', 0.25) +
+        L('M32 15 L32 19 M30 17 L34 17', 1.4, '#fff') +
+        L('M45 19 L45 22 M43.5 20.5 L46.5 20.5', 1.2, '#fff') +
+        // couronnement festonné pourpre et or
+        P('M7 22 Q9 10 32 10 Q55 10 57 22 L54 22 Q52 13 32 13 Q12 13 10 22Z', '#9a6fd0', 2) +
+        C(32, 9.5, 2.6, GOLD, 1.6),
     counter: () =>
         SHADOW(32, 60, 28, 3) +
         R(8, 28, 48, 30, 3, '#f1d9a8') +
@@ -223,12 +357,37 @@ Object.assign(machines, {
         L('M30 38 Q29 34 31 31 M34 38 Q33 34 35 31', 1.4, '#c9d3dc'),
     sugarmill: () =>
         SHADOW(32, 60, 28, 3) +
-        R(8, 30, 34, 28, 3, '#f7f3ea') +
-        P('M4 32 L25 18 L46 32Z', '#c8453a') +
-        R(44, 14, 10, 44, 2, '#b8c4cc') +
-        L('M49 14 Q46 6 52 2', 2, '#c9d3dc') +
-        R(14, 40, 10, 12, 1.5, '#bfe6fb', 1.8) +
-        caneStalk(32, 30),
+        // cannes à sucre vertes engagées dans le pressoir
+        L('M4 12 L22 30', 5.2, '#3a2618') +
+        L('M4 12 L22 30', 3, '#a8c94e') +
+        L('M9 17 L11 15 M15 23 L17 21', 1.4, '#5e7e24') +
+        P('M9 14 Q3 11 2 16 Q7 17 9 14Z', '#6cc04a', 1.4) +
+        P('M12 16 Q16 10 21 12 Q16 16 12 16Z', '#9be06b', 1.4) +
+        // bâti bois du broyeur à cylindres
+        R(7, 17, 5, 41, 1.5, '#8b5a2b', 2.2) +
+        R(33, 17, 5, 41, 1.5, '#8b5a2b', 2.2) +
+        R(5, 16, 35, 5, 1.8, '#a8693a', 2.2) +
+        // deux cylindres broyeurs en acier + engrenage latéral
+        R(12, 24, 21, 8, 2.5, '#b6c0ca', 2) +
+        L('M15 26.5 L30 26.5', 1.2, '#eff5fa') +
+        R(12, 33, 21, 8, 2.5, '#99a4b0', 2) +
+        L('M15 35.5 L30 35.5', 1.2, '#d5dee6') +
+        C(38, 32, 6, '#7a828c', 2) +
+        C(38, 32, 2.2, '#c9d3dc', 1.2) +
+        // filet de jus de canne vers la bassine en cuivre
+        L('M22 41 L22 47', 2.4, '#e6b84c') +
+        P('M11 47 L34 47 L32 58 L13 58Z', '#cf7838', 2.2) +
+        E(22.5, 47, 11.5, 3, '#e8a258', 0, 1.8) +
+        E(22.5, 47, 9, 1.8, '#f0bf42', 0, 1) +
+        L('M18 44 Q16 41 18.5 39 M27 44 Q29 41 26.5 39', 1.3, 'rgba(255,255,255,.78)') +
+        // sac de sucre et pains de sucre coniques blancs à droite
+        P('M41 58 Q40 45 45 40 L55 40 Q60 45 59 58Z', '#d8b784', 2.2) +
+        P('M45 40 L43 35 L50 38 L57 35 L55 40Z', '#e4c99a', 1.8) +
+        L('M44 41 L56 41', 2, '#9e6234') +
+        // deux pains de sucre blancs posés devant
+        P('M43 58 L47.5 44 Q49 42 50.5 44 L54 58Z', '#faf6ec', 2) +
+        F('M49.5 44 L53.2 57 L50.5 57Z', '#dfd6c2', 0.55) +
+        P('M52 58 L55 48 Q56.5 46.5 58 48 L60.5 58Z', '#fffdf8', 1.8),
 });
 
 Object.assign(machines, {
@@ -266,20 +425,78 @@ Object.assign(machines, {
 Object.assign(machines, {
     winery: () =>
         SHADOW(32, 60, 28, 3) +
-        P('M10 22 L54 22 L50 58 L14 58Z', '#a8693a') +
-        L('M12 34 L52 34 M13 46 L51 46', 2.4, '#5e3a1e') +
-        E(32, 22, 22, 6, '#7a1f2b') +
-        HL(24, 20, 6, 1.5, 0, 0.4) +
-        `<g transform="translate(38 2) scale(.32)">${grapesArt()}</g>`,
+        // cales en bois sous la cuve
+        R(10, 53, 8, 5.5, 1.5, '#6b4020', 2) +
+        R(32, 53, 8, 5.5, 1.5, '#6b4020', 2) +
+        // grande cuve de fermentation en douelles de chêne
+        P('M6 20 L44 20 L41 55 Q25 58 9 55Z', '#b5743e', 2.4) +
+        F('M31 22 L43 22 L40 54 L30 56Z', '#7a441e', 0.3) +
+        L('M14 22 L15 55 M22 22 L22 56 M30 22 L30 56 M37 22 L36 55', 1.2, '#7a4a24') +
+        // deux cerclages en fer rivetés
+        P('M6.8 31 Q25 34.5 43.2 31 L42.7 35 Q25 38.5 7.3 35Z', '#5a5f68', 1.6) +
+        P('M8.2 44 Q25 47.5 41.8 44 L41.4 48 Q25 51.5 8.6 48Z', '#5a5f68', 1.6) +
+        // rebord de la cuve et moût rubis bouillonnant
+        E(25, 20, 19, 5.5, '#8b5a2b', 0, 2.2) +
+        E(25, 20, 16, 4, '#7a192c', 0, 1.4) +
+        FE(20, 19.2, 5, 1.2, '#c8506a', 0.65) +
+        FC(29, 19, 1.4, '#e68da0', 0.75) +
+        FC(33, 20.5, 1, '#e68da0', 0.7) +
+        // robinet de soutirage en laiton
+        R(41, 43, 5, 3, 1, GOLD, 1.4) +
+        L('M44 43 L44 40 M42.5 40 L45.5 40', 1.5, '#b88420') +
+        // grappe de raisin posée sur le rebord gauche
+        `<g transform="translate(2 1) scale(.38)">${grapesArt()}</g>` +
+        // bouteille de vin rouge et verre à pied à droite
+        P('M46 58 L46 39 Q46 35 49 34 L49 27 L53 27 L53 34 Q56 35 56 39 L56 58Z', '#2d5c3a', 2) +
+        R(49, 25, 4, 3, 1, '#b82a38', 1.4) +
+        R(47.2, 42, 7.6, 8, 1, '#f7f0dc', 1.2) +
+        L('M49 45.5 L53 45.5 M49.5 48 L52.5 48', 1, '#8c2030') +
+        HL(48.2, 38, 0.9, 3, 0, 0.45) +
+        // verre rempli de vin rubis devant la bouteille
+        P('M52 44 L60 44 Q60 51 56 51 Q52 51 52 44Z', '#eef7fc', 1.6) +
+        F('M53 47 L59 47 Q59 50.5 56 50.5 Q53 50.5 53 47Z', '#8e1b30') +
+        L('M56 51 L56 58 M53 58 L59 58', 1.8, '#3a2618'),
 });
 
 Object.assign(machines, {
     perfumery: () =>
         SHADOW(32, 60, 28, 3) +
-        R(8, 28, 48, 30, 4, '#fbe1ea') +
-        P('M8 28 L56 28 L52 18 L12 18Z', '#b58ad6') +
-        R(14, 34, 36, 18, 3, '#f4fbff', 1.6) +
-        `<g transform="translate(16 32) scale(.32)">${items.lavenderWater()}</g>` +
-        `<g transform="translate(30 32) scale(.32)">${items.vanillaPerfume()}</g>` +
-        C(48, 12, 5, '#b58ad6', 1.6),
+        // orgue à parfums en noyer à deux niveaux
+        R(6, 36, 52, 22, 3, '#8b5a2b', 2.4) +
+        R(10, 41, 44, 13, 2, '#a8693a', 1.6) +
+        L('M24 41 L24 54 M40 41 L40 54', 1.4, '#6e421e') +
+        FC(17, 47.5, 1.3, GOLD) +
+        FC(32, 47.5, 1.3, GOLD) +
+        FC(47, 47.5, 1.3, GOLD) +
+        // étagère supérieure à droite pour les flacons
+        R(28, 25, 29, 11, 2, '#f5e4ec', 2) +
+        L('M28 25 L57 25', 2.2, '#b58ad6') +
+        // petit alambic à essence en cuivre et col-de-cygne à gauche
+        P('M9 36 L9 27 Q9 20 17 20 Q25 20 25 27 L25 36Z', '#d47c3c', 2.2) +
+        HL(13, 28, 1.6, 4.5, 8, 0.45) +
+        P('M17 20 Q17 11 23 11 Q28 11 28 19 L28 23', 'none', 3.4) +
+        L('M17 20 Q17 11 23 11 Q28 11 28 19 L28 23', 1.6, '#e8a858') +
+        C(17, 20, 3.2, '#e8a858', 1.8) +
+        // trois flacons précieux alignés sur l'orgue
+        // 1. flacon rose poudré avec poire dorée
+        C(34, 30.5, 4.5, '#f29cb8', 1.8) +
+        R(32.5, 23, 3, 3.5, 1, GOLD, 1.4) +
+        L('M35.5 24 Q39 22 39 25', 1.2, '#3a2618') +
+        C(39.5, 25.5, 2, '#e85a82', 1.2) +
+        HL(32.5, 29, 1, 1.8, -20, 0.7) +
+        // 2. fiole facettée de lavande au centre
+        P('M41 35 L42 25 L46 25 L47 35Z', '#b88ce8', 1.8) +
+        C(44, 22.5, 2, '#f7f3ea', 1.4) +
+        HL(43, 29, 0.8, 2.5, 0, 0.65) +
+        // 3. flacon d'élixir ambré doré à droite
+        P('M50 35 Q49 27 52 26 L54 26 Q57 27 56 35Z', '#f4c24e', 1.8) +
+        C(53, 23.5, 1.8, '#e8a838', 1.4) +
+        HL(51.8, 30, 0.9, 2, 0, 0.7) +
+        // rose fraîche et brin de lavande posés sur le coin avant gauche
+        L('M8 56 Q12 52 16 55', 1.6, '#5a9438') +
+        C(10, 52, 3.2, '#e85a82', 1.6) +
+        FC(10, 52, 1.4, '#f8a8c0') +
+        L('M55 56 L58 46', 1.4, '#5a9438') +
+        FC(58, 45, 1.5, '#9b6ad6') +
+        FC(57.2, 48, 1.4, '#b88ce8'),
 });

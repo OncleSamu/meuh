@@ -375,18 +375,40 @@ Object.assign(items, D);
 
 // ---------------- les trois machines ----------------
 Object.assign(machines, {
-    // le four en terre : un dôme d'argile, une bouche où rougeoie le feu, une galette à la pelle
+    // le four en terre : un dôme d'argile sur socle de grès, bouche flambante et pelle à galette
     earthOven: () =>
         SHADOW(32, 60, 28, 3) +
-        R(6, 50, 52, 8, 2, '#a8784a', 2) +
-        P('M10 52 Q10 14 32 12 Q54 14 54 52Z', CLAY, 2.6) +
-        L('M16 30 Q32 24 48 30 M14 40 Q32 34 50 40', 1.2, CLAYL) +
-        P('M22 52 Q22 36 32 36 Q42 36 42 52Z', '#3a2618', 2) +
-        P('M25 52 Q28 44 32 46 Q34 40 38 46 Q40 48 39 52Z', '#ffa630', 1.2) +
-        F('M29 52 Q31 48 33 50 Q35 47 36 52Z', '#ffd23f') +
-        R(28, 6, 8, 8, 2, CLAYD, 1.8) +
-        L('M32 6 Q28 2 32 -2', 1.6, 'rgba(255,255,255,.8)') +
-        HL(20, 22, 3, 7, 20, 0.35),
+        // volute de fumée claire
+        L('M30 6 Q27 3 31 1 M34 6 Q37 3 33.5 0.8', 1.6, 'rgba(255,255,255,.82)') +
+        // socle de pierres de grès du désert
+        R(5, 48, 54, 10, 2.5, '#b88652', 2.4) +
+        L('M5 53 L59 53 M18 48 L18 53 M38 48 L38 53 M28 53 L28 58 M48 53 L48 58', 1.2, '#7d522a') +
+        // petite cheminée d'argile coiffant le dôme
+        P('M27 14 L28 6 L36 6 L37 14Z', CLAYD, 2) +
+        E(32, 6, 4.4, 1.4, '#6e3418', 0, 1.5) +
+        // dôme d'adobe modelé à la main avec modelé d'ombre
+        P('M8 49 Q8 14 32 12 Q56 14 56 49Z', CLAY, 2.5) +
+        F('M39 15 Q54 20 55 48 L43 48 Q47 28 39 15Z', CLAYD, 0.38) +
+        L('M14 27 Q32 22 50 27 M11 36 Q32 31 53 36', 1.3, CLAYL) +
+        HL(18, 22, 3.2, 6.5, 22, 0.32) +
+        // arche de briques autour de la bouche du four
+        P('M19 49 L19 37 Q19 27 32 27 Q45 27 45 37 L45 49Z', '#a45428', 2) +
+        P('M22 49 L22 39 Q22 31 32 31 Q42 31 42 39 L42 49Z', '#3a2214', 2) +
+        // braises et flammes vives dans le foyer
+        F('M24 49 Q27 40 31 43 Q33 36 37 43 Q40 45 39 49Z', '#f58c22') +
+        F('M27 49 Q30 43 32 45 Q34 42 36 49Z', '#ffe062') +
+        // bûches empilées sur le côté gauche du socle
+        C(11, 46, 2.4, '#8b5a2b', 1.4) +
+        C(15, 46, 2.4, '#a8693a', 1.4) +
+        C(13, 42.5, 2.2, '#9a6234', 1.4) +
+        // pelle de boulanger en bois et galette dorée au sésame
+        L('M42 53 L60 56', 3.4, '#3a2618') +
+        L('M42 53 L60 56', 1.8, '#c89252') +
+        E(36, 51.5, 10.5, 4.4, '#b87c3e', 6, 2) +
+        E(35.5, 50.2, 8.2, 3.4, '#f0be64', 6, 1.6) +
+        FC(32, 49.5, 1.1, '#b86824', 0.7) +
+        FC(37, 50.8, 1.2, '#b86824', 0.7) +
+        FC(39, 49.2, 0.9, '#b86824', 0.65),
     // le tajine : un grand plat sur son brasero de terre
     tajine: () =>
         SHADOW(32, 61, 26, 3) +
