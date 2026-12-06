@@ -115,6 +115,7 @@ import './retouches/poissons.js';
 import './retouches/produits-animaux.js';
 import './retouches/decors.js';
 import './retouches/icones-ui.js';
+import './retouches/minerais-champis.js';
 
 export const SPR = {
     farmhouse(l, roof) {
