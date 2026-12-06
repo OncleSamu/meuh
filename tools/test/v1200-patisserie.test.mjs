@@ -201,7 +201,7 @@ test('v1.200 Haute Pâtisserie : dressage, Glacer, Carnet + Savoir-faire, Favori
     assert.deepEqual(state.patisserie.stock, {}, 'Stock remis à zéro au Prestige');
 });
 
-test('v1.200 Ferme de test niveau 100 : buildTestFarm100 génère une ferme complète sans altérer l’état courant', async () => {
+test('v1.200 Ferme de test niveau 100 : buildTestFarm100 passe tout le cycle loadGame() sans erreur', async () => {
     boot(12);
     const prevLvl = state.level;
     const json = G.buildTestFarm100();
@@ -213,4 +213,15 @@ test('v1.200 Ferme de test niveau 100 : buildTestFarm100 génère une ferme comp
     assert.equal(Object.keys(save.domWine.book).length, 3);
     assert.equal(Object.keys(save.patisserie.book).length, 3);
     assert.ok(save.patisserie.slots.filter(Boolean).length >= 2);
+    // Vérifier le chargement complet via replaceSave + loadGame + offlineProgress (comme au vrai redémarrage)
+    const { setStore } = await import('../../src/core/state.js');
+    const mem = new Map();
+    setStore({ getItem: k => mem.get(k) || null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) });
+    assert.equal(G.replaceSave(json), true);
+    G.loadGame();
+    assert.equal(G.loadIssue, null, 'Aucune restauration / erreur au chargement');
+    assert.equal(state.level, 100);
+    G.offlineProgress();
+    G.ensureQuests();
+    G.checkNewAchievements();
 });

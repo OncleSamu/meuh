@@ -108,7 +108,7 @@ export function ensureGenetics() {
     // 1.22 : caractères discrets et finitions pour les créations d'avant
     state.animals.forEach(a => addExtras(a.g, extraFor(a.type), a.type));
     Object.values(G.races).forEach(r => addExtras(r.g, extraFor(r.type), r.type));
-    Object.values(G.vars).forEach(v => addExtras(v.g, EXTRA_PLANT, v.g.form));
+    Object.values(G.vars).forEach(v => v && v.g && addExtras(v.g, EXTRA_PLANT, v.g.form));
     // 1.23 : un cheval d'avant a la docilité et la détente d'un cheval sauvage (gène 2) au lieu de 0, une seule fois
     if (!G.v123) {
         G.v123 = true;

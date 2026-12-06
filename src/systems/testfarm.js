@@ -17,7 +17,7 @@ import { ensureAsie } from './asie.js';
 import { ensureCave } from './cave.js';
 import { ensureCounter } from './counter.js';
 import { ensureTable } from './table.js';
-import { ensureGenetics } from './genetics.js';
+import { ensureGenetics, wildPlant } from './genetics.js';
 import { ensureFromagerie } from './fromagerie.js';
 import {
     ensureDomWine,
@@ -104,10 +104,10 @@ export function buildTestFarm100() {
         ensureTable();
         ensureFromagerie();
 
-        // 2 cépages génétiques du Labo prêts pour le Chai
+        // 2 cépages génétiques du Labo prêts pour le Chai (génomes complets valides)
         ensureGenetics();
-        state.genetics.vars.gv1 = { id: 'gv1', crop: 'grape', name: 'Pinot d’Or', traits: ['sweet', 'yield'], gen: 2 };
-        state.genetics.vars.gv2 = { id: 'gv2', crop: 'grape', name: 'Muscat Royal', traits: ['aroma', 'frost'], gen: 3 };
+        state.genetics.vars.gv1 = { id: 'gv1', crop: 'grape', name: 'Pinot d’Or', parents: ['grape', 'grape'], gen: 2, g: wildPlant('grape') };
+        state.genetics.vars.gv2 = { id: 'gv2', crop: 'grape', name: 'Muscat Royal', parents: ['grape', 'grape'], gen: 3, g: wildPlant('grape') };
         state.genetics.stock.gv1 = 25;
         state.genetics.stock.gv2 = 25;
 
