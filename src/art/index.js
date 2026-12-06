@@ -120,6 +120,7 @@ import './retouches/minerais-champis.js';
 import './retouches/recoltes-verger.js';
 import './retouches/recoltes-champs.js';
 import './retouches/recoltes-champs2.js';
+import './retouches/artisan-phase1.js';
 
 export const SPR = {
     farmhouse(l, roof) {
