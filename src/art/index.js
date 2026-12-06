@@ -124,6 +124,7 @@ import './retouches/artisan-phase1.js';
 import './retouches/artisan-phase2.js';
 import './retouches/artisan-phase3.js';
 import './retouches/artisan-phase4.js';
+import './retouches/artisan-phase5.js';
 
 export const SPR = {
     farmhouse(l, roof) {
