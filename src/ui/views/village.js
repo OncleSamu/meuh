@@ -27,6 +27,7 @@ import { defineSheet, openSheet } from '../sheets.js';
 import { DOMAINE, DOMAINE_IDS, DOMAINE_LVL, PLAN_UPGRADE, WORKS, WORK_IDS, WORKS_LVL } from '../../data/domaine.js';
 import { costRow, segmented, hint } from '../kit.js';
 import { domaineScene, domThumb, worksScene, workThumb } from '../../art/village/domaine.js';
+import { domWineVignobleHtml, domWineChaiHtml, domWineCaveauHtml } from './domwine.js';
 import { villagersCard } from './villagers.js';
 import { innerTabs } from '../innertabs.js';
 
@@ -389,14 +390,15 @@ function contestCard() {
 
 // ---------------- les villageois : 1.70, src/ui/views/villagers.js ----------------
 
-// ---------------- 1.20 : l'Amélioration du domaine ----------------
+// ---------------- 1.20 & 1.200 : Le Grand Domaine (Améliorations, Dépendances & Domaine Viticole) ----------------
 function domaineCard() {
     if (!G.domaineOpen())
-        return `<div class="card locked">${ico(['ui', 'lock'], 'ico big')}<div class="card-main"><div class="card-title">Amélioration du domaine</div><div class="card-sub">Au niveau ${DOMAINE_LVL}, faites grandir votre domaine : intendance (plans multi-plats), grange, cuisines, aide au champ, commerce, réception.</div></div></div>`;
-    const ready = G.domReady();
+        return `<div class="card locked">${ico(['ui', 'lock'], 'ico big')}<div class="card-main"><div class="card-title">Le Grand Domaine</div><div class="card-sub">Au niveau ${DOMAINE_LVL}, faites grandir votre domaine : intendance, grange, cuisines, vignoble et grands crus (niv. 25).</div></div></div>`;
+    const ready = G.domReady() + (G.domWineOpen() ? G.domWineBadge() : 0);
     const ip = G.planUpLvl() ? ` · intendance ${G.planUpLvl()} / ${G.planUpMax()}` : '';
-    return `<div class="card domaine-card"><div class="dom-banner">${domaineScene(state.domaine)}</div>${head(['ui', 'house'], 'Amélioration du domaine', `${G.domTotal()} / ${DOMAINE_IDS.length * G.domMax()} paliers${ip}${G.worksOpen() ? ` · ${G.worksTotal()} / ${WORK_IDS.length * G.workMax()} dépendances` : ''}`, ready ? `<span class="dot">${ready}</span>` : '')}
-        <div class="od-foot">${btn('Ouvrir le domaine', { act: 'domaine', kind: ready ? 'green' : '', size: 'sm' })}</div></div>`;
+    const vinTxt = G.domWineOpen() ? ` · ${G.domWineBookCount()}/18 Grands Crus` : '';
+    return `<div class="card domaine-card"><div class="dom-banner">${domaineScene(state.domaine)}</div>${head(['ui', 'house'], 'Le Grand Domaine', `${G.domTotal()} / ${DOMAINE_IDS.length * G.domMax()} paliers${ip}${G.worksOpen() ? ` · ${G.worksTotal()} / ${WORK_IDS.length * G.workMax()} dépendances` : ''}${vinTxt}`, ready ? `<span class="dot">${ready}</span>` : '')}
+        <div class="od-foot">${G.domWineOpen() ? btn('Vignoble & Chai', { act: 'domaineWine', icon: ['ui', 'domWine'], kind: G.domWineBadge() ? 'gold' : '', size: 'sm' }) : ''}${btn('Ouvrir le domaine', { act: 'domaine', kind: G.domReady() ? 'green' : '', size: 'sm' })}</div></div>`;
 }
 const stepName = (b, k) => DOMAINE[b].steps[k][0];
 // 1.107.3 : ce qui manque pour construire, écrit en rouge sous le prix
@@ -481,24 +483,55 @@ function planUpHtml() {
 }
 defineSheet('domaine', {
     cls: 'domaine-sheet',
-    title: () => 'Le domaine',
+    title: () => 'Le Grand Domaine',
     render: () => {
-        const tab = ui.sel.domTab === 'works' ? 'works' : 'dom';
-        const nb = DOMAINE_IDS.filter(G.domCan).length + (G.planUpCan() ? 1 : 0),
-            nw = WORK_IDS.filter(G.gworkCan).length;
+        const wineOpen = G.domWineOpen();
+        let tab = ui.sel.domTab || (wineOpen ? 'vignoble' : 'dom');
+        if (tab === 'works') {
+            tab = 'dom';
+            ui.sel.domSub = 'works';
+        }
+        if (!['vignoble', 'chai', 'caveau', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
+        if (!wineOpen && tab !== 'dom') tab = 'dom';
+
+        const nb = DOMAINE_IDS.filter(G.domCan).length + (G.planUpCan() ? 1 : 0);
+        const nw = G.worksOpen() ? WORK_IDS.filter(G.gworkCan).length : 0;
+        const D = wineOpen ? G.ensureDomWine() : null;
+        const readyVines = D ? Object.keys(D.plots).filter(id => G.vinePlotStage(id) === 'maturite' || G.vinePlotStage(id) === 'tardive').length : 0;
+        const readyVats = D ? D.vats.filter(v => v && !v.loop && now() >= v.endAt).length : 0;
+        const readyCaveau = D
+            ? D.orders.filter(o => G.myDomWines().some(c => G.domWineStock(c.id) >= o.qty && G.domWineMatchesOrder(c, o))).length + G.domWineBookClaimable()
+            : 0;
+
         const tabs = [
-            ['dom', 'Améliorations', null, nb],
-            ['works', 'Dépendances', null, nw, !G.worksOpen()],
+            ['vignoble', 'Vignoble', null, readyVines, !wineOpen],
+            ['chai', 'Chai', null, readyVats, !wineOpen],
+            ['caveau', 'Caveau', null, readyCaveau, !wineOpen],
+            ['dom', 'Domaine', null, nb + nw],
         ];
         const spent = G.domSpent();
         let body;
-        if (tab === 'works')
-            body = G.worksOpen()
-                ? `${worksScene(state.works)}${hint('Six dépendances, trois niveaux chacune. Elles coûtent des dizaines de millions, et chacune rend un vrai service au domaine.')}${WORK_IDS.map(workHtml).join('')}`
-                : `<p class="empty">Les dépendances s’ouvrent au niveau ${WORKS_LVL}.</p>`;
-        else
-            body = `${domaineScene(state.domaine)}${hint('Chaque palier ajoute du confort pour toujours : de la place, des files plus longues, des visiteurs qui restent. Les paliers 6 à 8 sont les grands chantiers de la fin de partie.')}${planUpHtml()}${DOMAINE_IDS.map(branchHtml).join('')}`;
-        return `${segmented(tabs, tab, 'domTab')}${spent ? `<p class="card-sub center">${fmt(spent)} pièces investies dans le domaine</p>` : ''}${body}`;
+        if (tab === 'vignoble') {
+            body = domWineVignobleHtml();
+        } else if (tab === 'chai') {
+            body = domWineChaiHtml();
+        } else if (tab === 'caveau') {
+            body = domWineCaveauHtml();
+        } else {
+            const sub = ui.sel.domSub === 'works' && G.worksOpen() ? 'works' : 'dom';
+            const subBar = `<div class="dw-subtabs">
+                <button class="pick-chip${sub === 'dom' ? ' on' : ''}" data-act="domSub" data-v="dom">Améliorations${nb ? ` (${nb})` : ''}</button>
+                <button class="pick-chip${sub === 'works' ? ' on' : ''}${G.worksOpen() ? '' : ' locked'}" data-act="domSub" data-v="works"${G.worksOpen() ? '' : ' disabled'}>Dépendances${nw ? ` (${nw})` : ''}</button>
+            </div>`;
+            const inner =
+                sub === 'works'
+                    ? G.worksOpen()
+                        ? `${worksScene(state.works)}${hint('Huit dépendances, trois niveaux chacune : bâtiments viticoles, tonnellerie, œnothèque et grands services du domaine.')}${WORK_IDS.map(workHtml).join('')}`
+                        : `<p class="empty">Les dépendances s’ouvrent au niveau ${WORKS_LVL}.</p>`
+                    : `${domaineScene(state.domaine)}${hint('Chaque palier ajoute du confort pour toujours : de la place, des files plus longues, des visiteurs qui restent. Les paliers 6 à 8 sont les grands chantiers de la fin de partie.')}${planUpHtml()}${DOMAINE_IDS.map(branchHtml).join('')}`;
+            body = `${subBar}${spent ? `<p class="card-sub center">${fmt(spent)} pièces investies dans le domaine</p>` : ''}${inner}`;
+        }
+        return `${segmented(tabs, tab, 'domTab')}${body}`;
     },
 });
 
@@ -534,9 +567,17 @@ defineView('village/village', renderVillage);
 export function setupVillage() {
     actions({
         domaine: () => openSheet('domaine', {}),
+        domaineWine: () => {
+            ui.sel.domTab = 'vignoble';
+            openSheet('domaine', {});
+        },
         domTab: (el, d) => {
-            if (d.v === 'works' && !G.worksOpen()) return;
+            if (d.v !== 'dom' && !G.domWineOpen()) return;
             ui.sel.domTab = d.v;
+        },
+        domSub: (el, d) => {
+            if (d.v === 'works' && !G.worksOpen()) return;
+            ui.sel.domSub = d.v;
         },
         buyWork: (el, d) => {
             const w = d.w,

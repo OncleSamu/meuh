@@ -26,6 +26,8 @@ import { brewOpen, myBeers, beerStock, beerPrice, takeBeerForVault } from './bre
 import { confOpen, myConfs, confStock, confPrice, takeConfForVault } from './confiserie.js';
 import { epicerieOpen, myEpiceries, epicerieStock, epiceriePrice, takeEpicerieUnitsForUse } from './epicerie.js';
 import { fromageOpen, myFromages, fromageStock, fromagePrice, takeFromageUnitsForUse } from './fromagerie.js';
+import { domWineOpen, myDomWines, domWineStock, domWinePrice, domWineQual, takeDomWineUnitsForUse } from './domwine.js';
+import { patisserieOpen, myPatisseries, patStock, patPrice, patQual, takePatUnitsForUse } from './patisserie.js';
 import { FROMAGE_MILK_BY_ID } from '../data/fromagerie.js';
 
 const DAY = 86400000;
@@ -296,6 +298,49 @@ export function tableEntryInfo(slotId, ref) {
         };
     }
 
+    if (kind === 'domwine' && slot.id === 'drink') {
+        const w = state.domWine && state.domWine.creations && state.domWine.creations[id];
+        const have = domWineStock(id);
+        if (!w) return null;
+        return {
+            ref,
+            kind,
+            id,
+            name: w.name,
+            value: domWinePrice(id),
+            quality: Math.min(4, Math.max(1, domWineQual(id) + 1)),
+            harmony: w.harmony || 80,
+            axes: w.axes || {},
+            machine: 'domwine',
+            region: 'valley',
+            sea: false,
+            icon: ['ui', 'domWine'],
+            have,
+            sub: `Domaine · Harmonie ${w.harmony || 80} % · ×${have}`,
+        };
+    }
+
+    if (kind === 'pat' && slot.id === 'dessert') {
+        const p = state.patisserie && state.patisserie.creations && state.patisserie.creations[id];
+        const have = patStock(id);
+        if (!p) return null;
+        return {
+            ref,
+            kind,
+            id,
+            name: p.name,
+            value: patPrice(id),
+            quality: Math.min(4, Math.max(1, patQual(id) + 1)),
+            balance: p.balance || 80,
+            machine: 'patisserie',
+            region: 'valley',
+            sea: false,
+            icon: ['ui', 'patisserie'],
+            have,
+            sub: `Haute Pâtisserie · ${p.balance || 80} % · ×${have}`,
+        };
+    }
+
     return null;
 }
 
@@ -325,6 +370,22 @@ export function tableCandidates(slotId) {
         for (const c of myConfs()) {
             if (confStock(c.id) > 0) {
                 const info = tableEntryInfo(slotId, 'conf:' + c.id);
+                if (info) out.push(info);
+            }
+        }
+    }
+    if (slot.id === 'dessert' && patisserieOpen()) {
+        for (const p of myPatisseries()) {
+            if (patStock(p.id) > 0) {
+                const info = tableEntryInfo(slotId, 'pat:' + p.id);
+                if (info) out.push(info);
+            }
+        }
+    }
+    if (slot.id === 'drink' && domWineOpen()) {
+        for (const w of myDomWines()) {
+            if (domWineStock(w.id) > 0) {
+                const info = tableEntryInfo(slotId, 'domwine:' + w.id);
                 if (info) out.push(info);
             }
         }
@@ -485,9 +546,23 @@ export function tablePreview(draft = ensureTable().draft) {
         tags.push({ id: 'terroir2', label: 'Duo de Terroirs +15 %', kind: 'ok' });
     }
 
-    // 3. Accord Boisson (Cave / Brasserie / Comptoir)
+    // 3. Accord Boisson (Domaine Viticole / Cave / Brasserie / Comptoir)
     if (items.drink) {
-        if (items.drink.kind === 'cave') {
+        if (items.drink.kind === 'domwine') {
+            const dBonus = (items.drink.harmony || 80) >= 85 ? 0.5 : 0.42;
+            mult *= 1 + dBonus;
+            score += 1.05;
+            tags.push({ id: 'domwine', label: `Grand Domaine +${Math.round(dBonus * 100)} %`, kind: 'gold' });
+            if (items.main && items.drink.axes) {
+                const matchSea = items.main.sea && (items.drink.axes.fresh || 0) >= 3;
+                const matchLand = !items.main.sea && (items.drink.axes.body || 0) >= 3;
+                if (matchSea || matchLand) {
+                    mult *= 1.18;
+                    score += 0.35;
+                    tags.push({ id: 'domPair', label: 'Accord Mets & Vins +18 %', kind: 'gold' });
+                }
+            }
+        } else if (items.drink.kind === 'cave') {
             const cBonus = 0.35 + 0.08 * Math.min(4, items.drink.rank || 0);
             mult *= 1 + cBonus;
             score += 0.9 + 0.15 * Math.min(4, items.drink.rank || 0);
@@ -501,10 +576,22 @@ export function tablePreview(draft = ensureTable().draft) {
             score += 0.5;
             tags.push({ id: 'drink', label: 'Accord boisson +20 %', kind: 'ok' });
         }
-        if (items.starter && items.starter.kind === 'fromage' && (items.drink.kind === 'cave' || items.drink.kind === 'beer')) {
+        if (items.starter && items.starter.kind === 'fromage' && ['cave', 'beer', 'domwine'].includes(items.drink.kind)) {
             mult *= 1.2;
             score += 0.45;
             tags.push({ id: 'fromageAccord', label: 'Accord Fromage & Cuvée +20 %', kind: 'gold' });
+        }
+    }
+
+    // 3b. Dessert Signature Haute Pâtisserie + Accord Dessert & Boisson
+    if (items.dessert && items.dessert.kind === 'pat') {
+        mult *= 1.25;
+        score += 0.5;
+        tags.push({ id: 'patSig', label: 'Dessert Haute Pâtisserie +25 %', kind: 'gold' });
+        if (items.drink) {
+            mult *= 1.25;
+            score += 0.4;
+            tags.push({ id: 'patDrink', label: 'Accord Dessert & Boisson +25 %', kind: 'gold' });
         }
     }
 
@@ -538,9 +625,9 @@ export function tablePreview(draft = ensureTable().draft) {
     if (ready && wish) {
         if (wish.id === 'terroir') wishHit = terroirHit;
         else if (wish.id === 'toques4') wishHit = toques >= 4;
-        else if (wish.id === 'cave') wishHit = !!(items.drink && items.drink.kind === 'cave');
+        else if (wish.id === 'cave') wishHit = !!(items.drink && (items.drink.kind === 'cave' || items.drink.kind === 'domwine'));
         else if (wish.id === 'brew') wishHit = !!(items.drink && items.drink.kind === 'beer');
-        else if (wish.id === 'conf') wishHit = !!(items.dessert && items.dessert.kind === 'conf');
+        else if (wish.id === 'conf') wishHit = !!(items.dessert && (items.dessert.kind === 'conf' || items.dessert.kind === 'pat'));
         else if (wish.id === 'epicerie') wishHit = !!items.spice;
         if (wishHit) {
             mult *= wish.mult;
@@ -595,6 +682,8 @@ function consumeEntry(e) {
         return true;
     }
     if (e.kind === 'fromage') return !!takeFromageUnitsForUse(e.id, 1);
+    if (e.kind === 'domwine') return !!takeDomWineUnitsForUse(e.id, 1);
+    if (e.kind === 'pat') return !!takePatUnitsForUse(e.id, 1);
     if (e.kind === 'conf') return !!takeConfForVault(e.id);
     if (e.kind === 'beer') return !!takeBeerForVault(e.id);
     if (e.kind === 'ep') return !!takeEpicerieUnitsForUse(e.id, 1);

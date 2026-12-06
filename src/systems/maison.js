@@ -24,6 +24,8 @@ import { myPerfumes, perfumeStock, perfumePrice, ensurePerfume } from './perfume
 import { myConfs, confStock, confPrice, ensureConf } from './confiserie.js';
 import { myEpiceries, epicerieStock, epiceriePrice, takeEpicerieUnitsForUse } from './epicerie.js';
 import { myFromages, fromageStock, fromagePrice, takeFromageUnitsForUse } from './fromagerie.js';
+import { myDomWines, domWineStock, domWinePrice, takeDomWineUnitsForUse } from './domwine.js';
+import { myPatisseries, patStock, patPrice, takePatUnitsForUse } from './patisserie.js';
 import { ecoLvl } from '../core/state.js';
 
 const M = () => state.maison;
@@ -435,6 +437,20 @@ export function prestigeDrinks() {
             });
         });
     }
+    for (const w of myDomWines()) {
+        if (domWineStock(w.id) > 0) {
+            out.push({
+                ref: 'domw:' + w.id,
+                id: w.id,
+                name: w.name,
+                sub: `Domaine Viticole · ${domWineStock(w.id)} en stock`,
+                val: domWinePrice(w.id),
+                kind: 'cave',
+                stars: w.harmony >= 90 ? 3 : 2,
+                icon: ['ui', 'domWine'],
+            });
+        }
+    }
     return out.sort((a, b) => b.val - a.val);
 }
 
@@ -451,6 +467,20 @@ export function prestigeConfs() {
                 kind: c.kind || 'choco',
                 stars: c.stars || 1,
                 icon: ['ui', 'confiserie'],
+            });
+        }
+    }
+    for (const p of myPatisseries()) {
+        if (patStock(p.id) > 0) {
+            out.push({
+                ref: 'pat:' + p.id,
+                id: p.id,
+                name: p.name,
+                sub: `Haute Pâtisserie · ${patStock(p.id)} en stock`,
+                val: patPrice(p.id),
+                kind: 'sweet',
+                stars: p.balance >= 88 ? 3 : 2,
+                icon: ['ui', 'patisserie'],
             });
         }
     }
@@ -556,15 +586,19 @@ export function craftPrestigeBox(at) {
     const pv = prestigeBoxPreview();
     if (!pv.ready) return null;
     // Consommer 1 cuvée
-    if (pv.d.ref.startsWith('beer:')) {
+    if (pv.d.ref.startsWith('domw:')) {
+        if (!takeDomWineUnitsForUse(pv.d.id, 1)) return null;
+    } else if (pv.d.ref.startsWith('beer:')) {
         if (!takeBeerForVault(pv.d.id)) return null;
     } else if (pv.d.ref.startsWith('cave:')) {
         const idx = pv.d.idx;
         if (!state.cave || !state.cave.reserve || !state.cave.reserve[idx]) return null;
         state.cave.reserve.splice(idx, 1);
     }
-    // Consommer 1 confiserie
-    if (pv.c.ref.startsWith('conf:')) {
+    // Consommer 1 confiserie ou 1 création de Haute Pâtisserie
+    if (pv.c.ref.startsWith('pat:')) {
+        if (!takePatUnitsForUse(pv.c.id, 1)) return null;
+    } else if (pv.c.ref.startsWith('conf:')) {
         const C = ensureConf();
         if ((C.stock[pv.c.id] || 0) < 1) return null;
         C.stock[pv.c.id]--;

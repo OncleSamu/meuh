@@ -44,6 +44,7 @@ import { mExtraYield } from './buildings.js';
 import { domStepSum } from './estate.js';
 import { talentFx } from './friends.js';
 import { epicerieOpen, epicerieOf, epicerieStock, takeEpicerieUnitsForUse } from './epicerie.js';
+import { salonPatBonus } from './patisserie.js';
 
 const DAY = 86400000;
 // le jour du téléphone (minuit à l'heure locale)
@@ -462,6 +463,8 @@ export function counterQuote(s, { tier = 0, hand = false, withTreat = false } = 
     const plantMult = C.decor.plant && drinkCategory(s.drink) !== 'coffee' ? 1 + DECOR_FX.plant.teaPay : 1;
     const treatObj = withTreat ? seatTreatHave(s) : null;
     const treatAdd = treatObj ? treatObj.value : 0;
+    const patRaw = salonPatBonus();
+    const patMult = treatObj ? patRaw : 1 + (patRaw - 1) * 0.4;
     return Math.round(
         (base + treatAdd) *
             CLIENT.premium *
@@ -475,7 +478,8 @@ export function counterQuote(s, { tier = 0, hand = false, withTreat = false } = 
             (hand ? HAND_PAY_MULT : 1) *
             (treatObj ? TREAT_MULT : 1) *
             (1 + 0.06 * skill('hospitality')) *
-            spMult,
+            spMult *
+            patMult,
     );
 }
 

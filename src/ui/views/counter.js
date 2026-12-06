@@ -9,6 +9,7 @@ import { VILLAGERS } from '../../data/village.js';
 import { AUTO_BREW, DECORS, DECOR_COST, DECOR_PATIENCE, DECOR_FX, SALON, FAVORITE, CARTE, SALON_DAILY_TIERS, FAV_MILESTONES, TREAT_MULT, HAND_PAY_MULT } from '../../data/counter.js';
 import { salonScene } from '../../art/village/salon.js';
 import { epicerieSvg } from '../../art/epicerie.js';
+import { patisserieSvg } from '../../art/patisserie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
@@ -176,6 +177,15 @@ function dailyTiersHtml() {
     }).join('');
     return `<div class="sl-daily"><div class="sl-daily-head"><b>Service du jour · ${pts}/${maxPts} pts</b><small>1 pt / client · 2 pts en Pause gourmande</small></div>${bar(Math.min(1, pts / maxPts), 'thin good')}<div class="sl-tiers">${tiers}</div></div>`;
 }
+function patVitrineHtml() {
+    if (!G.patisserieOpen()) return '';
+    const shown = G.salonPatShowcase().filter(Boolean);
+    const pct = Math.round((G.salonPatBonus() - 1) * 100);
+    const thumbs = shown.length
+        ? `<div class="pat-show-grid" style="margin-top:6px">${shown.map(c => `<div class="pat-show-slot on">${patisserieSvg(c, 'sm')}<b>${esc(c.name)}</b></div>`).join('')}</div>`
+        : '';
+    return `<div class="card carte-card"><div class="cut-row"><div class="card-head" style="margin:0">${ico(['ui', 'patisserie'], 'ico big')}<div class="card-main"><div class="card-title">Vitrine Haute Pâtisserie${pct ? ` <span class="chip ok">+${pct} %</span>` : ''}</div><div class="card-sub">${shown.length ? `${shown.length}/3 créations exposées · booste toutes les Pauses gourmandes du Salon` : 'Exposez jusqu’à 3 gâteaux depuis Atelier › Créations › Pâtisserie pour doper les Pauses gourmandes.'}</div></div></div>${btn('Gérer', { act: 'go', data: { path: 'machines/patisserie#stock' }, size: 'sm', kind: shown.length ? '' : 'gold' })}</div>${thumbs}</div>`;
+}
 function salonHtml() {
     const C = G.ensureCounter(),
         d = G.salonDef(),
@@ -197,6 +207,7 @@ function salonHtml() {
         ${quickBar}</div></div>
         ${carteHtml()}
         ${spiceHtml()}
+        ${patVitrineHtml()}
         ${rows.join('')}
         ${hint('Servez vite du stock (ou avec le Percolateur auto dans Recettes), ou préparez « À la main » dans le mini-jeu pour ×1,75 paiement et ×2 pourboires !')}`;
 }

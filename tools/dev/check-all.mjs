@@ -116,11 +116,13 @@ for (const it of Object.values(ITEMS)) {
 for (const a of Object.values(ANIMALS)) if (!SPR.has.animals[a.id] || !okSvg(SPR.animal(a.id))) errors.push(`Animal ${a.id} : dessin manquant ou invalide`);
 for (const m of Object.values(MACHINES)) if (!SPR.has.machines[m.id] || !okSvg(SPR.machine(m.id))) errors.push(`Machine ${m.id} : dessin manquant ou invalide`);
 for (const id of Object.keys(BLD)) if (!okSvg(SPR.building(id, false))) errors.push(`Bâtiment ${id} : dessin invalide`);
-for (const id of Object.keys(CAVE_ITEMS)) if (id !== 'beer' && id !== 'epicerieVin' && !ITEMS[id]) errors.push(`Cave ${id} : produit inconnu`);
+for (const id of Object.keys(CAVE_ITEMS)) if (id !== 'beer' && id !== 'epicerieVin' && id !== 'domWine' && !ITEMS[id]) errors.push(`Cave ${id} : produit inconnu`);
 for (const id of Object.keys(HONEYS)) if (!HONEY_COL[id]) errors.push(`Miel ${id} : couleur absente de HONEY_COL`);
 for (const id of Object.keys(PERFUME_NOTES)) if (!ITEMS[id]) errors.push(`Parfumerie ${id} : essence absente de ITEMS`);
 for (const vid of PERFUME_ORDERS.villagers) if (!VILLAGERS[vid]) errors.push(`Parfumerie Salon : villageois inconnu « ${vid} »`);
 if (!SPR.has.ui.perfume || !okSvg(SPR.ui('perfume'))) errors.push('Icône UI perfume manquante ou invalide');
+if (!SPR.has.ui.domWine || !okSvg(SPR.ui('domWine'))) errors.push('Icône UI domWine manquante ou invalide');
+if (!SPR.has.ui.patisserie || !okSvg(SPR.ui('patisserie'))) errors.push('Icône UI patisserie manquante ou invalide');
 
 // 5. Documentation en jeu : la version courante (VERSION) doit figurer en tête de changelog.js
 const curVersion = fs.readFileSync('VERSION', 'utf8').trim();

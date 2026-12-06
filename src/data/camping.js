@@ -115,16 +115,18 @@ export const CAMP_UPGRADES = {
     terroirs: { name: 'Comptoir des Terroirs', desc: 'Double la capacité de la caisse de l’épicerie (16 h) et ajoute +10 % par palier de réputation', cost: { coins: 2600000, plank: 140, beam: 40, tools: 15 }, tillHours: 2, tillRep: 0.1 },
 };
 
-// 1.190 : Souvenirs artisanaux (envie bonus des campeurs reliée aux 4 ateliers de Créations)
+// 1.190 & 1.200 : Souvenirs artisanaux (envie bonus des campeurs reliée aux ateliers de Créations & Domaine)
 export const CRAFT_SOUVENIRS = {
     brew: { name: 'une boisson de Brasserie', icon: ['ui', 'beer'] },
     epicerie: { name: 'un pot d’Épicerie fine', icon: ['ui', 'epicerie'] },
     confiserie: { name: 'une boîte de Confiserie', icon: ['ui', 'confiserie'] },
     perfume: { name: 'un flacon de Parfum', icon: ['ui', 'perfume'] },
+    domwine: { name: 'une cuvée du Grand Domaine', icon: ['ui', 'domWine'] },
+    patisserie: { name: 'un gâteau de Haute Pâtisserie', icon: ['ui', 'patisserie'] },
 };
 export const CRAFT_SOUVENIR_MULT = 1.35;
 
-// 1.190 : Les Veillées au Feu de Camp
+// 1.190 & 1.200 : Les Veillées au Feu de Camp
 export const CAMPFIRE_WAIT = 12 * 3600000;
 export const CAMPFIRE_WAIT_FAST = 8 * 3600000;
 export const CAMPFIRE_THEMES = [
@@ -163,5 +165,18 @@ export const CAMPFIRE_THEMES = [
         starBoost: 0.35,
         rep: 4,
         fr: 15,
+    },
+    {
+        id: 'veilleeGourmande',
+        name: 'Veillée Gourmande & Gâteau de fête',
+        icon: ['ui', 'patisserie'],
+        wood: 8,
+        needKind: 'sweet',
+        craftKind: 'patisserie',
+        desc: '+25 % pourboires, +2 h de séjour, +18 amitié à tous les résidents et +5 réputation.',
+        tipBoost: 0.25,
+        stayAdd: 2 * 3600000,
+        rep: 5,
+        fr: 18,
     },
 ];

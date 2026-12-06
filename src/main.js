@@ -43,6 +43,8 @@ import { setupPerfume } from './ui/views/perfume.js';
 import { setupConfiserie } from './ui/views/confiserie.js';
 import { setupEpicerie } from './ui/views/epicerie.js';
 import { setupFromagerie } from './ui/views/fromagerie.js';
+import { setupDomWine } from './ui/views/domwine.js';
+import { setupPatisserie } from './ui/views/patisserie.js';
 import { setupCreations } from './ui/views/creations.js';
 import { setupCounter } from './ui/views/counter.js';
 import { setupFamily } from './ui/views/family.js';
@@ -129,6 +131,8 @@ function start() {
     setupConfiserie();
     setupEpicerie();
     setupFromagerie();
+    setupDomWine();
+    setupPatisserie();
     setupCreations();
     setupCounter();
     setupFamily();

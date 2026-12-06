@@ -2843,4 +2843,72 @@ export const GUIDE_PAGES = [
         ],
         see: ['time', 'agenda'],
     },
+    {
+        id: 'domwine',
+        cat: 'craft',
+        name: 'Le Grand Domaine Viticole',
+        icon: ['ui', 'domWine'],
+        lvl: 25,
+        go: 'sheet:domaine',
+        intro: 'Cultivez 5 terroirs, assemblez vos cuvées, gravez leur nom et leur année sur l’étiquette et vieillissez vos bouteilles personnalisées en cave.',
+        facts: [
+            { icon: ['ui', 'domWine'], v: '5 terroirs', l: 'Calcaire à Volcan' },
+            { icon: ['ui', 'star'], v: '18 Grands Crus', l: 'Carnet +2 Rubans' },
+            { icon: ['ui', 'cave'], v: 'Lien Cave', l: 'Vieillit en cave' },
+            { icon: ['ui', 'trophy'], v: 'Œnothèque', l: 'Gardée au Prestige' },
+        ],
+        secs: [
+            {
+                h: 'Vignoble & Vendanges',
+                b: [
+                    '5 terroirs à planter dans Le Grand Domaine : Calcaire (ouvert dès le niv. 25), Argile, Galets, Altitude et Volcan.',
+                    'Chaque vendange fait vieillir vos ceps : Jeunes vignes → Vignes matures → Vieilles vignes → Vignes centenaires (+42 % et bonus qualité).',
+                    '3 stades de vendange : Précoce (65 %, vif et tendu), Maturité optimale (100 %, équilibré) ou Vendanges tardives (150 %, concentré).',
+                ],
+            },
+            {
+                h: 'Chai, Studio Bouteille & Œnothèque',
+                b: [
+                    'Assemblez jusqu’à 3 sources (terroirs du Domaine, raisin du verger, cépages génétiques du Labo) avec pourcentages réglables.',
+                    'Personnalisez la bouteille SVG en direct : 6 formes (dont Magnum ×2,25), 5 verres, 6 cires, 4 étiquettes, 4 papiers, 7 blasons, nom libre et année (An X, 2026, romain ou libre).',
+                    'Vos cuvées vieillissent ensuite dans Atelier › Cave (et gardent leur bouteille SVG aux enchères et au Château de Margaux) ou rejoignent l’Œnothèque permanente.',
+                ],
+            },
+        ],
+        see: ['cave', 'domaine', 'patisserie'],
+        tips: ['Construisez la Tonnellerie (dépendance du Domaine) pour débloquer l’Amphore en terre cuite et le Foudre centenaire.'],
+    },
+    {
+        id: 'patisserie',
+        cat: 'craft',
+        name: 'La Haute Pâtisserie',
+        icon: ['ui', 'patisserie'],
+        lvl: 42,
+        go: 'machines/patisserie',
+        intro: 'L’atelier le plus personnalisable de la vallée : 7 couches au choix, vue Vitrine & vue En coupe, Commandes de Cérémonie et Vitrine du Salon.',
+        facts: [
+            { icon: ['ui', 'patisserie'], v: '7 couches', l: 'Entremets à Pièce montée' },
+            { icon: ['ui', 'search'], v: 'En coupe', l: 'Strates visibles' },
+            { icon: ['ui', 'star'], v: '18 Classiques', l: 'Carnet +2 Rubans' },
+            { icon: ['machine', 'counter'], v: 'Salon & Table', l: 'Vitrine & Accords' },
+        ],
+        secs: [
+            {
+                h: 'Studio 7 couches & Vue En coupe',
+                b: [
+                    'Combinez 7 architectures (dont la Pièce montée 3 étages au niv. 52), 8 bases biscuits, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors et 6 présentoirs.',
+                    'Basculez entre « Vitrine » et « En coupe » pour admirer vos strates internes en temps réel et viser un équilibre parfait sur 4 textures (Croquant, Fondant, Fraîcheur, Intensité).',
+                ],
+            },
+            {
+                h: 'Cérémonies, Salon & Passerelles',
+                b: [
+                    'Honorez les Commandes de Cérémonie (Mariages, Banquets, Anniversaires) avec critères visuels et gustatifs, ou préparez-les en 1 clic dans le Studio.',
+                    'Exposez jusqu’à 3 créations dans la Vitrine du Salon (+12 % à +32 % sur les Pauses gourmandes), servez-les à la Table d’hôtes (+25 % Dessert Signature & +25 % Accord Dessert & Boisson), ou lancez la Veillée Gourmande au Camping.',
+                ],
+            },
+        ],
+        see: ['domwine', 'counter', 'camping'],
+        tips: ['Sauvegardez vos meilleures recettes dans votre Livre de recettes : elles sont conservées même après un Prestige.'],
+    },
 ];

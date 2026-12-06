@@ -7,6 +7,7 @@ import { FROMAGE_LVL } from '../../data/fromagerie.js';
 import { EPICERIE_LVL } from '../../data/epicerie.js';
 import { CONF_LVL } from '../../data/confiserie.js';
 import { PERFUME_LVL } from '../../data/perfume.js';
+import { PAT_LVL } from '../../data/patisserie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions } from '../dom.js';
 import { ico } from '../icons.js';
@@ -16,6 +17,7 @@ import { renderFromagerie } from './fromagerie.js';
 import { renderEpicerie } from './epicerie.js';
 import { renderConfiserie } from './confiserie.js';
 import { renderPerfume } from './perfume.js';
+import { renderPatisserie } from './patisserie.js';
 
 const ATELIERS = [
     {
@@ -63,6 +65,14 @@ const ATELIERS = [
                 ? G.perfumeReadyCount() + G.perfumeCareCount() + G.perfumeOrdersReady() + (G.organClaimable() ? 1 : 0)
                 : 0,
         render: renderPerfume,
+    },
+    {
+        id: 'patisserie',
+        name: 'Pâtisserie',
+        icon: ['ui', 'patisserie'],
+        lvl: () => PAT_LVL,
+        badge: () => G.patisserieBadge(),
+        render: renderPatisserie,
     },
 ];
 

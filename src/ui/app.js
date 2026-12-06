@@ -136,8 +136,8 @@ export function go(path, opts = {}) {
     // 1.185 : Place du marché et Foire aux bestiaux ont leurs propres volets
     if (path === 'market/shop#neighbors') path = 'market/place';
     if (path === 'market/sell#beasts') path = 'market/fair';
-    // 1.189 / 1.195 : Brasserie, Fromagerie, Épicerie, Confiserie et Parfums réunis dans Atelier › Créations
-    const creaM = path.match(/^machines\/(brew|fromagerie|epicerie|confiserie|perfume)(?:#(.+))?$/);
+    // 1.189 / 1.195 / 1.200 : Brasserie, Fromagerie, Épicerie, Confiserie, Parfums et Haute Pâtisserie réunis dans Atelier › Créations
+    const creaM = path.match(/^machines\/(brew|fromagerie|epicerie|confiserie|perfume|patisserie)(?:#(.+))?$/);
     if (creaM) {
         const [, which, inner] = creaM;
         ui.sel.creations = which;
@@ -266,6 +266,7 @@ const HELP = {
     'machines/confiserie': 'confiserie',
     'machines/epicerie': 'epicerie',
     'machines/fromagerie': 'fromagerie',
+    'machines/patisserie': 'patisserie',
     'machines/brew': 'brewery',
     'machines/lab': 'labplants',
     'machines/maison': 'maison',

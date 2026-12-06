@@ -20,6 +20,8 @@ import { myFromages, fromageOf, fromageStock, fromageQual, fromagePrice, takeFro
 import { myEpiceries, epicerieOf, epicerieStock, epicerieQual, epiceriePrice, takeEpicerieUnitsForUse } from './epicerie.js';
 import { myConfs, confOf, confStock, confQual, confPrice } from './confiserie.js';
 import { myPerfumes, perfumeOf, perfumeStock, perfumeQual, perfumePrice } from './perfume.js';
+import { myDomWines, domWineOf, domWineStock, domWinePrice, takeDomWineUnitsForUse } from './domwine.js';
+import { myPatisseries, patOf, patStock, patPrice, takePatUnitsForUse } from './patisserie.js';
 
 export const armandOpen = () => state.level >= ARMAND.lvl;
 const V = visitor(ARMAND.every, () => stayOf(ARMAND.stay, ARMAND.every));
@@ -47,7 +49,7 @@ const A = () => {
     return a;
 };
 
-// ---------------- 1.196 : produits standards, variétés génétiques et créations des 5 ateliers ----------------
+// ---------------- 1.196 / 1.200 : produits standards, variétés génétiques et créations des 7 ateliers ----------------
 const CREATORS = {
     brew: { tag: 'Brasserie', goPath: 'machines/brew', of: beerOf, stock: beerStock, qual: beerQual, price: beerPrice, store: () => state.brew },
     fromage: {
@@ -70,6 +72,24 @@ const CREATORS = {
     },
     conf: { tag: 'Confiserie', goPath: 'machines/confiserie', of: confOf, stock: confStock, qual: confQual, price: confPrice, store: () => state.confiserie },
     perfume: { tag: 'Parfumerie', goPath: 'machines/perfume', of: perfumeOf, stock: perfumeStock, qual: perfumeQual, price: perfumePrice, store: () => state.perfume },
+    domwine: {
+        tag: 'Domaine Viticole',
+        goPath: 'sheet:domaine',
+        of: domWineOf,
+        stock: domWineStock,
+        qual: () => ({}),
+        price: domWinePrice,
+        take: (cid, n) => takeDomWineUnitsForUse(cid, n),
+    },
+    patisserie: {
+        tag: 'Haute Pâtisserie',
+        goPath: 'machines/patisserie',
+        of: patOf,
+        stock: patStock,
+        qual: () => ({}),
+        price: patPrice,
+        take: (cid, n) => takePatUnitsForUse(cid, n),
+    },
 };
 
 export const armandIsStd = ref => !!(ref && ITEMS[ref]);
@@ -230,6 +250,8 @@ export function armandCandidates() {
         ...myEpiceries().map(c => 'epicerie:' + c.id),
         ...myConfs().map(c => 'conf:' + c.id),
         ...myPerfumes().map(c => 'perfume:' + c.id),
+        ...myDomWines().map(c => 'domwine:' + c.id),
+        ...myPatisseries().map(c => 'patisserie:' + c.id),
     ];
     return [...std, ...gen, ...creations];
 }

@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.200",
+  "title": "Le Grand Domaine Viticole & La Haute Pâtisserie",
+  "date": "6 décembre 2026",
+  "items": [
+   "Le Grand Domaine Viticole (dès le niveau 25, dans Le Domaine & raccourci depuis Atelier › Cave) — cultivez jusqu’à 5 terroirs sur votre coteau (Calcaire, Argile, Galets, Altitude, Volcan), faites vieillir vos ceps jusqu’aux Vignes centenaires et choisissez votre stade de vendange (Précoce, Maturité, Tardive) selon la météo du millésime",
+   "Assemblages jusqu’à 3 cépages & Studio Bouteille HD — mariez vos raisins de terroir, le raisin du verger et vos cépages génétiques du Labo, choisissez vinification, contenant (Inox, Chêne, Acacia, Amphore, Foudre) et personnalisez intégralement votre bouteille SVG (6 formes dont Magnum ×2,25, 5 verres, 6 cires & coiffes, 4 étiquettes, 4 papiers, 7 blasons) avec le nom de votre cuvée et son année (An 14, 2026, chiffres romains XIV ou année libre) gravés en direct sur l’étiquette",
+   "2 nouvelles dépendances viticoles du Domaine (La Tonnellerie & L’Œnothèque), Œnothèque permanente (conservée au Prestige), Commandes de Sommelier, Carnet des 18 Grands Crus (+2 Rubans) et vieillissement direct de vos bouteilles personnalisées dans la Cave (avec édition d’étiquette en direct)",
+   "La Haute Pâtisserie (6e atelier d’Atelier › Créations, dès le niveau 42, grille 3×2) — studio ultra-personnalisable à 7 couches (7 architectures dont Pièce montée 3 étages, 8 bases, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors, 6 présentoirs) avec double vue instantanée « Vitrine » et « En coupe » révélant toutes les strates internes",
+   "Geste gratuit « Glacer / Flamber », boucle auto (direct & hors-ligne), Livre de recettes sauvegardées, Commandes de Cérémonie à critères visuels et gustatifs, Carnet des 18 Grands Classiques (+2 Rubans) et passerelles complètes vers toute la vallée : Vitrine du Salon (3 gâteaux exposés boostant les Pauses gourmandes), Table d’hôtes (Accord Mets & Vins + Dessert Signature + Accord Dessert & Boisson +25 %), Camping (Souvenirs & Veillée Gourmande), Coffrets Prestige de la Maison et produits phares d’Armand"
+  ]
+ },
+ {
   "v": "1.195",
   "title": "La Fromagerie d’Artisan : studio SVG sur mesure, claies d’affinage & 18 Grands Classiques",
   "date": "3 décembre 2026",

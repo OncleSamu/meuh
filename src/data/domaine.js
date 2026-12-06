@@ -239,5 +239,19 @@ export const WORKS = {
         fx: [0.1, 0.2, 0.3],
         steps: ['Les commandes du village paient 10 % de plus', 'Les commandes du village paient 20 % de plus', 'Les commandes du village paient 30 % de plus'],
     },
+    tonnellerie: {
+        name: 'La tonnellerie du domaine',
+        mats: ['beam', 'tools'],
+        desc: 'Débloque les amphores, les foudres centenaires et ajoute des cuves au chai',
+        fx: [1, 2, 3],
+        steps: ['Débloque les amphores + 1 cuve au chai', 'Débloque les foudres centenaires + 1 cuve au chai', 'Vins du chai +20 % de valeur et élevage 15 % plus rapide'],
+    },
+    oenotheque: {
+        name: 'L’œnothèque & pavillon',
+        mats: ['plank', 'paint'],
+        desc: 'Exposition des grands millésimes et dégustations VIP au domaine',
+        fx: [0.12, 0.24, 0.38],
+        steps: ['Vins du Domaine +12 % de valeur · 24 places d’Œnothèque', 'Vins du Domaine +24 % de valeur · +1 commande de sommelier', 'Vins du Domaine +38 % de valeur · +2 Renom par Grand Cru classé'],
+    },
 };
 export const WORK_IDS = Object.keys(WORKS);

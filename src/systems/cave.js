@@ -63,6 +63,7 @@ import { repStars, classMult, settleOnExit, settlePrimeur, makeCuvee, sellPrimeu
 import { takeQ } from './defis.js';
 import { ensureCepage, cepCount, cepPutQuality, cepRanks } from './cepage.js';
 import { epicerieOpen, epicerieOf, epicerieStock, epiceriePrice, epicerieQual, myEpiceries, takeEpicerieUnitsForUse } from './epicerie.js';
+import { domWineOpen, domWineOf, domWineStock, domWinePrice, domWineQual, myDomWines, takeDomWineUnitsForUse, updateDomWineLabel } from './domwine.js';
 import { talentFx } from './friends.js';
 
 // 1.15 : millésimes. L'année de jeu donne à chaque vin une qualité (0 à 3), la même pour tout le monde.
@@ -79,10 +80,33 @@ export function renameLot(uid, name) {
     const l = findLot(uid),
         n = String(name || '')
             .trim()
-            .slice(0, 22);
+            .slice(0, 26);
     if (!l) return false;
-    if (n) l.name = n;
-    else delete l.name;
+    if (n) {
+        l.name = n;
+        if (l.dwSnap) l.dwSnap.name = n;
+    } else delete l.name;
+    return true;
+}
+export function updateCaveDomWineLabel(uid, patch = {}) {
+    const l = findLot(uid);
+    if (!l || l.id !== 'domWine') return false;
+    const snap = (l.dwSnap = l.dwSnap || { ...(domWineOf(l.dwId) || {}), name: l.name || 'Cuvée du Domaine', year: l.vy || gameYear() });
+    if (patch.name !== undefined) {
+        const n = String(patch.name || '').trim().slice(0, 26);
+        if (n) {
+            l.name = n;
+            snap.name = n;
+        }
+    }
+    if (patch.customYear !== undefined) snap.customYear = String(patch.customYear || '').trim().slice(0, 10);
+    if (patch.yearFmt) snap.yearFmt = patch.yearFmt;
+    if (patch.labelShape) snap.labelShape = patch.labelShape;
+    if (patch.paper) snap.paper = patch.paper;
+    if (patch.crest) snap.crest = patch.crest;
+    if (patch.seal) snap.seal = patch.seal;
+    if (l.dwId && domWineOf(l.dwId)) updateDomWineLabel(l.dwId, patch);
+    else sfx('pop');
     return true;
 }
 export function cycleLabel(uid) {
@@ -120,16 +144,21 @@ export const rankName = lot =>
 export const isBeerLot = lot => lot.id === 'beer';
 // 1.189 : un lot peut être un vinaigre d'Épicerie fine vieilli en fût (id 'epicerieVin', recette eid)
 export const isVinLot = lot => lot.id === 'epicerieVin';
+// 1.200 : un lot peut être une cuvée personnalisée du Grand Domaine Viticole (id 'domWine', dwId, dwSnap)
+export const isDomWineLot = lot => lot && lot.id === 'domWine';
 export const lotName = lot =>
     lot.name ||
     (isBeerLot(lot)
         ? (beerOf(lot.bid) || { name: 'Bière' }).name
         : isVinLot(lot)
           ? (epicerieOf(lot.eid) || { name: lot.epName || 'Vinaigre balsamique' }).name
-          : lot.cep
-            ? `${ITEMS[lot.id].name} « ${lot.cep.name} »`
-            : ITEMS[lot.id].name);
-export const lotIcon = lot => (isBeerLot(lot) ? ['ui', 'beer'] : isVinLot(lot) ? ['ui', 'epicerie'] : ['item', lot.id]);
+          : isDomWineLot(lot)
+            ? (lot.dwSnap && lot.dwSnap.name) || (domWineOf(lot.dwId) || { name: 'Cuvée du Domaine' }).name
+            : lot.cep
+              ? `${ITEMS[lot.id].name} « ${lot.cep.name} »`
+              : ITEMS[lot.id].name);
+export const lotIcon = lot =>
+    isBeerLot(lot) ? ['ui', 'beer'] : isVinLot(lot) ? ['ui', 'epicerie'] : isDomWineLot(lot) ? ['ui', 'domWine'] : ['item', lot.id];
 // 1.62 : un vin de cépage vaut le goût de sa variété (comme ses fruits)
 const baseUnit = lot =>
     isBeerLot(lot)
@@ -138,7 +167,11 @@ const baseUnit = lot =>
           ? epicerieOf(lot.eid)
               ? epiceriePrice(lot.eid)
               : lot.epVal || 350
-          : ITEMS[lot.id].sell * (lot.cep ? lot.cep.mult || 1 : 1);
+          : isDomWineLot(lot)
+            ? domWineOf(lot.dwId)
+                ? domWinePrice(lot.dwId)
+                : lot.dwVal || 1200
+            : ITEMS[lot.id].sell * (lot.cep ? lot.cep.mult || 1 : 1);
 export const lotUnit = lot =>
     Math.round(
         baseUnit(lot) *
@@ -355,7 +388,61 @@ export function caveTick(t = now()) {
 }
 
 // ---------------- mettre en cave, goûter, sortir ----------------
-export const caveCandidates = () => Object.keys(CAVE_ITEMS).filter(id => id !== 'beer' && id !== 'epicerieVin' && state.inventory[id] > 0);
+export const caveCandidates = () => Object.keys(CAVE_ITEMS).filter(id => id !== 'beer' && id !== 'epicerieVin' && id !== 'domWine' && state.inventory[id] > 0);
+// 1.200 : les cuvées personnalisées du Grand Domaine Viticole qu'on peut vieillir en cave
+export const caveDomWines = () =>
+    domWineOpen()
+        ? myDomWines()
+              .filter(c => domWineStock(c.id) > 0)
+              .sort((a, b) => (b.unitPrice || 0) - (a.unitPrice || 0))
+        : [];
+export function putDomWineInCave(slot, dwId, n, at) {
+    const c = state.cave;
+    const w = domWineOf(dwId);
+    if (!Number.isInteger(slot) || slot < 0 || slot >= caveSlots()) return false;
+    n = Math.max(1, Math.min(n, caveLotMax(), domWineStock(dwId)));
+    if (!caveOpen() || !domWineOpen() || c.slots[slot] || !w || !(domWineStock(dwId) >= n)) return false;
+    const lq = domWineQual(dwId);
+    const dwVal = domWinePrice(dwId);
+    if (!takeDomWineUnitsForUse(dwId, n)) return false;
+    const t = now();
+    const y = w.year || gameYear();
+    c.slots[slot] = {
+        uid: caveUid(),
+        id: 'domWine',
+        dwId,
+        dwVal,
+        dwSnap: {
+            family: w.family,
+            bottle: w.bottle,
+            glass: w.glass,
+            seal: w.seal,
+            labelShape: w.labelShape,
+            paper: w.paper,
+            crest: w.crest,
+            yearFmt: w.yearFmt || 'an',
+            customYear: w.customYear || '',
+            year: y,
+            name: w.name,
+            axes: w.axes ? { ...w.axes } : undefined,
+        },
+        name: w.name,
+        vy: y,
+        vq: vintageQ(y),
+        n,
+        rank: 0,
+        bad: false,
+        next: t + caveStep('domWine'),
+        care: t,
+        boost: 0,
+        put: t,
+        q: lq,
+    };
+    c.seen.domWine = true;
+    sfx('load');
+    burst(at, 'sparkle', 8);
+    return true;
+}
 // les bières qu'on peut mettre en fût : celles de la brasserie, pas déjà vieillies
 export const caveBeers = () =>
     cellarOpen() && state.brew
@@ -456,7 +543,7 @@ export function putInCave(slot, id, n, at) {
     const c = state.cave;
     if (!Number.isInteger(slot) || slot < 0 || slot >= caveSlots()) return false;
     n = Math.max(1, Math.min(Math.floor(n) || 1, caveLotMax()));
-    if (!id || !CAVE_ITEMS[id] || id === 'beer' || id === 'epicerieVin' || c.slots[slot] || !(state.inventory[id] >= n)) return false;
+    if (!id || !CAVE_ITEMS[id] || id === 'beer' || id === 'epicerieVin' || id === 'domWine' || c.slots[slot] || !(state.inventory[id] >= n)) return false;
     c.seen[id] = true;
     // les produits de qualité partent en premier : un lot tout en or (ou en argent) vieillit mieux
     const lq = putQuality(id, n);
@@ -555,6 +642,7 @@ export function takeOut(i, at) {
     if (lot.ls) kept.ls = lot.ls;
     if (isBeerLot(lot)) Object.assign(kept, { bid: lot.bid, k: lot.k });
     if (isVinLot(lot)) Object.assign(kept, { eid: lot.eid, epName: lot.epName, epVal: lot.epVal });
+    if (isDomWineLot(lot)) Object.assign(kept, { dwId: lot.dwId, dwSnap: lot.dwSnap, dwVal: lot.dwVal });
     settleOnExit(lot, kept, lotValue, at);
     c.reserve.push(kept);
     state.stats.caveLots = (state.stats.caveLots || 0) + 1;
@@ -586,7 +674,7 @@ function addLegend(lot) {
     const L = (c.legends[f] = c.legends[f] || { n: 0, best: 0 });
     L.n++;
     const v = lotValue(lot);
-    if (v >= L.best) Object.assign(L, { best: v, name: lotName(lot), id: lot.id, bid: lot.bid || null, eid: lot.eid || null, day: state.day });
+    if (v >= L.best) Object.assign(L, { best: v, name: lotName(lot), id: lot.id, bid: lot.bid || null, eid: lot.eid || null, dwId: lot.dwId || null, dwSnap: lot.dwSnap || null, day: state.day });
     if (first) {
         state.prestige.rubans += CAVE_LEGEND_RUBANS;
         if (view.started)
@@ -607,7 +695,7 @@ function noteMill(lot) {
     const M = ensureMill();
     const u = lotUnit(lot);
     if (M.best && M.best.u >= u) return;
-    M.best = { name: lotName(lot), id: lot.id, bid: lot.bid || null, eid: lot.eid || null, rank: lot.rank, u, day: state.day };
+    M.best = { name: lotName(lot), id: lot.id, bid: lot.bid || null, eid: lot.eid || null, dwId: lot.dwId || null, dwSnap: lot.dwSnap || null, rank: lot.rank, u, day: state.day };
     if (view.started) toast(`${lotName(lot)} devient le millésime de l’année ${M.y}`, ['ui', 'trophy']);
 }
 export function millTick() {
@@ -927,7 +1015,8 @@ const caveKnown = () => {
     c.reserve.forEach(l => ids.add(l.id));
     if (caveBeers().length) ids.add('beer');
     if (caveVinegars().length) ids.add('epicerieVin');
-    return [...ids].filter(id => CAVE_ITEMS[id] && (id !== 'beer' || cellarOpen()) && (id !== 'epicerieVin' || epicerieOpen()));
+    if (caveDomWines().length) ids.add('domWine');
+    return [...ids].filter(id => CAVE_ITEMS[id] && (id !== 'beer' || cellarOpen()) && (id !== 'epicerieVin' || epicerieOpen()) && (id !== 'domWine' || domWineOpen()));
 };
 export function newCaveOrder() {
     const c = state.cave;
@@ -943,7 +1032,7 @@ export function newCaveOrder() {
     return o;
 }
 export const caveOrderName = o =>
-    o.item === 'beer' ? 'bière de garde' : o.item === 'epicerieVin' ? 'vinaigre balsamique' : ITEMS[o.item].name.toLowerCase();
+    o.item === 'beer' ? 'bière de garde' : o.item === 'epicerieVin' ? 'vinaigre balsamique' : o.item === 'domWine' ? 'cuvée du Domaine' : ITEMS[o.item].name.toLowerCase();
 export const caveOrderText = o => `${o.n} × ${caveOrderName(o)}, au moins « ${CAVE_FAMILIES[CAVE_ITEMS[o.item]].ranks[o.min]} »`;
 const lotFits = (o, l) => l.id === o.item && !l.bad && l.rank >= o.min && l.n >= o.n;
 // le lot de la réserve qui convient, le moins précieux d'abord

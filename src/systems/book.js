@@ -68,7 +68,7 @@ const herdEntries = () => {
         }
     return out;
 };
-const WINES = Object.keys(CAVE_ITEMS).filter(id => ['wine', 'champagne'].includes(CAVE_ITEMS[id]));
+const WINES = Object.keys(CAVE_ITEMS).filter(id => ITEMS[id] && ['wine', 'champagne'].includes(CAVE_ITEMS[id]));
 const ENTRIES = {
     // 1.90 : le potager ne compte que les cultures ; les arbres (pommes, poires…) sont au verger
     garden: () =>
@@ -155,9 +155,9 @@ const ENTRIES = {
         Object.keys(CAVE_ITEMS).map(id => ({
             key: 'cave_' + id,
             kind: 'item',
-            id: id === 'beer' || id === 'epicerieVin' ? null : id,
-            icon: id === 'beer' ? ['ui', 'beer'] : id === 'epicerieVin' ? ['ui', 'epicerie'] : ['item', id],
-            name: id === 'beer' ? 'Bière de garde' : id === 'epicerieVin' ? 'Vinaigre balsamique' : ITEMS[id].name,
+            id: id === 'beer' || id === 'epicerieVin' || id === 'domWine' ? null : id,
+            icon: id === 'beer' ? ['ui', 'beer'] : id === 'epicerieVin' ? ['ui', 'epicerie'] : id === 'domWine' ? ['ui', 'domWine'] : ['item', id],
+            name: id === 'beer' ? 'Bière de garde' : id === 'epicerieVin' ? 'Vinaigre balsamique' : id === 'domWine' ? 'Cuvée du Grand Domaine' : ITEMS[id].name,
             hint: `Sortez-en un lot au moins « ${CAVE_FAMILIES[CAVE_ITEMS[id]].ranks[3]} »`,
             star: true,
         })),

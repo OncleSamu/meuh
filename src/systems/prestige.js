@@ -63,6 +63,30 @@ export function doPrestige(challenge, theme) {
         epicerie: state.epicerie ? { ...state.epicerie, stock: {}, q: {}, jars: [], orders: [], demand: {} } : null,
         // 1.195 : la fromagerie garde ses créations et son Carnet ; stock, claies et commandes partent avec la ferme
         fromagerie: state.fromagerie ? { ...state.fromagerie, stock: {}, q: {}, shelves: [], orders: [], demand: {} } : null,
+        // 1.200 : le Grand Domaine Viticole garde ses créations, son Œnothèque permanente et son Carnet des 18 Grands Crus
+        domWine: state.domWine
+            ? {
+                  ...state.domWine,
+                  stock: {},
+                  q: {},
+                  vats: [],
+                  orders: [],
+                  demand: {},
+                  grapes: { calcaire: 6 },
+              }
+            : null,
+        // 1.200 : la Haute Pâtisserie garde ses créations, son Livre de recettes et son Carnet des 18 Grands Classiques
+        patisserie: state.patisserie
+            ? {
+                  ...state.patisserie,
+                  stock: {},
+                  q: {},
+                  slots: [],
+                  salonShowcase: [null, null, null],
+                  orders: [],
+                  demand: {},
+              }
+            : null,
         // 1.192 : la Table d'hôtes garde son Livre d'Or (points, Toques, records, thèmes et historique) ; le service en cours repart
         table: state.table
             ? {

@@ -110,10 +110,12 @@ export const campRepName = () => CAMP_REP.tiers[campRepTier()].name;
 export const campRepNext = () => CAMP_REP.tiers[campRepTier() + 1] || null;
 export const wantsValue = g => g.wants.reduce((a, w) => a + priceOf(w.item, g) * wantN(w), 0);
 
-// 1.190 : ateliers de Créations ouverts pour les souvenirs artisanaux du camping
+// 1.190 & 1.200 : ateliers de Créations & Domaine ouverts pour les souvenirs artisanaux du camping
 function openCraftKinds() {
     const out = [];
+    if (state.level >= 25) out.push('domwine');
     if (state.level >= 36) out.push('brew');
+    if (state.level >= 42) out.push('patisserie');
     if (state.level >= 46) out.push('epicerie');
     if (state.level >= 54) out.push('confiserie', 'perfume');
     return out;
@@ -123,6 +125,8 @@ function craftStockMap(kind) {
     if (kind === 'epicerie') return { defs: (state.epicerie && state.epicerie.creations) || {}, stock: (state.epicerie && state.epicerie.stock) || {} };
     if (kind === 'confiserie') return { defs: (state.confiserie && state.confiserie.creations) || {}, stock: (state.confiserie && state.confiserie.stock) || {} };
     if (kind === 'perfume') return { defs: (state.perfume && state.perfume.creations) || {}, stock: (state.perfume && state.perfume.stock) || {} };
+    if (kind === 'domwine') return { defs: (state.domWine && state.domWine.creations) || {}, stock: (state.domWine && state.domWine.stock) || {} };
+    if (kind === 'patisserie') return { defs: (state.patisserie && state.patisserie.creations) || {}, stock: (state.patisserie && state.patisserie.stock) || {} };
     return { defs: {}, stock: {} };
 }
 export function bestCraftFor(kind) {
@@ -130,7 +134,7 @@ export function bestCraftFor(kind) {
     let best = null;
     for (const [id, qty] of Object.entries(stock)) {
         if ((qty || 0) > 0 && defs[id]) {
-            const val = defs[id].value || 100;
+            const val = defs[id].value || defs[id].unitPrice || 100;
             if (!best || val > best.value) best = { id, name: defs[id].name, value: val, kind };
         }
     }

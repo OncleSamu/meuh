@@ -1310,7 +1310,9 @@ function renderProducts() {
                 ? `<span class="card rounded px-2 py-1 text-xs flex items-center gap-1"><span class="w-4 h-4 spr-box inline-block">${uiSvg('beer')}</span>Bières d’abbaye</span>`
                 : id === 'epicerieVin'
                   ? `<span class="card rounded px-2 py-1 text-xs flex items-center gap-1"><span class="w-4 h-4 spr-box inline-block">${uiSvg('epicerie')}</span>Vinaigres balsamiques</span>`
-                  : `<button onclick="inspectProduct('${esc(id)}')" class="card rounded px-2 py-1 text-xs flex items-center gap-1 cursor-pointer hover:opacity-80"><span class="w-4 h-4 spr-box inline-block">${itemSvg(id)}</span>${esc(DATA.items[id]?.name || id)}</button>`
+                  : id === 'domWine'
+                    ? `<span class="card rounded px-2 py-1 text-xs flex items-center gap-1"><span class="w-4 h-4 spr-box inline-block">${uiSvg('domWine')}</span>Cuvées du Grand Domaine</span>`
+                    : `<button onclick="inspectProduct('${esc(id)}')" class="card rounded px-2 py-1 text-xs flex items-center gap-1 cursor-pointer hover:opacity-80"><span class="w-4 h-4 spr-box inline-block">${itemSvg(id)}</span>${esc(DATA.items[id]?.name || id)}</button>`
               ).join('')}
             </div>
           </div>`).join('')}

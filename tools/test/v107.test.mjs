@@ -49,7 +49,7 @@ test('dépendances : fermés avant le niveau 45, trois niveaux, des dizaines de 
         assert.equal(G.buyWork(w), false);
     }
     assert.equal(m - state.money, WORKS_COINS.reduce((a, b) => a + b, 0) * WORK_IDS.length);
-    assert.equal(G.worksTotal(), 18);
+    assert.equal(G.worksTotal(), WORK_IDS.length * 3);
 });
 
 test('pigeonnier et horloge : le renom monte plus haut et baisse moins vite', () => {

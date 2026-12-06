@@ -99,4 +99,6 @@ export * from './cloud.js';
 export * from './mine.js';
 export * from './museum.js';
 export * from './team.js';
+export * from './domwine.js';
+export * from './patisserie.js';
 

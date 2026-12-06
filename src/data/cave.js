@@ -112,6 +112,7 @@ export const CAVE_ITEMS = {
     umeshu: 'cider',
     beer: 'beer', // un lot de bière garde sa recette (bid) et son fût (k)
     epicerieVin: 'vinegar', // 1.189 : vinaigre d'Épicerie fine vieilli en fût (eid)
+    domWine: 'wine', // 1.200 : cuvée personnalisée du Grand Domaine Viticole (dwId, dwSnap)
 };
 
 export const CAVE_MULT = [1, 1.8, 3.2, 5.5, 10];

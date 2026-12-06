@@ -334,7 +334,7 @@ export const domThumb = (b, lvl) =>
     `<svg class="dom-thumb" viewBox="0 0 100 90" aria-hidden="true"><path d="M0 70 Q50 62 100 70 V90 H0Z" fill="#9bd96f"/>${domPiece(b, lvl)}</svg>`;
 
 // ---------- 1.107 : les grands travaux (un dessin qui s'enrichit à chaque niveau) ----------
-const WORK_SITE = { table: 'Table d’hôtes', pigeon: 'Pigeonnier', clock: 'Horloge', library: 'Bibliothèque', wheel: 'Charron', post: 'Relais' };
+const WORK_SITE = { table: 'Table d’hôtes', pigeon: 'Pigeonnier', clock: 'Horloge', library: 'Bibliothèque', wheel: 'Charron', post: 'Relais', tonnellerie: 'Tonnellerie', oenotheque: 'Œnothèque' };
 const workSite = w =>
     SHADOW(50, 78, 36, 4) +
     E(50, 72, 34, 10, '#c9a36a', 0, 1.6) +
@@ -422,12 +422,42 @@ export const WORK_ART = {
         L('M79 66 h7', 1.1) +
         (l >= 2 ? R(2, 66, 16, 12, 2, '#3f6fb5', 1.8) + C(6, 82, 4, 'none', 1.8) + C(15, 82, 4, 'none', 1.8) + win(6, 68, 5) : '') +
         (l >= 3 ? flag(72, 46, '#f2c14e') + STAR(46, 36, 4) : ''),
+    // 1.200 : la tonnellerie du domaine (atelier bois & barriques cerclées)
+    tonnellerie: l =>
+        SHADOW(50, 87, 44, 3) +
+        R(16, 46, 58, 40, 2, '#d8b282', 2.2) +
+        gable(16, 74, 24, 46, '#8b4528') +
+        door(38, 60, 15, 26, '#6b3e1f') +
+        win(21, 56, 9) +
+        E(80, 74, 9, 12, '#a8693a', 0, 2) +
+        L('M72 70 H88 M72 78 H88', 1.6, '#4a5568') +
+        (l >= 2 ? E(10, 76, 7, 10, '#c47a44', 0, 1.8) + L('M4 74 H16 M4 79 H16', 1.4, '#4a5568') : '') +
+        (l >= 3 ? flag(74, 46, '#a81e2c') + STAR(45, 36, 4) : ''),
+    // 1.200 : l'œnothèque & pavillon de dégustation (verrière et façade pierre dorée)
+    oenotheque: l =>
+        SHADOW(50, 87, 44, 3) +
+        R(16, 46, 68, 40, 2, '#f5e6c8', 2.2) +
+        gable(16, 84, 26, 46, '#6d1b36') +
+        door(43, 60, 14, 26, '#4f1226') +
+        win(22, 56, 12) +
+        win(66, 56, 12) +
+        (l >= 2 ? R(22, 72, 12, 12, 1.5, '#8fd0f7', 1.6) + R(66, 72, 12, 12, 1.5, '#8fd0f7', 1.6) : '') +
+        (l >= 3 ? flag(84, 46, '#f2c14e') + STAR(50, 36, 4.5) : ''),
 };
 export const workPiece = (w, lvl) => (lvl ? WORK_ART[w](lvl) : workSite(w));
 export const workThumb = (w, lvl) =>
     `<svg class="dom-thumb" viewBox="0 0 100 90" aria-hidden="true"><path d="M0 70 Q50 62 100 70 V90 H0Z" fill="#9bd96f"/>${workPiece(w, lvl)}</svg>`;
-// la cour des grands travaux : les six bâtiments autour d'une place
-const WSLOTS = { pigeon: [14, 8, 0.8], clock: [140, 0, 0.86], library: [262, 10, 0.84], table: [8, 96, 0.92], wheel: [134, 104, 0.9], post: [262, 100, 0.9] };
+// la cour des grands travaux : les huit dépendances autour d'une place
+const WSLOTS = {
+    pigeon: [8, 8, 0.74],
+    clock: [98, 2, 0.78],
+    library: [186, 10, 0.76],
+    tonnellerie: [274, 10, 0.76],
+    table: [8, 102, 0.82],
+    wheel: [98, 106, 0.8],
+    post: [188, 104, 0.8],
+    oenotheque: [274, 104, 0.8],
+};
 export function worksScene(levels) {
     const lv = w => (levels && levels[w]) || 0;
     const bg =

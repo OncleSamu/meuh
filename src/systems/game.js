@@ -78,6 +78,8 @@ import { perfumeTick, perfumeOffline } from './perfume.js';
 import { confTick, confOffline } from './confiserie.js';
 import { epicerieTick, epicerieOffline } from './epicerie.js';
 import { fromagerieTick, fromagerieOffline } from './fromagerie.js';
+import { domWineTick, domWineOffline } from './domwine.js';
+import { patisserieTick, patisserieOffline } from './patisserie.js';
 
 // ---------------- chargement ----------------
 // Lit la sauvegarde (ou commence une partie neuve) et complète ce qui manque
@@ -373,6 +375,8 @@ function tickDeliveries() {
     if (confTick()) changed = true;
     if (epicerieTick()) changed = true;
     if (fromagerieTick()) changed = true;
+    if (domWineTick()) changed = true;
+    if (patisserieTick()) changed = true;
     if (tableTick()) changed = true;
     if (cargoTick()) changed = true;
     if (armandTick()) changed = true;
@@ -497,6 +501,8 @@ export function offlineProgress() {
     const confs = confOffline();
     const epiceries = epicerieOffline();
     const fromages = fromagerieOffline();
+    const domWines = domWineOffline();
+    const patisseries = patisserieOffline();
     const salon = counterOffline(elapsed); // 1.118 : des clients attendent au comptoir
     const tableReadyOff = tableOffline(); // 1.192 : service de la Table d'hôtes terminé pendant l'absence
     const pasture = animalsOffline(elapsed);
@@ -575,6 +581,8 @@ export function offlineProgress() {
     add(confs, ['ui', 'confiserie'], `${confs} chaudron${s(confs)} de confiserie prêt${s(confs)} à récolter`);
     add(epiceries, ['ui', 'epicerie'], `${epiceries} ${epiceries > 1 ? 'bocaux' : 'bocal'} d’épicerie prêt${s(epiceries)} à récolter`);
     add(fromages, ['ui', 'fromagerie'], `${fromages} claie${s(fromages)} de fromagerie prête${s(fromages)} à récolter`);
+    add(domWines, ['ui', 'domWine'], `${domWines} cuvée${s(domWines)} du Grand Domaine prête${s(domWines)} au chai`);
+    add(patisseries, ['ui', 'patisserie'], `${patisseries} création${s(patisseries)} de Haute Pâtisserie prête${s(patisseries)} en vitrine`);
     add(genReady, ['ui', 'search'], `${genReady} expérience${s(genReady)} prête${s(genReady)} au laboratoire`);
     add(campWait, ['ui', 'tent'], `${campWait} attention${s(campWait)} au camping`);
     add(maisonWait, ['ui', 'house'], `${maisonWait} nouveauté${s(maisonWait)} à la Maison de la ferme`);
