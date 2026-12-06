@@ -982,7 +982,7 @@ export function loadDomWineClassic(clId) {
         name: '',
     };
     if (cl.terroir) {
-        patch.blend = [{ src: `terroir:${cl.terroir}`, pct: 100 }];
+        patch.blend = [{ src: `t:${cl.terroir}`, pct: 100 }];
     }
     setDomWineDraft(patch);
     sfx('click');
