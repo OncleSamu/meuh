@@ -119,6 +119,7 @@ import './retouches/icones-ui.js';
 import './retouches/minerais-champis.js';
 import './retouches/recoltes-verger.js';
 import './retouches/recoltes-champs.js';
+import './retouches/recoltes-champs2.js';
 
 export const SPR = {
     farmhouse(l, roof) {

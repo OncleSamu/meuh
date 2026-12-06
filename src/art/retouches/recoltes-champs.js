@@ -1,15 +1,5 @@
-// Lot 1 (48/96) : refonte des 48 premières icônes de récoltes au champ (légumes, céréales, fruits d'été, fleurs et épices).
+// Lot 1 (46 icônes) : refonte des premières icônes de récoltes au champ (légumes, fruits d'été, fleurs et épices ; blé et houblon conservés d'origine).
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, items, leaf } from '../kit.js';
-
-// Petit épi de blé incliné pour la gerbe
-const sheafEar = (x, y, rot, col = '#f6c838', dark = '#d49818') =>
-    `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-    L('M0 8 L0 -16 M-2 -12 L-4 -20 M2 -12 L4 -20 M0 -15 L0 -23', 1.15, '#c48c1c') +
-    [-3, -7, -11]
-        .map(dy => E(-2.1, dy, 1.9, 3, col, -22, 1.2) + E(2.1, dy - 1, 1.9, 3, dark, 22, 1.2))
-        .join('') +
-    E(0, -14.5, 1.8, 2.8, col, 0, 1.2) +
-    `</g>`;
 
 // Fleur de lin bleu ciel à 5 pétales
 const flaxBloom = (x, y, r = 4.6) =>
@@ -21,19 +11,7 @@ const flaxBloom = (x, y, r = 4.6) =>
     `</g>`;
 
 Object.assign(items, {
-    // =============== CLASSIQUES DU POTAGER & CÉRÉALES (16) ===============
-    wheat: () =>
-        SHADOW(32, 57, 19, 3) +
-        // gerbe de blé doré liée d'un ruban rouge fermier
-        L('M26 53 L18 28 M29 53 L25 22 M32 53 L32 19 M35 53 L39 22 M38 53 L46 28', 2.2, '#cfa034') +
-        sheafEar(18, 29, -28, '#f4c032', '#d29216') +
-        sheafEar(46, 29, 28, '#f4c032', '#d29216') +
-        sheafEar(25, 24, -14, '#fbd046', '#dc9e1e') +
-        sheafEar(39, 24, 14, '#fbd046', '#dc9e1e') +
-        sheafEar(32, 22, 0, '#ffe05c', '#e2a622') +
-        // lien en ruban rouge bien serré à la taille
-        R(23, 39, 18, 5.5, 2, '#d6322c', 1.7) +
-        L('M26 44 L23 50 M38 44 L41 50', 2.1, '#d6322c'),
+    // =============== CLASSIQUES DU POTAGER (15) ===============
 
     carrot: () =>
         SHADOW(32, 57, 19, 3) +
@@ -436,23 +414,6 @@ Object.assign(items, {
             berry(43, 41, 9.6) +
             berry(32, 34, 10.2) +
             berry(32, 46, 9.4)
-        );
-    },
-
-    hop: () => {
-        const cone = (x, y, rot, s = 1) =>
-            `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
-            P('M0 -13 C9 -10 11 4 0 15 C-11 4 -9 -10 0 -13Z', '#88c646', 1.9) +
-            L('M-7 -4 Q0 1 7 -4 M-8 2 Q0 7 8 2 M-5 8 Q0 12 5 8 M0 -12 L0 14', 1.25, '#4c8024') +
-            HL(-3, -6, 1.8, 3.8, -14, 0.5) +
-            `</g>`;
-        return (
-            SHADOW(32, 57, 22, 3) +
-            leaf(24, 29, 15, -140, '#3e9436', 0.52) +
-            leaf(40, 29, 15, -40, '#50a844', 0.52) +
-            cone(22, 40, -18, 0.95) +
-            cone(42, 40, 18, 0.95) +
-            cone(32, 41, 0, 1.05)
         );
     },
 
