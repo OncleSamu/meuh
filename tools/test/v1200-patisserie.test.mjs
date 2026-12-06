@@ -200,3 +200,17 @@ test('v1.200 Haute Pâtisserie : dressage, Glacer, Carnet + Savoir-faire, Favori
     assert.equal(state.patisserie.usedBases.almond, true, 'Savoir-faire conservé au Prestige');
     assert.deepEqual(state.patisserie.stock, {}, 'Stock remis à zéro au Prestige');
 });
+
+test('v1.200 Ferme de test niveau 100 : buildTestFarm100 génère une ferme complète sans altérer l’état courant', async () => {
+    boot(12);
+    const prevLvl = state.level;
+    const json = G.buildTestFarm100();
+    assert.equal(state.level, prevLvl, 'État courant inchangé après génération');
+    const { save } = await G.readCode(json);
+    assert.equal(save.level, 100);
+    assert.equal(save.money, 50_000_000);
+    assert.equal(Object.keys(save.domWine.plots).length, 5);
+    assert.equal(Object.keys(save.domWine.book).length, 3);
+    assert.equal(Object.keys(save.patisserie.book).length, 3);
+    assert.ok(save.patisserie.slots.filter(Boolean).length >= 2);
+});

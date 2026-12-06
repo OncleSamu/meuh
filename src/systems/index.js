@@ -101,4 +101,5 @@ export * from './museum.js';
 export * from './team.js';
 export * from './domwine.js';
 export * from './patisserie.js';
+export * from './testfarm.js';
 

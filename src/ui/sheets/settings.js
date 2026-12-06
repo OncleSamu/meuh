@@ -8,7 +8,7 @@ import { actions, esc, QUIET } from '../dom.js';
 import { ico } from '../icons.js';
 import { btn, toggle, navRow } from '../kit.js';
 import { saveNow, stopSaving, refresh, ui } from '../app.js';
-import { defineSheet, sheetOpts, closeAll } from '../sheets.js';
+import { defineSheet, sheetOpts, openSheet, closeAll } from '../sheets.js';
 import { SoundEngine } from '../sound.js';
 import { confirmTap } from '../confirm.js';
 import { updateScene } from '../scene.js';
@@ -211,7 +211,14 @@ function mainPage(o) {
                                   : ''),
                       ),
                       btn('Recommencer à zéro', { act: 'resetGame', kind: 'red', wide: true }),
-                      `<p class="card-sub center set-foot">Meuh ${VERSION} · fait avec amour · synchro cloud facultative, sans compte ni mot de passe.</p>`,
+                      o && o.secretTest
+                          ? group(
+                                'Atelier secret de test',
+                                '<p class="card-sub">Charge une ferme complète de niveau 100 (50 M pièces, 50 Rubans, tous les terroirs, machines, Domaine Viticole et Haute Pâtisserie prêts). Votre ferme actuelle est gardée dans Copies de secours.</p>' +
+                                    btn('Charger la ferme de test (Niv. 100)', { act: 'loadTestFarm100', kind: 'gold', wide: true }),
+                            )
+                          : '',
+                      `<p class="card-sub center set-foot" data-act="secretVer">Meuh ${VERSION} · fait avec amour · synchro cloud facultative, sans compte ni mot de passe.</p>`,
                   ];
     return T.html + parts.join('');
 }
@@ -474,6 +481,43 @@ export function setupSettings() {
             G.cloudForcePush();
         },
         cloudDismiss: () => G.cloudDismissConflict(),
+        secretVer: () => {
+            const t = Date.now();
+            if (t - secretVerAt > 4000) secretVerCount = 0;
+            secretVerAt = t;
+            secretVerCount++;
+            if (secretVerCount >= 7) {
+                secretVerCount = 0;
+                if (o()) o().secretTest = true;
+                emit('sfx', 'pop');
+                refresh();
+            }
+            return QUIET;
+        },
+        loadTestFarm100: el => {
+            if (!confirmTap('testFarm100', el, 'Touchez encore pour charger')) return QUIET;
+            const json = G.buildTestFarm100();
+            if (!G.replaceSave(json)) return toast('Impossible d’enregistrer la sauvegarde sur cet appareil');
+            reload();
+        },
+    });
+    let secretVerCount = 0;
+    let secretVerAt = 0;
+    let secretBuf = '';
+    document.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+        let ch = '';
+        if (/^(?:Digit|Numpad)[0-9]$/.test(e.code || '')) ch = e.code.slice(-1);
+        else if (e.key && e.key.length === 1) ch = e.key.toLowerCase();
+        if (!ch) return;
+        secretBuf = (secretBuf + ch).slice(-7);
+        if (secretBuf === 'meuh100') {
+            secretBuf = '';
+            emit('sfx', 'pop');
+            openSheet('settings', { tab: 'help', secretTest: true });
+        }
     });
     // un fichier choisi : on le lit comme un code collé
     document.addEventListener('change', e => {
