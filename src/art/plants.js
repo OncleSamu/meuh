@@ -355,36 +355,127 @@ export const readyPlant = id => {
     return '';
 };
 
-export const canopy = 'M14 36 C7 28 13 15 24 16 C26 6 40 5 43 14 C53 13 58 27 51 34 C53 43 41 46 32 42 C23 46 11 43 14 36Z';
+export const canopy = 'M12 36 C6 28 11 14 23 15 C26 5 40 4 43 13 C54 12 59 26 52 35 C54 44 41 47 32 43 C23 47 10 44 12 36Z';
+const CANOPY_WIDE = 'M8 36 C4 26 11 14 23 15 C27 7 38 7 42 15 C54 14 60 26 56 36 C56 44 43 45 32 42 C21 45 8 44 8 36Z';
+const CANOPY_TALL = 'M13 37 C8 29 12 16 22 15 C24 4 40 3 42 15 C52 16 56 29 51 37 C52 44 40 46 32 43 C24 46 12 44 13 37Z';
 
-export const treeBase = () =>
-    SHADOW(32, 58, 14, 3) +
-    P('M27 58 L29 36 L35 36 L37 58Z', '#8b5a2b') +
-    L('M32 46 L37 40', 2.2) +
-    P(canopy, G) +
-    F('M20 22 C24 16 30 14 34 15', 'none') +
-    HL(25, 20, 7, 3.5, -20, 0.3) +
-    L('M38 36 Q42 34 44 30', 1.6, GD) +
-    L('M20 30 Q22 33 26 33', 1.6, GD);
+const PALETTES = {
+    orchard: { mid: '#63b540', dark: '#3e8028', light: '#90d862', bark: '#8b5a2b', barkD: '#633c1b', barkL: '#b07842', shape: 'round' },
+    citrus: { mid: '#3f9a3e', dark: '#286e28', light: '#66c058', bark: '#7f552d', barkD: '#58381b', barkL: '#a47242', shape: 'round', accent: 'white' },
+    med: { mid: '#6c9c4e', dark: '#497034', light: '#94be72', bark: '#8a6c4e', barkD: '#614933', barkL: '#ad8e6e', shape: 'wide' },
+    wood: { mid: '#4b923b', dark: '#2f6824', light: '#74b65a', bark: '#754b27', barkD: '#513218', barkL: '#9a683c', shape: 'tall' },
+    tropical: { mid: '#44a644', dark: '#28722c', light: '#72cf60', bark: '#825a34', barkD: '#5b3c20', barkL: '#a67b4e', shape: 'tropical' },
+    cherry: { mid: '#5eb03e', dark: '#3c7e26', light: '#88d25e', bark: '#7c4c2a', barkD: '#57331a', barkL: '#a06a42', shape: 'round', accent: 'pink' },
+    almond: { mid: '#6ba452', dark: '#487636', light: '#94c676', bark: '#866242', barkD: '#5e422b', barkL: '#a88260', shape: 'wide', accent: 'pink' },
+    kaki: { mid: '#6ea43c', dark: '#4b7424', light: '#b8c848', bark: '#7c502a', barkD: '#56351a', barkL: '#a06e42', shape: 'round', accent: 'autumn' },
+};
+
+const TREE_FAMILY = {
+    orange: 'citrus',
+    lemon: 'citrus',
+    lime: 'citrus',
+    mandarin: 'citrus',
+    grapefruit: 'citrus',
+    bitterOrange: 'citrus',
+    citron: 'citrus',
+    cherry: 'cherry',
+    almond: 'almond',
+    kaki: 'kaki',
+    fig: 'med',
+    pistachio: 'med',
+    argan: 'med',
+    carob: 'med',
+    tamarind: 'med',
+    jujube: 'med',
+    pomegranate: 'med',
+    walnut: 'wood',
+    chestnut: 'wood',
+    hazelnut: 'wood',
+    cinnamon: 'wood',
+    nutmeg: 'wood',
+    mulberry: 'wood',
+    elderberry: 'wood',
+    aronia: 'wood',
+    birdCherry: 'wood',
+    mango: 'tropical',
+    avocado: 'tropical',
+    guava: 'tropical',
+    greenCoffee: 'tropical',
+    lychee: 'tropical',
+    cashew: 'tropical',
+};
+
+const miniBlossom = (x, y, col = '#fffaf0', core = '#f4c848') =>
+    FC(x - 1.5, y, 1.3, col) + FC(x + 1.5, y, 1.3, col) + FC(x, y - 1.5, 1.3, col) + FC(x, y + 1.5, 1.3, col) + FC(x, y, 0.9, core);
+
+const drawTrunk = (pal, wide = false) =>
+    P(
+        wide
+            ? 'M23 58 Q27 54 27.5 45 Q27 39 28.5 34 L35.5 34 Q36.5 40 36 46 Q37 54 41 58 Q36 56.5 32 57.5 Q28 56.5 23 58Z'
+            : 'M24 58 Q27.5 54 28.5 46 L29 34 L35 34 L35.5 46 Q36.5 54 40 58 Q35.5 56.5 32 57.5 Q28.5 56.5 24 58Z',
+        pal.bark,
+        2.1,
+    ) +
+    // ombre d'écorce à droite et éclat lumineux à gauche
+    F('M33 35 L35 35 L35.4 47 Q36.4 54 39.2 57.2 L34.5 56.6 Q33.8 48 33 35Z', pal.barkD, 0.72) +
+    L('M29.6 38 Q29.2 46 28 54', 1.2, pal.barkL) +
+    L('M32 45 L37.5 38.5 M31.5 47 L26.5 41', 2, pal.barkD) +
+    L('M32 49 Q31.5 53 32 56', 1, pal.barkD);
+
+const CANOPY_TROP = 'M9 36 C4 26 10 13 22 13 C26 4 38 4 42 13 C54 13 60 26 55 36 C54 44 42 46 32 42 C22 46 10 44 9 36Z';
+
+const drawCanopy = (pal, old = false) => {
+    const mid = old ? '#b4b84a' : pal.mid;
+    const dark = old ? '#868c2e' : pal.dark;
+    const light = old ? '#d6d468' : pal.light;
+    const path = pal.shape === 'wide' ? CANOPY_WIDE : pal.shape === 'tall' ? CANOPY_TALL : pal.shape === 'tropical' ? CANOPY_TROP : canopy;
+    let o =
+        P(path, mid, 2.2) +
+        // volume ombré en bas et à droite du houppier
+        F(
+            pal.shape === 'wide' || pal.shape === 'tropical'
+                ? 'M11 37 C17 42 26 42 32 39 C40 43 52 42 54 34 C56 27 53 20 48 17 C51 25 48 33 41 35 C34 37 22 38 11 37Z'
+                : 'M14 37 C20 42 27 42 32 39 C39 43 49 42 51 34 C54 27 51 19 45 16 C48 24 46 32 39 35 C32 38 22 39 14 37Z',
+            dark,
+            0.52,
+        ) +
+        // touffes lumineuses en haut à gauche
+        FE(24, 18, 9, 5.5, light, 0.72, -14) +
+        FE(34, 13.5, 7.5, 4.5, light, 0.65, 8) +
+        FE(17, 27, 5.8, 4.2, light, 0.45, -20) +
+        HL(24, 16, 5.5, 2.2, -20, 0.34) +
+        // arcs internes de feuillage
+        L('M37 36 Q42 34 45 29 M19 31 Q22 34 27 33 M28 23 Q32 20 36 22', 1.4, dark);
+    if (!old) {
+        if (pal.shape === 'tropical')
+            o += L('M13 24 Q18 20 22 23 M42 21 Q47 18 51 23 M26 14 Q32 10 38 14', 1.3, light);
+        if (pal.accent === 'white') o += miniBlossom(19, 22) + miniBlossom(45, 25) + miniBlossom(35, 13);
+        else if (pal.accent === 'pink') o += miniBlossom(18, 22, '#ffd4e2', '#f69ab6') + miniBlossom(44, 24, '#ffe0ea', '#f69ab6') + miniBlossom(33, 13, '#ffd4e2', '#f69ab6');
+        else if (pal.accent === 'autumn') o += FE(45, 23, 5.5, 3.6, '#e2a232', 0.68, 18) + FE(18, 32, 4.6, 3, '#d98828', 0.6, -15);
+    } else {
+        o += FC(21, 29, 3.2, '#d9a23a', 0.85) + FC(44, 24, 2.8, '#c98a2a', 0.85) + FC(35, 17, 2.3, '#e0b044', 0.75);
+    }
+    return o;
+};
+
+export const treeBase = (id = '') => {
+    const pal = PALETTES[TREE_FAMILY[id]] || PALETTES.orchard;
+    return SHADOW(32, 58, pal.shape === 'wide' ? 16 : 14, 3) + drawTrunk(pal, pal.shape === 'wide') + drawCanopy(pal, false);
+};
 
 // stades : 0 jeune plant, 1 arbre sans fruit, 2 arbre en fruits, 3 vieil arbre, 4 arbre mort
 export const deadTree = () =>
-    SHADOW(32, 58, 12, 2.5) +
-    P('M27 58 L29 34 L35 34 L37 58Z', '#8a6a4a') +
-    L('M32 36 L24 24 M24 24 L20 25 M24 24 L22 16 M32 38 L40 22 M40 22 L46 20 M40 22 L39 14 M33 30 L32 18', 3.2) +
-    L('M32 36 L24 24 M24 24 L20 25 M24 24 L22 16 M32 38 L40 22 M40 22 L46 20 M40 22 L39 14 M33 30 L32 18', 1.6, '#a8865e') +
-    L('M30 50 Q32 46 31 42', 1.2, '#5e4630');
+    SHADOW(32, 58, 13, 2.6) +
+    P('M24 58 Q28 54 28.5 45 L29 33 L35 33 L35.5 45 Q36.5 54 40 58 Q35.5 56.5 32 57.5 Q28.5 56.5 24 58Z', '#8a6c4e', 2) +
+    F('M33 34 L35 34 L35.4 46 Q36.4 54 39 57 L34.5 56.5Z', '#634a34', 0.7) +
+    L('M31.5 35 Q26 28 22 21 M25 26 L18 25 M23 23 L21 15 M32.5 36 Q38 28 42 20 M39 24 L47 21 M40 22 L39 13 M32 32 L32 17', 3.4) +
+    L('M31.5 35 Q26 28 22 21 M25 26 L18 25 M23 23 L21 15 M32.5 36 Q38 28 42 20 M39 24 L47 21 M40 22 L39 13 M32 32 L32 17', 1.6, '#ab8a64') +
+    L('M30 51 Q31.5 46 30.5 41 M33.5 49 Q33 44 34 39', 1.1, '#58402a');
 
-const OLD_CANOPY = '#a9b34a';
-export const oldTreeBase = () =>
-    SHADOW(32, 58, 14, 3) +
-    P('M26 58 L28 36 L36 36 L38 58Z', '#7a5230') +
-    L('M29 52 Q31 46 29 40 M35 54 Q33 48 35 42', 1.3, '#5e3a1e') +
-    P(canopy, OLD_CANOPY) +
-    FC(22, 30, 3, '#d9a23a', 0.8) +
-    FC(44, 24, 2.6, '#c98a2a', 0.8) +
-    FC(36, 18, 2.2, '#d9a23a', 0.7) +
-    L('M38 36 Q42 34 44 30', 1.6, '#7f8a2e');
+export const oldTreeBase = (id = '') => {
+    const pal = PALETTES[TREE_FAMILY[id]] || PALETTES.orchard;
+    return SHADOW(32, 58, 15, 3) + drawTrunk({ bark: '#7a5230', barkD: '#56371e', barkL: '#9a6e44' }, pal.shape === 'wide') + drawCanopy(pal, true);
+};
 
 export const FRUIT_COL = {
     apple: '#e2412f',
@@ -430,21 +521,148 @@ function fruitOf(id) {
     return (x, y) => C(x, y, 4.6, col, 2) + FC(x - 1.5, y - 1.5, 1.4, '#fff', 0.6);
 }
 
-// 1.48 : des arbres dessinés à part (le palmier dattier), stades 1 à 3
-export const treeArt = {};
+// 1.48+ : des arbres dessinés à part (vigne palissée, olivier argenté, treille de kiwi, pitaya, palmiers, conifères, arbres d'Asie)
+export const treeArt = {
+    // vigne sur échalas et fils de palissage
+    grape: stage => {
+        const old = stage === 3;
+        const cMid = old ? '#b8a842' : '#58a83e',
+            cDark = old ? '#8c7a26' : '#397426',
+            cLight = old ? '#d8c85a' : '#82cc58';
+        let o =
+            SHADOW(32, 58, 22, 3) +
+            // deux piquets de bois + fils de fer
+            R(11, 20, 4, 38, 1.2, '#8b5e34', 1.8) +
+            R(49, 20, 4, 38, 1.2, '#8b5e34', 1.8) +
+            L('M13 28 L51 28 M13 40 L51 40', 1.2, '#7a756c') +
+            // cep tortueux central qui s'étale le long du fil
+            P('M28 58 Q30 48 30 39 L34 39 Q34 48 36 58Z', '#6e4524', 1.9) +
+            L('M32 41 Q22 39 14 38 M32 41 Q42 39 50 38', 2.4, '#6e4524') +
+            // haie feuillue de vigne
+            P('M9 36 C6 24 14 14 25 16 C29 10 38 10 41 16 C51 14 58 24 55 36 C55 43 45 44 32 42 C19 44 9 43 9 36Z', cMid, 2.1) +
+            F('M11 36 C20 42 44 42 53 36 C54 30 51 24 47 22 C48 31 41 36 32 36 C22 36 15 34 11 36Z', cDark, 0.52) +
+            FE(23, 21, 7.5, 4.2, cLight, 0.65, -10) +
+            FE(40, 21, 7, 4, cLight, 0.58, 12) +
+            leaf(12, 23, 8, -145, cDark, 0.48) +
+            leaf(52, 23, 8, -35, cDark, 0.48);
+        if (stage >= 2)
+            o +=
+                grapeBunch(19, 34, 0.44) +
+                grapeBunch(45, 34, 0.44) +
+                (old ? '' : grapeBunch(32, 31, 0.46) + grapeBunch(32, 43, 0.36));
+        return o;
+    },
+    // olivier méditerranéen au tronc torsadé gris-brun et feuillage vert-argenté
+    olive: stage => {
+        const old = stage === 3;
+        const cMid = old ? '#aeb474' : '#7ea268',
+            cDark = old ? '#80884c' : '#567646',
+            cLight = old ? '#ced494' : '#abc896';
+        let o =
+            SHADOW(32, 58, 17, 3) +
+            // tronc noueux torsadé argenté
+            P('M22 58 Q26 52 27 44 Q25 38 28 33 L36 33 Q39 39 36.5 46 Q38 53 42 58 Q36 56.5 32 57.5 Q27 56.5 22 58Z', '#8a7a68', 2.1) +
+            F('M33 34 L36 34 Q38 40 36 47 Q38 53 40.5 57.2 L35 56.8Z', '#625444', 0.68) +
+            L('M28 54 Q30 46 28.5 38 M32.5 52 Q34 45 33 38', 1.2, '#b2a492') +
+            L('M31 40 L23 33 M33 39 L42 33', 2.2, '#625444') +
+            // couronne large et vaporeuse argentée
+            P(CANOPY_WIDE, cMid, 2.2) +
+            F('M10 36 C17 42 26 42 32 39 C40 43 52 42 54 34 C56 27 53 20 48 17 C51 25 48 33 41 35 C34 37 22 38 10 36Z', cDark, 0.5) +
+            FE(23, 19, 8.5, 4.8, cLight, 0.72, -12) +
+            FE(39, 18, 7.5, 4.2, cLight, 0.62, 12) +
+            FE(15, 29, 5.5, 3.5, cLight, 0.55, -20) +
+            L('M20 31 Q25 34 30 32 M36 34 Q42 33 46 28', 1.4, cDark);
+        if (stage >= 2)
+            o +=
+                olive(20, 28, -12) +
+                olive(43, 25, 14, '#3a2f3a') +
+                olive(32, 34, 4) +
+                (old ? '' : olive(47, 34, -15) + olive(15, 35, 18, '#3a2f3a') + olive(30, 20, -6));
+        return o;
+    },
+    // treille de kiwi en pergola bois avec larges feuilles et fruits duveteux
+    kiwi: stage => {
+        const old = stage === 3;
+        const cMid = old ? '#b0b248' : '#58a83e',
+            cDark = old ? '#848628' : '#3a7826',
+            cLight = old ? '#d2d068' : '#86cf5c';
+        const kw = (x, y, rot) => E(x, y, 3.6, 5, '#9a7444', rot, 1.7) + FC(x - 1, y - 1.4, 0.9, '#d6b98a', 0.85) + FC(x + 1, y + 1.2, 0.75, '#d6b98a', 0.8);
+        let o =
+            SHADOW(32, 58, 22, 3) +
+            // pergola en bois (2 piliers + traverse)
+            R(11, 21, 4.2, 37, 1.2, '#8b5e34', 1.8) +
+            R(48.8, 21, 4.2, 37, 1.2, '#8b5e34', 1.8) +
+            R(8, 19, 48, 4.2, 1.5, '#a4703e', 1.8) +
+            // liane grimpante
+            L('M32 57 Q28 45 33 35 Q36 28 32 21', 2.8, '#6e4524') +
+            // toit feuillu luxuriant sur la pergola
+            P('M7 28 C6 15 16 10 26 12 C30 6 40 7 43 13 C53 11 59 19 56 29 C54 35 44 35 32 33 C20 35 9 35 7 28Z', cMid, 2.1) +
+            F('M10 29 C20 34 44 34 54 29 C55 24 52 19 48 18 C48 25 41 28 32 28 C22 28 15 27 10 29Z', cDark, 0.5) +
+            FE(24, 15.5, 8.5, 4, cLight, 0.7, -8) +
+            FE(42, 17, 7, 3.5, cLight, 0.6, 10) +
+            leaf(13, 31, 8, 105, cDark, 0.5) +
+            leaf(51, 31, 8, 75, cDark, 0.5);
+        if (stage >= 2)
+            o +=
+                L('M19 31 L19 36 M32 31 L32 37 M45 31 L45 36', 1.2, '#6e4524') +
+                kw(19, 39, -8) +
+                kw(45, 39, 10) +
+                (old ? '' : kw(32, 41, 4) + kw(26, 26, -12) + kw(39, 25, 14));
+        return o;
+    },
+    // pitaya (fruit du dragon) : cactus grimpant sur tuteur avec tiges retombantes côtelées
+    dragonfruit: stage => {
+        const old = stage === 3;
+        const cMid = old ? '#9aae4a' : '#4fa642',
+            cDark = old ? '#72862e' : '#327828',
+            cLight = old ? '#c2d26e' : '#7ad05c';
+        const df = (x, y, rot = 0) =>
+            `<g transform="translate(${x} ${y}) rotate(${rot})">` +
+            E(0, 0, 4.2, 5.4, '#e62e6b', 0, 1.7) +
+            P('M-3.5 -3 L-5.2 -5.5 L-1 -4.2 M3.5 -3 L5.2 -5.5 L1 -4.2 M-3.6 1 L-5.4 -0.5 L-2.6 2.5 M3.6 1 L5.4 -0.5 L2.6 2.5', '#7ad05c', 1.1) +
+            FC(-1.3, -1.6, 1, '#ff9ec0', 0.75) +
+            `</g>`;
+        let o =
+            SHADOW(32, 58, 16, 3) +
+            // tuteur en bois central
+            R(28.5, 22, 7, 36, 1.5, '#8b5e34', 2) +
+            L('M33.5 24 L33.5 56', 1.4, '#633c1b') +
+            // tiges charnues grimpantes et retombantes en fontaine
+            P('M28 57 Q25 41 28 24 Q20 18 13 24 Q9 30 12 42 Q15 44 17 39 Q16 30 22 26 Q28 26 29 36Z', cMid, 2) +
+            P('M36 57 Q39 41 36 24 Q44 18 51 24 Q55 30 52 42 Q49 44 47 39 Q48 30 42 26 Q36 26 35 36Z', cMid, 2) +
+            P('M26 24 Q22 10 32 8 Q42 10 38 24 Q35 16 32 16 Q29 16 26 24Z', cLight, 2) +
+            P('M27 25 Q22 26 20 36 Q20 44 24 44 Q26 39 27 32Z', cDark, 1.8) +
+            P('M37 25 Q42 26 44 36 Q44 44 40 44 Q38 39 37 32Z', cDark, 1.8) +
+            // nervures & petites aréoles
+            L('M13 28 L13 38 M51 28 L51 38 M32 10 L32 22', 1.1, cDark);
+        if (stage >= 2)
+            o +=
+                df(13, 44, 14) +
+                df(51, 44, -14) +
+                (old ? '' : df(22, 16, -24) + df(42, 16, 24) + df(32, 26, 0));
+        return o;
+    },
+};
+
 export const tree = (id, stage) => {
     if (treeArt[id] && stage > 0 && stage < 4) return treeArt[id](stage);
     if (PALM_IDS.includes(id) && stage > 0 && stage < 4) return palmTree(id, stage);
-    if (stage === 0) return mound() + stem('M32 56 L32 34', '#8b5a2b', 2.5) + leaf(32, 42, 13, -150, G) + leaf(32, 38, 13, -30, G) + leaf(32, 35, 12, -95, GL);
-    if (stage === 1) return treeBase();
+    if (stage === 0)
+        return (
+            mound() +
+            stem('M32 56 Q31 46 32 33', '#7a4d24', 2.6) +
+            leaf(32, 43, 14, -148, '#4d9634', 0.42) +
+            leaf(32, 39, 14, -32, '#62b440', 0.42) +
+            leaf(32, 34, 12, -92, '#8ad65e', 0.42)
+        );
+    if (stage === 1) return treeBase(id);
     if (stage === 4) return deadTree();
     if (stage === 3) {
         const f = fruitOf(id);
-        return id === 'grape' || id === 'olive' ? treeFruitExtra(id, oldTreeBase()) : oldTreeBase() + f(24, 27) + f(42, 30);
+        return oldTreeBase(id) + f(24, 27) + f(42, 30);
     }
-    if (id === 'grape' || id === 'olive') return treeFruitExtra(id, treeBase());
     const fruit = fruitOf(id);
-    return treeBase() + fruit(22, 27) + fruit(41, 22) + fruit(31, 35) + fruit(46, 33) + fruit(31, 17) + fruit(18, 37);
+    return treeBase(id) + fruit(22, 27) + fruit(41, 22) + fruit(31, 35) + fruit(46, 33) + fruit(31, 17) + fruit(18, 37);
 };
 
 export const cob = (x, y, rot, s) => {

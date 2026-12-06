@@ -253,25 +253,52 @@ Object.assign(readyExtra, {
 // ---------------- palmiers : bananier, cocotier, papayer ----------------
 const frond = (x, y, len, ang, c) =>
     `<g transform="translate(${x} ${y}) rotate(${ang})">` +
-    P(`M0 0 C${len * 0.3} ${-len * 0.28} ${len * 0.7} ${-len * 0.22} ${len} ${len * 0.12} C${len * 0.7} ${len * 0.02} ${len * 0.3} ${len * 0.05} 0 0Z`, c, 2) +
-    L(`M${len * 0.15} ${-len * 0.04} L${len * 0.85} ${len * 0.06}`, 1.1, GD) +
+    P(
+        `M0 0 C${len * 0.28} ${-len * 0.34} ${len * 0.72} ${-len * 0.28} ${len} ${len * 0.14} C${len * 0.72} ${len * 0.02} ${len * 0.32} ${len * 0.08} 0 0Z`,
+        c,
+        1.9,
+    ) +
+    L(`M${len * 0.12} ${-len * 0.05} Q${len * 0.55} ${-len * 0.08} ${len * 0.9} ${len * 0.08}`, 1.1, GD) +
+    L(
+        `M${len * 0.34} ${-len * 0.16} L${len * 0.42} ${-len * 0.02} M${len * 0.58} ${-len * 0.16} L${len * 0.65} ${0} M${len * 0.78} ${-len * 0.08} L${len * 0.83} ${len * 0.04}`,
+        0.9,
+        'rgba(40,70,28,.45)',
+    ) +
     `</g>`;
 const PALM_LEAF = { banana: '#7ccf4a', coconut: '#5fb43a', papaya: '#6cc04a' };
 export function palmTree(id, stage) {
     const old = stage === 3;
-    const leafC = old ? '#b9b34a' : PALM_LEAF[id] || G;
+    const leafC = old ? '#c2bc4e' : PALM_LEAF[id] || G;
+    const leafD = old ? '#989432' : '#3a862c';
     const trunk =
         id === 'coconut'
-            ? P('M28 58 Q26 40 32 20 L36 20 Q32 40 36 58Z', '#a8793a') + L('M29 50 L35 50 M29 42 L35 42 M30 34 L35 34 M31 26 L35 26', 1.3, '#7a5a2a')
+            ? P('M25 58 Q28 54 28 46 Q27 34 31.5 19 L36.5 19 Q33 35 35.5 48 Q37 54 40 58 Q35 56.5 32 57.5 Q28 56.5 25 58Z', '#b48244', 2.1) +
+              F('M33.5 20 L36 20 Q33 36 35.5 48 Q37 54 39.2 57.2 L34.5 56.8 Q32.5 45 33.5 20Z', '#7e5628', 0.7) +
+              L('M28.6 51 L35.2 50 M28.3 44 L34.6 43 M28.8 37 L34.5 36 M29.8 30 L35 29 M30.8 23.5 L35.6 23', 1.2, '#6b4720') +
+              L('M29.4 48 Q29 36 32 22', 1.1, '#d8aa6a')
             : id === 'papaya'
               ? R(29, 22, 6, 36, 2, '#9aa86a') + L('M29 30 L35 30 M29 38 L35 38 M29 46 L35 46', 1.2, '#6b7a3a')
               : R(28, 26, 8, 32, 3, '#9bb35a') + L('M30 32 Q32 40 30 52 M34 30 Q35 40 34 54', 1.1, '#6b8a3a');
-    const top = id === 'coconut' ? [34, 20] : id === 'papaya' ? [32, 22] : [32, 26];
-    const fronds = [-170, -135, -100, -70, -40, -8].map((a, k) => frond(top[0], top[1], k % 2 ? 22 : 25, a, k % 2 ? leafC : old ? '#a8a23a' : GD)).join('');
+    const top = id === 'coconut' ? [34, 19] : id === 'papaya' ? [32, 22] : [32, 26];
+    const backFronds = [-155, -110, -68, -22].map(a => frond(top[0], top[1], 24, a, leafD)).join('');
+    const frontFronds = [-176, -132, -45, -4].map(a => frond(top[0], top[1] + 0.5, 25, a, leafC)).join('');
     let fruit = '';
     if (stage >= 2) {
-        if (id === 'coconut') fruit = [-6, 0, 6].map((dx, k) => C(top[0] + dx, top[1] + 4 + (k % 2) * 2, 4.5, COCO, 1.8)).join('');
-        else if (id === 'banana')
+        if (id === 'coconut') {
+            const nuts = old
+                ? [
+                      [-4, 5],
+                      [4, 5.5],
+                  ]
+                : [
+                      [-5.5, 4.5],
+                      [5.5, 4.5],
+                      [0, 6.5],
+                  ];
+            fruit = nuts
+                .map(([dx, dy]) => C(top[0] + dx, top[1] + dy, 4.4, COCO, 1.8) + FC(top[0] + dx - 1.4, top[1] + dy - 1.4, 1.1, '#c48e58', 0.8))
+                .join('');
+        } else if (id === 'banana')
             fruit =
                 L(`M${top[0] + 6} ${top[1] + 2} L${top[0] + 8} ${top[1] + 16}`, 1.6, '#6b5a2a') +
                 [0, 4, 8].map(dy => P(`M${top[0] + 3} ${top[1] + 4 + dy} q5 5 10 0`, '#ffd84a', 1.6)).join('');
@@ -283,9 +310,8 @@ export function palmTree(id, stage) {
             ]
                 .map(([dx, dy]) => E(top[0] + dx, top[1] + dy, 3.5, 5, old ? '#d9a23a' : '#f2b23a', 0, 1.6))
                 .join('');
-        if (old) fruit = fruit.split('</g>').slice(0, 1).join('</g>');
     }
-    return SHADOW(32, 58, 14, 3) + trunk + fronds + fruit;
+    return SHADOW(32, 58, 15, 3) + trunk + backFronds + fruit + frontFronds + C(top[0], top[1] + 0.5, 2.6, '#846032', 1.2);
 }
 setPalm(palmTree);
 

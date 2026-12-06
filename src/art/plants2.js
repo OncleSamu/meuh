@@ -1,5 +1,5 @@
 // Les plantes au champ refaites (1.2.8) : bananier, papayer, gingembre, patate douce, soja, génépi, ananas.
-import { C, E, FC, FE, G, GD, GL, HL, L, P, SHADOW, leaf, mound, items, youngExtra, readyExtra } from './kit.js';
+import { C, E, F, FC, FE, G, GD, GL, HL, L, P, SHADOW, leaf, mound, items, youngExtra, readyExtra } from './kit.js';
 import { setPalm } from './plants.js';
 import { palmTree } from './island.js';
 
@@ -7,14 +7,15 @@ const oldPalm = palmTree;
 const OLDL = '#b9b34a',
     OLDD = '#a8a23a';
 
-// une grande feuille de bananier : large pagaie avec sa nervure et deux déchirures
-const paddle = (x, y, len, ang, c, wid = 0.32) =>
+// une grande feuille de bananier : large pagaie ombrée avec sa nervure et deux déchirures
+const paddle = (x, y, len, ang, c, wid = 0.34) =>
     `<g transform="translate(${x} ${y}) rotate(${ang})">` +
     P(
         `M0 0 C${len * 0.2} ${-len * wid} ${len * 0.85} ${-len * wid} ${len} ${-len * 0.02} C${len * 0.85} ${len * wid * 0.9} ${len * 0.2} ${len * wid * 0.9} 0 0Z`,
         c,
-        2,
+        1.9,
     ) +
+    F(`M${len * 0.08} 0 C${len * 0.25} ${len * wid * 0.72} ${len * 0.8} ${len * wid * 0.72} ${len * 0.96} 0Z`, 'rgba(28,62,20,.26)') +
     L(`M${len * 0.05} 0 L${len * 0.95} 0`, 1.3, GD) +
     L(
         `M${len * 0.45} ${-len * wid * 0.85} L${len * 0.5} ${-len * 0.06} M${len * 0.7} ${len * wid * 0.75} L${len * 0.66} ${len * 0.05}`,
@@ -25,26 +26,29 @@ const paddle = (x, y, len, ang, c, wid = 0.32) =>
 
 function banana(stage) {
     const old = stage === 3;
-    const c1 = old ? OLDL : '#7ccf4a',
-        c2 = old ? OLDD : G;
-    let o = SHADOW(32, 58, 16, 3);
-    // le faux tronc, fait de gaines
-    o += P('M27 58 Q26 40 29 26 L35 26 Q38 40 37 58Z', old ? '#b5ad6a' : '#a8c25a') + L('M29 50 Q31 40 30 28 M34 54 Q34 42 33 28', 1.2, 'rgba(58,38,24,.4)');
+    const c1 = old ? OLDL : '#7ed24c',
+        c2 = old ? OLDD : '#4fa438';
+    let o = SHADOW(32, 58, 17, 3);
+    // le faux tronc gainé à base évasée et ombrage latéral
     o +=
-        paddle(32, 27, 26, -165, c2) +
-        paddle(32, 26, 26, -15, c2) +
-        paddle(31, 25, 24, -125, c1) +
-        paddle(33, 25, 24, -55, c1) +
-        paddle(32, 26, 20, -92, c2, 0.28);
+        P('M24 58 Q26 52 27 42 Q27.5 32 29 25 L35 25 Q36.5 32 37 42 Q38 52 40 58 Q35 56.5 32 57.5 Q29 56.5 24 58Z', old ? '#b8b068' : '#a4c056', 2) +
+        F('M33 26 L35 26 Q36.5 38 38.8 57 L34.5 56.8Z', old ? '#8e8644' : '#7a9836', 0.65) +
+        L('M29 51 Q30.5 40 30 27 M34 53 Q34 41 33 27', 1.1, 'rgba(58,38,24,.38)');
+    o +=
+        paddle(32, 27, 27, -162, c2) +
+        paddle(32, 26, 27, -18, c2) +
+        paddle(31, 25, 25, -124, c1) +
+        paddle(33, 25, 25, -56, c1) +
+        paddle(32, 25, 22, -90, c1, 0.28);
     if (stage >= 2) {
-        // le régime pend, avec la fleur violette au bout
-        o += L('M36 28 Q44 32 44 40 L44 48', 2, '#6b7a3a');
-        const hands = old ? [36] : [33, 37.5, 42];
+        // le régime généreux pend avec la fleur pourpre au bout
+        o += L('M35.5 28 Q44 31 44 40 L44 49', 2.2, '#6b7a3a');
+        const hands = old ? [35] : [32, 37, 42];
         hands.forEach((y, k) => {
-            for (const dx of [-5, 0, 5])
-                o += P(`M${44 + dx * 0.6} ${y} q${dx} 4 ${dx * 0.4 - 2} 8 q-2 -4 ${-dx * 0.4 + 1} -8Z`, old ? '#e2c84a' : k === 0 ? '#f2dc4a' : '#ffd84a', 1.4);
+            for (const dx of [-5.5, 0, 5.5])
+                o += P(`M${44 + dx * 0.55} ${y} q${dx} 4.2 ${dx * 0.35 - 2} 8.4 q-2.2 -4.2 ${-dx * 0.35 + 1} -8.4Z`, old ? '#e2c84a' : k === 0 ? '#f4e04c' : '#ffd844', 1.4);
         });
-        o += E(44, old ? 46 : 52, 3, 4.5, '#8b3a6b', 0, 1.6) + FE(43, old ? 45 : 51, 1, 2, '#fff', 0.4);
+        o += E(44, old ? 46 : 52.5, 3.2, 4.6, '#8f366e', 0, 1.6) + FE(43, old ? 45 : 51.5, 1, 2, '#fff', 0.45);
     }
     return o;
 }
@@ -52,35 +56,39 @@ function banana(stage) {
 // une feuille de papayer : long pétiole et feuille découpée en mains
 const papLeaf = (x, y, len, ang, c) =>
     `<g transform="translate(${x} ${y}) rotate(${ang})">` +
-    L(`M0 0 L${len * 0.55} 0`, 1.6, '#8aa04a') +
-    leaf(len * 0.52, 0, len * 0.42, -38, c, 0.34) +
-    leaf(len * 0.52, 0, len * 0.42, 38, c, 0.34) +
-    leaf(len * 0.52, 0, len * 0.5, 0, c, 0.36) +
+    L(`M0 0 L${len * 0.5} 0`, 1.7, '#7e9642') +
+    leaf(len * 0.48, 0, len * 0.44, -44, c, 0.38) +
+    leaf(len * 0.48, 0, len * 0.44, 44, c, 0.38) +
+    leaf(len * 0.48, 0, len * 0.54, 0, c, 0.4) +
     `</g>`;
 
 function papaya(stage) {
     const old = stage === 3;
-    const c1 = old ? OLDL : G,
-        c2 = old ? OLDD : GD;
-    let o = SHADOW(32, 58, 12, 3);
+    const c1 = old ? OLDL : '#64b844',
+        c2 = old ? OLDD : '#40882e';
+    let o = SHADOW(32, 58, 14, 3);
     o +=
-        P('M29 58 L30 22 L34 22 L35 58Z', '#a9a07a') +
-        L('M30 50 L34 50 M30 43 L34 43 M30 36 L34 36 M30 29 L34 29', 1.1, '#7a7050') +
-        FC(31, 47, 0.8, '#7a7050') +
-        FC(33, 40, 0.8, '#7a7050');
-    o += [-170, -140, -110, -80, -50, -15].map((a, k) => papLeaf(32, 24, k % 2 ? 22 : 25, a, k % 2 ? c1 : c2)).join('');
+        P('M26 58 Q28.5 53 29 44 L29.5 22 L34.5 22 L35 44 Q35.5 53 38 58 Q34.5 56.5 32 57.5 Q29.5 56.5 26 58Z', '#aba27c', 2) +
+        F('M32.5 23 L34.5 23 L35 45 Q35.5 53 37.2 57.2 L33.5 56.8Z', '#7c7352', 0.65) +
+        L('M29.4 50 L34.6 50 M29.4 43 L34.6 43 M29.6 36 L34.4 36 M29.8 29 L34.2 29', 1.1, '#6e6546') +
+        FC(31, 47, 0.85, '#6e6546') +
+        FC(33, 40, 0.85, '#6e6546');
+    o += [-172, -142, -110, -76, -44, -12].map((a, k) => papLeaf(32, 22, k % 2 ? 23 : 26, a, k % 2 ? c1 : c2)).join('');
     if (stage >= 2) {
         const fr = old
-            ? [[28, 28]]
+            ? [
+                  [28, 28],
+                  [36, 29],
+              ]
             : [
-                  [27, 27],
-                  [37, 27],
-                  [32, 30],
-                  [27, 34],
-                  [37, 34],
+                  [26.5, 27],
+                  [37.5, 27],
+                  [32, 29.5],
+                  [27, 34.5],
+                  [37, 34.5],
               ];
         o += fr
-            .map(([x, y], k) => E(x, y, 3.6, 5.4, k % 2 ? '#9ec24a' : old ? '#d9a23a' : '#f2a23a', 0, 1.6) + FE(x - 1, y - 2, 0.8, 1.6, '#fff', 0.45))
+            .map(([x, y], k) => E(x, y, 3.8, 5.6, k % 2 ? '#98c448' : old ? '#d9a23a' : '#f4a234', 0, 1.7) + FE(x - 1.1, y - 2, 0.9, 1.8, '#fff', 0.5))
             .join('');
     }
     return o;

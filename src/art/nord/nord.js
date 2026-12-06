@@ -192,9 +192,19 @@ const buckCluster = (x, y) => buckBerry(x, y) + buckBerry(x + 3.4, y + 1.4) + bu
 const buckLeaves = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">` + P('M0 0 Q2.4 -6 0 -12 Q-2.4 -6 0 0Z', '#9fbf9a', 0.9) + `</g>`;
 function seaBuckthorn(stage) {
     const old = stage === 3;
-    const can = old ? '#b6c08a' : '#8fb88c';
-    let o = SHADOW(32, 58, 14, 3) + P('M27 58 L29 38 L35 38 L37 58Z', '#7a5a3a') + L('M32 48 L38 42 M31 44 L26 40', 2.2, '#7a5a3a');
-    o += P(canopy, can, 2) + HL(25, 20, 7, 3.5, -20, 0.3);
+    const can = old ? '#b6c08a' : '#8cb68e';
+    const canD = old ? '#8a9462' : '#5e8a64';
+    const canL = old ? '#d4dca8' : '#b2d4b0';
+    let o =
+        SHADOW(32, 58, 15, 3) +
+        P('M24 58 Q28 53 28.5 45 L29 36 L35 36 L35.5 45 Q36.5 53 40 58 Q35.5 56.5 32 57.5 Q28.5 56.5 24 58Z', '#7c5d40', 2) +
+        F('M33 37 L35 37 L35.5 46 Q36.5 53 39 57 L34.5 56.6Z', '#563e28', 0.68) +
+        L('M32 47 L38 41 M31 44 L25 39', 2, '#563e28');
+    o +=
+        P(canopy, can, 2.1) +
+        F('M14 37 C20 42 27 42 32 39 C39 43 49 42 51 34 C54 27 51 19 45 16 C48 24 46 32 39 35 C32 38 22 39 14 37Z', canD, 0.52) +
+        FE(24, 18, 8.5, 5, canL, 0.72, -14) +
+        HL(24, 16, 5, 2, -20, 0.32);
     [
         [18, 26, -60],
         [26, 18, -10],
@@ -216,14 +226,14 @@ const spruceTier = (cy, w, h, snow = true) => {
     const x0 = 32 - w,
         x1 = 32 + w,
         q = w / 2;
-    // une pointe en haut, un bord en festons en bas (les branches qui retombent)
     const body = `M32 ${cy - h} Q${32 + w * 0.5} ${cy - h * 0.45} ${x1} ${cy + 1} Q${x1 - q * 0.5} ${cy + 4} ${32 + q} ${cy + 1.5} Q${32 + q * 0.5} ${cy + 4.5} 32 ${cy + 1.5} Q${32 - q * 0.5} ${cy + 4.5} ${32 - q} ${cy + 1.5} Q${x0 + q * 0.5} ${cy + 4} ${x0} ${cy + 1} Q${32 - w * 0.5} ${cy - h * 0.45} 32 ${cy - h}Z`;
     return (
-        P(body, '#2f6a4a', 1.8) +
-        F(`M32 ${cy - h + 2} Q${32 - w * 0.4} ${cy - h * 0.5} ${x0 + 3} ${cy - 1} Q${32 - q} ${cy - 3} 32 ${cy - h * 0.3}Z`, '#3f8a5e', 0.7) +
+        P(body, '#286446', 1.9) +
+        F(`M32 ${cy - h + 2} Q${32 - w * 0.42} ${cy - h * 0.48} ${x0 + 3} ${cy - 0.5} Q${32 - q} ${cy - 2.5} 32 ${cy - h * 0.25}Z`, '#429464', 0.78) +
+        F(`M32 ${cy - h * 0.35} Q${32 + w * 0.4} ${cy - h * 0.2} ${x1 - 2} ${cy + 1} Q${32 + q} ${cy + 2.5} 32 ${cy + 1}Z`, '#1c4832', 0.52) +
         (snow
             ? P(
-                  `M32 ${cy - h} Q${32 + w * 0.3} ${cy - h * 0.7} ${32 + w * 0.42} ${cy - h * 0.38} Q${32 + q * 0.4} ${cy - h * 0.5} 32 ${cy - h * 0.46} Q${32 - q * 0.4} ${cy - h * 0.5} ${32 - w * 0.42} ${cy - h * 0.38} Q${32 - w * 0.3} ${cy - h * 0.7} 32 ${cy - h}Z`,
+                  `M32 ${cy - h} Q${32 + w * 0.32} ${cy - h * 0.68} ${32 + w * 0.44} ${cy - h * 0.36} Q${32 + q * 0.4} ${cy - h * 0.48} 32 ${cy - h * 0.44} Q${32 - q * 0.4} ${cy - h * 0.48} ${32 - w * 0.44} ${cy - h * 0.36} Q${32 - w * 0.32} ${cy - h * 0.68} 32 ${cy - h}Z`,
                   SNOW,
                   1.2,
               )
@@ -237,11 +247,14 @@ const cone = (x, y, s = 1) =>
     L('M-2.6 3 L2.6 3 M-2.4 5.6 L2.4 5.6', 0.7, '#6e4a26') +
     `</g>`;
 function spruce(stage) {
-    const s = stage === 1 ? 0.78 : 1;
-    let o = SHADOW(32, 58, 13, 3) + R(29.5, 50, 5, 9, 1, '#6e4a2a', 1.6);
+    const s = stage === 1 ? 0.8 : 1;
+    let o =
+        SHADOW(32, 58, 15, 3) +
+        P('M27 58 Q29 55 29.5 49 L34.5 49 Q35 55 37 58Z', '#6e4a2a', 1.8) +
+        F('M32.5 50 L34.5 50 L36.2 57.5 L33 57.5Z', '#4c321a', 0.65);
     o += `<g transform="translate(32 58) scale(${s}) translate(-32 -58)">`;
-    o += spruceTier(54, 23, 20) + spruceTier(41, 18, 18) + spruceTier(29, 13.5, 16) + spruceTier(18, 9, 14, stage === 3);
-    if (stage >= 2) o += cone(14, 54) + cone(50, 55) + cone(20, 42, 0.9) + cone(44, 43, 0.9) + cone(24, 31, 0.8) + cone(40, 31, 0.8);
+    o += spruceTier(53, 23, 20) + spruceTier(40, 18, 18) + spruceTier(28, 13.5, 16) + spruceTier(17, 9.2, 14, stage === 3);
+    if (stage >= 2) o += cone(14, 53) + cone(50, 54) + cone(20, 41, 0.9) + cone(44, 42, 0.9) + cone(24, 30, 0.8) + cone(40, 30, 0.8);
     return o + `</g>`;
 }
 // le sorbier : des feuilles composées, des ombelles de baies rouge-orangé
@@ -266,14 +279,24 @@ const rowanBerries = (x, y, s = 1, c1 = '#e0452a', c2 = '#f0702a') => {
 const rowanLeaf = (x, y, a, c = '#5fa84a') =>
     `<g transform="translate(${x} ${y}) rotate(${a})">` +
     L('M0 0 L0 -12', 0.9, '#4f7a3a') +
-    [-2, -5, -8, -11].map((yy, k) => E(-2.6, yy - 0.6, 1.2, 2.2, c, -50, 0.7) + E(2.6, yy - 0.6, 1.2, 2.2, c, 50, 0.7)).join('') +
+    [-2, -5, -8, -11].map(yy => E(-2.6, yy - 0.6, 1.2, 2.2, c, -50, 0.7) + E(2.6, yy - 0.6, 1.2, 2.2, c, 50, 0.7)).join('') +
     E(0, -13, 1.2, 2.2, c, 0, 0.7) +
     `</g>`;
 function rowan(stage) {
     const old = stage === 3;
-    const can = old ? '#c0b04a' : '#74b24e';
-    let o = SHADOW(32, 58, 14, 3) + P('M27 58 L29 36 L35 36 L37 58Z', '#b5a89a', 2) + L('M30 52 Q31 46 30 40 M34 54 Q33 48 34 42', 1, '#8a7a6a');
-    o += P(canopy, can, 2) + HL(25, 20, 7, 3.5, -20, 0.3);
+    const can = old ? '#c0b04a' : '#6cb04a';
+    const canD = old ? '#90842c' : '#457e2e';
+    const canL = old ? '#ded068' : '#94d468';
+    let o =
+        SHADOW(32, 58, 15, 3) +
+        P('M24 58 Q28 53 28.5 45 L29 35 L35 35 L35.5 45 Q36.5 53 40 58 Q35.5 56.5 32 57.5 Q28.5 56.5 24 58Z', '#b8aba0', 2) +
+        F('M33 36 L35 36 L35.5 46 Q36.5 53 39 57 L34.5 56.6Z', '#887b70', 0.65) +
+        L('M30 51 L33 51 M29.5 44 L32.5 44 M31 39 L34 39', 1.1, '#6e6258');
+    o +=
+        P(canopy, can, 2.1) +
+        F('M14 37 C20 42 27 42 32 39 C39 43 49 42 51 34 C54 27 51 19 45 16 C48 24 46 32 39 35 C32 38 22 39 14 37Z', canD, 0.5) +
+        FE(24, 18, 8.5, 5, canL, 0.68, -14) +
+        HL(24, 16, 5, 2, -20, 0.32);
     [
         [16, 30, -70],
         [24, 24, -30],
@@ -281,7 +304,7 @@ function rowan(stage) {
         [43, 24, 40],
         [46, 32, 70],
         [30, 32, 0],
-    ].forEach(([x, y, a], k) => (o += rowanLeaf(x, y, a, old ? '#b09a3a' : k % 2 ? '#5fa84a' : '#4f9a3a')));
+    ].forEach(([x, y, a], k) => (o += rowanLeaf(x, y, a, old ? '#b09a3a' : k % 2 ? '#5fa84a' : '#4a9238')));
     if (stage >= 2)
         o +=
             rowanBerries(19, 26, 0.9) +

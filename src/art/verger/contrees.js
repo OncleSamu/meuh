@@ -130,17 +130,18 @@ fruitExtra.argan = (x, y) => E(x, y, 3.4, 4.2, '#d4c24a', 0, 1.6) + FE(x - 1.2, 
 fruitExtra.mulberry = (x, y) => E(x, y, 2.6, 4.4, '#f0d9c0', 0, 1.5) + FC(x - 1, y - 1.4, 0.5, '#fff', 0.7);
 fruitExtra.citron = (x, y) => E(x, y, 4.8, 3.8, '#f2cf3a', 10, 1.8) + FC(x + 4.6, y - 0.8, 1, '#f2cf3a') + FC(x - 1.4, y - 1.2, 0.9, '#fff', 0.55);
 
-// le figuier de Barbarie : des raquettes vertes empilées, des fruits pourpres sur leur bord
+// le figuier de Barbarie : des raquettes vertes ombrées empilées, des fruits pourpres sur leur bord
 const pad = (x, y, w, h, rot, c, fruit = false, old = false) =>
     `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-    E(0, 0, w, h, c, 0, 2.2) +
+    E(0, 0, w, h, c, 0, 2.1) +
+    F(`M${w * 0.2} ${-h * 0.85} A${w} ${h} 0 0 1 ${w * 0.15} ${h * 0.85} Q${w * 0.65} ${h * 0.35} ${w * 0.55} ${-h * 0.4}Z`, 'rgba(28,70,28,.35)') +
     FC(-w * 0.35, -h * 0.3, 0.9, '#f2e2a0') +
     FC(w * 0.3, -h * 0.35, 0.9, '#f2e2a0') +
     FC(0, 0, 0.9, '#f2e2a0') +
     FC(-w * 0.3, h * 0.35, 0.9, '#f2e2a0') +
     FC(w * 0.35, h * 0.3, 0.9, '#f2e2a0') +
-    HL(-w * 0.25, -h * 0.5, w * 0.35, h * 0.14, -15, 0.3) +
-    (fruit ? pearFruit(0, -h - 1, 0.42, 0) : '') +
+    HL(-w * 0.25, -h * 0.5, w * 0.35, h * 0.16, -15, 0.36) +
+    (fruit ? pearFruit(0, -h - 1, 0.44, 0) : '') +
     (old ? FC(w * 0.5, 0, 1.4, '#b89a4a', 0.7) : '') +
     `</g>`;
 treeArt.pricklyPear = stage => {
@@ -277,55 +278,76 @@ fruitExtra.elderberry = (x, y) =>
 fruitExtra.aronia = (x, y) =>
     C(x - 1.8, y, 2.6, '#262a52', 1.4) + C(x + 2, y + 1, 2.6, '#262a52', 1.4) + C(x, y - 2.6, 2.4, '#262a52', 1.4) + FC(x - 2.6, y - 0.8, 0.7, '#8a9ac0', 0.7);
 
-// le pin cembro : un conifère large et sombre, aux étages arrondis, des cônes violets
+// le pin cembro : un conifère alpin large et sombre, aux étages arrondis ombrés et cônes violets
 const pineTier = (cy, w, h, snow = false) =>
     P(
         `M${32 - w} ${cy + h} Q${32 - w * 0.9} ${cy - h * 0.6} 32 ${cy - h} Q${32 + w * 0.9} ${cy - h * 0.6} ${32 + w} ${cy + h} Q32 ${cy + h + 4} ${32 - w} ${cy + h}Z`,
-        '#2f6a58',
+        '#2c6654',
         2,
+    ) +
+    F(
+        `M32 ${cy - h + 1.5} Q${32 - w * 0.65} ${cy - h * 0.45} ${32 - w + 2.5} ${cy + h - 0.5} Q${32 - w * 0.35} ${cy + h + 1} 32 ${cy + h * 0.25}Z`,
+        '#448a72',
+        0.65,
+    ) +
+    F(
+        `M32 ${cy + h * 0.1} Q${32 + w * 0.55} ${cy + h * 0.15} ${32 + w - 1.5} ${cy + h - 0.5} Q32 ${cy + h + 3.5} ${32 - w * 0.6} ${cy + h}Z`,
+        '#1b4638',
+        0.52,
     ) +
     L(
         `M${32 - w * 0.7} ${cy + h * 0.5} L${32 - w * 0.85} ${cy + h * 0.2} M${32 - w * 0.2} ${cy + h * 0.6} L${32 - w * 0.3} ${cy + h * 0.25} M${32 + w * 0.3} ${cy + h * 0.6} L${32 + w * 0.4} ${cy + h * 0.25} M${32 + w * 0.7} ${cy + h * 0.5} L${32 + w * 0.85} ${cy + h * 0.2}`,
-        1.3,
+        1.2,
         '#7fb89a',
     ) +
     (snow
-        ? F(`M${32 - w * 0.3} ${cy - h * 0.2} Q32 ${cy - h * 1.2} ${32 + w * 0.3} ${cy - h * 0.2} Q32 ${cy} ${32 - w * 0.3} ${cy - h * 0.2}Z`, '#fff', 0.85)
+        ? F(`M${32 - w * 0.34} ${cy - h * 0.15} Q32 ${cy - h * 1.15} ${32 + w * 0.34} ${cy - h * 0.15} Q32 ${cy + 0.5} ${32 - w * 0.34} ${cy - h * 0.15}Z`, '#f4f8fc', 0.88)
         : '');
 treeArt.cembro = stage => {
     const old = stage === 3;
-    let o = SHADOW(32, 58, 19, 3) + P('M28 58 L29 44 L35 44 L36 58Z', '#6b4a2a', 2);
+    let o =
+        SHADOW(32, 58, 19, 3) +
+        P('M26 58 Q28.5 54 29 44 L35 44 Q35.5 54 38 58 Q34.5 56.5 32 57.5 Q29.5 56.5 26 58Z', '#6b4a2a', 2) +
+        F('M32.5 45 L35 45 Q35.5 54 37.2 57.2 L33.5 56.8Z', '#4c321a', 0.65);
     o += pineTier(44, 24, 9) + pineTier(32, 21, 9) + pineTier(21, 16, 8.5) + pineTier(11, 10, 7.5, old);
     if (stage >= 2) o += cone(18, 41, 0.5) + cone(46, 40, 0.5) + cone(32, 30, 0.46) + (old ? '' : cone(24, 20, 0.4));
     return o;
 };
 fruitExtra.cembro = (x, y) => cone(x, y, 0.4);
 
-// le genévrier : un arbuste étroit, bleu-vert, serré, piqueté de baies
+// le genévrier : un conifère élancé bleu-vert à touffes étagées, piqueté de baies pruinées
 treeArt.juniper = stage => {
-    const old = stage === 3,
-        c = old ? '#7a9a8a' : '#4f8a90';
-    let o = SHADOW(32, 58, 15, 3) + P('M29 58 L30 48 L34 48 L35 58Z', '#6b4a2a', 2);
-    o += P('M18 52 C12 36 20 22 32 8 C44 22 52 36 46 52 C40 56 24 56 18 52Z', c, 2.2);
-    for (const [x, y, a] of [
-        [22, 44, -30],
-        [30, 36, 10],
-        [40, 42, 30],
-        [26, 24, -20],
-        [36, 28, 20],
-        [32, 16, 0],
-        [24, 34, -50],
-        [41, 33, 50],
-    ])
-        o += L(`M${x} ${y} L${x + Math.sin((a * Math.PI) / 180) * 7} ${y - Math.cos((a * Math.PI) / 180) * 7}`, 1.4, old ? '#9ab8a8' : '#8ac0c0');
-    o += HL(25, 24, 3.6, 8, 14, 0.25);
+    const old = stage === 3;
+    const c = old ? '#7c9a88' : '#4a8b90';
+    const cD = old ? '#567264' : '#2c6068';
+    const cL = old ? '#a4c0ac' : '#7cb8ba';
+    const jb = (x, y, r) => C(x, y, r, '#354474', 1.3) + FC(x - r * 0.3, y - r * 0.3, r * 0.38, '#9aaad0', 0.78);
+    let o =
+        SHADOW(32, 58, 15, 3) +
+        P('M27 58 Q29 54 29.5 47 L34.5 47 Q35 54 37 58Z', '#6b4a2a', 2) +
+        F('M32.5 48 L34.5 48 L36.2 57.5 L33 57.5Z', '#4a311a', 0.65);
+    // silhouette conique découpée en touffes de rameaux
+    o +=
+        P(
+            'M16 50 C13 44 17 39 20 38 C16 33 19 27 23 26 C21 20 26 14 32 7 C38 14 43 20 41 26 C45 27 48 33 44 38 C47 39 51 44 48 50 C43 54 36 54 32 52 C28 54 21 54 16 50Z',
+            c,
+            2.1,
+        ) +
+        F(
+            'M32 11 C36 16 40 21 39 26 C43 28 45 33 42 38 C46 40 48 45 46 49 C41 53 35 53 32 51 C26 53 20 52 17 49 C24 50 32 48 36 42 C39 36 37 22 32 11Z',
+            cD,
+            0.52,
+        ) +
+        FE(27, 22, 3.6, 5.5, cL, 0.55, 16) +
+        FE(23, 38, 4.2, 5.5, cL, 0.48, 18) +
+        L('M24 44 L21 39 M30 37 L29 31 M38 43 L41 38 M28 24 L26 18 M36 27 L38 22 M32 16 L32 11', 1.3, cL);
     if (stage >= 2)
         o +=
-            C(24, 40, 2.6, '#3a4a78', 1.4) +
-            C(38, 46, 2.6, '#3a4a78', 1.4) +
-            C(31, 31, 2.6, '#3a4a78', 1.4) +
-            C(40, 30, 2.4, '#3a4a78', 1.4) +
-            (old ? '' : C(27, 20, 2.2, '#3a4a78', 1.4));
+            jb(23, 41, 2.7) +
+            jb(39, 45, 2.7) +
+            jb(32, 33, 2.7) +
+            jb(40, 31, 2.5) +
+            (old ? '' : jb(26, 22, 2.3) + jb(35, 21, 2.2));
     return o;
 };
 fruitExtra.juniper = (x, y) => C(x, y, 2.6, '#3a4a78', 1.4) + FC(x - 0.8, y - 0.8, 0.8, '#8a9ac0', 0.7);

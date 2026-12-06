@@ -178,33 +178,59 @@ const ginkgoNut = (x, y, s = 1) =>
     HL(-2, -2.5, 1.4, 2.2, -10, 0.55) +
     `</g>`;
 
-const asieCanopy = (cx, cy, r, c, cd) =>
-    C(cx - r * 0.45, cy + r * 0.15, r * 0.62, cd, 1.8) +
-    C(cx + r * 0.45, cy + r * 0.15, r * 0.62, cd, 1.8) +
-    C(cx, cy - r * 0.15, r * 0.72, c, 1.8) +
-    C(cx - r * 0.35, cy + r * 0.05, r * 0.56, c, 1.6) +
-    C(cx + r * 0.35, cy + r * 0.05, r * 0.56, c, 1.6) +
-    HL(cx - r * 0.25, cy - r * 0.35, r * 0.28, r * 0.14, -18, 0.35);
+const asieCanopy = (cx, cy, r, c, cd, cl) =>
+    P(
+        `M${cx - r * 1.1} ${cy + r * 0.35} C${cx - r * 1.32} ${cy - r * 0.18} ${cx - r * 0.9} ${cy - r * 0.72} ${cx - r * 0.42} ${cy - r * 0.68} C${cx - r * 0.22} ${cy - r * 1.12} ${cx + r * 0.36} ${cy - r * 1.1} ${cx + r * 0.5} ${cy - r * 0.66} C${cx + r * 0.98} ${cy - r * 0.7} ${cx + r * 1.32} ${cy - r * 0.12} ${cx + r * 1.06} ${cy + r * 0.36} C${cx + r * 1.04} ${cy + r * 0.76} ${cx + r * 0.46} ${cy + r * 0.84} ${cx} ${cy + r * 0.64} C${cx - r * 0.48} ${cy + r * 0.84} ${cx - r * 1.08} ${cy + r * 0.76} ${cx - r * 1.1} ${cy + r * 0.35}Z`,
+        c,
+        2.1,
+    ) +
+    // ombrage nuageux en bas et à droite + touffes lumineuses au sommet
+    F(
+        `M${cx - r * 0.96} ${cy + r * 0.36} C${cx - r * 0.45} ${cy + r * 0.72} ${cx + r * 0.45} ${cy + r * 0.72} ${cx + r * 0.96} ${cy + r * 0.32} C${cx + r * 1.1} ${cy - r * 0.05} ${cx + r * 0.88} ${cy - r * 0.44} ${cx + r * 0.62} ${cy - r * 0.46} C${cx + r * 0.72} ${cy + r * 0.02} ${cx + r * 0.45} ${cy + r * 0.34} ${cx} ${cy + r * 0.34} C${cx - r * 0.42} ${cy + r * 0.34} ${cx - r * 0.74} ${cy + r * 0.28} ${cx - r * 0.96} ${cy + r * 0.36}Z`,
+        cd,
+        0.55,
+    ) +
+    FE(cx - r * 0.38, cy - r * 0.36, r * 0.44, r * 0.26, cl, 0.7, -14) +
+    FE(cx + r * 0.2, cy - r * 0.56, r * 0.36, r * 0.22, cl, 0.62, 10) +
+    HL(cx - r * 0.35, cy - r * 0.48, r * 0.28, r * 0.13, -18, 0.35) +
+    L(`M${cx - r * 0.58} ${cy + r * 0.18} Q${cx - r * 0.25} ${cy + r * 0.36} ${cx + r * 0.06} ${cy + r * 0.24} M${cx + r * 0.22} ${cy + r * 0.28} Q${cx + r * 0.56} ${cy + r * 0.24} ${cx + r * 0.72} ${cy - r * 0.02}`, 1.3, cd);
 
-function makeAsieTree(col, colD, fruitFn, trunk = '#6e4c2e') {
-    return (st, old) => {
-        const sc = st === 0 ? 0.58 : st === 1 ? 0.8 : 1;
+function makeAsieTree(col, colD, colL, fruitFn, extra = null, trunk = '#6e4c2e') {
+    return st => {
+        const old = st === 3;
+        const sc = st === 1 ? 0.9 : 1;
         const c = old ? '#c9a84a' : col,
-            cd = old ? '#9e7e2a' : colD;
-        let o = SHADOW(32, 59, 18 * sc, 3 * sc) + `<g transform="translate(32 58) scale(${sc}) translate(-32 -58)">`;
-        o += P('M28 58 Q29 44 29 36 L35 36 Q35 44 36 58Z', trunk, 1.8);
-        o += asieCanopy(32, 24, 18, c, cd);
-        if (st >= 2 && !old) o += fruitFn(22, 22, 0.48) + fruitFn(36, 18, 0.48) + fruitFn(41, 29, 0.48) + fruitFn(26, 31, 0.46);
+            cd = old ? '#947624' : colD,
+            cl = old ? '#e4cc6e' : colL;
+        let o = SHADOW(32, 58, 16 * sc, 3 * sc) + `<g transform="translate(32 58) scale(${sc}) translate(-32 -58)">`;
+        // tronc niwaki légèrement sinueux avec empattement racinaire et branche latérale
+        o +=
+            P('M23 58 Q27.5 53 28.5 45 Q28 38 30 33 L35.5 33 Q36.5 40 35.5 46 Q37 53 41 58 Q35.5 56.5 32 57.5 Q28.5 56.5 23 58Z', trunk, 2.1) +
+            F('M33 34 L35.5 34 Q36.5 41 35.5 47 Q37 53 39.5 57.2 L34.5 56.8Z', '#4c321c', 0.68) +
+            L('M29.6 52 Q29.4 44 30.6 36', 1.1, '#9c724c') +
+            L('M32 45 L38.5 38 M30.5 46 L25 40', 2, '#4c321c');
+        o += asieCanopy(32, 26, 20.5, c, cd, cl);
+        if (extra && !old) o += extra();
+        if (st >= 2) {
+            o += fruitFn(20, 26, 0.54) + fruitFn(43, 24, 0.54);
+            if (!old) o += fruitFn(31, 18, 0.54) + fruitFn(33, 34, 0.52) + fruitFn(45, 34, 0.5) + fruitFn(19, 36, 0.48);
+        }
         return o + '</g>';
     };
 }
 
-treeArt.yuzu = makeAsieTree('#3f8e48', '#2a6632', yuzuFruit);
-treeArt.ume = makeAsieTree('#e894b2', '#c86e8e', umeFruit); // floraison rose prune ume !
-treeArt.kumquat = makeAsieTree('#469648', '#2d6e32', kumquatFruit);
-treeArt.nashi = makeAsieTree('#5ca44e', '#3e7a34', nashiFruit);
-treeArt.longan = makeAsieTree('#3c8444', '#265c2e', longanFruit);
-treeArt.ginkgo = makeAsieTree('#e6bf36', '#c2981e', (x, y, s) => ginkgoLeaf(x, y, s * 0.9, 10, '#f4d44c'));
+const sakuraPetals = () =>
+    FE(16, 46, 2, 1.1, '#ffd4e4', 0.85, -25) +
+    FE(48, 43, 2, 1.1, '#ffd4e4', 0.85, 30) +
+    FE(22, 52, 1.7, 0.9, '#ffb8d0', 0.8, 15) +
+    FE(44, 51, 1.8, 1, '#ffd4e4', 0.8, -18);
+
+treeArt.yuzu = makeAsieTree('#3f8e48', '#26602e', '#6cb868', yuzuFruit);
+treeArt.ume = makeAsieTree('#e894b2', '#be6284', '#f8c2d6', umeFruit, sakuraPetals); // floraison rose prune ume !
+treeArt.kumquat = makeAsieTree('#469648', '#29662e', '#72c268', kumquatFruit);
+treeArt.nashi = makeAsieTree('#5ca44e', '#3a7430', '#8ad070', nashiFruit);
+treeArt.longan = makeAsieTree('#3c8444', '#22562a', '#64ae62', longanFruit);
+treeArt.ginkgo = makeAsieTree('#e6bf36', '#b88e18', '#f8de6c', (x, y, s) => ginkgoLeaf(x, y, s * 0.92, 10, '#fae062'));
 
 Object.assign(fruitExtra, {
     yuzu: (x, y) => yuzuFruit(x, y - 2, 0.5),

@@ -31,33 +31,35 @@ function palm(x, y, len, ang, c, droop = 0.35) {
         `</g>`
     );
 }
-// le stipe : écailles en losange
+// le stipe : tronc de dattier galbé à écailles douces et racines au pied
 const dateTrunk = old =>
-    P('M28.5 58 Q29 38 30.5 22 L34 22 Q35.5 38 36 58Z', old ? '#9a7a52' : '#a8834e', 2.2) +
-    L('M29 54 L35.5 49 M29 47 L35 42 M29.5 40 L34.5 35 M30 33 L34.4 28 M30.3 26 L34 22', 1.1, '#6e5030') +
-    L('M35.5 54 L29 49 M35 47 L29.2 42 M34.6 40 L29.6 35 M34.4 33 L30.1 28 M34 26 L30.4 22', 1.1, '#6e5030');
+    P('M25.5 58 Q28 53 28.5 43 Q29 32 30 21 L34.5 21 Q35.5 32 36 43 Q36.5 53 39 58 Q35 56.5 32 57.5 Q29 56.5 25.5 58Z', old ? '#a48458' : '#b88e54', 2.1) +
+    F('M32.5 22 L34.5 22 Q35.5 34 36 44 Q36.5 53 38.2 57.2 L33.8 56.8Z', '#7c5b32', 0.68) +
+    L('M29 52 L35 48 M29 45 L35 41 M29.4 38 L34.8 34 M29.8 31 L34.5 27', 1, 'rgba(94,64,34,.55)') +
+    L('M35 52 L29 48 M35 45 L29.2 41 M34.8 38 L29.6 34 M34.5 31 L30 27', 1, 'rgba(94,64,34,.45)') +
+    L('M29.6 50 Q29.8 38 30.8 24', 1.1, '#dcb47a');
 // une grappe de dattes qui pend
 const dateBunch = (x, y, n, ripe) => {
-    const cols = ripe ? ['#c8642a', '#a84a1e', '#d9822e'] : ['#e8b23a', '#d9a02a', '#f0c24a'];
-    let o = L(`M${x} ${y} Q${x + 2} ${y + 6} ${x + 1} ${y + 12}`, 1.6, '#c89a3a');
+    const cols = ripe ? ['#c8642a', '#a84a1e', '#dc842e'] : ['#eab63a', '#d9a02a', '#f4c84c'];
+    let o = L(`M${x} ${y} Q${x + 2} ${y + 6} ${x + 1} ${y + 13}`, 1.7, '#d4a23c');
     for (let k = 0; k < n; k++) {
-        const dx = ((k % 3) - 1) * 3.2,
+        const dx = ((k % 3) - 1) * 3.3,
             dy = 5 + Math.floor(k / 3) * 3.4;
-        o += E(x + dx + 1, y + dy, 1.5, 2.1, cols[k % 3], 0, 1);
+        o += E(x + dx + 1, y + dy, 1.7, 2.3, cols[k % 3], 0, 1.1) + FC(x + dx + 0.5, y + dy - 0.7, 0.45, '#fff', 0.55);
     }
     return o;
 };
 function datePalm(stage) {
     const old = stage === 3;
-    const c1 = old ? '#c9b84a' : '#7cc04a',
-        c2 = old ? '#b0a03a' : '#4f9a3a';
-    const top = [32, 22];
-    let o = SHADOW(32, 58, 14, 3) + dateTrunk(old);
-    // les palmes du fond, puis celles de devant
-    o += [-150, -118, -62, -30].map((a, k) => palm(top[0], top[1], 24, a, k % 2 ? c1 : c2, a < -90 ? -0.35 : 0.35)).join('');
-    if (stage >= 2) o += dateBunch(28, 24, old ? 3 : 6, true) + dateBunch(36, 24, old ? 3 : 6, old);
-    o += [-176, -140, -90, -40, -4].map((a, k) => palm(top[0], top[1] + 1, k === 2 ? 16 : 26, a, k % 2 ? c2 : c1, a < -90 ? -0.55 : 0.55)).join('');
-    o += C(32, 22, 2.6, '#8a7a3a', 1.4);
+    const c1 = old ? '#c9b84a' : '#74c048',
+        c2 = old ? '#a49430' : '#448c32';
+    const top = [32, 21];
+    let o = SHADOW(32, 58, 15, 3) + dateTrunk(old);
+    // les palmes du fond, les régimes, puis les palmes lumineuses devant
+    o += [-154, -120, -60, -26].map((a, k) => palm(top[0], top[1], 25, a, k % 2 ? c1 : c2, a < -90 ? -0.34 : 0.34)).join('');
+    if (stage >= 2) o += dateBunch(27.5, 23, old ? 3 : 6, true) + dateBunch(36.5, 23, old ? 3 : 6, old);
+    o += [-176, -138, -90, -42, -4].map((a, k) => palm(top[0], top[1] + 0.5, k === 2 ? 17 : 26, a, k % 2 ? c2 : c1, a < -90 ? -0.52 : 0.52)).join('');
+    o += C(32, 21, 2.8, '#8a6838', 1.4);
     return o;
 }
 // une datte (le produit)
