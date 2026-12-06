@@ -111,6 +111,7 @@ import './champi.js';
 import './peche/moderne.js';
 import './retouches/cultures.js';
 import './retouches/cultures2.js';
+import './retouches/cultures3.js';
 import './retouches/poissons.js';
 import './retouches/produits-animaux.js';
 import './retouches/decors.js';
