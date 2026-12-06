@@ -18,31 +18,40 @@ const iceCone = (scoop, scoopDark, topping = '') =>
 Object.assign(items, {
     // =============== FROMAGERIE D'ALPAGE — 6 ICÔNES ===============
     beaufort: () =>
-        SHADOW(32, 56, 24, 3) +
-        // meule de Beaufort à talon concave brun doré + belle part triangulaire coupée devant
-        P('M9 28 L9 43 C9 49 19 52 32 52 C45 52 55 49 55 43 L55 28Z', '#c88c34', 2.1) +
-        F('M35 30 L54 30 L54 43 C54 48 45 51.5 34 51.5Z', '#945e16', 0.45) +
-        E(32, 28, 23, 9.5, '#e8b648', 0, 2.1) +
-        // entaille et belle part dorée ivoire devant
-        P('M32 28 L55 34 L55 47 L38 52 L32 42Z', '#fbe27c', 2) +
-        F('M38 38 L55 34 L55 47 L38 52Z', '#e4b842', 0.55) +
-        L('M32 28 L38 38 L55 34 M38 38 L38 52', 1.4) +
-        HL(22, 26, 5.5, 1.8, -10, 0.45),
+        SHADOW(32, 55, 23, 3) +
+        // meule de Beaufort à talon concave, croûte brun-or, pastille bleue et coupe 3/4 exacte
+        // face coupée arrière (pâte jaune d'alpage lumineuse, bord droit concave)
+        P('M32 28 L55 28 Q52.5 35.5 55 43 L32 43Z', '#fbe06e', 2) +
+        // face coupée avant (pâte légèrement ombrée)
+        P('M32 28 L38 37.2 L38 52.2 L32 43Z', '#e4bc40', 2) +
+        // paroi extérieure à talon concave + petite pastille bleue de caséine
+        P('M9 28 A23 9.5 0 0 0 38 37.2 L38 52.2 A23 9.5 0 0 1 9 43 Q11.5 35.5 9 28Z', '#c4822c', 2.05) +
+        F('M22 36 A23 9.5 0 0 0 38 37.2 L38 52.2 A23 9.5 0 0 1 22 50.8Z', '#8e5412', 0.38) +
+        E(21, 42.5, 4.2, 2.2, '#4ea0e0', 10, 1.15) +
+        // croûte supérieure exacte avec l'entaille découpée
+        P('M32 28 L55 28 A23 9.5 0 1 0 38 37.2Z', '#e6b244', 2.1) +
+        HL(22, 25, 5.5, 1.8, -12, 0.45),
 
     tomme: () =>
-        SHADOW(32, 56, 23, 3) +
-        // tomme de montagne à croûte grise fleurie + part découpée à pâte crème
-        P('M10 31 L10 45 C10 51 20 54 32 54 C44 54 54 51 54 45 L54 31Z', '#8e867c', 2.1) +
-        E(32, 31, 22, 9.5, '#a8a094', 0, 2.1) +
+        SHADOW(32, 55, 22, 3) +
+        // tomme de montagne à croûte grise fleurie et entaille 3/4 exacte révélant la pâte ivoire
+        // face coupée arrière (pâte ivoire souple + petits yeux)
+        P('M32 30 L54 30 L54 44 L32 44Z', '#f9eed0', 2) +
+        FC(42, 36, 1.3, '#cbb682') +
+        FC(48, 39, 1.1, '#cbb682') +
+        // face coupée avant (pâte légèrement ombrée)
+        P('M32 30 L38 38.8 L38 52.8 L32 44Z', '#e2d0a2', 2) +
+        // paroi extérieure croûte grise fleurie
+        P('M10 30 A22 9.2 0 0 0 38 38.8 L38 52.8 A22 9.2 0 0 1 10 44Z', '#847d74', 2.05) +
+        F('M22 38 A22 9.2 0 0 0 38 38.8 L38 52.8 A22 9.2 0 0 1 22 52Z', '#5c564e', 0.36) +
+        FC(17, 42, 1.3, '#c8c0b4') +
+        FC(29, 46, 1.2, '#c8c0b4') +
+        // croûte supérieure grise fleurie avec l'entaille exacte
+        P('M32 30 L54 30 A22 9.2 0 1 0 38 38.8Z', '#9e978c', 2.1) +
         FC(20, 29, 1.6, '#d6cfc4') +
-        FC(27, 26, 1.4, '#d6cfc4') +
-        FC(38, 28, 1.5, '#d6cfc4') +
-        // part coupée révélant la pâte ivoire souple et quelques petits yeux
-        P('M31 31 L52 37 L52 48 L36 53 L31 44Z', '#f8ebc2', 2) +
-        F('M36 40 L52 37 L52 48 L36 53Z', '#e2cc8c', 0.5) +
-        L('M31 31 L36 40 L52 37 M36 40 L36 53', 1.4) +
-        FC(43, 45, 1.4, '#c4aa6a') +
-        FC(47, 42, 1.1, '#c4aa6a'),
+        FC(28, 25, 1.4, '#d6cfc4') +
+        FC(38, 26, 1.5, '#d6cfc4') +
+        FC(24, 33, 1.2, '#d6cfc4'),
 
     reblochon: () =>
         SHADOW(32, 57, 24, 3) +
