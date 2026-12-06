@@ -24,36 +24,47 @@ animals.pigeon = () =>
     eye(57, 29) +
     HL(24, 42, 5, 2, -10, 0.5);
 
-// ---- la pintade : grise piquetée de blanc, tête nue bleutée, casque corné, barbillons rouges ----
+// ---- la pintade : plumage gris-indigo perlé de blanc, aile galbée, tête bleutée à casque corné et barbillons rouges ----
 animals.guinea = () =>
-    SHADOW(40, 72, 21, 3.5) +
-    leg('M34 62 L33 70 M30 71 L36 71', '#7a6a5a') +
-    leg('M46 62 L47 70 M44 71 L50 71', '#7a6a5a') +
-    P('M14 46 Q8 56 14 62 Q20 56 22 50Z', '#5a606a', 2) +
-    E(34, 50, 22, 15, '#5e6672') +
+    SHADOW(40, 72, 20, 3.4) +
+    // pattes fines gris-orange
+    L('M34 61 L33 70 M29 71 L36 71 M45 61 L46 70 M43 71 L50 71', 2.6, O) +
+    L('M34 61 L33 70 M29 71 L36 71 M45 61 L46 70 M43 71 L50 71', 1.3, '#c88c52') +
+    // queue tombante typique de la pintade
+    P('M15 47 Q7 55 12 63 Q19 58 22 52Z', '#4d5464', 2) +
+    // corps dodu bombé gris ardoise-indigo
+    P('M14 50 C14 36 25 32 38 33 C51 34 57 42 56 52 C54 62 42 64 29 63 C19 62 14 57 14 50Z', '#586074', 2.4) +
+    F('M20 56 Q34 64 50 57 Q42 62 30 62 Q23 61 20 56Z', '#3b404e', 0.45) +
+    // aile galbée distincte
+    P('M21 44 Q33 38 46 46 Q41 56 26 55 Q20 52 21 44Z', '#666f86', 1.8) +
+    // fines perles blanches régulières sur tout le plumage
     [
-        [22, 44],
-        [28, 40],
-        [34, 44],
-        [40, 40],
-        [46, 44],
-        [26, 52],
-        [33, 56],
-        [40, 52],
-        [47, 54],
-        [20, 52],
-        [36, 48],
-        [30, 47],
+        [24, 44],
+        [30, 41],
+        [36, 44],
+        [42, 41],
+        [48, 45],
+        [27, 50],
+        [33, 49],
+        [39, 51],
+        [46, 52],
+        [22, 53],
+        [32, 56],
+        [41, 57],
+        [50, 50],
     ]
-        .map(([x, y]) => FC(x, y, 1.9, '#f4f4f0'))
+        .map(([x, y]) => FC(x, y, 1.5, '#f6f6f2'))
         .join('') +
-    P('M48 42 Q50 28 54 22 Q60 20 62 28 Q62 36 58 42Z', '#7a8290') +
-    C(58, 22, 6, '#bcd2e8') +
-    P('M56 17 Q58 10 62 17Z', '#c8a878', 1.8) +
-    P('M62 22 L69 24 L62 27Z', '#d8b878', 1.8) +
-    P('M60 26 Q64 32 60 34 Q57 31 59 26Z', '#e2412f', 1.6) +
-    eye(58, 21) +
-    HL(24, 42, 6, 2, -10, 0.45);
+    // cou souple gris-lavande et tête blanche-bleutée
+    P('M47 41 Q49 28 54 22 Q60 20 62 28 Q61 36 57 42Z', '#8a94a8', 2.2) +
+    E(58, 22, 6.4, 5.8, '#cde2f4', 0, 2) +
+    // casque corné brun-rouge sur le sommet du crâne
+    P('M54 18 Q57 9 63 16 Q60 19 54 18Z', '#b86c3a', 1.8) +
+    // bec recourbé, barbillon rouge vif et œil alerte
+    P('M63 22 L70 24.5 L63 27.5Z', '#e4b868', 1.8) +
+    P('M60 26 Q65 32 61 35 Q57 32 59 26Z', '#e23b2f', 1.6) +
+    eye(59, 21.5) +
+    HL(27, 40, 5, 1.8, -12, 0.4);
 
 // ---- le faisan : plumage cuivré moucheté, tête verte, joue rouge, collier blanc, longue queue barrée ----
 animals.pheasant = () =>
@@ -82,24 +93,38 @@ animals.pheasant = () =>
     eye(58, 28) +
     HL(24, 44, 6, 2, -10, 0.45);
 
-// ---- l'autruche : grand corps noir, plumes blanches de la queue, long cou rose, grosses pattes ----
+// ---- l'autruche : corps noir lustré à panaches blancs, long cou gracieux, regard malicieux à grands cils et longues jambes ----
 animals.ostrich = () =>
-    SHADOW(40, 74, 22, 3.5) +
-    L('M34 56 L33 71 M30 72 L37 72', 7) +
-    L('M34 56 L33 71 M30 72 L37 72', 4, '#e8a8a0') +
-    L('M46 56 L47 71 M43 72 L50 72', 7) +
-    L('M46 56 L47 71 M43 72 L50 72', 4, '#e8a8a0') +
-    P('M14 38 Q8 42 10 54 Q14 50 22 52Z', '#f7f3ea', 2) +
-    P('M14 40 Q12 32 22 30 Q40 26 52 34 Q60 42 54 54 Q44 64 26 60 Q14 56 14 40Z', '#2a2a30') +
-    P('M12 34 Q4 38 8 50 Q16 48 20 40Z', '#f7f3ea', 2) +
-    P('M24 40 Q36 34 48 42 Q44 54 28 52Z', '#f7f3ea', 1.8) +
-    L('M54 38 Q58 22 58 12', 6) +
-    L('M54 38 Q58 22 58 12', 3.2, '#e8a8a0') +
-    E(60, 9, 6, 4.6, '#e8a8a0', 8, 2) +
-    P('M64 8 L72 10 L64 13Z', '#e8c088', 1.8) +
-    eye(60, 8) +
-    L('M57 5 L58 1 M60 4 L61 0', 1.2, '#2a2a30') +
-    HL(24, 36, 6, 2, -10, 0.4);
+    SHADOW(40, 74, 21, 3.5) +
+    // longues jambes musclées roses articulées au genou avec deux doigts typiques
+    L('M35 55 Q33 63 34 71 M29 72 L37 72 M45 55 Q48 63 46 71 M42 72 L50 72', 5.6, O) +
+    L('M35 55 Q33 63 34 71 M29 72 L37 72 M45 55 Q48 63 46 71 M42 72 L50 72', 2.8, '#e8a49c') +
+    // cuisses charnues roses
+    E(35, 57, 4.2, 5.2, '#e8a49c', 10, 1.8) +
+    E(45, 57, 4.2, 5.2, '#f0b6ae', -10, 1.8) +
+    // panache de plumes blanches soyeuses à la queue
+    P('M16 37 Q4 36 5 46 Q9 45 7 54 Q14 54 19 48Z', '#fffaf0', 2) +
+    L('M9 44 Q14 43 17 44 M10 49 Q14 48 18 48', 1.1, '#d8ceb8') +
+    // corps ovale noir-bleuté profond
+    P('M14 43 C14 31 24 27 38 28 C51 29 58 37 56 48 C54 58 43 61 30 59 C19 57 14 51 14 43Z', '#2d2f38', 2.4) +
+    // grande aile bordée de plumes blanches ondulées
+    P('M21 41 Q34 33 48 40 Q47 50 40 50 Q36 54 30 51 Q24 54 20 48Z', '#fffaf0', 1.8) +
+    P('M23 41 Q34 35 45 41 Q41 47 26 47Z', '#3b3e4a', 1.2) +
+    // collerette de duvet blanc à la base du cou
+    P('M49 35 Q54 32 58 36 Q55 40 49 39Z', '#fffaf0', 1.4) +
+    // long cou gracieux en S, petite tête vive à huppe fine et grands cils
+    L('M54 36 Q59 24 58 11', 6.4, O) +
+    L('M54 36 Q59 24 58 11', 3.4, '#f0b2a8') +
+    E(60.5, 10, 6.4, 5, '#f0b2a8', 6, 2) +
+    // bec aplati ocre rosé et sourire
+    P('M65 8.5 L74 11 L65 13.5Z', '#eba868', 1.8) +
+    L('M66 11 L73 11', 1, '#b87438') +
+    // grand œil expressif + petits cils + toupet de plumes sur la tête
+    C(61, 9.2, 2.8, '#fff', 1.2) +
+    FC(61.5, 9.2, 1.7, O) +
+    FC(62, 8.6, 0.6, '#fff') +
+    L('M56 5 Q57 2 59 1 M59 4.5 Q61 1.5 63 1', 1.3, '#2d2f38') +
+    HL(27, 35, 5, 1.8, -12, 0.32);
 
 // ---- la chèvre angora : toute en boucles blanches, petites cornes, barbiche ; coat 1 = longue, 2 = frisée ----
 const MH = '#fbf7ee',
@@ -186,53 +211,64 @@ animals.mohairGoat = (o = {}) => {
     );
 };
 
-// ---- le yack : noir-brun, bosse sur le garrot, longue jupe de poils, grandes cornes ; coat 1 = longue, 2 = frisée ----
-const YK = '#4a3226',
-    YKD = '#2e1e16',
-    YKL = '#6a4a38';
+// ---- le yack : toison chocolat-acajou à jupe ondulée, grandes cornes en lyre, queue panache et collier himalayen rouge ----
+const YK = '#523426',
+    YKD = '#342016',
+    YKL = '#7a523c';
 animals.yak = (o = {}) => {
     const long = o.coat === 1,
         curly = o.coat === 2;
     return (
         SHADOW(40, 74, 26, 3.6) +
-        L('M26 60 L26 71 M34 62 L34 71 M50 62 L50 71 M58 60 L58 71', 7.4, O) +
-        L('M26 60 L26 71 M34 62 L34 71 M50 62 L50 71 M58 60 L58 71', 4.2, YKD) +
-        P('M12 44 Q6 46 8 62 Q12 56 16 52Z', YK, 2) +
-        P('M14 52 Q12 38 26 34 Q36 24 48 30 Q64 32 68 42 Q70 52 62 58 Q52 62 40 62 Q22 62 14 52Z', YK) +
-        // la jupe de poils
+        // pattes robustes et sabots sombres sous la jupe de laine
+        L('M25 58 L25 71 M33 60 L33 71 M49 60 L49 71 M57 58 L57 71', 6.8, O) +
+        L('M25 58 L25 71 M33 60 L33 71 M49 60 L49 71 M57 58 L57 71', 3.6, YKD) +
+        L('M22 71 L28 71 M30 71 L36 71 M46 71 L52 71 M54 71 L60 71', 3.2, '#22140d') +
+        // queue touffue en panache (typique du yack)
+        P('M14 43 Q4 46 6 62 Q12 58 17 51Z', YK, 2) +
+        L('M9 50 Q8 55 9 59', 1.2, YKL) +
+        // corps massif avec forte bosse au garrot et dos chaud ombré
+        P('M14 50 C12 36 22 33 32 30 C41 23 53 24 60 32 C66 38 66 51 60 57 C50 61 24 61 14 50Z', YK, 2.4) +
+        FE(39, 36, 15, 5.5, YKL, 0.45, -10) +
+        // longue jupe laineuse retombant en mèches souples
         P(
-            `M14 54 Q16 ${long ? 74 : 68} 22 ${long ? 74 : 66} Q26 ${long ? 70 : 64} 30 ${long ? 76 : 66} Q36 ${long ? 72 : 64} 42 ${long ? 76 : 66} Q48 ${long ? 72 : 64} 54 ${long ? 75 : 66} Q60 ${long ? 72 : 64} 64 ${long ? 70 : 62} L66 54Z`,
+            `M13 51 Q14 ${long ? 73 : 66} 20 ${long ? 72 : 65} Q25 ${long ? 67 : 61} 30 ${long ? 74 : 66} Q35 ${long ? 68 : 62} 41 ${long ? 74 : 66} Q46 ${long ? 68 : 62} 52 ${long ? 73 : 66} Q57 ${long ? 69 : 62} 62 ${long ? 70 : 63} L63 51 Q40 57 13 51Z`,
             YKD,
-            2,
+            2.1,
         ) +
-        FE(36, 40, 18, 6, YKL, 0.4, -8) +
+        L('M21 53 Q20 59 21 63 M31 54 Q30 60 31 64 M42 54 Q41 60 42 64 M53 53 Q52 59 53 63', 1.4, YKL) +
         (curly
             ? [
-                  [22, 46],
-                  [30, 42],
-                  [40, 40],
-                  [50, 42],
-                  [58, 46],
-                  [28, 54],
-                  [40, 54],
-                  [52, 54],
+                  [22, 44],
+                  [30, 40],
+                  [40, 38],
+                  [50, 40],
+                  [57, 44],
+                  [28, 51],
+                  [40, 51],
+                  [52, 51],
               ]
-                  .map(([x, y]) => C(x, y, 2.6, 'none', 1.1))
+                  .map(([x, y]) => C(x, y, 2.5, 'none', 1.1))
                   .join('')
             : '') +
-        L('M24 54 L24 62 M32 56 L32 64 M44 56 L44 64 M54 54 L54 62', 1.4, YKL) +
-        // la tête basse et large, cornes qui partent de côté puis remontent
-        P('M60 36 Q66 28 74 34 Q78 44 72 54 Q64 56 60 48Z', YK, 2) +
-        E(74, 48, 6, 5, '#8a7a6a', -20, 1.8) +
-        FC(75.6, 47, 1, O) +
-        L('M62 34 Q54 32 52 24 Q52 20 55 19', 4.4) +
-        L('M62 34 Q54 32 52 24 Q52 20 55 19', 2.2, '#efe3c4') +
-        L('M70 32 Q76 28 77 21 Q76 18 73 18', 4.4) +
-        L('M70 32 Q76 28 77 21 Q76 18 73 18', 2.2, '#efe3c4') +
-        P('M62 38 Q57 38 57 44 Q62 44 64 41Z', YKD, 1.6) +
-        FE(66, 38, 5, 2.4, YKL, 0.5, -10) +
-        eye(68, 40) +
-        HL(30, 38, 6, 2, -10, 0.35)
+        // collier himalayen tressé rouge et pompon doré au cou
+        L('M55 34 Q59 46 62 52', 3.4, '#c93832') +
+        C(60, 48, 2.4, '#f4c644', 1.2) +
+        // grandes cornes en lyre ivoire recourbées vers le haut
+        L('M61 33 Q52 30 50 21 Q50 17 54 16', 4.6, O) +
+        L('M61 33 Q52 30 50 21 Q50 17 54 16', 2.4, '#f4e6c6') +
+        L('M70 31 Q78 27 78 19 Q77 16 73 16', 4.6, O) +
+        L('M70 31 Q78 27 78 19 Q77 16 73 16', 2.4, '#f4e6c6') +
+        // tête expressive avec frange touffue, museau clair et œil chaleureux
+        P('M59 35 C61 27 71 27 75 35 C78 43 75 53 67 54 C60 54 57 46 59 35Z', YK, 2.3) +
+        P('M61 32 Q66 27 72 32 Q68 37 62 36Z', YKD, 1.5) +
+        E(71.5, 48.5, 5.6, 4.4, '#9a8a78', -16, 1.8) +
+        FC(70.5, 48, 0.95, O) +
+        FC(73.4, 47.4, 0.95, O) +
+        L('M70 50.6 Q72 51.8 74 50.2', 1.1, O) +
+        P('M59 37 Q54 38 55 44 Q59 43 61 40Z', YKD, 1.5) +
+        eye(67.2, 40) +
+        HL(33, 35, 6, 2, -10, 0.32)
     );
 };
 export const ANIMALS_135_ART = ['pigeon', 'guinea', 'pheasant', 'ostrich', 'mohairGoat', 'yak'];

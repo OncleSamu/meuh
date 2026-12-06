@@ -2,120 +2,104 @@
 // Animaux : cadre 80 × 80, ombre vers y = 72, tournés vers la droite.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, animals, items, BLD, KINDS } from '../kit.js';
 import { scaffold, grey, greyD, subAny } from '../buildings.js';
-import { leg, eye } from '../animals.js';
+import { eye } from '../animals.js';
 import { milkB } from '../items2.js';
 
 const O = '#3a2618';
 
 // ======================= le renne =======================
-// pelage brun-gris, collerette crème, bois branchus ; horns 1 = bois tombés, 2 = grands bois, 3 = bois en lyre (1.121)
-const RN = '#a58f78',
-    RND = '#7c6850',
-    RNL = '#ece3d2';
+// pelage brun-gris, collerette crème duveteuse, grands bois branchus ; horns 1 = bois tombés, 2 = grands bois, 3 = bois en lyre
+const RN = '#a8917a',
+    RND = '#7a644e',
+    RNL = '#f2eadc';
 animals.reindeer = (o = {}) => {
-    const body = RN,
-        dark = RND;
     const h = o.horns || 0;
-    const beam = (d, w = 3) => L(d, w + 1.6, O) + L(d, w, '#dcc9a0');
+    const beam = (d, w = 2.8) => L(d, w + 1.6, O) + L(d, w, '#e2cfa8');
     const antlers =
         h === 1
             ? FC(59, 13, 1.6, '#c9b690') + FC(64, 12, 1.6, '#c9b690')
             : h === 3
-              ? // en lyre : deux grands bras qui s'écartent puis se referment en pointe, quelques andouillers vers l'intérieur
-                beam('M60 14 Q47 10 50 3 Q52 0 57 1') +
+              ? beam('M60 14 Q47 10 50 3 Q52 0 57 1') +
                 beam('M64 12 Q77 7 74 1 Q72 -1 67 1') +
                 beam('M51 6 Q55 5 57 8', 2) +
                 beam('M74 4 Q70 4 68 7', 2)
-              : beam(`M60 14 Q${h === 2 ? '50 10 51 2' : '53 10 54 4'}`) +
-              beam(`M64 12 Q${h === 2 ? '72 8 70 1' : '70 8 69 3'}`) +
-              beam(h === 2 ? 'M54 8 Q49 8 47 4 M52 5 Q57 5 58 2 M51 3 Q49 1 47 1' : 'M55 8 Q51 7 50 5', 2.2) +
-              beam(h === 2 ? 'M70 6 Q75 6 77 2 M71 3 Q67 3 66 1 M70 1 Q73 0 74 -1' : 'M69 7 Q73 6 74 4', 2.2);
+              : beam(`M59 14 Q${h === 2 ? '48 9 50 1' : '51 10 52 3'}`) +
+                beam(`M64 12 Q${h === 2 ? '73 7 71 0' : '71 8 70 2'}`) +
+                beam(h === 2 ? 'M53 8 Q47 7 45 3 M51 4 Q56 4 58 1 M70 6 Q76 5 78 1 M71 3 Q66 3 65 0' : 'M53 8 Q49 7 48 4 M70 6 Q74 5 75 2 M52 5 Q56 5 57 2', 2);
     return (
-        SHADOW(38, 74, 26, 3) +
-        // quatre longues pattes fines : les postérieures coudées au jarret
-        leg('M23 47 Q18 58 21 70', dark) +
-        leg('M30 49 L30 70', dark) +
-        leg('M51 49 L51 70', dark) +
-        leg('M58 47 Q60 58 58 70', dark) +
-        L('M18 71 L24 71 M27 71 L33 71 M48 71 L54 71 M55 71 L61 71', 3, O) +
-        // la queue : une petite touffe claire
-        P('M13 33 Q8 34 9 39 Q13 40 15 36Z', RNL, 1.6) +
-        // le corps long, le dos qui descend vers la croupe, le ventre qui remonte
-        P('M14 36 Q16 30 28 31 L46 30 Q56 30 58 38 Q60 46 52 50 Q40 52 30 49 Q20 50 15 44Z', body) +
-        F('M18 44 Q28 50 40 50 Q50 50 56 45 Q46 48 34 47 Q24 47 18 44Z', RNL, 0.8) +
-        F('M18 34 Q30 30 44 32 Q32 33 18 34Z', dark, 0.45) +
-        HL(30, 36, 7, 2, -6, 0.4) +
-        // le long cou et la collerette crème
-        P('M46 32 Q52 22 58 15 L67 19 Q64 30 60 42 Q54 46 48 40Z', body) +
-        P('M50 36 Q57 30 61 24 Q65 34 62 43 Q56 48 50 43Z', RNL, 1.8) +
+        SHADOW(38, 74, 25, 3.2) +
+        // pattes nordiques élancées à jarrets coudés et sabots larges pour la neige
+        L('M23 47 Q18 58 21 70 M50 49 L49 70', 5.6, O) +
+        L('M23 47 Q18 58 21 70 M50 49 L49 70', 2.8, RND) +
+        L('M30 49 L29 70 M57 47 Q59 58 57 70', 5.8, O) +
+        L('M30 49 L29 70 M57 47 Q59 58 57 70', 3, RN) +
+        L('M18 71 L24 71 M26.5 71 L32 71 M46.5 71 L52 71 M54.5 71 L60 71', 3.4, '#2d1c12') +
+        // queue touffue blanche
+        P('M13 34 Q7 35 8 41 Q13 42 16 37Z', RNL, 1.8) +
+        // corps musclé de renne avec garrot affirmé et flanc clair
+        P('M14 38 C15 30 25 29 36 30 C46 31 54 28 59 36 C61 44 56 51 46 52 C36 52 28 49 20 50 C15 49 14 44 14 38Z', RN, 2.4) +
+        F('M18 45 Q30 51 46 50 Q54 48 57 44 Q46 48 33 47 Q23 47 18 45Z', RNL, 0.85) +
+        F('M20 33 Q33 30 46 32 Q34 34 20 33Z', RND, 0.4) +
+        HL(30, 35, 7, 2, -6, 0.38) +
+        // cou robuste et épaisse collerette d'hiver crème duveteuse
+        P('M46 32 Q52 22 58 15 L67 19 Q64 31 60 42 Q53 46 47 40Z', RN, 2.4) +
+        P('M49 38 Q52 29 59 24 Q65 29 64 38 Q63 45 58 49 Q54 46 52 48 Q48 44 49 38Z', RNL, 2) +
+        L('M54 34 Q57 38 56 43 M59 32 Q61 36 60 41', 1.2, '#cfc3ae') +
         antlers +
-        P('M54 12 Q55 6 60 7 L63 11 Q63 14 61 16Z', body, 1.8) +
-        E(57, 10.5, 1.6, 2.8, dark, -35, 1.3) +
-        // la tête longue et fine, le museau sombre
-        P('M59 12 Q60 8 66 9 Q73 11 77 17 Q79 21 76 23 Q71 24 67 21 Q60 19 59 12Z', body) +
-        FE(75, 19.6, 3.2, 2.8, '#3a2e26', 0.95) +
-        FC(76.4, 18.8, 0.8, '#c8a98c') +
-        eye(65, 13.4) +
-        HL(66, 10.8, 2.4, 0.9, -10, 0.45)
+        // oreille veloutée
+        P('M54 13 Q52 7 59 8 L62 12 Q61 15 59 16Z', RN, 1.8) +
+        FE(56.6, 10.6, 1.4, 2.2, RNL, 0.85, -28) +
+        // tête expressive et museau velouté sombre
+        P('M58 13 Q59 8 66 9 Q73 11 77 17 Q79 21 76 23 Q71 24 66 21 Q59 19 58 13Z', RN, 2.2) +
+        FE(71.5, 20.5, 3.6, 2.2, RNL, 0.75) +
+        FE(75.5, 19.6, 2.8, 2.4, '#3a2a20', 0.95) +
+        FC(76.4, 18.8, 0.7, '#fff', 0.55) +
+        eye(65, 13.6) +
+        HL(65, 10.8, 2.4, 0.8, -10, 0.45)
     );
 };
 
 // ======================= le bœuf musqué =======================
-// brun presque noir, la jupe de longs poils qui tombe jusqu'aux sabots, la selle pâle, les cornes qui descendent puis se relèvent ;
-// horns 1 = courtes, 2 = longues (elles descendent bas et remontent loin), 3 = en lyre (elles montent et s'ouvrent) : 1.121
-const MX = '#4e3a2b',
-    MXD = '#2e2118',
-    MXL = '#d2bf93';
+// silhouette massive arctique, selle crème bien marquée, manteau de laine tombant en vagues et cornes en casque ;
+// horns 1 = courtes, 2 = longues, 3 = en lyre
+const MX = '#564030',
+    MXD = '#342419',
+    MXL = '#e6d6b0';
 animals.muskox = (o = {}) => {
-    const body = MX,
-        dark = MXD;
     const h = o.horns || 0;
-    const horn = d => L(d, 4.6, O) + L(d, 2.4, '#efe1bd');
+    const horn = d => L(d, 5, O) + L(d, 2.8, '#f0e2be');
     const horns =
         h === 1
-            ? horn('M60 24 Q56 30 58 34') + horn('M70 24 Q74 30 72 34')
+            ? horn('M58 24 Q54 30 57 34') + horn('M70 24 Q74 30 71 34')
             : h === 2
-              ? horn('M59 23 Q46 27 47 41 Q49 46 53 38') + horn('M71 23 Q78 26 77 39 Q76 44 73 37')
+              ? horn('M57 23 Q44 28 45 42 Q47 47 52 39') + horn('M71 23 Q79 27 78 40 Q76 45 72 38')
               : h === 3
-                ? horn('M60 23 Q53 19 53 12 Q54 7 58 8') + horn('M70 23 Q77 19 77 12 Q76 7 72 8')
-                : horn('M59 23 Q50 28 52 38 Q54 40 56 34') + horn('M71 23 Q80 28 78 38 Q76 40 74 34');
-    const strands = (pts, c) => pts.map(([x, y, l]) => L(`M${x} ${y} Q${x - 1} ${y + l / 2} ${x + 0.6} ${y + l}`, 1.7, c)).join('');
+                ? horn('M58 23 Q51 19 51 12 Q52 7 56 8') + horn('M70 23 Q77 19 77 12 Q76 7 72 8')
+                : horn('M58 23 Q47 29 50 40 Q53 42 56 35') + horn('M70 23 Q81 29 78 40 Q75 42 72 35');
     return (
         SHADOW(40, 74, 27, 3.6) +
-        // les pattes courtes, claires aux sabots, cachées par la jupe
-        leg('M24 60 L24 71', MXL) +
-        leg('M34 60 L34 71', MXL) +
-        leg('M50 60 L50 71', MXL) +
-        leg('M58 60 L58 71', MXL) +
-        L('M21 71 L27 71 M31 71 L37 71 M47 71 L53 71 M55 71 L61 71', 3, O) +
-        P('M12 44 Q8 46 9 53 Q13 54 15 49Z', dark, 1.6) +
-        // le corps trapu, la bosse du garrot, la selle pâle
-        P('M12 46 Q10 32 24 31 L38 28 Q52 24 58 32 Q64 42 60 54 Q56 62 44 62 L22 62 Q12 60 12 46Z', body) +
-        F('M36 28 Q46 25 54 29 Q50 36 40 36Z', MXL, 0.9) +
-        // la jupe de longs poils
-        P('M14 50 Q12 62 14 68 L20 66 L24 69 L30 66 L36 69 L42 66 L48 69 L54 66 L58 68 Q60 60 60 52 Q38 60 14 50Z', dark, 2) +
-        strands(
-            [
-                [18, 54, 12],
-                [24, 56, 12],
-                [30, 57, 11],
-                [36, 57, 12],
-                [42, 57, 11],
-                [48, 56, 12],
-                [54, 54, 12],
-            ],
-            body,
-        ) +
-        HL(28, 37, 8, 2.4, -6, 0.2) +
-        // la tête basse, le front massif, le museau clair
+        // pattes courtes crème de neige aux sabots noirs
+        L('M24 58 L24 71 M33 59 L33 71 M49 59 L49 71 M57 58 L57 71', 6.4, O) +
+        L('M24 58 L24 71 M33 59 L33 71 M49 59 L49 71 M57 58 L57 71', 3.4, MXL) +
+        L('M21 71 L27 71 M30 71 L36 71 M46 71 L52 71 M54 71 L60 71', 3.4, '#241810') +
+        // corps puissant bombé au garrot avec large selle crème arctique
+        P('M11 47 C10 31 21 28 33 27 C42 22 54 22 61 31 C65 40 63 54 57 60 C46 64 24 64 13 58 C10 55 11 51 11 47Z', MX, 2.4) +
+        P('M26 29 Q39 23 51 28 Q48 39 36 40 Q26 39 26 29Z', MXL, 1.4) +
+        // manteau laineux ondulé (qiviut) retombant souplement sur les flancs
+        P('M12 49 Q11 61 15 67 Q20 62 24 68 Q29 63 34 68 Q39 63 44 68 Q49 63 54 67 Q59 62 60 51 Q48 56 36 55 Q23 56 12 49Z', MXD, 2.2) +
+        L('M19 52 Q18 59 19 64 M28 54 Q27 60 28 65 M38 54 Q37 60 38 65 M48 53 Q47 59 48 64 M55 51 Q54 57 55 62', 1.4, '#755842') +
+        HL(36, 29, 7, 2.2, -8, 0.35) +
+        // tête basse massive, large casque frontal corné et museau pâle
+        P('M53 31 C51 42 56 52 65 52 C73 52 77 45 77 37 C77 27 71 21 63 22 C57 22 54 26 53 31Z', MX, 2.4) +
+        // plaque frontale (casque) reliant la base des cornes
+        P('M57 24 Q64 18 71 24 Q68 29 60 29Z', '#e8d8b2', 1.8) +
         horns +
-        P('M54 28 Q52 40 56 52 Q64 54 68 48 Q76 44 76 36 Q75 26 66 22 Q58 21 54 28Z', body, 2.2) +
-        P('M62 20 Q68 16 74 22 Q70 26 62 24Z', dark, 1.6) +
-        FE(72, 42, 4.6, 4, MXL, 0.95) +
-        FC(71, 42, 0.8, O) +
-        FC(74, 42, 0.8, O) +
-        eye(66, 34) +
-        P('M55 30 Q50 32 51 38 Q55 36 57 33Z', dark, 1.4)
+        // museau clair velouté et œil doux sous l'arcade
+        E(71, 44, 5.4, 4.4, MXL, -8, 1.8) +
+        FC(69.5, 44, 0.95, O) +
+        FC(72.8, 44, 0.95, O) +
+        L('M69 47 Q71 48.2 73 47', 1.2, O) +
+        eye(65.5, 35)
     );
 };
 

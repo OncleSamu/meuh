@@ -2,7 +2,7 @@
 import { C, E, F, FC, FE, G, GD, GL, HL, L, P, R, SHADOW, leaf, mound, stem, sub, items, animals, machines, youngExtra, readyExtra, tart } from '../kit.js';
 import { FRUIT_COL, fruitExtra } from '../plants.js';
 import { plate, bowl, jar, coupe, scoop, juiceB, steamF, woodBoard, oil, cup, tallGlass } from '../items2.js';
-import { eye, leg } from '../animals.js';
+import { eye } from '../animals.js';
 
 // ======================= les formes de base =======================
 // une feuille d'épinard, large et cloquée
@@ -282,33 +282,41 @@ Object.assign(fruitExtra, {
 
 // ======================= la caille =======================
 animals.quail = () =>
-    SHADOW(38, 72, 16, 3) +
-    leg('M33 62 L32 70 M29 71 L35 71', '#e8a548') +
-    leg('M42 62 L43 70 M40 71 L46 71', '#e8a548') +
-    P('M16 50 Q14 38 26 36 Q30 26 40 24 Q52 24 54 34 Q58 44 52 54 Q44 64 30 63 Q18 60 16 50Z', '#a8763a') +
-    P('M40 24 Q52 24 54 34 Q50 38 44 36 Q38 32 40 24Z', '#8b5a2b', 0) +
-    P('M16 50 Q14 38 26 36 Q30 26 40 24 Q52 24 54 34 Q58 44 52 54 Q44 64 30 63 Q18 60 16 50Z', 'none') +
-    // le plastron clair et les mouchetures
-    E(40, 48, 10, 9, '#e8c890', -10) +
+    SHADOW(38, 72, 18, 3) +
+    // pattes fines et doigts écartés
+    L('M34 61 L33 70 M29 71 L36 71 M43 61 L44 70 M41 71 L48 71', 2.4, '#3a2618') +
+    L('M34 61 L33 70 M29 71 L36 71 M43 61 L44 70 M41 71 L48 71', 1.2, '#e8a244') +
+    // petite queue pointue relevée
+    P('M16 48 L8 42 Q10 52 19 54Z', '#8a5a2c', 2) +
+    // corps dodu rond de caille des blés
+    P('M15 50 C14 37 24 33 35 33 C42 24 53 23 56 32 C60 43 56 56 44 62 C30 65 17 61 15 50Z', '#b88244', 2.4) +
+    // ventre crème lumineux et gorge châtain
+    F('M26 56 Q39 63 51 54 Q49 46 39 45 Q29 46 26 56Z', '#f3dfb4', 0.92) +
+    F('M44 37 Q51 42 54 36 Q52 33 46 34Z', '#7a4a24', 0.85) +
+    // aile galbée à plumes écaillées
+    P('M19 45 Q28 38 41 44 Q38 55 24 55 Q19 52 19 45Z', '#9e6a32', 2) +
+    L('M23 46 Q28 49 34 46 M25 51 Q30 53 36 50', 1.3, '#f3dfb4') +
+    // mouchetures délicates sur le poitrail
     [
-        [24, 46],
-        [28, 52],
-        [22, 54],
-        [30, 44],
-        [36, 54],
-        [44, 46],
-        [42, 54],
+        [43, 47],
+        [48, 49],
+        [41, 53],
+        [46, 55],
+        [35, 56],
     ]
-        .map(([x, y]) => FE(x, y, 1.6, 1, '#4a3020', 0.9, -20))
+        .map(([x, y]) => FE(x, y, 1.5, 1, '#6b4220', 0.85, -18))
         .join('') +
-    L('M22 44 Q28 48 34 46', 1.4, '#6b4a2a') +
-    // la tête, le sourcil blanc, la plume qui dépasse
-    L('M44 28 Q50 26 54 30', 1.8, '#fffaf0') +
-    L('M46 24 Q44 16 48 12', 2) +
-    C(48, 12, 2, '#3a2618', 0) +
-    P('M54 32 L61 34 L54 36Z', '#5e3a1e', 2) +
-    eye(50, 31) +
-    HL(30, 40, 4, 2, -20, 0.5);
+    // sourcil blanc typique de la caille + calotte sombre
+    F('M42 26 Q49 23 55 28 Q50 28 44 29Z', '#6e421e', 0.9) +
+    L('M42 29 Q48 26 54 30', 2, '#fffaf0') +
+    // jolie huppe recourbée vers l'avant en goutte
+    L('M48 24 Q47 16 52 14', 2.2, '#3a2618') +
+    P('M50 14 Q55 11 56 15 Q53 18 50 15Z', '#3a2618', 1.4) +
+    // bec vif et œil pétillant
+    P('M56 32 L63 34 L56 37Z', '#6e4422', 1.8) +
+    eye(51, 31) +
+    FE(52, 35, 2.2, 1.3, '#eb8a78', 0.45) +
+    HL(27, 42, 4.5, 1.8, -16, 0.42);
 
 // ======================= les recettes =======================
 const RECIPES_ART = () => ({

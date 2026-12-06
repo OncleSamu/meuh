@@ -11,123 +11,124 @@ import { palmFrond } from './oasis.js';
 const O = '#3a2618';
 
 // ======================= le dromadaire =======================
-// sable doré, une bosse, long cou en S, tête allongée ; coat 1 = longue (crinière et bosse laineuses), 2 = frisée
-const DR = '#d9a868',
-    DRD = '#b8844a',
-    DRL = '#f0c88a';
+// sable doré, bosse laineuse, tapis berbère brodé, long cou en S, regard doux ; coat 1 = longue, 2 = frisée
+const DR = '#deb070',
+    DRD = '#b88244',
+    DRL = '#f6d6a0';
 animals.dromedary = (o = {}) => {
     const long = o.coat === 1,
         curly = o.coat === 2;
     const tuft = (pts, r = 3) => pts.map(([x, y]) => C(x, y, r, DRD, 1.4)).join('');
-    const thin = (d, c) => L(d, 5.4) + L(d, 2.8, c);
+    const thin = (d, c) => L(d, 5.2, O) + L(d, 2.6, c);
     return (
-        SHADOW(38, 74, 22, 3.2) +
-        // quatre longues pattes fines, les genoux calleux
-        thin('M22 44 L21 58 L22 70', '#a8783e') +
-        thin('M31 45 L32 58 L31 70', DRD) +
-        thin('M47 44 L46 58 L47 70', '#a8783e') +
-        thin('M56 43 L57 58 L56 70', DRD) +
-        FC(21, 58, 1.8, '#8a5a2e') +
-        FC(32, 58, 1.8, '#8a5a2e') +
-        FC(46, 58, 1.8, '#8a5a2e') +
-        FC(57, 58, 1.8, '#8a5a2e') +
-        L('M19 71 L25 71 M29 71 L34 71 M44 71 L50 71 M54 71 L59 71', 3, O) +
-        // la queue fine et sa touffe
-        L('M17 33 Q13 38 14 46', 2.4) +
-        P('M12 44 Q13 50 16 46Z', DRD, 1.3) +
-        // le corps haut perché et la grande bosse
-        // le long cou : il part du poitrail, descend un peu vers l'avant puis remonte jusqu'à la tête (dessiné sous le corps)
-        P('M50 28 Q59 28 61 32 Q62 26 62 18 L71 18 Q73 32 68 40 Q63 48 54 44Z', DR) +
-        P('M18 38 Q15 30 22 29 Q26 28 27 24 C27 9 49 8 50 24 Q51 28 55 29 Q60 31 60 37 Q60 45 51 46 L25 46 Q18 45 18 38Z', DR) +
-        F('M21 42 Q34 47 51 44 Q58 41 59 36 Q52 43 38 43 Q26 43 21 42Z', DRD, 0.45) +
-        HL(34, 15, 4.4, 2.2, -30, 0.45) +
+        SHADOW(38, 74, 24, 3.2) +
+        // quatre longues jambes fines articulées et coussinets plantaires larges
+        thin('M22 45 Q19 56 21 70', '#a47238') +
+        thin('M48 45 Q46 57 47 70', '#a47238') +
+        thin('M30 46 Q32 57 31 70', DR) +
+        thin('M56 44 Q58 57 56 70', DR) +
+        // genoux doux et larges coussinets de sable
+        E(21, 70.5, 3.6, 1.8, '#8a5a2c', 0, 1.6) +
+        E(31, 70.5, 3.6, 1.8, '#9e6b38', 0, 1.6) +
+        E(47, 70.5, 3.6, 1.8, '#8a5a2c', 0, 1.6) +
+        E(56, 70.5, 3.6, 1.8, '#9e6b38', 0, 1.6) +
+        // queue fine à touffe sable
+        L('M17 34 Q12 40 13 48', 2.2, O) +
+        P('M11 46 Q12 52 15.5 48Z', DRD, 1.4) +
+        // long cou en S gracieux qui plonge puis se redresse
+        P('M50 30 Q58 31 60 34 Q62 27 62 17 L70 18 Q72 32 67 42 Q61 49 53 45Z', DR, 2.4) +
+        F('M57 42 Q63 45 67 39 Q65 44 60 45Z', DRD, 0.5) +
+        // corps du dromadaire et sa grande bosse ronde laineuse
+        P('M17 39 C15 30 22 29 26 26 C27 11 48 10 50 26 C53 29 60 30 60 38 C60 46 51 47 38 47 C24 47 18 46 17 39Z', DR, 2.4) +
+        F('M20 42 Q35 48 53 44 Q58 41 59 37 Q51 43 37 43 Q25 43 20 42Z', DRD, 0.45) +
+        // couverture berbère brodée grenat et or posée sur la bosse
+        P('M26 24 Q38 19 50 24 L52 38 Q38 42 24 38Z', '#c43238', 1.8) +
+        L('M27 29 Q38 26 49 29 M26 34 Q38 32 50 34', 1.4, '#f4c848') +
+        [27, 33, 39, 45, 50].map(x => FC(x, 39.2, 1.2, '#f4c848')).join('') +
+        HL(35, 16, 4.4, 2, -25, 0.45) +
         (long
             ? tuft(
                   [
                       [31, 14],
-                      [36, 9],
-                      [42, 9.5],
-                      [46, 15],
+                      [37, 10],
+                      [43, 10.5],
+                      [47, 15],
+                      [63, 22],
+                      [63.5, 28],
                   ],
-                  3.2,
+                  3,
               )
             : '') +
         (curly
             ? [
                   [33, 18],
                   [40, 15],
-                  [44, 22],
-                  [26, 36],
-                  [37, 34],
-                  [49, 36],
+                  [44, 21],
+                  [24, 34],
+                  [52, 34],
               ]
-                  .map(([x, y]) => C(x, y, 2.6, 'none', 1.1))
+                  .map(([x, y]) => C(x, y, 2.4, 'none', 1.1))
                   .join('')
             : '') +
-        F('M58 41 Q63 44 67 38 Q66 42 62 44Z', DRD, 0.5) +
-        (long
-            ? tuft(
-                  [
-                      [63, 22],
-                      [63.6, 28],
-                  ],
-                  2.4,
-              )
-            : '') +
-        // la tête allongée, tenue à l'horizontale : petite oreille, paupière lourde, museau long, lèvre qui pend
-        E(64, 11.4, 1.7, 2.4, DRD, -25, 1.3) +
-        P('M61.5 17 Q61 10.5 67.5 10.5 Q73.5 10.5 76.8 14 Q79.6 17 78.4 20.4 Q77 22.6 73 22 Q70.6 24.2 67.6 22.4 Q62 21.6 61.5 17Z', DR) +
-        FE(75, 17.6, 3.6, 3.4, DRL, 0.9) +
-        P('M70 21.8 Q72.6 25.4 75.4 22.2 Q72.6 22.8 70 21.8Z', DRL, 1.2) +
-        L('M71.4 21.6 Q74.6 21.2 78 20', 1) +
-        L('M76.4 14.6 Q77.8 15.6 77.4 17.2', 1.1) +
-        eye(67, 15) +
-        P('M64.4 14.4 Q67 12 69.6 14.4 Q67 13.4 64.4 14.4Z', DR, 1.1) +
-        L('M64.8 15.8 L63.8 16.8 M66.4 16.6 L66 17.8', 0.8) +
-        HL(66, 12.4, 2.6, 1, -10, 0.5)
+        // petite oreille ronde, tête allongée expressive et museau doux
+        E(63.5, 11.4, 1.9, 2.6, DRD, -22, 1.4) +
+        P('M61 17 C60 11 66 10 72 12 C76 14 80 17 78 21 C76 23 72 23 68 23 C63 22 61 20 61 17Z', DR, 2.2) +
+        FE(74.8, 18.2, 3.8, 3.2, DRL, 0.92) +
+        L('M71.5 21.2 Q75 21 78 19.6', 1.1, O) +
+        L('M76 15.2 Q77.4 16 77 17.4', 1.1, O) +
+        // regard doux à longs cils
+        eye(67.2, 15.2) +
+        P('M64.5 14.4 Q67.2 12.2 69.8 14.4 Q67.2 13.6 64.5 14.4Z', DR, 1.1) +
+        FE(68.2, 18.6, 2, 1.1, '#ef9080', 0.4) +
+        HL(66, 12.2, 2.4, 0.9, -10, 0.48)
     );
 };
 
 // ======================= le zébu =======================
-// gris perle, grosse bosse sur le garrot, fanon qui pend, oreilles tombantes, cornes en croissant (horns : 1 sans, 2 longues, 3 en lyre)
-const ZB = '#d8d4cc',
-    ZBD = '#a8a299',
-    ZBL = '#f2efe8';
+// robe blanc-crème nacrée, bosse ronde sculptée, fanon souple, collier tissé et cornes en croissant ; horns 0..3
+const ZB = '#ece6da',
+    ZBD = '#b8afa0',
+    ZBL = '#faf6ee';
 animals.zebu = (o = {}) => {
     const h = o.horns || 0;
-    const horn = d => L(d, 4.2) + L(d, 2, '#efe3c4');
+    const horn = d => L(d, 4.4, O) + L(d, 2.2, '#f2e4c2');
     const horns =
         h === 1
             ? FC(60, 22, 1.8, '#c8bfa8') + FC(68, 22, 1.8, '#c8bfa8')
             : h === 2
-              ? horn('M60 24 Q52 18 50 8') + horn('M68 24 Q76 18 78 8')
+              ? horn('M60 24 Q51 17 49 7') + horn('M68 24 Q77 17 79 7')
               : h === 3
-                ? horn('M60 24 Q50 20 52 10 Q54 6 58 8') + horn('M68 24 Q78 20 76 10 Q74 6 70 8')
-                : horn('M60 24 Q55 18 57 12') + horn('M68 24 Q73 18 71 12');
+                ? horn('M60 24 Q49 20 51 9 Q53 5 58 7') + horn('M68 24 Q79 20 77 9 Q75 5 70 7')
+                : horn('M60 24 Q53 17 56 10') + horn('M68 24 Q75 17 72 10');
     return (
         SHADOW(40, 74, 26, 3.6) +
-        leg('M24 56 L24 71', ZBD) +
-        leg('M32 58 L32 71', ZBD) +
-        leg('M50 58 L50 71', ZBD) +
-        leg('M58 56 L58 71', ZBD) +
-        L('M21 71 L27 71 M29 71 L35 71 M47 71 L53 71 M55 71 L61 71', 3, '#4a4038') +
-        L('M12 40 Q8 50 10 60', 2.4) +
-        P('M7 58 Q10 66 13 59Z', '#5a5048', 1.4) +
-        // le corps, puis la bosse sur les épaules
-        P('M12 46 Q10 32 24 32 L48 30 Q62 32 62 44 Q62 58 50 60 L24 60 Q12 58 12 46Z', ZB) +
-        P('M44 32 Q44 18 52 18 Q60 20 58 32Z', ZB, 2.2) +
-        FE(52, 22, 3, 2, ZBL, 0.8) +
-        F('M16 52 Q30 60 52 58 Q60 54 61 48 Q50 56 36 56 Q22 56 16 52Z', ZBD, 0.45) +
-        HL(28, 38, 7, 2.4, -8, 0.45) +
-        // la tête, le fanon et les oreilles tombantes
-        P('M52 38 Q50 50 56 58 Q60 52 62 42 Q58 40 52 38Z', ZBL, 1.8) +
+        // pattes élégantes avec arrière-plan ombré et sabots sombres
+        L('M23 55 L22 70 M49 56 L49 70', 6, O) +
+        L('M23 55 L22 70 M49 56 L49 70', 3, ZBD) +
+        L('M31 56 L31 70 M57 55 L57 70', 6.2, O) +
+        L('M31 56 L31 70 M57 55 L57 70', 3.2, ZB) +
+        L('M19.5 71 L25 71 M28.5 71 L34 71 M46.5 71 L52 71 M54.5 71 L60 71', 3.4, '#3a2c24') +
+        // queue fine terminée par un toupet sombre
+        L('M13 40 Q7 49 10 60', 2.4, O) +
+        P('M7.5 58 Q10 66 13.5 59Z', '#5a4e44', 1.5) +
+        // corps galbé blanc-crème et grande bosse ronde caractéristique sur le garrot
+        P('M12 46 C11 33 21 31 36 31 C43 31 44 17 52 17 C60 17 61 29 63 36 C65 46 61 58 49 59 C36 60 24 60 16 56 C12 54 12 50 12 46Z', ZB, 2.4) +
+        F('M16 52 Q30 60 52 58 Q60 54 62 47 Q50 56 35 56 Q22 56 16 52Z', ZBD, 0.45) +
+        HL(52, 22, 3.6, 1.8, -15, 0.65) +
+        HL(28, 37, 7, 2.2, -8, 0.45) +
+        // fanon souple pendant sous la gorge + collier ocre et or d'apparat
+        P('M53 39 Q50 51 56 59 Q61 53 63 42Z', ZBL, 2) +
+        L('M53 42 Q59 46 63 43', 3.2, '#c84232') +
+        C(58, 46.5, 2, '#f4c848', 1.2) +
+        // grandes oreilles tombantes, cornes et tête noble (yeux exactement en [61, 32] et [68, 32] pour genes.js)
+        P('M57 29 Q48 31 49 39 Q55 37 58 33Z', ZBD, 1.8) +
+        P('M71 29 Q80 31 79 39 Q73 37 70 33Z', ZBD, 1.8) +
         horns +
-        P('M56 26 Q64 20 72 26 Q76 36 70 44 Q64 46 60 40 Q56 34 56 26Z', ZB, 2.2) +
-        E(67, 42, 5.4, 4, '#8e877e', 0, 1.8) +
-        FC(65.4, 42, 0.9, O) +
-        FC(68.6, 42, 0.9, O) +
-        P('M57 28 Q50 30 50 38 Q55 36 58 32Z', ZBD, 1.6) +
-        P('M71 28 Q78 30 78 38 Q73 36 70 32Z', ZBD, 1.6) +
+        P('M56 26 Q64 20 72 26 Q76 36 70 44 Q64 47 59 42 Q55 35 56 26Z', ZB, 2.2) +
+        E(65.5, 42, 6, 4.2, '#9a9086', 0, 1.8) +
+        FC(63.6, 41.8, 1, O) +
+        FC(67.4, 41.8, 1, O) +
+        L('M63.5 44.6 Q65.5 45.8 67.5 44.6', 1.1, O) +
         eye(61, 32) +
         eye(68, 32)
     );

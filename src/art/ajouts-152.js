@@ -26,7 +26,6 @@ import {
     stem,
     youngExtra,
 } from './kit.js';
-import { leg } from './animals.js';
 import { FRUIT_COL, fruitExtra } from './plants.js';
 
 const jar = (fill, lid, emblem = '') =>
@@ -197,27 +196,42 @@ const lilyFlower = (x, y, s = 1) =>
     C(0, 2, 4, '#ffd23f', 1.6) +
     `</g>`;
 
-// Animal : Capybara (80×80)
+// Animal : Capybara (80×80) — silhouette arrondie zen, pelage chaud ombré, museau doux et pattes palmées
 animals.capybara = () =>
-    SHADOW(40, 72, 27, 3.8) +
-    leg('M20 56 L20 69', '#8a5d3b') +
-    leg('M30 58 L30 70', '#8a5d3b') +
-    leg('M48 58 L48 70', '#8a5d3b') +
-    leg('M57 56 L57 69', '#8a5d3b') +
-    P('M11 46 C10 29 24 25 42 26 C55 27 64 34 64 46 C64 59 52 63 36 62 C20 62 12 58 11 46Z', '#a8744a') +
-    FE(36, 54, 18, 6, '#c79468', 0.6) +
-    C(54, 22, 4.5, '#8a5d3b', 2.2) +
-    FC(54, 22, 2, '#d99a8a') +
-    C(64, 23, 4.2, '#8a5d3b', 2.2) +
-    FC(64, 23, 1.8, '#d99a8a') +
-    P('M49 26 C49 18 68 18 72 25 C75 30 75 40 71 43 C67 46 53 46 50 41 C48 37 49 30 49 26Z', '#b57e52') +
-    FE(70, 35, 4.2, 5.5, '#6e4528', 0.7) +
-    FC(71, 33, 1.2, O) +
-    L('M66 40 Q69 42 72 40', 1.6, O) +
-    L('M58 29 Q61 27 64 29', 2.2, O) +
-    FC(61, 30, 1.6, O) +
-    FE(62, 36, 3, 1.8, '#f08a7c', 0.4) +
-    HL(28, 34, 8, 3, -10, 0.35);
+    SHADOW(40, 72, 27, 3.6) +
+    // pattes arrière (plus sombres pour la profondeur) et avant
+    P('M21 54 L19 68 Q19 71 23 71 Q26 71 26 68 L27 56Z', '#784c2c', 2.2) +
+    P('M46 55 L46 68 Q46 71 50 71 Q53 71 53 68 L53 56Z', '#784c2c', 2.2) +
+    P('M27 55 L26 69 Q26 72 30 72 Q33 72 33 69 L34 57Z', '#94623c', 2.2) +
+    P('M52 54 L52 69 Q52 72 56 72 Q59 72 59 69 L59 55Z', '#94623c', 2.2) +
+    // petits doigts d'ongles doux
+    L('M28 71 L28 69 M31 71 L31 69 M54 71 L54 69 M57 71 L57 69', 1.1, '#4a2c18') +
+    // corps dodu organique en poire douce
+    P('M10 47 C9 31 20 24 38 25 C52 26 63 32 64 46 C64 58 53 62 37 62 C20 62 11 58 10 47Z', '#b37b4e', 2.4) +
+    // modelé chaud du ventre et de la croupe
+    F('M14 52 Q36 62 60 52 Q54 60 36 60 Q19 60 14 52Z', '#8a5832', 0.35) +
+    FE(34, 52, 16, 6, '#cfa072', 0.55) +
+    // touches discrètes de texture de poils
+    L('M22 36 Q26 35 29 37 M38 33 Q42 32 45 34 M19 46 Q23 45 26 47', 1.2, '#8a5832') +
+    HL(27, 33, 8, 2.8, -12, 0.35) +
+    // petites oreilles arrondies posées haut (laissant la place au charme mandarine/nénuphar à y=14..18)
+    E(53, 21.5, 4.4, 3.8, '#8c5a34', -22, 2.1) +
+    FE(53, 22, 2.2, 1.8, '#dfa494', 0.85, -22) +
+    E(63, 21.5, 3.8, 3.4, '#8c5a34', 18, 2.1) +
+    FE(63, 22, 1.8, 1.5, '#dfa494', 0.85, 18) +
+    // tête rectangulaire douce et museau velouté
+    P('M49 28 C49 20 62 18 70 23 C76 27 77 37 73 42 C68 46 55 46 50 41 C48 38 48 32 49 28Z', '#be8658', 2.4) +
+    F('M65 25 C73 27 76 35 72 41 C68 44 63 43 62 38 C62 32 63 27 65 25Z', '#7c4e2c', 0.55) +
+    // narine douce et sourire paisible
+    FE(72, 33.5, 1.6, 1.1, O, 0.95, 15) +
+    L('M66.5 39.5 Q70 41.5 73.5 39.5', 1.6, O) +
+    // œil mi-clos zen centré exactement sur [61, 30] pour genes.js EYES
+    FC(61, 30, 1.8, O) +
+    FC(61.6, 29.4, 0.6, '#fff') +
+    L('M57.6 28.8 Q61 27 64.4 28.8', 2.1, O) +
+    // joue rosée chaleureuse
+    FE(61.5, 35.5, 3.4, 2, '#f29284', 0.5) +
+    HL(57, 23.5, 4, 1.4, -8, 0.38);
 
 // Stades de pousse des 7 nouvelles plantes
 Object.assign(youngExtra, {
