@@ -129,20 +129,30 @@ Object.assign(ui, {
         L('M17 20 L18.5 20.5 M15.5 27 L17 27.2 M16 34 L17.5 34 M18 41 L19.5 41', 0.9),
 });
 
-// la montgolfière : enveloppe à fuseaux, cordages, nacelle tressée et sacs de lest
+// la montgolfière : enveloppe à fuseaux, bandeau festonné doré, flamme du brûleur, nacelle tressée et sacs de lest
 export const balloon2 = (a = '#e8364b', b = '#ffd23f') =>
-    `<ellipse cx="32" cy="78" rx="10" ry="2" fill="#000" opacity=".12"/>` +
-    P('M32 4 C50 4 58 18 56 32 C54 44 42 50 38 56 L26 56 C22 50 10 44 8 32 C6 18 14 4 32 4Z', a) +
-    P('M32 4 C38 4 42 18 41 32 C40 44 36 50 35 56 L29 56 C28 50 24 44 23 32 C22 18 26 4 32 4Z', b, 2) +
-    P('M32 4 C34 10 34 40 32 56', 'none', 1.6) +
-    L('M9 30 Q32 36 55 30', 1.4, 'rgba(58,38,24,.45)') +
-    HL(18, 18, 3, 7, 20, 0.5) +
-    R(25, 55, 14, 3, 1.5, '#8f8574', 1.6) +
-    L('M26 58 L27 66 M38 58 L37 66 M31 58 L31 66 M33 58 L33 66', 1.2) +
-    P('M25 66 L39 66 L37 76 L27 76Z', '#c08b52', 2) +
-    L('M25.6 69.5 L38.4 69.5 M26.3 73 L37.7 73 M30 66 L29.8 76 M34 66 L34.2 76', 0.9, 'rgba(58,38,24,.5)') +
-    E(24, 70, 2.4, 3, '#d8c39a', 0, 1.4) +
-    E(40, 70, 2.4, 3, '#d8c39a', 0, 1.4);
+    `<ellipse cx="32" cy="78" rx="11" ry="2.2" fill="#000" opacity=".14"/>` +
+    // enveloppe principale et fuseau central coloré
+    P('M32 4 C50 4 58 18 56 32 C54 44 42 50 38 56 L26 56 C22 50 10 44 8 32 C6 18 14 4 32 4Z', a, 2.4) +
+    P('M32 4 C39 4 43 18 42 32 C41 44 36 50 35 56 L29 56 C28 50 23 44 22 32 C21 18 25 4 32 4Z', b, 2) +
+    P('M32 4 C33.5 12 33.5 40 32 56', 'none', 1.4) +
+    // bandeau équatorial festonné bordé d'or et ombre volumétrique à droite
+    P('M8.5 29 Q20 33 32 33 Q44 33 55.5 29 L54.6 34 Q44 38 32 38 Q20 38 9.4 34Z', '#fff9ec', 1.4) +
+    L('M9.5 31.5 Q20 35.5 32 35.5 Q44 35.5 54.5 31.5', 1.3, '#e8a832') +
+    F('M42 9 C54 14 57 26 54 37 C51 45 42 50 38 55 L34 55 C39 48 47 41 48 29 C49 19 46 12 42 9Z', '#000', 0.14) +
+    HL(17, 17, 3.2, 7.5, 22, 0.5) +
+    // brûleur à flamme chaude dorée sous la gorge de l'enveloppe
+    R(25, 55, 14, 3.4, 1.5, '#6b655c', 1.6) +
+    F('M29 63 Q30 57.5 32 58.5 Q34 57.5 35 63Z', '#f59820') +
+    F('M30.5 63 Q32 59.5 33.5 63Z', '#ffe262') +
+    // cordages croisés et nacelle tressée en osier à bord roulé
+    L('M26 58.4 L27 66 M38 58.4 L37 66 M30.5 58.4 L30 66 M33.5 58.4 L34 66', 1.3, '#5a3a1e') +
+    P('M25 66 L39 66 L37 76 L27 76Z', '#c68e4c', 2) +
+    R(23.5, 64.5, 17, 3, 1.4, '#d8a662', 1.6) +
+    L('M25.6 70.5 L38.4 70.5 M26.3 73.5 L37.7 73.5 M30 67.5 L29.8 75.5 M34 67.5 L34.2 75.5', 0.9, 'rgba(58,38,24,.5)') +
+    // sacs de lest latéraux
+    E(23.5, 71, 2.4, 3.2, '#e2cfa4', 0, 1.4) +
+    E(40.5, 71, 2.4, 3.2, '#e2cfa4', 0, 1.4);
 
 // l'icône (carré 64) reprend la nouvelle montgolfière
 ui.balloon = () => `<g transform="translate(6.4 0) scale(.8)">${balloon2()}</g>`;
