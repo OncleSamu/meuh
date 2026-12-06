@@ -50,14 +50,14 @@ function decorsSvg(decors, topY, halfW, compact) {
             out += xs
                 .map(
                     (f, i) =>
-                        `<circle cx="${(70 + f * halfW).toFixed(1)}" cy="${(topY - (i === 1 ? 4 : 1)).toFixed(1)}" r="${compact ? 4.2 : 5.2}" fill="${i === 1 ? '#d43548' : '#b82252'}" stroke="#691224" stroke-width="1"/>
-                         <path d="M${(70 + f * halfW - 3).toFixed(1)} ${(topY - (i === 1 ? 8 : 5)).toFixed(1)} Q${(70 + f * halfW).toFixed(1)} ${(topY - (i === 1 ? 11 : 8)).toFixed(1)} ${(70 + f * halfW + 3).toFixed(1)} ${(topY - (i === 1 ? 8 : 5)).toFixed(1)}" fill="#4d8a3a"/>`,
+                        `<circle cx="${(70 + f * halfW).toFixed(1)}" cy="${(topY + (i === 1 ? -1.5 : 1.5)).toFixed(1)}" r="${compact ? 4.2 : 5.0}" fill="${i === 1 ? '#d43548' : '#b82252'}" stroke="#691224" stroke-width="1"/>
+                         <path d="M${(70 + f * halfW - 3).toFixed(1)} ${(topY + (i === 1 ? -5.5 : -2.5)).toFixed(1)} Q${(70 + f * halfW).toFixed(1)} ${(topY + (i === 1 ? -8.5 : -5.5)).toFixed(1)} ${(70 + f * halfW + 3).toFixed(1)} ${(topY + (i === 1 ? -5.5 : -2.5)).toFixed(1)}" fill="#4d8a3a"/>`,
                 )
                 .join('');
         } else if (d === 'macarons') {
             const pts = [
-                [70 - halfW * 0.42, topY - 3, '#e89cb0', '#c46680'],
-                [70 + halfW * 0.42, topY - 3, '#a4cc82', '#6e9a4c'],
+                [70 - halfW * 0.42, topY - 1, '#e89cb0', '#c46680'],
+                [70 + halfW * 0.42, topY - 1, '#a4cc82', '#6e9a4c'],
             ];
             out += pts
                 .map(
@@ -70,18 +70,18 @@ function decorsSvg(decors, topY, halfW, compact) {
                 )
                 .join('');
         } else if (d === 'copeaux') {
-            out += `<path d="M${70 - halfW * 0.5} ${topY - 2} C${70 - halfW * 0.2} ${topY - 12} ${70 + halfW * 0.2} ${topY - 12} ${70 + halfW * 0.48} ${topY - 2}" fill="none" stroke="#452216" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M${70 - halfW * 0.28} ${topY - 1} C${70} ${topY - 13} ${70 + halfW * 0.26} ${topY - 9} ${70 + halfW * 0.36} ${topY - 2}" fill="none" stroke="#6c3a26" stroke-width="2.4" stroke-linecap="round"/>`;
+            out += `<path d="M${70 - halfW * 0.5} ${topY} C${70 - halfW * 0.2} ${topY - 9} ${70 + halfW * 0.2} ${topY - 9} ${70 + halfW * 0.48} ${topY}" fill="none" stroke="#452216" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M${70 - halfW * 0.28} ${topY + 1} C${70} ${topY - 10} ${70 + halfW * 0.26} ${topY - 7} ${70 + halfW * 0.36} ${topY}" fill="none" stroke="#6c3a26" stroke-width="2.4" stroke-linecap="round"/>`;
         } else if (d === 'feuilleOr') {
-            out += `<polygon points="${70 - 7},${topY - 3} ${70 - 1},${topY - 9} ${70 + 6},${topY - 4} ${70 + 2},${topY + 1}" fill="#f6d155" stroke="#b58316" stroke-width="0.9"/>
-                <circle cx="${70 + halfW * 0.35}" cy="${topY - 2}" r="2.1" fill="#ffe682"/>
-                <circle cx="${70 - halfW * 0.35}" cy="${topY - 1}" r="1.8" fill="#f0c240"/>`;
+            out += `<polygon points="${70 - 7},${topY - 1} ${70 - 1},${topY - 7} ${70 + 6},${topY - 2} ${70 + 2},${topY + 3}" fill="#f6d155" stroke="#b58316" stroke-width="0.9"/>
+                <circle cx="${70 + halfW * 0.35}" cy="${topY}" r="2.1" fill="#ffe682"/>
+                <circle cx="${70 - halfW * 0.35}" cy="${topY + 1}" r="1.8" fill="#f0c240"/>`;
         } else if (d === 'rosaces') {
             const xs = [-0.62, -0.22, 0.22, 0.62];
             out += xs
                 .map(
                     f =>
-                        `<path d="M${(70 + f * halfW - 5).toFixed(1)} ${topY + 1} Q${(70 + f * halfW).toFixed(1)} ${topY - 10} ${(70 + f * halfW + 5).toFixed(1)} ${topY + 1} Z" fill="#fffaf0" stroke="#d8ccb4" stroke-width="1"/>`,
+                        `<path d="M${(70 + f * halfW - 5).toFixed(1)} ${topY + 2} Q${(70 + f * halfW).toFixed(1)} ${topY - 8} ${(70 + f * halfW + 5).toFixed(1)} ${topY + 2} Z" fill="#fffaf0" stroke="#d8ccb4" stroke-width="1"/>`,
                 )
                 .join('');
         } else if (d === 'choux') {
@@ -89,25 +89,68 @@ function decorsSvg(decors, topY, halfW, compact) {
             out += xs
                 .map(
                     (f, i) =>
-                        `<circle cx="${(70 + f * halfW).toFixed(1)}" cy="${(topY - (i === 1 ? 5 : 2)).toFixed(1)}" r="6" fill="#dfb06a" stroke="#8e5d24" stroke-width="1.1"/>
-                         <path d="M${(70 + f * halfW - 4.5).toFixed(1)} ${(topY - (i === 1 ? 7 : 4)).toFixed(1)} Q${(70 + f * halfW).toFixed(1)} ${(topY - (i === 1 ? 11.5 : 8.5)).toFixed(1)} ${(70 + f * halfW + 4.5).toFixed(1)} ${(topY - (i === 1 ? 7 : 4)).toFixed(1)}" fill="#b66018"/>`,
+                        `<circle cx="${(70 + f * halfW).toFixed(1)}" cy="${(topY + (i === 1 ? -2.5 : 0.5)).toFixed(1)}" r="5.6" fill="#dfb06a" stroke="#8e5d24" stroke-width="1.1"/>
+                         <path d="M${(70 + f * halfW - 4.2).toFixed(1)} ${(topY + (i === 1 ? -4.5 : -1.5)).toFixed(1)} Q${(70 + f * halfW).toFixed(1)} ${(topY + (i === 1 ? -8.5 : -5.5)).toFixed(1)} ${(70 + f * halfW + 4.2).toFixed(1)} ${(topY + (i === 1 ? -4.5 : -1.5)).toFixed(1)}" fill="#b66018"/>`,
                 )
                 .join('');
         } else if (d === 'fleurs') {
-            out += `<g transform="translate(${70 - halfW * 0.3}, ${topY - 5})">
+            out += `<g transform="translate(${(70 - halfW * 0.32).toFixed(1)}, ${(topY - 1.5).toFixed(1)})">
                     <circle cx="0" cy="0" r="3" fill="#9a72c8"/><circle cx="4" cy="-2" r="2.8" fill="#b48ee0"/><circle cx="-4" cy="-2" r="2.8" fill="#825cb0"/><circle cx="0" cy="-4" r="2.5" fill="#cbb0ec"/>
                 </g>
-                <g transform="translate(${70 + halfW * 0.34}, ${topY - 4})">
+                <g transform="translate(${(70 + halfW * 0.34).toFixed(1)}, ${(topY - 1).toFixed(1)})">
                     <circle cx="0" cy="0" r="2.8" fill="#9a72c8"/><circle cx="3.5" cy="-2" r="2.5" fill="#b48ee0"/><circle cx="-3.5" cy="-2" r="2.5" fill="#825cb0"/>
                 </g>`;
         } else if (d === 'epices') {
-            out += `<path d="M62 ${topY - 2} Q68 ${topY - 8} 74 ${topY - 3} M66 ${topY} Q72 ${topY - 6} 79 ${topY - 1} M60 ${topY} Q65 ${topY - 5} 70 ${topY - 1}" fill="none" stroke="#d94e1f" stroke-width="1.6" stroke-linecap="round"/>`;
+            out += `<path d="M62 ${topY} Q68 ${topY - 6} 74 ${topY - 1} M66 ${topY + 2} Q72 ${topY - 4} 79 ${topY + 1} M60 ${topY + 2} Q65 ${topY - 3} 70 ${topY + 1}" fill="none" stroke="#d94e1f" stroke-width="1.6" stroke-linecap="round"/>`;
         }
     }
     return out;
 }
 
-function glazeEffectsSvg(style, glz, x, y, w, h) {
+function glazeEffectsSvg(style, glz, x, y, w, h, isTarte = false) {
+    if (isTarte) {
+        const crustY = y + h * 0.45;
+        if (style === 'miroir') {
+            return `<path d="M${x + w * 0.25} ${crustY - 4} Q${x + w * 0.42} ${crustY - 11} ${x + w * 0.58} ${crustY - 9}" fill="none" stroke="${glz.shine}" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>`;
+        }
+        if (style === 'velours') {
+            const pts = [
+                [0.3, -3.5], [0.42, -7.2], [0.5, -5.5], [0.6, -7.0], [0.7, -3.5], [0.36, -5.2], [0.55, -8.5], [0.64, -4.5],
+            ];
+            return pts
+                .map(([fx, dy]) => `<circle cx="${(x + w * fx).toFixed(1)}" cy="${(crustY + dy).toFixed(1)}" r="0.9" fill="${glz.shine}" opacity="0.45"/>`)
+                .join('');
+        }
+        if (style === 'drip') {
+            const n = 6;
+            const step = (w - 8) / n;
+            const sx = x + 4;
+            let p = `M${sx} ${crustY} L${sx + w - 8} ${crustY} L${sx + w - 8} ${crustY + 4}`;
+            for (let i = n; i >= 1; i--) {
+                const cx = sx + (i - 0.5) * step;
+                const drop = 5 + ((i * 5) % 8);
+                p += ` Q${cx + step * 0.25} ${crustY + 3} ${cx} ${crustY + drop} Q${cx - step * 0.25} ${crustY + 3} ${sx + (i - 1) * step} ${crustY + 4}`;
+            }
+            p += ' Z';
+            return `<path d="${p}" fill="${glz.dark}" opacity="0.9"/>`;
+        }
+        if (style === 'meringue') {
+            const peaks = 5;
+            const span = w - 14;
+            const sx = x + 7;
+            const step = span / peaks;
+            let out = '';
+            for (let i = 0; i < peaks; i++) {
+                const px = sx + (i + 0.5) * step;
+                const arch = Math.sin(((i + 0.5) / peaks) * Math.PI) * 6;
+                const py = crustY - 1 - arch;
+                out += `<path d="M${(px - step * 0.52).toFixed(1)} ${(py + 3).toFixed(1)} Q${px.toFixed(1)} ${(py - 9).toFixed(1)} ${(px + step * 0.52).toFixed(1)} ${(py + 3).toFixed(1)} Z" fill="#fffaf0" stroke="#d7c29e" stroke-width="1"/>
+                    <path d="M${(px - 2.2).toFixed(1)} ${(py - 2).toFixed(1)} Q${px.toFixed(1)} ${(py - 8).toFixed(1)} ${(px + 2.2).toFixed(1)} ${(py - 2).toFixed(1)}" fill="none" stroke="#c88636" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>`;
+            }
+            return out;
+        }
+        return '';
+    }
     if (style === 'miroir') {
         return `<ellipse cx="${x + w * 0.34}" cy="${y + 4}" rx="${w * 0.2}" ry="3.2" fill="${glz.shine}" opacity="0.58"/>
             <path d="M${x + 6} ${y + 9} L${x + 6} ${y + h - 8}" stroke="${glz.shine}" stroke-width="2.4" stroke-linecap="round" opacity="0.34"/>`;
@@ -212,7 +255,7 @@ function cakeBlockSvg({ x, y, w, h, base, cream, ins1, ins2, glz, style, cut, is
         // Fin liseré biscuit en bas
         out += `<rect x="${x + 2}" y="${y + h - 5}" width="${w - 4}" height="4" rx="1.5" fill="${base.col}" opacity="0.75"/>`;
     }
-    out += glazeEffectsSvg(style, glz, x, y, w, h);
+    out += glazeEffectsSvg(style, glz, x, y, w, h, isTarte);
     return out;
 }
 
@@ -239,8 +282,8 @@ export function patisserieSvg(cfg = {}, size = 'md', opts = {}) {
         body += cakeBlockSvg({ x: 26, y: 78, w: 88, h: 28, base, cream, ins1, ins2, glz, style, cut });
         body += cakeBlockSvg({ x: 37, y: 51, w: 66, h: 27, base, cream, ins1, ins2, glz, style, cut });
         body += cakeBlockSvg({ x: 48, y: 27, w: 44, h: 24, base, cream, ins1, ins2, glz, style, cut });
-        topY = 26;
-        halfW = 20;
+        topY = 27;
+        halfW = 18;
     } else if (shape === 'buche') {
         body += cakeBlockSvg({ x: 22, y: 60, w: 96, h: 45, base, cream, ins1, ins2, glz, style, cut });
         // Embout latéral en coupe ou spirale bûche
@@ -248,12 +291,12 @@ export function patisserieSvg(cfg = {}, size = 'md', opts = {}) {
             body += `<ellipse cx="114" cy="82" rx="6" ry="20" fill="${cream.col}" stroke="${glz.dark}" stroke-width="1.2"/>`;
             if (ins1) body += `<ellipse cx="114" cy="82" rx="3" ry="9" fill="${ins1.col}"/>`;
         }
-        topY = 58;
-        halfW = 40;
+        topY = 60;
+        halfW = 38;
     } else if (shape === 'tarte') {
         body += cakeBlockSvg({ x: 24, y: 64, w: 92, h: 41, base, cream, ins1, ins2, glz, style, cut, isTarte: true });
-        topY = 60;
-        halfW = 36;
+        topY = cut || style === 'naked' ? 64 : 71;
+        halfW = cut || style === 'naked' ? 36 : 24;
     } else if (shape === 'parisBrest') {
         if (cut) {
             body += cakeBlockSvg({ x: 28, y: 58, w: 84, h: 47, base, cream, ins1, ins2, glz, style, cut });
@@ -265,7 +308,7 @@ export function patisserieSvg(cfg = {}, size = 'md', opts = {}) {
             body += `<rect x="28" y="54" width="84" height="16" rx="8" fill="${glz.fill}" stroke="${glz.dark}" stroke-width="1.4"/>`;
             body += glazeEffectsSvg(style, glz, 28, 54, 84, 24);
         }
-        topY = 53;
+        topY = cut ? 58 : 54;
         halfW = 34;
     } else if (shape === 'religieuse') {
         if (cut) {
@@ -283,13 +326,14 @@ export function patisserieSvg(cfg = {}, size = 'md', opts = {}) {
             body += `<ellipse cx="70" cy="49" rx="20" ry="15" fill="${base.col}" stroke="${base.colDark}" stroke-width="1.4"/>`;
             body += `<path d="M51 46 C53 33 87 33 89 46 Q78 50 70 48 Q62 50 51 46 Z" fill="${glz.fill}" stroke="${glz.dark}" stroke-width="1.2"/>`;
         }
-        topY = 34;
-        halfW = 16;
+        topY = cut ? 34 : 37;
+        halfW = cut ? 16 : 12;
     } else if (shape === 'saintHonore') {
         body += cakeBlockSvg({ x: 26, y: 66, w: 88, h: 39, base, cream, ins1, ins2, glz, style, cut });
         if (!cut) {
-            // Couronne de choux caramélisés + dôme chantilly
-            body += `<path d="M44 66 Q70 30 96 66 Z" fill="${cream.col}" stroke="${cream.colDark}" stroke-width="1.3"/>`;
+            // Dôme de chantilly pochée + couronne de choux caramélisés
+            body += `<path d="M40 66 C44 40 96 40 100 66 Z" fill="${cream.col}" stroke="${cream.colDark}" stroke-width="1.3"/>`;
+            body += `<path d="M52 63 Q70 44 88 63" fill="none" stroke="${cream.colDark}" stroke-width="1" opacity="0.45"/>`;
             const cxs = [34, 52, 70, 88, 106];
             body += cxs
                 .map(
@@ -299,13 +343,13 @@ export function patisserieSvg(cfg = {}, size = 'md', opts = {}) {
                 )
                 .join('');
         }
-        topY = cut ? 64 : 42;
-        halfW = 26;
+        topY = cut ? 66 : 49;
+        halfW = cut ? 34 : 18;
     } else {
         // Entremets rond classique
         body += cakeBlockSvg({ x: 28, y: 54, w: 84, h: 52, base, cream, ins1, ins2, glz, style, cut });
-        topY = 52;
-        halfW = 36;
+        topY = 54;
+        halfW = 34;
     }
 
     const decoHtml = decorsSvg(decors, topY, halfW, compact);
