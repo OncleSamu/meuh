@@ -184,7 +184,7 @@ function patVitrineHtml() {
     const thumbs = shown.length
         ? `<div class="pat-show-grid" style="margin-top:6px">${shown.map(c => `<div class="pat-show-slot on">${patisserieSvg(c, 'sm')}<b>${esc(c.name)}</b></div>`).join('')}</div>`
         : '';
-    return `<div class="card carte-card"><div class="cut-row"><div class="card-head" style="margin:0">${ico(['ui', 'patisserie'], 'ico big')}<div class="card-main"><div class="card-title">Vitrine Haute Pâtisserie${pct ? ` <span class="chip ok">+${pct} %</span>` : ''}</div><div class="card-sub">${shown.length ? `${shown.length}/3 créations exposées · booste toutes les Pauses gourmandes du Salon` : 'Exposez jusqu’à 3 gâteaux depuis Atelier › Créations › Pâtisserie pour doper les Pauses gourmandes.'}</div></div></div>${btn('Gérer', { act: 'go', data: { path: 'machines/patisserie#stock' }, size: 'sm', kind: shown.length ? '' : 'gold' })}</div>${thumbs}</div>`;
+    return `<div class="card carte-card"><div class="cut-row"><div class="card-head" style="margin:0">${ico(['ui', 'patisserie'], 'ico big')}<div class="card-main"><div class="card-title">Vitrine Haute Pâtisserie${pct ? ` <span class="chip ok">+${pct} %</span>` : ''}</div><div class="card-sub">${shown.length ? `${shown.length}/3 créations exposées · booste toutes les Pauses gourmandes du Salon` : 'Exposez jusqu’à 3 gâteaux depuis Atelier › Créations › Pâtisserie pour doper les Pauses gourmandes.'}</div></div></div>${btn('Gérer', { act: 'go', data: { path: 'machines/patisserie#vitrine' }, size: 'sm', kind: shown.length ? '' : 'gold' })}</div>${thumbs}</div>`;
 }
 function salonHtml() {
     const C = G.ensureCounter(),

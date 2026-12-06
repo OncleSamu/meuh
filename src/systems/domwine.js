@@ -965,6 +965,30 @@ export function loadDomWineIntoDraft(cid) {
     return true;
 }
 
+export function loadDomWineClassic(clId) {
+    const cl = DOMWINE_CLASSICS.find(x => x.id === clId);
+    if (!cl) return false;
+    const D = ensureDomWine();
+    const fam = WINE_FAMILY_BY_ID[cl.family || 'red'] || WINE_FAMILIES[0];
+    const patch = {
+        family: fam.id,
+        bottle: cl.bottle || fam.defaultBottle,
+        glass: fam.defaultGlass,
+        seal: fam.defaultSeal,
+        vessel: cl.vessel && domWineVesselUnlocked(cl.vessel) ? cl.vessel : D.draft.vessel || 'oak',
+        method: cl.method || (fam.id === 'champagne' ? 'lattes' : fam.id === 'sweet' ? 'passerillage' : 'direct'),
+        harvest: cl.harvest || 'maturite',
+        touch: cl.touch || null,
+        name: '',
+    };
+    if (cl.terroir) {
+        patch.blend = [{ src: `terroir:${cl.terroir}`, pct: 100 }];
+    }
+    setDomWineDraft(patch);
+    sfx('click');
+    return true;
+}
+
 // Exposer 1 bouteille souvenir dans l'Œnothèque permanente (conservée au Prestige)
 export function addToOenotheque(cid, at) {
     const D = ensureDomWine();

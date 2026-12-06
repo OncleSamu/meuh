@@ -19,6 +19,7 @@ const WHAT = {
     confiserie: { title: 'Renommer la confiserie', max: 36, get: id => G.confOf(id), name: o => o.name, set: (id, n) => G.renameConf(id, n) },
     epicerie: { title: 'Renommer la création', max: 36, get: id => G.epicerieOf(id), name: o => o.name, set: (id, n) => G.renameEpicerie(id, n) },
     fromagerie: { title: 'Renommer le fromage', max: 36, get: id => G.fromageOf(id), name: o => o.name, set: (id, n) => G.fromageRename(id, n) },
+    patisserie: { title: 'Renommer la pâtisserie', max: 32, get: id => G.patOf(id), name: o => o.name, set: (id, n) => G.renamePat(id, n) },
     stud: { title: 'Nom d’élevage', get: () => state.haras && state.haras.stud, name: o => o.name, set: (id, n) => G.setStudName(n) },
     plan: { title: 'Nommer le plan', get: id => G.planAt(+id), name: o => o.name, set: (id, n) => G.renamePlan(+id, n) },
     maison: { title: 'Nommer la Maison', get: () => state.maison, name: o => o.name, set: (id, n) => G.renameBrand(id, n) },

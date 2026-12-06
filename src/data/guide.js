@@ -2896,7 +2896,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Studio 7 couches & Vue En coupe',
                 b: [
-                    'Combinez 7 architectures (dont la Pièce montée 3 étages au niv. 52), 8 bases biscuits, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors et 6 présentoirs.',
+                    'Combinez 3 architectures emblématiques (Entremets Royal, Tarte Haute Couture et Pièce montée 3 étages au niv. 50), 8 bases biscuits, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors et 6 présentoirs — chaque modification est immédiatement visible sur le sprite.',
                     'Basculez entre « Vitrine » et « En coupe » pour admirer vos strates internes en temps réel et viser un équilibre parfait sur 4 textures (Croquant, Fondant, Fraîcheur, Intensité).',
                 ],
             },

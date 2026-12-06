@@ -1,6 +1,6 @@
-// 1.200 : La Haute Pâtisserie — intégrité des données, zéro émoji, double vue SVG Vitrine / En coupe,
-// 7 couches personnalisables, geste Glacer, boucle hors-ligne, Commandes de Cérémonie, Vitrine du Salon,
-// Table d'hôtes (Dessert Signature + Accord Dessert & Boisson), Coffrets Prestige, Armand et Prestige.
+// 1.200 : La Haute Pâtisserie — intégrité des données, zéro émoji, 3 architectures emblématiques,
+// visibilité de chacune des 7 couches en Vitrine et En coupe, geste Glacer, Carnet & savoir-faire,
+// Commandes de Cérémonie, Vitrine du Salon, Table d'hôtes et Prestige.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ function boot(lvl = 65) {
     for (const k of [
         'egg', 'cream', 'butter', 'sugar', 'flour', 'almond', 'hazelnut', 'pistachio', 'darkChoc', 'vanilla',
         'strawberry', 'raspberry', 'cherry', 'passionFruit', 'lavender', 'saffron', 'champagne', 'coffee',
-        'bread', 'soup', 'cake', 'tea',
+        'bread', 'soup', 'cake', 'tea', 'lemon',
     ]) {
         s.inventory[k] = 50;
     }
@@ -40,7 +40,10 @@ function boot(lvl = 65) {
     return s;
 }
 
-test('v1.200 Haute Pâtisserie : zéro émoji et 100 % des ingrédients valides dans ITEMS', () => {
+// Normalise les IDs uniques par SVG pour comparer la géométrie et les couleurs réelles
+const normSvg = svg => svg.replace(/-(?:st|gl|gz|gzt|cl|tcl|pm)-\d+/g, '-ID');
+
+test('v1.200 Haute Pâtisserie : zéro émoji, 3 architectures et 100 % des ingrédients valides dans ITEMS', () => {
     const emojiRe = /[\u{1F300}-\u{1FAFF}]/u;
     for (const rel of [
         '../../src/data/patisserie.js',
@@ -53,7 +56,7 @@ test('v1.200 Haute Pâtisserie : zéro émoji et 100 % des ingrédients valides 
         assert.equal(emojiRe.test(txt), false, `Aucun émoji dans ${rel}`);
     }
     assert.equal(PAT_LVL, 42);
-    assert.equal(PAT_SHAPES.length, 7);
+    assert.deepEqual(PAT_SHAPES.map(s => s.id), ['entremet', 'tarte', 'pieceMontee']);
     assert.equal(PAT_BASES.length, 8);
     assert.equal(PAT_CREAMS.length, 11);
     assert.equal(PAT_INSERTS.length, 12);
@@ -67,54 +70,65 @@ test('v1.200 Haute Pâtisserie : zéro émoji et 100 % des ingrédients valides 
     for (const c of PAT_CREAMS) assert.ok(ITEMS[c.id], `Crème valide : ${c.id}`);
     for (const ins of PAT_INSERTS) assert.ok(ITEMS[ins.id], `Insert valide : ${ins.id}`);
     for (const d of PAT_DECORS) if (d.item) assert.ok(ITEMS[d.item], `Décor valide : ${d.item}`);
-});
-
-test('v1.200 Haute Pâtisserie : patisserieSvg rend distinctement la vue Vitrine et la vue En coupe pour les 7 architectures', () => {
-    const cfg = {
-        shape: 'pieceMontee',
-        base: 'pistachio',
-        cream: 'vanilla',
-        inserts: ['strawberry', 'passionFruit'],
-        glazeStyle: 'miroir',
-        glazeCol: 'rubis',
-        decors: ['macarons', 'feuilleOr'],
-        stand: 'cloche',
-    };
-    const vitrine = patisserieSvg(cfg, 'xl', { cut: false });
-    const coupe = patisserieSvg(cfg, 'xl', { cut: true });
-    assert.ok(vitrine.includes('<svg'));
-    assert.ok(coupe.includes('EN COUPE'));
-    assert.notEqual(vitrine, coupe, 'Vue Vitrine et vue En coupe sont distinctes');
-    // Les deux inserts sont visibles en coupe
-    assert.ok(coupe.includes('#d43548'), 'Insert fraise visible en coupe');
-    assert.ok(coupe.includes('#eb9e1f'), 'Insert passion visible en coupe');
-
-    for (const sh of PAT_SHAPES) {
-        const s1 = patisserieSvg({ ...cfg, shape: sh.id }, 'md', { cut: false });
-        const s2 = patisserieSvg({ ...cfg, shape: sh.id }, 'md', { cut: true });
-        assert.ok(s1.includes('<svg') && s2.includes('<svg'), `Architecture ${sh.id} rendue dans les 2 modes`);
+    for (const cl of PAT_CLASSICS) {
+        assert.ok(['entremet', 'tarte', 'pieceMontee'].includes(cl.shape), `Classique ${cl.id} sur une des 3 architectures`);
     }
 });
 
-test('v1.200 Haute Pâtisserie : dressage, Glacer, Grand Classique, Vitrine Salon, Table d’hôtes, Cérémonie & Prestige', () => {
-    boot(65);
-    const P = G.ensurePatisserie();
-    assert.equal(G.patisserieOpen(), true);
-
-    // Configurer le Grand Classique « Fraisier Royal » (entremet + almond + vanilla + strawberry)
-    G.setPatDraft({
+test('v1.200 Haute Pâtisserie : chaque couche modifie visiblement le sprite SVG en Vitrine ET En coupe', () => {
+    const baseCfg = {
         shape: 'entremet',
         base: 'almond',
         cream: 'vanilla',
         inserts: ['strawberry'],
         glazeStyle: 'miroir',
         glazeCol: 'rubis',
-        decors: ['fruits', 'feuilleOr'],
-        stand: 'cloche',
-        name: '',
-    });
+        decors: ['fruits'],
+        stand: 'porcelaine',
+    };
+
+    // IDs uniques entre deux appels consécutifs
+    const a = patisserieSvg(baseCfg, 'lg', { cut: false });
+    const b = patisserieSvg(baseCfg, 'lg', { cut: false });
+    assert.notEqual(a, b, 'IDs de gradients uniques par SVG');
+
+    for (const cut of [false, true]) {
+        const ref = normSvg(patisserieSvg(baseCfg, 'lg', { cut }));
+        const mode = cut ? 'En coupe' : 'Vitrine';
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, shape: 'tarte' }, 'lg', { cut })), ref, `Architecture tarte visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, shape: 'pieceMontee' }, 'lg', { cut })), ref, `Architecture pieceMontee visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, base: 'pistachio' }, 'lg', { cut })), ref, `Base visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, cream: 'darkChoc' }, 'lg', { cut })), ref, `Crème visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, inserts: [] }, 'lg', { cut })), ref, `Insert 1 visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, inserts: ['strawberry', 'passionFruit'] }, 'lg', { cut })), ref, `Insert 2 visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, glazeStyle: 'velours' }, 'lg', { cut })), ref, `Style velours visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, glazeStyle: 'drip' }, 'lg', { cut })), ref, `Style drip visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, glazeStyle: 'naked' }, 'lg', { cut })), ref, `Style naked visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, glazeStyle: 'meringue' }, 'lg', { cut })), ref, `Style meringue visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, glazeCol: 'pistache' }, 'lg', { cut })), ref, `Couleur glaçage visible (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, decors: ['macarons', 'feuilleOr'] }, 'lg', { cut })), ref, `Décors visibles (${mode})`);
+        assert.notEqual(normSvg(patisserieSvg({ ...baseCfg, stand: 'cloche' }, 'lg', { cut })), ref, `Présentoir visible (${mode})`);
+    }
+
+    // Vue Vitrine vs Vue En coupe distinctes sur les 3 architectures
+    for (const sh of PAT_SHAPES) {
+        const v = normSvg(patisserieSvg({ ...baseCfg, shape: sh.id, inserts: ['strawberry', 'passionFruit'] }, 'lg', { cut: false }));
+        const c = normSvg(patisserieSvg({ ...baseCfg, shape: sh.id, inserts: ['strawberry', 'passionFruit'] }, 'lg', { cut: true }));
+        assert.ok(v.includes('<svg') && c.includes('EN COUPE'));
+        assert.notEqual(v, c, `Vitrine et En coupe distinctes pour ${sh.id}`);
+    }
+});
+
+test('v1.200 Haute Pâtisserie : dressage, Glacer, Carnet + Savoir-faire, Favori/Renommer, Salon, Table, Cérémonie & Prestige', () => {
+    boot(65);
+    const P = G.ensurePatisserie();
+    assert.equal(G.patisserieOpen(), true);
+
+    // Charger un Grand Classique directement depuis le Carnet
+    assert.equal(G.loadPatClassic('fraisier'), true);
     const pv = G.previewPat();
     assert.ok(pv.classic && pv.classic.id === 'fraisier', 'Grand Classique Fraisier Royal détecté');
+    assert.equal(pv.stars, 3);
     assert.equal(pv.canCraft, true);
     assert.equal(G.saveCurrentPatRecipe(), true);
     assert.equal(P.saved.length, 1);
@@ -122,22 +136,34 @@ test('v1.200 Haute Pâtisserie : dressage, Glacer, Grand Classique, Vitrine Salo
     // Lancer le dressage, appliquer Glacer, puis récolter
     assert.equal(G.startPatSlot(0), true);
     const tEnd0 = P.slots[0].endAt;
+    assert.equal(G.patCareCount(), 1);
     assert.equal(G.carePatSlot(0), true);
     assert.ok(P.slots[0].endAt < tEnd0);
     const endT = P.slots[0].endAt + 5000;
     setClock(() => endT);
+    assert.equal(G.patReadyCount(), 1);
     assert.equal(G.collectPatSlot(0), 3);
     assert.equal(G.patBookCount(), 1, 'Fraisier Royal enregistré au Carnet');
 
+    // Suivi des ingrédients & savoir-faire travaillés dans le Carnet
+    const prog = G.patIngredientProgress();
+    assert.equal(prog.basesDone, 1);
+    assert.equal(prog.creamsDone, 1);
+    assert.equal(prog.insertsDone, 1);
+    assert.equal(prog.shapesDone, 1);
+
     const pat = G.myPatisseries()[0];
     assert.equal(G.patStock(pat.id), 3);
+    assert.equal(G.togglePatFav(pat.id), true);
+    assert.equal(G.renamePat(pat.id, 'Fraisier d’Or'), true);
+    assert.equal(pat.name, 'Fraisier d’Or');
 
     // Vitrine du Salon : exposer le gâteau booste salonPatBonus()
     assert.equal(G.salonPatBonus(), 1.0);
     assert.equal(G.setSalonPatSlot(0, pat.id), true);
     assert.ok(G.salonPatBonus() > 1.1, 'Bonus Vitrine du Salon actif');
 
-    // Table d'hôtes : Dessert Haute Pâtisserie + Accord Dessert & Boisson
+    // Table d'hôtes : Dessert Haute Pâtisserie
     state.machines.push(G.newMachine('counter'));
     G.ensureTable();
     const dCands = G.tableCandidates('dessert');
@@ -155,21 +181,22 @@ test('v1.200 Haute Pâtisserie : dressage, Glacer, Grand Classique, Vitrine Salo
             qty: 1,
             reqs: [
                 { kind: 'shape', val: 'entremet', text: 'Entremets' },
-                { kind: 'glazeCol', val: 'rubis', text: 'Teinte Rubis' },
                 { kind: 'insert', val: 'strawberry', text: 'Insert Fraise' },
             ],
             expiresAt: 1_900_000_000_000,
         },
     ];
+    assert.equal(G.patOrdersReady(), 1);
     assert.equal(G.patMatchesOrder(pat, P.orders[0]), true);
     assert.equal(G.deliverPatOrder('pto_test', pat.id), true);
     assert.equal(G.patStock(pat.id), 2);
 
-    // Prestige : livre de recettes, carnet et créations conservés ; stock et vitrine remis à zéro
+    // Prestige : livre de recettes, carnet, ingrédients travaillés et créations conservés ; stock et vitrine remis à zéro
     state.level = 100;
     state.stats.earnedRun = 10_000_000;
     assert.equal(G.doPrestige(), true);
     assert.equal(state.patisserie.saved.length, 1, 'Livre de recettes conservé au Prestige');
     assert.equal(state.patisserie.book.fraisier, true, 'Carnet conservé au Prestige');
+    assert.equal(state.patisserie.usedBases.almond, true, 'Savoir-faire conservé au Prestige');
     assert.deepEqual(state.patisserie.stock, {}, 'Stock remis à zéro au Prestige');
 });

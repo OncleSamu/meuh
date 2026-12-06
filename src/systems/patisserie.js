@@ -81,6 +81,10 @@ export function ensurePatisserie() {
             salonShowcase: [null, null, null],
             book: {},
             claimed: {},
+            usedBases: {},
+            usedCreams: {},
+            usedInserts: {},
+            usedShapes: {},
             orders: [],
             nextOrderAt: 0,
             demand: {},
@@ -105,6 +109,10 @@ export function ensurePatisserie() {
     while (P.salonShowcase.length < 3) P.salonShowcase.push(null);
     P.book = P.book && typeof P.book === 'object' ? P.book : {};
     P.claimed = P.claimed && typeof P.claimed === 'object' ? P.claimed : {};
+    P.usedBases = P.usedBases && typeof P.usedBases === 'object' ? P.usedBases : {};
+    P.usedCreams = P.usedCreams && typeof P.usedCreams === 'object' ? P.usedCreams : {};
+    P.usedInserts = P.usedInserts && typeof P.usedInserts === 'object' ? P.usedInserts : {};
+    P.usedShapes = P.usedShapes && typeof P.usedShapes === 'object' ? P.usedShapes : {};
     P.orders = Array.isArray(P.orders) ? P.orders : [];
     P.demand = P.demand && typeof P.demand === 'object' ? P.demand : {};
     const day = state.day || 1;
@@ -174,8 +182,6 @@ export function matchPatClassic(d) {
         if (cl.base && cl.base !== d.base) continue;
         if (cl.cream && cl.cream !== d.cream) continue;
         if (cl.insert && !ins.includes(cl.insert)) continue;
-        if (cl.glazeStyle && cl.glazeStyle !== d.glazeStyle) continue;
-        if (cl.glazeCol && cl.glazeCol !== d.glazeCol) continue;
         return cl;
     }
     return null;
@@ -247,18 +253,26 @@ export function previewPat(rawDraft) {
     const unitPrice = Math.round(sh.basePrice * base.mult * cream.mult * insMult * glzSt.mult * decMult * stand.mult * balMult * classicMult);
     const speedMult = Math.max(0.55, 1 - 0.05 * skill('baker'));
     const timeSec = Math.max(90, Math.round(sh.time * speedMult));
+    const stars = classic || balance >= 88 ? 3 : balance >= 74 || d.inserts.length === 2 ? 2 : 1;
+    const reasons = [];
+    if (classic) reasons.push(`Grand Classique : ${classic.name} (+30 %)`);
+    if (d.inserts.length === 2) reasons.push('Double strate d’inserts (+12 %)');
+    reasons.push(`Équilibre des 4 textures : ${balance} %`);
 
     return {
         ...d,
         name: autoPatName(d, classic),
         axes,
         balance,
+        stars,
+        reasons,
         classic,
         unitPrice,
         batch: sh.batch,
         timeSec,
         cost: patCost(d),
         canCraft: canCraftPat(d),
+        freeSlot: P.slots.findIndex(s => !s),
     };
 }
 
@@ -379,16 +393,18 @@ function findOrCreatePat(pv) {
         stand: pv.stand,
         axes: { ...pv.axes },
         balance: pv.balance,
+        stars: pv.stars || 1,
         classic: pv.classic ? pv.classic.id : null,
         unitPrice: pv.unitPrice,
         batch: pv.batch,
         timeSec: pv.timeSec,
+        fav: false,
     };
     P.creations[id] = c;
     return c;
 }
 
-export function startPatSlot(slotIdx = -1, at) {
+export function startPatSlot(slotIdx = -1, at, loop = false) {
     const P = ensurePatisserie();
     const idx = slotIdx >= 0 ? slotIdx : P.slots.findIndex(s => !s);
     if (idx < 0 || idx >= P.slots.length || P.slots[idx]) {
@@ -412,11 +428,44 @@ export function startPatSlot(slotIdx = -1, at) {
         dur: pv.timeSec * 1000,
         q: baseQ,
         cared: false,
+        loop: !!loop,
+    };
+    sfx('machine');
+    burst(at, 'sparkle', 6);
+    toast(`« ${c.name} » en cours de dressage${loop ? ' (en boucle)' : ''} !`, ['ui', 'patisserie']);
+    emit('patisserie');
+    return true;
+}
+
+export function restartPatCreation(cid, at) {
+    const c = patOf(cid);
+    const P = ensurePatisserie();
+    if (!c) return false;
+    const idx = P.slots.findIndex(s => !s);
+    if (idx < 0) {
+        toast('Toutes les vitrines de dressage sont occupées.', ['ui', 'patisserie']);
+        sfx('error');
+        return false;
+    }
+    if (!canCraftPat(c)) {
+        toast('Il manque des ingrédients pour refaire cette création.', ['ui', 'patisserie']);
+        sfx('error');
+        return false;
+    }
+    const baseQ = consumeForPat(c);
+    const t = now();
+    P.slots[idx] = {
+        cid: c.id,
+        startedAt: t,
+        endAt: t + (c.timeSec || 300) * 1000,
+        dur: (c.timeSec || 300) * 1000,
+        q: baseQ,
+        cared: false,
         loop: false,
     };
     sfx('machine');
     burst(at, 'sparkle', 6);
-    toast(`« ${c.name} » en cours de dressage !`, ['ui', 'patisserie']);
+    toast(`« ${c.name} » relancée en vitrine de dressage !`, ['ui', 'patisserie']);
     emit('patisserie');
     return true;
 }
@@ -456,6 +505,13 @@ function finalizePatSlot(s, at, quiet = false) {
     P.q[c.id][fq] = (P.q[c.id][fq] || 0) + qty;
     if (s.cared) c.cared = true;
     P.total = (P.total || 0) + qty;
+    // Suivi du savoir-faire dans le Carnet du Maître Pâtissier
+    if (c.base) P.usedBases[c.base] = true;
+    if (c.cream) P.usedCreams[c.cream] = true;
+    if (c.shape) P.usedShapes[c.shape] = true;
+    for (const ins of c.inserts || []) {
+        if (ins) P.usedInserts[ins] = true;
+    }
     const val = patPrice(c.id);
     if (val > (P.bestVal || 0)) P.bestVal = val;
     if (c.classic && !P.book[c.classic]) {
@@ -487,6 +543,86 @@ export function collectPatSlot(idx, at) {
     }
     emit('patisserie');
     return qty;
+}
+
+export function collectAllPatSlots(at) {
+    const P = ensurePatisserie();
+    let total = 0;
+    for (let i = 0; i < P.slots.length; i++) {
+        if (P.slots[i] && now() >= P.slots[i].endAt) total += collectPatSlot(i, at);
+    }
+    return total;
+}
+
+export function patReadyCount() {
+    if (!patisserieOpen() || !state.patisserie) return 0;
+    const t = now();
+    return (state.patisserie.slots || []).filter(s => s && t >= s.endAt).length;
+}
+
+export function patCareCount() {
+    if (!patisserieOpen() || !state.patisserie) return 0;
+    const t = now();
+    return (state.patisserie.slots || []).filter(s => s && !s.cared && t < s.endAt).length;
+}
+
+export function togglePatFav(cid) {
+    const c = patOf(cid);
+    if (!c) return false;
+    c.fav = !c.fav;
+    sfx('click');
+    return c.fav;
+}
+
+export function renamePat(cid, name) {
+    const c = patOf(cid);
+    const clean = String(name || '').trim().slice(0, 32);
+    if (!c || !clean) return false;
+    c.name = clean;
+    sfx('click');
+    emit('patisserie');
+    return true;
+}
+
+export function deletePat(cid) {
+    const P = ensurePatisserie();
+    if (!P.creations[cid]) return false;
+    if (P.slots.some(s => s && s.cid === cid)) {
+        toast('Impossible de retirer une création en cours de dressage.', ['ui', 'patisserie']);
+        sfx('error');
+        return false;
+    }
+    delete P.creations[cid];
+    delete P.stock[cid];
+    delete P.q[cid];
+    P.salonShowcase = P.salonShowcase.map(x => (x === cid ? null : x));
+    sfx('click');
+    emit('patisserie');
+    return true;
+}
+
+export function loadPatClassic(clId) {
+    const cl = PAT_CLASSICS.find(x => x.id === clId);
+    if (!cl) return false;
+    if (!patShapeUnlocked(cl.shape)) {
+        const sh = PAT_SHAPE_BY_ID[cl.shape];
+        toast(`Débloqué au niveau ${sh ? sh.lvl : 50} (${sh ? sh.name : cl.shape}).`, ['ui', 'patisserie']);
+        sfx('error');
+        return false;
+    }
+    setPatDraft({
+        shape: cl.shape,
+        base: cl.base,
+        cream: cl.cream,
+        inserts: cl.insert ? [cl.insert] : [],
+        glazeStyle: cl.glazeStyle || 'miroir',
+        glazeCol: cl.glazeCol || 'ivoire',
+        decors: Array.isArray(cl.decors) ? [...cl.decors] : [],
+        stand: cl.stand || 'porcelaine',
+        name: '',
+    });
+    sfx('click');
+    return true;
 }
 
 export function patSlotPct(idx) {
@@ -716,6 +852,23 @@ export function patMatchesOrder(c, order) {
     return list.length > 0 && list.every(x => x.ok);
 }
 
+export function patOrderMatches(order) {
+    if (!order) return [];
+    return myPatisseries()
+        .filter(c => patStock(c.id) >= (order.qty || 1) && patMatchesOrder(c, order))
+        .sort((a, b) => patPrice(b.id) - patPrice(a.id));
+}
+
+export function patOrderPay(order, cid) {
+    if (!order || !patOf(cid)) return 0;
+    return Math.round(patPrice(cid) * (order.qty || 1) * (order.mult || 1.9));
+}
+
+export function patOrdersReady() {
+    if (!patisserieOpen() || !state.patisserie) return 0;
+    return (state.patisserie.orders || []).filter(o => patOrderMatches(o).length > 0).length;
+}
+
 export function deliverPatOrder(oid, cid, at) {
     const P = ensurePatisserie();
     const i = P.orders.findIndex(o => o.id === oid);
@@ -724,7 +877,7 @@ export function deliverPatOrder(oid, cid, at) {
     const o = P.orders[i];
     if (!patMatchesOrder(c, o) || patStock(cid) < o.qty) return false;
     takePatUnitsForUse(cid, o.qty);
-    const pay = Math.round(patPrice(cid) * o.qty * (o.mult || 1.9));
+    const pay = patOrderPay(o, cid);
     earn(pay, at);
     addXp(65 + o.qty * 18, at);
     addFriendship(o.vid, 3);
@@ -738,13 +891,25 @@ export function deliverPatOrder(oid, cid, at) {
     return true;
 }
 
+export function patGiftPts(vid, cid) {
+    const c = patOf(cid);
+    if (!c) return 4;
+    let pts = c.shape === 'pieceMontee' ? 7 : 4;
+    if (c.classic) pts += 2;
+    if (c.cared) pts += 1;
+    // Affinités douces par villageois
+    if ((vid === 'odette' || vid === 'clara') && c.shape === 'tarte') pts += 2;
+    if ((vid === 'margaux' || vid === 'armand') && c.shape === 'pieceMontee') pts += 2;
+    return pts;
+}
+
 export function giftPat(vid, cid, at) {
     const P = ensurePatisserie();
     const c = patOf(cid);
     if (!c || !VILLAGERS[vid] || patStock(cid) < 1 || P.gifts.given[vid]) return false;
     takePatUnitsForUse(cid, 1);
     P.gifts.given[vid] = true;
-    const pts = c.shape === 'pieceMontee' ? 6 : 4;
+    const pts = patGiftPts(vid, cid);
     addFriendship(vid, pts);
     sfx('heart');
     burst(at, 'heart', 10);
@@ -753,7 +918,31 @@ export function giftPat(vid, cid, at) {
     return true;
 }
 
-// ---------------- Carnet des 18 Grands Classiques ----------------
+// ---------------- Carnet des 18 Grands Classiques & Savoir-faire ----------------
+export function patIngredientProgress() {
+    const P = ensurePatisserie();
+    const basesDone = PAT_BASES.filter(b => P.usedBases[b.id]).length;
+    const creamsDone = PAT_CREAMS.filter(c => P.usedCreams[c.id]).length;
+    const insertsDone = PAT_INSERTS.filter(i => P.usedInserts[i.id]).length;
+    const shapesDone = PAT_SHAPES.filter(s => P.usedShapes[s.id]).length;
+    const basesTotal = PAT_BASES.length;
+    const creamsTotal = PAT_CREAMS.length;
+    const insertsTotal = PAT_INSERTS.length;
+    const shapesTotal = PAT_SHAPES.length;
+    return {
+        basesDone,
+        basesTotal,
+        creamsDone,
+        creamsTotal,
+        insertsDone,
+        insertsTotal,
+        shapesDone,
+        shapesTotal,
+        totalDone: basesDone + creamsDone + insertsDone + shapesDone,
+        totalAll: basesTotal + creamsTotal + insertsTotal + shapesTotal,
+    };
+}
+
 export function patBookCount() {
     const P = state.patisserie;
     if (!P || !P.book) return 0;
@@ -764,14 +953,15 @@ export function patBookClaimable() {
     const P = state.patisserie;
     if (!P || !patisserieOpen()) return 0;
     const n = patBookCount();
-    return PAT_BOOK_TIERS.filter(t => n >= t.n && !(P.claimed && P.claimed[t.n])).length;
+    return PAT_BOOK_TIERS.filter(t => n >= t.n && !(P.claimed && (P.claimed[t.n] || P.claimed[t.id]))).length;
 }
 
-export function claimPatBookTier(tierN, at) {
+export function claimPatBookTier(tierKey, at) {
     const P = ensurePatisserie();
-    const t = PAT_BOOK_TIERS.find(x => x.n === +tierN);
-    if (!t || patBookCount() < t.n || P.claimed[t.n]) return false;
+    const t = PAT_BOOK_TIERS.find(x => x.n === +tierKey || x.id === tierKey);
+    if (!t || patBookCount() < t.n || P.claimed[t.n] || P.claimed[t.id]) return false;
     P.claimed[t.n] = true;
+    P.claimed[t.id] = true;
     earn(t.coins, at);
     if (t.renom) addRenom(t.renom);
     if (t.rubans) state.prestige.rubans = (state.prestige.rubans || 0) + t.rubans;

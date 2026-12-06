@@ -387,22 +387,60 @@ export function domWineCaveauHtml() {
               .join('')}</div>`
         : empty('Exposez une bouteille souvenir depuis le Chai : votre Œnothèque est conservée même après un Prestige.');
 
-    // 3. Carnet des 18 Grands Crus
+    // 3. Carnet des 18 Grands Crus (même esprit illustré que les autres Carnets de Meuh)
     const bookN = G.domWineBookCount();
-    const tiersHtml = `<div class="dw-tiers">${DOMWINE_BOOK_TIERS.map(t => {
+    const tiersHtml = `<div class="fm-tiers">${DOMWINE_BOOK_TIERS.map(t => {
         const done = !!(D.claimed && D.claimed[t.n]);
         const ready = !done && bookN >= t.n;
-        return done
-            ? `<span class="dw-tier done">${ico(['ui', 'check'])} ${t.n}</span>`
-            : ready
-              ? btn(`${t.n} · ${t.rubans ? `+${t.rubans} Ruban` : fmt(t.coins)}`, { act: 'dwClaimTier', data: { n: t.n }, kind: 'gold', size: 'sm' })
-              : `<span class="dw-tier">${t.n}</span>`;
+        const rewardTxt = `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`;
+        return `<div class="fm-tier${done ? ' done' : ready ? ' can' : ''}">
+            <div class="fm-tier-main">
+                <b>${esc(t.title)} <small>(${Math.min(bookN, t.n)}/${t.n})</small></b>
+                <small>${esc(rewardTxt)}</small>
+            </div>
+            <div>${
+                done
+                    ? '<span class="chip ok">Acquis</span>'
+                    : ready
+                      ? btn('Réclamer', { act: 'dwClaimTier', data: { n: t.n }, kind: 'gold', size: 'sm' })
+                      : `<span class="chip">${t.n} requis</span>`
+            }</div>
+        </div>`;
     }).join('')}</div>`;
-    const classicsGrid = `<div class="dw-classics">${DOMWINE_CLASSICS.map(cl => {
+
+    const classicsGrid = `<div class="fm-cl-grid">${DOMWINE_CLASSICS.map(cl => {
         const got = !!(D.book && D.book[cl.id]);
-        return `<div class="dw-classic${got ? ' got' : ''}">
-            <b>${got ? esc(cl.name) : 'Grand Cru inconnu'}</b>
-            <small>${got ? 'Découvert (+30 %)' : esc(cl.desc)}</small>
+        const fam = WINE_FAMILIES.find(f => f.id === (cl.family || 'red')) || WINE_FAMILIES[0];
+        const recParts = [
+            fam.short,
+            cl.terroir ? VINE_TERROIR_BY_ID[cl.terroir]?.short : '',
+            cl.vessel ? WINE_VESSELS.find(v => v.id === cl.vessel)?.short : '',
+            cl.method ? WINE_METHODS.find(m => m.id === cl.method)?.short : '',
+            cl.harvest ? HARVEST_STAGE_BY_ID[cl.harvest]?.short : '',
+            cl.touch ? WINE_TOUCHES.find(t => t.id === cl.touch)?.name : '',
+            cl.bottle === 'magnum' ? 'Magnum' : '',
+        ].filter(Boolean);
+        const bottleCfg = {
+            family: fam.id,
+            bottle: cl.bottle || fam.defaultBottle,
+            glass: fam.defaultGlass,
+            seal: fam.defaultSeal,
+            labelShape: got ? 'ecusson' : 'classique',
+            paper: got ? 'dore' : 'creme',
+            crest: 'grappe',
+            name: cl.name,
+            year: state.year || 1,
+            yearFmt: 'an',
+        };
+        return `<div class="fm-cl-card${got ? ' found' : ''}">
+            <div class="fm-cl-art">${domWineSvg(bottleCfg, 'sm')}</div>
+            <b>${esc(cl.name)}</b>
+            <small class="fm-cl-rec">${esc(recParts.join(' · '))}</small>
+            <small class="fm-cl-desc">${esc(cl.desc)}</small>
+            <div class="fm-cl-foot">
+                ${got ? '<span class="chip gold">Découvert</span>' : '<span class="chip">À découvrir</span>'}
+                ${btn('Préparer', { act: 'dwLoadClassic', data: { id: cl.id }, size: 'sm', kind: got ? '' : 'green' })}
+            </div>
         </div>`;
     }).join('')}</div>`;
 
@@ -413,12 +451,18 @@ export function domWineCaveauHtml() {
         ${ordersHtml}
         ${section(`Œnothèque permanente (${D.oenotheque.length}/${cap})`)}
         ${oenoGrid}
-        ${section(`Carnet des 18 Grands Crus (${bookN}/18)`)}
         <div class="card">
-            ${bar(bookN / 18)}
+            <div class="card-head">
+                ${ico(['ui', 'domWine'], 'ico big')}
+                <div class="card-main">
+                    <div class="card-title">Carnet des Grands Crus (${bookN}/18)</div>
+                    <div class="card-sub">Les 18 Grands Crus du Domaine (+30 % valeur, +2 Rubans) · conservés même après un Prestige.</div>
+                </div>
+            </div>
+            ${bar(bookN / 18, 'gold')}
             ${tiersHtml}
-            ${classicsGrid}
         </div>
+        ${classicsGrid}
         ${chHtml ? section('Château de Margaux') + chHtml : ''}
     </div>`;
 }
@@ -470,6 +514,12 @@ export function setupDomWine() {
         dwLoad: (el, d) => {
             G.loadDomWineIntoDraft(d.id);
             ui.sel.dwSub = 'blend';
+        },
+        dwLoadClassic: (el, d) => {
+            if (G.loadDomWineClassic(d.id)) {
+                ui.sel.domTab = 'chai';
+                ui.sel.dwSub = 'blend';
+            }
         },
         dwOrder: (el, d) => G.deliverDomWineOrder(d.oid, d.cid, el),
         dwClaimTier: (el, d) => G.claimDomWineBookTier(+d.n, el),
