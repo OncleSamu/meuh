@@ -36,14 +36,48 @@ html.night #scene::before {
 
 #stars {
     position: absolute;
-    inset: 0 0 40% 0;
+    inset: 0 0 38% 0;
     opacity: 0;
     transition: opacity 1.2s;
-    background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 25% 8%, #fff 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 40% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 55% 12%, #fff 50%, transparent 51%),
-        radial-gradient(2px 2px at 70% 25%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 85% 10%, #fff 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 92% 35%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 5% 40%, #fff 50%, transparent 51%),
-        radial-gradient(1px 1px at 33% 45%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 63% 42%, #fff 50%, transparent 51%);
+    background-image:
+        radial-gradient(1.8px 1.8px at 8% 18%, #fffbe6 55%, transparent 60%),
+        radial-gradient(1.2px 1.2px at 19% 9%, #ffffff 55%, transparent 60%),
+        radial-gradient(1.6px 1.6px at 31% 27%, #e6f2ff 55%, transparent 60%),
+        radial-gradient(1.1px 1.1px at 44% 11%, #ffffff 55%, transparent 60%),
+        radial-gradient(2.1px 2.1px at 58% 22%, #fff8d4 55%, transparent 60%),
+        radial-gradient(1.2px 1.2px at 72% 8%, #ffffff 55%, transparent 60%),
+        radial-gradient(1.7px 1.7px at 84% 26%, #e6f2ff 55%, transparent 60%),
+        radial-gradient(1.3px 1.3px at 94% 14%, #ffffff 55%, transparent 60%),
+        radial-gradient(1.2px 1.2px at 14% 42%, #ffffff 55%, transparent 60%),
+        radial-gradient(1.6px 1.6px at 66% 41%, #fffbe6 55%, transparent 60%);
+}
+
+#stars::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(1.6px 1.6px at 24% 21%, #fffbe6 55%, transparent 60%),
+        radial-gradient(1.1px 1.1px at 37% 39%, #ffffff 55%, transparent 60%),
+        radial-gradient(2px 2px at 51% 14%, #e6f2ff 55%, transparent 60%),
+        radial-gradient(1.3px 1.3px at 77% 34%, #fff8d4 55%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 89% 44%, #ffffff 55%, transparent 60%),
+        radial-gradient(1.2px 1.2px at 4% 31%, #ffffff 55%, transparent 60%);
+    animation: starSoft 4.2s ease-in-out infinite alternate;
+    animation-play-state: paused;
+}
+
+html.night #stars::after {
+    animation-play-state: running;
+}
+
+@keyframes starSoft {
+    from {
+        opacity: 0.35;
+    }
+    to {
+        opacity: 0.95;
+    }
 }
 
 .orb {
@@ -170,58 +204,154 @@ html.night #scene::before {
 
 #weather > div {
     position: absolute;
-    inset: -540px -240px -240px -240px;
+    inset: 0;
     opacity: 0;
-    transition: opacity 1.5s;
+    visibility: hidden;
+    transition:
+        opacity 1.5s,
+        visibility 0s 1.5s;
 }
 
+/* Pluie : deux plans parallaxes à grands motifs irréguliers sans saut ni effet de grille */
 #weather .rain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg stroke='%23e2f2ff' stroke-linecap='round'%3E%3Cpath d='M10 4l-3 13M48 30l-2.8 11M78 10l-3.2 14M28 58l-2.6 10M66 66l-3 12' stroke-width='1.5' opacity='.72'/%3E%3Cpath d='M32 16l-2 8M82 48l-2 9M14 74l-2 8' stroke-width='1.1' opacity='.42'/%3E%3C/g%3E%3C/svg%3E");
-    /* 1.161 : déplacement GPU (translate3d) sur un multiple exact du motif 90×90 */
-    animation: rain 2s linear infinite;
+    inset: -720px -220px -220px -220px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='280'%3E%3Cg stroke='%23e4f4ff' stroke-linecap='round'%3E%3Cpath d='M16 14l-6 21M78 44l-5.5 19M138 18l-6.5 23M42 112l-5.5 19M112 138l-6 21M22 204l-6 21M88 228l-5.5 19M146 212l-6 21' stroke-width='1.55' opacity='.72'/%3E%3Cpath d='M52 26l-4 14M106 78l-4 14M14 156l-4 14M132 174l-4 14M64 192l-4 14' stroke-width='1.1' opacity='.42'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 160px 280px;
+    animation: rain 2.2s linear infinite;
 }
 
 #weather .rain.r2 {
-    background-size: 130px 130px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='350'%3E%3Cg stroke='%23cfe8ff' stroke-linecap='round'%3E%3Cpath d='M28 20l-5 17.5M108 62l-4.5 16M178 32l-5.5 19M64 148l-4.5 16M148 188l-5 17.5M38 264l-4.5 16M122 296l-5 17.5M182 254l-4.5 16' stroke-width='1.2' opacity='.46'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 200px 350px;
     animation-name: rain2;
-    animation-duration: 3.2s;
-}
-
-#weather .snow {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='12' cy='16' r='2.8' opacity='.92'/%3E%3Ccircle cx='60' cy='40' r='1.7' opacity='.72'/%3E%3Ccircle cx='100' cy='14' r='3.1' opacity='.88'/%3E%3Ccircle cx='34' cy='80' r='2.3' opacity='.82'/%3E%3Ccircle cx='86' cy='96' r='1.8' opacity='.7'/%3E%3Ccircle cx='44' cy='22' r='1.3' opacity='.52'/%3E%3Ccircle cx='110' cy='68' r='1.5' opacity='.58'/%3E%3Ccircle cx='18' cy='106' r='1.4' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
-    animation: snow 21s linear infinite;
-}
-
-#weather .snow.s2 {
-    background-size: 180px 180px;
-    animation-name: snow2;
-    animation-duration: 33s;
+    animation-duration: 3.4s;
 }
 
 #weather .heat {
-    inset: 0;
     background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 80, 0.28), transparent 70%);
 }
 
+#weather .rainbow {
+    inset: 0 0 auto 0;
+    height: 42vh;
+    background: radial-gradient(
+        circle at 50% 120%,
+        transparent 52%,
+        rgba(232, 54, 75, 0.2) 53%,
+        rgba(245, 166, 35, 0.2) 55%,
+        rgba(255, 210, 63, 0.2) 57%,
+        rgba(108, 192, 74, 0.2) 59%,
+        rgba(79, 179, 246, 0.2) 61%,
+        rgba(154, 111, 208, 0.2) 63%,
+        transparent 64%
+    );
+}
+
+/* Particules organiques (feuilles, pétales, flocons) : chute indépendante + balancement sinusoïdal */
+#weather .wx-p {
+    position: absolute;
+    top: -10vh;
+    left: var(--x, 50%);
+    opacity: var(--op, 0.85);
+    animation: wxFall var(--d, 15s) linear var(--del, 0s) infinite;
+}
+
+#weather .wx-s {
+    display: block;
+    transform-origin: center;
+}
+
+#weather .wx-s svg,
+#weather .wx-bob svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#weather .leaves .wx-s {
+    width: 24px;
+    height: 24px;
+    animation: wxLeafSway var(--sd, 4.4s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+#weather .petals .wx-s {
+    width: 18px;
+    height: 18px;
+    animation: wxPetalSway var(--sd, 3.6s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+#weather .snow.s1 .wx-s {
+    width: 15px;
+    height: 15px;
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+    animation: wxSnowSway var(--sd, 4.8s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+#weather .snow.s2 .wx-s {
+    width: 11px;
+    height: 11px;
+    animation: wxSnowSway var(--sd, 6s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+/* Papillons : vol sinusoïdal dans les deux sens + battement d'ailes réaliste */
+#weather .wx-bf {
+    position: absolute;
+    top: var(--y, 25%);
+    left: 0;
+    animation: wxFlyLR var(--d, 18s) linear var(--del, 0s) infinite;
+}
+
+#weather .wx-bf.rl {
+    animation-name: wxFlyRL;
+}
+
+#weather .wx-bob {
+    display: block;
+    width: 32px;
+    height: 28px;
+    animation: wxBob var(--bd, 3s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+#weather .wx-bf .bf-wl,
+#weather .wx-bf .bf-wr {
+    transform-origin: 16px 14px;
+    animation: wxWing var(--fd, 0.38s) ease-in-out infinite alternate;
+}
+
+/* Activation par météo / saison / événement rare */
 html.w-rain #weather .rain,
-html.w-storm #weather .rain {
+html.w-storm #weather .rain,
+html.w-snow #weather .snow,
+html.w-heat #weather .heat,
+html.w-rainbow #weather .rainbow,
+html.season-automne #weather .leaves,
+html.season-printemps #weather .petals,
+html.butterflies #weather .flutter {
+    visibility: visible;
     opacity: 1;
+    transition:
+        opacity 1.5s,
+        visibility 0s;
 }
 
 html.w-storm #weather .rain {
-    opacity: 0.85;
-}
-
-html.w-snow #weather .snow {
-    opacity: 1;
+    opacity: 0.9;
 }
 
 html.w-snow #weather .snow.s2 {
-    opacity: 0.7;
+    opacity: 0.72;
 }
 
-html.w-heat #weather .heat {
-    opacity: 1;
+html.season-automne #weather .leaves {
+    opacity: 0.92;
+}
+
+html.season-printemps #weather .petals {
+    opacity: 0.88;
+}
+
+html.butterflies #weather .flutter {
+    opacity: 0.95;
 }
 
 #flash {
@@ -243,8 +373,38 @@ html.w-heat #weather .heat {
         opacity 1.4s ease;
 }
 
+/* Pause batterie : aucune animation météo/saison ne tourne lorsqu'elle est invisible ou recouverte */
+#weather > div,
+#weather > div * {
+    animation-play-state: paused;
+}
+
+html.w-rain #weather .rain,
+html.w-storm #weather .rain,
+html.w-snow #weather .snow,
+html.w-snow #weather .snow *,
+html.season-automne #weather .leaves,
+html.season-automne #weather .leaves *,
+html.season-printemps #weather .petals,
+html.season-printemps #weather .petals *,
+html.butterflies #weather .flutter,
+html.butterflies #weather .flutter * {
+    animation-play-state: running;
+}
+
+html.w-rain #weather .rain,
+html.w-storm #weather .rain,
+html.w-snow #weather .snow .wx-p,
+html.season-automne #weather .leaves .wx-p,
+html.season-printemps #weather .petals .wx-p,
+html.butterflies #weather .flutter .wx-bf {
+    will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
     #weather > div,
+    #weather > div *,
+    #stars::after,
     .crow,
     .sails {
         animation: none !important;
@@ -259,6 +419,8 @@ html.calm .need-water,
 html.calm .bubble,
 html.calm .plot.ready::after,
 html.calm #weather > div,
+html.calm #weather > div *,
+html.calm #stars::after,
 html.calm .crow,
 html.calm .sails,
 html.calm .honey-badge,
@@ -267,69 +429,10 @@ html.calm .ripple {
     animation: none !important;
 }
 
-#weather .rainbow {
-    inset: 0 0 auto 0;
-    height: 42vh;
-    background: radial-gradient(
-        circle at 50% 120%,
-        transparent 52%,
-        rgba(232, 54, 75, 0.2) 53%,
-        rgba(245, 166, 35, 0.2) 55%,
-        rgba(255, 210, 63, 0.2) 57%,
-        rgba(108, 192, 74, 0.2) 59%,
-        rgba(79, 179, 246, 0.2) 61%,
-        rgba(154, 111, 208, 0.2) 63%,
-        transparent 64%
-    );
-}
-
-html.w-rainbow #weather .rainbow {
-    opacity: 1;
-}
-
-#weather .leaves,
-#weather .petals {
-    background-size: 240px 240px;
-    animation: leafdrift 18s linear infinite;
-}
-
-#weather .leaves {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg stroke='%233a2618' stroke-width='1.2'%3E%3Cpath d='M20 20 q8 -8 14 0 q-6 8 -14 0z' fill='%23e8792a'/%3E%3Cpath d='M110 60 q8 -8 14 0 q-6 8 -14 0z' fill='%23c8453a'/%3E%3Cpath d='M60 120 q8 -8 14 0 q-6 8 -14 0z' fill='%23f2c14e'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-#weather .petals {
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cg%20stroke='%23d9627f'%20stroke-width='0.9'%20fill='%23ffc2d1'%3E%3Cpath%20transform='translate(22%2030)%20rotate(-20)'%20d='M0%200%20C2%20-5%208%20-6%2011%20-2%20C9%201%204%203%200%200Z'/%3E%3Cpath%20transform='translate(22%2030)%20rotate(-20)'%20d='M2%20-1%20L8%20-2'%20fill='none'%20stroke='%23f59ab1'%20stroke-width='0.8'/%3E%3Cpath%20transform='translate(118%2066)%20rotate(35)'%20d='M0%200%20C2%20-5%208%20-6%2011%20-2%20C9%201%204%203%200%200Z'/%3E%3Cpath%20transform='translate(118%2066)%20rotate(35)'%20d='M2%20-1%20L8%20-2'%20fill='none'%20stroke='%23f59ab1'%20stroke-width='0.8'/%3E%3Cpath%20transform='translate(66%20128)%20rotate(160)'%20d='M0%200%20C2%20-5%208%20-6%2011%20-2%20C9%201%204%203%200%200Z'/%3E%3Cpath%20transform='translate(66%20128)%20rotate(160)'%20d='M2%20-1%20L8%20-2'%20fill='none'%20stroke='%23f59ab1'%20stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-html.season-automne #weather .leaves {
-    opacity: 0.7;
-}
-
-html.season-printemps #weather .petals {
-    opacity: 0.5;
-}
-
-html.calm #weather .leaves,
-html.calm #weather .petals {
-    animation: none;
-}
-
-#weather .flutter {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg stroke='%233a2618' stroke-width='1'%3E%3Cellipse cx='30' cy='40' rx='6' ry='5' fill='%23f5a623'/%3E%3Cellipse cx='40' cy='40' rx='6' ry='5' fill='%23f5a623'/%3E%3Cellipse cx='140' cy='120' rx='6' ry='5' fill='%23e8364b'/%3E%3Cellipse cx='150' cy='120' rx='6' ry='5' fill='%23e8364b'/%3E%3Cellipse cx='80' cy='170' rx='5' ry='4' fill='%239a6fd0'/%3E%3Cellipse cx='89' cy='170' rx='5' ry='4' fill='%239a6fd0'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 200px 200px;
-    animation: flutter 9s linear infinite;
-}
-
-html.butterflies #weather .flutter {
-    opacity: 0.9;
-}
-
-html.calm #weather .flutter {
-    animation: none;
-}
-
 /* 1.160 : met en pause le décor animé dès qu'un tiroir recouvre l'écran */
-body.has-sheet #scene * {
+body.has-sheet #scene *,
+body.has-sheet #scene *::before,
+body.has-sheet #scene *::after {
     animation-play-state: paused !important;
 }
 
@@ -347,90 +450,93 @@ body.has-sheet #scene * {
         transform: translate3d(0, 0, 0);
     }
     to {
-        transform: translate3d(-90px, 360px, 0);
+        transform: translate3d(-160px, 560px, 0);
     }
 }
+
 @keyframes rain2 {
     from {
         transform: translate3d(0, 0, 0);
     }
     to {
-        transform: translate3d(-130px, 520px, 0);
+        transform: translate3d(-200px, 700px, 0);
     }
 }
 
-@keyframes snow {
+@keyframes wxFall {
     from {
         transform: translate3d(0, 0, 0);
     }
     to {
-        transform: translate3d(120px, 360px, 0);
+        transform: translate3d(var(--dx, 30px), 122vh, 0);
     }
 }
-@keyframes snow2 {
+
+@keyframes wxLeafSway {
+    0% {
+        transform: translate3d(calc(var(--sw, 28px) * -1), 0, 0) rotate(-32deg) scale(var(--sc, 1)) scaleX(1);
+    }
+    50% {
+        transform: translate3d(0, 8px, 0) rotate(6deg) scale(var(--sc, 1)) scaleX(0.62);
+    }
+    100% {
+        transform: translate3d(var(--sw, 28px), 0, 0) rotate(42deg) scale(var(--sc, 1)) scaleX(0.92);
+    }
+}
+
+@keyframes wxPetalSway {
+    0% {
+        transform: translate3d(calc(var(--sw, 30px) * -1), 0, 0) rotate(-40deg) scale(var(--sc, 1)) scaleX(0.95);
+    }
+    50% {
+        transform: translate3d(0, 6px, 0) rotate(12deg) scale(var(--sc, 1)) scaleX(0.5);
+    }
+    100% {
+        transform: translate3d(var(--sw, 30px), 0, 0) rotate(54deg) scale(var(--sc, 1)) scaleX(0.85);
+    }
+}
+
+@keyframes wxSnowSway {
+    0% {
+        transform: translate3d(calc(var(--sw, 16px) * -1), 0, 0) rotate(-35deg) scale(var(--sc, 1));
+    }
+    100% {
+        transform: translate3d(var(--sw, 16px), 0, 0) rotate(35deg) scale(var(--sc, 1));
+    }
+}
+
+@keyframes wxFlyLR {
     from {
-        transform: translate3d(0, 0, 0);
+        transform: translate3d(-10vw, 18px, 0) rotate(16deg);
     }
     to {
-        transform: translate3d(180px, 540px, 0);
+        transform: translate3d(112vw, -36px, 0) rotate(16deg);
     }
 }
 
-@keyframes leafdrift {
+@keyframes wxFlyRL {
     from {
-        transform: translate3d(0, 0, 0);
+        transform: translate3d(112vw, 12px, 0) rotate(-16deg);
     }
     to {
-        transform: translate3d(160px, 480px, 0);
+        transform: translate3d(-10vw, -42px, 0) rotate(-16deg);
     }
 }
 
-@keyframes flutter {
+@keyframes wxBob {
+    0% {
+        transform: translate3d(0, calc(var(--bh, 18px) * -1), 0) scale(var(--sc, 1));
+    }
+    100% {
+        transform: translate3d(0, var(--bh, 18px), 0) scale(var(--sc, 1));
+    }
+}
+
+@keyframes wxWing {
     from {
-        transform: translate3d(0, 0, 0);
+        transform: scaleX(1);
     }
     to {
-        transform: translate3d(200px, -200px, 0);
+        transform: scaleX(0.24);
     }
-}
-
-/* 1.44 : les couches de météo invisibles ne s'animent pas (la batterie) */
-#weather > div,
-#weather .rain,
-#weather .snow,
-#weather .leaves,
-#weather .petals,
-#weather .flutter {
-    animation-play-state: paused;
-}
-html.w-rain #weather .rain,
-html.w-storm #weather .rain,
-html.w-snow #weather .snow,
-html.w-heat #weather .heat,
-html.season-automne #weather .leaves,
-html.season-printemps #weather .petals,
-html.butterflies #weather .flutter {
-    animation-play-state: running;
-    will-change: transform;
-}
-
-/* 1.75 : les couches de météo éteintes ne sont plus dessinées du tout (elles restaient composées à l'écran, invisibles) */
-#weather > div {
-    visibility: hidden;
-    transition:
-        opacity 1.5s,
-        visibility 0s 1.5s;
-}
-html.w-rain #weather .rain,
-html.w-storm #weather .rain,
-html.w-snow #weather .snow,
-html.w-heat #weather .heat,
-html.w-rainbow #weather .rainbow,
-html.season-automne #weather .leaves,
-html.season-printemps #weather .petals,
-html.butterflies #weather .flutter {
-    visibility: visible;
-    transition:
-        opacity 1.5s,
-        visibility 0s;
 }

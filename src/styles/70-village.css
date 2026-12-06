@@ -983,14 +983,6 @@ button.oline:hover {
     margin-right: 6px;
 }
 
-html.season-automne #weather .leaves {
-    opacity: 0.7;
-}
-
-html.season-printemps #weather .petals {
-    opacity: 0.5;
-}
-
 html.season-hiver .fence::after {
     content: '';
     position: absolute;

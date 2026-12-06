@@ -40,7 +40,7 @@ const PARTICLES = {
     chips: { colors: ['#e8c38c', '#c08b52', '#a8693a'], shape: 'leaf', up: 1.1, spread: 1 },
     pebbles: { colors: ['#a7adb4', '#7d848c', '#d6dade'], shape: 'dot', up: 1, spread: 1.1 },
     smoke: { colors: ['#ffffff', '#e8e8e8'], shape: 'puff', up: 1.5, spread: 0.5 },
-    heart: { colors: ['#f06292', '#ff8fb1', '#ffd1dc'], shape: 'star', up: 1.3, spread: 1.1 }, // 1.123 : la famille
+    heart: { colors: ['#f06292', '#ff8fb1', '#ffd1dc'], shape: 'heart', up: 1.3, spread: 1.1 }, // 1.123 : la famille
 };
 
 export function burstAt(x, y, kind, n = 10) {
@@ -55,6 +55,8 @@ export function burstAt(x, y, kind, n = 10) {
         const col = k.colors[i % k.colors.length];
         if (k.shape === 'star') {
             el.innerHTML = `<svg viewBox="0 0 20 20" width="${size * 2}" height="${size * 2}"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="${col}" stroke="#3a2618" stroke-width="1.2"/></svg>`;
+        } else if (k.shape === 'heart') {
+            el.innerHTML = `<svg viewBox="0 0 20 20" width="${size * 2}" height="${size * 2}"><path d="M10 17.5C5 13.8 2 10.6 2 7C2 4.3 4.2 2.5 6.6 2.5C8.1 2.5 9.3 3.3 10 4.6C10.7 3.3 11.9 2.5 13.4 2.5C15.8 2.5 18 4.3 18 7C18 10.6 15 13.8 10 17.5Z" fill="${col}" stroke="#3a2618" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
         } else {
             el.style.width = size + 'px';
             el.style.height = (k.shape === 'leaf' ? size * 0.6 : k.shape === 'drop' ? size * 1.3 : size) + 'px';
