@@ -61,18 +61,29 @@ export const mound = () =>
 
 export const fishBody = (body, belly, fin, extra = '') =>
     SHADOW(32, 56, 22, 2.5) +
-    P('M48 32 L60 20 Q62 32 60 44 Z', fin, 2.2) +
-    P('M26 18 Q32 10 40 18 Z', fin, 2) +
-    P('M28 46 Q32 52 38 46 Z', fin, 2) +
-    P('M6 32 C10 18 30 14 46 22 C52 26 52 38 46 42 C30 50 10 46 6 32Z', body) +
-    F('M10 36 C20 44 36 44 46 40 C40 46 22 48 12 40Z', belly, 0.9) +
+    // nageoire caudale fourchue avec rayons
+    P('M47 32 L61 19 Q58 32 61 45 L47 35Z', fin, 2.1) +
+    L('M50 32 L58 24 M50 32 L58 32 M50 33 L58 40', 1, 'rgba(58,38,24,.35)') +
+    // nageoire dorsale arquée et ventrale
+    P('M23 19 Q31 9 43 18 L39 22 L25 22Z', fin, 2) +
+    L('M28 17 L30 13 M34 17 L35 12 M39 18 L40 14', 0.9, 'rgba(58,38,24,.32)') +
+    P('M27 45 Q32 52 39 46Z', fin, 1.8) +
+    // corps fuselé à ventre lumineux et reflets d'écailles
+    P('M6 32 C10 17.5 30 14 47 22 C52.5 26 52.5 38 47 42 C30 50 10 46.5 6 32Z', body, 2.2) +
+    F('M10 36 C20 44 37 44 47 39.5 C40 46 22 48 12 40Z', belly, 0.92) +
     extra +
-    P('M6 32 C10 18 30 14 46 22 C52 26 52 38 46 42 C30 50 10 46 6 32Z', 'none') +
-    FC(16, 28, 3, '#fff') +
-    FC(16.5, 28, 1.7, O) +
-    L('M8 35 Q11 36 13 34', 1.6) +
-    L('M24 22 Q22 32 24 42', 1.6, 'rgba(58,38,24,.45)') +
-    HL(30, 24, 7, 2, -8, 0.4);
+    // fines écailles nacrées + nageoire pectorale
+    L('M28 28 Q30 30 28 32 M34 27 Q36 29 34 31 M34 33 Q36 35 34 37 M40 30 Q42 32 40 34', 1, 'rgba(255,255,255,.34)') +
+    P('M23 36 Q29 34 32 40 Q27 43 23 38Z', fin, 1.5) +
+    P('M6 32 C10 17.5 30 14 47 22 C52.5 26 52.5 38 47 42 C30 50 10 46.5 6 32Z', 'none', 2.2) +
+    // œil vif à double reflet + ouïe fine + bouche
+    C(16, 28, 3.2, '#fff', 1.4) +
+    FC(16.5, 28, 1.8, O) +
+    FC(15.6, 27.1, 0.75, '#fff') +
+    FC(17.3, 29, 0.4, '#fff', 0.75) +
+    L('M7.5 34.5 Q11 36 13.5 34', 1.6) +
+    L('M23.5 22.5 Q21 32 23.5 41.5', 1.6, 'rgba(58,38,24,.48)') +
+    HL(30, 23, 7.5, 2, -8, 0.44);
 
 export const cloud = (f, dy = 0) =>
     P(

@@ -111,6 +111,8 @@ import './champi.js';
 import './peche/moderne.js';
 import './retouches/cultures.js';
 import './retouches/cultures2.js';
+import './retouches/poissons.js';
+import './retouches/produits-animaux.js';
 
 export const SPR = {
     farmhouse(l, roof) {
