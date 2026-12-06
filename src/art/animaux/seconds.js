@@ -1,6 +1,6 @@
 // 1.81 : les seconds produits des bêtes (viandes, petit-lait, corne, toison royale, gelée royale) et leurs trente-neuf plats.
 import { items, P, C, E, R, L, F, FC, FE, HL, SHADOW, G, GD, sub, shirt } from '../kit.js';
-import { plate, bowl, steamF, woodBoard, yarn } from '../items2.js';
+import { plate, bowl, steamF, woodBoard } from '../items2.js';
 
 const PAPER = '#f3e7cf';
 const paper = () => SHADOW(32, 57, 26, 3) + P('M6 44 L50 36 L58 48 L14 56Z', PAPER, 2) + L('M12 46 L48 40', 1, 'rgba(58,38,24,.2)');
@@ -116,11 +116,9 @@ const grapeBunch = (x, y, s = 1) =>
     L('M0 -8 L1 -12', 1.6, GD) +
     leafy(4, -9, 0.6) +
     `</g>`;
-const peas = list => balls(list, 2.2, '#7fc94a', 1);
 const carrots = list => list.map(([x, y]) => E(x, y, 3.2, 2.2, '#f08a2a', 0, 1.2) + FC(x, y, 1, '#ffc070')).join('');
 const shrooms = list =>
     list.map(([x, y]) => P(`M${x - 4} ${y} Q${x} ${y - 6} ${x + 4} ${y}Z`, '#c8a070', 1.2) + R(x - 1.4, y, 2.8, 3, 1, '#f2e6cc', 1)).join('');
-const garlicClove = (x, y) => P(`M${x} ${y - 5} Q${x + 5} ${y} ${x + 3} ${y + 4} L${x - 3} ${y + 4} Q${x - 5} ${y} ${x} ${y - 5}Z`, '#fbf5e6', 1.4);
 // un morceau rôti (cuisse, tranche) : brun doré
 const roastLeg = (x, y, s = 1, c = '#b8662a') =>
     `<g transform="translate(${x} ${y}) scale(${s})">` +
@@ -134,53 +132,9 @@ const steam = L('M24 18 Q20 14 24 10 M32 20 Q28 15 32 10 M40 18 Q36 14 40 10', 1
 
 const RAW = {
     // ---------------- les produits ----------------
-    chickenMeat: () => paper() + chicken('#f4d48e', '#e8b868', '#fbf3e2', true),
     quailMeat: () => paper() + bird(22, 40, 0.5, '#efc0a0', '#e0a888') + bird(42, 36, 0.55, '#f2c8a8', '#e4b090'),
-    lambLeg: () =>
-        paper() +
-        P('M10 44 Q6 30 20 28 Q34 26 44 34 Q48 38 46 42 Q36 48 20 48 Q12 48 10 44Z', '#d8707a') +
-        P('M12 42 Q12 32 22 31 Q34 30 42 36 Q30 34 12 42Z', '#f4d6d0', 1.4) +
-        HL(20, 33, 5, 1.5, -8, 0.5) +
-        bone(44, 38, -10),
-    whey: () =>
-        SHADOW(32, 59, 14, 2.5) +
-        P('M26 8 L38 8 L38 18 Q47 23 47 33 L47 54 Q47 58 43 58 L21 58 Q17 58 17 54 L17 33 Q17 23 26 18Z', '#e4f5ff') +
-        F('M18.6 32 L45.4 32 L45.4 54 Q45.4 56.5 43 56.5 L21 56.5 Q18.6 56.5 18.6 54Z', '#eef0b8') +
-        F('M21 25 L24 23 L24 52 L21 52Z', '#fff', 0.5) +
-        P('M26 8 L38 8 L38 18 Q47 23 47 33 L47 54 Q47 58 43 58 L21 58 Q17 58 17 54 L17 33 Q17 23 26 18Z', 'none') +
-        R(24, 3, 16, 7, 2.5, '#9be06b') +
-        C(32, 44, 7, '#fff', 1.6) +
-        P('M32 39 Q36 44 34 47 Q32 49 30 47 Q28 44 32 39Z', '#dfe6a0', 1.2),
     kidMeat: () => meat('#e89090', '#f8dcd4', 'M22 40 Q28 37 34 40') + bone(46, 34, -20),
-    goatHorn: () =>
-        SHADOW(32, 57, 22, 3) +
-        P('M12 52 Q8 30 26 16 Q42 6 56 14 Q44 14 36 22 Q26 32 26 52Z', '#d8c4a0', 2.2) +
-        L('M14 44 L26 44 M14 36 L27 37 M17 28 L30 30 M23 21 L34 24 M30 16 L39 19', 1.4, '#a88a60') +
-        F('M15 46 Q14 32 24 22', '#fff', 0.35) +
-        E(19, 52, 7, 2.5, '#b89a70', 0, 1.8),
-    royalFleece: () =>
-        SHADOW(32, 58, 24, 3) +
-        [
-            [16, 40, 9],
-            [30, 34, 12],
-            [46, 39, 10],
-            [22, 49, 8],
-            [40, 49, 9],
-        ]
-            .map(([x, y, r]) => C(x, y, r, '#fff8e6', 2))
-            .join('') +
-        F('M8 42 Q30 46 56 42 L56 47 Q30 51 8 47Z', '#f2c14e', 1) +
-        L('M8 42 Q30 46 56 42 M8 47 Q30 51 56 47', 1.4) +
-        crown(32, 22, 1),
     veal: () => meat('#f2b0aa', '#fde4de', 'M20 40 Q30 36 44 40'),
-    royalJelly: () =>
-        SHADOW(32, 58, 15, 2.6) +
-        P('M18 26 L46 26 L46 54 Q46 58 42 58 L22 58 Q18 58 18 54Z', '#eaf6fd') +
-        F('M19.4 30 L44.6 30 L44.6 54 Q44.6 56.6 42 56.6 L22 56.6 Q19.4 56.6 19.4 54Z', '#fff2c4') +
-        P('M18 26 L46 26 L46 54 Q46 58 42 58 L22 58 Q18 58 18 54Z', 'none') +
-        R(16, 18, 32, 9, 3, '#f2c14e') +
-        HL(23, 38, 1.6, 6, 0, 0.5) +
-        crown(32, 44, 1),
     zebuBeef: () => meat('#b2343a', '#f2d0c8', 'M20 38 Q24 41 22 45 M32 36 Q36 40 34 46 M44 38 Q47 41 45 45'),
     barbaryLamb: () =>
         paper() +
@@ -203,15 +157,6 @@ const RAW = {
         paper() + bird(30, 40, 0.7, '#e8b4a0', '#d89a88') + P('M44 18 Q56 20 54 34 Q48 26 42 24Z', '#ffffff', 1.6) + L('M44 22 L52 30', 1, '#c9d4dc'),
 
     // ---------------- poulet ----------------
-    chickenCream: () =>
-        plate() +
-        P('M12 46 Q14 38 32 38 Q50 38 52 46 Q32 52 12 46Z', '#fbf3dc', 1.4) +
-        roastLeg(30, 41, 0.85, '#e8a86a') +
-        shrooms([
-            [18, 46],
-            [44, 46],
-        ]) +
-        leafy(46, 40, 0.6),
     chickenBasque: () =>
         cocotte(
             '#d8452a',
@@ -248,16 +193,6 @@ const RAW = {
         ),
 
     // ---------------- gigot ----------------
-    lambGarlic: () =>
-        woodBoard() +
-        roastLeg(28, 38, 1.15, '#a8562a') +
-        garlicClove(48, 40) +
-        garlicClove(14, 46) +
-        peas([
-            [40, 48],
-            [45, 50],
-            [50, 48],
-        ]),
     navarin: () =>
         cocotte(
             '#8a4a2a',
@@ -383,7 +318,6 @@ const RAW = {
         Array.from({ length: 8 }, (_, k) => L(`M${10 + k * 3.2} ${26 + k * 3.4} L${7 + k * 3.2} ${31 + k * 3.4}`, 1.4, '#c9952a')).join('') +
         Array.from({ length: 8 }, (_, k) => L(`M${54 - k * 3.2} ${26 + k * 3.4} L${57 - k * 3.2} ${31 + k * 3.4}`, 1.4, '#c9952a')).join('') +
         crown(32, 16, 0.8),
-    royalYarn: () => yarn('#fff4dc', '#e0c890') + L('M16 34 Q30 26 46 30', 1.6, '#e0a92a') + crown(46, 18, 0.7),
     royalDyed: () =>
         SHADOW(32, 58, 24, 3) +
         [

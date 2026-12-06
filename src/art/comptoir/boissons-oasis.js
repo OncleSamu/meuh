@@ -18,27 +18,29 @@ const mintSprig = (x, y) =>
     P(`M${x} ${y + 3} Q${x + 9} ${y - 1} ${x + 8} ${y - 7} Q${x + 1} ${y - 6} ${x} ${y + 3}Z`, '#8fd16a', 1.4);
 
 const D = {
-    desertTea: glass('#8fbf4a', mintSprig(32, 12) + L('M26 8 Q24 3 27 0 M38 8 Q36 3 39 0', 1.6, 'rgba(255,255,255,.9)')),
-    dateTea: tea('#b0703a', sub('date', 40, 2, 22)),
-    jujubeTisane: tea('#c0452a', sub('jujube', 40, 2, 22)),
-    bitterOrangeTea: tea('#e8913a', slice(50, 18, '#e2681a', '#ffc070')),
-    dateCoffee: espresso('#4a2a14', sub('date', 38, 34, 22)),
-    sesameMilk: glassMug(
-        '#e8d8b0',
-        P('M14 17 Q16 9 29 9 Q42 9 44 17 Q29 22 14 17Z', '#fffaf0', 1.8),
-        R(22, 34, 8, 8, 2, '#ffffff', 1.4) +
-            R(31, 42, 8, 8, 2, '#ffffff', 1.4) +
-            FC(25, 26, 1.4, '#7a5a2a') +
-            FC(33, 29, 1.4, '#7a5a2a') +
-            FC(38, 25, 1.4, '#7a5a2a'),
-    ),
-    camelDate: mug('#e6c89a', E(29, 18, 12, 2.6, '#fffaf0', 0, 0) + sub('date', 20, 6, 18), sub('date', 34, 38, 20), '#e9d9b8'),
-    saffronMilk: mug(
-        '#f0b640',
-        FE(29, 18, 9, 1.8, '#f8d27a', 0.9) + L('M22 16 L26 19 M30 15 L34 19 M26 14 L30 18', 1, '#e0520a'),
-        P('M40 40 Q44 34 48 40 Q44 44 40 40Z', '#e0520a', 1.4) + L('M44 34 L44 30', 1.4, '#c0410a'),
-        '#f5e6c8',
-    ),
+    desertTea: () => glass('#8fbf4a', mintSprig(32, 12) + L('M26 8 Q24 3 27 0 M38 8 Q36 3 39 0', 1.6, 'rgba(255,255,255,.9)')),
+    dateTea: () => tea('#b0703a', sub('date', 40, 2, 22)),
+    jujubeTisane: () => tea('#c0452a', sub('jujube', 40, 2, 22)),
+    bitterOrangeTea: () => tea('#e8913a', slice(50, 18, '#e2681a', '#ffc070')),
+    dateCoffee: () => espresso('#4a2a14', sub('date', 38, 34, 22)),
+    sesameMilk: () =>
+        glassMug(
+            '#e8d8b0',
+            P('M14 17 Q16 9 29 9 Q42 9 44 17 Q29 22 14 17Z', '#fffaf0', 1.8),
+            R(22, 34, 8, 8, 2, '#ffffff', 1.4) +
+                R(31, 42, 8, 8, 2, '#ffffff', 1.4) +
+                FC(25, 26, 1.4, '#7a5a2a') +
+                FC(33, 29, 1.4, '#7a5a2a') +
+                FC(38, 25, 1.4, '#7a5a2a'),
+        ),
+    camelDate: () => mug('#e6c89a', E(29, 18, 12, 2.6, '#fffaf0', 0, 0) + sub('date', 20, 6, 18), sub('date', 34, 38, 20), '#e9d9b8'),
+    saffronMilk: () =>
+        mug(
+            '#f0b640',
+            FE(29, 18, 9, 1.8, '#f8d27a', 0.9) + L('M22 16 L26 19 M30 15 L34 19 M26 14 L30 18', 1, '#e0520a'),
+            P('M40 40 Q44 34 48 40 Q44 44 40 40Z', '#e0520a', 1.4) + L('M44 34 L44 30', 1.4, '#c0410a'),
+            '#f5e6c8',
+        ),
 };
-Object.keys(D).forEach(k => (items[k] = () => D[k]));
+Object.assign(items, D);
 export const OASIS_DRINKS = Object.keys(D);

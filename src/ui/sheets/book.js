@@ -29,11 +29,12 @@ const medals = n => `<span class="medals">${MEDALS.map((m, k) => `<i class="ico"
 function quarters() {
     const p = G.bookProgress(),
         got = state.bookQuarters || [];
-    return `<div class="card book-quarters"><div class="bq-head"><b>Tout le livre : ${p.found} / ${p.total}</b><span>${Math.floor((p.found / p.total) * 100)} %</span></div>${bar(p.found / p.total)}
+    const ratio = p.total ? p.found / p.total : 0;
+    return `<div class="card book-quarters"><div class="bq-head"><b>Tout le livre : ${p.found} / ${p.total}</b><span>${Math.floor(ratio * 100)} %</span></div>${bar(ratio)}
         <div class="tiers-row">${BOOK_QUARTERS.map((q, k) =>
             got[k]
                 ? `<span class="stier done">${ico(['ui', 'check'])}</span>`
-                : G.quarterReady(k)
+                : p.total > 0 && ratio >= q
                   ? btn(`${q * 100} %`, { act: 'quarter', data: { k }, kind: 'gold', size: 'sm' })
                   : `<span class="stier">${q * 100} %</span>`,
         ).join('')}</div>
@@ -51,32 +52,38 @@ const starsOf = n => (n ? `<span class="bk-star">${'★'.repeat(n)}${'☆'.repea
 // l'étagère : une carte par page, avec ses quatre paliers
 function shelf() {
     const cards = G.BOOK.map(p => {
-        const n = G.pageCount(p),
-            tot = p.abs ? p.abs[3] : p.entries().length;
+        const list = p.entries();
+        let n = 0;
+        for (let i = 0; i < list.length; i++) if (G.isFound(list[i])) n++;
+        const tot = p.abs ? p.abs[3] : list.length;
         const got = [0, 1, 2].map(k => (state.bookTiers[p.id] || [])[k]);
         got[3] = state.pagesDone[p.id];
+        let rdy = 0;
         const pips = [0, 1, 2, 3]
-            .map(
-                k =>
-                    `<span class="${got[k] ? 'on' : (k < 3 ? G.pageTierReady(p, k) : G.pageDone(p)) ? 'rdy' : ''}">${got[k] ? '✓' : p.abs ? G.pageGoal(p, k) : pct(BOOK_QUARTERS[k]).replace(' %', '')}</span>`,
-            )
+            .map(k => {
+                const goal = p.abs ? p.abs[k] : k < 3 ? Math.max(1, Math.ceil(tot * BOOK_QUARTERS[k])) : tot;
+                const isReady = tot > 0 && n >= goal && !got[k];
+                if (isReady) rdy++;
+                return `<span class="${got[k] ? 'on' : isReady ? 'rdy' : ''}">${got[k] ? '✓' : p.abs ? goal : pct(BOOK_QUARTERS[k]).replace(' %', '')}</span>`;
+            })
             .join('');
-        const rdy = G.pageReadyCount(p);
-        return `<button class="bk-pg" data-act="bookPage" data-p="${p.id}">${rdy ? `<span class="bk-new">${rdy}</span>` : ''}<div class="top">${ico(p.icon, 'ico big')}<div><b>${p.name}</b><small>${fmt(n)} / ${fmt(tot)}</small></div></div>${bar(Math.min(1, n / tot))}<div class="bk-pips">${pips}</div></button>`;
+        return `<button class="bk-pg" data-act="bookPage" data-p="${p.id}">${rdy ? `<span class="bk-new">${rdy}</span>` : ''}<div class="top">${ico(p.icon, 'ico big')}<div><b>${p.name}</b><small>${fmt(n)} / ${fmt(tot)}</small></div></div>${bar(Math.min(1, tot ? n / tot : 0))}<div class="bk-pips">${pips}</div></button>`;
     }).join('');
     return `<div class="bk-shelf">${cards}</div><p class="card-sub center">Touchez une page pour l’ouvrir. Chaque page a quatre paliers : le dernier donne 1 ruban.</p>`;
 }
 
 function pageView(page) {
-    const list = page.entries(),
-        n = G.pageCount(page),
-        tot = page.abs ? page.abs[3] : list.length;
+    const list = page.entries();
+    let n = 0;
+    for (let i = 0; i < list.length; i++) if (G.isFound(list[i])) n++;
+    const tot = page.abs ? page.abs[3] : list.length;
     const ladder = [0, 1, 2, 3]
         .map(k => {
             const r = k < 3 ? G.pageTierReward(k) : null;
             const got = k < 3 ? (state.bookTiers[page.id] || [])[k] : state.pagesDone[page.id];
-            const ready = k < 3 ? G.pageTierReady(page, k) : G.pageDone(page) && !got;
-            const lab = page.abs ? `${G.pageGoal(page, k)} ${page.unit || ''}${G.pageGoal(page, k) > 1 ? 's' : ''}` : pct(BOOK_QUARTERS[k]);
+            const goal = page.abs ? page.abs[k] : k < 3 ? Math.max(1, Math.ceil(tot * BOOK_QUARTERS[k])) : tot;
+            const ready = tot > 0 && n >= goal && !got;
+            const lab = page.abs ? `${goal} ${page.unit || ''}${goal > 1 ? 's' : ''}` : pct(BOOK_QUARTERS[k]);
             const rew = k < 3 ? `${fmt(r.coins)}${r.item ? ` + ${r.item[1]} ${ITEMS[r.item[0]].name.toLowerCase()}` : ''}` : `${fmt(G.pageReward())} + 1 ruban`;
             const action = ready
                 ? btn('Réclamer', { act: k < 3 ? 'bookTier' : 'claimPage', data: k < 3 ? { p: page.id, k } : { p: page.id }, kind: 'gold', size: 'sm' })
@@ -84,10 +91,10 @@ function pageView(page) {
             return `<div class="${got ? 'on' : ready ? 'rdy' : ''}"><b>${got ? '✓ ' : ''}${lab}</b><em>${rew}</em>${action}</div>`;
         })
         .join('');
-    const head = `<div class="bk-head"><h3>${page.name} <small>${fmt(n)} / ${fmt(tot)}</small></h3>${bar(Math.min(1, n / tot))}<div class="bk-ladder">${ladder}</div></div>`;
+    const head = `<div class="bk-head"><h3>${page.name} <small>${fmt(n)} / ${fmt(tot)}</small></h3>${bar(Math.min(1, tot ? n / tot : 0))}<div class="bk-ladder">${ladder}</div></div>`;
     const empty =
         page.dyn && !list.length
-            ? `<p class="card-sub center">${page.id === 'varieties' ? 'Croisez des plantes au labo : chaque variété créée a sa fiche ici.' : page.id === 'beers' ? 'Brassez une bière à la brasserie : elle aura sa fiche ici.' : page.id === 'perfumes' ? 'Composez un parfum à l’Atelier du Parfumeur : il aura sa fiche ici.' : page.id === 'confiseries' ? 'Façonnez une confiserie à l’Atelier Confiserie : elle aura sa fiche ici.' : 'Fixez une race à la station : elle aura sa fiche ici.'}</p>`
+            ? `<p class="card-sub center">${page.id === 'varieties' ? 'Croisez des plantes au labo : chaque variété créée a sa fiche ici.' : page.id === 'beers' ? 'Brassez une bière à la brasserie : elle aura sa fiche ici.' : page.id === 'perfumes' ? 'Composez un parfum à l’Atelier du Parfumeur : il aura sa fiche ici.' : page.id === 'confiseries' ? 'Façonnez une confiserie à l’Atelier Confiserie : il aura sa fiche ici.' : 'Fixez une race à la station : elle aura sa fiche ici.'}</p>`
             : '';
     // les entrées encore inconnues : les 9 premières seulement, le reste est compté
     let shownUnknown = 0,
@@ -156,9 +163,10 @@ function collection(o) {
 
 // la fiche d'une entrée
 defineSheet('bookEntry', {
+    static: true,
     title: o => {
         const i = G.entryInfo(o.key);
-        return i ? i.e.name : 'Fiche';
+        return i ? esc(i.e.name) : 'Fiche';
     },
     render(o) {
         const i = G.entryInfo(o.key);

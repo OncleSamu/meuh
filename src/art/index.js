@@ -51,7 +51,6 @@ import './peche/poissons-etang.js';
 import './nature/foret-mine.js';
 import './verger/outils.js';
 import './verger/vivant.js';
-import './verger/bois.js';
 import './comptoir/cave.js';
 import './animaux/nouveaux.js';
 import './animaux/produits.js';
@@ -89,7 +88,6 @@ import './verger/contrees.js';
 
 // --- 4. Ajouts tardifs et retouches prioritaires (passent en dernier) ---
 import './retouches/fromages.js';
-import './miel/cire.js';
 import './cuisine/pizzeria.js';
 import './cuisine/dernieres.js';
 import './miel/miels.js';
@@ -126,9 +124,20 @@ import './retouches/artisan-phase3.js';
 import './retouches/artisan-phase4.js';
 import './retouches/artisan-phase5.js';
 
+const sprCache = new Map();
+const memoSpr = (key, fn) => {
+    let s = sprCache.get(key);
+    if (s === undefined) {
+        s = fn();
+        sprCache.set(key, s);
+    }
+    return s;
+};
+
 export const SPR = {
     farmhouse(l, roof) {
-        return svg(farmhouseArt(Math.max(0, Math.min(6, l)), roof), '0 0 64 64', 'farmhouse');
+        const cl = Math.max(0, Math.min(6, l));
+        return memoSpr(`fh:${cl}:${roof || ''}`, () => svg(farmhouseArt(cl, roof), '0 0 64 64', 'farmhouse'));
     },
     plant(id, stage) {
         const d = ITEMS[id];
@@ -168,18 +177,20 @@ export const SPR = {
         return svg(people[id] ? people[id]() : habitantArt(id), '0 0 64 64', 'villager');
     },
     truck() {
-        return svg(truck(), '0 0 120 64', 'truck-spr');
+        return memoSpr('truck', () => svg(truck(), '0 0 120 64', 'truck-spr'));
     },
     loco() {
-        return svg(loco(), '0 0 64 64', 'loco-spr');
+        return memoSpr('loco', () => svg(loco(), '0 0 64 64', 'loco-spr'));
     },
     wagon(c) {
-        return svg(wagon(c), '0 0 64 64', 'wagon-spr');
+        return memoSpr(`wagon:${c || ''}`, () => svg(wagon(c), '0 0 64 64', 'wagon-spr'));
     },
     balloon(a = '#e8364b', b = '#ffd23f') {
-        return svg(balloon2(a, b), '0 0 64 80', 'balloon-spr');
+        return memoSpr(`balloon:${a}|${b}`, () => svg(balloon2(a, b), '0 0 64 80', 'balloon-spr'));
     },
-    building,
+    building(id, st = 2) {
+        return memoSpr(`bld:${id}:${st}`, () => building(id, st));
+    },
     // les arbres se montrent en arbre, les graines en produit
     seed(id) {
         return ITEMS[id].type === 'tree' ? svg(tree(id, 2)) : svg(items[id]());

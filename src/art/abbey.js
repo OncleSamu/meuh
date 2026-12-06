@@ -1,30 +1,7 @@
 // L'abbaye (1.6) : l'orge, les malts, la malterie, les bâtiments, la carte, Frère Hugues et Agnès, et les bières.
 import { meadSvg } from './miel/hydromel.js';
 import {
-    BLD,
-    KINDS,
-    C,
-    E,
-    F,
-    FC,
-    G,
-    GL,
-    HL,
-    L,
-    P,
-    R,
-    SHADOW,
-    leaf,
-    mound,
-    stem,
-    sub,
-    svg,
-    items,
-    machines,
-    people,
-    ui,
-    youngExtra,
-    readyExtra,
+    BLD, KINDS, C, E, F, FC, G, GL, HL, L, P, R, SHADOW, leaf, mound, sub, svg, items, machines, people, ui, youngExtra, readyExtra,
 } from './kit.js';
 import { bust, face } from './people.js';
 import { house2 } from './buildings2.js';
@@ -46,7 +23,6 @@ const ear = (x, y, s = 1, rot = 0, c = BARLEY) => {
     return o + '</g>';
 };
 const RAW = {
-    barley: () => SHADOW(32, 58, 16, 3) + ear(24, 38, 1, -14) + ear(40, 38, 1, 14) + ear(32, 32, 1.1, 0) + L('M22 52 Q32 56 42 52', 2.6, '#d9a066'),
 };
 // un sac de jute ouvert sur des grains de malt, plus ou moins grillés
 const maltSack = c =>
@@ -80,15 +56,6 @@ Object.assign(youngExtra, {
     barley: () => mound() + [24, 32, 40].map((x, k) => leaf(x, 56, 18, -100 + k * 10, k % 2 ? GL : G, 0.18)).join(''),
 });
 Object.assign(readyExtra, {
-    barley: () =>
-        mound() +
-        [20, 28, 36, 44]
-            .map(
-                (x, k) =>
-                    stem(`M${x} 56 Q${x - 2} 40 ${x + (k % 2 ? 2 : -2)} 26`, '#c9a040', 1.2) +
-                    ear(x + (k % 2 ? 2 : -2), 20 + (k % 2) * 3, 0.62, k % 2 ? 12 : -12),
-            )
-            .join(''),
 });
 
 // ======================= la malterie =======================

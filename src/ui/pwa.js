@@ -68,16 +68,5 @@ export function setupPwa() {
         installPrompt = null;
         toast('Meuh est installé sur votre appareil !', ['ui', 'check']);
     });
-    for (const [name, content] of [
-        ['apple-mobile-web-app-capable', 'yes'],
-        ['mobile-web-app-capable', 'yes'],
-        ['apple-mobile-web-app-status-bar-style', 'default'],
-        ['apple-mobile-web-app-title', 'Meuh'],
-    ]) {
-        const m = document.createElement('meta');
-        m.name = name;
-        m.content = content;
-        document.head.appendChild(m);
-    }
     registerWorker();
 }

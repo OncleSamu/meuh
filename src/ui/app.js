@@ -1,6 +1,6 @@
 // La coque de l'application : en-tête, onglets, volets, barre d'outils, rafraîchissement et sauvegarde.
 import { frenchSpaces } from './typo.js';
-import { state, writeSave, getStore, BACKUP_KEY } from '../core/state.js';
+import { state, writeSave, getStore, getLastSavedJson, BACKUP_KEY } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view, setView } from '../core/view.js';
 import { fmt, fmtK, formatDuration } from '../core/format.js';
@@ -19,7 +19,7 @@ import { COMICE, FAIR } from '../data/elevage.js';
 import { NMARKET } from '../data/commerce.js';
 import { MAX_LEVEL } from '../data/progress.js';
 import * as G from '../systems/index.js';
-import { $$, byId, patch, setupActions, afterAction, actions } from './dom.js';
+import { $$, byId, patch, setupActions, afterAction, actions, QUIET } from './dom.js';
 import { ico, parts } from './icons.js';
 import { segmented, dot, tabDot } from './kit.js';
 import { render as renderSheets, openSheet, anySheet, closeSheet } from './sheets.js';
@@ -304,7 +304,7 @@ function renderSubnav() {
     const prevSeg = el.querySelector('.strip > .seg');
     const prevScroll = prevSeg ? prevSeg.scrollLeft : null;
     // 1.73 : chaque volet garde son nom ; s'ils ne tiennent pas, la bande défile et le volet ouvert se centre
-    patch(
+    const subChanged = patch(
         el,
         `<div class="subnav-row${subs.length > 2 ? ' strip' : ''}${subs.length >= 4 ? ' stack' : ''}">` +
             segmented(
@@ -328,6 +328,7 @@ function renderSubnav() {
     );
     // 1.74.4 : on ne recentre que quand le volet change, pas à chaque rafraîchissement (on peut faire défiler la bande)
     const key = `${t.id}/${ui.sub[t.id]}`;
+    if (!subChanged && centered === key) return;
     const seg = el.querySelector('.strip > .seg');
     const on = el.querySelector('.strip .seg > button.on');
     if (on && centered !== key) {
@@ -364,6 +365,12 @@ let started = false;
 
 export function refresh(fromTick = false) {
     if (!started) return;
+    // Quand un tiroir modal couvre l'écran, les ticks de fond n'ont pas besoin de recalculer la vue dessous
+    if (fromTick && anySheet()) {
+        renderSheets({ fromTick: true });
+        live();
+        return;
+    }
     ui.todo = todoList();
     ui.counts = todoCounts(ui.todo);
     setView({ tab: ui.tab, sub: ui.sub[ui.tab] || '' });
@@ -391,12 +398,16 @@ export function refresh(fromTick = false) {
 
 // ---------------- ce qui bouge chaque seconde sans tout redessiner ----------------
 const LIVE = {};
+const LIVE_TXT = {};
 export const defineLive = (kind, fn) => (LIVE[kind] = fn);
+export const defineLiveText = (kind, fn) => (LIVE_TXT[kind] = fn);
 
 export function live() {
     const t = now();
     let expired = false;
-    const roots = document.querySelectorAll('.view.on, #sheets > .sheet-wrap:not(.under):not(.out)');
+    const roots = anySheet()
+        ? document.querySelectorAll('#sheets > .sheet-wrap:not(.under):not(.out)')
+        : document.querySelectorAll('.view.on');
     for (const root of roots) {
         root.querySelectorAll('[data-until]').forEach(el => {
             const left = (+el.dataset.until - t) / 1000;
@@ -409,13 +420,22 @@ export function live() {
             const txt = frenchSpaces(formatDuration(Math.max(0, left)));
             if (el.textContent !== txt) el.textContent = txt;
         });
+        root.querySelectorAll('[data-live-t]').forEach(el => {
+            const [kind, ...args] = el.dataset.liveT.split(':');
+            const fn = LIVE_TXT[kind];
+            if (!fn) return;
+            const left = fn(...args);
+            if (left === undefined || left === null) return;
+            const txt = frenchSpaces(formatDuration(Math.max(0, left)));
+            if (el.textContent !== txt) el.textContent = txt;
+        });
         root.querySelectorAll('[data-live]').forEach(el => {
             const [kind, ...args] = el.dataset.live.split(':');
             const fn = LIVE[kind];
             if (!fn) return;
             const p = fn(...args);
             const i = el.firstElementChild;
-            if (i && p !== undefined && p !== null) i.style.width = `${(Math.max(0, Math.min(1, p)) * 100).toFixed(1)}%`;
+            if (i && p !== undefined && p !== null) i.style.transform = `scaleX(${Math.max(0, Math.min(1, p)).toFixed(3)})`;
         });
     }
     const clk = byId('farm-clock-txt');
@@ -465,7 +485,7 @@ export function saveNow() {
         return;
     }
     saveWarned = false;
-    G.pushBackup();
+    G.pushBackup(false, getLastSavedJson());
     if (hadUserMod) G.cloudMarkLocalMod();
 }
 let saveWarned = false;
@@ -549,8 +569,16 @@ export function setupApp() {
         save(!NAV_ACTS.has(name));
     });
     actions({
-        go: (el, d) => go(d.path, { ...d }), // une copie : le dataset du bouton transforme tout en texte
-        sub: (el, d) => go(`${ui.tab}/${d.v}`),
+        go: (el, d) => {
+            go(d.path, { ...d }); // une copie : le dataset du bouton transforme tout en texte
+            save(false);
+            return QUIET;
+        },
+        sub: (el, d) => {
+            go(`${ui.tab}/${d.v}`);
+            save(false);
+            return QUIET;
+        },
         // 1.73 : les astuces grises se ferment d'un « Compris »
         hintHide: (el, d) => {
             state.settings.hints = state.settings.hints || {};
@@ -559,12 +587,16 @@ export function setupApp() {
         hintsReset: () => {
             state.settings.hints = {};
         },
-        open: (el, d) => openSheet(d.sheet, { ...d }),
+        open: (el, d) => {
+            openSheet(d.sheet, { ...d });
+            return QUIET;
+        },
         // sur téléphone, le « clic » qui suit le geste d'ouverture tombe sur le fond de la fenêtre qui vient de s'ouvrir : on l'ignore
         sheetClose: el => {
             const w = el && el.closest && el.closest('.sheet-wrap');
-            if (el && el.classList && el.classList.contains('sheet-back') && w && performance.now() - (w._t || 0) < 450) return;
+            if (el && el.classList && el.classList.contains('sheet-back') && w && performance.now() - (w._t || 0) < 450) return QUIET;
             closeSheet();
+            return QUIET;
         },
         momentOk: () => closeMoment(),
         undoSale: () => {
@@ -575,6 +607,9 @@ export function setupApp() {
     on('toast', toast);
     on('sale', showUndo);
     on('tool', () => toolbarRender());
+    on('sheetClosed', () => {
+        if (!anySheet()) refresh();
+    });
     on('reset', () => {
         ui.sel = {};
         go('farm/field');
@@ -582,9 +617,7 @@ export function setupApp() {
     document.addEventListener('keydown', handleKey);
     document.addEventListener('visibilitychange', () => {
         setView({ hidden: document.hidden });
-        if (document.hidden) saveNow();
     });
-    window.addEventListener('pagehide', saveNow);
     matchMedia(WIDE).addEventListener('change', applyWide);
     setView({ wide: matchMedia(WIDE).matches });
     document.body.classList.toggle('wide', view.wide);

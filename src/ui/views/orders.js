@@ -12,7 +12,7 @@ import { PLANT_TRAITS } from '../../data/genetics.js';
 import { blocks, actions, esc } from '../dom.js';
 import { ITEMS } from '../../data/items.js';
 import { ORDER_STREAK } from '../../data/commerce.js';
-import { ico, art, SPR, qStar } from '../icons.js';
+import { ico, art, artImg, SPR, qStar } from '../icons.js';
 import { btn, bar, timer, tip15, segmented } from '../kit.js';
 import { defineView, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
@@ -73,8 +73,8 @@ function boardHtml() {
         .map((q, i) => {
             if (!G.isOpen(q)) return `<div class="ticket empty">${ico(['ui', 'clock'])}${timer(q.wait)}</div>`;
             const ready = G.checkQuestReady(q);
-            return `<button class="ticket${ready ? ' ready' : ''}${q.pinned ? ' pinned' : ''}${q.goldOrder ? ' gold-order' : ''}" data-act="open" data-sheet="order" data-i="${i}" data-anchor="order:${i}">${q.pinned ? `<i class="t-pin">${art('ui', 'pin')}</i>` : ''}${q.goldOrder ? `<i class="t-gold" title="Commande dorée">${art('ui', 'star')}</i>` : ''}
-                <span class="t-who">${art('villager', q.vid)}</span>
+            return `<button class="ticket${ready ? ' ready' : ''}${q.pinned ? ' pinned' : ''}${q.goldOrder ? ' gold-order' : ''}" data-act="open" data-sheet="order" data-i="${i}" data-anchor="order:${i}">${q.pinned ? `<i class="t-pin">${artImg('ui', 'pin')}</i>` : ''}${q.goldOrder ? `<i class="t-gold" title="Commande dorée">${artImg('ui', 'star')}</i>` : ''}
+                <span class="t-who">${artImg('villager', q.vid)}</span>
                 <span class="t-items">${q.items.map(x => `<span class="${G.itemHave(x) >= x.qty ? 'ok' : ''}">${ico(['item', x.id])}${x.q ? qStar(x.q) : ''}<b>${x.qty}</b></span>`).join('')}</span>
                 <span class="t-rew">${fmt(q.gold)}${ico(['ui', 'coin'])}${q.mat ? ico(['item', q.mat]) : ''}</span>
             </button>`;
@@ -100,7 +100,7 @@ function detail(i) {
     const v = VILLAGERS[q.vid];
     const ok = G.checkQuestReady(q);
     return `<div class="card order-detail${q.goldOrder ? ' gold-detail' : ''}">
-        <div class="card-head"><div class="avatar sm">${art('villager', q.vid)}</div><div class="card-main"><div class="card-title">${v.name}${q.goldOrder ? ' <span class="gold-pill">Commande dorée</span>' : ''}</div><div class="card-sub">${q.goldOrder ? 'Qualité exigée · prime +45 % pièces, +35 % XP et +1 amitié' : v.role}</div></div></div>
+        <div class="card-head"><div class="avatar sm">${artImg('villager', q.vid)}</div><div class="card-main"><div class="card-title">${v.name}${q.goldOrder ? ' <span class="gold-pill">Commande dorée</span>' : ''}</div><div class="card-sub">${q.goldOrder ? 'Qualité exigée · prime +45 % pièces, +35 % XP et +1 amitié' : v.role}</div></div></div>
         <div class="olines">${q.items.map(x => itemLine(x, G.itemHave(x))).join('')}</div>
         <div class="od-foot">${rewardHtml(q.gold, q.xp, q.mat ? [q.mat] : [])}</div>
         <div class="row-btns">${btn(q.pinned ? 'Détacher' : 'Épingler', { act: 'pin', data: { i }, size: 'sm', icon: ['ui', 'pin'], cls: q.pinned ? 'on' : '' })}${!ok && G.canPlanOrder('quest', i) ? btn('Planifier', { act: 'planOrder', data: { kind: 'quest', ref: i }, size: 'sm', kind: 'gold', icon: ['ui', 'loop'] }) : ''}${btn('Jeter', { act: 'trash', data: { i }, size: 'sm', icon: ['ui', 'shovel'] })}${btn('Livrer', { act: 'deliver', data: { i }, kind: ok ? 'green' : '', disabled: !ok, anchor: 'deliver' })}</div>
@@ -179,8 +179,8 @@ function train() {
                         ? `<button class="wagon-load go" data-act="epGoAtelier" aria-label="${esc(G.epReqTxt(sl.ep))}">${ico(['ui', 'epicerie'])}<b>×${sl.qty}</b>${G.epReqTag(sl.ep) ? `<i class="wagon-tag">${esc(G.epReqTag(sl.ep))}</i>` : ''}</button>`
                         : `<button class="wagon-load go" data-act="produce" data-id="${sl.id}" aria-label="Aller produire">${ico(['item', sl.id])}<b>×${sl.qty}</b></button>`;
             return `<div class="wagon${sl.loaded ? ' loaded' : ''}" data-anchor="wagon:${k}">
-                ${sl.loaded ? `<div class="wagon-load"><div class="crate">${art('ui', 'crate')}</div></div>` : goBtn}
-                <div class="wagon-spr">${SPR.wagon(WAGON_COLORS[k])}</div>
+                ${sl.loaded ? `<div class="wagon-load"><div class="crate">${artImg('ui', 'crate')}</div></div>` : goBtn}
+                <div class="wagon-spr">${artImg('wagon', WAGON_COLORS[k])}</div>
                 <div class="wagon-info">${
                     sl.loaded
                         ? ico(['ui', 'check'])
@@ -191,7 +191,7 @@ function train() {
         .join('');
     return `<div class="card truck-card here">
         <div class="card-head"><div class="card-main"><div class="card-title">Train de marchandises</div></div><span class="timer-pill">${ico(['ui', 'clock'])}${timer(t.expiresAt)}</span></div>
-        <div class="rails"><div class="train-row">${wagons}<div class="loco">${SPR.loco()}</div></div></div>
+        <div class="rails"><div class="train-row">${wagons}<div class="loco">${artImg('loco', '')}</div></div></div>
         <div class="truck-reward"><span>Train complet : bonus</span>${rewardHtml(t.gold, t.xp)}${ico(['ui', 'barn'])}${G.canPlanOrder('train') ? btn('Planifier', { act: 'planOrder', data: { kind: 'train' }, size: 'sm', kind: 'gold', icon: ['ui', 'loop'] }) : ''}${btn('Faire partir', { act: 'dismissTrain', size: 'sm', kind: 'ghost' })}</div>
     </div>`;
 }
@@ -293,9 +293,9 @@ function mamieCard() {
                     : btn('Produire', { act: 'mamieGo', data: { id: d.id, i: mi }, size: 'sm' })
           }${planBtn}</div>`
         : `<div class="md-btns">${btn(`Donner ${fmt(Math.min(can, 1))}`, { act: 'mamieGive', data: { n: 1 }, size: 'sm' })}${can > 1 ? btn(`Donner ${fmt(can)}`, { act: 'mamieGive', data: { n: can }, kind: 'green', size: 'sm' }) : ''}${planBtn}</div>`;
-    const pic = d.perf && G.perfumeOf(d.pid) ? perfumeSvg(G.perfumeOf(d.pid)) : art(d.icon[0], d.icon[1]);
+    const pic = d.perf && G.perfumeOf(d.pid) ? perfumeSvg(G.perfumeOf(d.pid)) : artImg(d.icon[0], d.icon[1]);
     return `<div class="card mamie-dish">
-        <span class="md-av">${art('villager', 'odette')}</span>
+        <span class="md-av">${artImg('villager', 'odette')}</span>
         <span class="md-art">${pic}</span>
         <span class="card-main"><span class="card-title">${esc(d.name)}</span>
         <small class="card-sub">« Apporte-moi ça cette semaine ! » · environ ${fmt(Math.round(unit))}${ico(['ui', 'coin'])} pièce (+${pct} %), payé tout de suite · encore ${days} jour${days > 1 ? 's' : ''}<br>${made ? `« Tu m’en as déjà donné <b>${fmt(made)}</b> ! »` : '« Tu ne m’en as pas encore donné… »'} · ${fmt(have)} en stock</small>${act}</span>

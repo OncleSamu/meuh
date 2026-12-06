@@ -927,6 +927,7 @@ export const vdefMult = v => (!v ? 1 : v.kind === 'race' ? raceMult(v) : v.kind 
 export function dropVarRanks(base, got) {
     const G = state.genetics;
     const list = varsOfBase(base).sort((x, y) => gainOf(x) - gainOf(y));
+    const dropped = [];
     for (let r = 0; r <= 4; r++) {
         let left = got[r] || 0;
         for (const vid of list) {
@@ -935,9 +936,11 @@ export function dropVarRanks(base, got) {
             if (!t) continue;
             G.stock[vid] -= t;
             if (r) varQual(vid)[QK[r]] -= t;
+            dropped.push([vid, r, t]);
             left -= t;
         }
     }
+    return dropped;
 }
 
 // les produits de variété font partie du stock de l'espèce : quand le stock baisse, ils partent en dernier.

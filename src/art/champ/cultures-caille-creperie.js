@@ -1,5 +1,5 @@
 // 1.5 : six cultures, quatre arbres, la caille, la crêperie et leurs recettes.
-import { C, E, F, FC, FE, G, GD, GL, HL, L, P, R, SHADOW, leaf, mound, stem, sub, items, animals, machines, youngExtra, readyExtra, tart } from '../kit.js';
+import { C, E, F, FC, FE, G, GL, HL, L, P, R, SHADOW, leaf, mound, stem, sub, items, animals, machines, youngExtra, readyExtra, tart } from '../kit.js';
 import { FRUIT_COL, fruitExtra } from '../plants.js';
 import { plate, bowl, jar, coupe, scoop, juiceB, steamF, woodBoard, oil, cup, tallGlass } from '../items2.js';
 import { eye } from '../animals.js';
@@ -12,14 +12,6 @@ const spinLeaf = (x, y, s, rot, c = '#3f8a3a') =>
     L('M0 -2 L0 -24 M0 -10 L-6 -16 M0 -10 L6 -16 M0 -18 L-4 -22 M0 -18 L4 -22', 1, 'rgba(255,255,255,.45)') +
     `</g>`;
 // un concombre, rayé et piqué de petits points
-const cuke = (x, y, s, rot = 0) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
-    P('M-22 -2 Q-22 -8 -14 -8 L16 -8 Q24 -8 24 0 Q24 8 16 8 L-14 8 Q-22 8 -22 2Z', '#3f8a3a', 2.2) +
-    L('M-16 -3 L18 -3 M-16 3 L18 3', 1.2, '#7ab84a') +
-    [-12, -4, 4, 12].map(xx => FC(xx, -5, 0.8, '#d8ecb0') + FC(xx + 3, 5, 0.8, '#d8ecb0')).join('') +
-    R(-26, -2, 5, 4, 1.5, '#a8793a', 1.4) +
-    HL(-4, -5, 8, 1.2, 0, 0.45) +
-    `</g>`;
 // une tige de rhubarbe, rouge dégradé vers le vert, sa grande feuille
 const rhubarbStalk = (x, y, s, rot = 0) =>
     `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
@@ -148,51 +140,12 @@ const sugarDust = (list, c = '#ffffff') => list.map(([x, y]) => FC(x, y, 0.9, c)
 // ======================= les produits bruts =======================
 const RAW = {
     // les épinards : une poignée de feuilles
-    spinach: () =>
-        SHADOW(32, 57, 20, 3) +
-        spinLeaf(22, 54, 0.95, -35, '#3f8a3a') +
-        spinLeaf(42, 54, 0.95, 35, '#3f8a3a') +
-        spinLeaf(32, 56, 1.1, 0, '#4f9a42') +
-        L('M24 56 L32 58 L40 56', 2, '#8fbf5a'),
     // le concombre : un long, un petit, une rondelle
-    cucumber: () =>
-        SHADOW(32, 57, 24, 3) +
-        cuke(30, 38, 1, -25) +
-        C(46, 50, 7, '#3f8a3a', 2) +
-        C(46, 50, 5.4, '#e8f6c8', 0.8) +
-        [0, 72, 144, 216, 288].map(a => FC(46 + 2.6 * Math.cos((a * Math.PI) / 180), 50 + 2.6 * Math.sin((a * Math.PI) / 180), 0.8, '#b8d88a')).join(''),
     // la rhubarbe : trois tiges nouées, une feuille
-    rhubarb: () =>
-        SHADOW(32, 58, 20, 3) +
-        P('M31 26 Q14 12 24 4 Q36 -1 41 10 Q44 20 35 27Z', '#5fa040', 2) +
-        L('M33 25 Q31 14 29 8 M31 17 L25 12 M32 19 L38 13', 1, 'rgba(255,255,255,.4)') +
-        rhubarbStalk(26, 58, 0.9, -12) +
-        rhubarbStalk(32, 58, 0.95, 0) +
-        rhubarbStalk(38, 58, 0.9, 12) +
-        L('M24 48 Q32 52 40 48', 2.6, '#d9a066'),
     // les framboises : trois belles framboises sur leur feuille
-    raspberry: () => SHADOW(32, 58, 22, 3) + raspLeaf(32, 50, 1.25, -60) + rasp(20, 40, 1.15, -12) + rasp(43, 41, 1.15, 14) + rasp(31, 30, 1.2, 0),
     // le sarrasin : un épi de grains bruns et quelques fleurs blanches
-    buckwheat: () => {
-        let o = SHADOW(32, 58, 18, 3) + stem('M32 58 Q30 40 32 14', '#b8483a', 1.8);
-        [
-            [26, 20],
-            [38, 22],
-            [24, 30],
-            [40, 32],
-            [27, 40],
-            [37, 42],
-            [32, 12],
-        ].forEach(([x, y], k) => (o += k % 3 === 2 ? C(x, y, 3, '#fffaf0', 1.4) + FC(x, y, 1, '#f2a0a0') : bwSeed(x, y, 3.4)));
-        return o + leaf(32, 48, 12, -150, G, 0.5) + leaf(32, 46, 12, -30, GL, 0.5);
-    },
     // le piment d'Espelette : une petite guirlande de trois piments
     espelette: () => SHADOW(32, 58, 20, 3) + L('M12 8 Q32 16 52 8', 2, '#c9a96e') + chili(20, 30, 1, 20) + chili(32, 34, 1.1, 0) + chili(44, 30, 1, -20),
-    lemon: () => SHADOW(32, 57, 22, 3) + lemonFruit(28, 40, 1.15, -15) + lemonHalf(46, 46, 9) + leaf(30, 28, 12, -60, G, 0.45),
-    hazelnut: () =>
-        SHADOW(32, 57, 20, 3) + hazel(22, 44, 1, -15) + hazel(40, 46, 1, 15) + hazel(31, 32, 0.95, 0) + P('M14 28 Q24 14 36 18 Q30 28 14 28Z', '#8fbf5a', 1.6),
-    almond: () => SHADOW(32, 57, 20, 3) + almondNut(22, 42, 1, -25) + almondNut(42, 42, 1, 25) + almondNut(32, 36, 1.05, 0, '#d89a62'),
-    quince: () => SHADOW(32, 58, 18, 3) + quinceFruit(32, 38, 1.35),
     // les œufs de caille, dans leur boîte en carton
     quailEgg: () =>
         SHADOW(32, 57, 24, 3) +
@@ -216,58 +169,6 @@ Object.assign(youngExtra, {
     espelette: () => sprout('#4f9a3a') + stem('M32 54 L32 40', G, 1.4),
 });
 Object.assign(readyExtra, {
-    spinach: () => mound() + [-50, -25, 0, 25, 50].map((a, k) => spinLeaf(32 + a / 8, 56, 0.72, a, k % 2 ? '#4f9a42' : '#3f8a3a')).join(''),
-    cucumber: () =>
-        mound() +
-        L('M22 56 L22 12 M42 56 L42 12 M20 14 L44 14', 2.4, '#a8793a') +
-        L('M24 56 Q18 40 26 30 Q34 20 28 12 M40 56 Q46 40 38 30', 2, GD) +
-        leaf(24, 40, 11, -150, G, 0.55) +
-        leaf(40, 34, 11, -30, GL, 0.55) +
-        leaf(30, 22, 10, -100, G, 0.55) +
-        cuke(28, 34, 0.42, 80) +
-        cuke(38, 44, 0.42, 95) +
-        C(34, 18, 2.4, '#ffd23f', 1.2),
-    rhubarb: () =>
-        mound() +
-        rhubarbStalk(24, 56, 0.85, -20) +
-        rhubarbStalk(32, 56, 0.9, 0) +
-        rhubarbStalk(40, 56, 0.85, 20) +
-        P('M14 26 Q6 8 22 6 Q32 4 30 22Z', '#5fa040', 2) +
-        P('M50 26 Q58 8 42 6 Q32 4 34 22Z', '#4f9a3a', 2) +
-        P('M24 22 Q22 6 32 4 Q42 6 40 22Z', '#6cb04a', 2),
-    raspberry: () =>
-        mound() +
-        stem('M24 56 Q20 34 26 12', '#8a5a3a', 1.6) +
-        stem('M40 56 Q44 34 38 12', '#8a5a3a', 1.6) +
-        raspLeaf(22, 40, 0.5, -60) +
-        raspLeaf(42, 38, 0.5, 60) +
-        raspLeaf(26, 22, 0.45, -50) +
-        raspLeaf(38, 20, 0.45, 50) +
-        rasp(19, 30, 0.55, 15) +
-        rasp(45, 28, 0.55, -15) +
-        rasp(30, 16, 0.5, 10) +
-        rasp(34, 40, 0.5, -10),
-    buckwheat: () =>
-        mound() +
-        [22, 30, 38, 44]
-            .map(
-                (x, k) =>
-                    stem(`M${x} 56 Q${x - 2} 36 ${x} ${18 + (k % 2) * 4}`, '#b8483a', 1.4) +
-                    leaf(x, 44, 7, k % 2 ? -30 : -150, G, 0.5) +
-                    [0, 4, 8].map(d => C(x + (d === 4 ? 2.4 : -1.6), 16 + (k % 2) * 4 + d, 2.4, d === 8 ? '#f2a0a0' : '#fffaf0', 1.1)).join(''),
-            )
-            .join(''),
-    espelette: () =>
-        mound() +
-        stem('M32 56 L32 18', '#4f9a3a', 2) +
-        leaf(32, 46, 12, -150, G, 0.45) +
-        leaf(32, 40, 12, -30, GL, 0.45) +
-        leaf(32, 26, 10, -150, G, 0.45) +
-        leaf(32, 22, 10, -30, G, 0.45) +
-        chili(24, 40, 0.55, 15) +
-        chili(40, 36, 0.55, -15) +
-        chili(28, 26, 0.5, 10) +
-        chili(38, 22, 0.5, -10),
 });
 
 // les fruits sur l'arbre
@@ -492,6 +393,45 @@ const MACH = () => ({
 // ======================= l'enregistrement =======================
 Object.assign(items, RAW);
 let rec = null;
-Object.keys(RECIPES_ART()).forEach(k => (items[k] = () => (rec = rec || RECIPES_ART())[k]));
+const REC_KEYS = [
+    'buckwheatFlour',
+    'sobacha',
+    'buckwheatSalad',
+    'tzatziki',
+    'gazpacho',
+    'quailSalad',
+    'raspberrySorbet',
+    'hazelnutIce',
+    'lemonade',
+    'almondMilk',
+    'raspberryLiqueur',
+    'limoncello',
+    'quinceRatafia',
+    'rhubarbCompote',
+    'pickles',
+    'piperade',
+    'quinceJelly',
+    'rhubarbJam',
+    'rhubarbTart',
+    'spinachQuiche',
+    'lemonTart',
+    'galetteRois',
+    'espelettePowder',
+    'quincePaste',
+    'espeletteHam',
+    'hazelnutSpread',
+    'praline',
+    'chocAlmonds',
+    'hazelnutOil',
+    'smokedQuailEggs',
+    'galetteComplete',
+    'spinachGalette',
+    'quailGalette',
+    'lemonCrepe',
+    'raspberryCrepe',
+    'spreadCrepe',
+    'calvadosCrepe',
+];
+REC_KEYS.forEach(k => (items[k] = () => (rec = rec || RECIPES_ART())[k]));
 let mach = null;
-Object.keys(MACH()).forEach(k => (machines[k] = () => (mach = mach || MACH())[k]));
+['crepery'].forEach(k => (machines[k] = () => (mach = mach || MACH())[k]));

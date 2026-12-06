@@ -4,7 +4,7 @@ import { state, scaleLvl, lvOk, skill } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
 import { fmt } from '../core/format.js';
-import { emit, toast, sfx, buzz, float, squish } from '../core/bus.js';
+import { emit, on, toast, sfx, buzz, float, squish } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { ANIMALS } from '../data/animals.js';
 import { MACHINES } from '../data/machines.js';
@@ -21,7 +21,7 @@ import { isLocked } from './stall.js';
 import { challengeOn } from './prestige.js';
 import { hasMachine, newMachine } from './workshop.js';
 import { newAnimal } from './animals.js';
-import { plainRanks, dropVarRanks } from './genetics.js';
+import { plainRanks, dropVarRanks, giveVarRank } from './genetics.js';
 import { tip } from './tips.js';
 import { defiNeed } from './defis.js';
 import { talentPrice } from './friends.js';
@@ -108,13 +108,14 @@ export function sellBatch(id, n, apply, dealer) {
             if (!dealer) f = Math.max(Math.min(f, floor), f - drop);
         }
     const sold = take.d + take.p + take.g + take.s + take.n;
+    let droppedVars = null;
     if (apply) {
         q.d -= take.d;
         q.p -= take.p;
         q.g -= take.g;
         q.s -= take.s;
         state.inventory[id] -= sold;
-        if (state.genetics && fromVar.some(Boolean)) dropVarRanks(id, fromVar);
+        if (state.genetics && fromVar.some(Boolean)) droppedVars = dropVarRanks(id, fromVar);
         if (!dealer) {
             state.income.market += gain;
             state.sold[id] = (state.sold[id] || 0) + gain;
@@ -122,7 +123,7 @@ export function sellBatch(id, n, apply, dealer) {
             eventProgress('sell', null, gain);
         }
     }
-    return { gain, sold, take };
+    return { gain, sold, take, droppedVars };
 }
 
 export function pickHot() {
@@ -207,7 +208,7 @@ export function sellItem(id, qty, at) {
     if (!have || !ITEMS[id].sell) return false;
     const f0 = state.market.f[id];
     const r = sellBatch(id, qty || have, true);
-    rememberSale([{ id, take: r.take, gain: r.gain, f0 }]);
+    rememberSale([{ id, take: r.take, gain: r.gain, f0, droppedVars: r.droppedVars }]);
     sfx('click');
     buzz(8);
     earn(r.gain, at);
@@ -259,7 +260,7 @@ export function sellAll(at, filterFn) {
         const f0 = state.market.f[k];
         const r = sellBatch(k, n, true);
         total += r.gain;
-        parts.push({ id: k, take: r.take, gain: r.gain, f0 });
+        parts.push({ id: k, take: r.take, gain: r.gain, f0, droppedVars: r.droppedVars });
     });
     if (parts.length) rememberSale(parts);
     if (!total) {
@@ -276,6 +277,9 @@ export function sellAll(at, filterFn) {
 const takeSum = t => (t.d || 0) + (t.p || 0) + t.g + t.s + t.n;
 // ---------------- annuler une vente (5 secondes) ----------------
 let lastSale = null;
+on('reset', () => {
+    lastSale = null;
+});
 export const pendingSale = () => (lastSale && now() - lastSale.at < UNDO_MS ? lastSale : null);
 
 export function rememberSale(parts) {
@@ -302,6 +306,7 @@ export function undoSale() {
         q.p += p.take.p || 0;
         q.g += p.take.g;
         q.s += p.take.s;
+        if (state.genetics && p.droppedVars) for (const [vid, r, cnt] of p.droppedVars) giveVarRank(vid, r, cnt);
         if (p.f0 === undefined) delete state.market.f[p.id];
         else state.market.f[p.id] = p.f0;
         state.sold[p.id] = Math.max(0, (state.sold[p.id] || 0) - p.gain);
@@ -339,17 +344,27 @@ export function matMissing(m) {
 
 // ---------------- le magasin ----------------
 export const shopDef = (type, id) => (type === 'animal' ? ANIMALS[id] : type === 'machine' ? MACHINES[id] : type === 'placedeco' ? DECOS[id] : ITEMS[id]);
+const unitBuyQty = (type, qty) => {
+    if (type === 'animal' || type === 'machine' || type === 'placedeco') return 1;
+    const n = Math.floor(Number(qty));
+    return Number.isFinite(n) && n >= 1 ? n : 0;
+};
 
 // peut-on acheter (sans le dire) ?
 export function canBuy(type, id, qty = 1) {
+    const n = unitBuyQty(type, qty);
+    if (n < 1) return false;
     const d = shopDef(type, id);
     if (!d || !lvOk(d) || !storyOk(d)) return false;
     if (type === 'machine' && hasMachine(id)) return false;
     if (type === 'animal' && (challengeOn('noAnimals') || herdFull(id))) return false;
-    return state.money >= d.cost * qty && hasMats(matCost(type, id));
+    return state.money >= d.cost * n && hasMats(matCost(type, id));
 }
 
 export function buy(type, id, qty = 1, at) {
+    const n = unitBuyQty(type, qty);
+    if (n < 1) return false;
+    qty = n;
     const d = shopDef(type, id);
     if (!d || !lvOk(d) || !storyOk(d)) return false;
     if (type === 'machine' && hasMachine(id)) return false;

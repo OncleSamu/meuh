@@ -1,13 +1,8 @@
 // 1.53 : la cuisine du Grand Nord : les trois machines (poêle-four, chaudron de la taïga, sucrerie de baies) et leurs produits.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, items, machines, sack, bottle, sub } from '../kit.js';
-import { plate, bowl, jar, oil, steamF, woodBoard, wheel, scoop } from '../items2.js';
+import { plate, bowl, jar, oil, steamF, woodBoard, scoop } from '../items2.js';
 
-const RYE = '#6b4a2e',
-    RYED = '#4a3020',
-    CRUST = '#c88a4a',
-    CRUSTD = '#9a6428',
-    CREAM = '#fbf3dc',
-    SNOW = '#f2f7fb';
+const RYE = '#6b4a2e', RYED = '#4a3020', CRUSTD = '#9a6428', CREAM = '#fbf3dc', SNOW = '#f2f7fb';
 const dots = (list, r = 1.4, c = '#fff8e0') => list.map(([x, y]) => FC(x, y, r, c)).join('');
 const berries = (list, r, c, d) => list.map(([x, y]) => C(x, y, r, c, 1.2) + FC(x - r * 0.3, y - r * 0.3, r * 0.25, '#fff', 0.6)).join('') + (d || '');
 const pot = (fill, lid, ing) => jar(fill, lid, sub(ing, 22, 33, 20));
@@ -21,8 +16,6 @@ const loaf = (c, d, extra = '') =>
     F('M8 46 Q32 54 56 46 Q54 52 32 53 Q10 52 8 46Z', d, 0.55) +
     extra +
     HL(18, 34, 6, 2.2, -10, 0.4);
-const slash = (n = 3) =>
-    Array.from({ length: n }, (_, k) => L(`M${18 + k * 11} 33 Q${22 + k * 11} 38 ${19 + k * 11} 44`, 1.8, 'rgba(255,255,255,.55)')).join('');
 const seedsOn = (list, c = '#f6e8c4') => list.map(([x, y], k) => FE(x, y, 1.5, 0.8, c, 1, k * 40)).join('');
 // un bol de soupe fumant
 const soup = (fill, extra = '') => bowl(fill) + extra + steamF;
@@ -31,7 +24,6 @@ const D = {
     // dans les machines existantes
     ryeFlour: () => sack('#a89478', 'rye'),
     seaBuckthornOil: () => oil('#f0902a', 'seaBuckthorn'),
-    reindeerCheese: () => wheel({ rind: '#efe3c4', rindD: '#cdb98c', side: '#e0d0a4', paste: '#fbf3dc', pasteD: '#e8d9aa' }),
     grilledCheese: () =>
         SHADOW(32, 56, 26, 3) +
         R(8, 34, 48, 20, 6, '#f3e4b8', 2.4) +
@@ -46,9 +38,7 @@ const D = {
             4,
             '#f0a02a',
         ),
-    reindeerKefir: () => bottle('#fffdf4', 'reindeerMilk', '#eef8ff', '#8a7a68'),
     cloudberryLiqueur: () => bottle('#e8902a', 'cloudberry', '#eef8ff', '#a83a22'),
-    rowanSpirit: () => bottle('#f0efe8', 'rowan', '#eef8ff', '#d8501e'),
     qiviutScarf: () =>
         SHADOW(32, 58, 26, 3) +
         R(6, 24, 52, 24, 6, '#9a8068', 2.4) +
@@ -133,40 +123,6 @@ const D = {
             '#8a5a30',
         ),
     // le poêle-four
-    ryeBread: () => loaf(RYE, RYED, slash()),
-    karelianPie: () =>
-        SHADOW(32, 56, 26, 3) +
-        E(32, 44, 27, 12, CRUST, 0, 2.4) +
-        E(32, 42, 18, 7, '#f6ecc8', 0, 1.8) +
-        dots(
-            [
-                [26, 41],
-                [32, 39],
-                [38, 42],
-                [30, 44],
-                [35, 44],
-            ],
-            1.2,
-            '#e8d6a8',
-        ) +
-        E(32, 42, 24, 9, 'none', 0, 0) +
-        L('M8 42 Q10 38 12 42 M14 38 Q16 34 18 38 M46 38 Q48 34 50 38 M52 42 Q54 38 56 42', 1.4, CRUSTD) +
-        P('M26 40 L38 40 L36 44 L28 44Z', '#f8e060', 0),
-    pulla: () =>
-        loaf('#d8963c', CRUSTD) +
-        L('M14 38 Q22 30 30 38 Q38 46 46 38 M16 44 Q24 36 32 44 Q40 52 48 44', 3.2, '#e8b25a') +
-        dots(
-            [
-                [16, 36],
-                [26, 34],
-                [38, 38],
-                [46, 40],
-                [22, 44],
-                [34, 46],
-            ],
-            1.3,
-            '#fffaf0',
-        ),
     seedRye: () =>
         loaf(RYE, RYED) +
         seedsOn(
@@ -225,23 +181,6 @@ const D = {
             3,
             '#c0243a',
         ),
-    cloudberryTart: () =>
-        SHADOW(32, 56, 26, 3) +
-        P('M6 38 L58 38 L53 51 Q52 54 48 54 L16 54 Q12 54 11 51Z', '#d9913d', 2.2) +
-        E(32, 38, 26, 9, '#e7a948', 0, 2.2) +
-        E(32, 38, 21, 6.5, '#f0b030', 0, 1.6) +
-        berries(
-            [
-                [22, 38],
-                [30, 36],
-                [38, 38],
-                [44, 37],
-                [27, 41],
-                [35, 41],
-            ],
-            3.2,
-            '#f0a02a',
-        ),
     eggPie: () =>
         round(
             '#d8a050',
@@ -283,34 +222,6 @@ const D = {
             )
             .join(''),
     // le chaudron de la taïga
-    salmonSoup: () =>
-        soup(
-            '#f0a05a',
-            P('M24 28 L32 26 L38 30 L30 33Z', '#f08a5a', 1.4) +
-                dots(
-                    [
-                        [40, 30],
-                        [20, 31],
-                    ],
-                    1.5,
-                    '#fffaf0',
-                ) +
-                L('M34 32 L38 28', 1, '#2f6a4a'),
-        ),
-    mushroomSoup: () =>
-        soup(
-            '#d8c09a',
-            E(26, 30, 5, 2.6, '#a8743a', 0, 1.4) +
-                E(38, 29, 4.6, 2.4, '#b88a52', 0, 1.4) +
-                dots(
-                    [
-                        [32, 31],
-                        [44, 31],
-                    ],
-                    1.2,
-                    '#7a8a3a',
-                ),
-        ),
     ryePorridge: () =>
         bowl('#e8d6b0') +
         steamF +

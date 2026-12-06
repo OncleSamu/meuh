@@ -14,7 +14,7 @@ import { heartsOf } from './village.js';
 import { eventActive, eventProgress } from './events.js';
 import { holidayActive } from './holidays.js';
 import { storyOk, storyLockText } from './story.js';
-import { speedMult, rollYield, addXp } from './player.js';
+import { speedMult, rollYield, addXp, spend } from './player.js';
 import { machineBoost, machineSlots } from './home.js';
 import { masterySpeed, addMastery } from './mastery.js';
 import { clampAllQuality, addQuality } from './farm.js';
@@ -103,7 +103,7 @@ export function ensureRecipeMoves() {
 }
 
 // une recette en file, avec la qualité promise par ses ingrédients
-function pushJob(m, id, q, vid = null) {
+function pushJob(m, id, q, vid = null, fw = false) {
     m.queue.push(id);
     m.used = now(); // 1.38 : la dernière fois qu'on s'en est servi (tri de l'atelier)
     m.qq = m.qq || [];
@@ -114,6 +114,11 @@ function pushJob(m, id, q, vid = null) {
         m.qv = m.qv || [];
         while (m.qv.length < m.queue.length - 1) m.qv.push(null);
         m.qv.push(vid);
+    }
+    if (fw || m.qfw) {
+        m.qfw = m.qfw || [];
+        while (m.qfw.length < m.queue.length - 1) m.qfw.push(0);
+        m.qfw.push(fw ? 1 : 0);
     }
 }
 // 1.62 : le cépage choisi à la machine, s'il convient à cette recette et qu'il y a assez de ses fruits
@@ -256,7 +261,7 @@ export function buyLane2(i, at) {
         emit('shake', at);
         return false;
     }
-    state.money -= c;
+    spend(c);
     m.lane2 = true;
     m.progress2 = 0;
     sfx('level');
@@ -273,6 +278,10 @@ function finishJob(m, k) {
     const q = (m.qq || []).splice(k, 1)[0] || 0;
     const vid = m.qv ? m.qv.splice(k, 1)[0] : null;
     if (m.qv && !m.qv.some(Boolean)) delete m.qv;
+    if (m.qfw) {
+        m.qfw.splice(k, 1);
+        if (!m.qfw.some(Boolean)) delete m.qfw;
+    }
     const n = 1 + (Math.random() < 0.04 * skill('doubleBatch') ? 1 : 0);
     m.out[id] = (m.out[id] || 0) + n;
     // 1.62 : les lots de cépage (leur variété et leur rang), mis à part à la récupération
@@ -361,16 +370,18 @@ export function queueRecipe(i, id, at) {
     }
     const t = takeFor(m, id);
     let q = t.q;
+    let fw = false;
     // 1.14 : le bois fruitier parfume le fumoir : un lot sur quatre sort en argent
     if (m.type === 'smokehouse' && !q && state.inventory.fruitWood > 0 && Math.random() < 0.25) {
         state.inventory.fruitWood--;
         q = 1;
+        fw = true;
         toast('Le bois fruitier parfume le lot : il sortira en argent', ['item', 'fruitWood']);
     }
     clampAllQuality();
     if (!m.queue.length) m.progress = 0;
     if (m.queue.length < 2) m.progress2 = 0;
-    pushJob(m, id, q, t.vid);
+    pushJob(m, id, q, t.vid, fw);
     if (t.vid) toast(`${ITEMS[id].name} ${vdef(t.vid).kind === 'race' ? 'de race' : 'de cépage'} : ${varName(vdef(t.vid))}`, ['item', id]);
     m.last = id;
     sfx('machine');
@@ -384,12 +395,19 @@ export function cancelQueued(i, k) {
     const m = state.machines[i];
     if (!m || k < 1 || !m.queue[k]) return false;
     const id = m.queue.splice(k, 1)[0];
-    if (m.qq) m.qq.splice(k, 1);
+    const q = m.qq ? m.qq.splice(k, 1)[0] || 0 : 0;
     const vid = m.qv ? m.qv.splice(k, 1)[0] : null;
+    if (m.qv && !m.qv.some(Boolean)) delete m.qv;
+    const fw = m.qfw ? !!m.qfw.splice(k, 1)[0] : false;
+    if (m.qfw && !m.qfw.some(Boolean)) delete m.qfw;
     if (k === 1) m.progress2 = 0;
+    if (fw) state.inventory.fruitWood = (state.inventory.fruitWood || 0) + 1;
     // les fruits d'une variété lui sont rendus (en produits normaux)
     if (vid && vdef(vid)) state.genetics.stock[vid] = (state.genetics.stock[vid] || 0) + (RECIPES[id].ing[cepFruit(id)] || 0);
-    Object.entries(RECIPES[id].ing).forEach(([key, n]) => (state.inventory[key] += n));
+    Object.entries(RECIPES[id].ing).forEach(([key, n]) => {
+        state.inventory[key] += n;
+        if (!fw && q > 0) addQuality(key, q, n);
+    });
     sfx('click');
     toast(`${ITEMS[id].name} retiré de la file, ingrédients rendus`, ['item', id]);
     return true;
@@ -406,6 +424,10 @@ export function collectMachine(i, at, quiet) {
     for (const [id, n] of Object.entries(m.out)) {
         if (!n) continue;
         const r = RECIPES[id];
+        if (!r) {
+            delete m.out[id];
+            continue;
+        }
         let qty = 0;
         const per = [];
         for (let j = 0; j < n; j++) {
@@ -485,7 +507,7 @@ export function restartAllMachines(at) {
     let n = 0;
     state.machines.forEach((m, i) => {
         const id = m.last;
-        if (machineBusy(m) || !id || !RECIPES[id] || !recipeUnlocked(id) || !canCook(id)) return;
+        if (m.type === 'counter' || machineBusy(m) || !id || !RECIPES[id] || !recipeUnlocked(id) || !canCook(id)) return;
         const t = takeFor(m, id);
         pushJob(m, id, t.q, t.vid);
         m.progress = 0;

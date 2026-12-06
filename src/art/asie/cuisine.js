@@ -1,6 +1,6 @@
 // 1.171 : La cuisine, l'artisanat et les boissons des Terres d'Asie.
 // Trois ateliers (wok de fonte, panier vapeur, atelier de douceurs d'Asie), 41 recettes et 6 boissons du comptoir.
-import { C, E, F, FC, HL, L, P, R, SHADOW, items, machines, bottle, jar } from '../kit.js';
+import { C, E, FC, HL, L, P, R, SHADOW, items, machines, bottle, jar } from '../kit.js';
 import { plate as basePlate, bowl as baseBowl, steamF, scoop } from '../items2.js';
 
 const plate = (extra = '') => basePlate(46) + extra;
@@ -41,21 +41,9 @@ const icedGlass = (col, extra = '') =>
     extra +
     HL(23, 36, 1.8, 10, 0, 0.55);
 
-const mochiBall = (x, y, col, inner = '') =>
-    C(x, y, 10.5, col, 1.8) +
-    F(`M${x - 8} ${y + 3} Q${x} ${y + 11} ${x + 8} ${y + 3} Q${x} ${y + 8} ${x - 8} ${y + 3}Z`, 'rgba(0,0,0,.1)', 0.9) +
-    inner +
-    HL(x - 3.5, y - 3.5, 2.8, 1.4, -20, 0.55);
 
 const D = {
     // ---------------- 13 recettes dans les ateliers existants ----------------
-    silkKimono: () =>
-        SHADOW(32, 59, 22, 3) +
-        P('M12 20 L22 14 L32 22 L42 14 L52 20 L56 36 L44 36 L44 56 L20 56 L20 36 L8 36Z', '#d84c5c', 2.2) +
-        L('M22 14 L36 36 M42 14 L28 36', 2.4, '#fff4e0') +
-        R(20, 34, 24, 7, 1.5, '#f2c64a', 1.8) +
-        FC(26, 46, 2.5, '#ffd8e4', 0.9) +
-        FC(38, 48, 2.5, '#ffd8e4', 0.9),
     silkiePillow: () =>
         SHADOW(32, 57, 24, 3) +
         P('M10 24 Q32 16 54 24 Q58 38 54 50 Q32 56 10 50 Q6 38 10 24Z', '#fffbf0', 2.2) +
@@ -74,13 +62,6 @@ const D = {
         P('M8 34 Q32 10 56 34 Q44 30 32 34 Q20 30 8 34Z', '#f4c644', 2.2) +
         L('M32 18 L16 32 M32 18 L24 33 M32 18 L40 33 M32 18 L48 32', 1.2, '#b88218') +
         C(32, 16, 2.5, '#c83c34', 1.3),
-    goldenObi: () =>
-        SHADOW(32, 57, 23, 3) +
-        R(10, 26, 44, 18, 4, '#2c5a6c', 2.2) +
-        R(24, 22, 16, 26, 4, '#f2c442', 2.2) +
-        P('M12 44 L18 56 L26 44Z M52 44 L46 56 L38 44Z', '#f2c442', 1.8) +
-        L('M12 32 L52 32 M12 38 L52 38', 1.3, '#f6d878') +
-        FC(32, 35, 3, '#c83c34', 0.9),
     silkFan: () =>
         SHADOW(32, 58, 22, 3) +
         P('M32 52 L10 24 Q32 8 54 24Z', '#fce2ea', 2.2) +
@@ -112,13 +93,6 @@ const D = {
         C(32, 36, 11, '#f4c644', 1.6) +
         C(32, 36, 6, '#3c9a7c', 1.4) +
         HL(27, 29, 3, 1.5, -30, 0.65),
-    sikaTofuCheese: () =>
-        plate(
-            R(18, 28, 28, 18, 4, '#fffaf0', 2) +
-                R(20, 24, 24, 10, 3, '#fffdf8', 1.8) +
-                C(32, 26, 4.5, '#f2c82e', 1.3) +
-                P('M34 22 Q40 18 43 22 Q38 25 34 22Z', '#4c983c', 1.1),
-        ),
 
     // ---------------- 10 recettes du Wok de fonte ----------------
     bambooStirFry: () =>
@@ -128,14 +102,6 @@ const D = {
                 R(30, 25, 11, 5, 2, '#4ca858', 1.3) +
                 R(38, 29, 10, 5, 2, '#e8d492', 1.3) +
                 C(25, 32, 3.5, '#5cc062', 1.2),
-        ),
-    shiitakeNoodles: () =>
-        wokBowl(
-            '#c89a4e',
-            L('M14 30 Q24 24 34 30 T50 30 M16 34 Q26 28 36 34 T48 34', 2.2, '#f2d478') +
-                E(24, 27, 6, 4, '#7a4a2a', -10, 1.4) +
-                E(40, 29, 6, 4, '#7a4a2a', 15, 1.4) +
-                FC(32, 31, 2, '#4ca858'),
         ),
     lotusCrisps: () =>
         plate(
@@ -156,13 +122,6 @@ const D = {
                 E(42, 31, 4, 3, '#f2d458', -10, 1.2) +
                 FC(28, 33, 2.2, '#f6a828') +
                 FC(38, 34, 2, '#4ca858'),
-        ),
-    bokChoyWok: () =>
-        wokBowl(
-            '#4a7a38',
-            P('M16 32 Q24 22 34 28 Q26 36 16 32Z', '#f6f2e2', 1.4) +
-                P('M30 30 Q40 20 48 30 Q40 36 30 30Z', '#58b862', 1.4) +
-                C(32, 28, 3.2, '#e8c464', 1.2),
         ),
     yuzuDuckWok: () =>
         wokBowl(
@@ -207,20 +166,6 @@ const D = {
         ),
 
     // ---------------- 9 recettes du Panier vapeur ----------------
-    shiitakeBao: () =>
-        bambooTray(
-            C(24, 34, 9, '#fffaf0', 1.8) +
-                C(40, 34, 9, '#fffaf0', 1.8) +
-                C(32, 27, 9.5, '#fffdf6', 1.8) +
-                L('M29 24 L35 24 M32 21 L32 27', 1.1, '#c8b89a'),
-        ),
-    lotusDimSum: () =>
-        bambooTray(
-            P('M15 36 Q22 24 31 36 Q23 40 15 36Z', '#f8f0dc', 1.7) +
-                P('M33 36 Q40 24 49 36 Q41 40 33 36Z', '#f8f0dc', 1.7) +
-                P('M24 30 Q32 19 40 30 Q32 34 24 30Z', '#fff6e4', 1.7) +
-                FC(32, 27, 2, '#f29ab4'),
-        ),
     yuzuFishSteam: () =>
         bambooTray(
             P('M14 34 Q32 24 50 34 Q32 42 14 34Z', '#f0e6d4', 1.8) +
@@ -234,14 +179,6 @@ const D = {
             E(28, 30, 5, 3, '#7a4a2a', -10, 1.3) +
                 FC(38, 32, 2.4, '#4ca858') +
                 HL(24, 34, 4, 1.5, -10, 0.55),
-        ),
-    umeOnigiri: () =>
-        plate(
-            P('M20 42 Q32 16 44 42 Q32 47 20 42Z', '#fffdf6', 2) +
-                R(25, 35, 14, 9, 2, '#2a3a30', 1.6) +
-                C(32, 28, 3.6, '#d84c58', 1.2) +
-                FC(27, 32, 0.9, '#3a2618') +
-                FC(37, 32, 0.9, '#3a2618'),
         ),
     longanSteamedBun: () =>
         bambooTray(
@@ -273,8 +210,6 @@ const D = {
         ),
 
     // ---------------- 9 recettes de l'Atelier de douceurs d'Asie ----------------
-    yuzuMochi: () =>
-        plate(mochiBall(24, 36, '#fff8dc', C(24, 36, 4, '#f2c82e', 1)) + mochiBall(40, 36, '#fff8dc', C(40, 36, 4, '#f2c82e', 1)) + mochiBall(32, 27, '#fffbe6')),
     umeJelly: () => jar('#e8788a', '#f8b4c8', 'ume'),
     kumquatConfit: () => jar('#f08a24', '#ffd080', 'kumquat'),
     nashiTart: () =>
@@ -292,13 +227,6 @@ const D = {
                 C(32, 35, 3.8, '#c89e64', 1.2) +
                 HL(24, 34, 4, 1.5, -10, 0.6),
         ),
-    lotusMooncake: () =>
-        plate(
-            C(32, 33, 14, '#c87e34', 2.2) +
-                C(32, 33, 10.5, '#dca052', 1.4) +
-                L('M25 33 L39 33 M32 26 L32 40 M27 28 L37 38 M37 28 L27 38', 1.3, '#8a4e1a') +
-                C(32, 33, 3.5, '#f2c864', 1.2),
-        ),
     ginkgoSweetSoup: () =>
         bowl(
             '#f4e2a8',
@@ -306,8 +234,6 @@ const D = {
                 E(38, 31, 4, 2.8, '#f6d458', 15, 1.2) +
                 C(31, 34, 3.5, '#c89e64', 1.2),
         ) + steamF,
-    kumquatMochi: () =>
-        plate(mochiBall(25, 36, '#fce0e8', C(25, 36, 4.5, '#f0821e', 1)) + mochiBall(39, 36, '#fce0e8', C(39, 36, 4.5, '#f0821e', 1)) + mochiBall(32, 27, '#fff2f6')),
     starAniseCandies: () =>
         plate(
             C(23, 36, 6, '#b86428', 1.6) +

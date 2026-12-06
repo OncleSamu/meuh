@@ -1,6 +1,7 @@
 // Les formats de nombres, de durées et de textes (français).
 
 export function fmt(n) {
+    if (Number.isNaN(n)) return '0';
     n = Math.floor(n);
     if (!Number.isFinite(n)) return '∞';
     // 1.59 : au-delà de mille milliards, les milliards restent groupés (« 12 400 Md »), jamais en écriture scientifique
@@ -33,6 +34,7 @@ export function fmt(n) {
 export const fmtK = n => (n >= 1000 && n < 1e4 ? (Math.floor(n / 100) / 10).toFixed(1).replace('.0', '').replace('.', ',') + 'k' : fmt(n));
 
 export function formatDuration(s) {
+    if (!Number.isFinite(s)) return '0 s';
     s = Math.max(0, Math.ceil(s));
     const h = Math.floor(s / 3600),
         m = Math.floor((s % 3600) / 60),

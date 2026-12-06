@@ -18,7 +18,7 @@ import { STORY_MAPS } from '../../data/meta.js';
 import { MAP_BG } from '../../art/maps.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions } from '../dom.js';
-import { ico, art, SPR } from '../icons.js';
+import { ico, artImg } from '../icons.js';
 import { btn, bar, timer, hearts, card } from '../kit.js';
 import { defineView, ui } from '../app.js';
 import { itemLine, rewardHtml } from './common.js';
@@ -51,7 +51,7 @@ export function rareCard() {
                 (
                     o,
                     k,
-                ) => `<div class="offer${o.sold ? ' sold' : ''}"><span class="offer-art star-animal">${art('animal', o.id)}</span><b>${ANIMALS[o.id].name} d’exception</b>
+                ) => `<div class="offer${o.sold ? ' sold' : ''}"><span class="offer-art star-animal">${artImg('animal', o.id)}</span><b>${ANIMALS[o.id].name} d’exception</b>
                 ${o.sold ? '<small>Vendu</small>' : btn(`${fmt(o.price)}${COIN()}`, { act: 'starAnimal', data: { k }, kind: state.money >= o.price ? 'green' : '', size: 'sm', disabled: state.money < o.price })}</div>`,
             )
             .join('')}</div>`;
@@ -99,7 +99,7 @@ function storyCard() {
             const ready = G.projectOpen(p.id) && G.projectComplete(p.id);
             const edge = p.x < 18 ? ' edge-l' : p.x > 82 ? ' edge-r' : '';
             return `<button class="vbld s${st}${edge}${open ? '' : ' locked'}${sel === p.id ? ' sel' : ''}${ready ? ' ready' : ''}" style="left:${p.x}%;top:${p.y}%" data-act="proj" data-p="${p.id}" aria-label="${p.name}">
-                ${SPR.building(p.id, st)}<span class="vlabel">${p.name}</span>${ready ? '<span class="dot">!</span>' : ''}</button>`;
+                ${artImg('building', `${p.id}:${st}`)}<span class="vlabel">${p.name}</span>${ready ? '<span class="dot">!</span>' : ''}</button>`;
         })
         .join('');
     const top = cc
@@ -124,7 +124,7 @@ function storyCard() {
 function projectDetail(pid) {
     const p = PROJECTS[pid],
         v = VILLAGERS[p.vid];
-    const who = `<div class="avatar sm">${art('villager', p.vid)}</div>`;
+    const who = `<div class="avatar sm">${artImg('villager', p.vid)}</div>`;
     if (!G.chapterOpen(p.ch))
         return `<div class="proj">${who}<div class="card-main"><div class="card-title">${p.name}</div><div class="card-sub">Chapitre ${G.chapterNum(p.ch)} : s’ouvre au niveau ${CHAPTERS[p.ch - 1].lvl}${G.chapterAfter(p.ch) ? ', après le chapitre ' + G.chapterNum(G.chapterAfter(p.ch)) : ''}.</div></div></div>`;
     if (G.projectDone(pid))
@@ -257,7 +257,7 @@ function specialBlock() {
     const sp = G.nmarketOpen() ? G.specialOf() : null;
     if (!sp) return '';
     const r = RIVALS[sp.k];
-    const head = `<div class="nb-head"><div class="avatar sm">${art('villager', r.avatar)}</div><div class="card-main"><div class="card-title">Commande spéciale <small>· ${r.owner}</small></div><div class="card-sub">${sp.done ? 'Livrée cette semaine, la prochaine arrive lundi' : G.dishServed(sp.items[0].id) ? 'Le plat le moins livré à vos voisins' : 'Un plat que vous n’avez jamais livré aux voisins'}</div></div></div>`;
+    const head = `<div class="nb-head"><div class="avatar sm">${artImg('villager', r.avatar)}</div><div class="card-main"><div class="card-title">Commande spéciale <small>· ${r.owner}</small></div><div class="card-sub">${sp.done ? 'Livrée cette semaine, la prochaine arrive lundi' : G.dishServed(sp.items[0].id) ? 'Le plat le moins livré à vos voisins' : 'Un plat que vous n’avez jamais livré aux voisins'}</div></div></div>`;
     if (sp.done) return `<div class="neighbor nb-special done">${head}</div>`;
     const ok = G.reqReady(sp);
     return `<div class="neighbor nb-special">${head}
@@ -289,7 +289,7 @@ export function neighborsBody() {
                 q = n.req;
             const ok = G.reqReady(q);
             // en-tête (portrait, nom, cœurs), puis la demande sur toute la largeur, puis la récompense et le bouton
-            return `<div class="neighbor"><div class="nb-head"><div class="avatar sm">${art('villager', r.avatar)}</div>
+            return `<div class="neighbor"><div class="nb-head"><div class="avatar sm">${artImg('villager', r.avatar)}</div>
                 <div class="card-main"><div class="card-title">${r.owner} <small>· ${r.name}</small></div><div class="card-sub">${NMARKET.specs[k]}</div>${hearts(n.hearts)}</div></div>
                 ${
                     q
@@ -311,13 +311,13 @@ export function merchantCard() {
             cls: 'away',
         });
     return `<div class="card merchant-card">
-        <div class="card-head"><div class="avatar sm">${art('villager', 'merchant')}</div><div class="card-main"><div class="card-title">Zéphyr, marchand ambulant</div><div class="card-sub">Repart dans ${timer(m.expiresAt, 'b')} · ${m.stock.filter(o => !o.sold).length} offre${m.stock.filter(o => !o.sold).length > 1 ? 's' : ''}</div></div></div>
+        <div class="card-head"><div class="avatar sm">${artImg('villager', 'merchant')}</div><div class="card-main"><div class="card-title">Zéphyr, marchand ambulant</div><div class="card-sub">Repart dans ${timer(m.expiresAt, 'b')} · ${m.stock.filter(o => !o.sold).length} offre${m.stock.filter(o => !o.sold).length > 1 ? 's' : ''}</div></div></div>
         <div class="offers strip">${m.stock
             .map((o, k) => [o, k])
             .sort((a, b) => !!a[0].sold - !!b[0].sold)
             .map(
                 ([o, k]) =>
-                    `<div class="offer${o.sold ? ' sold' : ''}" title="${G.offerName(o)}"><span class="offer-art">${art(...G.offerIcon(o))}</span><b>${o.qty > 1 ? o.qty + ' × ' : ''}${G.offerName(o)}</b>${o.sold ? '<small>Vendu</small>' : btn(`${fmt(o.price)}${COIN()}`, { act: 'buyMerchant', data: { k }, kind: state.money >= o.price ? 'green' : '', size: 'sm', disabled: state.money < o.price })}</div>`,
+                    `<div class="offer${o.sold ? ' sold' : ''}" title="${G.offerName(o)}"><span class="offer-art">${artImg(...G.offerIcon(o))}</span><b>${o.qty > 1 ? o.qty + ' × ' : ''}${G.offerName(o)}</b>${o.sold ? '<small>Vendu</small>' : btn(`${fmt(o.price)}${COIN()}`, { act: 'buyMerchant', data: { k }, kind: state.money >= o.price ? 'green' : '', size: 'sm', disabled: state.money < o.price })}</div>`,
             )
             .join('')}</div></div>`;
 }

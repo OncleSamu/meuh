@@ -149,43 +149,7 @@ animals.ptarmigan = (o = {}) => {
 };
 
 // ======================= les produits =======================
-const eggLagopede = () =>
-    SHADOW(32, 58, 14, 2.6) +
-    P('M32 8 Q48 12 48 36 Q48 54 32 54 Q16 54 16 36 Q16 12 32 8Z', '#e6d6a8') +
-    [
-        [26, 22, 2.4],
-        [38, 28, 2.8],
-        [28, 36, 3],
-        [40, 42, 2.2],
-        [24, 46, 2],
-        [34, 18, 1.6],
-        [32, 48, 1.8],
-    ]
-        .map(([x, y, r]) => FC(x, y, r, '#8a5a30', 0.85))
-        .join('') +
-    F('M22 18 Q24 12 30 10 Q24 16 24 24Z', '#fff', 0.55);
-const yarn3 = (c, d) =>
-    SHADOW(30, 58, 22, 3) +
-    C(30, 34, 22, c) +
-    L('M12 24 Q30 34 48 22 M10 34 Q30 46 52 32 M14 46 Q30 52 46 46 M20 14 Q16 34 22 54 M34 12 Q42 34 36 56', 1.4, d) +
-    L('M16 18 Q14 24 18 26 M44 40 Q48 44 44 48 M24 48 Q22 54 26 56', 1.2, d) +
-    C(30, 34, 22, 'none') +
-    L('M50 44 Q58 52 54 58 Q50 62 58 62', 1.8, d) +
-    HL(20, 24, 4, 2, -30, 0.6);
 // le bois de renne : un bois mué, deux andouillers et un empan
-const antlerItem = () =>
-    SHADOW(32, 58, 22, 3) +
-    L('M14 52 Q12 30 24 18 Q30 12 40 10', 7.6, O) +
-    L('M14 52 Q12 30 24 18 Q30 12 40 10', 5.2, '#dcc9a0') +
-    L('M17 38 Q12 30 8 26', 6, O) +
-    L('M17 38 Q12 30 8 26', 3.6, '#dcc9a0') +
-    L('M24 22 Q32 22 36 28', 6, O) +
-    L('M24 22 Q32 22 36 28', 3.6, '#dcc9a0') +
-    L('M40 10 Q46 8 50 12 M40 10 Q44 4 50 4', 5.4, O) +
-    L('M40 10 Q46 8 50 12 M40 10 Q44 4 50 4', 3.2, '#dcc9a0') +
-    L('M14 52 Q15 36 22 24', 1.4, '#b89c6c') +
-    E(14, 54, 6.4, 3.2, '#b89c6c', 0, 1.8) +
-    HL(22, 22, 3, 1.2, -50, 0.6);
 // la cardamome : des gousses vert pâle côtelées, quelques graines noires
 const pod = (x, y, rot) =>
     `<g transform="translate(${x} ${y}) rotate(${rot})">` +
@@ -204,10 +168,7 @@ const cardamomItem = () =>
     FC(44, 54, 1.6, '#2a2622');
 Object.assign(items, {
     reindeerMilk: () => milkB('#8a7a68', '#f4efe4', 'reindeer', '#fffdf4', 'jug'),
-    antler: antlerItem,
     cardamom: () => cardamomItem(),
-    qiviut: () => yarn3('#6a5444', '#3e2e22'),
-    ptarmiganEgg: eggLagopede,
 });
 export const NORD_BEASTS_ART = ['reindeer', 'muskox', 'ptarmigan'];
 

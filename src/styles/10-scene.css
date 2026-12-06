@@ -176,9 +176,9 @@ html.night #stars::after {
     inset: 0;
     z-index: 5;
     pointer-events: none;
-    background: #1b1f5c;
-    mix-blend-mode: multiply;
+    background: #12184a;
     opacity: 0;
+    display: none;
     transition: opacity 1.2s;
 }
 
@@ -283,7 +283,6 @@ html.night #stars::after {
 #weather .snow.s1 .wx-s {
     width: 15px;
     height: 15px;
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
     animation: wxSnowSway var(--sd, 4.8s) ease-in-out var(--del, 0s) infinite alternate;
 }
 

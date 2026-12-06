@@ -20,7 +20,6 @@
     margin: -15px 0 0 -15px;
     animation: flyDrift 3.2s ease-in-out infinite alternate;
     animation-delay: var(--d, 0s);
-    filter: drop-shadow(0 0 6px #fff59a);
 }
 .fly svg {
     width: 100%;

@@ -1,5 +1,5 @@
 // 1.50 : les trois machines de l'oasis (four en terre, tajine, confiserie orientale) et leurs trente-huit produits.
-import { C, E, F, FC, FE, G, GD, HL, L, P, R, SHADOW, items, machines, sack, bottle, sub } from '../kit.js';
+import { C, E, F, FC, FE, G, GD, HL, L, P, R, SHADOW, items, machines, bottle, sub } from '../kit.js';
 import { plate, bowl, jar, oil, steamF, woodBoard } from '../items2.js';
 
 const CLAY = '#c8743a',
@@ -34,19 +34,10 @@ const tray = extra => SHADOW(32, 58, 28, 3) + E(32, 48, 29, 10, '#c8862a', 0, 2.
 // une petite étiquette à épice
 const pot = (fill, lid, ing) => jar(fill, lid, sub(ing, 22, 33, 20));
 // un tapis plié
-const rug = (a, b, c) =>
-    SHADOW(32, 58, 28, 3) +
-    R(6, 22, 52, 32, 3, a, 2.4) +
-    R(10, 26, 44, 24, 2, b, 1.4) +
-    P('M32 28 L44 38 L32 48 L20 38Z', c, 1.4) +
-    P('M32 33 L38 38 L32 43 L26 38Z', a, 1) +
-    [14, 50].map(x => P(`M${x} 32 L${x + 3} 38 L${x} 44 L${x - 3} 38Z`, c, 1)).join('') +
-    L('M8 54 L8 58 M14 54 L14 58 M20 54 L20 58 M26 54 L26 58 M32 54 L32 58 M38 54 L38 58 M44 54 L44 58 M50 54 L50 58 M56 54 L56 58', 1.2, '#e8d6aa');
 
 // ---------------- les produits ----------------
 const D = {
     // dans les machines existantes
-    semolina: () => sack(SEMO, 'wheat'),
     rasElHanout: () =>
         pot('#c8742a', '#7a3a1e', 'cumin') +
         dots(
@@ -101,7 +92,6 @@ const D = {
         E(32, 22, 11.2, 2.4, '#ffffff', 0, 1) +
         F('M23 18 L26 18 L27 52 L25 52Z', '#fff', 0.6) +
         sub('camelMilk', 42, 40, 18),
-    berberRug: () => rug('#b8302a', '#f4ead6', '#2f4a8a'),
     caravanBlanket: () =>
         SHADOW(32, 58, 26, 3) +
         R(8, 24, 48, 30, 4, '#c8945e', 2.4) +
@@ -126,12 +116,6 @@ const D = {
             ) + L('M12 44 Q32 52 52 44', 1, 'rgba(58,38,24,.25)'),
         ),
     cuminBread: () => flat('#d9a458', seeds(26, 40, 8, '#8a5a2e') + seeds(40, 44, 6, '#8a5a2e') + L('M18 40 L46 40 M20 46 L44 46', 1.2, 'rgba(58,38,24,.3)')),
-    msemen: () =>
-        SHADOW(32, 56, 24, 3) +
-        R(12, 28, 40, 26, 4, '#e8b86a', 2.4) +
-        R(14, 24, 36, 26, 4, '#f0c87a', 2) +
-        L('M14 37 L50 37 M32 24 L32 50', 1.2, 'rgba(58,38,24,.28)') +
-        F('M18 28 L30 28 L30 34 L18 34Z', '#fff', 0.25),
     sesameBread: () =>
         SHADOW(32, 56, 24, 3) +
         P('M8 44 Q8 26 32 24 Q56 26 56 44 Q56 52 32 52 Q8 52 8 44Z', '#d9a458', 2.4) +
@@ -159,7 +143,6 @@ const D = {
         FC(44, 38, 1.6, '#e2412f'),
 
     // le tajine
-    lemonTajine: () => tajinePot(CLAY, '') + sub('lemon', 4, 38, 16) + sub('olive', 46, 42, 14),
     vegTajine: () =>
         openTajine(
             P('M18 44 L28 36 L30 46Z', '#f08a2a', 1.2) +
@@ -168,54 +151,6 @@ const D = {
                 C(38, 44, 3, '#e2412f', 1) +
                 leafy(32, 38, 0.8),
         ),
-    couscous: () =>
-        plate(48) +
-        P('M10 46 Q14 22 32 20 Q50 22 54 46Z', SEMO, 2.2) +
-        dots(
-            [
-                [20, 36],
-                [26, 30],
-                [34, 26],
-                [40, 32],
-                [46, 40],
-                [16, 42],
-                [30, 38],
-                [38, 42],
-            ],
-            1,
-            '#e0b860',
-        ) +
-        P('M22 26 L28 16 L34 26Z', '#f08a2a', 1.4) +
-        P('M34 24 L44 20 L42 30Z', '#7ab04a', 1.4) +
-        C(18, 40, 3.2, '#e8c890', 1.2) +
-        C(46, 40, 3.2, '#e8c890', 1.2),
-    chakchouka: () =>
-        SHADOW(32, 58, 26, 3) +
-        L('M54 40 L62 34', 4.4) +
-        L('M54 40 L62 34', 2, '#5e3a1e') +
-        E(30, 44, 26, 10, '#3a3a3a', 0, 2.4) +
-        E(30, 42, 22, 7, '#c8301e', 0, 1.2) +
-        [
-            [20, 42],
-            [36, 40],
-        ]
-            .map(([x, y]) => E(x, y, 6, 3.6, '#fff', 0, 1.2) + C(x, y, 2.2, '#f2b22a', 1))
-            .join('') +
-        leafy(30, 46, 0.7),
-    harira: () =>
-        bowl('#c8501e', 30, '#2f4a8a') +
-        dots(
-            [
-                [22, 30],
-                [30, 28],
-                [40, 31],
-                [34, 32],
-            ],
-            1.8,
-            '#e8c890',
-        ) +
-        leafy(26, 30, 0.7) +
-        steamF,
     keftas: () =>
         plate(48) +
         [0, 1].map(k => L(`M10 ${42 - k * 8} L54 ${38 - k * 8}`, 1.6, '#8b5a2b')).join('') +
@@ -255,20 +190,6 @@ const D = {
         sub('date', 36, 18, 18),
 
     // la confiserie orientale
-    gazelleHorns: () =>
-        tray(
-            [
-                [20, 42, -20],
-                [34, 40, 10],
-                [44, 46, -10],
-                [26, 50, 20],
-            ]
-                .map(
-                    ([x, y, r]) =>
-                        `<g transform="translate(${x} ${y}) rotate(${r})">${P('M-9 2 Q-8 -6 0 -6 Q8 -6 9 2 Q4 -2 0 -2 Q-4 -2 -9 2Z', '#f6e6c0', 1.4)}${FC(0, -4, 1, '#fff')}</g>`,
-                )
-                .join(''),
-        ),
     halva: () =>
         woodBoard() +
         P('M12 44 L20 26 L52 26 L52 44Z', '#d8b878', 2.2) +
@@ -297,18 +218,6 @@ const D = {
                 )
                 .join(''),
         ),
-    baklava: () =>
-        tray(
-            [
-                [20, 44],
-                [32, 40],
-                [44, 44],
-                [26, 50],
-                [38, 50],
-            ]
-                .map(([x, y]) => P(`M${x - 6} ${y} L${x} ${y - 5} L${x + 6} ${y} L${x} ${y + 5}Z`, '#e8b04a', 1.4) + FC(x, y - 1, 1.8, '#7cc04a'))
-                .join(''),
-        ),
     chebakia: () =>
         tray(
             [
@@ -325,26 +234,6 @@ const D = {
                 )
                 .join('') + seeds(32, 44, 10),
         ),
-    nougat: () =>
-        woodBoard() +
-        R(10, 30, 44, 14, 3, '#fbf3dc', 2.2) +
-        L('M10 34 L54 34', 1.2, 'rgba(58,38,24,.2)') +
-        [
-            [16, 38],
-            [26, 37],
-            [36, 39],
-            [46, 37],
-        ]
-            .map(([x, y]) => E(x, y, 3, 2, '#d8a868', 0, 1))
-            .join('') +
-        dots(
-            [
-                [21, 40],
-                [41, 40],
-            ],
-            1.4,
-            '#7cc04a',
-        ),
     stuffedDates: () =>
         plate(48) +
         [
@@ -356,18 +245,6 @@ const D = {
                 ([x, y, r]) =>
                     `<g transform="translate(${x} ${y}) rotate(${r})">${E(0, 0, 9, 5, '#7a3a1e', 0, 1.6)}${E(0, -1, 6, 2.4, '#f6e6c0', 0, 1)}${FE(-4, 2, 2, 1, '#fff', 0.4)}</g>`,
             )
-            .join(''),
-    loukoum: () =>
-        SHADOW(32, 58, 24, 3) +
-        R(10, 36, 44, 20, 3, '#d8b878', 2.2) +
-        [
-            [16, 30, '#f2a0c8'],
-            [28, 30, '#fbf3dc'],
-            [40, 30, '#f2a0c8'],
-            [22, 22, '#fbf3dc'],
-            [34, 22, '#f2a0c8'],
-        ]
-            .map(([x, y, c]) => R(x - 5, y - 1, 10, 10, 2, c, 1.6) + FC(x - 2, y + 2, 0.8, '#fff') + FC(x + 2, y + 5, 0.8, '#fff'))
             .join(''),
     honeyJujubes: () => jar('#e8a03a', '#a83a22', sub('jujube', 22, 31, 20)),
 };

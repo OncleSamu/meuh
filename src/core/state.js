@@ -27,6 +27,7 @@ export function newState() {
         lv136: true, // échelle des 60 niveaux
         lv156: true, // échelle des 64 niveaux
         lv1109: true, // 1.109 : échelle des 80 niveaux
+        lv1174: true, // 1.174 : échelle des 100 niveaux
         lv18: true, // machines et recettes aux niveaux de la 1.8
         lvKeep: {}, // ce qu'une ancienne partie avait déjà ouvert (posé à la conversion)
         moved131: false,
@@ -227,19 +228,22 @@ export const scaleLvl = () => {
 
 // champs remis à zéro à chaque chargement (états passagers)
 const TRANSIENT_KEYS = ['crow', 'egg'];
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 // fusionne une sauvegarde avec une partie neuve : les champs inconnus prennent leur valeur par défaut
 export function fromSave(parsed) {
     const base = newState();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return base;
     const s = { ...base };
     for (const [k, def] of Object.entries(base)) {
-        if (TRANSIENT_KEYS.includes(k) || !(k in parsed)) continue;
+        if (TRANSIENT_KEYS.includes(k) || !Object.prototype.hasOwnProperty.call(parsed, k)) continue;
         const v = parsed[k];
         if (Array.isArray(def)) s[k] = Array.isArray(v) ? v : def;
         else if (def && typeof def === 'object') {
-            const merged = { ...def };
+            const merged = k === 'inventory' || k === 'seeds' ? Object.fromEntries(Object.keys(def).map(id => [id, 0])) : { ...def };
             if (v && typeof v === 'object' && !Array.isArray(v)) {
                 for (const [sk, sv] of Object.entries(v)) {
+                    if (FORBIDDEN_KEYS.has(sk)) continue;
                     if (sv === null && def[sk] !== null && typeof def[sk] === 'object') continue;
                     merged[sk] = sv;
                 }
@@ -250,12 +254,15 @@ export function fromSave(parsed) {
     }
     // 1.71.1 : les parties ajoutées sans valeur de départ ici (comice, foire, livre généalogique, ruchers, duos…)
     // étaient perdues au chargement : on garde tout ce que la sauvegarde contient
-    for (const k of Object.keys(parsed)) if (!(k in base) && !TRANSIENT_KEYS.includes(k)) s[k] = parsed[k];
-    // 1.149 : bornes de sécurité sur niveau, jour et stocks (protège contre NaN / 0 / Infinity)
+    for (const k of Object.keys(parsed)) if (!(k in base) && !TRANSIENT_KEYS.includes(k) && !FORBIDDEN_KEYS.has(k)) s[k] = parsed[k];
+    // 1.149 : bornes de sécurité sur niveau, jour, argent, horodatage, grille et stocks (protège contre NaN / 0 / Infinity)
     if (!Number.isFinite(s.level) || s.level < 1) s.level = 1;
     if (!Number.isFinite(s.day) || s.day < 1) s.day = 1;
     if (!Number.isFinite(s.xp) || s.xp < 0) s.xp = 0;
+    if (!Number.isFinite(s.money) || s.money < 0) s.money = 0;
+    if (!Number.isFinite(s.lastSaved) || s.lastSaved < 0) s.lastSaved = now();
     if (!Number.isFinite(s.gameTimeMinutes) || s.gameTimeMinutes < 0) s.gameTimeMinutes = base.gameTimeMinutes;
+    s.grid = Array.isArray(s.grid) ? s.grid.map((p, i) => (p && typeof p === 'object' && !Array.isArray(p) ? p : createEmptyPlot(i))) : [];
     // les objets apparus depuis la sauvegarde (nouveaux produits, nouvelles graines) commencent à zéro
     for (const id of Object.keys(base.inventory)) if (!Number.isFinite(s.inventory[id]) || s.inventory[id] < 0) s.inventory[id] = 0;
     for (const id of Object.keys(base.seeds)) if (!Number.isFinite(s.seeds[id]) || s.seeds[id] < 0) s.seeds[id] = 0;
@@ -266,6 +273,7 @@ export function fromSave(parsed) {
     if (!parsed.lv136) s.lv136 = false;
     if (!parsed.lv156) s.lv156 = false;
     if (!parsed.lv1109) s.lv1109 = false;
+    if (!parsed.lv1174) s.lv1174 = false;
     return s;
 }
 
@@ -296,6 +304,17 @@ let store = (() => {
 export const setStore = s => (store = s);
 export const getStore = () => store;
 
+export function serializeState(s = state) {
+    const inv = {};
+    if (s.inventory) for (const [k, v] of Object.entries(s.inventory)) if (v) inv[k] = v;
+    const seeds = {};
+    if (s.seeds) for (const [k, v] of Object.entries(s.seeds)) if (v) seeds[k] = v;
+    return JSON.stringify({ ...s, inventory: inv, seeds });
+}
+
+let lastSavedJson = null;
+export const getLastSavedJson = () => lastSavedJson;
+
 export function readSave() {
     try {
         const raw = store && store.getItem(SAVE_KEY);
@@ -309,7 +328,9 @@ export function writeSave() {
     if (!store) return false;
     state.lastSaved = now();
     try {
-        store.setItem(SAVE_KEY, JSON.stringify(state));
+        const json = serializeState(state);
+        store.setItem(SAVE_KEY, json);
+        lastSavedJson = json;
         return true;
     } catch {
         return false;

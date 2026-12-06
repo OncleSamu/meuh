@@ -149,6 +149,7 @@
     height: 38px;
     flex: none;
 }
+.srow-art .spr,
 .srow-art svg {
     width: 100%;
     height: 100%;

@@ -32,10 +32,6 @@ html.night #stars {
 }
 
 /* Nuages plus doux et volumineux */
-.cloud {
-    filter: drop-shadow(0 5px 10px rgba(68, 112, 152, 0.14));
-}
-
 .cloud span {
     background: linear-gradient(to bottom, #ffffff 44%, #e5f1fa 100%);
 }
@@ -55,7 +51,6 @@ html.season-hiver .cloud span {
 
 html.night .cloud {
     opacity: 0.26;
-    filter: drop-shadow(0 4px 10px rgba(10, 18, 44, 0.35));
 }
 
 html.night .cloud span,
@@ -425,14 +420,6 @@ html.night .field::before {
         0 4px 0 rgba(58, 38, 24, 0.62);
 }
 
-.plot.ready .spr-wrap {
-    filter: drop-shadow(0 2px 3px rgba(58, 38, 24, 0.28));
-}
-
-.plot.planted .spr-wrap {
-    filter: drop-shadow(0 2px 1px rgba(58, 38, 24, 0.22));
-}
-
 /* Serre : éclat vitré oblique pour renforcer la sensation de verre lumineux */
 .glasshouse {
     overflow: hidden;
@@ -641,7 +628,6 @@ html.season-hiver .meadow .pond::after {
 .critter-body {
     position: relative;
     z-index: 1;
-    filter: drop-shadow(0 2px 0 rgba(58, 38, 24, 0.16));
 }
 
 .critter:active .critter-body {
@@ -693,10 +679,10 @@ html.season-hiver .meadow .pond::after {
     pointer-events: none;
 }
 
+.m-art > .spr,
 .m-art > svg {
     position: relative;
     z-index: 1;
-    filter: drop-shadow(0 3px 0 rgba(58, 38, 24, 0.18));
 }
 
 /* Machine prête : éclat doré chaleureux & bouton Récupérer irrésistible */
@@ -729,7 +715,7 @@ html.season-hiver .meadow .pond::after {
     pointer-events: none;
 }
 
-/* Machine en marche : barre de cuisson animée douce */
+/* Machine en marche : barre de cuisson rayée douce (GPU scaleX sans repaint CPU) */
 .mtile.working {
     background: linear-gradient(180deg, #fffef8 0%, #f7ebd2 100%);
 }
@@ -739,7 +725,6 @@ html.season-hiver .meadow .pond::after {
         repeating-linear-gradient(-45deg, var(--glint-s) 0 7px, transparent 7px 14px),
         linear-gradient(#b8ee88, #6dc442);
     background-size: 28px 100%, 100% 100%;
-    animation: barFlow 1.6s linear infinite;
 }
 
 /* Machine à l'arrêt : plus apaisée pour faire ressortir les actives et prêtes */

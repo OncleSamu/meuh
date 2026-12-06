@@ -77,174 +77,19 @@ const artichokeHead = (x, y, s, ready = true) => {
 
 const ITEMS_RAW = {
     // les haricots verts : une botte de gousses fines, nouée de raphia
-    greenBean: () =>
-        SHADOW(32, 57, 22, 3) +
-        pod(10, 48, -28, 40, '#4fa832') +
-        pod(12, 52, -18, 42, '#5fb43a') +
-        pod(14, 56, -8, 40, '#6cc04a') +
-        pod(10, 44, -38, 36, '#5fb43a') +
-        P('M24 39 Q28 46 26 52 L30 52 Q32 46 28 39Z', '#e8c38c', 1.6) +
-        L('M22 44 L33 42', 2.4, '#d9a066'),
     // le poireau : fût blanc, racines, feuilles en éventail
-    leek: () =>
-        SHADOW(32, 58, 22, 3) +
-        `<g transform="translate(32 34) rotate(-35) scale(.82) translate(-32 -30)">` +
-        L('M26 60 L24 64 M29 61 L29 65 M32 60 L34 64', 1.4, '#c8b48a') +
-        R(25, 30, 10, 30, 4, '#f7f3e6') +
-        F('M25 30 L35 30 L35 40 L25 40Z', '#d8ecb0', 0.9) +
-        P('M25 32 Q16 14 14 2 Q22 12 28 30Z', '#3f7a3a', 2) +
-        P('M35 32 Q44 14 48 2 Q40 12 32 30Z', '#4f8f3a', 2) +
-        P('M28 31 Q28 12 31 0 Q34 12 33 31Z', '#5fa040', 2) +
-        HL(28, 48, 1.4, 8, 0, 0.6) +
-        `</g>`,
     // le basilic : un brin aux feuilles brillantes
-    basil: () =>
-        SHADOW(32, 58, 16, 2.6) +
-        stem('M32 58 Q31 40 32 18', '#5f9a3a', 2) +
-        leaf(32, 46, 17, -160, '#4fae3a', 0.55) +
-        leaf(32, 44, 17, -20, '#4fae3a', 0.55) +
-        leaf(32, 32, 15, -150, '#62c04a', 0.55) +
-        leaf(32, 30, 15, -30, '#62c04a', 0.55) +
-        leaf(32, 20, 12, -110, '#7ad05a', 0.55) +
-        leaf(32, 20, 12, -70, '#7ad05a', 0.55) +
-        FE(23, 41, 2, 1, '#fff', 0.5, -20) +
-        FE(41, 41, 2, 1, '#fff', 0.5, 20),
     // les lentilles : un petit sac de toile ouvert qui déborde
-    lentil: () => {
-        let o =
-            SHADOW(32, 58, 24, 3) +
-            P('M14 26 Q10 44 14 56 L50 56 Q54 44 50 26Z', '#d9c08a') +
-            L('M18 34 Q16 46 18 54 M46 34 Q48 46 46 54', 1.2, 'rgba(58,38,24,.25)');
-        o += P('M12 26 Q32 18 52 26 Q32 34 12 26Z', '#b8863a');
-        const pts = [
-            [20, 25],
-            [26, 23],
-            [32, 22],
-            [38, 23],
-            [44, 25],
-            [23, 28],
-            [29, 27],
-            [35, 27],
-            [41, 28],
-            [32, 25],
-            [52, 52],
-            [56, 55],
-            [8, 54],
-        ];
-        o += pts.map(([x, y], k) => E(x, y, 2.6, 2, k % 3 ? '#c9762a' : '#a65e1e', 0, 1)).join('');
-        return o + L('M14 30 Q32 36 50 30', 2.4, '#8b5a2b') + R(26, 38, 12, 8, 2, '#fffaf0', 1.4) + E(32, 42, 2.4, 1.8, '#c9762a', 0, 1);
-    },
     // la moutarde : un bol de graines et la fleur jaune
-    mustard: () =>
-        SHADOW(30, 58, 22, 3) +
-        P('M8 38 Q10 56 30 56 Q50 56 52 38Z', '#c08b52') +
-        E(30, 38, 22, 6, '#d9b45a') +
-        [12, 18, 24, 30, 36, 42, 48, 15, 21, 27, 33, 39, 45].map((x, k) => FC(x, k < 7 ? 37 : 39.5, 1.5, k % 2 ? '#b8862a' : '#e8c35a')).join('') +
-        E(30, 38, 22, 6, 'none', 0, 2.2) +
-        stem('M46 40 Q48 24 46 8', '#5f9a3a', 1.6) +
-        [
-            [46, 8],
-            [41, 12],
-            [51, 13],
-            [44, 17],
-            [50, 20],
-        ]
-            .map(
-                ([x, y]) =>
-                    [0, 90, 180, 270].map(a => FE(x + 2 * Math.cos((a * Math.PI) / 180), y + 2 * Math.sin((a * Math.PI) / 180), 1.8, 1.8, '#ffd23f')).join('') +
-                    FC(x, y, 0.9, '#e8a317'),
-            )
-            .join('') +
-        leaf(47, 30, 9, -20, '#62c04a', 0.5),
     // le melon : brodé de son filet, une tranche ouverte devant
-    melon: () =>
-        SHADOW(32, 58, 26, 3) +
-        C(26, 32, 20, '#c8c86a') +
-        L('M12 26 Q26 22 40 28 M10 36 Q26 32 44 40 M18 16 Q22 32 18 50 M28 12 Q34 32 30 52 M38 16 Q42 32 40 48', 1, 'rgba(58,38,24,.35)') +
-        HL(18, 22, 4, 6, 25, 0.45) +
-        L('M26 12 Q28 7 32 6', 2.2, '#6b8a2e') +
-        P('M30 54 Q44 30 60 44 Q50 60 30 54Z', '#a8c06a', 2.2) +
-        P('M33 52 Q45 33 57 45 Q49 57 33 52Z', '#f6a23a', 0) +
-        F('M38 48 Q46 40 52 45', 'none') +
-        [
-            [42, 46],
-            [46, 44],
-            [50, 46],
-            [45, 49],
-        ]
-            .map(([x, y]) => FE(x, y, 1.2, 0.7, '#fff3c0', 1, 30))
-            .join(''),
     // l'asperge : une botte nouée, pointes violettes
-    asparagus: () => {
-        let o = SHADOW(32, 59, 20, 3);
-        [
-            [22, -6, '#7fb84a'],
-            [28, -2, '#8fc65a'],
-            [34, 2, '#7fb84a'],
-            [40, 6, '#8fc65a'],
-            [31, 0, '#9ad06a'],
-        ].forEach(([x, rot, c]) => {
-            o +=
-                `<g transform="rotate(${rot} ${x} 58)">` +
-                R(x - 3, 14, 6, 44, 3, c, 2) +
-                P(`M${x - 3} 18 Q${x} 6 ${x + 3} 18Z`, '#8a5a9a', 1.8) +
-                L(`M${x - 3} 28 L${x} 26 M${x + 3} 36 L${x} 34 M${x - 3} 44 L${x} 42`, 1.1, '#5a8a3a') +
-                '</g>';
-        });
-        return o + R(18, 40, 28, 6, 2, '#c8453a', 2) + L('M22 43 L42 43', 1, 'rgba(255,255,255,.5)');
-    },
     // l'artichaut : la tête aux bractées vert-violet
-    artichoke: () => SHADOW(32, 58, 18, 3) + L('M32 50 L32 60', 4) + L('M32 50 L32 60', 2, '#7aa04a') + artichokeHead(32, 32, 1.35),
     // la poire : jaune verte, joue rosée, feuille
-    pear: () => SHADOW(32, 59, 16, 3) + pearShape(32, 38, 1.35, '#d8d04a', '#f08a5a') + leaf(36, 12, 13, -30, G, 0.4),
     // les mirabelles : trois petites prunes dorées sur leur rameau
-    mirabelle: () =>
-        SHADOW(32, 58, 22, 3) +
-        L('M10 14 Q28 18 50 12', 2.4, '#6b3d1e') +
-        L('M20 16 L20 28 M32 17 L32 34 M44 14 L44 26', 1.4, '#6b3d1e') +
-        leaf(26, 17, 13, -60, G, 0.4) +
-        leaf(40, 15, 12, -120, GL, 0.4) +
-        plum(20, 36, 9, '#f2c23a', '#e8803a') +
-        plum(44, 34, 9, '#f6cc4a', '#e8803a') +
-        plum(32, 44, 10, '#f2c23a', '#e8803a'),
     // l'abricot : deux fruits veloutés et une feuille
-    apricot: () => SHADOW(32, 58, 22, 3) + leaf(30, 18, 16, -40, G, 0.45) + apricotFruit(22, 40, 13) + apricotFruit(42, 36, 12),
     // la figue : une entière, une ouverte au cœur rose
-    fig: () =>
-        SHADOW(32, 58, 24, 3) +
-        figFruit(22, 36, 1.35, -10) +
-        P('M38 44 Q38 30 48 28 Q58 30 58 44 Q58 56 48 56 Q38 56 38 44Z', '#6b2f5e', 2.2) +
-        P('M41 44 Q41 33 48 31 Q55 33 55 44 Q55 53 48 53 Q41 53 41 44Z', '#f2d6b0', 0) +
-        P('M43 44 Q44 35 48 34 Q52 35 53 44 Q53 51 48 51 Q43 51 43 44Z', '#d8436a', 0) +
-        [
-            [46, 40],
-            [50, 42],
-            [47, 46],
-            [49, 48],
-            [45, 44],
-        ]
-            .map(([x, y]) => FC(x, y, 0.9, '#fff3c0'))
-            .join(''),
     // les noix : une entière, un cerneau et la coque
-    walnut: () =>
-        SHADOW(32, 58, 24, 3) +
-        walnutShell(22, 36, 1.3) +
-        P('M38 52 Q36 40 46 38 Q56 40 54 52Z', '#c8a46a', 2) +
-        P('M41 50 Q40 43 46 42 Q52 43 51 50 Q48 46 46 50 Q44 46 41 50Z', '#e8d0a0', 1.4),
     // la châtaigne : la bogue ouverte et ses deux fruits brillants
-    chestnut: () => {
-        let o = SHADOW(32, 58, 24, 3);
-        let spikes = '';
-        for (let a = 200; a <= 340; a += 12) {
-            const r = (a * Math.PI) / 180;
-            spikes += `M${32 + 22 * Math.cos(r)} ${44 + 14 * Math.sin(r)} L${32 + 28 * Math.cos(r)} ${44 + 19 * Math.sin(r)} `;
-        }
-        o +=
-            L(spikes, 1.4, '#7aa04a') +
-            P('M8 44 Q10 28 32 26 Q54 28 56 44 Q46 52 32 52 Q18 52 8 44Z', '#a8c65a') +
-            P('M12 44 Q14 32 32 30 Q50 32 52 44 Q32 50 12 44Z', '#f2e6c0', 1.6);
-        return o + chestnutNut(24, 40, 1, -12) + chestnutNut(40, 40, 1, 12);
-    },
 };
 
 // ======================= les plantes au champ =======================
@@ -267,83 +112,7 @@ Object.assign(youngExtra, {
             .join(''),
     artichoke: () => mound() + [-160, -120, -60, -20].map((a, k) => leaf(32, 54, 18, a, k % 2 ? '#8fb07a' : '#a0bf8a', 0.3)).join(''),
 });
-const vine = (x, y) => L(`M${x} ${y} Q${x - 6} ${y - 10} ${x} ${y - 20} Q${x + 6} ${y - 30} ${x} ${y - 40}`, 2, GD);
 Object.assign(readyExtra, {
-    greenBean: () =>
-        mound() +
-        L('M20 56 L20 10 M44 56 L44 10 M18 12 L46 12', 2.4, '#a8793a') +
-        vine(26, 56) +
-        vine(38, 56) +
-        leaf(26, 40, 10, -150, G, 0.5) +
-        leaf(38, 30, 10, -30, GL, 0.5) +
-        leaf(26, 22, 9, -150, GL, 0.5) +
-        pod(24, 30, 80, 18, '#5fb43a') +
-        pod(30, 34, 95, 18, '#4fa832') +
-        pod(40, 24, 85, 18, '#6cc04a') +
-        pod(36, 42, 100, 14, '#5fb43a'),
-    leek: () =>
-        mound() +
-        [24, 32, 40]
-            .map(
-                x =>
-                    R(x - 3, 34, 6, 22, 3, '#f7f3e6', 1.8) +
-                    P(`M${x - 3} 36 Q${x - 10} 20 ${x - 12} 8 Q${x - 4} 18 ${x} 34Z`, '#3f7a3a', 1.8) +
-                    P(`M${x + 3} 36 Q${x + 9} 20 ${x + 10} 8 Q${x + 3} 18 ${x} 34Z`, '#4f8f3a', 1.8),
-            )
-            .join(''),
-    basil: () =>
-        mound() +
-        stem('M32 56 L32 18', '#5f9a3a', 2) +
-        [46, 38, 30, 22]
-            .map(
-                (y, k) =>
-                    leaf(32, y, 15 - k * 2, -160, k % 2 ? '#62c04a' : '#4fae3a', 0.55) + leaf(32, y - 1, 15 - k * 2, -20, k % 2 ? '#4fae3a' : '#62c04a', 0.55),
-            )
-            .join('') +
-        [28, 32, 36].map((x, k) => FC(x, 14 - (k % 2) * 2, 1.6, '#f6f0ff')).join(''),
-    lentil: () =>
-        mound() +
-        [22, 30, 38, 44]
-            .map(
-                x =>
-                    stem(`M${x} 56 Q${x - 2} 40 ${x} 26`, '#7aa04a', 1.4) +
-                    leaf(x, 44, 7, -150, GL, 0.5) +
-                    leaf(x, 36, 7, -30, G, 0.5) +
-                    P(`M${x - 4} 30 Q${x} 26 ${x + 4} 30 Q${x} 33 ${x - 4} 30Z`, '#d8c88a', 1.2),
-            )
-            .join(''),
-    mustard: () =>
-        mound() +
-        [24, 32, 40]
-            .map(
-                (x, k) =>
-                    stem(`M${x} 56 L${x} ${18 + k * 2}`, '#5f9a3a', 1.6) +
-                    leaf(x, 46, 10, k % 2 ? -30 : -150, G, 0.5) +
-                    [0, 5, 10].map(d => C(x + (d % 10 ? 3 : -3), 18 + k * 2 + d, 2.6, '#ffd23f', 1.2)).join(''),
-            )
-            .join(''),
-    melon: () =>
-        mound() +
-        L('M32 54 Q44 46 54 50 M32 54 Q20 46 10 50', 2, GD) +
-        leaf(14, 48, 14, -150, G, 0.55) +
-        leaf(50, 48, 14, -30, G, 0.55) +
-        leaf(32, 52, 14, -90, GL, 0.55) +
-        `<g transform="translate(14 22) scale(.56)">${ITEMS_RAW.melon().replace(/<ellipse[^>]*opacity="0.18"[^>]*\/>/, '')}</g>`,
-    asparagus: () =>
-        mound() +
-        [20, 27, 34, 41]
-            .map(
-                (x, k) =>
-                    R(x - 2.5, 20 + (k % 2) * 6, 5, 36 - (k % 2) * 6, 2.5, k % 2 ? '#9ad06a' : '#7fb84a', 1.8) +
-                    P(`M${x - 2.5} ${23 + (k % 2) * 6} Q${x} ${14 + (k % 2) * 6} ${x + 2.5} ${23 + (k % 2) * 6}Z`, '#8a5a9a', 1.4),
-            )
-            .join('') +
-        L('M47 56 Q48 36 52 18 M52 18 L48 12 M52 18 L56 14 M50 28 L46 24 M50 28 L55 26', 1.2, '#7fb84a'),
-    artichoke: () =>
-        mound() +
-        [-165, -125, -55, -15].map((a, k) => leaf(32, 54, 20, a, k % 2 ? '#8fb07a' : '#a0bf8a', 0.3)).join('') +
-        stem('M32 54 L32 30', '#7aa04a', 3) +
-        artichokeHead(32, 22, 0.75),
 });
 
 // les fruits sur l'arbre
@@ -354,13 +123,6 @@ Object.assign(fruitExtra, {
     apricot: (x, y) => apricotFruit(x, y, 4.6),
     fig: (x, y) => figFruit(x, y, 0.4),
     // la noix et la châtaigne restent dans leur coque verte sur l'arbre
-    walnut: (x, y) => C(x, y, 4.4, '#8fbf5a', 1.8) + FC(x - 1.4, y - 1.4, 1.2, '#fff', 0.5) + FC(x + 1.5, y + 1, 0.6, '#5f8a3e'),
-    chestnut: (x, y) => {
-        let s = '';
-        for (let a = 0; a < 360; a += 40)
-            s += `M${x + 4 * Math.cos((a * Math.PI) / 180)} ${y + 4 * Math.sin((a * Math.PI) / 180)} L${x + 6.5 * Math.cos((a * Math.PI) / 180)} ${y + 6.5 * Math.sin((a * Math.PI) / 180)} `;
-        return L(s, 1, '#7aa04a') + C(x, y, 4.4, '#a8c65a', 1.6) + FC(x - 1.4, y - 1.4, 1.1, '#fff', 0.5);
-    },
 });
 
 // ======================= les recettes =======================
@@ -830,9 +592,58 @@ const MACH = () => ({
 // ======================= l'enregistrement =======================
 Object.assign(items, ITEMS_RAW);
 let rec = null;
-Object.keys(RECIPES_ART()).forEach(k => (items[k] = () => (rec = rec || RECIPES_ART())[k]));
+const REC_KEYS = [
+    'pesto',
+    'nicoise',
+    'lentilSalad',
+    'asparagusMousseline',
+    'asparagusVeloute',
+    'barigoule',
+    'pistou',
+    'leekVeloute',
+    'peaVeloute',
+    'dhal',
+    'eelGreen',
+    'seabassSalt',
+    'flamiche',
+    'artichokeTart',
+    'tatin',
+    'madeleines',
+    'waffles',
+    'mirabelleTart',
+    'apricotTart',
+    'walnutCake',
+    'figJam',
+    'apricotJam',
+    'melonJam',
+    'chestnutCream',
+    'marronsGlaces',
+    'belleHelene',
+    'melonIce',
+    'pearJuice',
+    'apricotJuice',
+    'mustardSauce',
+    'walnutOil',
+    'mustardOil',
+    'cannedArtichoke',
+    'cannedBeans',
+    'radishPickles',
+    'asparagusJar',
+    'cremeBrulee',
+    'prunes',
+    'driedPear',
+    'driedApricot',
+    'driedFig',
+    'trailMix',
+    'pearBrandy',
+    'mirabelleBrandy',
+    'calvados',
+    'walnutWine',
+    'roastChestnut',
+];
+REC_KEYS.forEach(k => (items[k] = () => (rec = rec || RECIPES_ART())[k]));
 let mach = null;
-Object.keys(MACH()).forEach(k => (machines[k] = () => (mach = mach || MACH())[k]));
+['deli', 'pastry', 'fishmonger', 'stove', 'dryer', 'still'].forEach(k => (machines[k] = () => (mach = mach || MACH())[k]));
 
 // pour la 1.3.2
 export { pod, pearShape, plum, apricotFruit, figFruit, walnutShell, chestnutNut, artichokeHead, cocotte, ramekin };

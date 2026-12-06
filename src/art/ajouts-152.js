@@ -1,30 +1,6 @@
 // 1.152 : Dessins du Capybara (80×80), des 7 plantes (jeune & mûr), des 2 arbres (fruits sur l'arbre) et des 45 objets/recettes.
 import {
-    C,
-    E,
-    F,
-    FC,
-    FE,
-    G,
-    GD,
-    GL,
-    HL,
-    L,
-    O,
-    P,
-    R,
-    SHADOW,
-    animals,
-    board,
-    bowlB,
-    items,
-    leaf,
-    mound,
-    plateB,
-    readyExtra,
-    st,
-    stem,
-    youngExtra,
+    C, E, F, FC, FE, G, GL, HL, L, O, P, R, SHADOW, animals, board, bowlB, items, leaf, mound, plateB, readyExtra, st, stem, youngExtra,
 } from './kit.js';
 import { FRUIT_COL, fruitExtra } from './plants.js';
 
@@ -81,33 +57,10 @@ const tart = (fill, top = '') =>
     top;
 
 // ======================== 1. POTIMARRON ========================
-const potimarronFruit = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    P('M0 -18 C-9 -18 -20 -6 -20 6 C-20 17 -10 20 0 19 C10 20 20 17 20 6 C20 -6 9 -18 0 -18Z', '#e85a24') +
-    L('M0 -17 Q-9 0 -6 18 M0 -17 Q9 0 6 18 M0 -17 L0 19', 1.8, '#b83c12') +
-    P('M-3 -17 Q-1 -26 5 -24 Q4 -20 3 -17Z', '#7c6240', 2) +
-    HL(-8, -4, 4.5, 2.4, -35, 0.45) +
-    `</g>`;
 
 // ======================== 2. FENOUIL ========================
-const fennelBulb = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    L('M-6 -12 L-14 -26 M-2 -14 L-4 -29 M2 -14 L6 -29 M6 -12 L14 -25', 2.4, '#54a83b') +
-    L('M-14 -26 L-19 -22 M-14 -26 L-10 -30 M6 -29 L12 -32 M14 -25 L19 -20', 1.8, '#7ad156') +
-    P('M-14 4 C-15 -10 -7 -16 0 -14 C7 -16 15 -10 14 4 C14 14 7 18 0 18 C-7 18 -14 14 -14 4Z', '#eef5dc') +
-    P('M-9 16 C-11 4 -6 -8 0 -12 C6 -8 11 4 9 16', 'none', 1.6) +
-    F('M-11 -6 Q-6 -14 0 -12 Q6 -14 11 -6 Q5 -2 0 -4 Q-5 -2 -11 -6Z', '#b5de82', 0.65) +
-    HL(-5, 3, 2.5, 6, -10, 0.6) +
-    `</g>`;
 
 // ======================== 3. TOPINAMBOUR ========================
-const topiTuber = (x, y, s = 1, rot = 0) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
-    P('M-16 2 C-18 -7 -9 -11 -4 -8 C-1 -14 10 -13 13 -6 C19 -3 19 8 11 11 C6 15 -4 14 -8 10 C-14 12 -17 7 -16 2Z', '#c9976c') +
-    F('M-11 6 Q0 12 11 7 Q6 13 -5 12Z', '#9a6842', 0.45) +
-    L('M-7 -3 Q-4 2 -6 7 M3 -6 Q6 0 4 6', 1.4, '#8b5a34') +
-    HL(-8, -3, 3.5, 1.8, -20, 0.45) +
-    `</g>`;
 
 // ======================== 4. THYM ========================
 const thymeSprig = (x, y, rot = 0, s = 1) =>
@@ -141,23 +94,8 @@ const daisy = (x, y, s = 1) =>
     `</g>`;
 
 // ======================== 6. WASABI ========================
-const wasabiRoot = (x, y, s = 1, rot = -20) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
-    leaf(0, -14, 14, -120, '#3f8f2e', 0.6) +
-    leaf(0, -14, 15, -60, '#5bb544', 0.6) +
-    P('M-7 -14 C-10 -4 -10 12 -5 20 C-2 23 2 23 5 20 C10 12 10 -4 7 -14Z', '#8fd156') +
-    L('M-6 -6 Q0 -3 6 -6 M-7 2 Q0 5 7 2 M-6 10 Q0 13 6 10', 1.6, '#58962e') +
-    HL(-3, -4, 2, 7, 0, 0.45) +
-    `</g>`;
 
 // ======================== 7. CITRONNELLE ========================
-const lemonStalk = (x, y, rot = 0, s = 1) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
-    P('M-4 18 Q-5 2 -2 -18 L2 -18 Q5 2 4 18 Q0 22 -4 18Z', '#d9e89c') +
-    P('M-2 -18 L-10 -28 L-1 -16 M2 -18 L10 -26 L1 -16', '#5eb83d', 2) +
-    L('M0 16 L0 -16', 1.3, '#8eb84a') +
-    F('M-3.5 14 Q0 18 3.5 14 L3 18 Q0 21 -3 18Z', '#f6f0d8', 0.9) +
-    `</g>`;
 
 // ======================== 8. CANNELLE ========================
 const cinStick = (x, y, rot = 0, s = 1) =>
@@ -272,44 +210,6 @@ Object.assign(youngExtra, {
 });
 
 Object.assign(readyExtra, {
-    potimarron: () =>
-        mound() + leaf(16, 46, 16, -150, GD, 0.55) + leaf(48, 46, 16, -30, G, 0.55) + potimarronFruit(25, 44, 0.65) + potimarronFruit(41, 46, 0.55),
-    fennel: () => mound() + fennelBulb(25, 45, 0.58) + fennelBulb(40, 44, 0.62),
-    topinambour: () =>
-        mound() +
-        stem('M30 56 L29 18 M36 56 L38 24') +
-        leaf(30, 40, 13, -150, G, 0.45) +
-        leaf(37, 42, 13, -30, GL, 0.45) +
-        C(29, 17, 6.5, '#ffd23f', 2) +
-        FC(29, 17, 2.5, '#8b5a2b') +
-        C(39, 23, 5, '#ffd23f', 1.8) +
-        FC(39, 23, 2, '#8b5a2b') +
-        topiTuber(33, 53, 0.45),
-    thyme: () =>
-        mound() +
-        thymeSprig(20, 44, -32, 0.78) +
-        thymeSprig(44, 44, 32, 0.78) +
-        thymeSprig(28, 38, -12, 0.85) +
-        thymeSprig(36, 38, 12, 0.85),
-    chamomile: () =>
-        mound() +
-        stem('M22 55 Q22 42 20 34 M32 55 L32 28 M42 55 Q42 42 44 34', G, 2.2) +
-        leaf(24, 48, 11, -150, G, 0.35) +
-        leaf(40, 48, 11, -30, G, 0.35) +
-        daisy(20, 32, 0.6) +
-        daisy(44, 33, 0.6) +
-        daisy(32, 26, 0.78),
-    wasabi: () =>
-        mound() +
-        leaf(24, 46, 18, -140, '#3f8f2e', 0.65) +
-        leaf(40, 46, 18, -40, '#5bb544', 0.65) +
-        leaf(32, 44, 18, -90, '#6cc04a', 0.65) +
-        wasabiRoot(32, 51, 0.52, -10),
-    lemongrass: () =>
-        mound() +
-        L('M32 56 Q22 36 12 24 M32 56 Q26 34 20 16 M32 56 Q32 32 32 14 M32 56 Q38 34 44 16 M32 56 Q42 36 52 24', 3.4, '#5eb83d') +
-        lemonStalk(27, 46, -10, 0.55) +
-        lemonStalk(37, 46, 10, 0.55),
 });
 
 // Fruits sur les 2 nouveaux arbres (Cannelier & Muscadier)
@@ -325,37 +225,6 @@ Object.assign(fruitExtra, {
 // Tous les objets récoltés, produits du Capybara et 33 recettes artisanales
 Object.assign(items, {
     // Matières premières
-    potimarron: () => SHADOW(32, 57, 20, 3) + potimarronFruit(32, 36, 1.05),
-    fennel: () => SHADOW(32, 57, 17, 2.8) + fennelBulb(32, 39, 1.05),
-    topinambour: () => SHADOW(32, 56, 21, 3) + topiTuber(26, 36, 0.95, -18) + topiTuber(41, 44, 0.72, 22),
-    thyme: () =>
-        SHADOW(32, 57, 17, 2.8) +
-        thymeSprig(26, 35, -18, 1) +
-        thymeSprig(38, 35, 18, 1) +
-        thymeSprig(32, 32, 0, 1.05) +
-        R(24, 42, 16, 5, 2, '#d49a52', 1.8),
-    chamomile: () =>
-        SHADOW(32, 57, 17, 2.8) +
-        stem('M24 52 Q26 40 22 30 M32 53 L32 24 M40 52 Q38 40 42 32', G, 2.4) +
-        leaf(26, 44, 11, -150, G, 0.35) +
-        leaf(38, 44, 11, -30, GL, 0.35) +
-        daisy(22, 28, 0.72) +
-        daisy(42, 30, 0.72) +
-        daisy(32, 22, 0.92),
-    wasabi: () => SHADOW(32, 57, 17, 2.8) + wasabiRoot(32, 36, 1.05, -18),
-    lemongrass: () =>
-        SHADOW(32, 57, 18, 2.8) +
-        lemonStalk(25, 36, -14, 1) +
-        lemonStalk(39, 36, 14, 1) +
-        lemonStalk(32, 35, 0, 1.05) +
-        R(22, 42, 20, 4.5, 2, '#d99a42', 1.8),
-    cinnamon: () =>
-        SHADOW(32, 56, 21, 3) +
-        cinStick(32, 42, -16, 1.05) +
-        cinStick(32, 34, 14, 1.05) +
-        cinStick(32, 26, -6, 0.95) +
-        leaf(44, 22, 13, -35, '#4f9e3a', 0.45),
-    nutmeg: () => SHADOW(32, 56, 20, 3) + nutmegSeed(25, 34, 0.95) + nutmegHalf(42, 41, 0.85),
     watercress: () =>
         SHADOW(32, 57, 19, 2.8) +
         stem('M32 54 Q26 42 20 34 M32 54 L32 24 M32 54 Q38 42 44 34', '#4da83b', 2.4) +

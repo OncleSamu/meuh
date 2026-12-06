@@ -23,6 +23,7 @@ const usesOf = id =>
 const link = (id, inner, cls) => `<button class="${cls}" data-act="itemGo" data-id="${id}">${inner}</button>`;
 
 defineSheet('item', {
+    static: true,
     title: o => `${ico(['item', o.id])}${ITEMS[o.id] ? ITEMS[o.id].name : ''}`,
     render(o) {
         const id = o.id,

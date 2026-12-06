@@ -418,6 +418,7 @@ html.season-hiver .plot.grass {
     animation: hop 1s ease-in-out infinite;
 }
 
+.honey-badge .spr,
 .honey-badge svg {
     width: 20px;
     height: 20px;
@@ -772,6 +773,7 @@ html.hol-paques .field::after {
     transform-origin: 50% 90%;
     filter: drop-shadow(0 2px 0 rgba(58, 38, 24, 0.35));
 }
+.deco-corner > .spr,
 .deco-corner > svg {
     width: 100%;
     height: 100%;

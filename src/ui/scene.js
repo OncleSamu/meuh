@@ -214,26 +214,55 @@ export function updateScene() {
     if (h < 5 || h >= 21) dark = 1;
     else if (h < 7) dark = 1 - (h - 5) / 2;
     else if (h >= 19) dark = (h - 19) / 2;
-    byId('night').style.opacity = (dark * 0.42).toFixed(3);
-    byId('stars').style.opacity = dark.toFixed(2);
+    const nightOp = (dark * 0.42).toFixed(3);
+    const starsOp = dark.toFixed(2);
+    const nightEl = byId('night');
+    if (nightEl && nightEl._op !== nightOp) {
+        nightEl._op = nightOp;
+        nightEl.style.display = dark > 0 ? 'block' : 'none';
+        nightEl.style.opacity = nightOp;
+    }
+    const starsEl = byId('stars');
+    if (starsEl && starsEl._op !== starsOp) {
+        starsEl._op = starsOp;
+        starsEl.style.opacity = starsOp;
+    }
 
     const W = innerWidth,
         H = innerHeight * 0.5;
-    const arc = p => ({ x: p * (W + 80) - 75, y: H * 0.55 - Math.sin(p * Math.PI) * H * 0.45 });
+    const arc = p => ({ x: Math.round(p * (W + 80) - 75), y: Math.round(H * 0.55 - Math.sin(p * Math.PI) * H * 0.45) });
     const sunP = (h - 5.5) / 15; // 5h30 → 20h30
     const sun = byId('sun'),
         moon = byId('moon');
     if (sunP >= 0 && sunP <= 1) {
         const a = arc(sunP);
-        sun.style.transform = `translate(${a.x}px, ${a.y}px)`;
+        const tf = `translate3d(${a.x}px,${a.y}px,0)`;
+        if (sun._tf !== tf) {
+            sun._tf = tf;
+            sun.style.transform = tf;
+        }
     }
-    sun.style.opacity = sunP >= 0 && sunP <= 1 && g < 0.4 ? (g > 0.2 ? 0.5 : 1) : 0;
+    const sunOp = sunP >= 0 && sunP <= 1 && g < 0.4 ? (g > 0.2 ? '0.5' : '1') : '0';
+    if (sun._op !== sunOp) {
+        sun._op = sunOp;
+        sun.style.opacity = sunOp;
+    }
     const moonP = ((h + 24 - 20) % 24) / 10; // 20h → 6h
     if (moonP >= 0 && moonP <= 1) {
         const a = arc(moonP);
-        moon.style.transform = `translate(${a.x}px, ${a.y}px)`;
-        moon.style.opacity = 1;
-    } else moon.style.opacity = 0;
+        const tf = `translate3d(${a.x}px,${a.y}px,0)`;
+        if (moon._tf !== tf) {
+            moon._tf = tf;
+            moon.style.transform = tf;
+        }
+        if (moon._op !== '1') {
+            moon._op = '1';
+            moon.style.opacity = '1';
+        }
+    } else if (moon._op !== '0') {
+        moon._op = '0';
+        moon.style.opacity = '0';
+    }
 
     // classes de la page (sur <html>) : météo, saison, fête, papillons, style, confort
     const hol = holidayNow();
@@ -258,5 +287,9 @@ export function updateScene() {
         document.documentElement.className = cls;
     }
     const barn = byId('hill-barn');
-    if (barn) barn.setAttribute('fill', styleOf('barn'));
+    const barnFill = styleOf('barn');
+    if (barn && barn._fill !== barnFill) {
+        barn._fill = barnFill;
+        barn.setAttribute('fill', barnFill);
+    }
 }

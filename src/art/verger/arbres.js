@@ -1,10 +1,9 @@
 // 1.31 : les sept nouveaux arbres (le fruit, et le fruit sur l'arbre) et leurs trente plats.
-import { C, E, F, FC, FE, G, L, P, R, SHADOW, badge, bottle, items, leaf, sub, tart } from '../kit.js';
+import { C, E, F, FC, FE, L, P, R, badge, bottle, items, sub, tart } from '../kit.js';
 import { FRUIT_COL, fruitExtra } from '../plants.js';
 import { bowl, coupe, jar, juiceB, oil, plate, scoop, tallGlass, woodBoard } from '../items2.js';
 
 const dots = (list, r = 2.4) => list.map(([x, y, c]) => C(x, y, r, c, 1.4)).join('');
-const withBadge = (base, fruit) => () => sub(base, 0, 0, 64) + badge(fruit);
 const pot = (fill, lid, fruit) => jar(fill, lid, sub(fruit, 22, 33, 20));
 
 // ======================= les fruits =======================
@@ -34,16 +33,6 @@ const grapefruitWhole = (x, y, s = 1) =>
     FE(-5, -6, 3.4, 2, '#fff', 0.55, -30) +
     F('M0 -14 Q4 -19 10 -17 Q6 -12 0 -14Z', '#5fa040') +
     `</g>`;
-const grapefruitHalf = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    C(0, 0, 13, '#f2c23a', 2.4) +
-    C(0, 0, 10.5, '#fbe2d0', 1) +
-    C(0, 0, 9.4, '#f08a8a', 0) +
-    [0, 45, 90, 135, 180, 225, 270, 315]
-        .map(a => L(`M0 0 L${(9.4 * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(9.4 * Math.sin((a * Math.PI) / 180)).toFixed(1)}`, 1, '#fbe2d0'))
-        .join('') +
-    FC(0, 0, 1.6, '#fbe2d0') +
-    `</g>`;
 // une grenade : ronde, rouge, la couronne
 const pomegranateWhole = (x, y, s = 1) =>
     `<g transform="translate(${x} ${y}) scale(${s})">` +
@@ -51,23 +40,6 @@ const pomegranateWhole = (x, y, s = 1) =>
     C(0, 0, 13, '#c2253f', 2.4) +
     FE(5, 5, 8, 7, '#8a1030', 0.35) +
     FE(-5, -5, 3, 2, '#fff', 0.5, -30) +
-    `</g>`;
-const pomegranateHalf = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    C(0, 0, 13, '#c2253f', 2.4) +
-    C(0, 0, 10.4, '#f6d8c8', 0) +
-    [
-        [-5, -4],
-        [0, -6],
-        [5, -4],
-        [-6, 1],
-        [-1, 0],
-        [5, 2],
-        [-3, 6],
-        [2, 6],
-    ]
-        .map(([a, b], k) => C(a, b, 2.6, k % 2 ? '#d8203f' : '#e8405a', 1.1) + FC(a - 0.8, b - 0.8, 0.7, '#fff', 0.7))
-        .join('') +
     `</g>`;
 // une pistache : deux coques entrouvertes, l'amande verte
 const pistachioShell = (x, y, s = 1, rot = 0) =>
@@ -96,22 +68,6 @@ const dragonWhole = (x, y, s = 1, rot = 0) =>
         .join('') +
     FE(-4, -4, 2.6, 4, '#fff', 0.4, -20) +
     `</g>`;
-const dragonHalf = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    P('M0 -13 Q-12 -11 -12 1 Q-12 12 0 13 Q12 12 12 1 Q12 -11 0 -13Z', '#e8366b', 2.4) +
-    P('M0 -10 Q-9 -8 -9 1 Q-9 9 0 10 Q9 9 9 1 Q9 -8 0 -10Z', '#fbf3f0', 1) +
-    [
-        [-4, -4],
-        [3, -5],
-        [5, 1],
-        [-5, 2],
-        [0, 0],
-        [-2, 6],
-        [3, 6],
-    ]
-        .map(([a, b]) => FC(a, b, 0.9, '#3a2618'))
-        .join('') +
-    `</g>`;
 // une noix de cajou : le haricot gris-brun
 const cashewNut = (x, y, s = 1, rot = 0, c = '#d8b878') =>
     `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
@@ -129,25 +85,6 @@ const cashewApple = (x, y, s = 1) =>
     `</g>`;
 
 const FRUITS = {
-    plum: () => SHADOW(32, 58, 22, 3) + leaf(30, 18, 15, -50, G, 0.45) + quetsche(20, 40, 1.15, -12) + quetsche(44, 38, 1.15, 10) + quetsche(32, 46, 1.25, 0),
-    mandarin: () =>
-        SHADOW(32, 58, 22, 3) + mandarinFruit(20, 44, 1.2) + mandarinFruit(44, 44, 1.2) + mandarinFruit(32, 30, 1.3) + leaf(32, 16, 12, -90, G, 0.4),
-    grapefruit: () => SHADOW(32, 58, 22, 3) + grapefruitWhole(24, 38, 1.35) + grapefruitHalf(46, 48, 0.9),
-    pomegranate: () => SHADOW(32, 58, 22, 3) + pomegranateWhole(26, 36, 1.4) + pomegranateHalf(47, 48, 0.85),
-    pistachio: () =>
-        SHADOW(32, 58, 22, 3) +
-        pistachioShell(20, 40, 1.4, -20) +
-        pistachioShell(34, 36, 1.5, 12) +
-        pistachioShell(46, 46, 1.2, 35) +
-        dots(
-            [
-                [14, 54, '#9bc860'],
-                [52, 54, '#9bc860'],
-            ],
-            2.2,
-        ),
-    dragonfruit: () => SHADOW(32, 58, 22, 3) + dragonWhole(24, 38, 1.4, -12) + dragonHalf(47, 48, 0.9),
-    cashew: () => SHADOW(32, 58, 22, 3) + cashewApple(22, 28, 1.4) + cashewNut(44, 46, 1.5, -20) + cashewNut(30, 54, 0.9, 30),
 };
 Object.assign(items, FRUITS);
 
@@ -178,16 +115,6 @@ const slice = (x, y, r, c) => `<g transform="rotate(${r} ${x} ${y})">${R(x - 7, 
 
 const D = {
     // ---- le prunier
-    plumTart: () =>
-        tart(
-            '#5a3f86',
-            [
-                [24, 38, '#3a2a58'],
-                [34, 36, '#4a3470'],
-                [42, 39, '#3a2a58'],
-            ],
-            true,
-        ),
     plumJam: () => pot('#7a4a98', '#fffaf0', 'plum'),
     driedPlums: () =>
         bowl('#e8d8b0') +
@@ -220,7 +147,6 @@ const D = {
     // ---- le mandarinier
     mandarinJuice: () => juiceB('#ffa630', 'mandarin'),
     mandarinMarmalade: () => pot('#f5a623', '#c8453a', 'mandarin'),
-    mandarinCake: withBadge('spongeCake', 'mandarin'),
     chocMandarins: () =>
         plate(46) +
         [

@@ -411,45 +411,8 @@ items.reindeerKefir = () =>
     L('M26 46 Q24 42 22 41 M24 43 L21 44 M36 46 Q38 42 40 41 M38 43 L41 44', 1.6, '#a8693a') +
     E(31, 48, 4, 3, '#a8693a', 0, 1.4);
 // liqueur de café : une bouteille ronde et trapue, presque noire, étiquette rouge et grains
-items.coffeeLiqueur = () =>
-    SHADOW(32, 59, 17, 2.5) +
-    P('M28 8 L36 8 L36 22 Q50 26 50 42 Q50 58 32 58 Q14 58 14 42 Q14 26 28 22Z', '#2a160a') +
-    R(27, 4, 10, 6, 2, '#c8453a') +
-    R(19, 36, 26, 14, 3, '#c8453a', 1.6) +
-    [
-        [26, 43],
-        [32, 43],
-        [38, 43],
-    ]
-        .map(([x, y]) => E(x, y, 2.6, 3.4, '#6a3a1a', 0, 1.2) + L(`M${x} ${y - 2.6} Q${x - 1} ${y} ${x} ${y + 2.6}`, 0.9, '#2a160a'))
-        .join('') +
-    HL(20, 30, 2, 5, 20, 0.35);
 // crème de cassis : une carafe ronde, violet presque noir, étiquette dorée
-items.cassisCream = () =>
-    SHADOW(32, 59, 16, 2.5) +
-    P('M27 8 L37 8 L37 20 Q48 24 48 40 Q48 58 32 58 Q16 58 16 40 Q16 24 27 20Z', '#e8f4ff') +
-    F('M17.4 34 L46.6 34 Q46.6 56.6 32 56.6 Q17.4 56.6 17.4 34Z', '#3a0f3a') +
-    P('M27 8 L37 8 L37 20 Q48 24 48 40 Q48 58 32 58 Q16 58 16 40 Q16 24 27 20Z', 'none') +
-    C(32, 4, 4, '#3a0f3a', 1.8) +
-    E(32, 44, 10, 6, '#f2c94e', 0, 1.6) +
-    dots(
-        [
-            [29, 44, '#3a0f3a'],
-            [33, 43, '#3a0f3a'],
-            [35, 46, '#3a0f3a'],
-        ],
-        1.4,
-    ) +
-    F('M21 26 L23 25 L23 38 L21 38Z', '#fff', 0.5);
 // sauce pimentée : une petite bouteille à long col, rouge vif, bouchon vert, un piment
-items.hotSauce = () =>
-    SHADOW(32, 59, 10, 2.4) +
-    P('M29 6 L35 6 L35 26 Q41 30 41 38 L41 55 Q41 58 38 58 L26 58 Q23 58 23 55 L23 38 Q23 30 29 26Z', '#e83a1a') +
-    R(28, 2, 8, 6, 2, '#3f8f2e') +
-    R(25, 38, 14, 14, 2, '#fff6dc', 1.4) +
-    P('M30 41 Q36 42 35 50 Q33 47 30 46 Q28 44 30 41Z', '#e0402a', 1.2) +
-    L('M30 41 L28 39', 1.2, '#3f8f2e') +
-    F('M25 32 L26.5 31 L26.5 52 L25 52Z', '#fff', 0.45);
 // piment d'Espelette en poudre : une boîte ronde en fer, la poudre rouge en tas, un piment
 items.espelettePowder = () =>
     SHADOW(32, 58, 18, 3) +
@@ -463,14 +426,6 @@ items.espelettePowder = () =>
 
 // ---------------- laine ----------------
 // laine barbarine : une toison brute, nouée d'une ficelle, crème et brune
-items.barbaryWool = () =>
-    SHADOW(32, 57, 24, 3) +
-    ring(9, 32, 40, 13, (x, y, k) => C(x, y, 7, k % 3 ? '#efe2c8' : '#d8c09a', 1.6)) +
-    C(32, 40, 10, '#efe2c8', 0) +
-    L('M14 40 Q32 48 50 40', 2, '#a8693a') +
-    L('M30 46 L26 54 M34 46 L38 54', 1.6, '#a8693a') +
-    C(24, 34, 3, '#c8a878', 1) +
-    C(40, 36, 3, '#c8a878', 1);
 // fil de mohair : un écheveau tordu, rose nacré
 items.mohairYarn = () =>
     SHADOW(32, 57, 24, 3) +

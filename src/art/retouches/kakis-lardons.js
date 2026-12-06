@@ -1,6 +1,5 @@
 // 1.17.4 : kakis séchés, lardons et douze autres sprites redessinés.
-import { C, E, F, FC, FE, HL, L, O, P, R, SHADOW, items, leaf, sub } from '../kit.js';
-import { woodBoard } from '../items2.js';
+import { C, E, F, FC, FE, HL, L, O, P, R, SHADOW, items, leaf } from '../kit.js';
 
 // ---------------- kakis séchés : trois hoshigaki pendus à la ficelle ----------------
 const KAKI = '#c4601e';
@@ -36,31 +35,6 @@ items.driedKaki = () =>
     hoshi(51, 30, 0.82);
 
 // ---------------- lardons : un tas de petits bâtonnets rayés sur une planche ----------------
-const PINK = '#e07a6c';
-const PINK_D = '#c8574c';
-const FAT = '#f8e8d2';
-function lardon(x, y, rot, w = 13) {
-    const h = 5.6;
-    return (
-        `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-        R(-w / 2, -h / 2, w, h, 1.4, PINK, 1.8) +
-        F(`M${-w / 2 + 0.6} ${-h / 2 + 1.6} L${w / 2 - 0.6} ${-h / 2 + 1.6} L${w / 2 - 0.6} ${-h / 2 + 3} L${-w / 2 + 0.6} ${-h / 2 + 3}Z`, FAT, 0.95) +
-        F(`M${-w / 2 + 0.6} ${h / 2 - 1} L${w / 2 - 0.6} ${h / 2 - 1} L${w / 2 - 0.6} ${h / 2 - 0.2} L${-w / 2 + 0.6} ${h / 2 - 0.2}Z`, PINK_D, 0.9) +
-        FE(-w / 4, -h / 2 + 0.9, 2.2, 0.5, '#fff', 0.7) +
-        `</g>`
-    );
-}
-items.lardons = () =>
-    woodBoard() +
-    lardon(20, 41, -14) +
-    lardon(36, 43, 8) +
-    lardon(46, 39, -22, 12) +
-    lardon(14, 33, 12, 12) +
-    lardon(28, 34, -6) +
-    lardon(42, 31, 14, 12) +
-    lardon(24, 25, 20, 11) +
-    lardon(36, 23, -10, 12) +
-    lardon(48, 24, 18, 10);
 
 // ---------------- 1.17.4 : bananes, tartes, quiche, brioche, pain à l'ail, pissaladière, tian ----------------
 const CRUST = '#e0a04a';
@@ -82,34 +56,6 @@ function tarteBase(fill, rim = CRUST) {
     );
 }
 // une chantilly de meringue : pic blanc à pointe dorée
-function pic(x, y, s, tip = '#e9b24f') {
-    return (
-        `<g transform="translate(${x} ${y}) scale(${s})">` +
-        P('M-5.5 0 Q-6.5 -6 -2.5 -9 Q-2 -13 1 -16 Q2 -11 4 -9 Q7 -6 5.5 0Z', '#fffaf0', 2) +
-        F('M-2.4 -9 Q-2 -13 1 -16 Q2 -12.5 3 -10.5 Q0 -11 -2.4 -9Z', tip, 0.9) +
-        HL(-2.6, -4, 1.1, 2.4, 10, 0.8) +
-        `</g>`
-    );
-}
-items.lemonTart = () =>
-    tarteBase('#ffd93a') +
-    // la meringue sur toute la tarte
-    [
-        [23, 41, 0.75],
-        [32, 43, 0.8],
-        [41, 41, 0.75],
-        [27, 37, 0.75],
-        [37, 37, 0.75],
-        [32, 34, 0.8],
-    ]
-        .map(([x, y, s]) => pic(x, y, s))
-        .join('') +
-    // un quartier de citron
-    `<g transform="translate(50 22)">` +
-    C(0, 0, 6.5, '#ffe36a', 2) +
-    C(0, 0, 4.6, '#fff3b0', 1.2) +
-    L('M0 -4.4 L0 4.4 M-4.4 0 L4.4 0 M-3.1 -3.1 L3.1 3.1 M3.1 -3.1 L-3.1 3.1', 0.9, '#f2c230') +
-    `</g>`;
 
 // la rhubarbe : bâtons roses coupés en tronçons, posés en éventail sous deux lanières de pâte
 function tige(x, y, rot, len = 15) {
@@ -175,19 +121,6 @@ items.saffronBrioche = () => {
 };
 
 // le pain à l'ail : demi-baguette ouverte, beurre persillé et grillé
-items.garlicBread = () => {
-    const half = (x, y, rot) =>
-        `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-        R(-25, -7, 50, 14, 6.5, '#d9892f', 2.2) +
-        R(-22.5, -4.6, 45, 9, 4, '#ffe9a8', 1.6) +
-        F('M-21 -3 L21 -3 L21 0 L-21 0Z', '#ffd75a', 0.85) +
-        [-16, -8, 0, 8, 16].map(a => L(`M${a - 2} -4 L${a + 2} 4`, 1.1, '#e6b84a')).join('') +
-        [-18, -10, -3, 5, 12, 19].map((a, k) => FC(a, k % 2 ? 1.6 : -1.6, 1.2, '#4caf50')).join('') +
-        `</g>`;
-    return (
-        woodBoard() + half(30, 33, -9) + half(32, 42, 5) + sub('garlic', 44, 8, 18) + L('M12 20 Q9 16 12 12 M22 22 Q19 18 22 14', 1.5, 'rgba(160,160,160,.75)')
-    );
-};
 
 // la pissaladière : fond de pâte, onions fondantes, grille d'anchois, olives noires
 items.pissaladiere = () => {
@@ -247,76 +180,11 @@ items.tian = () => {
 };
 
 // la banane : un régime de quatre bananes courbées autour d'un même cœur
-const banane = (x, y, rot) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-    P('M-3 -2 Q-4 4 -2 12 Q2 28 10 36 Q14 40 17 38 L18 33 Q10 28 7 14 Q6 6 5 -2Z', '#ffd23a', 2.4) +
-    F('M-1 2 Q-1.5 8 0.5 14 Q3 24 8 31 Q5 22 3.5 13 Q2.8 6 3 2Z', '#fff2a0', 0.7) +
-    L('M2 6 Q4 20 12 32', 1, '#d9a210') +
-    P('M16 36 Q19 37 20 41 Q20 43 17.5 41.5Z', '#5e3a1e', 1.8) +
-    P('M-3 -2 L5 -2 L4.5 -6 L-2.5 -6Z', '#8a9a3a', 2) +
-    `</g>`;
-items.banana = () =>
-    SHADOW(32, 58, 20, 3) +
-    `<g transform="translate(9 6) scale(0.8)">` +
-    banane(18, 14, 16) +
-    banane(26, 13, 6) +
-    banane(34, 13, -4) +
-    banane(41, 14, -14) +
-    P('M18 8 Q32 2 46 9 L45 15 Q32 9 19 15Z', '#7a8c34', 2.4) +
-    F('M22 9 Q32 5 40 8 Q32 7 22 11Z', '#b6c862', 0.8) +
-    `</g>`;
 
 // ---------------- couette, écharpe, torchon, rochers coco ----------------
 // la couette : un gros matelassé bleu, carreaux piqués, revers crème, bords gonflés
-items.quilt = () => {
-    const BL = '#86c4ea';
-    const puff = [];
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) puff.push([12 + c * 12.4 + r * 0, 29 + r * 7.6]);
-    return (
-        SHADOW(32, 58, 27, 3) +
-        P('M5 30 Q4 24 10 22 L54 22 Q60 24 59 30 L58 49 Q58 55 52 55 L12 55 Q6 55 6 49Z', BL, 2.4) +
-        puff.map(([x, y]) => E(x + 1, y + 1.5, 5.6, 3.6, '#a6d6f2', 0, 0)).join('') +
-        L('M18 24 L16 54 M30 24 L30 54 M42 24 L44 54 M8 33 Q32 36 56 33 M7 43 Q32 47 57 43', 1.5, '#4f93bf') +
-        L('M18 24 L16 54 M30 24 L30 54 M42 24 L44 54', 0.6, '#fff') +
-        // le revers crème
-        P('M6 22 Q32 16 58 22 L58 29 Q32 24 6 29Z', '#fff4dc', 2.2) +
-        L('M10 25 Q32 20 54 25', 1, '#e8cf9a') +
-        P('M32 36 L34 40 L38.5 40.5 L35 43.5 L36.2 48 L32 45.5 L27.8 48 L29 43.5 L25.5 40.5 L30 40Z', '#ffd84a', 1.4) +
-        HL(14, 32, 4, 1.4, -8, 0.7)
-    );
-};
 
 // l'écharpe angora : écharpe lilas en boucle, rayures crème, franges, bord duveteux
-items.scarf = () => {
-    const band = 'M10 14 Q8 30 20 36 Q34 40 44 34 Q52 30 50 18 L40 20 Q42 26 36 28 Q28 30 22 26 Q20 20 22 14Z';
-    const fluff = [
-        [11, 18],
-        [10, 26],
-        [14, 33],
-        [22, 36],
-        [32, 39],
-        [42, 36],
-        [49, 30],
-        [51, 22],
-    ]
-        .map(([x, y]) => C(x, y, 2.6, '#d6b4ec', 1.6))
-        .join('');
-    return (
-        SHADOW(32, 58, 24, 3) +
-        // la queue qui pend devant
-        P('M42 33 L52 32 L55 52 L43 53Z', '#c49ae0', 2.2) +
-        L('M43.5 40 L54 39.5 M43.5 46 L54.5 45.5', 3, '#fff4dc') +
-        L('M44 53 L44 58 M47 53 L47 59 M50 52.5 L50 58 M53 52 L53.5 58', 1.8) +
-        L('M44 53 L44 58 M47 53 L47 59 M50 52.5 L50 58 M53 52 L53.5 58', 0.8, '#fff4dc') +
-        fluff +
-        P(band, '#c49ae0', 2.4) +
-        L('M13 16 Q12 28 22 33 M17 15 Q16 24 24 28', 2.6, '#fff4dc') +
-        L('M12 20 Q11 28 18 33 M20 14 Q19 18 22 22', 0.8, '#9a6cc0') +
-        P('M20 36 Q34 41 44 34 L43 40 Q34 46 20 42Z', '#d8b6ee', 2) +
-        HL(16, 24, 2.2, 5, -12, 0.6) +
-        FC(30, 40, 1, '#fff', 0.8)
-    );
-};
 
 // le torchon brodé : lin crème, bandes rouges, fleur brodée au point, bord festonné
 items.teaTowel = () =>

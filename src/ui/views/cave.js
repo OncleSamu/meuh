@@ -124,7 +124,7 @@ function lastSaleHtml(last) {
         <div class="list">${last.results
             .map(l =>
                 l.kind === 'sell'
-                    ? `<div class="auc-res${l.sold ? ' sold' : ''}">${lotIco(l.lot)}<div class="card-main"><b>${G.lotName(l.lot)} ×${l.lot.n}</b><small>${l.sold ? `Adjugé à ${G.bidderName(l.leader)}` : 'Invendu : revenu en réserve'}</small></div>${l.sold ? `<b class="gold">${fmt(l.price)}${COIN()}</b>` : ''}</div>`
+                    ? `<div class="auc-res${l.sold ? ' sold' : ''}">${lotIco(l.lot)}<div class="card-main"><b>${esc(G.lotName(l.lot))} ×${l.lot.n}</b><small>${l.sold ? `Adjugé à ${G.bidderName(l.leader)}` : 'Invendu : revenu en réserve'}</small></div>${l.sold ? `<b class="gold">${fmt(l.price)}${COIN()}</b>` : ''}</div>`
                     : `<div class="auc-res${l.won ? ' sold' : ''}">${ico(findIcon(l.find))}<div class="card-main"><b>${AUCTION_FINDS[l.find].name}</b><small>${l.won ? 'Pour vous !' : l.leader ? `Parti chez ${G.bidderName(l.leader)}` : 'Sans preneur'}</small></div>${l.won ? `<b>−${fmt(l.price)}${COIN()}</b>` : ''}</div>`,
             )
             .join('')}</div>
@@ -132,7 +132,7 @@ function lastSaleHtml(last) {
 }
 
 function liveLot(l, k) {
-    const name = l.kind === 'sell' ? `${G.lotName(l.lot)} ×${l.lot.n}` : AUCTION_FINDS[l.find].name;
+    const name = l.kind === 'sell' ? `${esc(G.lotName(l.lot))} ×${l.lot.n}` : AUCTION_FINDS[l.find].name;
     const sub =
         l.kind === 'sell'
             ? `${G.rankName(l.lot)} · réserve ${fmt(l.reserve)}${COIN()}${l.leader && l.price < l.reserve ? ' (pas encore atteinte)' : ''}`
@@ -161,7 +161,7 @@ function saleHtml() {
             a.deposits.length
                 ? `<div class="list">${a.deposits
                       .map(
-                          d => `<div class="dep-row">${lotIco(d.lot, 'ico big')}<div class="card-main"><div class="card-title">${G.lotName(d.lot)} ×${d.lot.n}</div>
+                          d => `<div class="dep-row">${lotIco(d.lot, 'ico big')}<div class="card-main"><div class="card-title">${esc(G.lotName(d.lot))} ×${d.lot.n}</div>
                 <div class="card-sub">${G.rankName(d.lot)} · estimé ${fmt(G.lotValue(d.lot))}${COIN()}</div>
                 <div class="stepper">${btn('', { act: 'reserve', data: { uid: d.lot.uid, d: -1 }, size: 'sm', icon: ['ui', 'minus'], title: 'Baisser la réserve' })}<span>Réserve <b>${fmt(d.reserve)}</b>${COIN()}</span>${btn('', { act: 'reserve', data: { uid: d.lot.uid, d: 1 }, size: 'sm', icon: ['ui', 'plus'], title: 'Monter la réserve' })}</div></div>
                 ${btn('', { act: 'withdraw', data: { uid: d.lot.uid }, size: 'sm', icon: ['ui', 'cross'], title: 'Retirer' })}</div>`,

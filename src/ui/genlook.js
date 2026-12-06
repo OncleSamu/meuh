@@ -103,15 +103,24 @@ const maskOf = svg => {
     return m;
 };
 
+// vrai si un génome modifie visuellement le dessin (taille, teinte, motif, finition, auréole ou morphologie)
+export function genHasLook(g) {
+    if (!g || !g.l) return false;
+    const l = G.looksOf(g);
+    const isPlant = !!g.form;
+    const bigFruit = l.size === 6 && isPlant;
+    const morph = isPlant ? l.morph || 0 : 0;
+    return !((l.size === 1 || l.size === 6) && !bigFruit && !l.color && !l.pattern && !l.halo && !l.finish && !morph);
+}
+
 // enveloppe un dessin selon les gènes d'apparence ; sans génome (ou génome sauvage), le dessin reste tel quel
 export function genWrap(svg, g, cls = '') {
-    if (!g || !g.l) return svg;
+    if (!genHasLook(g)) return svg;
     const l = G.looksOf(g);
     const isPlant = !!g.form;
     // le gros fruit et les morphologies ne valent que pour les plantes
     const bigFruit = l.size === 6 && isPlant;
     const morph = isPlant ? l.morph || 0 : 0;
-    if ((l.size === 1 || l.size === 6) && !bigFruit && !l.color && !l.pattern && !l.halo && !l.finish && !morph) return svg;
     let [sx, sy] = SIZE[l.size] || SIZE[1];
     if (morph === 6) {
         sx *= 0.82;
@@ -125,8 +134,14 @@ export function genWrap(svg, g, cls = '') {
     ]
         .join(' ')
         .trim();
-    const m = `-webkit-mask-image:${maskOf(svg)};mask-image:${maskOf(svg)}`;
-    const ov = c => `<i class="gp ${c}" style="${m}"></i>`;
+    let maskStyle = null;
+    const ov = c => {
+        if (maskStyle === null) {
+            const url = maskOf(svg);
+            maskStyle = `-webkit-mask-image:${url};mask-image:${url}`;
+        }
+        return `<i class="gp ${c}" style="${maskStyle}"></i>`;
+    };
     let over = '';
     if (l.color >= 9) over += ov(`gp-c${l.color}`);
     if (l.pattern) over += ov(`gp-${l.pattern}`);

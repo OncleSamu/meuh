@@ -147,8 +147,7 @@
     padding: 3px;
     border-radius: 999px;
     border: 1.5px solid rgba(255, 255, 255, 0.2);
-    background: rgba(16, 20, 30, 0.88);
-    backdrop-filter: blur(4px);
+    background: rgba(16, 20, 30, 0.94);
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 .sk-zbtn {

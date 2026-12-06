@@ -5,30 +5,31 @@ import { tea, slice, espresso, mug, glassMug } from './boissons.js';
 
 const D = {
     // ---- les boissons ----
-    hempTisane: tea('#a8b85a', sub('hemp', 40, 2, 22)),
+    hempTisane: () => tea('#a8b85a', sub('hemp', 40, 2, 22)),
     mandarinTea: tea('#f09a3a', slice(50, 18, '#e87a1a', '#ffc070')),
-    chicoryCoffee: espresso('#5a3a22', sub('chicory', 42, 4, 22)),
-    hibiscusTea: tea('#c8283e', sub('hibiscus', 40, 2, 22)),
+    chicoryCoffee: () => espresso('#5a3a22', sub('chicory', 42, 4, 22)),
+    hibiscusTea: () => tea('#c8283e', sub('hibiscus', 40, 2, 22)),
     macchiato: espresso('#6a3a1e', E(32, 32.2, 5.5, 1.5, '#fffdf3', 0, 0) + FE(30, 31.8, 2, 0.6, '#fff', 0.8)),
     frappe: glassMug(
         '#b88858',
         P('M14 16 Q16 8 29 8 Q42 8 44 16 Q29 21 14 16Z', '#fffaf0', 1.8),
         R(22, 34, 8, 8, 2, '#ffffff', 1.4) + R(32, 42, 8, 8, 2, '#ffffff', 1.4) + L('M38 14 L46 -2', 3.2) + L('M38 14 L46 -2', 1.6, '#e8364b'),
     ),
-    spicedCoffee: mug(
-        '#6a3a1e',
-        P('M14 17 Q16 9 29 9 Q42 9 44 17 Q29 22 14 17Z', '#fffaf0', 1.8) +
-            dotsOf(
-                [
-                    [22, 14],
-                    [29, 12],
-                    [36, 14],
-                ],
-                '#a8693a',
-            ),
-        sub('ginger', 36, 36, 22),
-        '#e8a23a',
-    ),
+    spicedCoffee: () =>
+        mug(
+            '#6a3a1e',
+            P('M14 17 Q16 9 29 9 Q42 9 44 17 Q29 22 14 17Z', '#fffaf0', 1.8) +
+                dotsOf(
+                    [
+                        [22, 14],
+                        [29, 12],
+                        [36, 14],
+                    ],
+                    '#a8693a',
+                ),
+            sub('ginger', 36, 36, 22),
+            '#e8a23a',
+        ),
     // ---- la cave : le munster, un disque à croûte orangée lavée ----
     munster: wheel({
         rind: '#e8985a',
@@ -131,5 +132,5 @@ const D = {
 function dotsOf(list, c) {
     return list.map(([x, y]) => C(x, y, 1.4, c, 0)).join('');
 }
-Object.assign(items, Object.fromEntries(Object.entries(D).map(([k, v]) => [k, () => v])));
+Object.assign(items, Object.fromEntries(Object.entries(D).map(([k, v]) => [k, typeof v === 'function' ? v : () => v])));
 export const ART_134 = Object.keys(D);

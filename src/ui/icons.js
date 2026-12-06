@@ -16,25 +16,36 @@ export function art(kind, id) {
     const key = kind + ':' + id;
     let s = cache.get(key);
     if (s === undefined) {
-        s =
-            kind === 'building'
-                ? SPR.building(id, 2)
-                : kind === 'house'
-                  ? SPR.farmhouse(+id)
-                  : kind === 'plant'
-                    ? SPR.plant(
-                          ...String(id)
-                              .split(':')
-                              .map((x, i) => (i ? +x : x)),
-                      )
-                    : safeSprite(kind, id);
+        if (kind === 'building') {
+            const [bid, st] = String(id).split(':');
+            s = SPR.building(bid, st !== undefined ? +st : 2);
+        } else if (kind === 'house') {
+            const [l, roof] = String(id).split(':');
+            s = SPR.farmhouse(+l, roof || undefined);
+        } else if (kind === 'plant') {
+            const [pid, st] = String(id).split(':');
+            s = SPR.plant(pid, +st);
+        } else if (kind === 'wagon') {
+            s = SPR.wagon(id || undefined);
+        } else if (kind === 'loco') {
+            s = SPR.loco();
+        } else if (kind === 'balloon') {
+            const [a, b] = String(id || '').split('|');
+            s = SPR.balloon(a || undefined, b || undefined);
+        } else if (kind === 'truck') {
+            s = SPR.truck();
+        } else {
+            s = safeSprite(kind, id);
+        }
         cache.set(key, s);
     }
     return s;
 }
 
 // 1.160 : chaque icône en <img> mise en cache (1 seul nœud DOM au lieu de ~60 balises SVG, texture partagée par le navigateur)
+const IMG_CACHE_MAX = 600;
 const imgCache = new Map();
+const imgUrls = new Map();
 const canBlobUrl = () =>
     typeof Blob !== 'undefined' &&
     typeof URL !== 'undefined' &&
@@ -45,18 +56,32 @@ const canBlobUrl = () =>
 export function artImg(kind, id) {
     const key = kind + ':' + id;
     let s = imgCache.get(key);
-    if (s === undefined) {
-        const svg = art(kind, id);
-        if (!svg) {
-            s = '';
-        } else if (canBlobUrl()) {
-            const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-            s = `<img class="spr" src="${url}" alt="" draggable="false">`;
-        } else {
-            s = `<img class="spr" src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="" draggable="false">`;
-        }
+    if (s !== undefined) {
+        // LRU : rafraîchit la position dans la Map
+        imgCache.delete(key);
         imgCache.set(key, s);
+        return s;
     }
+    const svg = art(kind, id);
+    if (!svg) {
+        s = '';
+    } else if (canBlobUrl()) {
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        imgUrls.set(key, url);
+        s = `<img class="spr" src="${url}" alt="" draggable="false">`;
+    } else {
+        s = `<img class="spr" src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="" draggable="false">`;
+    }
+    if (imgCache.size >= IMG_CACHE_MAX) {
+        const oldest = imgCache.keys().next().value;
+        imgCache.delete(oldest);
+        const oldUrl = imgUrls.get(oldest);
+        if (oldUrl) {
+            URL.revokeObjectURL(oldUrl);
+            imgUrls.delete(oldest);
+        }
+    }
+    imgCache.set(key, s);
     return s;
 }
 

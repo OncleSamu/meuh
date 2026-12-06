@@ -110,8 +110,8 @@ const scope = sel =>
             s = s.trim();
             if (s.startsWith(':root')) return s.replace(':root', 'html.dark');
             if (/^html\.dark\b/.test(s)) return s;
-            if (/^html\b/.test(s)) return s.replace(/^html/, 'html.dark');
-            return `html.dark ${s}`;
+            if (/^html\b/.test(s)) return s.replace(/^html/, ':where(html.dark)');
+            return `:where(html.dark) ${s}`;
         })
         .join(', ');
 
@@ -141,8 +141,8 @@ export function darkCss(files) {
             if (SKIP_SEL.test(rule.selector)) return;
             if (/^:root$/.test(rule.selector.trim())) return; // les variables sombres sont écrites à la main
             if (/\bhtml\.dark\b/.test(rule.selector)) return; // déjà écrite à la main pour le mode sombre
-            // toutes les déclarations de couleur de la règle sont recopiées (même inchangées) : la règle sombre
-            // a plus de poids que la claire, il faut que les états (.on, .ready…) gardent le dessus dans le même ordre
+            // :where(html.dark) a une spécificité nulle : seules les déclarations réellement transformées
+            // (et les fonds vifs qui imposent une encre sombre) ont besoin d'être émises
             const decls = [];
             let bright = false,
                 setsColor = false;
@@ -153,8 +153,10 @@ export function darkCss(files) {
                 if (d.prop === 'color' && !/var\(--ink(-soft)?\)/.test(d.value)) setsColor = true;
                 const v = transformValue(d.prop, d.value);
                 // un fond vif (doré, vert, bleu) qui reste vif : le texte y reste foncé
-                if (/^background/.test(d.prop) && !v && brightBg(d.value)) bright = true;
-                decls.push(postcss.decl({ prop: d.prop, value: v || d.value, important: d.important }));
+                const isBright = /^background/.test(d.prop) && !v && brightBg(d.value);
+                if (isBright) bright = true;
+                if (v) decls.push(postcss.decl({ prop: d.prop, value: v, important: d.important }));
+                else if (isBright) decls.push(postcss.decl({ prop: d.prop, value: d.value, important: d.important }));
             });
             // les grandes surfaces vives (l'herbe du champ, du verger, des prés ; la mer) gardent l'encre claire des cartes
             if (bright && !setsColor && !CONTAINERS.test(rule.selector)) {

@@ -40,44 +40,8 @@ Object.assign(ui, {
         HL(20, 22, 3, 1.2, -10, 0.5),
 
     // le poisson trophée : écusson de bois, belle truite montée, petite plaque en cuivre
-    fishTrophy: () =>
-        SHADOW(32, 60, 24, 3) +
-        P('M8 12 L56 12 L56 52 Q32 58 8 52Z', '#a8693a', 2.4) +
-        L('M12 22 Q32 26 52 22 M12 34 Q32 38 52 34 M12 46 Q32 50 52 46', 1.1, '#8a5320') +
-        // le poisson
-        P('M46 30 L58 22 Q60 30 58 38Z', '#4f93bf', 2) +
-        P('M12 31 C16 20 34 18 46 26 C50 29 50 33 46 36 C34 44 16 42 12 31Z', '#7ab7d8', 2.2) +
-        F('M16 35 C26 41 38 40 46 34 C38 41 24 43 17 37Z', '#e8f4fa', 0.9) +
-        P('M26 21 Q31 14 38 22Z', '#4f93bf', 1.8) +
-        L('M20 28 Q24 25 28 28 M30 26 Q34 24 38 27', 1.2, '#3b6f93') +
-        FC(19, 29, 2.4, '#fff') +
-        FC(19.4, 29, 1.3, '#3a2618') +
-        L('M13 33 Q16 34 18 32.5', 1.4) +
-        HL(30, 24, 7, 1.6, -6, 0.5) +
-        R(22, 44, 20, 6, 1.6, '#e0a24a', 1.6) +
-        L('M25 47 L39 47', 1, '#8a5320'),
 
     // le wagonnet de la mine : benne de fer, roues, minerai et gemmes, rails
-    minecart: () =>
-        SHADOW(32, 60, 26, 3) +
-        L('M4 56 L60 56', 3.4) +
-        L('M4 56 L60 56', 1.6, '#8f8574') +
-        [10, 24, 38, 52].map(x => R(x - 1.5, 55, 3, 5, 1, '#8a5a2a', 1.2)).join('') +
-        // le minerai et les gemmes qui dépassent
-        P('M14 28 Q18 16 26 22 Q30 12 38 20 Q46 14 50 28Z', '#5e5548', 2.2) +
-        P('M26 24 L31 17 L36 24 L31 29Z', '#e2412f', 1.8) +
-        P('M38 24 L42 19 L47 25 L42 29Z', '#4f93bf', 1.8) +
-        FC(21, 25, 1.6, '#e8a948') +
-        FC(44, 27, 1.2, '#e8a948') +
-        HL(30, 20, 2, 1, -30, 0.7) +
-        P('M7 28 L57 28 L52 50 Q51 52 49 52 L15 52 Q13 52 12 50Z', '#b0392f', 2.4) +
-        R(7, 26, 50, 5, 2, '#7a8691', 2) +
-        L('M20 34 L19 48 M32 34 L32 48 M44 34 L45 48', 1.2, '#822a22') +
-        C(19, 54, 5, '#5b6670', 2) +
-        C(19, 54, 1.8, '#c9d2d8', 1) +
-        C(45, 54, 5, '#5b6670', 2) +
-        C(45, 54, 1.8, '#c9d2d8', 1) +
-        HL(14, 36, 2, 5, 8, 0.4),
 
     // le pupitre à champagne : planche en A, bouteilles penchées col en bas, capsules dorées
     champagneRack: () => {
@@ -125,15 +89,6 @@ Object.assign(ui, {
         HL(22, 14, 6, 1.6, -30, 0.5),
 
     // la ruche dorée : ruche de paille en spirale, petite abeille, pot de miel
-    goldenHive: () =>
-        SHADOW(32, 60, 24, 3) +
-        R(10, 52, 44, 6, 2, '#8a5a2a', 2) +
-        P('M14 52 Q10 30 22 18 Q32 8 42 18 Q54 30 50 52Z', '#e8b83a', 2.4) +
-        L('M13 46 Q32 52 51 46 M14 38 Q32 44 50 38 M17 30 Q32 35 47 30 M22 22 Q32 26 42 22', 1.6, '#b8861f') +
-        E(32, 44, 6, 7, '#3a2618', 2, 0) +
-        P('M52 20 Q58 14 62 20 Q58 26 52 20Z', '#fff', 1.2) +
-        E(54, 21, 3, 2.4, '#f5d36b', 1.2, 0) +
-        HL(22, 20, 6, 1.6, -40, 0.5),
 
     // la lanterne du souk : lanterne orientale ajourée, anneau, petite flamme
     souqLantern: () =>

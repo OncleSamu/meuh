@@ -1503,9 +1503,11 @@ export function tcgPlayDuelCard(handIdx) {
     } else {
         oPick = Math.floor(Math.random() * D.oHand.length);
     }
+    if (!D.oHand.length) return false;
     const oId = D.oHand.splice(oPick, 1)[0];
     const pCard = TCG_CARD_BY_ID[pId];
     const oCard = TCG_CARD_BY_ID[oId];
+    if (!pCard || !oCard) return false;
 
     // Coup spécial (+2) des adversaires Difficile & Maître (jamais gaspillé sur une manche Orage Inversé !)
     const oBossBoost = !!(

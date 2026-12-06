@@ -323,47 +323,7 @@ Object.assign(fruitExtra, {
     rowan: (x, y) => rowanBerries(x, y - 4, 0.7),
 });
 // les produits
-items.seaBuckthorn = () =>
-    SHADOW(32, 58, 22, 3) +
-    L('M10 22 Q30 16 54 24', 2.4, '#7a5a3a') +
-    buckLeaves(18, 22, -70) +
-    buckLeaves(32, 19, -10) +
-    buckLeaves(46, 22, 60) +
-    buckCluster(18, 28) +
-    buckCluster(32, 26) +
-    buckCluster(46, 29) +
-    buckCluster(26, 42) +
-    buckCluster(40, 44);
-items.spruce = () =>
-    SHADOW(32, 58, 22, 3) +
-    L('M10 30 Q30 26 56 34', 2.4, '#6e4a2a') +
-    [14, 22, 30, 38, 46, 54]
-        .map(
-            (x, k) =>
-                L(`M${x} ${30 + k * 0.8} l-3 -10 M${x} ${30 + k * 0.8} l3 10`, 2.2, k > 3 ? '#9ad06a' : '#3f8a5e') +
-                FC(x - 3, 20 + k * 0.8, 2.2, '#b8e07a', 0.95) +
-                FC(x + 3, 40 + k * 0.8, 2.2, '#b8e07a', 0.95),
-        )
-        .join('') +
-    cone(24, 44, 1.5) +
-    cone(40, 48, 1.3);
 // un corymbe : des baies serrées en dôme aplati, tenues par un éventail de queues
-const rowanCorymb = (x, y, s = 1) => {
-    let o = L(`M${x} ${y - 9 * s} L${x - 12 * s} ${y + 1 * s} M${x} ${y - 9 * s} L${x + 12 * s} ${y + 1 * s} M${x} ${y - 9 * s} L${x} ${y}`, 1.4, '#6b4a2a');
-    const rows = [5, 4, 3, 2, 1];
-    const cols = ['#e8452a', '#f26a2a', '#d9362a'];
-    let k = 0;
-    rows.forEach((n, r) => {
-        for (let i = 0; i < n; i++) {
-            const bx = x + (i - (n - 1) / 2) * 6.6 * s,
-                by = y + r * 5.6 * s;
-            o += C(bx, by, 3.5 * s, cols[k++ % 3], 1.3) + FC(bx - 1 * s, by - 1.2 * s, 0.8 * s, '#fff', 0.7);
-        }
-    });
-    return o;
-};
-const bigRowanLeaf = (x, y, a) => `<g transform="translate(${x} ${y}) scale(1.45)">${rowanLeaf(0, 0, a)}</g>`;
-items.rowan = () => SHADOW(32, 58, 22, 3) + bigRowanLeaf(22, 57, -42) + bigRowanLeaf(42, 57, 42) + rowanCorymb(32, 18, 1.15);
 
 // ======================= les cultures : l'enregistrement =======================
 Object.entries(PLANTS).forEach(([id, [icon, young, ready]]) => {

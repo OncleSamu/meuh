@@ -13,8 +13,16 @@ const grapeMark = (x, y, c) =>
     ]
         .map(([dx, dy]) => FC(x + dx, y + dy, 1.5, c))
         .join('') + L(`M${x} ${y - 1.6} Q${x + 1} ${y - 3.6} ${x + 2.6} ${y - 4}`, 0.9, '#5a7a2e');
-const WINE_P = {};
-const CHAMP_P = {};
+const WINE_P = {
+    tableWine: { glass: '#9a7a3c', glassHi: '#e8d5a0', wine: '#8a2b3a', label: '#fff7e0', band: '#b07a45', capsule: '#b07a45', capsuleD: '#7a5028', mark: '#8a2b3a' },
+    redWine: { glass: '#2b4f30', glassHi: '#7fb08a', wine: '#6b1424', label: '#f7ecd8', band: '#8e2c22', capsule: '#a12a36', capsuleD: '#6b1424', mark: '#6b2a5e' },
+    whiteWine: { glass: '#cfe6b8', glassHi: '#ffffff', wine: '#f2d76a', label: '#fffaf0', band: '#e8b84a', capsule: '#e8c14e', capsuleD: '#b48a24', mark: '#a6c24a' },
+    roseWine: { glass: '#f3e7ea', glassHi: '#ffffff', wine: '#f39ab0', label: '#fff4f6', band: '#e8364b', capsule: '#f0a6b8', capsuleD: '#c46a82', mark: '#c4406a' },
+};
+const CHAMP_P = {
+    champagne: { label: '#f7ecd8', foil: '#f2c14e', foilD: '#b08a2a', wine: '#f2d76a' },
+    champagneRose: { label: '#fbd9e2', foil: '#f6a5b5', foilD: '#c46a82', wine: '#f39ab0' },
+};
 // 1.15 : étiquettes au choix et millésime écrit sur la bouteille
 export const LABEL_STYLES = [
     { name: 'Classique' },
@@ -56,14 +64,6 @@ const wineDraw = ({ glass, glassHi, wine, label, band, capsule, capsuleD, mark }
         P(body, 'none')
     );
 };
-const wine2 = (id, p) => {
-    WINE_P[id] = p;
-    return wineDraw(p);
-};
-const champ2 = (id, p) => {
-    CHAMP_P[id] = p;
-    return champDraw(p);
-};
 export const wineBottle = (id, o) => (WINE_P[id] ? wineDraw(WINE_P[id], o) : CHAMP_P[id] ? champDraw(CHAMP_P[id], o) : '');
 const champDraw = ({ label, foil, foilD, wine }, o = {}) => {
     const st = LABEL_STYLES[o.ls] || LABEL_STYLES[0];
@@ -100,52 +100,9 @@ const champDraw = ({ label, foil, foilD, wine }, o = {}) => {
 };
 
 const WINES = {
-    tableWine: wine2('tableWine', {
-        glass: '#9a7a3c',
-        glassHi: '#e8d5a0',
-        wine: '#8a2b3a',
-        label: '#fff7e0',
-        band: '#b07a45',
-        capsule: '#b07a45',
-        capsuleD: '#7a5028',
-        mark: '#8a2b3a',
-    }),
-    redWine: wine2('redWine', {
-        glass: '#2b4f30',
-        glassHi: '#7fb08a',
-        wine: '#6b1424',
-        label: '#f7ecd8',
-        band: '#8e2c22',
-        capsule: '#a12a36',
-        capsuleD: '#6b1424',
-        mark: '#6b2a5e',
-    }),
-    whiteWine: wine2('whiteWine', {
-        glass: '#cfe6b8',
-        glassHi: '#ffffff',
-        wine: '#f2d76a',
-        label: '#fffaf0',
-        band: '#e8b84a',
-        capsule: '#e8c14e',
-        capsuleD: '#b48a24',
-        mark: '#a6c24a',
-    }),
-    roseWine: wine2('roseWine', {
-        glass: '#f3e7ea',
-        glassHi: '#ffffff',
-        wine: '#f39ab0',
-        label: '#fff4f6',
-        band: '#e8364b',
-        capsule: '#f0a6b8',
-        capsuleD: '#c46a82',
-        mark: '#c4406a',
-    }),
-    champagne: champ2('champagne', { label: '#f7ecd8', foil: '#f2c14e', foilD: '#b08a2a', wine: '#f2d76a' }),
-    champagneRose: champ2('champagneRose', { label: '#fbd9e2', foil: '#f6a5b5', foilD: '#c46a82', wine: '#f39ab0' }),
 };
 
 // ---------------- les fromages et la laiterie ----------------
-const hole = (x, y, r) => E(x, y, r, r * 0.75, '#e0a63a', 0, 0) + FE(x + r * 0.2, y + r * 0.25, r * 0.7, r * 0.4, '#c98b2a', 1);
 // une meule vue de trois quarts, avec une part coupée qui montre la pâte
 const wheel = ({ rind, rindD, side, paste, pasteD, top = rind, extra = '', concave = false }) =>
     SHADOW(32, 56, 27, 3) +
@@ -164,193 +121,17 @@ const wheel = ({ rind, rindD, side, paste, pasteD, top = rind, extra = '', conca
 
 const CHEESES = {
     // un morceau de fromage à trous : la part classique
-    cheese:
-        SHADOW(32, 55, 25, 3) +
-        P('M6 34 L50 14 Q57 13 58 19 L58 42 Q58 46 54 46 L10 50 Q6 50 6 46Z', '#ffd75a') +
-        P('M6 34 L50 14 Q57 13 58 19 L58 24 L8 40 Q6 38 6 34Z', '#ffe58a', 0) +
-        L('M8 40 L58 24', 2.2) +
-        hole(22, 43, 3.6) +
-        hole(40, 36, 4.4) +
-        hole(51, 41, 2.6) +
-        hole(31, 30, 2.4) +
-        hole(45, 22, 2.2) +
-        P('M58 24 L58 42 Q58 46 54 46 L50 46.4 Q53 40 52 34 Q51 28 58 24Z', '#f2c14e', 0) +
-        HL(22, 33, 6, 1.6, -22, 0.6) +
-        P('M6 34 L50 14 Q57 13 58 19 L58 42 Q58 46 54 46 L10 50 Q6 50 6 46Z', 'none'),
     // la bûche de chèvre cendrée, une rondelle coupée et du thym
-    goatCheese:
-        SHADOW(32, 56, 26, 3) +
-        R(6, 26, 40, 24, 12, '#f4f1ea') +
-        [
-            [14, 32],
-            [22, 42],
-            [30, 30],
-            [36, 44],
-            [12, 44],
-            [26, 36],
-        ]
-            .map(([x, y]) => FC(x, y, 1.2, '#b9b4aa'))
-            .join('') +
-        HL(16, 30, 7, 2, -4, 0.6) +
-        E(48, 38, 9, 12, '#f4f1ea') +
-        E(48, 38, 6.5, 9.4, '#fffdf6', 0, 0) +
-        FE(46.5, 35, 2, 3, '#ffffff', 0.9) +
-        L('M50 14 Q54 20 52 26', 1.6, '#5a7a2e') +
-        leaf(51.5, 17, 5, 30, '#6cc04a', 0.5) +
-        leaf(53, 22, 5, -10, '#6cc04a', 0.5),
     // le camembert dans sa boîte en bois, et une part posée devant
-    camembert:
-        SHADOW(30, 57, 27, 3) +
-        P('M4 34 L4 44 Q4 51 30 51 Q56 51 56 44 L56 34Z', '#e3b97a') +
-        L('M5 40 Q30 47 55 40', 1.2, '#b98a4a') +
-        E(30, 34, 26, 9, '#e3b97a') +
-        E(30, 32, 22, 7, '#fbf8ef') +
-        [
-            [16, 31],
-            [22, 34],
-            [30, 29],
-            [38, 33],
-            [44, 30],
-        ]
-            .map(([x, y]) => FC(x, y, 1.6, '#ece6d6'))
-            .join('') +
-        HL(16, 30, 5, 1.6, -6, 0.7) +
-        SHADOW(48, 60, 13, 2) +
-        P('M36 46 L46 56 L46 60 L36 50Z', '#ffe27a') +
-        P('M46 56 L60 44 L60 48 L46 60Z', '#ece6d6') +
-        P('M36 46 L60 44 L46 56Z', '#fbf8ef') +
-        P('M38 49 Q38 55 41 53 Q42 57 44 55', '#ffd75a', 1.2) +
-        FC(48, 48, 1.2, '#e2dccb'),
     // le bleu : une part marbrée de vert-bleu, enveloppée d'un papier argenté
-    bleu:
-        SHADOW(32, 55, 25, 3) +
-        P('M7 34 L48 14 Q55 13 56 19 L56 42 Q56 46 52 46 L11 50 Q7 50 7 46Z', '#f7f1e0') +
-        P('M7 34 L48 14 Q55 13 56 19 L56 24 L9 40 Q7 38 7 34Z', '#fffaf0', 0) +
-        L('M9 40 L56 24', 2.2) +
-        P('M14 44 Q18 41 22 44 Q19 47 14 44Z', '#5b8aa8', 0) +
-        P('M30 39 Q36 35 40 39 Q35 43 30 39Z', '#4f7d99', 0) +
-        P('M44 40 Q48 37 51 41 Q47 44 44 40Z', '#5b8aa8', 0) +
-        FC(25, 41, 1.6, '#3f6f8f') +
-        FC(38, 43, 1.3, '#3f6f8f') +
-        FC(48, 31, 1.4, '#5b8aa8') +
-        FC(30, 30, 1.2, '#5b8aa8') +
-        FC(40, 25, 1, '#5b8aa8') +
-        P('M7 46 L7 50 Q7 52 11 52 L52 48 Q56 48 56 44 L56 42 Q56 46 52 46 L11 50 Q7 50 7 46Z', '#c9d3dc', 1.6) +
-        HL(20, 32, 6, 1.4, -22, 0.6) +
-        P('M7 34 L48 14 Q55 13 56 19 L56 42 Q56 46 52 46 L11 50 Q7 50 7 46Z', 'none'),
     // la mozzarella dans son bol de petit-lait, avec une feuille de basilic
-    mozzarella:
-        SHADOW(32, 57, 27, 3) +
-        P('M5 34 Q6 54 32 54 Q58 54 59 34Z', '#e9f4fb') +
-        E(32, 34, 27, 8, '#cfe6f5') +
-        E(32, 34, 23, 6, '#e8f5fc', 0, 0) +
-        C(22, 32, 9, '#ffffff') +
-        C(40, 31, 10, '#ffffff') +
-        C(31, 26, 8, '#fffdf6') +
-        HL(19, 28, 2.4, 1.6, -20, 0.9) +
-        HL(37, 26, 3, 2, -20, 0.9) +
-        leaf(44, 22, 10, -40, '#4caf50', 0.55) +
-        L('M10 44 Q32 50 54 44', 1.2, '#9fc6de'),
     // le beaufort : une grosse meule aux flancs creusés, croûte brune
-    beaufort: wheel({
-        rind: '#c98b4a',
-        rindD: '#8b5a2b',
-        side: '#b5763a',
-        paste: '#ffe08a',
-        pasteD: '#e8b84a',
-        top: '#d8a05e',
-        concave: true,
-        extra: FC(22, 32, 1.4, '#a8693a') + FC(14, 29, 1.2, '#a8693a'),
-    }),
     // la tomme : croûte grise et moussue, pâte ivoire à petits trous
-    tomme: wheel({
-        rind: '#9a9488',
-        rindD: '#6d6457',
-        side: '#8f8a7e',
-        paste: '#f8edcf',
-        pasteD: '#d8c9a0',
-        top: '#aaa497',
-        extra:
-            [
-                [12, 30],
-                [20, 27],
-                [26, 33],
-                [17, 34],
-                [9, 34],
-                [24, 28],
-            ]
-                .map(([x, y], k) => FC(x, y, k % 2 ? 1.8 : 2.4, k % 3 ? '#c8c2b4' : '#7e786c'))
-                .join('') +
-            FC(42, 33, 1, '#d8c9a0') +
-            FC(50, 36, 1.2, '#d8c9a0'),
-    }),
     // le reblochon : petit disque à croûte orangée, sa pastille verte et son papier
-    reblochon:
-        SHADOW(32, 55, 25, 3) +
-        E(32, 44, 26, 8, '#fffaf0') +
-        P('M8 32 L8 40 Q9 47 32 47 Q55 47 56 40 L56 32Z', '#f0b46a') +
-        L('M9 37 Q32 43 55 37', 1.2, '#c9853e') +
-        E(32, 32, 24, 7.5, '#f5c27e') +
-        [
-            [18, 31],
-            [26, 34],
-            [40, 30],
-            [46, 33],
-            [32, 29],
-        ]
-            .map(([x, y]) => FC(x, y, 1.3, '#e3a25a'))
-            .join('') +
-        C(32, 32, 4, '#6cc04a', 1.4) +
-        FC(31, 31, 1.2, '#b9e89a') +
-        HL(18, 30, 5, 1.4, -4, 0.6),
     // le comté : meule dorée, tampon vert sur le flanc, part jaune avec ses cristaux
-    comte: wheel({
-        rind: '#e2a548',
-        rindD: '#a8692a',
-        side: '#d3913a',
-        paste: '#ffe580',
-        pasteD: '#efc24e',
-        top: '#eab459',
-        extra:
-            R(13, 41, 10, 6, 1.5, '#5aa05a', 1.2) +
-            L('M15 44 L21 44', 0.9, '#e9f6df') +
-            FC(43, 35, 0.9, '#fff7d0') +
-            FC(50, 32, 0.8, '#fff7d0') +
-            FC(47, 39, 0.9, '#fff7d0'),
-    }),
     // le beurre : une motte sur son papier, une boucle de beurre
-    butter:
-        SHADOW(32, 55, 26, 3) +
-        P('M4 44 L16 34 L60 34 L48 44Z', '#f7f3ea', 1.8) +
-        P('M14 38 L14 28 L46 28 L46 38 Q46 41 43 41 L17 41 Q14 41 14 38Z', '#ffd75a') +
-        P('M14 28 L22 21 L54 21 L46 28Z', '#ffe58a') +
-        P('M46 28 L54 21 L54 31 Q54 34 51 36 L46 38Z', '#f2c14e') +
-        P('M24 25 Q30 20 36 24 Q32 27 28 26', '#fff3b0', 1.4) +
-        HL(20, 31, 4, 1.4, 0, 0.6),
     // la crème fraîche dans son pot en grès, une cuillère qui en déborde
-    cream:
-        SHADOW(32, 59, 20, 3) +
-        P('M12 24 Q9 44 17 56 Q20 59 25 59 L39 59 Q44 59 47 56 Q55 44 52 24Z', '#d9b07a') +
-        F('M11.6 34 L52.4 34 Q52.6 37 52.2 40 L11.8 40 Q11.4 37 11.6 34Z', '#5aa9e6', 0.9) +
-        P('M12 24 Q9 44 17 56 Q20 59 25 59 L39 59 Q44 59 47 56 Q55 44 52 24Z', 'none') +
-        E(32, 24, 20, 5.5, '#c08b52') +
-        P('M13 24 Q15 14 24 17 Q32 9 40 15 Q50 12 51 24 Q32 29 13 24Z', '#fffdf3') +
-        P('M15 24 Q16 31 20 29 Q20 26 18 24Z', '#fffdf3', 1.6) +
-        L('M40 18 L54 2', 3.4) +
-        L('M40 18 L54 2', 1.6, '#d8d0c2') +
-        HL(18, 44, 1.6, 6, 0, 0.5),
     // le tofu : un bloc blanc dans l'eau, sur une planche
-    tofu:
-        SHADOW(32, 56, 27, 3) +
-        R(4, 42, 56, 10, 4, '#c08b52') +
-        C(54, 47, 2, '#8b5a2b', 1) +
-        P('M12 42 L12 26 L44 26 L44 42Z', '#fffdf3') +
-        P('M12 26 L20 18 L52 18 L44 26Z', '#ffffff') +
-        P('M44 26 L52 18 L52 35 L44 42Z', '#ece6d6') +
-        L('M24 30 L24 40 M34 30 L34 40', 0.9, '#e6dfcc') +
-        FC(48, 13, 1.6, '#cfe6f5') +
-        FC(55, 16, 1.2, '#cfe6f5') +
-        HL(18, 30, 3, 1.4, 0, 0.6),
 };
 
 // ---------------- les boissons ----------------
@@ -413,29 +194,6 @@ const cup = (tea, extra = '', cupC = '#ffffff') =>
     steam +
     extra;
 // une chope de bière avec sa mousse
-const chope = (beer, extra = '') => {
-    const g = 'M12 18 L44 18 L44 56 Q44 60 40 60 L16 60 Q12 60 12 56Z';
-    return (
-        SHADOW(30, 61, 18, 2.6) +
-        L('M44 26 Q56 26 56 38 Q56 48 44 48', 6) +
-        L('M44 26 Q56 26 56 38 Q56 48 44 48', 2.6, '#eaf6fd') +
-        P(g, '#eaf6fd') +
-        F('M13.4 22 L42.6 22 L42.6 56 Q42.6 58.6 40 58.6 L16 58.6 Q13.4 58.6 13.4 56Z', beer) +
-        [
-            [20, 50],
-            [30, 42],
-            [36, 52],
-            [24, 36],
-        ]
-            .map(([x, y]) => FC(x, y, 1.2, '#fff', 0.7))
-            .join('') +
-        F('M16 24 L19 24 L19 54 L16 54Z', '#fff', 0.4) +
-        P(g, 'none') +
-        P('M10 20 Q8 10 18 10 Q22 4 30 8 Q38 3 42 10 Q50 10 46 20 Q46 24 42 22 Q38 26 34 22 Q28 26 24 22 Q18 26 14 22 Q10 24 10 20Z', '#fffdf3') +
-        extra
-    );
-};
-const BUB = (x, y, r = 1.4) => FC(x, y, r, '#fff', 0.85);
 
 // dessinées à la demande : certains fruits (île) sont enregistrés après ce fichier
 const DRINKS = () => ({
@@ -450,27 +208,7 @@ const DRINKS = () => ({
     mangoJuice: juiceB('#ffad33', 'mango', '#e8792a'),
     guavaJuice: juiceB('#f78fa7', 'guava', '#6cc04a'),
     // le cidre : bouteille bouchée, muselet et étiquette à la pomme
-    cider:
-        SHADOW(32, 61, 13, 2.6) +
-        P('M27 6 L37 6 L37 18 Q46 23 46 34 L46 56 Q46 60 42 60 L22 60 Q18 60 18 56 L18 34 Q18 23 27 18Z', '#5f7f3a') +
-        F('M19.4 32 Q22 24 32 24 Q42 24 44.6 32 L44.6 56 Q44.6 58.6 42 58.6 L22 58.6 Q19.4 58.6 19.4 56Z', '#e8b04a', 0.75) +
-        R(21, 36, 22, 16, 3, '#fffaf0', 1.6) +
-        sub('apple', 25.5, 37.5, 13) +
-        R(26, 1, 12, 8, 3, '#d9b07a') +
-        L('M26 8 L38 8 M28 2 L28 9 M36 2 L36 9', 1.4, '#8f8574') +
-        F('M21 30 L23.5 27 L23.5 54 L21 54Z', '#fff', 0.35) +
-        BUB(30, 30) +
-        BUB(36, 28, 1),
     // le pommeau : une petite carafe ventrue, couleur d'ambre
-    pommeau:
-        SHADOW(32, 61, 17, 2.6) +
-        P('M27 4 L37 4 L37 22 Q52 28 52 44 Q52 60 32 60 Q12 60 12 44 Q12 28 27 22Z', '#f3e7d2') +
-        F('M13.5 40 Q20 34 32 34 Q44 34 50.5 40 Q51 58.6 32 58.6 Q13 58.6 13.5 40Z', '#b5562a') +
-        P('M27 4 L37 4 L37 22 Q52 28 52 44 Q52 60 32 60 Q12 60 12 44 Q12 28 27 22Z', 'none') +
-        R(25, 0, 14, 6, 2.5, '#7a3a1e') +
-        R(22, 42, 20, 9, 2, '#f2c14e', 1.4) +
-        sub('apple', 27, 41.5, 10) +
-        HL(19, 42, 2, 7, 10, 0.5),
     // la liqueur de génépi : une bouteille fine avec un brin de plante dedans
     genepiLiqueur:
         SHADOW(32, 61, 11, 2.6) +
@@ -484,19 +222,6 @@ const DRINKS = () => ({
         R(27, 0, 10, 6, 2, '#4f9e3a') +
         F('M24.4 30 L26.4 28 L26.4 54 L24.4 54Z', '#fff', 0.5),
     // le punch de l'été : un grand saladier en verre, des fruits et une louche
-    summerPunch:
-        SHADOW(32, 60, 26, 3) +
-        P('M6 26 Q8 54 32 56 Q56 54 58 26Z', '#eaf6fd') +
-        F('M7.6 30 L56.4 30 Q54 52 32 54.4 Q10 52 7.6 30Z', '#f2546b') +
-        E(32, 26, 26, 6, '#fde0e6') +
-        E(32, 26, 26, 6, 'none') +
-        C(18, 26, 4, '#f7a21b', 1.4) +
-        C(42, 25, 3.5, '#e8364b', 1.4) +
-        C(30, 27, 3, '#6cc04a', 1.4) +
-        L('M46 30 L56 6', 3) +
-        E(56, 6, 5, 3, '#d8d0c2', -20, 1.6) +
-        HL(14, 38, 2, 7, -20, 0.5) +
-        R(24, 54, 16, 4, 2, '#eaf6fd'),
     // le lait de coco : une demi-noix et son lait
     coconutMilk:
         SHADOW(32, 58, 24, 3) +
@@ -519,61 +244,12 @@ const DRINKS = () => ({
         '#4caf50',
     ),
     // le cocktail des îles : dans une noix de coco, avec une ombrelle
-    islandCocktail:
-        SHADOW(32, 59, 22, 3) +
-        P('M10 32 Q10 58 32 58 Q54 58 54 32Z', '#8b5a2b') +
-        L('M14 42 Q20 46 24 42 M34 50 Q38 54 42 50', 1.2, '#5e3a1e') +
-        E(32, 32, 22, 6, '#ffad33') +
-        E(32, 32, 22, 6, 'none', 0, 3) +
-        L('M36 32 L48 4', 1.8, '#c08b52') +
-        P('M38 10 Q48 -2 60 8 Q50 6 49 10 Q46 6 38 10Z', '#e8364b', 1.6) +
-        L('M44 6 L49 10 M54 6 L49 10', 1, '#fff') +
-        L('M24 32 L30 6', 3) +
-        L('M24 32 L30 6', 1.6, '#4fb3f6') +
-        sub('pineapple', 4, 14, 18),
     // les thés
-    greenTea: cup('#a6c84a', leaf(50, 18, 9, -40, '#6cc04a', 0.5)),
-    lavenderTea: cup('#c9a7e8', L('M44 28 L52 4', 1.6, '#5a7a2e') + [6, 9, 12, 15].map(y => E(50 - (y - 6) * 0.3, y, 2.2, 1.6, '#9a6fd0', -20, 1)).join('')),
-    milkTea: cup('#d9b07a', P('M4 8 Q6 2 12 4 Q16 0 20 6 Q24 6 22 10 L6 12Z', 'none', 0)),
     gingerTea: cup('#e8c14e', sub('ginger', 44, 36, 18)),
-    icedTea: tallGlass('#d9893a', C(49, 12, 6.5, '#ffb27f', 2) + C(49, 12, 3.5, '#ffd9b8', 1), '#f2c79a', '#f28c28'),
     // les bières
-    blondBeer: chope('#f5c542'),
-    amberBeer: chope('#c4682a'),
-    cherryBeer: chope('#b51d38', sub('cherry', 40, 30, 22)),
     // l'hydromel : une cruche en grès et une goutte de miel
-    mead:
-        SHADOW(32, 60, 18, 3) +
-        P('M22 10 L42 10 L42 16 Q54 24 54 40 Q54 58 32 58 Q10 58 10 40 Q10 24 22 16Z', '#d9b07a') +
-        L('M42 22 Q58 22 56 34 Q54 42 50 42', 4) +
-        L('M42 22 Q58 22 56 34 Q54 42 50 42', 1.8, '#d9b07a') +
-        R(20, 6, 24, 6, 3, '#a8793a') +
-        F('M10.6 34 L53.4 34 L53.6 40 L10.4 40Z', '#ffd23f', 0.95) +
-        P('M22 10 L42 10 L42 16 Q54 24 54 40 Q54 58 32 58 Q10 58 10 40 Q10 24 22 16Z', 'none') +
-        P('M22 12 Q22 20 25 20 Q28 20 27 14', '#ffd23f', 1.4) +
-        sub('honey', 22, 40, 18) +
-        HL(17, 30, 2, 6, -10, 0.5),
     // le rhum blanc : bouteille carrée, étiquette à la canne à sucre
-    rum:
-        SHADOW(32, 61, 14, 2.6) +
-        P('M27 4 L37 4 L37 16 Q46 18 46 24 L46 56 Q46 60 42 60 L22 60 Q18 60 18 56 L18 24 Q18 18 27 16Z', '#f1f8fb') +
-        R(21, 32, 22, 18, 3, '#2f9e8f', 1.6) +
-        sub('sugarcane', 24, 32, 16) +
-        R(26, 0, 12, 7, 2, '#8b5a2b') +
-        F('M20 26 L22.5 24 L22.5 54 L20 54Z', '#fff', 0.6) +
-        FE(42, 26, 1.2, 2.4, '#fff', 0.7, 20),
     // le rhum arrangé : une grande dame-jeanne pleine de fruits
-    arrangedRum:
-        SHADOW(32, 61, 21, 3) +
-        P('M24 6 L40 6 L40 14 Q56 20 56 38 Q56 60 32 60 Q8 60 8 38 Q8 20 24 14Z', '#f6e8c8') +
-        F('M9.6 32 Q14 24 32 24 Q50 24 54.4 32 Q56 58.6 32 58.6 Q8 58.6 9.6 32Z', '#e8a548', 0.7) +
-        sub('pineapple', 12, 30, 18) +
-        sub('lime', 30, 38, 16) +
-        sub('vanilla', 34, 24, 16) +
-        C(22, 50, 3, '#e8364b', 1.2) +
-        P('M24 6 L40 6 L40 14 Q56 20 56 38 Q56 60 32 60 Q8 60 8 38 Q8 20 24 14Z', 'none') +
-        R(22, 1, 20, 7, 3, '#8b5a2b') +
-        HL(15, 36, 2.4, 9, 6, 0.5),
     // le punch coco : un verre crémeux, une rondelle de coco
     coconutPunch: tallGlass('#fff6e0', C(48, 11, 6.5, '#8b5a2b', 2) + C(48, 11, 4, '#fffaf0', 1), '#ffffff', '#8b5a2b'),
     // le café : un sac de grains torréfiés ouvert
@@ -596,42 +272,8 @@ const DRINKS = () => ({
         L('M29.5 41.5 Q32 39 34.5 38.5', 0.8, '#2a1a10') +
         HL(16, 34, 2, 8, -6, 0.4),
     // le café au lait : un grand bol et un cœur de mousse
-    cafeLatte:
-        SHADOW(32, 58, 24, 3) +
-        P('M8 22 Q8 52 32 52 Q56 52 56 22Z', '#f5f1e6') +
-        R(24, 50, 16, 5, 2, '#f5f1e6') +
-        E(32, 22, 24, 6.5, '#f5f1e6') +
-        E(32, 22.5, 20.5, 5, '#c08b52', 0, 1.2) +
-        P('M32 26 Q26 21 28.5 19 Q31 18 32 20.5 Q33 18 35.5 19 Q38 21 32 26Z', '#fffaf0', 0) +
-        L('M10 34 Q32 40 54 34', 2.4, '#5aa9e6') +
-        HL(14, 30, 2, 6, -10, 0.6) +
-        steam,
     // le chocolat chaud : une tasse fumante et une guimauve
-    hotChoc:
-        SHADOW(32, 58, 20, 3) +
-        L('M46 28 Q58 28 56 38 Q54 46 44 44', 5) +
-        L('M46 28 Q58 28 56 38 Q54 46 44 44', 2.4, '#e8364b') +
-        P('M12 22 L48 22 L46 54 Q46 58 42 58 L18 58 Q14 58 14 54Z', '#e8364b') +
-        L('M13 40 L47 40', 2, '#fff') +
-        L('M13 44 L47 44', 1.2, '#fff') +
-        E(30, 22, 18, 4.6, '#e8364b') +
-        E(30, 22.5, 15, 3.4, '#6b3a1e', 0, 1.2) +
-        R(24, 14, 10, 8, 2, '#fffaf0', 1.6) +
-        R(32, 16, 8, 7, 2, '#f8c8d4', 1.4) +
-        HL(18, 32, 2, 6, -6, 0.5) +
-        steam,
     // le lait de soja : une brique avec les graines
-    soyMilk:
-        SHADOW(32, 60, 16, 2.6) +
-        P('M16 18 L32 6 L48 18 L48 58 L16 58Z', '#ffffff') +
-        P('M16 18 L32 6 L48 18Z', '#e8f4dc') +
-        L('M32 6 L32 2 L38 2', 2, '#3a2618') +
-        R(16, 26, 32, 22, 0, '#a6c84a', 0) +
-        L('M16 26 L48 26 M16 48 L48 48', 2) +
-        sub('soy', 22, 27, 20) +
-        L('M16 18 L48 18', 1.6) +
-        P('M16 18 L32 6 L48 18 L48 58 L16 58Z', 'none') +
-        F('M44 20 L46 20 L46 56 L44 56Z', '#000', 0.08),
 });
 
 // ---------------- les plats et pâtisseries ----------------
@@ -685,56 +327,8 @@ const FOOD = () => ({
         steamF +
         sub('garlic', 42, 34, 22),
     // le risotto : grains crémeux, parmesan, feuille de persil
-    risotto:
-        plate(46) +
-        P('M10 44 Q12 32 32 31 Q52 32 54 44 Q32 50 10 44Z', '#f6e7b4') +
-        [
-            [18, 41],
-            [24, 37],
-            [30, 42],
-            [36, 36],
-            [42, 41],
-            [46, 38],
-            [27, 33],
-            [38, 33],
-        ]
-            .map(([x, y]) => E(x, y, 2.2, 1.2, '#fffaf0', 30, 0.8))
-            .join('') +
-        leaf(33, 35, 6, -30, '#4caf50', 0.5) +
-        leaf(35, 36, 6, 30, '#4caf50', 0.5) +
-        steamF,
     // le riz au lait : bol, cannelle, gousse de vanille
-    ricePudding:
-        bowl('#fff6e0') +
-        [
-            [20, 29],
-            [28, 32],
-            [36, 28],
-            [44, 31],
-            [24, 27],
-            [40, 27],
-        ]
-            .map(([x, y]) => E(x, y, 2.2, 1.2, '#fffdf6', 20, 0.8))
-            .join('') +
-        L('M18 30 L28 26 M20 32 L30 28', 2.2, '#a0582a') +
-        L('M38 22 Q46 18 56 22', 2.6, '#3a2618'),
     // le gâteau de Savoie : un grand biscuit en couronne, du sucre glace
-    spongeCake:
-        plate(50) +
-        P('M10 46 L10 34 Q12 16 32 14 Q52 16 54 34 L54 46 Q32 52 10 46Z', '#f5c96a') +
-        P('M10 34 Q12 16 32 14 Q52 16 54 34 Q32 40 10 34Z', '#e8a548') +
-        E(32, 26, 7, 3, '#fffaf0', 0, 1.6) +
-        L('M16 24 Q22 20 26 22 M38 20 Q44 20 48 26', 1.2, '#fffaf0') +
-        [
-            [18, 30],
-            [44, 30],
-            [30, 32],
-            [24, 20],
-            [40, 18],
-        ]
-            .map(([x, y]) => FC(x, y, 1.2, '#fffaf0'))
-            .join('') +
-        HL(16, 40, 2, 4, 0, 0.5),
     // les sorbets : une coupe et le fruit à côté
     melonSorbet: coupe(
         scoop(23, 25, 10, '#f2546b') +
@@ -757,22 +351,6 @@ const FOOD = () => ({
         sub('peach', 40, 2, 20) + leaf(34, 11, 6, -50, '#4caf50', 0.5),
     ),
     // les pâtes : un nid de tagliatelles et de la farine
-    pasta:
-        woodBoard() +
-        [0, 1, 2]
-            .map(
-                k =>
-                    E(20 + k * 12, 38 - (k % 2) * 3, 7, 5, '#f7d77a', 0, 1.6) +
-                    L(
-                        `M${15 + k * 12} ${37 - (k % 2) * 3} Q${20 + k * 12} ${33 - (k % 2) * 3} ${25 + k * 12} ${37 - (k % 2) * 3} M${16 + k * 12} ${40 - (k % 2) * 3} Q${20 + k * 12} ${36 - (k % 2) * 3} ${24 + k * 12} ${40 - (k % 2) * 3}`,
-                        1,
-                        '#e3b24a',
-                    ),
-            )
-            .join('') +
-        FE(52, 40, 6, 2.2, '#fffdf6', 1) +
-        FC(48, 36, 0.8, '#fffdf6') +
-        FC(55, 35, 0.6, '#fffdf6'),
     // les pâtes à l'ail : assiette de spaghettis, persil, ail
     garlicPasta:
         plate(46) +
@@ -795,33 +373,7 @@ const FOOD = () => ({
     // les crevettes en bocal
     cannedShrimp: jar('#fbd1c4', '#5aa9e6', sub('shrimp', 22, 31, 20)),
     // l'omelette géante dans sa poêle, des œufs autour
-    giantOmelette:
-        SHADOW(30, 58, 28, 3) +
-        L('M50 42 L62 50', 6) +
-        L('M50 42 L62 50', 3, '#8b5a2b') +
-        E(28, 42, 26, 12, '#3a3a3a') +
-        E(28, 40, 22, 9, '#ffd75a', 0, 1.4) +
-        FE(20, 38, 4, 2, '#fff6b0', 1) +
-        [
-            [22, 42],
-            [34, 38],
-            [30, 45],
-        ]
-            .map(([x, y]) => FC(x, y, 1.4, '#4caf50'))
-            .join('') +
-        E(14, 22, 5, 6.5, '#fffaf0') +
-        E(26, 18, 5, 6.5, '#fffaf0') +
-        HL(12, 20, 1, 2, 0, 0.7),
     // la tarte au citron vert meringuée
-    limePie:
-        plate(50) +
-        P('M10 44 L14 34 L50 34 L54 44Z', '#e8a548') +
-        E(32, 34, 18, 5, '#c8e870') +
-        P('M14 34 Q14 22 20 26 Q22 18 28 23 Q32 15 36 23 Q42 18 44 26 Q50 22 50 34 Q32 38 14 34Z', '#fffaf0') +
-        L('M20 30 Q22 26 24 30 M34 28 Q36 24 38 28', 1, '#e8c38c') +
-        C(48, 18, 6, '#a6d94a', 2) +
-        C(48, 18, 3.8, '#e8f8c8', 1) +
-        L('M48 14.2 L48 21.8 M44.2 18 L51.8 18', 0.8, '#6cc04a'),
     // le blanc-manger coco et sa fleur de tiaré
     blancManger:
         plate(50) +
@@ -882,62 +434,9 @@ const FOOD = () => ({
     // les litchis au sirop
     lycheeSyrup: jar('#fff1d8', '#e8364b', sub('lychee', 22, 31, 20)),
     // le pain de maïs : des carrés dorés dans un plat
-    cornbread:
-        tray('#f5c542') +
-        L('M24 33 L24 48 M40 33 L40 48 M10 40.5 L54 40.5', 1.6, '#c9952a') +
-        [
-            [16, 36],
-            [32, 44],
-            [47, 37],
-            [30, 36],
-        ]
-            .map(([x, y]) => FC(x, y, 1.2, '#c9952a'))
-            .join('') +
-        sub('corn', 40, 6, 22),
     // la raclette : fromage fondu qui coule sur des pommes de terre
-    raclette:
-        plate(48) +
-        E(20, 42, 7, 5.5, '#d9a84a') +
-        E(34, 44, 7, 5.5, '#d9a84a') +
-        E(26, 36, 6.5, 5, '#e8b65a') +
-        P('M14 38 Q20 30 30 32 Q38 30 42 38 Q40 44 36 40 Q34 46 30 41 Q26 46 24 40 Q18 44 14 38Z', '#ffd75a') +
-        E(46, 38, 8, 5, '#f2a8a0') +
-        L('M40 36 Q46 33 52 36 M41 39 Q46 37 52 40', 1, '#e07a6e') +
-        C(48, 46, 2.6, '#6cc04a', 1.2),
     // la focaccia : une galette dorée, olives et romarin
-    focaccia:
-        woodBoard() +
-        P('M8 40 Q8 24 32 24 Q56 24 56 40 Q56 46 32 46 Q8 46 8 40Z', '#f2c46a') +
-        [
-            [16, 32],
-            [26, 30],
-            [38, 30],
-            [48, 34],
-            [20, 40],
-            [32, 38],
-            [44, 41],
-        ]
-            .map(([x, y]) => C(x, y, 1.6, '#c9952a', 0))
-            .join('') +
-        C(22, 35, 2.6, '#5e7a2e', 1.2) +
-        C(40, 36, 2.6, '#3a2a26', 1.2) +
-        C(30, 28, 2.4, '#5e7a2e', 1.2) +
-        leaf(46, 28, 6, 30, '#4f9e3a', 0.4) +
-        leaf(48, 30, 6, -10, '#4f9e3a', 0.4) +
-        HL(16, 28, 4, 1.4, -6, 0.5),
     // le pain à l'ail : tranches beurrées et persillées
-    garlicBread:
-        woodBoard() +
-        [0, 1, 2]
-            .map(
-                k =>
-                    P(`M${8 + k * 15} 44 L${10 + k * 15} 28 Q${17 + k * 15} 22 ${24 + k * 15} 28 L${24 + k * 15} 44Z`, '#e8a548') +
-                    P(`M${11 + k * 15} 42 L${12 + k * 15} 30 Q${17 + k * 15} 26 ${22 + k * 15} 30 L${22 + k * 15} 42Z`, '#ffe08a', 1.2) +
-                    FC(15 + k * 15, 34, 1, '#4caf50') +
-                    FC(18 + k * 15, 38, 1, '#4caf50'),
-            )
-            .join('') +
-        sub('garlic', 44, 18, 18),
     // l'anguille fumée en tronçons sur une planche
     smokedEel:
         woodBoard() +
@@ -962,26 +461,6 @@ const FOOD = () => ({
         L('M38 30 L56 30', 1.2, '#b9561a') +
         leaf(18, 26, 6, -30, '#4caf50', 0.5),
     // la tartiflette dans son plat, reblochon fondu et lardons
-    tartiflette:
-        tray('#ffd75a') +
-        [
-            [16, 38],
-            [28, 41],
-            [40, 37],
-            [48, 43],
-            [22, 45],
-        ]
-            .map(([x, y]) => E(x, y, 4, 3, '#e8b65a', 0, 1))
-            .join('') +
-        [
-            [20, 36],
-            [34, 44],
-            [46, 39],
-        ]
-            .map(([x, y]) => R(x - 1.6, y - 1.6, 3.2, 3.2, 0.8, '#e07a6e', 0.8))
-            .join('') +
-        FE(32, 38, 10, 3, '#fff6b0', 0.6) +
-        steamF,
     // le tofu sauté : wok, dés dorés, légumes, baguettes
     stirTofu:
         SHADOW(30, 58, 27, 3) +
@@ -1046,51 +525,9 @@ const FOOD = () => ({
         FE(22, 31, 5, 1.4, '#fff', 0.6) +
         sub('cassava', 40, 26, 20),
     // les rochers coco dans leurs caissettes
-    coconutRocks:
-        plate(48) +
-        [
-            [20, 38],
-            [34, 40],
-            [27, 30],
-            [43, 32],
-        ]
-            .map(
-                ([x, y]) =>
-                    P(`M${x - 6} ${y + 2} L${x - 5} ${y + 7} L${x + 5} ${y + 7} L${x + 6} ${y + 2}Z`, '#f6a5b5', 1.2) +
-                    P(`M${x - 6} ${y + 2} Q${x - 7} ${y - 6} ${x} ${y - 7} Q${x + 7} ${y - 6} ${x + 6} ${y + 2}Z`, '#fbf3df') +
-                    L(`M${x - 3} ${y - 3} L${x - 1} ${y - 1} M${x + 1} ${y - 5} L${x + 3} ${y - 3} M${x - 2} ${y + 0.5} L${x} ${y + 1.5}`, 0.9, '#d9c49a'),
-            )
-            .join(''),
     // le banana bread : un cake tranché avec une banane dessus
-    bananaBread:
-        woodBoard() +
-        P('M8 44 L8 28 Q8 22 14 22 L42 22 Q48 22 48 28 L48 44Z', '#c98b4a') +
-        P('M8 28 Q8 22 14 22 L42 22 Q48 22 48 28 Q28 32 8 28Z', '#a8693a') +
-        P('M14 24 Q28 14 42 24 Q28 20 14 24Z', '#ffd94a', 1.6) +
-        R(48, 26, 9, 18, 2, '#f2c79a') +
-        [
-            [51, 32],
-            [54, 38],
-            [51, 41],
-        ]
-            .map(([x, y]) => FC(x, y, 0.9, '#8b5a2b'))
-            .join('') +
-        HL(14, 30, 4, 1.4, 0, 0.5),
     // le gâteau renversé à l'ananas : anneaux d'ananas et cerises
-    pineappleCake:
-        plate(50) +
-        P('M8 44 L8 32 Q32 28 56 32 L56 44 Q32 50 8 44Z', '#e8a548') +
-        E(32, 32, 24, 7, '#c9781a') +
-        [
-            [18, 31],
-            [32, 33],
-            [46, 31],
-        ]
-            .map(([x, y]) => E(x, y, 6, 3.2, '#ffd94a', 0, 1.4) + E(x, y, 2.2, 1.2, '#c9781a', 0, 1) + C(x, y - 0.5, 1.6, '#e8364b', 1))
-            .join('') +
-        L('M10 40 Q32 44 54 40', 1.2, '#c9781a'),
     // la sauce tomate en bocal, une tomate et du basilic
-    sauce: jar('#d93a2b', '#4caf50', sub('tomato', 22, 31, 20)) + leaf(46, 12, 8, -30, '#4caf50', 0.5),
 });
 
 // ---------------- les produits bruts ----------------
@@ -1473,49 +910,49 @@ const DRINK_IDS = [
     'pineappleJuice',
     'mangoJuice',
     'guavaJuice',
-    'cider',
-    'pommeau',
+    
+    
     'genepiLiqueur',
-    'summerPunch',
+    
     'coconutMilk',
     'bananaSmoothie',
     'mangoPassion',
     'lassi',
     'limeade',
-    'islandCocktail',
-    'greenTea',
-    'lavenderTea',
-    'milkTea',
+    
+    
+    
+    
     'gingerTea',
-    'icedTea',
-    'blondBeer',
-    'amberBeer',
-    'cherryBeer',
-    'mead',
-    'rum',
-    'arrangedRum',
+    
+    
+    
+    
+    
+    
+    
     'coconutPunch',
     'coffee',
-    'cafeLatte',
-    'hotChoc',
-    'soyMilk',
+    
+    
+    
 ];
 DRINK_IDS.forEach(k => (items[k] = () => (drinks = drinks || DRINKS())[k]));
 
 let food = null;
 const FOOD_IDS = [
     'garlicSoup',
-    'risotto',
-    'ricePudding',
-    'spongeCake',
+    
+    
+    
     'melonSorbet',
     'peachSorbet',
-    'pasta',
+    
     'garlicPasta',
     'mackerelRillettes',
     'cannedShrimp',
-    'giantOmelette',
-    'limePie',
+    
+    
     'blancManger',
     'sweetPotatoCake',
     'coconutRice',
@@ -1523,20 +960,20 @@ const FOOD_IDS = [
     'sweetPotatoMash',
     'mangoChutney',
     'lycheeSyrup',
-    'cornbread',
-    'raclette',
-    'focaccia',
-    'garlicBread',
+    
+    
+    
+    
     'smokedEel',
     'pikeTerrine',
-    'tartiflette',
+    
     'stirTofu',
     'accras',
     'cassavaCakes',
-    'coconutRocks',
-    'bananaBread',
-    'pineappleCake',
-    'sauce',
+    
+    
+    
+    
 ];
 FOOD_IDS.forEach(k => (items[k] = () => (food = food || FOOD())[k]));
 

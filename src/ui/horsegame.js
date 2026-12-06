@@ -200,7 +200,7 @@ function finish(c, score, lines, extra = {}) {
             ? `<b class="hg-rec">Nouveau record ! (avant : ${Math.round(rec.prev.s * 100)}/100)</b>`
             : rec.isNew
               ? `<b class="hg-rec">Premier record : ${Math.round(score * 100)}/100</b>`
-              : `Record de ${c.a.name} : ${Math.round(rec.prev.s * 100)}/100`,
+              : `Record de ${esc(c.a.name)} : ${Math.round(rec.prev.s * 100)}/100`,
     ];
     let exOut = null;
     let note = null;

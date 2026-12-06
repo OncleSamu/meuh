@@ -31,22 +31,38 @@ export function frenchSpaces(s) {
 }
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SVG', 'IMG']);
+const SKIP_IDS = new Set(['fx', 'scene', 'ui-money', 'farm-clock-txt']);
 const isSvgNode = n => !!(n && n.namespaceURI === 'http://www.w3.org/2000/svg');
+const isSkippedEl = el =>
+    !el ||
+    el.nodeType !== 1 ||
+    isSvgNode(el) ||
+    SKIP.has(el.tagName.toUpperCase()) ||
+    (el.id && SKIP_IDS.has(el.id)) ||
+    (el.dataset && ('until' in el.dataset || 'liveT' in el.dataset));
+const isInSkipped = node => {
+    let el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    while (el && el !== document.body) {
+        if (isSkippedEl(el)) return true;
+        el = el.parentElement;
+    }
+    return false;
+};
 
 function fixNode(root) {
     if (!root) return;
     if (root.nodeType === 3) {
-        if (isSvgNode(root.parentNode)) return;
+        if (isInSkipped(root.parentNode)) return;
         const v = root.nodeValue,
             f = frenchSpaces(v);
         if (f !== v) root.nodeValue = f;
         return;
     }
-    if (root.nodeType !== 1 || isSvgNode(root) || SKIP.has(root.tagName.toUpperCase())) return;
+    if (isSkippedEl(root)) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode: n => {
             const p = n.parentNode;
-            return p && (isSvgNode(p) || SKIP.has(p.tagName.toUpperCase())) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+            return p && isSkippedEl(p) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
         },
     });
     let n;
@@ -68,11 +84,11 @@ export function setupTypo() {
     };
     const obs = new MutationObserver(muts => {
         for (const m of muts) {
-            if (isSvgNode(m.target)) continue;
+            if (isInSkipped(m.target)) continue;
             if (m.type === 'characterData') pending.add(m.target);
             else {
                 for (const n of m.addedNodes) {
-                    if (n.nodeType === 1 && (isSvgNode(n) || SKIP.has(n.tagName.toUpperCase()))) continue;
+                    if (n.nodeType === 1 && isSkippedEl(n)) continue;
                     pending.add(n);
                 }
             }

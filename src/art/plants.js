@@ -1,31 +1,6 @@
 // Les cultures et les arbres : pousses, plants jeunes et mûrs.
 import {
-    BLUE_B,
-    C,
-    E,
-    F,
-    FC,
-    FE,
-    G,
-    GD,
-    GL,
-    GRAPE,
-    HL,
-    L,
-    O,
-    OLIVE,
-    P,
-    R,
-    SHADOW,
-    SUN,
-    dots,
-    items,
-    lavSprig,
-    leaf,
-    mound,
-    readyExtra,
-    stem,
-    youngExtra,
+    BLUE_B, C, E, F, FC, FE, G, GD, GL, GRAPE, HL, L, O, OLIVE, P, R, SHADOW, SUN, dots, items, leaf, mound, readyExtra, stem, youngExtra,
 } from './kit.js';
 
 export const sprout = () =>
@@ -101,8 +76,6 @@ Object.assign(youngExtra, {
         leaf(31, 46, 11, -160, GL, 0.45) +
         leaf(33, 38, 11, -20, G, 0.45) +
         C(33, 22, 3, '#fff', 1.6),
-    lettuce: () =>
-        mound() + leaf(32, 54, 13, -160, G, 0.55) + leaf(32, 54, 13, -20, G, 0.55) + leaf(32, 52, 12, -115, GL, 0.55) + leaf(32, 52, 12, -65, GL, 0.55),
     cabbage: () =>
         mound() +
         leaf(32, 54, 15, -165, CAB, 0.6) +
@@ -161,54 +134,6 @@ Object.assign(youngExtra, {
 });
 
 Object.assign(readyExtra, {
-    radish: () =>
-        leaf(32, 42, 16, -128, G, 0.35) +
-        leaf(32, 42, 18, -90, GL, 0.3) +
-        leaf(32, 42, 16, -52, G, 0.35) +
-        E(32, 47, 9.5, 8.5, RED) +
-        HL(28, 44, 2.6, 1.6) +
-        mound(),
-    lettuce: () => mound() + lettuceHead(32, 44, 12),
-    onion: () =>
-        mound() +
-        leaf(32, 40, 24, -100, G, 0.12) +
-        leaf(32, 40, 22, -80, GL, 0.12) +
-        leaf(32, 40, 20, -118, G, 0.12) +
-        P('M32 34 C42 38 45 50 32 56 C19 50 22 38 32 34Z', '#e6b25a') +
-        L('M32 37 L32 54 M27 40 Q25 47 28 53 M37 40 Q39 47 36 53', 1.2, '#b9832f') +
-        HL(27, 42, 2, 4, 15, 0.5),
-    peas: () =>
-        mound() +
-        stem('M32 58 Q24 44 30 28 Q36 14 32 6', G, 2.2) +
-        leaf(29, 46, 12, -165, GL, 0.45) +
-        leaf(31, 34, 12, -15, G, 0.45) +
-        leaf(32, 20, 10, -160, GL, 0.45) +
-        pod(22, 36, -20) +
-        pod(42, 28, 18) +
-        pod(36, 46, 6) +
-        C(30, 10, 3, '#fff', 1.6),
-    pepper: () =>
-        mound() +
-        leaf(32, 56, 18, -165, G, 0.36) +
-        leaf(32, 56, 18, -15, G, 0.36) +
-        leaf(32, 50, 17, -120, GL, 0.36) +
-        leaf(32, 50, 17, -60, GL, 0.36) +
-        stem('M32 56 L32 26', G, 2.4) +
-        bell(22, 38, '#e2412f') +
-        bell(42, 34, '#f5a623') +
-        bell(32, 46, '#e2412f'),
-    eggplant: () =>
-        mound() +
-        leaf(32, 56, 18, -165, G, 0.4) +
-        leaf(32, 56, 18, -15, G, 0.4) +
-        leaf(32, 48, 16, -120, GL, 0.4) +
-        leaf(32, 48, 16, -60, GL, 0.4) +
-        stem('M32 56 L32 24', G, 2.4) +
-        aubergine(22, 32, 18) +
-        aubergine(42, 30, -18),
-    cabbage: () => mound() + cabbageHead(32, 44, 12),
-    watermelon: () =>
-        leaf(12, 50, 14, -160, G, 0.45) + leaf(52, 50, 14, -20, G, 0.45) + L('M8 56 Q20 44 32 50 Q44 56 56 46', 2.2, GD) + mound() + melonBody(32, 46, 19, 12),
 });
 
 export const youngPlant = id => {
@@ -699,49 +624,16 @@ Object.assign(youngExtra, {
     beet: () => mound() + leaf(32, 54, 18, -150, GD, 0.42) + leaf(32, 54, 18, -30, GD, 0.42) + leaf(32, 52, 18, -105, G, 0.4) + leaf(32, 52, 18, -75, G, 0.4),
     cotton: () =>
         mound() + stem('M32 56 L32 34', '#8b5a2b', 2.2) + leaf(32, 48, 14, -160, G, 0.5) + leaf(32, 42, 14, -20, GL, 0.5) + leaf(32, 36, 12, -100, G, 0.5),
-    lavender: () => mound() + [-130, -112, -90, -68, -50].map((a, k) => leaf(32, 56, 18 + (k % 2) * 4, a, '#9fb59a', 0.14)).join(''),
 });
 
 Object.assign(readyExtra, {
-    beet: () =>
-        leaf(32, 40, 20, -140, GD, 0.42) +
-        leaf(32, 40, 22, -100, G, 0.4) +
-        leaf(32, 40, 22, -80, G, 0.4) +
-        leaf(32, 40, 20, -40, GD, 0.42) +
-        mound() +
-        E(32, 48, 9, 7, '#f3e9da') +
-        HL(28, 46, 2, 3, 0, 0.6),
-    cotton: () =>
-        mound() +
-        stem('M32 57 L32 26', '#8b5a2b', 2.4) +
-        stem('M32 44 L20 34 M32 38 L44 28', '#8b5a2b', 2) +
-        leaf(32, 52, 14, -160, G, 0.5) +
-        leaf(32, 50, 14, -20, GL, 0.5) +
-        [
-            [20, 30],
-            [44, 24],
-            [32, 20],
-            [26, 42],
-            [40, 38],
-        ]
-            .map(([x, y]) => C(x, y, 5.5, '#fff', 2) + FE(x - 1.5, y - 1.5, 1.8, 1.2, '#e6edf1'))
-            .join(''),
-    lavender: () => mound() + [-28, -16, -6, 6, 16, 28].map((a, k) => lavSprig(32 + a * 0.5, 57, 34 + (k % 2) * 8, a * 0.7)).join(''),
 });
 
 Object.assign(youngExtra, {
-    pineapple: () => mound() + [-150, -125, -100, -80, -55, -30].map((a, k) => leaf(32, 54, 16 + (k % 2) * 5, a, k % 2 ? G : GD, 0.2)).join(''),
     saffron: () => mound() + [-115, -100, -80, -65].map(a => leaf(32, 56, 20, a, G, 0.1)).join(''),
 });
 
 Object.assign(readyExtra, {
-    pineapple: () =>
-        mound() + [-160, -135, -45, -20].map(a => leaf(32, 54, 20, a, GD, 0.2)).join('') + `<g transform="translate(16 2) scale(.5)">${items.pineapple()}</g>`,
-    saffron: () =>
-        mound() +
-        [-120, -60].map(a => leaf(32, 56, 18, a, G, 0.1)).join('') +
-        `<g transform="translate(6 6) scale(.4)">${items.saffron()}</g>` +
-        `<g transform="translate(30 10) scale(.42)">${items.saffron()}</g>`,
 });
 
 export const sunHead = (x, y, r) =>
@@ -821,43 +713,6 @@ export const readyFrom = (id, sx = 0.55, dy = 0) =>
     `<g transform="translate(${32 - 32 * sx} ${8 + dy}) scale(${sx})">${items[id]()}</g>`;
 
 Object.assign(readyExtra, {
-    sunflower: () => mound() + stem('M32 57 L32 22', G, 2.6) + leaf(32, 46, 14, -150, G) + leaf(32, 40, 14, -30, GL) + sunHead(32, 16, 11),
-    garlic: () => mound() + [-110, -95, -80, -65].map(a => leaf(32, 50, 22, a, '#9bb36a', 0.12)).join('') + garlicBulb(32, 50, 0.55),
-    zucchini: () =>
-        mound() +
-        leaf(32, 54, 18, -160, G, 0.5) +
-        leaf(32, 54, 18, -20, G, 0.5) +
-        leaf(32, 50, 16, -110, GL, 0.5) +
-        zuke(26, 52, 10, 0.55) +
-        zuke(40, 50, -20, 0.5) +
-        C(32, 36, 4, '#ffd23f', 1.4),
-    rice: () =>
-        mound() +
-        ricePanicle(26, 57, -20) +
-        ricePanicle(32, 57, 0) +
-        ricePanicle(38, 57, 18) +
-        leaf(32, 56, 22, -120, G, 0.12) +
-        leaf(32, 56, 22, -60, GL, 0.12),
-    soy: () => readyFrom('soy', 0.6, 2),
-    tea: () =>
-        mound() +
-        C(32, 38, 15, '#4f9e3a') +
-        C(22, 44, 9, '#5aa04a') +
-        C(42, 44, 9, '#5aa04a') +
-        teaLeaf(32, 30, -90, 12) +
-        teaLeaf(26, 34, -130, 10) +
-        teaLeaf(38, 34, -50, 10),
-    sugarcane: () => mound() + caneStalk(26, 40) + caneStalk(34, 48) + caneStalk(41, 36),
-    blueberry: () =>
-        mound() +
-        C(32, 40, 15, '#3f8f2e') +
-        C(22, 46, 8, '#4f9e3a') +
-        C(42, 46, 8, '#4f9e3a') +
-        berry(26, 38, 3.5) +
-        berry(36, 34, 3.5) +
-        berry(40, 44, 3.5) +
-        berry(30, 46, 3.5) +
-        berry(24, 48, 3),
 });
 
 Object.assign(youngExtra, {
@@ -874,36 +729,9 @@ export const treeFruitExtra = (id, base) =>
 Object.assign(youngExtra, {
     hop: () => mound() + L('M32 56 L32 24', 2, GD) + leaf(32, 44, 12, -150, G) + leaf(32, 36, 12, -30, GL),
     cacao: () => mound() + R(29, 30, 6, 26, 2, '#8b5a2b', 1.6) + leaf(32, 32, 14, -150, GD) + leaf(32, 30, 14, -30, G),
-    genepi: () => mound() + L('M32 56 L32 38', 2, '#7fae4a') + leaf(32, 46, 10, -150, '#9aa3ad') + leaf(32, 44, 10, -30, '#9aa3ad'),
 });
 
 Object.assign(readyExtra, {
-    hop: () =>
-        mound() +
-        L('M24 58 L24 10 M40 58 L40 10', 2, '#a8693a') +
-        L('M22 12 L42 12', 1.6, '#a8693a') +
-        [
-            [24, 24],
-            [40, 30],
-            [24, 40],
-            [40, 46],
-        ]
-            .map(([x, y]) => E(x, y, 5, 7, '#b9d96a', 0, 1.6))
-            .join('') +
-        leaf(32, 34, 10, -60, G, 0.4),
-    cacao: () =>
-        mound() +
-        R(29, 18, 6, 38, 2, '#8b5a2b', 1.6) +
-        leaf(32, 20, 16, -150, GD) +
-        leaf(32, 18, 16, -30, G) +
-        E(26, 36, 5, 8, '#c8693a', 10, 1.6) +
-        E(38, 40, 5, 8, '#e8a93a', -10, 1.6),
-    genepi: () =>
-        mound() +
-        L('M32 56 L32 24 M32 40 L22 30 M32 36 L42 26', 2, '#7fae4a') +
-        C(32, 22, 4, '#f2d16b', 1.4) +
-        C(22, 28, 4, '#f2d16b', 1.4) +
-        C(42, 24, 4, '#f2d16b', 1.4),
 });
 
 export const mushCap = (x, y, s = 1, c = '#c8693a') =>
@@ -925,13 +753,5 @@ Object.assign(youngExtra, {
 });
 
 Object.assign(readyExtra, {
-    flax: () => mound() + L('M24 56 L26 22 M32 56 L32 16 M40 56 L38 22', 2, G) + flaxFlower(26, 20, 4.6) + flaxFlower(32, 14, 4.6) + flaxFlower(38, 20, 4.6),
     mushroom: () => mound() + mushCap(24, 48, 0.9) + mushCap(40, 46, 1.05) + mushCap(32, 54, 0.6, '#e8a93a'),
-    vanilla: () =>
-        mound() +
-        L('M32 56 Q22 36 34 16', 2.6, '#7fae4a') +
-        leaf(28, 40, 12, -160, G, 0.45) +
-        leaf(32, 28, 12, -20, GL, 0.45) +
-        L('M36 22 L42 44 M40 20 L46 40', 2.6, '#5e3a1e') +
-        C(24, 22, 3.6, '#fff7d6', 1.2),
 });

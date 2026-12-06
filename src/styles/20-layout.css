@@ -599,7 +599,13 @@ html.calm .view.enter-f {
 
 /* 1.160 : met en pause les onglets cachés et évite de peindre les tuiles hors écran */
 .view:not(.on) *,
-body.has-sheet .view * {
+.view:not(.on) *::before,
+.view:not(.on) *::after,
+body.has-sheet .view *,
+body.has-sheet .view *::before,
+body.has-sheet .view *::after,
+body.has-sheet #hud *::before,
+body.has-sheet #hud *::after {
     animation-play-state: paused !important;
 }
 .mgrid > .mtile {

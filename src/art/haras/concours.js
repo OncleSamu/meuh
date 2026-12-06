@@ -71,12 +71,6 @@ export const jules = () =>
     HL(27, 18, 4, 1.6, -30, 0.5);
 // ---------- décors à gagner ----------
 const decoObstacle = () => at(OBST.oxer(), 0, -4, 0.64);
-const decoBarriere = () =>
-    SHADOW(32, 58, 26, 3) +
-    [10, 32, 54].map(x => R(x - 3, 20, 6, 38, 2, '#fff', 2.2)).join('') +
-    R(6, 28, 52, 6, 2, '#fff', 2.2) +
-    R(6, 42, 52, 6, 2, '#fff', 2.2) +
-    [10, 32, 54].map(x => P(`M${x - 3} 20 L${x} 14 L${x + 3} 20Z`, '#fff', 2)).join('');
 const decoGirouette = () =>
     SHADOW(32, 60, 14, 2.5) +
     L('M32 60 L32 24', 3.6) +
@@ -105,6 +99,5 @@ ui.hCup1 = () => cup('#d4dae2', '#8d96a3');
 ui.hCup2 = () => cup('#ffd23f', '#c8a020');
 ui.hJules = jules;
 ui.showjump = decoObstacle;
-ui.whitefence = decoBarriere;
 ui.horsevane = decoGirouette;
 ui.showpodium = decoPodium;

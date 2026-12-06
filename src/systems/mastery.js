@@ -169,15 +169,23 @@ const LEGEND_CHECK = {
         const ok = Object.values((state.show && state.show.best) || {}).some(d => d >= 3);
         return [ok, ok ? 'fait' : 'pas encore'];
     },
-    mastery: () => [goldMasteries() >= 25, `${Math.min(25, goldMasteries())} / 25`],
+    mastery: () => {
+        const n = goldMasteries();
+        return [n >= 25, `${Math.min(25, n)} / 25`];
+    },
 };
+const LEGEND_FAST_ORDER = ['level', 'house', 'league', 'cup', 'cave', 'haras', 'friends', 'chapters', 'mastery', 'book'];
 // [{ id, name, ok, v }]
 export const legendGoals = () =>
     LEGEND_GOALS.map(g => {
         const [ok, v] = LEGEND_CHECK[g.id]();
         return { ...g, ok, v };
     });
-export const legendReady = () => !state.legend && legendGoals().every(g => g.ok);
+export const legendReady = () => {
+    if (state.legend) return false;
+    for (const id of LEGEND_FAST_ORDER) if (LEGEND_CHECK[id] && !LEGEND_CHECK[id]()[0]) return false;
+    return LEGEND_GOALS.every(g => LEGEND_FAST_ORDER.includes(g.id) || LEGEND_CHECK[g.id]()[0]);
+};
 
 export function claimLegend(at) {
     if (!legendReady()) return false;

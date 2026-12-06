@@ -48,6 +48,7 @@ import { lv100, oldLvl80 } from '../data/lv100.js';
 
 // ---------------- argent ----------------
 export function earn(amount, at) {
+    if (!Number.isFinite(amount)) return;
     amount = Math.floor(amount);
     if (amount <= 0) return;
     state.money += amount;
@@ -58,6 +59,7 @@ export function earn(amount, at) {
 }
 
 export function spend(amount) {
+    if (!Number.isFinite(amount) || amount <= 0) return;
     state.money -= amount;
     emit('spend', amount);
 }
@@ -239,8 +241,9 @@ export function migrateLevels100() {
 }
 
 export function addXp(amount, at) {
+    if (!Number.isFinite(amount)) return;
     amount = Math.floor(amount * (1 + msBonus('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0)));
-    if (amount <= 0) return;
+    if (!Number.isFinite(amount) || amount <= 0) return;
     state.xp += amount;
     if (at !== undefined) emit('float', { at, parts: [`+${fmt(amount)}`, ['ui', 'xp']], cls: 'xp', dy: 0, dx: 18 });
     checkLevel();
@@ -265,11 +268,14 @@ export function checkLevel() {
         if (state.tutorial.done) tip('xpReserve');
     }
     // au niveau maximum, l'expérience se change en étoiles de renommée
-    if (state.level >= MAX_LEVEL)
-        while (state.xp >= RENOWN_XP) {
+    if (state.level >= MAX_LEVEL && state.xp >= RENOWN_XP) {
+        let guard = 0;
+        while (state.xp >= RENOWN_XP && guard++ < 50) {
             state.xp -= RENOWN_XP;
             renownStar();
         }
+        if (state.xp >= RENOWN_XP) state.xp %= RENOWN_XP;
+    }
     for (let l = start + 1; l <= state.level; l++) {
         emit('levelUp', l);
         if (ALBUM_LEVELS.includes(l)) addPhoto('ui', 'star', `Niveau ${l}`, 'Un cap pour la ferme');
@@ -599,9 +605,11 @@ export const dailyCoins = r => Math.round((r.coins * (1 + state.level * 0.15)) /
 
 // le cadeau du jour s'il n'a pas encore été ouvert : { today, streak }
 export function dailyDue() {
-    const d = dateKey(today());
+    const t = today(),
+        d = dateKey(t);
     if (state.daily.last === d) return null;
-    const yesterday = dateKey(new Date(today().getTime() - 864e5));
+    const y = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
+    const yesterday = dateKey(y);
     const streak = state.daily.last === yesterday ? (state.daily.streak % 7) + 1 : 1;
     return { today: d, streak };
 }

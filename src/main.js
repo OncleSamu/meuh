@@ -2,7 +2,7 @@
 import { state } from './core/state.js';
 import { now } from './core/clock.js';
 import { setView } from './core/view.js';
-import { emit, toast } from './core/bus.js';
+import { emit, on, toast } from './core/bus.js';
 import * as G from './systems/index.js';
 import { actions } from './ui/dom.js';
 import { setupApp, refresh, live, markDirty, saveIfDirty, stopSaving, tabEl, ui, currentPath } from './ui/app.js';
@@ -75,7 +75,7 @@ import { setupTcg } from './ui/sheets/tcg.js';
 import { setupNight, updateNight } from './ui/night.js';
 import { setupAskBuy } from './ui/sheets/askbuy.js';
 import { setupNavigate } from './ui/navigate.js';
-import { setupTutorial, tutoTick } from './ui/tutorial.js';
+import { setupTutorial, tutoTick, tutoDone } from './ui/tutorial.js';
 import { setupPwa } from './ui/pwa.js';
 
 function start() {
@@ -267,10 +267,24 @@ function start() {
     const shown = fn => () => !document.hidden && fn();
     setInterval(shown(wanderAnimals), 1600);
     setInterval(shown(wanderDog), 2200);
-    setInterval(shown(tutoTick), 250);
+    let tutoTimer = null;
+    if (!tutoDone()) {
+        tutoTimer = setInterval(shown(tutoTick), 250);
+        on('tutoDone', () => {
+            if (tutoTimer) {
+                clearInterval(tutoTimer);
+                tutoTimer = null;
+            }
+        });
+    }
+    let resizeRaf = 0;
     addEventListener('resize', () => {
-        updateScene();
-        tutoTick();
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+            resizeRaf = 0;
+            updateScene();
+            if (!tutoDone()) tutoTick();
+        });
     });
     setupPwa();
 

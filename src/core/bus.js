@@ -9,7 +9,7 @@ export function on(type, fn) {
 
 export function emit(type, payload) {
     const list = listeners[type];
-    if (list) for (const fn of list) fn(payload);
+    if (list) for (const fn of [...list]) fn(payload);
 }
 
 // raccourcis pour les annonces les plus fréquentes

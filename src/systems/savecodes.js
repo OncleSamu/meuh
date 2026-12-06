@@ -1,7 +1,10 @@
 // Codes de sauvegarde (export, import) et copies de secours.
-import { state, BACKUP_KEY, SAVE_KEY, getStore } from '../core/state.js';
+import { state, BACKUP_KEY, SAVE_KEY, getStore, serializeState } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { fmt } from '../core/format.js';
+
+const MAX_SAVE_BYTES = 5 * 1024 * 1024;
+const BACKUP_AT_KEY = BACKUP_KEY + '_at';
 
 const b64url = bytes => {
     let str = '';
@@ -24,14 +27,38 @@ export async function packSave(json) {
 }
 
 export async function unpackSave(code) {
-    code = code.trim();
-    if (code.startsWith('{')) return code;
+    code = String(code || '').trim();
+    if (code.startsWith('{')) {
+        if (code.length > MAX_SAVE_BYTES) throw new Error('taille');
+        return code;
+    }
     const m = code.match(/^MEUH([01])\.([A-Za-z0-9_-]+)$/);
     if (!m) throw new Error('format');
     const bytes = unb64url(m[2]);
-    if (m[1] === '0') return new TextDecoder().decode(bytes);
+    if (m[1] === '0') {
+        if (bytes.byteLength > MAX_SAVE_BYTES) throw new Error('taille');
+        return new TextDecoder().decode(bytes);
+    }
     if (typeof DecompressionStream === 'undefined') throw new Error('compression');
-    const out = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_SAVE_BYTES) {
+            reader.cancel().catch(() => {});
+            throw new Error('taille');
+        }
+        chunks.push(value);
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+        out.set(c, offset);
+        offset += c.byteLength;
+    }
     return new TextDecoder().decode(out);
 }
 
@@ -39,7 +66,7 @@ export async function unpackSave(code) {
 export async function readCode(text) {
     const json = await unpackSave(text);
     const sv = JSON.parse(json);
-    if (typeof sv !== 'object' || !Array.isArray(sv.grid) || typeof sv.money !== 'number') throw new Error('contenu');
+    if (!sv || typeof sv !== 'object' || Array.isArray(sv) || !Array.isArray(sv.grid) || !Number.isFinite(sv.money)) throw new Error('contenu');
     return { json, save: sv };
 }
 
@@ -57,7 +84,8 @@ export function saveSummary(sv) {
 // geste risqué (importer, recommencer, restaurer).
 const BACKUP_MAX = 3,
     BACKUP_EVERY = 10 * 60 * 1000;
-let lastBackupAt = 0;
+let lastBackupAt = 0,
+    lastBackupStore = null;
 
 export function readBackups() {
     try {
@@ -68,17 +96,35 @@ export function readBackups() {
     }
 }
 
-export function pushBackup(force) {
+export function pushBackup(force, preSerialized) {
     const store = getStore();
     if (!store) return;
-    if (!force && lastBackupAt && now() - lastBackupAt < BACKUP_EVERY) return;
+    if (store !== lastBackupStore) {
+        lastBackupStore = store;
+        try {
+            lastBackupAt = Number(store.getItem(BACKUP_AT_KEY)) || 0;
+        } catch {
+            lastBackupAt = 0;
+        }
+    }
+    const t = now();
+    if (!force && lastBackupAt && t - lastBackupAt < BACKUP_EVERY) return;
     const list = readBackups();
-    lastBackupAt = list.length ? list[0].at : 0;
-    if (!force && list.length && now() - list[0].at < BACKUP_EVERY) return;
-    lastBackupAt = now();
-    list.unshift({ at: now(), data: JSON.stringify(state) });
+    const prevAt = list.length ? list[0].at : 0;
+    if (!force && prevAt && t - prevAt < BACKUP_EVERY) {
+        lastBackupAt = prevAt;
+        try {
+            store.setItem(BACKUP_AT_KEY, String(prevAt));
+        } catch {
+            // stockage indisponible
+        }
+        return;
+    }
+    lastBackupAt = t;
+    list.unshift({ at: t, data: typeof preSerialized === 'string' ? preSerialized : serializeState(state) });
     try {
         store.setItem(BACKUP_KEY, JSON.stringify(list.slice(0, BACKUP_MAX)));
+        store.setItem(BACKUP_AT_KEY, String(t));
     } catch {
         // stockage indisponible
     }

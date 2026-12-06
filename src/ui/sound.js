@@ -341,6 +341,7 @@ export const SoundEngine = (() => {
         }
     }
     function schedule() {
+        if (!ctx || ctx.state !== 'running') return;
         while (nextT < ctx.currentTime + 0.4) {
             // la saison change l'ambiance au début de chaque cycle d'accords
             if (step % 32 === 0) pickStyle();
@@ -467,6 +468,7 @@ export const SoundEngine = (() => {
         return mix;
     }
     function ambTick() {
+        if (!ctx || ctx.state !== 'running') return;
         const m = ambMix();
         for (const [id, o] of Object.entries(BEDS)) {
             const target = m[id] || 0;
@@ -518,15 +520,18 @@ export const SoundEngine = (() => {
         clearInterval(timer);
         timer = null;
     }
+    let wasMusic = false,
+        wasAmb = false;
     return {
         unlock() {
-            if (!init()) return;
+            if (!init()) return false;
             if (ctx.state === 'suspended') ctx.resume();
             if (state.settings.music) startMusic();
             if (state.settings.ambience !== false && !ambTimer) {
                 startAmb();
                 tip('ambience');
             }
+            return ctx.state === 'running';
         },
         setAmbience(on) {
             if (!ctx) return;
@@ -552,10 +557,34 @@ export const SoundEngine = (() => {
             if (ambTimer) ambBus.gain.setTargetAtTime(vol('ambVol'), ctx.currentTime, 0.1);
         },
         suspend() {
-            if (ctx && ctx.state === 'running') ctx.suspend();
+            if (!ctx) return;
+            wasMusic = !!timer;
+            wasAmb = !!ambTimer;
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            if (ambTimer) {
+                clearInterval(ambTimer);
+                ambTimer = null;
+            }
+            if (ctx.state === 'running') ctx.suspend();
         },
         resume() {
-            if (ctx && ctx.state === 'suspended') ctx.resume();
+            if (!ctx) return;
+            const restart = () => {
+                if (wasMusic && state.settings.music && !timer) {
+                    nextT = ctx.currentTime + 0.15;
+                    timer = setInterval(schedule, 100);
+                }
+                if (wasAmb && state.settings.ambience !== false && !ambTimer) {
+                    ambTick();
+                    ambTimer = setInterval(ambTick, 400);
+                }
+                wasMusic = wasAmb = false;
+            };
+            if (ctx.state === 'suspended') ctx.resume().then(restart, () => {});
+            else restart();
         },
     };
 })();
@@ -572,7 +601,12 @@ export function setupSound() {
             }
     });
     // le premier geste débloque le son (règle des navigateurs)
-    const unlock = () => SoundEngine.unlock();
+    const unlock = () => {
+        if (SoundEngine.unlock()) {
+            window.removeEventListener('pointerdown', unlock);
+            window.removeEventListener('keydown', unlock);
+        }
+    };
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('keydown', unlock);
     document.addEventListener('visibilitychange', () => (document.hidden ? SoundEngine.suspend() : SoundEngine.resume()));

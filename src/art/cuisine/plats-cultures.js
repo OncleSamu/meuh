@@ -1,10 +1,9 @@
 // 1.30 : les plats, conserves, farines et ouvrages des nouvelles cultures (64 dessins) et la marmite.
-import { C, E, F, FC, FE, L, P, R, SHADOW, badge, bolt, bottle, items, machines, leaf, sack, soap, sub, tart } from '../kit.js';
+import { C, E, F, FC, FE, L, P, R, SHADOW, bolt, bottle, items, machines, leaf, sack, soap, sub, tart } from '../kit.js';
 import { bowl, coupe, cup, jar, juiceB, oil, plate, scoop, steamF, tray } from '../items2.js';
 
 const dots = (list, r = 2.4) => list.map(([x, y, c]) => C(x, y, r, c, 1.4)).join('');
 // un plat de base du jeu, avec la culture en médaillon
-const withBadge = (base, crop) => () => sub(base, 0, 0, 64) + badge(crop);
 const onPlate = (list, extra = '') => plate(46) + list.map(([id, x, y, s]) => sub(id, x, y, s)).join('') + extra;
 const pot = (fill, lid, crop) => jar(fill, lid, sub(crop, 22, 33, 20));
 
@@ -21,7 +20,6 @@ const D = {
         ),
     turnipSoup: () => bowl('#efe6c8') + steamF + sub('turnip', 21, 14, 20),
     pickledTurnips: () => pot('#e0a8d0', '#c8453a', 'turnip'),
-    turnipBaconTart: withBadge('flamiche', 'turnip'),
     // ---- la fève
     favaPuree: () =>
         bowl('#a8cc6a') +
@@ -34,7 +32,6 @@ const D = {
             2,
         ),
     favaFlour: () => sack('#e8e4b8', 'favaBean'),
-    favaBread: withBadge('bread', 'favaBean'),
     canFavaBeans: () => pot('#a8cc6a', '#8a8a90', 'favaBean'),
     // ---- le panais
     parsnipMash: () => bowl('#f6ecd0') + steamF + sub('parsnip', 22, 12, 20),
@@ -49,23 +46,15 @@ const D = {
         ]
             .map(([x, y, r]) => E(x, y, 6, 3, '#f2dc98', r, 1.4))
             .join(''),
-    parsnipCake: withBadge('spongeCake', 'parsnip'),
     // ---- l'échalote
     shallotConfit: () => pot('#a05a40', '#c8453a', 'shallot'),
-    shallotTatin: withBadge('tatin', 'shallot'),
-    shallotButter: withBadge('butter', 'shallot'),
-    shallotFougasse: withBadge('bread', 'shallot'),
     // ---- le brocoli
     broccoliSoup: () => bowl('#9fcf6a') + steamF + sub('broccoli', 22, 12, 20),
-    broccoliQuiche: withBadge('spinachQuiche', 'broccoli'),
     cauliflowerGratin: () => tray('#e8c870') + sub('cauliflower', 16, 14, 32),
     piccalilli: () => pot('#f0c838', '#2f6a8a', 'cauliflower'),
-    cauliflowerPie: withBadge('pie', 'cauliflower'),
     // ---- la chicorée
     roastedChicory: () => pot('#6a4a2e', '#a8693a', 'chicory'),
     chicoryMilk: () => cup('#d8b890') + sub('chicory', 40, 2, 20),
-    chicoryCake: withBadge('walnutCake', 'chicory'),
-    endiveTart: withBadge('tatin', 'endive'),
     endiveSalad: () =>
         onPlate([
             ['endive', 4, 12, 32],
@@ -76,7 +65,6 @@ const D = {
     oatFlakes: () => sack('#efe0b8', 'oat'),
     oatFlour: () => sack('#d8c8a0', 'oat'),
     porridge: () => bowl('#e8d8b0') + steamF + FC(32, 31, 3.4, '#e8a548') + FC(26, 32, 1.4, '#c9a96e') + FC(38, 32, 1.4, '#c9a96e'),
-    oatBread: withBadge('bread', 'oat'),
     oatGalette: () => plate(46) + P('M12 38 L52 38 L48 50 L16 50Z', '#d8b068', 2) + L('M16 42 L48 42', 1.2, '#b08a48') + sub('oat', 22, 14, 22),
     // ---- le pois chiche
     hummus: () =>
@@ -138,27 +126,6 @@ const D = {
         ),
     // ---- le butternut
     butternutSoup: () => bowl('#f0a848') + steamF + sub('butternut', 23, 8, 18),
-    butternutGnocchi: () =>
-        bowl('#f0e0b0') +
-        dots(
-            [
-                [20, 29, '#e8a848'],
-                [28, 31, '#e8a848'],
-                [36, 29, '#e8a848'],
-                [44, 31, '#e8a848'],
-                [32, 27, '#e8a848'],
-            ],
-            3.4,
-        ),
-    butternutTart: () =>
-        tart(
-            '#f0a848',
-            [
-                [24, 38, '#e8793a'],
-                [40, 38, '#e8793a'],
-            ],
-            false,
-        ) + badge('butternut'),
     butternutCompote: () => pot('#e8a050', '#8a8a90', 'butternut'),
     // ---- la mûre
     blackberryJam: () => pot('#4a3470', '#fffaf0', 'blackberry'),
@@ -177,18 +144,6 @@ const D = {
     blackberryLiqueur: () => bottle('#4a2a6a', 'blackberry', '#e4f5ff', '#8a2a4a'),
     // ---- le cassis
     blackcurrantJelly: () => pot('#3a2a58', '#c8453a', 'blackcurrant'),
-    blackcurrantSorbet: () => coupe(scoop(22, 30, 8, '#4a3a78') + scoop(42, 30, 8, '#5a4a88') + scoop(32, 24, 9, '#3a2a68')),
-    blackcurrantTart: () =>
-        tart(
-            '#3a2a58',
-            [
-                [24, 38, '#2a2040'],
-                [34, 36, '#2a2040'],
-                [42, 39, '#2a2040'],
-            ],
-            true,
-        ),
-    cassisCream: () => bottle('#2a1a40', 'blackcurrant', '#e4f5ff', '#2a2040'),
     cassisPastilles: () =>
         plate(46) +
         [
@@ -221,7 +176,6 @@ const D = {
             ],
             2.6,
         ),
-    hempBread: withBadge('bread', 'hemp'),
     hempBag: () =>
         SHADOW(32, 58, 20, 3) +
         L('M20 26 Q20 8 32 8 Q44 8 44 26', 3.4) +

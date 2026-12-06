@@ -198,6 +198,33 @@ const DRINKS = () => ({
 });
 
 let drinks = null;
-Object.keys(DRINKS()).forEach(k => (items[k] = () => (drinks = drinks || DRINKS())[k]));
+const DRINK_KEYS = [
+    'blackTea',
+    'whiteTea',
+    'lemonTea',
+    'orangeTea',
+    'raspberryTea',
+    'apricotTea',
+    'blueberryTea',
+    'redInfusion',
+    'tiareTea',
+    'lycheeTea',
+    'matchaLatte',
+    'chai',
+    'espresso',
+    'cappuccino',
+    'viennois',
+    'mocha',
+    'icedCaramel',
+    'barleyCoffee',
+    'barleyLatte',
+    'hazelnutCoffee',
+    'vanillaLatte',
+    'affogato',
+    'coconutCoffee',
+    'islandCoffee',
+    'chestnutCoffee',
+];
+DRINK_KEYS.forEach(k => (items[k] = () => (drinks = drinks || DRINKS())[k]));
 
 export { tea, slice, espresso, mug, glassMug };

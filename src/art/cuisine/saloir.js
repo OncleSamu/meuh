@@ -3,10 +3,7 @@ import { C, E, F, FC, FE, HL, L, P, R, SHADOW, leaf, sub, items, animals, machin
 import { plate, bowl, jar, steamF, woodBoard, milkB, wheel } from '../items2.js';
 import { figFruit, chestnutNut, cocotte, ramekin } from './cultures-arbres-machines.js';
 
-const PINK = '#f2a0a0',
-    PINK_D = '#d97a7a',
-    FAT = '#fbeee6',
-    PAPER = '#f2e6d0';
+const PINK = '#f2a0a0', FAT = '#fbeee6', PAPER = '#f2e6d0';
 
 // ======================= la brebis laitière =======================
 // le mouton à tête et pattes châtain chaud, muni d'un collier rouge et d'une clochette de laiton
@@ -25,21 +22,7 @@ const paper = () => SHADOW(32, 57, 26, 3) + P('M6 44 L50 36 L58 48 L14 56Z', PAP
 const RAW = {
     sheepMilk: () => milkB('#8a5a9a', '#fffaf0', 'ewe'),
     // le lard : une tranche épaisse, couches roses et blanches, couenne
-    lard: () =>
-        paper() +
-        P('M12 40 L48 32 L52 42 L16 50Z', FAT) +
-        F('M13 42.5 L49 34.6 L50 37 L14 45Z', PINK) +
-        F('M14.5 46.5 L50.5 38.6 L51.2 40.5 L15.4 48.5Z', PINK_D, 0.8) +
-        P('M12 40 L48 32 L52 42 L16 50Z', 'none') +
-        P('M12 40 L48 32 L47 28 L11 36Z', '#e8b48a', 2) +
-        HL(24, 38, 6, 1, -12, 0.6),
     // le magret : peau quadrillée dorée
-    magret: () =>
-        paper() +
-        P('M12 44 Q14 32 34 30 Q52 30 52 40 Q48 48 30 50 Q14 50 12 44Z', '#c8504a') +
-        P('M14 42 Q16 34 34 32 Q50 32 50 39 Q34 36 14 42Z', '#f2d6a0', 1.6) +
-        L('M20 36 L26 40 M28 34 L34 38 M36 33 L42 37 M24 34 L20 40 M32 33 L28 39 M40 33 L36 38', 1, '#c98b2a') +
-        HL(22, 45, 5, 1.2, -6, 0.4),
     // la cuisse d'oie : dorée, os en bout
     gooseLeg: () =>
         paper() +
@@ -49,18 +32,7 @@ const RAW = {
         P('M12 40 Q12 26 28 26 Q42 28 42 34 Q42 44 28 48 Q12 50 12 40Z', '#e8a548') +
         HL(20, 32, 5, 2, -20, 0.6),
     // le filet de dinde : pâle et tendre
-    turkeyFillet: () =>
-        paper() +
-        P('M10 42 Q16 30 34 30 Q50 32 54 40 Q48 48 30 48 Q14 48 10 42Z', '#f6d0c0') +
-        L('M18 40 Q32 36 46 40', 1, '#e0a898') +
-        HL(24, 35, 6, 1.4, -6, 0.6),
     // le morceau de bœuf : rouge persillé, ficelé
-    beef: () =>
-        paper() +
-        P('M12 40 Q12 28 32 28 Q52 28 52 40 Q52 50 32 50 Q12 50 12 40Z', '#c8403a') +
-        L('M20 36 Q24 38 22 42 M34 34 Q38 38 36 44 M44 38 Q46 40 44 44', 1.2, '#f6c8c0') +
-        L('M22 29 L22 49 M32 28 L32 50 M42 29 L42 49', 2, '#f2e6c0') +
-        HL(18, 34, 4, 1.6, -20, 0.5),
     // le râble : un petit rôti roulé
     rabbitSaddle: () =>
         paper() +
@@ -282,5 +254,34 @@ const SALOIR = () =>
     P('M4 10 L32 2 L60 10Z', '#7a4a2a');
 
 let rec = null;
-Object.keys(REC()).forEach(k => (items[k] = () => (rec = rec || REC())[k]));
+const REC_KEYS = [
+    'ham',
+    'lardons',
+    'saucisson',
+    'driedMagret',
+    'duckConfit',
+    'gooseConfit',
+    'gooseRillettes',
+    'smokedTurkey',
+    'driedBeef',
+    'rabbitTerrine',
+    'melonHam',
+    'hamSandwich',
+    'cassoulet',
+    'petitSale',
+    'potAuFeu',
+    'turkeyChestnut',
+    'rabbitMustard',
+    'magretFigs',
+    'moussaka',
+    'cevapi',
+    'choucroute',
+    'stuffedCabbage',
+    'gooseLegApples',
+    'rabbitPrunes',
+    'roquefort',
+    'sheepTomme',
+    'sheepYogurt',
+];
+REC_KEYS.forEach(k => (items[k] = () => (rec = rec || REC())[k]));
 machines.saloir = SALOIR;

@@ -26,7 +26,13 @@ const code = js.outputFiles[0].text.replace(/\{\{VERSION\}\}/g, version);
 const css = gameCss(root);
 const cssMin = (await build({ stdin: { contents: css, loader: 'css' }, minify: true, write: false, target: ['safari14', 'chrome90'] })).outputFiles[0].text;
 
-const page = src('index.html')
+const htmlShell = src('index.html')
+    .replace(/<!--(?!PWA-->)[\s\S]*?-->/g, '')
+    .replace(/>\s+</g, '><')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+const page = htmlShell
     .replace('/*CSS*/', () => cssMin)
     .replace('/*JS*/', () => code.replace(/<\/script/g, '<\\/script'))
     .replace('<title>Meuh</title>', `<title>Meuh ${version}</title>`);

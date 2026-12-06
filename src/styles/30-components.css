@@ -292,6 +292,11 @@ button.card {
     background: linear-gradient(#c6f09e, #7fcf4c);
     transition: width 1s linear;
 }
+.bar[data-live] > i {
+    inset: 0;
+    transform-origin: 0 50%;
+    transition: transform 1s linear;
+}
 .bar.pink > i {
     background: linear-gradient(#ffd1dc, var(--pink));
 }
@@ -372,6 +377,7 @@ button.card {
     gap: 1px;
     font-weight: 900;
 }
+.mat > .spr,
 .mat > svg {
     width: 1.2em;
     height: 1.2em;
@@ -383,6 +389,7 @@ button.card {
     border: 2px solid var(--ink);
     border-radius: 999px;
 }
+.mat.big > .spr,
 .mat.big > svg {
     width: 26px;
     height: 26px;

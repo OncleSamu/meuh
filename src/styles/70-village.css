@@ -1215,6 +1215,7 @@ html.calm .goal-line.urgent {
     padding: 6px 4px;
     gap: 3px;
 }
+.offers.strip .offer-art .spr,
 .offers.strip .offer-art svg {
     width: 34px;
     height: 34px;
@@ -1230,6 +1231,7 @@ html.calm .goal-line.urgent {
 }
 
 /* 1.74.8 : la locomotive tire ses wagons (l'avant vers la droite, la cabine contre le premier wagon) */
+.train-row .loco > .spr,
 .train-row .loco > svg {
     transform: scaleX(-1);
 }

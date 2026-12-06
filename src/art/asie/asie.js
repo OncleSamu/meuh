@@ -241,19 +241,6 @@ Object.assign(fruitExtra, {
     ginkgo: (x, y) => ginkgoNut(x, y - 2, 0.55),
 });
 
-items.yuzu = () => SHADOW(32, 57, 21, 3) + yuzuFruit(24, 38, 1.25) + yuzuFruit(42, 41, 1.08);
-items.ume = () => SHADOW(32, 57, 21, 3) + umeFruit(23, 39, 1.2) + umeFruit(41, 36, 1.15) + umeFruit(33, 47, 1.05);
-items.kumquat = () => SHADOW(32, 57, 20, 3) + kumquatFruit(21, 41, 1.25) + kumquatFruit(34, 35, 1.3) + kumquatFruit(45, 42, 1.2);
-items.nashi = () => SHADOW(32, 57, 21, 3) + nashiFruit(25, 40, 1.22) + nashiFruit(42, 38, 1.1);
-items.longan = () =>
-    SHADOW(32, 57, 22, 3) +
-    L('M32 14 L22 30 M32 14 L32 32 M32 14 L42 30 M32 14 L26 42 M32 14 L39 42', 1.6, '#6e4a2a') +
-    longanFruit(21, 34, 1.2) +
-    longanFruit(33, 30, 1.2) +
-    longanFruit(43, 35, 1.2) +
-    longanFruit(27, 45, 1.25) +
-    longanFruit(39, 45, 1.2);
-items.ginkgo = () => SHADOW(32, 57, 22, 3) + ginkgoLeaf(24, 34, 1.6, -24) + ginkgoLeaf(42, 36, 1.5, 22) + ginkgoNut(27, 46, 1.15) + ginkgoNut(39, 47, 1.15);
 
 // ======================= Badiane étoilée (épice rare de la jonque) =======================
 items.starAnise = () => {
@@ -403,11 +390,6 @@ Object.assign(ui, {
     asJonque: junkArt,
     asPavillon: pavilionIcon,
     asiaJunkDeco: junkArt,
-    bannerAsie: () =>
-        SHADOW(32, 59, 14, 3) +
-        L('M16 10 L16 58', 3, '#6e4a2a') +
-        P('M16 12 L52 16 L46 28 L52 40 L16 42Z', '#c83c34', 2) +
-        lotusFlower(33, 31, 0.8),
 });
 
 // ======================= Mei & Kenji (personnages) =======================

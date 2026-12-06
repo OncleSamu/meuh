@@ -293,12 +293,18 @@ export function setupNature() {
             const again = () => {
                 // la case est redessinée à chaque coup : on la retrouve par son numéro
                 const cur = document.querySelector(`[data-res="${slot.dataset.res}"][data-k="${slot.dataset.k}"]`);
-                if (!cur || cur.disabled) return stopHold();
+                if (!cur || cur.disabled) {
+                    stopHold();
+                    return false;
+                }
                 const r = run('hit', cur, cur.dataset);
-                if (r !== 'hit') stopHold();
+                if (r !== 'hit') {
+                    stopHold();
+                    return false;
+                }
+                return true;
             };
-            again();
-            hold = setInterval(again, HOLD_EVERY);
+            if (again()) hold = setInterval(again, HOLD_EVERY);
         }, HOLD_WAIT);
         holdAt = [x, y];
     };

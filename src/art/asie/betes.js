@@ -1,6 +1,6 @@
 // 1.171 : Les bêtes des Terres d'Asie (cerf sika, ver à soie, poule soie) et leurs 6 produits.
 // Animaux : cadre 80 × 80, ombre vers y = 72, tournés vers la droite.
-import { C, E, F, FC, FE, HL, L, P, R, SHADOW, animals, items } from '../kit.js';
+import { C, E, F, FC, FE, HL, L, P, SHADOW, animals, items } from '../kit.js';
 import { eye } from '../animals.js';
 import { milkB } from '../items2.js';
 
@@ -147,40 +147,7 @@ animals.silkie = (o = {}) => {
 
 // ======================= 6 produits d'élevage des Terres d'Asie =======================
 items.sikaMilk = () => milkB('#c48046', '#f6efe0', 'sika', '#fffdf6', 'jug');
-items.velvetAntler = () =>
-    SHADOW(32, 58, 22, 3) +
-    P('M12 50 Q24 44 30 28 Q34 16 44 12 Q48 12 46 18 Q38 24 36 32 Q44 26 52 24 Q56 26 52 32 Q40 38 32 46 Q22 54 14 54Z', '#b88258', 2.2) +
-    F('M16 50 Q26 42 32 28 Q36 18 44 15 Q38 26 34 36 Q24 48 16 50Z', '#d6a47a', 0.7) +
-    HL(36, 22, 3, 1.4, -40, 0.5);
 
-items.silkThread = () =>
-    SHADOW(32, 58, 18, 3) +
-    R(16, 12, 32, 6, 3, '#a87442', 1.8) +
-    R(16, 46, 32, 6, 3, '#a87442', 1.8) +
-    R(20, 18, 24, 28, 4, '#fff8e8', 2) +
-    L('M20 24 L44 24 M20 30 L44 30 M20 36 L44 36 M20 42 L44 42', 1.2, '#e2d2b0') +
-    L('M44 38 Q54 40 52 50 Q50 56 42 54', 1.8, '#f4e8cc') +
-    HL(25, 32, 2.2, 10, 0, 0.65);
 
-items.goldenSilk = () =>
-    SHADOW(32, 58, 18, 3) +
-    R(16, 12, 32, 6, 3, '#8a5228', 1.8) +
-    R(16, 46, 32, 6, 3, '#8a5228', 1.8) +
-    R(20, 18, 24, 28, 4, '#f4c644', 2) +
-    L('M20 24 L44 24 M20 30 L44 30 M20 36 L44 36 M20 42 L44 42', 1.2, '#c89218') +
-    L('M44 38 Q54 40 52 50 Q50 56 42 54', 2, '#f4c644') +
-    HL(25, 32, 2.4, 10, 0, 0.75) +
-    FC(48, 20, 2, '#fff5a0', 0.9);
 
-items.silkieEgg = () =>
-    SHADOW(32, 58, 18, 3) +
-    P('M20 42 Q20 20 32 16 Q44 20 44 42 Q44 54 32 54 Q20 54 20 42Z', '#f7ece0', 2.2) +
-    FE(37, 42, 5, 9, '#e8d4c0', 0.55, 8) +
-    HL(26, 30, 3, 6, -15, 0.65);
 
-items.silkieFeather = () =>
-    SHADOW(32, 58, 20, 3) +
-    P('M14 52 Q18 26 48 12 Q52 28 38 42 Q26 52 14 52Z', '#fffdf6', 2) +
-    P('M20 46 Q24 30 44 18 Q44 30 34 38 Q26 44 20 46Z', '#f2ece0', 0.9) +
-    L('M12 54 Q28 36 48 14', 1.6, '#c8beb0') +
-    L('M24 40 L20 34 M32 32 L28 24 M40 24 L37 18', 1, '#d8d0c4');

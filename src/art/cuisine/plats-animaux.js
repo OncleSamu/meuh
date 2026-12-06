@@ -1,8 +1,7 @@
 // 1.35 : les plats des nouveaux animaux (36 dessins).
 import { C, E, F, FC, G, GD, L, P, R, SHADOW, items, sub } from '../kit.js';
-import { bowl, jar, plate, steamF, woodBoard, wheel, yarn } from '../items2.js';
+import { bowl, jar, plate, steamF, woodBoard, yarn } from '../items2.js';
 
-const O = '#3a2618';
 const dots = (list, r = 1.6) => list.map(([x, y, c]) => C(x, y, r, c, 0)).join('');
 const herb = (x, y, rot = 0, s = 1) =>
     `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
@@ -125,7 +124,6 @@ const D = {
         R(38, 30, 8, 3, 1.2, '#f0a898', 1.4) +
         L('M18 40 L26 44 M38 40 L46 44', 1.4, '#c8a878'),
     smokedGuinea: () => woodBoard() + `<g transform="translate(32 38) scale(.8)">${roast(0, 0, 1, '#a8702a', '#7a4a1a')}</g>` + smokeW(32),
-    guineaRillettes: () => jar('#e0b8a0', '#8a5a2a', sub('guineaFowl', 22, 33, 20)),
     // ================= le faisan =================
     pheasantScramble: () =>
         bowl('#f6d040') +
@@ -164,42 +162,7 @@ const D = {
         P('M2 40 Q8 34 14 38 L18 44Z', '#b8662a', 1.6) +
         `<g transform="translate(34 38) scale(.8)">${roast(0, 0, 1, '#a8702a', '#7a4a1a')}</g>` +
         smokeW(34),
-    pheasantTerrine: () => jar('#c07a5a', '#8a5a2a', sub('pheasant', 22, 33, 20)),
     // ================= le yack =================
-    yakCheese: () =>
-        wheel({
-            rind: '#f2ead6',
-            rindD: '#c8bca0',
-            side: '#e8dfc8',
-            paste: '#fbf3d6',
-            pasteD: '#efe0b0',
-            extra:
-                dots(
-                    [
-                        [20, 28, '#a89878'],
-                        [42, 26, '#a89878'],
-                    ],
-                    1.2,
-                ) + FC(14, 30, 1.2, '#4a3226'),
-        }),
-    yakTomme: () =>
-        wheel({
-            rind: '#a89a80',
-            rindD: '#7a6e58',
-            side: '#988a70',
-            paste: '#f4e4a8',
-            pasteD: '#e8d078',
-            extra:
-                L('M10 38 Q32 44 54 38', 1.2, '#7a6e58') +
-                dots(
-                    [
-                        [18, 28, '#6a5e48'],
-                        [40, 25, '#6a5e48'],
-                        [30, 32, '#6a5e48'],
-                    ],
-                    1.2,
-                ),
-        }),
     yakYogurt: () => jar('#fffaf0', '#c8a878', sub('yakMilk', 22, 31, 20)) + L('M44 8 L52 -2', 3) + L('M44 8 L52 -2', 1.4, '#e8d8b8'),
     yakStew: () =>
         bowl('#8a4a2a') +
@@ -290,41 +253,8 @@ const D = {
         ) +
         C(52, 32, 5, '#f2c23a', 1.6) +
         herb(14, 34, -30),
-    driedOstrich: () => woodBoard() + strip(32, 34, 6, '#6a1e2e') + strip(30, 40, -8, '#7a2236') + strip(34, 46, 4, '#6a1e2e', 20),
     // ================= le mohair =================
-    mohairYarn: () => yarn('#fbf7ee', '#d8cdb2'),
     dyedMohair: () => yarn('#e8648a', '#b83a62'),
-    mohairPlush:
-        SHADOW(32, 58, 20, 3) +
-        [
-            [18, 20, 8],
-            [46, 20, 8],
-        ]
-            .map(([x, y, r]) => C(x, y, r, '#fbf7ee', 2) + FC(x, y, r - 3.4, '#f0a8b0'))
-            .join('') +
-        [
-            [32, 18, 14],
-            [32, 44, 15],
-        ]
-            .map(([x, y, r]) => C(x, y, r, '#fbf7ee', 2))
-            .join('') +
-        [
-            [18, 52, 6],
-            [46, 52, 6],
-            [14, 38, 6],
-            [50, 38, 6],
-        ]
-            .map(([x, y, r]) => C(x, y, r, '#fbf7ee', 2))
-            .join('') +
-        FC(32, 18, 13.4, '#fbf7ee') +
-        FC(32, 44, 14.4, '#fbf7ee') +
-        E(32, 24, 6, 4.4, '#d8cdb2', 0, 1.6) +
-        FC(32, 22.6, 1.8, O) +
-        L('M32 24.4 L32 27 M29 27.4 Q32 29.6 35 27.4', 1.2) +
-        FC(25, 15, 2, O) +
-        FC(39, 15, 2, O) +
-        L('M23 11 Q25 9.6 27 11 M37 11 Q39 9.6 41 11', 1) +
-        R(26, 33, 12, 4, 2, '#e8364b', 1.6),
     mohairScarf:
         SHADOW(32, 58, 26, 3) +
         P('M8 22 Q32 12 56 22 L56 34 Q32 24 8 34Z', '#fbf7ee', 2) +

@@ -543,7 +543,7 @@ const brewables = () =>
         id => (state.inventory[id] || 0) > 0 || (lvOk(ITEMS[id]) && G.storyOk(ITEMS[id]) && !ITEMS[id].exotic),
     );
 const pickCell = (id, o, used, label, small, extra = '') =>
-    `<button class="pick-cell${used.includes(id) ? ' locked' : ''}${(state.inventory[id] || 0) <= 0 && !extra ? ' short' : ''}" data-act="brewSet" data-id="${id}" data-s="${o.s}"${used.includes(id) ? ' disabled' : ''}>${ingIco(id, 'ico big')}<b>${label}</b><small>${small}</small></button>`;
+    `<button class="pick-cell${used.includes(id) ? ' locked' : ''}${(state.inventory[id] || 0) <= 0 && !extra ? ' short' : ''}" data-act="brewSet" data-id="${id}" data-s="${o.s}"${used.includes(id) ? ' disabled' : ''}>${ingIco(id, 'ico big')}<b>${esc(label)}</b><small>${small}</small></button>`;
 defineSheet('brewPick', {
     title: () => {
         const m = state.brew && state.brew.draft && state.brew.draft.malt;

@@ -78,11 +78,42 @@ export function comicePalmTotals() {
     return { speed, qual, rare };
 }
 
+let tickCache = null;
+
+export function withComiceCache(fn) {
+    const champsByPasture = new Map();
+    if (Array.isArray(state.animals)) {
+        for (const b of state.animals) {
+            if (b && !b.box && isAdult(b) && !b.sick && (b.prize || 0) > 0) {
+                const k = b.p || 0;
+                champsByPasture.set(k, (champsByPasture.get(k) || 0) + 1);
+            }
+        }
+    }
+    tickCache = {
+        champsByPasture,
+        palm: comicePalmTotals(),
+        goldHay: comiceGoldHayMult(),
+    };
+    try {
+        return fn();
+    } finally {
+        tickCache = null;
+    }
+}
+
 export const comiceGoldHayLeftMs = () => Math.max(0, ((state.comice && state.comice.goldHayUntil) || 0) - now());
-export const comiceGoldHayMult = () => (comiceGoldHayLeftMs() > 0 ? 1.35 : 1);
+export const comiceGoldHayMult = () => (tickCache ? tickCache.goldHay : comiceGoldHayLeftMs() > 0 ? 1.35 : 1);
 
 // Aura de championne dans un pré k : +10 % par bête primée présente dans ce pré (max +30 %)
 export function comicePastureAura(k, excludeAnimal = null) {
+    if (tickCache) {
+        let champs = tickCache.champsByPasture.get(k) || 0;
+        if (excludeAnimal && !excludeAnimal.box && (excludeAnimal.p || 0) === k && isAdult(excludeAnimal) && !excludeAnimal.sick && (excludeAnimal.prize || 0) > 0) {
+            champs = Math.max(0, champs - 1);
+        }
+        return Math.min(COMICE_PRIZE_FX.auraMax, champs * COMICE_PRIZE_FX.auraPer);
+    }
     if (!Array.isArray(state.animals)) return 0;
     let champs = 0;
     for (const b of state.animals) {
@@ -94,7 +125,7 @@ export function comicePastureAura(k, excludeAnimal = null) {
 // Multiplicateur global Comice sur la vitesse de production d'un animal a
 export function comiceAnimalMult(a) {
     if (!a) return 1;
-    const palm = comicePalmTotals();
+    const palm = tickCache ? tickCache.palm : comicePalmTotals();
     const selfPrize = (a.prize || 0) > 0 ? COMICE_PRIZE_FX.speed : 0;
     const aura = comicePastureAura(a.p || 0, a);
     return (1 + selfPrize + aura + palm.speed) * comiceGoldHayMult();

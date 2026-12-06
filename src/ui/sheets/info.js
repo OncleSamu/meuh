@@ -24,6 +24,7 @@ import { innerTabs } from '../innertabs.js';
 
 // ---------------- statistiques ----------------
 defineSheet('stats', {
+    static: true,
     title: 'Statistiques',
     render(o) {
         const d = G.statsData();
@@ -432,7 +433,7 @@ function shareSvg(svg, w, h, file, title, done) {
 
 const inner = sv => sv.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 const vbOf = sv => (sv.match(/viewBox="([^"]+)"/) || [0, '0 0 64 64'])[1];
-const xmlEsc = sv => String(sv).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const xmlEsc = sv => String(sv).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 function photoSvg(ph) {
     const a = photoArt(ph);
@@ -483,6 +484,7 @@ function postcardSvg() {
 }
 
 defineSheet('photo', {
+    static: true,
     title: 'Souvenir',
     render(o) {
         const ph = (state.album || [])[+o.k];
@@ -493,6 +495,7 @@ defineSheet('photo', {
 });
 
 defineSheet('postcard', {
+    static: true,
     title: 'Carte postale',
     render: () => `<div class="postcard-preview">${postcardSvg().svg.replace(/width="800" height="\d+"/, 'width="100%"')}</div>`,
     foot: () => btn('Envoyer la carte', { act: 'sendPostcard', kind: 'gold', wide: true, icon: ['ui', 'share'] }),

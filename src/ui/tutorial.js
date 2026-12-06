@@ -107,15 +107,18 @@ function finish(reward) {
         emit('sfx', 'level');
         confetti();
     }
+    emit('tutoDone');
     refresh();
     save();
     setTimeout(pump, 600);
 }
 
+export const tutoDone = () => !state.tutorial || !!state.tutorial.done;
+
 export function tutoTick() {
     const wrap = byId('tuto');
-    if (!state.tutorial || state.tutorial.done || momentShown() || (topSheet() && topSheet().name === 'identity')) {
-        wrap.hidden = true;
+    if (tutoDone() || momentShown() || (topSheet() && topSheet().name === 'identity')) {
+        if (!wrap.hidden) wrap.hidden = true;
         return;
     }
     const st = STEPS[state.tutorial.step];

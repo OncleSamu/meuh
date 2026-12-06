@@ -1,5 +1,5 @@
 // Meuh 1.2 : crayon, nuit (lucioles, chouette, étoile filante, nichoir…).
-import { C, E, F, FC, HL, L, P, R, SHADOW, ui } from './kit.js';
+import { C, E, F, FC, HL, L, P, ui } from './kit.js';
 
 Object.assign(ui, {
     pencil: () =>
@@ -28,34 +28,6 @@ Object.assign(ui, {
         HL(42, 25, 3, 2, -20, 0.8),
 
     // le nichoir et sa chouette
-    owlBox: () =>
-        SHADOW(32, 60, 14, 3) +
-        L('M32 40 L32 58', 4, '#8b5a2b') +
-        R(16, 18, 32, 26, 3, '#c08b52') +
-        P('M12 20 L32 6 L52 20Z', '#8f3a2a') +
-        C(32, 32, 8, '#3a2618') +
-        E(32, 34, 6, 6, '#a8693a', 0, 1.4) +
-        FC(29.5, 32, 2.2, '#fff') +
-        FC(34.5, 32, 2.2, '#fff') +
-        FC(29.5, 32, 1.1, '#3a2618') +
-        FC(34.5, 32, 1.1, '#3a2618') +
-        P('M31 35 L33 35 L32 37Z', '#f5a623', 0.8),
 
     // la lanterne à lucioles (bocal)
-    fireflyJar: () =>
-        SHADOW(32, 60, 16, 3) +
-        FC(32, 38, 22, '#fff6a8', 0.35) +
-        R(18, 18, 28, 40, 9, '#e4f5ff') +
-        R(16, 12, 32, 8, 3, '#8b5a2b') +
-        L('M24 12 Q32 2 40 12', 2.4) +
-        [
-            [26, 30],
-            [36, 26],
-            [30, 42],
-            [40, 46],
-            [24, 50],
-        ]
-            .map(([x, y]) => FC(x, y, 3.5, '#ffe066', 0.7) + FC(x, y, 1.6, '#fff9c4'))
-            .join('') +
-        HL(23, 26, 2.5, 8, -5, 0.6),
 });

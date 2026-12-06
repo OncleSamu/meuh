@@ -345,6 +345,7 @@ function ribbonShopCard() {
 }
 
 defineSheet('progress', {
+    static: true,
     title: 'Progrès',
     // 1.74.1 : deux onglets
     render: () => {

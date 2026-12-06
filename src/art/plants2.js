@@ -1,5 +1,5 @@
 // Les plantes au champ refaites (1.2.8) : bananier, papayer, gingembre, patate douce, soja, génépi, ananas.
-import { C, E, F, FC, FE, G, GD, GL, HL, L, P, SHADOW, leaf, mound, items, youngExtra, readyExtra } from './kit.js';
+import { E, F, FC, FE, G, GD, GL, L, P, SHADOW, leaf, mound, youngExtra, readyExtra } from './kit.js';
 import { setPalm } from './plants.js';
 import { palmTree } from './island.js';
 
@@ -108,12 +108,6 @@ const gingerStem = (x, h, lean, c) => {
     }
     return o;
 };
-const rhizome = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    P('M-12 0 C-12 -5 -6 -6 -4 -3 C-3 -8 3 -8 4 -3 C7 -7 13 -5 12 0 C13 3 8 4 4 3 C0 5 -6 4 -8 3 C-11 4 -12 2 -12 0Z', '#e2c08a', 1.8) +
-    L('M-6 -1 Q-4 0 -2 -1 M4 0 Q6 1 8 0', 1, '#b8935a') +
-    FC(-5, -3, 1, '#e8a0a0', 0.8) +
-    '</g>';
 
 // une feuille de patate douce : en cœur, sur une tige qui court au sol
 const heart = (x, y, s, rot, c) =>
@@ -121,22 +115,10 @@ const heart = (x, y, s, rot, c) =>
     P('M0 6 C-8 0 -8 -7 -3 -7 C-1 -7 0 -5 0 -4 C0 -5 1 -7 3 -7 C8 -7 8 0 0 6Z', c, 2 / s) +
     L('M0 5 L0 -3', 1 / s, GD) +
     '</g>';
-const tuber = (x, y, rot) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-    P('M-8 0 C-8 -5 -2 -6 4 -5 C9 -4 10 2 6 4 C1 6 -6 5 -8 0Z', '#b8463a', 1.8) +
-    L('M-3 -2 Q-1 -1 1 -2', 1, '#7a2a22') +
-    HL(-3, -3, 2.5, 1, -10, 0.4) +
-    '</g>';
 
 // une feuille de soja en trois folioles
 const trefoil = (x, y, ang, c) => leaf(x, y, 9, ang - 35, c, 0.42) + leaf(x, y, 10, ang, c, 0.42) + leaf(x, y, 9, ang + 35, c, 0.42);
 // une gousse de soja qui pend : trois grains bombés, duvet clair
-const soyPod = (x, y, rot) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-    P('M0 0 C-3 1 -3 4 -2 6 C-3 8 -3 10 -1 12 C0 14 3 13 3 11 C4 9 3 7 3 6 C4 4 3 1 0 0Z', '#d9cf7a', 1.6) +
-    FE(0.5, 3.5, 1.4, 1.8, '#fff', 0.35) +
-    L('M0 0 L0 -2', 1.2, '#5f8a3e') +
-    '</g>';
 
 // le génépi : touffe argentée et petites fleurs jaunes en pompons
 const SILVER = '#a9b8a8',
@@ -147,7 +129,6 @@ const featherLeaf = (x, y, len, ang, c) =>
     [0.3, 0.55, 0.8].map(t => L(`M${len * t} 0 L${len * t + 3} -3 M${len * t} 0 L${len * t + 3} 3`, 1.4, c)).join('') +
     '</g>';
 const rosette = c => [-170, -140, -110, -70, -40, -10].map((a, k) => featherLeaf(32, 55, 11 + (k % 2) * 3, a, k % 2 ? c : SILVER)).join('');
-const pompon = (x, y) => C(x, y, 2.6, '#f2d16b', 1.3) + FC(x - 0.8, y - 0.8, 0.8, '#fff', 0.6);
 
 // l'ananas : rosette de feuilles longues et dentées, bleu-vert
 const spike = (x, y, len, ang, c) =>
@@ -175,64 +156,4 @@ Object.assign(youngExtra, {
 });
 
 Object.assign(readyExtra, {
-    ginger: () =>
-        gingerStem(24, 36, -4, G) +
-        gingerStem(32, 42, 0, GL) +
-        gingerStem(40, 34, 5, G) +
-        mound() +
-        // les rhizomes affleurent
-        rhizome(32, 55, 0.85),
-    sweetPotato: () =>
-        mound() +
-        tuber(22, 55, -8) +
-        tuber(41, 56, 12) +
-        L('M32 54 Q20 50 10 54 M32 54 Q44 49 54 53 M32 54 Q30 46 33 40', 1.6, '#5f8a3e') +
-        heart(12, 49, 0.9, -40, G) +
-        heart(52, 48, 0.9, 40, GL) +
-        heart(33, 38, 1.1, 0, G) +
-        heart(22, 45, 1, -25, GL) +
-        heart(43, 44, 1, 25, G) +
-        // la fleur en trompette
-        C(26, 37, 3, '#e6b3e0', 1.4) +
-        FC(26, 37, 1, '#8b3a6b'),
-    soy: () =>
-        mound() +
-        L('M32 56 L32 22 M32 46 L21 32 M32 40 L43 27', 2, '#5f8a3e') +
-        trefoil(32, 24, -90, G) +
-        trefoil(21, 33, -135, GL) +
-        trefoil(43, 28, -45, G) +
-        trefoil(32, 46, -160, G) +
-        trefoil(32, 44, -20, GL) +
-        [
-            [27, 38, 10],
-            [24, 41, -10],
-            [37, 34, -8],
-            [40, 37, 12],
-            [33, 30, 4],
-        ]
-            .map(([x, y, r]) => soyPod(x, y, r))
-            .join(''),
-    genepi: () =>
-        mound() +
-        rosette(SILVER2) +
-        L('M32 54 Q31 40 32 24 M32 54 Q26 42 22 30 M32 54 Q38 42 42 28', 1.6, '#8a9a7a') +
-        featherLeaf(31, 42, 7, -150, SILVER) +
-        featherLeaf(33, 38, 7, -30, SILVER) +
-        [
-            [32, 22],
-            [29, 25],
-            [35, 25],
-            [22, 28],
-            [19, 31],
-            [42, 26],
-            [45, 29],
-        ]
-            .map(([x, y]) => pompon(x, y))
-            .join(''),
-    pineapple: () =>
-        mound() +
-        [-170, -150, -125, -55, -30, -10].map((a, k) => spike(32, 54, 19 + (k % 3) * 3, a, k % 2 ? PINE : PINE2)).join('') +
-        `<g transform="translate(15 13) scale(.53)">${items.pineapple()}</g>` +
-        spike(30, 55, 16, -150, PINE2) +
-        spike(34, 55, 16, -30, PINE),
 });

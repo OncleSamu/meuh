@@ -4,7 +4,7 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const byId = id => document.getElementById(id);
 
 // échappe un texte choisi par le joueur (noms d'animaux, du chien…)
-export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 // remplace le contenu seulement s'il a changé : pas de clignotement, le défilement et les animations restent
 export function patch(el, html) {
@@ -83,16 +83,12 @@ export function setupActions() {
     });
 
     // 1.185 : sur PC, toutes les bandes horizontales défilent à la molette et au cliquer-glisser souris
+    const HSCROLL_SEL =
+        '.subnav-row.strip > .seg, .inner-tabs.strip .seg, .chips-row, .pas-bar, .assoc-row, .todo, .offers.strip, .bait-row, .lv-strip, .lv-miles, .guide-cats-bar, .guide-steps, .cloud-code, .pin-bar, .ft, .vl-bdays, .tcg-subpills, #subbar.many';
     const findHScroll = node => {
-        let el = node instanceof Element ? node : node && node.parentElement;
-        while (el && el !== document.body && el !== document.documentElement) {
-            if (el.scrollWidth > el.clientWidth + 2 && el.scrollHeight <= el.clientHeight + 4) {
-                const ox = getComputedStyle(el).overflowX;
-                if (ox === 'auto' || ox === 'scroll') return el;
-            }
-            el = el.parentElement;
-        }
-        return null;
+        const start = node instanceof Element ? node : node && node.parentElement;
+        const sc = start && start.closest(HSCROLL_SEL);
+        return sc && sc.scrollWidth > sc.clientWidth + 2 ? sc : null;
     };
     document.addEventListener(
         'wheel',

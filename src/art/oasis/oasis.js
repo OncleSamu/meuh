@@ -63,14 +63,6 @@ function datePalm(stage) {
     return o;
 }
 // une datte (le produit)
-const date = (x, y, s = 1, rot = 0) =>
-    `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">` +
-    P('M0 -12 Q-7 -11 -7 0 Q-7 11 0 12 Q7 11 7 0 Q7 -11 0 -12Z', '#9a4a1e', 2.2) +
-    F('M2 -9 Q5 -2 3 9 Q6 2 4 -6Z', '#6e2e10', 0.6) +
-    L('M-3 -6 Q-4 0 -2 6', 0.9, '#c8783a') +
-    FE(-3, -5, 1.4, 3, '#fff', 0.45, -10) +
-    P('M-2 -12 L2 -12 L1.5 -14.5 L-1.5 -14.5Z', '#e8c46a', 1.2) +
-    `</g>`;
 
 // ======================= le jujubier =======================
 const jujube = (x, y, s = 1, rot = 0, ripe = 1) =>
@@ -81,7 +73,6 @@ const jujube = (x, y, s = 1, rot = 0, ripe = 1) =>
     L('M0 -10 L1 -13', 1.4, '#6b3d1e') +
     `</g>`;
 // une branche de jujubier : petites feuilles luisantes et épines
-const jujLeaf = (x, y, a) => leaf(x, y, 9, a, '#4f9a3a', 0.42);
 
 // ======================= l'oranger amer =======================
 const bigarade = (x, y, s = 1) =>
@@ -100,18 +91,6 @@ const bigarade = (x, y, s = 1) =>
         .join('') +
     FE(-5, -6, 3.2, 2, '#fff', 0.5, -30) +
     F('M0 -13 Q4 -18 10 -16 Q6 -11 0 -13Z', '#3f7a2e') +
-    `</g>`;
-const bigaradeHalf = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">` +
-    C(0, 0, 12, '#e2681a', 2.2) +
-    C(0, 0, 9.5, '#f4c070', 1) +
-    [0, 45, 90, 135]
-        .map(a => `<path d="M0 0 L${9 * Math.cos((a * Math.PI) / 180)} ${9 * Math.sin((a * Math.PI) / 180)}" stroke="#e89a3a" stroke-width="1"/>`)
-        .join('') +
-    [0, 45, 90, 135]
-        .map(a => `<path d="M0 0 L${-9 * Math.cos((a * Math.PI) / 180)} ${-9 * Math.sin((a * Math.PI) / 180)}" stroke="#e89a3a" stroke-width="1"/>`)
-        .join('') +
-    FC(0, 0, 1.4, '#fff8e0') +
     `</g>`;
 // la fleur d'oranger : cinq pétales blancs, cœur jaune
 const blossom = (x, y, s = 1) =>
@@ -283,24 +262,6 @@ PLANTS.sesame = [
         sesFlower(32, 10),
 ];
 // les arbres : le fruit (le produit), et le fruit posé sur l'arbre
-items.date = () =>
-    SHADOW(32, 58, 20, 3) +
-    L('M14 14 Q30 18 34 30', 2.4, '#c89a3a') +
-    date(22, 40, 1, -25) +
-    date(36, 44, 1.05, 15) +
-    date(46, 34, 0.95, 40) +
-    date(30, 28, 0.9, -5);
-items.jujube = () =>
-    SHADOW(32, 58, 20, 3) +
-    L('M12 20 Q30 14 50 18', 2, '#6b3d1e') +
-    L('M22 17 L19 12 M40 15 L43 10', 1.2, '#6b3d1e') +
-    jujLeaf(30, 16, -40) +
-    jujLeaf(46, 18, -60) +
-    jujLeaf(16, 19, -120) +
-    jujube(22, 38, 1.1, -10) +
-    jujube(40, 40, 1.15, 12) +
-    jujube(31, 30, 0.9, 0, 0);
-items.bitterOrange = () => SHADOW(32, 58, 22, 3) + bigaradeHalf(44, 42, 1) + bigarade(24, 36, 1.15) + blossom(46, 18, 1.4) + blossom(54, 26, 1);
 const fruitOnTree = {
     jujube: (x, y) => jujube(x - 2, y, 0.32, -10) + jujube(x + 3, y + 2, 0.3, 10, (x + y) % 3 ? 1 : 0),
     bitterOrange: (x, y) => ((x + y) % 4 ? bigarade(x, y, 0.36) : blossom(x, y, 0.8)),

@@ -122,7 +122,7 @@ const BUILD = {
             if (!x) return '';
             return `<div class="fb-par"><span>${p ? animalArt('horse', p.g) : animalArt('horse', x.g)}</span><small>${esc(p ? p.name : x.n)}${p && G.isChampion(p) ? ` ${ico(['ui', 'hCouronne'])}` : ''}</small></div>`;
         };
-        const heir = r.heir && r.heir.length ? [[['ui', 'hSaillie'], `Talent de ${r.heir.join(' et ')} : +${STUD.foalPts} points dans sa spécialité`]] : [];
+        const heir = r.heir && r.heir.length ? [[['ui', 'hSaillie'], `Talent de ${r.heir.map(esc).join(' et ')} : +${STUD.foalPts} points dans sa spécialité`]] : [];
         const chain = a.pc ? [[['ui', 'hCouronne'], `Lignée de ${a.pc} champion${a.pc > 1 ? 's' : ''} Élite`]] : [];
         return {
             html: `<div class="fb-card"><div class="fb-head">${ico(['ui', 'hEcusson'])}<small>${esc(G.studName())}</small></div>

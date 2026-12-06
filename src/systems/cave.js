@@ -454,8 +454,9 @@ export function putQuality(id, n) {
 
 export function putInCave(slot, id, n, at) {
     const c = state.cave;
-    n = Math.max(1, Math.min(n, caveLotMax()));
-    if (!id || id === 'beer' || id === 'epicerieVin' || c.slots[slot] || !(state.inventory[id] >= n)) return false;
+    if (!Number.isInteger(slot) || slot < 0 || slot >= caveSlots()) return false;
+    n = Math.max(1, Math.min(Math.floor(n) || 1, caveLotMax()));
+    if (!id || !CAVE_ITEMS[id] || id === 'beer' || id === 'epicerieVin' || c.slots[slot] || !(state.inventory[id] >= n)) return false;
     c.seen[id] = true;
     // les produits de qualité partent en premier : un lot tout en or (ou en argent) vieillit mieux
     const lq = putQuality(id, n);
@@ -479,6 +480,7 @@ export function putInCave(slot, id, n, at) {
 export function putCepageInCave(slot, cid, n, at) {
     const c = state.cave,
         e = ensureCepage().list[cid];
+    if (!Number.isInteger(slot) || slot < 0 || slot >= caveSlots()) return false;
     n = Math.max(1, Math.min(n, caveLotMax(), cepCount(cid)));
     if (!e || c.slots[slot] || !(cepCount(cid) >= n)) return false;
     c.seen[e.item] = true;
@@ -533,6 +535,7 @@ export function boostLot(i) {
         k = boostKind(lot);
     if (!k || !(state.inventory[k] > 0) || lot.boost > 0) return false;
     state.inventory[k]--;
+    clampQuality(k);
     lot.boost = 3;
     sfx('level');
     toast(`${ITEMS[k].name} ajouté : 3 étapes plus sûres`, ['item', k]);

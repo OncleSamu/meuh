@@ -38,7 +38,7 @@ import { nordBeastMult, nordBeastMultOffline } from './nord.js';
 import { asieBeastMult } from './asie.js';
 import { kidFx } from './family.js';
 import { pastureHoney, addHoney } from './honey.js';
-import { comiceAnimalMult, comiceQualityBoost } from './comice.js';
+import { comiceAnimalMult, comiceQualityBoost, withComiceCache } from './comice.js';
 import { showHorseAnimalMult, showHorseQualityBoost } from './showfx.js';
 
 export const maxFood = () => MAX_FOOD + rank('trough') * 2 + troughBonus();
@@ -361,18 +361,20 @@ export function growTick(dt, quiet) {
 // une seconde au pâturage
 export function animalsTick() {
     let changed = false;
-    state.animals.forEach(anim => {
-        autoFeed(anim);
-        if (!isAdult(anim) || anim.sick || isAway(anim) || isResting(anim) || anim.food <= 0 || anim.stack >= MAX_STACK) return;
-        const req = animalTime(anim);
-        if (!Number.isFinite(req)) return;
-        anim.prodProgress++;
-        if (anim.prodProgress < req) return;
-        anim.prodProgress = 0;
-        anim.stack++;
-        if (!animalSaves(anim)) anim.food--;
-        changed = true;
-        if (viewShown('animals')) sfx('pop');
+    withComiceCache(() => {
+        state.animals.forEach(anim => {
+            autoFeed(anim);
+            if (!isAdult(anim) || anim.sick || isAway(anim) || isResting(anim) || anim.food <= 0 || anim.stack >= MAX_STACK) return;
+            const req = animalTime(anim);
+            if (!Number.isFinite(req)) return;
+            anim.prodProgress++;
+            if (anim.prodProgress < req) return;
+            anim.prodProgress = 0;
+            anim.stack++;
+            if (!animalSaves(anim)) anim.food--;
+            changed = true;
+            if (viewShown('animals')) sfx('pop');
+        });
     });
     if (growTick(1)) changed = true;
     return changed;
@@ -382,28 +384,30 @@ export function animalsTick() {
 export function animalsOffline(elapsed) {
     let products = 0,
         hungry = 0;
-    state.animals.forEach(anim => {
-        // jeu fermé : la nuit de gel compte pour sa part de la journée, quelle que soit l'heure du retour
-        const cur = nordBeastMult(anim);
-        const timeReq = animalTime(anim) * (cur ? cur / nordBeastMultOffline(anim) : 1);
-        if (!Number.isFinite(timeReq)) return;
-        let t = elapsed;
-        autoFeed(anim);
-        while (isAdult(anim) && !anim.sick && !isAway(anim) && !isResting(anim) && anim.food > 0 && anim.stack < MAX_STACK) {
-            const need = Math.max(1, timeReq - anim.prodProgress);
-            if (t >= need) {
-                t -= need;
-                anim.prodProgress = 0;
-                anim.stack++;
-                if (!animalSaves(anim)) anim.food--;
-                products++;
-                autoFeed(anim);
-            } else {
-                anim.prodProgress += t;
-                break;
+    withComiceCache(() => {
+        state.animals.forEach(anim => {
+            // jeu fermé : la nuit de gel compte pour sa part de la journée, quelle que soit l'heure du retour
+            const cur = nordBeastMult(anim);
+            const timeReq = animalTime(anim) * (cur ? cur / nordBeastMultOffline(anim) : 1);
+            if (!Number.isFinite(timeReq)) return;
+            let t = elapsed;
+            autoFeed(anim);
+            while (isAdult(anim) && !anim.sick && !isAway(anim) && !isResting(anim) && anim.food > 0 && anim.stack < MAX_STACK) {
+                const need = Math.max(1, timeReq - anim.prodProgress);
+                if (t >= need) {
+                    t -= need;
+                    anim.prodProgress = 0;
+                    anim.stack++;
+                    if (!animalSaves(anim)) anim.food--;
+                    products++;
+                    autoFeed(anim);
+                } else {
+                    anim.prodProgress += t;
+                    break;
+                }
             }
-        }
-        if (isAdult(anim) && !isResting(anim) && anim.food === 0 && anim.stack < MAX_STACK) hungry++;
+            if (isAdult(anim) && !isResting(anim) && anim.food === 0 && anim.stack < MAX_STACK) hungry++;
+        });
     });
     return { products, hungry };
 }

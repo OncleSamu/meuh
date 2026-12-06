@@ -167,11 +167,24 @@ const extraEntries = pid => {
     return x ? x.ids.filter(id => ITEMS[id]).map(id => ({ key: 'x_' + id, kind: 'item', id, icon: ['item', id], name: ITEMS[id].name, hint: x.hint, extra: true })) : [];
 };
 const withExtra = (pid, f) => (BOOK_EXTRA[pid] ? () => [...f(), ...extraEntries(pid)] : f);
-export const BOOK = BOOK_PAGES.map(p => ({ ...p, entries: withExtra(p.id, ENTRIES[p.id] || (() => recipeEntries(p.id))) }));
+const memoFn = fn => {
+    let cached = null;
+    return () => cached || (cached = fn());
+};
+export const BOOK = BOOK_PAGES.map(p => {
+    const fn = withExtra(p.id, ENTRIES[p.id] || (() => recipeEntries(p.id)));
+    return { ...p, entries: p.dyn ? fn : memoFn(fn) };
+});
 export const allEntries = () => BOOK.flatMap(p => p.entries());
-const staticEntries = () => BOOK.filter(p => !p.dyn).flatMap(p => p.entries());
+const staticEntries = memoFn(() => BOOK.filter(p => !p.dyn).flatMap(p => p.entries()));
+const staticEntryMap = memoFn(() => new Map(staticEntries().map(e => [e.key, e])));
 export const isFound = e => !!(e.found || state.collection[e.key]);
-export const pageFound = p => p.entries().filter(isFound).length;
+export const pageFound = p => {
+    const list = p.entries();
+    let n = 0;
+    for (let i = 0; i < list.length; i++) if (isFound(list[i])) n++;
+    return n;
+};
 
 // ---------------- paliers d'une page ----------------
 // pages ordinaires : 25, 50, 75 et 100 % de leurs entrées ; pages qui grandissent avec la partie : des nombres fixes
@@ -181,7 +194,46 @@ export const pageDone = p => pageCount(p) >= pageGoal(p, 3);
 export const pageTiersGot = p => (state.bookTiers[p.id] || []).filter(Boolean).length + (state.pagesDone[p.id] ? 1 : 0);
 export const pageTierReady = (p, k) => k < 3 && !(state.bookTiers[p.id] || [])[k] && pageCount(p) >= pageGoal(p, k);
 export const pageTierReward = k => ({ coins: Math.round((pageReward() * [0.3, 0.4, 0.5][k]) / 10) * 10, item: [null, ['hardwood', 10], ['solidOak', 2]][k] });
-export const pageReadyCount = p => [0, 1, 2].filter(k => pageTierReady(p, k)).length + (pageDone(p) && !state.pagesDone[p.id] ? 1 : 0);
+export function pageReadyCount(p) {
+    const n = pageCount(p);
+    const len = p.abs ? 0 : p.entries().length;
+    const tiers = state.bookTiers[p.id] || [];
+    let r = 0;
+    for (let k = 0; k < 3; k++) {
+        if (!tiers[k] && n >= (p.abs ? p.abs[k] : Math.max(1, Math.ceil(len * BOOK_QUARTERS[k])))) r++;
+    }
+    if (!state.pagesDone[p.id] && n >= (p.abs ? p.abs[3] : Math.max(1, Math.ceil(len * BOOK_QUARTERS[3])))) r++;
+    return r;
+}
+
+// Cache léger invalidé dès que la collection, les paliers ou les créations dynamiques changent
+let bookVer = 0;
+const bumpBook = () => ++bookVer;
+let progCache = null;
+let claimCache = null;
+
+function collectionSig() {
+    const col = state.collection;
+    const g = state.genetics;
+    const bw = state.brew;
+    const pf = state.perfume;
+    const cf = state.confiserie;
+    return [
+        bookVer,
+        col,
+        col ? Object.keys(col).length : 0,
+        g && g.vars ? Object.keys(g.vars).length : 0,
+        g && g.races ? Object.keys(g.races).length : 0,
+        bw && bw.beers ? Object.keys(bw.beers).length : 0,
+        pf && pf.list ? Object.keys(pf.list).length : 0,
+        cf && cf.list ? Object.keys(cf.list).length : 0,
+    ];
+}
+function sameSig(a, b) {
+    if (!a || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+}
 
 export function collect(key, weight) {
     const c = state.collection[key];
@@ -194,8 +246,9 @@ export function collect(key, weight) {
         return;
     }
     state.collection[key] = { n: 1, best: weight || 0, day: state.day };
+    bumpBook();
     if (!view.started) return;
-    const e = allEntries().find(x => x.key === key);
+    const e = staticEntryMap().get(key) || allEntries().find(x => x.key === key);
     const r = entryReward();
     state.money += r;
     state.stats.earned += r;
@@ -206,25 +259,42 @@ export function collect(key, weight) {
 
 // les produits déjà maîtrisés avant le Grand livre y entrent sans fanfare (ni récompense à l'unité)
 export function syncBook() {
+    let added = false;
     for (const p of BOOK) {
         if (p.dyn || p.id === 'fish' || p.id === 'cave' || p.id === 'vintages') continue;
         for (const e of p.entries())
-            if (e.id && !state.collection[e.key] && (p.id === 'garden' ? false : masteryCount(e.id) > 0))
+            if (e.id && !state.collection[e.key] && (p.id === 'garden' ? false : masteryCount(e.id) > 0)) {
                 state.collection[e.key] = { n: masteryCount(e.id), best: 0, day: 0 };
+                added = true;
+            }
     }
     // 1.139 : les ajouts du livre (pêche en mer, miel…) : trouvés dès qu'on en a eu un
     for (const p of BOOK)
         for (const e of extraEntries(p.id))
-            if (!state.collection[e.key] && (masteryCount(e.id) > 0 || (state.made && state.made[e.id] > 0) || (state.inventory[e.id] || 0) > 0))
+            if (!state.collection[e.key] && (masteryCount(e.id) > 0 || (state.made && state.made[e.id] > 0) || (state.inventory[e.id] || 0) > 0)) {
                 state.collection[e.key] = { n: 1, best: 0, day: state.day };
+                added = true;
+            }
+    if (added) bumpBook();
 }
 
-export const bookClaimable = () => BOOK.reduce((n, p) => n + pageReadyCount(p), 0);
+export function bookClaimable() {
+    const sig = collectionSig();
+    let tiersCount = 0;
+    for (const arr of Object.values(state.bookTiers || {})) if (arr) for (let i = 0; i < arr.length; i++) if (arr[i]) tiersCount++;
+    sig.push(state.pagesDone ? Object.keys(state.pagesDone).length : 0, tiersCount, state.genetics && state.genetics.vars ? Object.values(state.genetics.vars).filter(v => v.fixed).length : 0);
+    if (claimCache && sameSig(claimCache.sig, sig)) return claimCache.val;
+    let total = 0;
+    for (let i = 0; i < BOOK.length; i++) total += pageReadyCount(BOOK[i]);
+    claimCache = { sig, val: total };
+    return total;
+}
 
 export function claimPageTier(id, k, at) {
     const page = BOOK.find(p => p.id === id);
     if (!page || !pageTierReady(page, k)) return false;
     (state.bookTiers[id] = state.bookTiers[id] || [])[k] = true;
+    bumpBook();
     const r = pageTierReward(k);
     earn(r.coins, at);
     if (r.item) state.inventory[r.item[0]] = (state.inventory[r.item[0]] || 0) + r.item[1];
@@ -242,6 +312,7 @@ export function claimPage(id, at) {
     const page = BOOK.find(p => p.id === id);
     if (!page || !pageDone(page) || state.pagesDone[page.id]) return false;
     state.pagesDone[page.id] = true;
+    bumpBook();
     state.prestige.rubans++;
     earn(pageReward(), at);
     sfx('level');
@@ -254,7 +325,7 @@ export function claimPage(id, at) {
 
 // ---------------- la fiche d'une entrée ----------------
 export function entryInfo(key) {
-    const e = allEntries().find(x => x.key === key);
+    const e = staticEntryMap().get(key) || allEntries().find(x => x.key === key);
     if (!e) return null;
     const c = state.collection[key] || { n: 0, best: 0 };
     const info = { e, found: isFound(e), counters: null, lines: [], anecdote: null, stars: 0 };
@@ -601,20 +672,34 @@ export function record(key, v) {
 
 // ---------------- le livre par quart ----------------
 export function bookProgress() {
+    const col = state.collection;
+    const len = col ? Object.keys(col).length : 0;
+    if (progCache && progCache.ver === bookVer && progCache.col === col && progCache.len === len) return progCache.val;
     const all = staticEntries();
-    return { found: all.filter(isFound).length, total: all.length };
+    let found = 0;
+    for (let i = 0; i < all.length; i++) if (isFound(all[i])) found++;
+    const val = { found, total: all.length };
+    progCache = { ver: bookVer, col, len, val };
+    return val;
 }
 export const quarterReward = k => ({ coins: Math.round((4000 * (k + 1) * (1 + scaleLvl() * 0.2)) / 50) * 50, rares: k + 1 });
 export const quarterReady = k => {
     const p = bookProgress();
     return !(state.bookQuarters || [])[k] && p.found >= Math.ceil(p.total * BOOK_QUARTERS[k]);
 };
-export const quartersClaimable = () => BOOK_QUARTERS.filter((_, k) => quarterReady(k)).length;
+export function quartersClaimable() {
+    const p = bookProgress();
+    const got = state.bookQuarters || [];
+    let n = 0;
+    for (let k = 0; k < BOOK_QUARTERS.length; k++) if (!got[k] && p.found >= Math.ceil(p.total * BOOK_QUARTERS[k])) n++;
+    return n;
+}
 
 export function claimQuarter(k, at) {
     if (!quarterReady(k)) return false;
     state.bookQuarters = state.bookQuarters || [];
     state.bookQuarters[k] = true;
+    bumpBook();
     const r = quarterReward(k);
     earn(r.coins, at);
     RARE.forEach(id => (state.inventory[id] += r.rares));

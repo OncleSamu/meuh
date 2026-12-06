@@ -18,60 +18,6 @@ export const grey = '#b9ad9a';
 
 export const greyD = '#8f8574';
 
-export function house(b, s) {
-    const x0 = 50 - b.w / 2,
-        y0 = 86 - b.h,
-        x1 = 50 + b.w / 2;
-    const ruin = s === 0,
-        site = s === 1;
-    const wall = ruin ? grey : b.wall,
-        roof = ruin ? greyD : b.roof;
-    let o = SHADOW(50, 87, b.w / 2 + 8, 3);
-    if (b.tower)
-        o +=
-            R(42, y0 - 44, 16, 30, 1.5, wall) +
-            C(50, y0 - 32, 6, ruin ? '#d8d0c2' : '#fff', 2) +
-            L(`M50 ${y0 - 32} L50 ${y0 - 36} M50 ${y0 - 32} L53 ${y0 - 31}`, 1.4) +
-            P(`M39 ${y0 - 44} L50 ${y0 - 58} L61 ${y0 - 44}Z`, roof) +
-            (ruin ? '' : L(`M50 ${y0 - 58} L50 ${y0 - 70}`, 1.8) + P(`M50 ${y0 - 70} L60 ${y0 - 67} L50 ${y0 - 64}Z`, '#e8364b', 1.6));
-    if (!ruin && !b.tower) o += R(x1 - 16, y0 - 22, 8, 16, 1.5, '#a8693a') + FC(x1 - 10, y0 - 28, 4, '#fff', 0.7) + FC(x1 - 6, y0 - 35, 5, '#fff', 0.5);
-    o += R(x0, y0, b.w, b.h, 2, wall);
-    // toit
-    const rh = 20;
-    if (ruin)
-        o +=
-            P(
-                `M${x0 - 5} ${y0 + 2} L${50 - 6} ${y0 - rh + 3} L${50 + 2} ${y0 - rh + 8} L${50 + 10} ${y0 - 6} L${x1 - 6} ${y0 - 4} L${x1 + 5} ${y0 + 2}Z`,
-                roof,
-            ) + L(`M${50 + 2} ${y0 - rh + 8} L${50 + 12} ${y0 - rh + 2} M${50 + 6} ${y0 - 10} L${50 + 16} ${y0 - 15}`, 2, '#6d6457');
-    else o += P(`M${x0 - 5} ${y0 + 2} L50 ${y0 - rh} L${x1 + 5} ${y0 + 2}Z`, roof) + L(`M${x0 + 4} ${y0 - 4} L50 ${y0 - rh + 6}`, 1.4, 'rgba(255,255,255,.35)');
-    if (b.bell && !ruin) o += R(46, y0 - rh - 12, 8, 10, 1, wall, 2) + C(50, y0 - rh - 5, 2.6, '#ffd23f', 1.4);
-    // fenêtres et porte
-    const wins = b.floors ? [x0 + 8, x1 - 20, x0 + 8, x1 - 20] : [x0 + 7, x1 - 19];
-    wins.forEach((wx, k) => {
-        const wy = b.floors ? (k < 2 ? y0 + 5 : y0 + 21) : y0 + 8;
-        o += R(wx, wy, 12, 11, 1.5, ruin ? '#5e5548' : '#bfe6fb', 2);
-        if (ruin) o += L(`M${wx - 1} ${wy} L${wx + 13} ${wy + 11} M${wx + 13} ${wy} L${wx - 1} ${wy + 11}`, 3, '#a8693a');
-        else
-            o +=
-                F(`M${wx + 2} ${wy + 2} L${wx + 5} ${wy + 2} L${wx + 3} ${wy + 9} L${wx + 1} ${wy + 9}Z`, '#fff', 0.7) +
-                L(`M${wx + 6} ${wy} L${wx + 6} ${wy + 11}`, 1.2);
-    });
-    o += R(44, 86 - 18, 12, 18, 1.5, ruin ? '#6d6457' : '#8b5a2b', 2);
-    if (ruin) o += L('M42 74 L58 80 M42 80 L58 74', 3, '#a8693a');
-    else o += FC(53, 78, 1.2, '#ffd23f');
-    // enseigne
-    if (!ruin) o += C(50, y0 - 2, 8.5, '#fff', 2) + subAny(b.sign[0], b.sign[1], 42.5, y0 - 9.5, 15);
-    else
-        o +=
-            L(`M${x0 + 6} ${y0 + 4} L${x0 + 10} ${y0 + 14} L${x0 + 8} ${y0 + 20}`, 1.4, '#6d6457') +
-            FE(x0 + 2, 86, 6, 3, '#7fa65a') +
-            FE(x1 - 4, 86, 5, 3, '#7fa65a');
-    if (s === 2) o += [x0 + 2, x0 + 10, x1 - 10, x1 - 2].map((fx, k) => C(fx, 84, 2.8, ['#e8364b', '#ffd23f', '#f6a5b5', '#b58ad6'][k], 1.4)).join('');
-    if (site) o += scaffold(x0, y0, x1);
-    return o;
-}
-
 export const scaffold = (x0, y0, x1) =>
     L(`M${x0 - 2} 88 L${x0 - 2} ${y0 - 10} M${x1 + 2} 88 L${x1 + 2} ${y0 - 10} M${50} 88 L50 ${y0 - 4}`, 3, '#d9a066') +
     L(`M${x0 - 4} ${y0 + 12} L${x1 + 4} ${y0 + 12} M${x0 - 4} ${y0 - 6} L${x1 + 4} ${y0 - 6}`, 3.4, '#a8693a') +
@@ -174,7 +120,7 @@ Object.assign(KINDS, { fountain, pontoon });
 
 export function building(id, s) {
     const b = BLD[id];
-    const inner = b.kind ? KINDS[b.kind](s) : house(b, s);
+    const inner = b && b.kind && KINDS[b.kind] ? KINDS[b.kind](s) : '';
     return svg(inner, '0 -20 100 110', 'bld');
 }
 

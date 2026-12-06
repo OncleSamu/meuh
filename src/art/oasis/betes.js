@@ -210,18 +210,9 @@ animals.barbarySheep = (o = {}) => {
 };
 
 // ======================= les produits =======================
-const yarn2 = (c, d) =>
-    SHADOW(30, 58, 22, 3) +
-    C(30, 34, 22, c) +
-    L('M12 24 Q30 34 48 22 M10 34 Q30 46 52 32 M14 46 Q30 52 46 46 M20 14 Q16 34 22 54 M34 12 Q42 34 36 56', 1.4, d) +
-    C(30, 34, 22, 'none') +
-    L('M50 44 Q58 52 54 58 Q50 62 58 62', 1.8, d) +
-    HL(20, 24, 4, 2, -30, 0.6);
 Object.assign(items, {
     camelMilk: () => milkB('#c8945e', '#f6ead6', 'dromedary', '#fffaf0', 'jug'),
     zebuMilk: () => milkB('#8e877e', '#efece6', 'zebu', '#fffdf6'),
-    camelWool: () => yarn2('#c8945e', '#8a5a2e'),
-    barbaryWool: () => yarn2('#f4ead6', '#b8a07a'),
 });
 
 // ======================= l'oasis, suite =======================

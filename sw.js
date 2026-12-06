@@ -1,9 +1,8 @@
 // Service worker de Meuh : le jeu marche hors-ligne.
 // La version change à chaque mise en ligne (remplacée par build.py --pwa).
-const VERSION = '1.195-20261206145928';
+const VERSION = '1.195-20261206163733';
 const CACHE = 'meuh-' + VERSION;
 const FILES = [
-    './',
     './index.html',
     './manifest.webmanifest',
     './icons/icon-192.png',
@@ -14,12 +13,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-    e.waitUntil(
-        caches
-            .open(CACHE)
-            .then(c => c.addAll(FILES))
-            .then(() => self.skipWaiting()),
-    );
+    e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
 });
 
 self.addEventListener('activate', e => {
@@ -53,15 +47,21 @@ self.addEventListener('fetch', e => {
         return;
     }
     if (url.origin !== location.origin) return;
-    // le jeu : la dernière version en ligne, la copie du cache sans réseau
-    // 1.18.3 : en ligne, on prend d'abord la dernière version (et on la garde en cache) ; hors ligne, la copie du cache
+    // lancement instantané depuis le cache, rafraîchissement en arrière-plan (stale-while-revalidate)
+    const isNav = req.mode === 'navigate' || url.pathname.endsWith('/');
+    const cacheKey = isNav ? './index.html' : req;
     e.respondWith(
-        fetch(req, { cache: 'no-cache' })
-            .then(r => {
-                if (r.ok) caches.open(CACHE).then(c => c.put(req, r.clone()));
-                return r;
-            })
-            .catch(() => caches.match(req, { ignoreSearch: true })),
+        caches.open(CACHE).then(c =>
+            c.match(cacheKey, { ignoreSearch: true }).then(hit => {
+                const net = fetch(req)
+                    .then(r => {
+                        if (r.ok) c.put(cacheKey, r.clone());
+                        return r;
+                    })
+                    .catch(() => hit);
+                return hit || net;
+            }),
+        ),
     );
 });
 

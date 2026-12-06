@@ -66,6 +66,7 @@ function pairsTab() {
 }
 
 defineSheet('herdbook', {
+    static: true,
     title: 'Le carnet de l’élevage',
     open(o) {
         o.tab = o.tab || 'robes';

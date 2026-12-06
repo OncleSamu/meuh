@@ -8,9 +8,9 @@ import { MACHINES, RECIPES } from '../../data/machines.js';
 import { QUALITY } from '../../data/farm.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, byId, esc } from '../dom.js';
-import { ico, art, qStar } from '../icons.js';
-import { btn, bar, empty, timer, toggle, tip15 } from '../kit.js';
-import { defineView, defineLive, ui, refresh } from '../app.js';
+import { ico, artImg, qStar } from '../icons.js';
+import { btn, bar, empty, toggle, tip15 } from '../kit.js';
+import { defineView, defineLive, defineLiveText, ui, refresh } from '../app.js';
 import { longPress } from '../longpress.js';
 import { defineSheet, openSheet } from '../sheets.js';
 import { pinBar } from './common.js';
@@ -20,6 +20,7 @@ import { bldRow } from '../sheets/upgrades.js';
 const puffs = m => (G.machineBusy(m) ? '<i class="puff"></i><i class="puff p2"></i><i class="puff p3"></i>' : '');
 defineLive('mac', i => G.machinePct(state.machines[i] || { queue: [] }));
 defineLive('mac2', i => G.machinePct2(state.machines[i] || { queue: [] }));
+defineLiveText('macLeft', i => G.machineLeft(state.machines[i] || { queue: [] }));
 
 function machineWantedCount(m, wanted) {
     let n = 0;
@@ -33,13 +34,13 @@ function tile(m, i, wanted) {
     const ready = Object.entries(m.out).filter(([, n]) => n > 0);
     const needN = machineWantedCount(m, wanted);
     const status = cur
-        ? `<div class="m-now">${ico(['item', cur])}<span>${ITEMS[cur].name}</span></div>${bar(G.machinePct(m), 'm-bar', `mac:${i}`)}<div class="m-time">${timer(now() + G.machineLeft(m) * 1000)}${m.queue.length > 1 ? ` · +${m.queue.length - 1} en file` : ''}</div>`
+        ? `<div class="m-now">${ico(['item', cur])}<span>${ITEMS[cur].name}</span></div>${bar(0, 'm-bar', `mac:${i}`)}<div class="m-time"><span data-live-t="macLeft:${i}"></span>${m.queue.length > 1 ? ` · +${m.queue.length - 1} en file` : ''}</div>`
         : `<div class="m-idle">${m.loop ? 'En boucle : ingrédients manquants' : 'À l’arrêt'}</div>`;
     return `<div class="mtile${G.machineBusy(m) ? ' working' : ''}${ready.length ? ' has-out' : ''}${m.fav ? ' is-fav' : ''}${needN ? ' wanted' : ''}" data-anchor="machine:${i}">
         <button class="mtile-fav${m.fav ? ' on' : ''}" data-act="toggleMachineFav" data-i="${i}" aria-label="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}" title="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}">${ico(['ui', 'star'])}</button>
         ${needN ? `<span class="mtile-need" title="${needN} recette${needN > 1 ? 's' : ''} demandée${needN > 1 ? 's' : ''}">Demandé</span>` : ''}
         <button class="mtile-main" data-act="open" data-sheet="machine" data-i="${i}">
-            <span class="m-art">${art('machine', m.type)}${puffs(m)}</span>
+            <span class="m-art">${artImg('machine', m.type)}${puffs(m)}</span>
             <span class="m-name">${d.name}${m.loop ? ico(['ui', 'loop'], 'ico m-loop') : ''}</span>
             ${status}
         </button>
@@ -172,19 +173,19 @@ defineView('machines/workshop', renderWorkshop);
 // ---------------- le tiroir d'une machine ----------------
 const teacherBadge = r =>
     r.teacher
-        ? `<span class="rt-who">${art('villager', r.teacher)}</span>`
+        ? `<span class="rt-who">${artImg('villager', r.teacher)}</span>`
         : G.isMamieDish(r.id)
-          ? `<span class="rt-who">${art('villager', 'odette')}</span>`
+          ? `<span class="rt-who">${artImg('villager', 'odette')}</span>`
           : '';
 
 function queueSlots(m, i) {
     return `<div class="mslots">${Array.from({ length: G.machineSlots(m.type) }, (_, k) => {
         const id = m.queue[k];
         if (!id) return '<span class="mslot empty"></span>';
-        if (k === 0) return `<span class="mslot now">${art('item', id)}${bar(G.machinePct(m), 'slot-bar', `mac:${i}`)}</span>`;
+        if (k === 0) return `<span class="mslot now">${artImg('item', id)}${bar(G.machinePct(m), 'slot-bar', `mac:${i}`)}</span>`;
         if (k === 1 && m.lane2)
-            return `<button class="mslot now can-cancel" data-act="cancelQueued" data-i="${i}" data-k="${k}" aria-label="Annuler">${art('item', id)}${bar(G.machinePct2(m), 'slot-bar', `mac2:${i}`)}</button>`;
-        return `<button class="mslot can-cancel" data-act="cancelQueued" data-i="${i}" data-k="${k}" aria-label="Annuler">${art('item', id)}<b>×</b></button>`;
+            return `<button class="mslot now can-cancel" data-act="cancelQueued" data-i="${i}" data-k="${k}" aria-label="Annuler">${artImg('item', id)}${bar(G.machinePct2(m), 'slot-bar', `mac2:${i}`)}</button>`;
+        return `<button class="mslot can-cancel" data-act="cancelQueued" data-i="${i}" data-k="${k}" aria-label="Annuler">${artImg('item', id)}<b>×</b></button>`;
     }).join('')}</div>`;
 }
 
@@ -260,7 +261,7 @@ defineSheet('machine', {
                 const price = it.sell ? `${fmt(G.sellPrice(r.id))}${ico(['ui', 'coin'])}` : r.outQty ? `${r.outQty} sacs` : 'pour les chantiers';
                 const stockMeta = open ? `<span class="rt-meta"><small class="rt-have">Stock : ${fmt(have)}</small>${needN ? `<small class="rt-need">Besoin : ${needN}</small>` : ''}</span>` : '';
                 return `<button class="rtile${open ? (ok ? ' ok' : ' short') : ' locked'}${needN ? ' wanted' : ''}${o.focus === r.id ? ' focus' : ''}" data-act="queue" data-i="${i}" data-id="${r.id}" data-anchor="recipe:${r.id}">
-                    <span class="rt-art">${art('item', r.id)}${r.outQty ? `<em>×${r.outQty}</em>` : ''}${teacherBadge(r)}${qb}</span>
+                    <span class="rt-art">${artImg('item', r.id)}${r.outQty ? `<em>×${r.outQty}</em>` : ''}${teacherBadge(r)}${qb}</span>
                     <b>${it.name}</b>${cep ? `<small class="rt-cep">« ${esc(G.varName(G.vdef(cep)))} »</small>` : ''}
                     ${stockMeta}
                     ${open ? `<span class="ings">${ings}</span>${qtxt}<small>${ico(['ui', 'clock'])}${formatDuration(G.recipeTime(r.id))} · ${price}</small>` : `<small class="lock-txt">${ico(['ui', 'lock'])}${G.recipeLockText(r)}</small>`}
@@ -280,7 +281,7 @@ defineSheet('machine', {
         return [
             [
                 'head',
-                `<div class="machine-head"><span class="m-art big">${art('machine', m.type)}${puffs(m)}</span><div class="card-main"><div class="card-sub">${MACHINES[m.type].desc}</div>
+                `<div class="machine-head"><span class="m-art big">${artImg('machine', m.type)}${puffs(m)}</span><div class="card-main"><div class="card-sub">${MACHINES[m.type].desc}</div>
                 ${queueSlots(m, i)}<div class="card-sub">${full ? 'La file est pleine : attendez la fin du lot en cours.' : m.queue.length > 1 ? 'Touchez un lot en attente pour l’annuler (ingrédients rendus).' : 'Touchez une recette pour la lancer ou l’ajouter à la file.'}</div></div></div>`,
             ],
             [
@@ -344,7 +345,7 @@ defineSheet('presets', {
                 .map(j => {
                     const by = {};
                     j.ids.forEach(id => (by[id] = (by[id] || 0) + 1));
-                    return `<span class="preset-job">${art('machine', j.type)}${Object.entries(by)
+                    return `<span class="preset-job">${artImg('machine', j.type)}${Object.entries(by)
                         .map(([id, n]) => `<span class="preset-it${state.inventory && G.canCook(id) ? '' : ' no'}">${ico(['item', id])}${n > 1 ? `<b>×${n}</b>` : ''}</span>`)
                         .join('')}</span>`;
                 })

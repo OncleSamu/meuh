@@ -7,12 +7,12 @@ import { ITEMS } from '../../data/items.js';
 import * as G from '../../systems/index.js';
 import { byId, blocks, esc, actions, QUIET } from '../dom.js';
 import { confirmTap } from '../confirm.js';
-import { ico, art } from '../icons.js';
+import { ico, art, artImg } from '../icons.js';
 import { btn, hearts, bar, timer, lines, segmented, tip15 } from '../kit.js';
 import { defineView, defineLive, ui, currentPath, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { STUD } from '../../data/haras.js';
-import { genWrap, looksText, animalKey, featuresText, lineageHtml } from '../genlook.js';
+import { genWrap, genHasLook, looksText, animalKey, featuresText, lineageHtml } from '../genlook.js';
 import { animalTraits } from './lab.js';
 import { systemReduceMotion, burstAt } from '../fx.js';
 import { pinBar } from './common.js';
@@ -26,12 +26,12 @@ const main = { els: [], key: '' },
     pen = { els: [], key: '' };
 
 // une place libre dans le pré : loin des autres bêtes et hors de la mare
-function freeSpot(self, list = main.els) {
+function freeSpot(self, list = main.els, hOverride = 0) {
     const others = list.filter(e => e && e !== self && e.style.left).map(e => [parseFloat(e.style.left), parseFloat(e.style.top)]);
     let best = null,
         bestD = -1;
     // marges en pixels : la bulle au-dessus, le nom en dessous, la mare en bas à droite
-    const h = (self && self.parentElement && self.parentElement.offsetHeight) || 340;
+    const h = hOverride || (self && self.parentElement && self.parentElement.offsetHeight) || 340;
     const y0 = (84 / h) * 100,
         y1 = 100 - (46 / h) * 100,
         pond = 100 - (120 / h) * 100;
@@ -45,16 +45,19 @@ function freeSpot(self, list = main.els) {
     return best || [30, 40];
 }
 
-const babyBody = a =>
+const babySpec = a =>
     a.type === 'chicken'
-        ? art('ui', 'chick')
+        ? ['ui', 'chick']
         : a.type === 'duck'
-          ? art('ui', 'duckling')
+          ? ['ui', 'duckling']
           : a.type === 'horse'
-            ? art('animal', animalKey('horse', a.g, G.growPct(a) < STUD.stages[0] ? 0 : 1))
-            : art('animal', a.type);
+            ? ['animal', animalKey('horse', a.g, G.growPct(a) < STUD.stages[0] ? 0 : 1)]
+            : ['animal', a.type];
 // le dessin d'une bête, avec l'apparence de ses gènes (robe, taille, motif)
-const bodyOf = a => genWrap(G.isAdult(a) ? art('animal', animalKey(a.type, a.g)) : babyBody(a), a.g);
+const bodyOf = a => {
+    const [kind, id] = G.isAdult(a) ? ['animal', animalKey(a.type, a.g)] : babySpec(a);
+    return genHasLook(a.g) ? genWrap(art(kind, id), a.g) : artImg(kind, id);
+};
 
 // le pré regardé : un numéro, ou 'all' (l'étable de tout le troupeau)
 const shownPasture = () => {
@@ -68,6 +71,7 @@ function build(meadow, idx, hold) {
     meadow.querySelectorAll('.critter').forEach(n => n.remove());
     const placed = [];
     hold.els = [];
+    const h = meadow.offsetHeight || 340;
     idx.forEach(i => {
         const el = document.createElement('div');
         el.className = 'critter';
@@ -77,7 +81,7 @@ function build(meadow, idx, hold) {
         el.dataset.anchor = 'animal:' + i;
         el.innerHTML = `<div class="critter-body"></div><div class="bubble"></div><div class="food-meter"></div>${bar(0, 'cbar', `prod:${i}`)}${bar(0, 'gbar', `grow:${i}`)}<div class="critter-name"></div>`;
         meadow.appendChild(el);
-        const [x, y] = freeSpot(el, placed);
+        const [x, y] = freeSpot(el, placed, h);
         placed.push(el);
         el.style.transition = 'none';
         el.style.left = x + '%';
@@ -102,7 +106,8 @@ function renderCritters(meadow = byId('pasture'), k = meadowPasture(), hold = ma
         const el = hold.els[i],
             d = ANIMALS[a.type];
         const adult = G.isAdult(a);
-        const sig = `${a.type}|${adult}|${a.g ? JSON.stringify(G.looksOf(a.g)) : ''}|${a.g && a.g.coat ? G.coatKey(a.g) : ''}|${a.type === 'horse' && !adult ? (G.growPct(a) < STUD.stages[0] ? 0 : 1) : ''}|${esc(a.name)}|${a.race || ''}|${a.prize || 0}|${a.love}|${a.star ? 1 : 0}|${G.isAway(a) ? 1 : 0}|${a.stack}|${a.food}|${mf}|${a.sick ? 1 : 0}`;
+        const bodySig = `${a.type}|${adult}|${a.g ? JSON.stringify(G.looksOf(a.g)) : ''}|${a.g && a.g.coat ? G.coatKey(a.g) : ''}|${a.type === 'horse' && !adult ? (G.growPct(a) < STUD.stages[0] ? 0 : 1) : ''}`;
+        const sig = `${bodySig}|${esc(a.name)}|${a.race || ''}|${a.prize || 0}|${a.love}|${a.star ? 1 : 0}|${G.isAway(a) ? 1 : 0}|${a.stack}|${a.food}|${mf}|${a.sick ? 1 : 0}`;
         if (el._sig === sig) return;
         el._sig = sig;
         el.classList.toggle('baby', !adult);
@@ -111,7 +116,10 @@ function renderCritters(meadow = byId('pasture'), k = meadowPasture(), hold = ma
         el.classList.toggle('away', G.isAway(a));
         el.classList.toggle('sick', !!a.sick);
         el.classList.toggle('busy', G.isBusy(a));
-        el.querySelector('.critter-body').innerHTML = bodyOf(a);
+        if (el._bodySig !== bodySig) {
+            el._bodySig = bodySig;
+            el.querySelector('.critter-body').innerHTML = bodyOf(a);
+        }
         el.querySelector('.critter-name').innerHTML =
             `${a.prize ? ico(['ui', 'medalG']) : ''}${a.star ? ico(['ui', 'star']) : ''}${a.race ? ico(['ui', 'ribbon']) : ''}${a.love ? ico(['ui', 'heart']) : ''}${esc(a.name)}`;
         const bubble = el.querySelector('.bubble');
@@ -144,10 +152,12 @@ export function wanderAnimals() {
 }
 function walk(list, chance = 0.3) {
     const dur = state.settings.calm ? 4200 : 3200;
+    const first = list.find(e => e && e.isConnected && e.parentElement);
+    const h = first ? first.parentElement.offsetHeight || 340 : 340;
     list.forEach(el => {
         if (!el) return;
         if (Math.random() > chance || !el.isConnected) return;
-        const [x, y] = freeSpot(el, list);
+        const [x, y] = freeSpot(el, list, h);
         el.classList.toggle('flip', x < parseFloat(el.style.left));
         el.classList.add('walking');
         el.style.left = x + '%';

@@ -1,6 +1,6 @@
 // 1.167 : Synchro cloud cross-plateforme (PC <-> Téléphone) via Supabase REST RPC.
 // Zéro compte ni mot de passe : un code secret de ferme (hashé en SHA-256 côté serveur) + RLS verrouillée.
-import { state, getStore } from '../core/state.js';
+import { state, getStore, serializeState } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { toast } from '../core/bus.js';
 import { packSave, readCode, replaceSave, saveSummary } from './savecodes.js';
@@ -41,23 +41,37 @@ function detectDevice() {
     return 'Navigateur';
 }
 
+let cfgCache = null,
+    cfgStore = null,
+    cfgRaw = null;
+
 function readCfg() {
     const store = getStore();
     if (!store) return {};
     try {
         const raw = store.getItem(CLOUD_STORE_KEY);
-        return raw ? JSON.parse(raw) : {};
+        if (cfgStore === store && raw === cfgRaw && cfgCache) return cfgCache;
+        cfgStore = store;
+        cfgRaw = raw;
+        cfgCache = raw ? JSON.parse(raw) : {};
     } catch {
-        return {};
+        cfgStore = store;
+        cfgRaw = null;
+        cfgCache = {};
     }
+    return cfgCache;
 }
 
 function writeCfg(patch, { notify = true } = {}) {
     const store = getStore();
     const next = { ...readCfg(), ...patch };
+    const raw = JSON.stringify(next);
+    cfgStore = store;
+    cfgRaw = raw;
+    cfgCache = next;
     if (store) {
         try {
-            store.setItem(CLOUD_STORE_KEY, JSON.stringify(next));
+            store.setItem(CLOUD_STORE_KEY, raw);
         } catch {
             // stockage indisponible
         }
@@ -155,6 +169,9 @@ export async function cloudEnable() {
 export function cloudDisable() {
     const store = getStore();
     pendingConflict = null;
+    cfgCache = {};
+    cfgRaw = null;
+    cfgStore = store;
     if (store) {
         try {
             store.removeItem(CLOUD_STORE_KEY);
@@ -167,23 +184,18 @@ export function cloudDisable() {
     return true;
 }
 
-export async function cloudPush({ force = false, keepalive = false, silent = true, onlyIfDirty = false } = {}) {
+async function pushCore({ force = false, keepalive = false, silent = true, onlyIfDirty = false } = {}) {
     const cfg = readCfg();
     if (!cfg.token) return false;
-    if (busy) return false;
     if (onlyIfDirty && !force) {
         const synced = Math.max(cfg.lastPushAt || 0, cfg.lastSyncAt || 0);
         if ((cfg.localModAt || 0) <= synced) return false;
-    }
-    if (!keepalive) {
-        busy = true;
-        notifyHook();
     }
     try {
         const ts = now();
         state.lastSaved = ts;
         if (keepalive) writeCfg({ pendingPushTs: ts }, { notify: false });
-        const payload = await packSave(JSON.stringify(state));
+        const payload = await packSave(serializeState(state));
         const res = await rpc(
             'meuh_push',
             {
@@ -234,8 +246,21 @@ export async function cloudPush({ force = false, keepalive = false, silent = tru
     } catch {
         if (!keepalive) writeCfg({ lastError: 'Hors ligne ou serveur indisponible.' });
         return false;
+    }
+}
+
+export async function cloudPush(opts = {}) {
+    const cfg = readCfg();
+    if (!cfg.token) return false;
+    if (busy) return false;
+    if (!opts.keepalive) {
+        busy = true;
+        notifyHook();
+    }
+    try {
+        return await pushCore(opts);
     } finally {
-        if (!keepalive) {
+        if (!opts.keepalive) {
             busy = false;
             notifyHook();
         }
@@ -255,8 +280,7 @@ export async function cloudSync({ autoApply = true, silent = true } = {}) {
             return { ok: false };
         }
         if (!res.found) {
-            busy = false;
-            const pushed = await cloudPush({ force: true, silent });
+            const pushed = await pushCore({ force: true, silent });
             return { ok: pushed, action: 'pushed' };
         }
         const serverTs = Number(res.updated_at) || 0;
@@ -316,8 +340,7 @@ export async function cloudSync({ autoApply = true, silent = true } = {}) {
 
         // Le local a progressé depuis la dernière synchro -> on envoie
         if (localMod > lastSync + 1500 || !lastSync) {
-            busy = false;
-            const pushed = await cloudPush({ force: false, silent });
+            const pushed = await pushCore({ force: false, silent });
             return { ok: pushed, action: 'pushed' };
         }
 
@@ -366,8 +389,11 @@ export async function cloudLinkToken(rawToken) {
         }
         // Code encore vide dans le cloud : on lie cet appareil et on y dépose la ferme actuelle
         writeCfg({ token, device, lastError: '' });
-        busy = false;
-        await cloudPush({ force: true, silent: true });
+        const pushed = await pushCore({ force: true, silent: true });
+        if (!pushed) {
+            toast('Appareil lié, mais l’envoi initial a échoué (réessaie dans Réglages).', ['ui', 'info']);
+            return { ok: false, found: false, error: 'push' };
+        }
         toast('Appareil lié et ferme envoyée dans le cloud !', ['ui', 'check']);
         return { ok: true, found: false };
     } catch {

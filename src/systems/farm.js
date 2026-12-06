@@ -718,10 +718,12 @@ export function applyCompost(i, at) {
 }
 
 // Toutes les graines : cultures puis arbres, chacune par niveau de déblocage
+let _seedList = null;
 export const seedList = () =>
-    Object.values(ITEMS)
+    _seedList ||
+    (_seedList = Object.values(ITEMS)
         .filter(i => i.type === 'crop' || i.type === 'tree')
-        .sort((a, b) => (a.type === b.type ? 0 : a.type === 'crop' ? -1 : 1) || a.reqLvl - b.reqLvl);
+        .sort((a, b) => (a.type === b.type ? 0 : a.type === 'crop' ? -1 : 1) || a.reqLvl - b.reqLvl));
 
 // ---------------- semoir et moissonneuse ----------------
 export const rowOf = i => Array.from({ length: COLS }, (_, k) => Math.floor(i / COLS) * COLS + k).filter(j => j < state.grid.length);

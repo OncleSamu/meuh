@@ -10,17 +10,17 @@ import { HOUSE, FARMHAND } from '../../data/progress.js';
 import { EVENTS } from '../../data/world.js';
 import * as G from '../../systems/index.js';
 import { byId, blocks, actions, run, esc } from '../dom.js';
-import { ico, art, COIN } from '../icons.js';
-import { genWrap } from '../genlook.js';
+import { ico, art, artImg, COIN } from '../icons.js';
+import { genWrap, genHasLook } from '../genlook.js';
 import { btn, bar, timer, tip15 } from '../kit.js';
-import { defineView, defineLive, ui } from '../app.js';
+import { defineView, defineLive, ui, refresh, save } from '../app.js';
 import { reduceMotion } from '../fx.js';
 import { pinBar } from './common.js';
 import { emit } from '../../core/bus.js';
 import { PROJECTS } from '../../data/village.js';
 import { burstAt, floatText, flyTo } from '../fx.js';
 import { centerOf } from '../dom.js';
-import { SPR, parts as partsHtml } from '../icons.js';
+import { parts as partsHtml } from '../icons.js';
 import { tabEl } from '../app.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { compCard } from './companions.js';
@@ -35,13 +35,13 @@ let ghEls = [],
 // ---------------- les parcelles ----------------
 const soilHtml = (i, id) => {
     const s = G.soilOf(i);
-    return s ? `<div class="soil ${s}${G.soilFits(i, id) ? ' fit' : ''}"><i>${art('ui', SOILS[s].icon)}</i></div>` : '';
+    return s ? `<div class="soil ${s}${G.soilFits(i, id) ? ' fit' : ''}"><i>${artImg('ui', SOILS[s].icon)}</i></div>` : '';
 };
 const hiveBadge = p => {
     const j = Math.floor(p.honey || 0);
-    return j ? `<div class="honey-badge">${art('item', 'honey')}<b>${j}</b></div>` : '';
+    return j ? `<div class="honey-badge">${artImg('item', 'honey')}<b>${j}</b></div>` : '';
 };
-const egg = i => (G.eggAt(i) ? `<div class="egg-spot">${art('item', 'paintedEgg')}</div>` : '');
+const egg = i => (G.eggAt(i) ? `<div class="egg-spot">${artImg('item', 'paintedEgg')}</div>` : '');
 // 1.25 : les feuilles d'association vers la voisine de droite et celle du dessous, et le signe des trois sœurs
 function compCode(i, cols, len, base) {
     if (!G.compOpen()) return '';
@@ -53,14 +53,14 @@ function compCode(i, cols, len, base) {
 function compHtml(code) {
     if (!code) return '';
     const [r, b, t] = code.split('/');
-    const leaf = (k, dir) => (k ? `<i class="cp-leaf ${dir} ${k}">${art('ui', k === 'good' ? 'cpGood' : 'cpBad')}</i>` : '');
-    return leaf(r, 'r') + leaf(b, 'b') + (t ? `<i class="cp-trio">${art('ui', 'cpTrio')}</i>` : '');
+    const leaf = (k, dir) => (k ? `<i class="cp-leaf ${dir} ${k}">${artImg('ui', k === 'good' ? 'cpGood' : 'cpBad')}</i>` : '');
+    return leaf(r, 'r') + leaf(b, 'b') + (t ? `<i class="cp-trio">${artImg('ui', 'cpTrio')}</i>` : '');
 }
 
 // une variété du labo pousse avec son apparence (couleur, taille, motif)
 const plantArt = (p, stage) => {
     const v = p.v && state.genetics && state.genetics.vars[p.v];
-    return v ? genWrap(art('plant', `${p.itemId}:${stage}`), v.g) : art('plant', `${p.itemId}:${stage}`);
+    return v && genHasLook(v.g) ? genWrap(art('plant', `${p.itemId}:${stage}`), v.g) : artImg('plant', `${p.itemId}:${stage}`);
 };
 
 function buildPlots(box) {
@@ -108,14 +108,14 @@ function renderPlots() {
         if (!p.isUnlocked) {
             el.className = 'plot locked' + (i === nextLocked ? ' next' : '');
             el.innerHTML =
-                `<div class="lock-ico${i === nextLocked ? '' : ' dim'}">${art('ui', 'lock')}</div>` +
+                `<div class="lock-ico${i === nextLocked ? '' : ' dim'}">${artImg('ui', 'lock')}</div>` +
                 (i === nextLocked ? `<div class="price-chip">${COIN()}${fmt(cost)}</div>` : '');
             return;
         }
         const aura = (auras && G.hasAura(i)) || flash.has(i) ? ' aura' : '';
         // 1.9 : la décoration est dans le coin de la parcelle, la culture pousse à côté
         const deco = p.deco
-            ? `<div class="deco-corner${prev && prev.includes('d:' + p.deco) ? '' : ' pop'}">${art('ui', p.deco)}</div>${p.deco === 'hive' ? hiveBadge(p) : ''}`
+            ? `<div class="deco-corner${prev && prev.includes('d:' + p.deco) ? '' : ' pop'}">${artImg('ui', p.deco)}</div>${p.deco === 'hive' ? hiveBadge(p) : ''}`
             : '';
         el.className = `plot ${p.terrain}${p.isWatered ? ' watered' : ''}${p.itemId ? ' planted' : ''}${p.isReady ? ' ready' : ''}${p.pest ? ' pested' : ''}${pins.has(p.itemId) ? ' pinned' : ''}${zone.has(i) ? ' hand' : ''}${p.deco ? ' has-deco' : ''}${aura}`;
         const cp = compHtml(compCode(i, 6, state.grid.length, 0));
@@ -129,11 +129,11 @@ function renderPlots() {
         el.innerHTML =
             soilHtml(i, p.itemId) +
             `<div class="spr-wrap${stageChanged ? ' pop' : ''}${p.v ? ' var' : ''}">${plantArt(p, stage)}</div>` +
-            (p.pest ? `<div class="pest">${art('ui', 'pest')}</div>` : '') +
+            (p.pest ? `<div class="pest">${artImg('ui', 'pest')}</div>` : '') +
             (p.isReady ? '' : bar(0, 'pbar', `plot:${i}`)) +
-            (!p.isWatered && !p.isReady ? `<div class="need-water">${art('ui', 'drop')}</div>` : '') +
-            (state.crow && state.crow.plot === i ? `<div class="crow">${art('ui', 'crow')}</div>` : '') +
-            (p.fert && !p.isReady ? `<div class="fert-badge">${art('item', 'fertilizer')}</div>` : '') +
+            (!p.isWatered && !p.isReady ? `<div class="need-water">${artImg('ui', 'drop')}</div>` : '') +
+            (state.crow && state.crow.plot === i ? `<div class="crow">${artImg('ui', 'crow')}</div>` : '') +
+            (p.fert && !p.isReady ? `<div class="fert-badge">${artImg('item', 'fertilizer')}</div>` : '') +
             deco +
             egg(i) +
             cp;
@@ -155,7 +155,7 @@ function greenhouseHtml() {
         .map(([k, n]) => `<span class="${state.inventory[k] >= n ? 'ok' : 'short'}">${ico(['item', k])}${n}</span>`)
         .join('');
     return `<div class="card gh-card${locked ? ' locked' : ''}">
-        <div class="card-art">${art('ui', 'greenhouse')}</div>
+        <div class="card-art">${artImg('ui', 'greenhouse')}</div>
         <div class="card-main"><div class="card-title">Serre</div>
         <div class="card-sub">Toujours de saison, arrosée toute seule, plus rapide, plus belle (surtout hors saison), sans corbeaux.${locked ? ` Constructible au niveau ${GH.lvl}.` : ''}</div>
         ${locked ? '' : `<div class="cost">${COIN()}${fmt(GH.cost)} ${mats}</div>`}</div>
@@ -195,7 +195,7 @@ function renderGreenhouse() {
         }
         if (!p.isUnlocked) {
             el.className = 'plot locked next';
-            el.innerHTML = `<div class="lock-ico">${art('ui', 'lock')}</div><div class="price-chip">${COIN()}${fmt(cost)}</div>`;
+            el.innerHTML = `<div class="lock-ico">${artImg('ui', 'lock')}</div><div class="price-chip">${COIN()}${fmt(cost)}</div>`;
             return;
         }
         el.className = `plot plowed watered gh${p.itemId ? ' planted' : ''}${p.isReady ? ' ready' : ''}`;
@@ -229,7 +229,7 @@ function farmyardHtml() {
     if (G.houseCanUp()) G.tip('house');
     const paused = G.handPaused();
     const handBtn = G.handLvl()
-        ? `<button type="button" class="yard-hand-btn${paused ? ' off' : ''}" data-act="toggleHand" aria-pressed="${!paused}" aria-label="${paused ? 'Remettre Théo au travail' : 'Mettre Théo en pause'}" title="${paused ? 'Remettre Théo au travail' : 'Mettre Théo en pause'}"><span class="yard-hand">${art('villager', 'theo')}</span><span class="yard-hand-tag">${paused ? 'Pause' : 'Actif'}</span></button>`
+        ? `<button type="button" class="yard-hand-btn${paused ? ' off' : ''}" data-act="toggleHand" aria-pressed="${!paused}" aria-label="${paused ? 'Remettre Théo au travail' : 'Mettre Théo en pause'}" title="${paused ? 'Remettre Théo au travail' : 'Mettre Théo en pause'}"><span class="yard-hand">${artImg('villager', 'theo')}</span><span class="yard-hand-tag">${paused ? 'Pause' : 'Actif'}</span></button>`
         : '';
     return `<div class="farmyard card">
         <button type="button" class="farmyard-go" data-act="open" data-sheet="house" aria-label="Maison de la ferme">
@@ -245,7 +245,7 @@ function farmSign() {
     return `<span class="farm-sign" title="${esc(G.farmName())} · ${esc(G.metierTitle())}">${ico(METIERS[id].icon)}</span>`;
 }
 // la maison avec la couleur de toit choisie
-const houseArt = l => (G.roofColor() ? SPR.farmhouse(l, G.roofColor()) : art('house', l));
+const houseArt = l => artImg('house', G.roofColor() ? `${l}:${G.roofColor()}` : l);
 
 // ---------------- le haut de la vue ----------------
 function topHtml() {
@@ -300,7 +300,7 @@ function nextGoal() {
 function goalHtml() {
     const g = nextGoal();
     if (!g) return '';
-    return `<button class="goal-line${g.urgent ? ' urgent' : ''}" data-act="go" data-path="${g.go}"${g.sec ? ` data-sec="${g.sec}"` : ''}>${g.icon[0] === 'building' ? `<i class="ico">${art('building', g.icon[1])}</i>` : ico(g.icon)}<span>${g.text}</span><b>›</b></button>`;
+    return `<button class="goal-line${g.urgent ? ' urgent' : ''}" data-act="go" data-path="${g.go}"${g.sec ? ` data-sec="${g.sec}"` : ''}>${g.icon[0] === 'building' ? `<i class="ico">${artImg('building', g.icon[1])}</i>` : ico(g.icon)}<span>${g.text}</span><b>›</b></button>`;
 }
 
 // ce qui attend, en puces qu'on fait défiler du doigt
@@ -334,7 +334,8 @@ const FIELD = `<div class="field"><div class="fence"></div>
 const GH_BOX = `<div class="glasshouse"><div id="gh-grid" class="plots gh"></div></div>`;
 
 export function renderFarm(el) {
-    const todoPrev = el.querySelector('.todo')?.scrollLeft || 0;
+    const todoPrevEl = el.querySelector('.todo');
+    const todoPrev = todoPrevEl ? todoPrevEl.scrollLeft : 0;
     blocks(el, [
         ['top', topHtml()],
         ['pin', pinBar()],
@@ -349,7 +350,7 @@ export function renderFarm(el) {
         ['hint', tip15('Astuce : gardez le doigt appuyé et glissez sur les parcelles pour labourer, planter, arroser ou récolter d’un seul geste.')],
     ]);
     const todoEl = el.querySelector('.todo');
-    if (todoEl && todoPrev) todoEl.scrollLeft = todoPrev;
+    if (todoEl && todoEl !== todoPrevEl && todoPrev) todoEl.scrollLeft = todoPrev;
     renderPlots();
     renderGreenhouse();
     renderDog();
@@ -366,7 +367,7 @@ function renderDog() {
     if (!d.owned) return;
     if (!el.dataset.ready) {
         el.dataset.ready = '1';
-        el.querySelector('.dog-body').innerHTML = art('ui', 'dog');
+        el.querySelector('.dog-body').innerHTML = artImg('ui', 'dog');
         requestAnimationFrame(() => {
             const f = el.parentElement;
             placeDogAt(f.clientWidth * 0.7, f.clientHeight * 0.5, true);
@@ -526,7 +527,12 @@ export function setupFarm() {
         const i = +el.dataset.i;
         if (drag.done.has(i)) return;
         drag.done.add(i);
-        if (G.plotAction(G.getPlot(i), state.selectedTool, i) === drag.mode) run('plot', el, { i, a: drag.mode });
+        if (G.plotAction(G.getPlot(i), state.selectedTool, i) === drag.mode) {
+            G.doPlotAction(i, drag.mode, el);
+            drag.dirty = true;
+            if (i >= 1000) renderGreenhouse();
+            else renderPlots();
+        }
     });
     const end = e => {
         // un appui bref, sans glisser : on agit sur la parcelle
@@ -544,7 +550,12 @@ export function setupFarm() {
                 return;
             }
         }
+        const wasDirty = drag && drag.dirty;
         drag = null;
+        if (wasDirty) {
+            refresh();
+            save(true);
+        }
         if (buyPress === null) return;
         const i = buyPress;
         buyPress = null;
