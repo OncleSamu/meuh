@@ -51,7 +51,13 @@ export const leaf = (x, y, len, ang, f = G, wr = 0.38) =>
     `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="M0 0 C${len * 0.3} ${-len * wr} ${len * 0.75} ${-len * wr * 0.85} ${len} 0 C${len * 0.75} ${len * wr * 0.85} ${len * 0.3} ${len * wr} 0 0Z" fill="${f}" ${st(2.2)}/>` +
     `<path d="M${len * 0.18} 0 L${len * 0.72} 0" stroke="${GD}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".55"/></g>`;
 
-export const mound = () => P('M14 57 Q32 49 50 57 Q32 61 14 57Z', '#5e3a1e', 2.2);
+export const mound = () =>
+    FE(32, 58.6, 18, 2.6, '#000', 0.16) +
+    P('M13 57 Q32 48.5 51 57 Q32 61.5 13 57Z', '#6a4222', 2.1) +
+    F('M17 55.8 Q32 50.2 47 55.8 Q32 53.6 17 55.8Z', '#8a5a32', 0.65) +
+    FC(24, 56.2, 1.1, '#472a14', 0.65) +
+    FC(39, 56.6, 1.2, '#472a14', 0.65) +
+    FC(31, 57.6, 0.9, '#9e6c40', 0.6);
 
 export const fishBody = (body, belly, fin, extra = '') =>
     SHADOW(32, 56, 22, 2.5) +

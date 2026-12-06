@@ -28,7 +28,12 @@ import {
     youngExtra,
 } from './kit.js';
 
-export const sprout = () => mound() + stem('M32 56 Q31 50 32 44') + leaf(32, 46, 13, -150, GL) + leaf(32, 44, 13, -30, GL);
+export const sprout = () =>
+    mound() +
+    stem('M32 56 Q31 49 32 42', '#5aa83c', 2.4) +
+    leaf(32, 46, 13.5, -148, '#66bd44', 0.44) +
+    leaf(32, 44, 13.5, -32, '#88d85c', 0.44) +
+    FE(32, 41.5, 2.2, 3, '#a4e874', 0.9);
 
 export const RED = '#e8364b';
 

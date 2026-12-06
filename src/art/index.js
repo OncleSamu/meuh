@@ -109,6 +109,7 @@ import { epicerieUiIcon } from './epicerie.js';
 ui.epicerie = epicerieUiIcon;
 import './champi.js';
 import './peche/moderne.js';
+import './retouches/cultures.js';
 
 export const SPR = {
     farmhouse(l, roof) {
