@@ -22,88 +22,138 @@ const alpCloud = (pts, r, w = 2) =>
     pts.map(([x, y, rr]) => C(x, y, rr || r, ALP_CREAM, w)).join('') + pts.map(([x, y, rr]) => FC(x, y, (rr || r) - 0.6, ALP_CREAM)).join('');
 
 Object.assign(animals, {
-    // le canard colvert : tête verte, collier blanc, poitrail brun, ailes grises
+    // le canard colvert : tête vert émeraude irisée, collier blanc, poitrail acajou, aile à miroir bleu et boucle noire
     duck: () =>
         SHADOW(38, 72, 20, 3.5) +
-        leg('M32 60 L31 70 M28 71 L35 71', '#f5a623') +
-        leg('M42 60 L43 70 M40 71 L47 71', '#f5a623') +
-        P('M12 44 C6 38 9 30 15 33 C19 38 21 41 21 43Z', '#3a2a26') +
-        L('M13 38 Q10 34 13 31', 1.6, '#f7f3ea') +
+        // pattes palmées orange vif
+        L('M32 60 L31 70 M27 71 L35 71 M42 60 L43 70 M40 71 L48 71', 3.4, O) +
+        L('M32 60 L31 70 M27 71 L35 71 M42 60 L43 70 M40 71 L48 71', 1.8, '#f59c24') +
+        // queue relevée à plume bouclée noire de mâle colvert
+        P('M13 45 C6 39 9 30 16 33 C20 38 22 41 22 44Z', '#342824', 2.1) +
+        L('M13 39 Q9 34 13 30 Q16 29 16 33', 1.8, '#fffaf0') +
+        // corps gris perle galbé
         P(
-            'M16 46 C14 34 24 30 34 34 C40 36 44 38 46 34 C46 26 46 18 54 16 C62 14 66 22 64 28 C62 34 56 36 56 44 C56 58 44 64 32 62 C22 60 17 54 16 46Z',
-            '#c9cfd4',
+            'M16 46 C14 34 24 30 34 34 C40 36 44 38 46 34 C46 25 46 17 54 15 C62 13 67 21 64 28 C62 34 56 36 56 44 C56 58 44 64 32 62 C22 60 17 54 16 46Z',
+            '#d2d8de',
+            2.4,
         ) +
-        P('M46 34 C46 26 46 18 54 16 C62 14 66 22 64 28 C62 32 58 34 57 36 Q52 37 46 34Z', '#2f8a4a', 0) +
-        P('M46 34 Q52 38 57 36', 'none', 0) +
-        L('M46 35 Q52 39 57 37', 2.6, '#ffffff') +
-        P('M46 37 Q52 41 57 39 Q58 48 52 52 Q46 50 44 42Z', '#8a4a2e', 0) +
+        F('M20 53 Q34 63 52 54 Q45 61 32 61 Q23 60 20 53Z', '#9ca5b0', 0.55) +
+        // tête vert émeraude profond avec reflet sarcelle, collier blanc net et poitrail marron glacé
+        P('M46 34 C46 25 46 17 54 15 C62 13 67 21 64 28 C62 32 58 34 57 36 Q52 38 46 34Z', '#227e46', 0) +
+        FE(53, 20, 4.4, 2.2, '#4cc47c', 0.45, -20) +
+        P('M46 37 Q52 41 57 39 Q59 48 52 53 Q45 51 43 42Z', '#8c482a', 0) +
+        L('M46 35 Q52 39.5 57 37', 3, '#ffffff') +
         P(
-            'M16 46 C14 34 24 30 34 34 C40 36 44 38 46 34 C46 26 46 18 54 16 C62 14 66 22 64 28 C62 34 56 36 56 44 C56 58 44 64 32 62 C22 60 17 54 16 46Z',
+            'M16 46 C14 34 24 30 34 34 C40 36 44 38 46 34 C46 25 46 17 54 15 C62 13 67 21 64 28 C62 34 56 36 56 44 C56 58 44 64 32 62 C22 60 17 54 16 46Z',
             'none',
+            2.4,
         ) +
-        P('M62 24 L74 26 Q74 30 70 31 L62 30Z', '#f5c542', 2.2) +
+        // aile sculptée à miroir bleu roi bordé de blanc
+        P('M21 44 Q33 38 44 45 Q40 55 25 54 Q20 51 21 44Z', '#aeb7c2', 1.9) +
+        R(28, 44.5, 9, 3.6, 1.5, '#3468b8', 1.3) +
+        L('M28 48.8 L37 48.8', 1.4, '#fffaf0') +
+        // bec jaune bouton d'or à ongle sombre et œil malicieux
+        P('M62 23.5 L75 26 Q75 30.5 70 31.5 L62 30.5Z', '#f6c83c', 2.1) +
+        L('M64 28.5 L73 28.5', 1.1, '#c88c1a') +
+        FC(72.6, 27.6, 1, '#5a3a18') +
         eye(58, 22) +
-        E(32, 48, 12, 7, '#a8b0b8', -10) +
-        R(30, 44, 8, 3, 1.5, '#3f6fb5', 1.2) +
-        L('M24 48 Q30 52 38 48', 1.6) +
-        HL(52, 20, 3, 1.6, -20, 0.6),
+        HL(52, 19, 2.8, 1.3, -20, 0.55),
     rabbit: (o = {}) =>
-        SHADOW(40, 72, 22, 3.5) +
+        SHADOW(40, 72, 23, 3.5) +
+        // longues oreilles dressées (ou tombantes si o.ears === 1)
         (o.ears === 1
             ? ''
-            : E(54, 15, 4.5, 15, '#a7adb4', -12) +
-              FE(54, 16, 2, 10, '#f6a5b5', 0.9, -12) +
-              E(63, 17, 4.5, 15, '#a7adb4', 14) +
-              FE(63, 18, 2, 10, '#f6a5b5', 0.9, 14)) +
-        C(17, 54, 7, '#ffffff') +
-        E(34, 54, 20, 15, '#a7adb4') +
-        E(30, 66, 9, 4, '#a7adb4', 0, 2.2) +
-        E(50, 67, 6, 3.5, '#a7adb4', 0, 2.2) +
-        C(58, 38, 12, '#a7adb4') +
-        FE(58, 45, 7, 5, '#e6e9ec') +
-        (o.ears === 1 ? E(48, 42, 4.5, 13, '#a7adb4', 18) + FE(48, 43, 2, 8, '#f6a5b5', 0.9, 18) + E(68, 41, 4.5, 12, '#a7adb4', -22) : '') +
+            : E(53.5, 15, 4.6, 14.5, '#aeb5be', -14, 2.2) +
+              FE(53.6, 16, 2.1, 9.6, '#f6aab8', 0.9, -14) +
+              E(63, 16.5, 4.6, 14.5, '#aeb5be', 14, 2.2) +
+              FE(63, 17.5, 2.1, 9.6, '#f6aab8', 0.9, 14)) +
+        // pompon de queue blanc tout doux
+        C(16.5, 54, 7.2, '#fffdf8', 2.2) +
+        // corps rond blotti gris-argenté avec ventre clair et cuisse repliée
+        P('M15 54 C14 40 25 36 38 38 C50 40 56 47 55 57 C54 66 43 69 30 68 C19 67 15 62 15 54Z', '#b2b9c2', 2.4) +
+        F('M22 61 Q36 69 51 62 Q44 67 32 67 Q25 66 22 61Z', '#e4e8ee', 0.9) +
+        P('M23 52 Q34 48 39 58 Q36 67 24 65 Q20 60 23 52Z', '#a2aab4', 1.8) +
+        // grande patte arrière et petite patte avant dodue
+        E(32, 67, 9.5, 4, '#cfd5dc', 0, 2.1) +
+        E(51, 67.5, 5.8, 3.6, '#cfd5dc', 0, 2.1) +
+        // tête ronde attachante, joues claires, nez rose et moustaches
+        C(58, 38, 12.2, '#b8bfc8', 2.4) +
+        FE(59, 44.5, 7.5, 5, '#edf0f4', 0.92) +
+        (o.ears === 1
+            ? E(47.5, 42, 4.6, 13, '#aeb5be', 18, 2.1) +
+              FE(47.5, 43, 2, 8.2, '#f6aab8', 0.9, 18) +
+              E(68.5, 41, 4.4, 12, '#aeb5be', -22, 2.1)
+            : '') +
+        // œil exactement en [61, 35] pour genes.js EYES
         eye(61, 35) +
-        FE(68, 41, 2, 1.6, '#f49a8f') +
-        L('M68 44 L74 43 M68 45 L74 47', 1) +
-        HL(26, 46, 6, 3, -20, 0.5),
+        FE(61.5, 41.2, 2.6, 1.5, '#f69aa8', 0.55) +
+        P('M67 40 Q69 39 70.5 41 Q69 43.2 67 41.8Z', '#f48c98', 1.2) +
+        L('M67 43 Q69 44.5 71 43 M69 43.5 L75 42.5 M69 44.8 L75 46.5', 1.1, O) +
+        HL(27, 45, 5.5, 2.4, -18, 0.48),
     goat: (o = {}) =>
         SHADOW(40, 74, 25, 3.5) +
-        leg('M22 52 L22 70', '#e8dcc6') +
-        leg('M30 54 L30 71', '#e8dcc6') +
-        leg('M46 54 L46 71', '#e8dcc6') +
-        leg('M54 52 L54 70', '#e8dcc6') +
-        L('M14 38 Q8 32 12 28', 3) +
-        R(12, 32, 48, 26, 13, '#f3ead8') +
-        FE(30, 40, 8, 5, '#e2d5bb', 0.9) +
-        HL(22, 37, 6, 2, -10, 0.5) +
+        // pattes agiles (arrière-plan plus sombre) et sabots fendus
+        L('M22 52 L21 70 M46 53 L46 70', 5.4, O) +
+        L('M22 52 L21 70 M46 53 L46 70', 2.6, '#d6c6aa') +
+        L('M30 53 L29 70 M54 52 L54 70', 5.6, O) +
+        L('M30 53 L29 70 M54 52 L54 70', 2.8, '#efe4ce') +
+        L('M18.5 71 L24 71 M26.5 71 L32 71 M43.5 71 L49 71 M51.5 71 L57 71', 3.4, '#3a2a1e') +
+        // petite queue gaie dressée
+        P('M14 38 Q7 33 10 26 Q15 28 17 36Z', '#e4d6bc', 2) +
+        // corps de chèvre alpine galbé avec selle fauve douce
+        P('M13 43 C12 31 22 30 34 31 C45 32 54 30 58 38 C60 47 55 55 44 56 C32 56 22 55 16 51 C13 49 13 46 13 43Z', '#f5ecda', 2.4) +
+        F('M21 32 Q34 29 44 35 Q40 46 27 45 Q19 42 21 32Z', '#dfc9a4', 0.75) +
+        F('M18 49 Q34 56 51 52 Q56 49 57 45 Q46 52 34 52 Q23 52 18 49Z', '#d6c4a4', 0.45) +
+        HL(25, 36, 6, 2, -10, 0.5) +
+        // collier de pré vert sauge et petite clochette dorée
+        L('M50 38 Q56 44 62 40', 3, '#4c8e58') +
+        C(56, 44, 2.2, '#f0be42', 1.3) +
+        // cornes striées (variantes o.horns 0..3 conservées)
         (o.horns === 1
             ? ''
             : o.horns === 2
-              ? horn('M58 18 Q48 0 34 4', '#c9b89a', 4.5) + horn('M66 18 Q76 0 79 10', '#c9b89a', 4.5)
+              ? horn('M58 18 Q48 0 34 4', '#d4c09c', 4.5) + horn('M66 18 Q76 0 79 10', '#d4c09c', 4.5)
               : o.horns === 3
-                ? horn('M58 18 Q46 8 54 0', '#c9b89a', 4.5) + horn('M66 18 Q78 8 70 0', '#c9b89a', 4.5)
-                : horn('M58 18 Q54 6 46 6', '#c9b89a', 4.5) + horn('M66 18 Q68 6 76 8', '#c9b89a', 4.5)) +
-        (o.ears === 1 ? E(52, 28, 3, 7, '#f3ead8', 25) + E(72, 30, 3, 7, '#f3ead8', -25) : E(52, 22, 6, 3, '#f3ead8', -30) + E(73, 24, 6, 3, '#f3ead8', 30)) +
-        P('M54 22 C54 14 70 14 70 22 L68 38 Q62 44 56 38Z', '#f3ead8') +
-        P('M58 40 L62 52 L66 40Z', '#e2d5bb', 2) +
+                ? horn('M58 18 Q46 8 54 0', '#d4c09c', 4.5) + horn('M66 18 Q78 8 70 0', '#d4c09c', 4.5)
+                : horn('M58 18 Q53 6 45 6', '#d4c09c', 4.5) + horn('M66 18 Q69 6 77 8', '#d4c09c', 4.5)) +
+        // oreilles mobiles ou tombantes (o.ears)
+        (o.ears === 1
+            ? E(51.5, 29, 3.2, 7.2, '#f5ecda', 25, 2) + E(72.5, 30, 3.2, 7.2, '#f5ecda', -25, 2)
+            : E(51.5, 22, 6.4, 3.2, '#f5ecda', -28, 2) +
+              FE(51.5, 22.4, 3.6, 1.3, '#f2b4b8', 0.75, -28) +
+              E(73, 24, 6.4, 3.2, '#f5ecda', 28, 2) +
+              FE(73, 24.4, 3.6, 1.3, '#f2b4b8', 0.75, 28)) +
+        // tête fine de chèvre, barbiche soyeuse et sourire espiègle
+        P('M54 22 C54 14 70 14 70 22 L68 38 Q62 44 56 38Z', '#f5ecda', 2.4) +
+        P('M58 40 Q62 53 66 40 Q62 44 58 40Z', '#e2d2b4', 1.8) +
+        E(62, 37, 5, 3.2, '#eadbc2', 0, 0) +
         eye(58, 26) +
         eye(66, 26) +
-        FE(59, 36, 1.2, 1, O) +
-        FE(65, 36, 1.2, 1, O),
-
+        FE(59.4, 36.2, 1.3, 1, O) +
+        FE(64.6, 36.2, 1.3, 1, O) +
+        L('M59.5 39 Q62 40.4 64.5 39', 1.1, O),
     chicken: () =>
         SHADOW(38, 72, 19, 3.5) +
-        leg('M31 60 L30 70 M27 71 L33 71', '#f5a623') +
-        leg('M41 60 L42 70 M39 71 L45 71', '#f5a623') +
-        P('M17 46 C7 41 7 28 15 26 C18 34 22 37 23 42Z', '#fffaf0') +
-        P('M44 18 C44 11 50 11 50 16 C52 10 59 12 56 18 C61 17 61 23 55 23Z', '#e2412f') +
-        P('M17 46 C14 34 22 25 34 27 C37 17 49 14 54 23 C58 29 57 36 52 40 C55 54 45 63 33 63 C25 63 19 56 17 46Z', '#fffaf0') +
-        P('M57 26 L66 29 L57 32Z', '#f5a623', 2.2) +
-        E(56, 36, 2.8, 3.8, '#e2412f', 0, 2) +
+        // pattes fines orange doré à trois doigts
+        L('M32 60 L31 70 M27 71 L35 71 M42 60 L43 70 M39 71 L47 71', 3.2, O) +
+        L('M32 60 L31 70 M27 71 L35 71 M42 60 L43 70 M39 71 L47 71', 1.6, '#f5a024') +
+        // queue en éventail de trois plumes crème relevées
+        P('M17 45 C7 41 6 29 14 25 C17 31 19 36 22 41Z', '#f7eedc', 2.2) +
+        P('M19 42 C12 35 13 24 20 23 C22 29 23 35 24 40Z', '#fffaf0', 2) +
+        // crête rouge vif bien découpée
+        P('M43 18 C43 11 49 11 50 16 C52 9 59 11 56 18 C61 17 61 23 55 23Z', '#e23a2c', 2.1) +
+        // corps rond chaleureux de poule fermière
+        P('M17 46 C14 34 22 26 34 27 C37 17 49 14 54 23 C58 29 57 36 53 41 C56 54 46 63 33 63 C24 63 18 56 17 46Z', '#fffaf0', 2.4) +
+        F('M21 54 Q34 63 50 54 Q45 61 33 61 Q24 61 21 54Z', '#e6d6bc', 0.65) +
+        // aile galbée à plumes douces
+        P('M22 43 Q33 36 44 43 Q41 54 26 53 Q21 49 22 43Z', '#f4e6ce', 2) +
+        L('M26 45 Q32 48 39 45 M28 49 Q33 51 38 49', 1.3, '#cbb694') +
+        // bec doré, barbillon rouge, joue rosée et œil vif
+        P('M57 26 L66.5 29 L57 32.5Z', '#f5a623', 2) +
+        E(56, 36, 2.8, 3.8, '#e23a2c', 0, 1.8) +
+        FE(52, 31, 2.4, 1.4, '#f49aa0', 0.5) +
         eye(51, 26) +
-        E(33, 46, 11, 7, '#f1e2c8', -15) +
-        L('M27 46 Q32 49 38 46', 1.6) +
-        HL(26, 36, 5, 3, -30, 0.7),
+        HL(26, 35, 5, 2.4, -28, 0.7),
     sheep: (o = {}) => {
         const pts = [
             [18, 40],
@@ -118,14 +168,18 @@ Object.assign(animals, {
             [16, 47],
         ];
         return (
-            SHADOW(38, 72, 22, 3.5) +
-            leg('M25 54 L25 69', '#4a3b35') +
-            leg('M33 56 L33 70', '#4a3b35') +
-            leg('M44 56 L44 70', '#4a3b35') +
-            leg('M51 53 L51 68', '#4a3b35') +
-            pts.map(([x, y]) => C(x, y, o.coat === 1 ? 10 : 8, '#f7f3ea')).join('') +
-            FE(36, 43, o.coat === 1 ? 22 : 20, o.coat === 1 ? 15 : 13, '#f7f3ea') +
-            pts.map(([x, y]) => FC(x, y, o.coat === 1 ? 8.6 : 6.6, '#f7f3ea')).join('') +
+            SHADOW(38, 72, 23, 3.5) +
+            // pattes fines sombres (#342824 arrière-plan, #4a3b35 avant-plan — remplacées par brun sur la brebis)
+            L('M25 54 L25 69 M44 55 L44 69', 5.6, O) +
+            L('M25 54 L25 69 M44 55 L44 69', 2.6, '#342824') +
+            L('M33 55 L33 70 M51 53 L51 69', 5.8, O) +
+            L('M33 55 L33 70 M51 53 L51 69', 2.8, '#4a3b35') +
+            L('M22.5 70 L27.5 70 M30.5 71 L35.5 71 M41.5 70 L46.5 70 M48.5 70 L53.5 70', 3.2, '#241a16') +
+            // toison nuageuse bien rebondie avec modelé crème doux
+            pts.map(([x, y]) => C(x, y, o.coat === 1 ? 10.2 : 8.4, '#faf5ea', 2.4)).join('') +
+            FE(36, 43, o.coat === 1 ? 22 : 20, o.coat === 1 ? 15 : 13, '#faf5ea') +
+            pts.map(([x, y]) => FC(x, y, o.coat === 1 ? 8.8 : 7, '#faf5ea')).join('') +
+            F('M19 52 Q35 61 52 52 Q46 58 35 58 Q25 58 19 52Z', '#e0d2ba', 0.6) +
             (o.coat === 2
                 ? [
                       [26, 38],
@@ -138,95 +192,141 @@ Object.assign(animals, {
                   ]
                       .map(([x, y]) => C(x, y, 2.6, 'none', 1.2))
                       .join('')
-                : '') +
-            HL(27, 34, 6, 3, -20, 0.8) +
-            E(60, 40, 9, 11.5, '#4a3b35', 15) +
-            E(52, 31, 6, 3, '#4a3b35', -30) +
-            E(67, 33, 5, 2.6, '#4a3b35', 35) +
-            C(58, 29, 5.5, '#f7f3ea', 2) +
-            FC(58, 29, 4.5, '#f7f3ea') +
-            FC(58, 41, 2.6, '#fff') +
-            FC(64, 39, 2.6, '#fff') +
-            FC(58.6, 41.5, 1.4, O) +
-            FC(64.6, 39.5, 1.4, O) +
-            FE(63, 48, 3, 1.4, '#2f2420') +
+                : L('M26 39 Q30 42 34 39 M38 45 Q42 48 46 45 M28 49 Q32 51 35 49', 1.2, '#dcd0ba')) +
+            HL(27, 34, 6, 2.6, -20, 0.78) +
+            // oreilles tombantes, tête expressive et toupet laineux
+            E(51.5, 32, 6.2, 3.2, '#4a3b35', -28, 2) +
+            E(67.5, 34, 5.4, 2.8, '#4a3b35', 34, 2) +
+            E(60, 40.5, 9.2, 11.5, '#4a3b35', 14, 2.4) +
+            // toupet de laine en nuage sur le front
+            C(55.5, 29.5, 4.4, '#faf5ea', 2) +
+            C(60.5, 28.5, 4.8, '#faf5ea', 2) +
+            FC(58, 29.5, 4.4, '#faf5ea') +
+            // yeux exactement centrés en [58.6, 41.5] et [64.6, 39.5] pour genes.js EYES
+            FC(58, 41, 2.7, '#fff') +
+            FC(64, 39, 2.7, '#fff') +
+            FC(58.6, 41.5, 1.5, O) +
+            FC(64.6, 39.5, 1.5, O) +
+            FC(59.2, 40.8, 0.5, '#fff') +
+            FC(65.2, 38.8, 0.5, '#fff') +
+            FE(56.6, 45.2, 1.8, 1.1, '#ef9690', 0.45) +
+            FE(66, 43.2, 1.8, 1.1, '#ef9690', 0.45) +
+            FE(62.8, 47.4, 2.8, 1.4, '#241a16') +
+            L('M60.8 49.4 Q63 50.6 65 49', 1.1, '#241a16') +
             (o.horns >= 2 ? curl(54, 30, 1) + (o.horns === 3 ? curl(68, 32, -1) : '') : '')
         );
     },
     cow: (o = {}) =>
-        SHADOW(38, 73, 26, 3.5) +
-        leg('M18 52 L18 70', '#ffffff') +
-        leg('M28 54 L28 71', '#ffffff') +
-        leg('M44 54 L44 71', '#ffffff') +
-        leg('M54 52 L54 70', '#ffffff') +
-        L('M8 36 Q3 46 6 54', 2.5) +
-        FE(6, 55, 2.5, 3.5, '#3a2a26') +
-        R(8, 28, 52, 30, 15, '#ffffff') +
-        F('M18 30 C24 30 28 36 24 41 C20 45 13 42 12 36 C12 32 15 30 18 30Z', '#3a2a26') +
-        F('M38 44 C45 42 50 48 46 53 C42 57 34 55 34 50 C34 47 36 45 38 44Z', '#3a2a26') +
-        FE(46, 33, 5, 3.5, '#3a2a26') +
-        E(32, 58, 6, 3.2, '#f4a9a0', 0, 2) +
-        HL(20, 33, 6, 2, -10, 0.5) +
-        P('M58 16 Q56 10 60 8', 'none') +
+        SHADOW(38, 73, 27, 3.6) +
+        // pattes laitières (arrière-plan crème ombré, avant-plan blanc) et sabots noirs
+        L('M19 52 L18 70 M44 53 L44 70', 6.2, O) +
+        L('M19 52 L18 70 M44 53 L44 70', 3.2, '#e2ddd4') +
+        L('M28 53 L28 71 M54 52 L54 70', 6.4, O) +
+        L('M28 53 L28 71 M54 52 L54 70', 3.4, '#ffffff') +
+        L('M15.5 71 L21 71 M25.5 72 L31 72 M41.5 71 L47 71 M51.5 71 L57 71', 3.4, '#2f2420') +
+        // queue souple à toupet noir
+        L('M10 37 Q3 46 6 54', 2.4, O) +
+        P('M4 53 Q6 60 9.5 54Z', '#3a2a26', 1.5) +
+        // pis rose doux avec petits trayons
+        E(32.5, 58, 6.4, 3.6, '#f6aca4', 0, 2) +
+        L('M30 60 L29.5 62.5 M35 60 L35.5 62.5', 1.8, '#e88b82') +
+        // corps galbé de vache laitière Holstein (dos doucement creusé, flancs pleins)
+        P('M9 43 C8 30 19 29 33 29 C46 29 56 28 60 37 C63 47 58 57 46 58 C33 59 22 58 14 54 C9 52 9 47 9 43Z', '#fffdf8', 2.4) +
+        F('M14 50 Q32 58 52 55 Q58 52 59 47 Q48 54 34 54 Q21 54 14 50Z', '#e4ddd0', 0.5) +
+        // taches Holstein organiques bien équilibrées
+        F('M18 30 C25 30 29 36 24 42 C20 46 13 43 12 37 C12 32 15 30 18 30Z', '#3a2a26') +
+        F('M37 44 C45 42 50 48 46 54 C42 57 34 55 34 50 C34 46 35 45 37 44Z', '#3a2a26') +
+        F('M44 30 Q51 30 53 36 Q48 39 43 35 Q42 32 44 30Z', '#3a2a26') +
+        HL(23, 33, 6, 2, -10, 0.5) +
+        // cornes ivoire (variantes o.horns 0..3 conservées)
         (o.horns === 1
             ? ''
             : o.horns === 2
               ? horn('M57 19 Q46 14 42 4') + horn('M71 19 Q82 14 79 4')
               : o.horns === 3
                 ? horn('M57 19 Q44 12 52 2') + horn('M71 19 Q84 12 76 2')
-                : horn('M57 19 Q54 12 58 9') + horn('M71 19 Q74 12 70 9')) +
-        E(52, 24, 6, 3, '#ffffff', -25) +
-        E(76, 24, 6, 3, '#ffffff', 25) +
-        E(64, 30, 12, 13, '#ffffff') +
-        FE(60, 22, 5, 4, '#3a2a26') +
-        E(64, 40, 10, 6.5, '#f4a9a0') +
-        FE(60, 40, 1.6, 1.2, O) +
-        FE(68, 40, 1.6, 1.2, O) +
+                : horn('M57 19 Q54 11 58 8') + horn('M71 19 Q74 11 70 8')) +
+        // grandes oreilles veloutées doublées de rose
+        E(51.5, 24.5, 6.4, 3.2, '#fffdf8', -24, 2) +
+        FE(51.5, 25, 3.6, 1.3, '#f6b2b0', 0.85, -24) +
+        E(76.5, 24.5, 6.4, 3.2, '#fffdf8', 24, 2) +
+        FE(76.5, 25, 3.6, 1.3, '#f6b2b0', 0.85, 24) +
+        // tête douce de vache, tache sur l'œil, mufle rose souriant et yeux en [59,29] et [69,29]
+        P('M52 31 C52 20 59 17 64 17 C69 17 76 20 76 31 C76 41 72 46 64 46 C56 46 52 41 52 31Z', '#fffdf8', 2.4) +
+        F('M54 22 Q60 18 65 23 Q64 29 57 30 Q53 27 54 22Z', '#3a2a26') +
+        E(64, 40, 10.4, 6.5, '#f6aea6', 0, 2.1) +
+        FE(60, 39.6, 1.7, 1.2, O) +
+        FE(68, 39.6, 1.7, 1.2, O) +
+        L('M61 43 Q64 44.6 67 43', 1.2, O) +
         eye(59, 29) +
         eye(69, 29),
     pig: (o = {}) =>
         SHADOW(38, 72, 24, 3.5) +
-        leg('M24 54 L24 68', '#f6a5b5') +
-        leg('M33 58 L33 70', '#f6a5b5') +
-        leg('M45 58 L45 70', '#f6a5b5') +
-        leg('M52 54 L52 68', '#f6a5b5') +
-        L('M14 40 C7 37 9 29 15 32 C19 35 13 40 10 35', 2.5) +
-        E(37, 45, 24, 17, '#f6a5b5') +
-        HL(28, 35, 8, 3, -15, 0.5) +
-        (o.ears === 1 ? '' : P('M49 27 L52 15 L61 25Z', '#e98599') + P('M63 27 L71 17 L72 30Z', '#e98599')) +
-        C(60, 40, 13, '#f6a5b5') +
-        (o.ears === 1 ? P('M49 30 Q46 22 56 27 Q56 35 50 37Z', '#e98599', 2) + P('M64 27 Q72 20 72 30 Q70 37 64 34Z', '#e98599', 2) : '') +
-        E(70, 44, 6.5, 5.5, '#e98599') +
-        FE(68, 44, 1.2, 1.8, O) +
-        FE(72, 44, 1.2, 1.8, O) +
+        // pattes dodues roses (arrière-plan plus soutenu) et petits sabots sombres
+        L('M24 54 L24 68 M45 56 L45 69', 6, O) +
+        L('M24 54 L24 68 M45 56 L45 69', 3, '#e48c9e') +
+        L('M33 56 L33 70 M52 54 L52 68', 6.2, O) +
+        L('M33 56 L33 70 M52 54 L52 68', 3.2, '#f8acc0') +
+        L('M21.5 69 L26.5 69 M30.5 71 L35.5 71 M42.5 70 L47.5 70 M49.5 69 L54.5 69', 3.2, '#4a2e28') +
+        // petite queue en tire-bouchon joyeuse
+        L('M14 40 C7 37 9 29 15 32 C19 35 13 40 10 35', 2.5, O) +
+        // corps rond grassouillet de cochon avec modelé corail tendre
+        E(37, 45, 24, 17, '#f8aec0', 0, 2.4) +
+        F('M17 50 Q36 63 56 52 Q49 60 36 60 Q24 60 17 50Z', '#e48498', 0.48) +
+        HL(28, 35, 8, 2.8, -15, 0.55) +
+        // oreilles dressées (ou rabattues si o.ears === 1)
+        (o.ears === 1
+            ? ''
+            : P('M48 27 L52 15 L61 25Z', '#ee8ca2', 2.2) +
+              P('M52 24 L53.5 19 L58 24Z', '#f9c2d0', 0) +
+              P('M63 27 L71 17 L72 30Z', '#ee8ca2', 2.2) +
+              P('M65 26 L69.5 21 L70 28Z', '#f9c2d0', 0)) +
+        // tête ronde souriante, groin ovale et yeux exactement en [57,36] et [65,34]
+        C(60, 40, 13.2, '#f8b2c4', 2.4) +
+        (o.ears === 1
+            ? P('M48 30 Q45 22 56 27 Q56 35 50 37Z', '#ee8ca2', 2) + P('M64 27 Q72 20 72 30 Q70 37 64 34Z', '#ee8ca2', 2)
+            : '') +
+        E(70, 43.8, 6.6, 5.5, '#ee8ca2', 0, 2) +
+        FE(68, 43.6, 1.3, 1.9, O) +
+        FE(72, 43.6, 1.3, 1.9, O) +
+        L('M61 48 Q64.5 50.2 68 48', 1.3, O) +
         eye(57, 36) +
         eye(65, 34) +
-        FC(54, 44, 2.5, '#ff8fa6', 0.7),
+        FE(54.2, 43.6, 2.8, 1.8, '#ff7d9a', 0.65),
 });
 
 Object.assign(animals, {
-    // l'oie grise : long cou, ventre clair, bec orange à bouton
+    // l'oie grise : port altier, long cou courbe, ventre neige, aile stratifiée et bec orange à tubercule
     goose: () =>
         SHADOW(38, 72, 22, 3.5) +
-        leg('M32 60 L31 70 M28 71 L35 71', '#f08a24') +
-        leg('M44 60 L45 70 M42 71 L49 71', '#f08a24') +
-        P('M12 46 C6 40 8 30 14 32 C18 38 20 42 20 44Z', '#8a8f98') +
+        // pattes palmées orange vif
+        L('M32 60 L31 70 M27 71 L35 71 M44 60 L45 70 M41 71 L49 71', 3.4, O) +
+        L('M32 60 L31 70 M27 71 L35 71 M44 60 L45 70 M41 71 L49 71', 1.8, '#f08a24') +
+        // queue relevée bordée de blanc
+        P('M12 46 C5 40 8 29 15 32 C19 37 20 41 21 44Z', '#888f9a', 2.1) +
+        L('M10 38 Q13 36 16 39', 1.4, '#f8f8f5') +
+        // corps noble gris perle à long cou gracieux et ventre neige
         P(
             'M14 46 C12 34 24 30 36 36 C42 38 46 36 48 30 C48 18 50 10 56 8 C64 6 68 14 66 20 C64 24 60 26 58 32 C58 46 56 60 34 62 C22 62 15 56 14 46Z',
-            '#b4b9c0',
+            '#bec4cc',
+            2.4,
         ) +
-        F('M18 52 Q30 60 44 58 Q54 54 56 46 Q46 54 34 54 Q24 54 18 52Z', '#f2f2f0', 1) +
-        P('M48 30 C48 18 50 10 56 8 C64 6 68 14 66 20 C64 24 60 26 58 32 Q53 34 48 30Z', '#8a8f98', 0) +
+        F('M17 51 Q30 61 46 58 Q55 54 57 45 Q47 54 34 54 Q23 54 17 51Z', '#f8f8f4', 1) +
+        P('M48 30 C48 18 50 10 56 8 C64 6 68 14 66 20 C64 24 60 26 58 32 Q53 34 48 30Z', '#8a919c', 0) +
         P(
             'M14 46 C12 34 24 30 36 36 C42 38 46 36 48 30 C48 18 50 10 56 8 C64 6 68 14 66 20 C64 24 60 26 58 32 C58 46 56 60 34 62 C22 62 15 56 14 46Z',
             'none',
+            2.4,
         ) +
-        P('M64 14 L76 17 Q76 21 72 22 L64 21Z', '#f08a24', 2.2) +
-        C(65, 13, 2.2, '#f08a24', 1.6) +
-        eye(60, 13) +
-        E(34, 46, 14, 8, '#8a8f98', -10) +
-        L('M24 44 Q32 49 42 44 M26 48 Q32 52 40 48', 1.4, '#5e6670') +
-        HL(22, 40, 6, 3, -20, 0.5),
+        // grande aile stratifiée à liserés clairs
+        P('M21 43 Q34 36 48 43 Q44 54 27 54 Q20 50 21 43Z', '#969da8', 2) +
+        L('M25 45 Q34 49 44 45 M27 50 Q34 53 42 49', 1.4, '#e6eaef') +
+        // bec orange puissant avec bouton frontal et œil vif
+        P('M64 14 L76 17 Q76 21.5 71.5 22.5 L64 21.5Z', '#f08a24', 2.1) +
+        L('M65 19.2 L74 19.5', 1.1, '#b85a10') +
+        C(65, 13.2, 2.3, '#f08a24', 1.6) +
+        eye(60, 13.2) +
+        HL(24, 39, 5.5, 2.2, -18, 0.5),
     bees: () =>
         SHADOW(40, 73, 25, 3.5) +
         // pieds en bois de la ruche
@@ -312,24 +412,38 @@ Object.assign(animals, {
 
 Object.assign(animals, {
     peacock: () =>
-        SHADOW(40, 73, 22, 3.5) +
-        [-60, -35, -10, 15, 40]
+        SHADOW(40, 73, 23, 3.5) +
+        // roue majestueuse de 7 plumes émeraude-turquoise ornées d'ocelles saphir et or
+        [-64, -44, -24, -4, 16, 36, 54]
             .map(
-                a => `<g transform="rotate(${a} 30 50)">${E(30, 22, 7, 22, '#2f9e8f', 0, 1.8) + C(30, 10, 4.5, '#3f6fb5', 1.4) + FC(30, 10, 2, '#ffd23f')}</g>`,
+                (a, k) =>
+                    `<g transform="rotate(${a} 34 50)">` +
+                    E(34, 23, 6.2, 22, k % 2 ? '#238e84' : '#2ea894', 0, 1.8) +
+                    E(34, 11.5, 4.2, 5.2, '#f2c848', 0, 1.2) +
+                    E(34, 11, 2.7, 3.4, '#2f5cb0', 0, 0) +
+                    FC(34, 10.6, 1.3, '#182b5c') +
+                    `</g>`,
             )
             .join('') +
-        leg('M40 58 L39 70', '#8f8574') +
-        leg('M48 58 L49 70', '#8f8574') +
-        E(44, 50, 12, 10, '#3f6fb5') +
-        P('M50 44 C52 34 54 24 58 20 C62 18 66 22 64 26 C60 30 58 36 56 46Z', '#3f6fb5') +
-        P('M64 24 L71 25 L64 28Z', '#f5a623', 1.6) +
-        eye(61, 22) +
-        L('M60 18 L58 12 M62 18 L62 11 M64 19 L66 13', 1.4) +
-        FC(58, 12, 1.6, '#2f9e8f') +
-        FC(62, 11, 1.6, '#2f9e8f') +
-        FC(66, 13, 1.6, '#2f9e8f') +
-        HL(40, 45, 5, 2.5, -20, 0.5),
-    // 1.21.3 : alpaga refait (laine en nuage, cou courbe, houppe, oreilles en banane)
+        // pattes fines et doigts posés
+        L('M40 58 L39 70 M35.5 71 L42.5 71 M48 58 L49 70 M45.5 71 L52.5 71', 2.8, O) +
+        L('M40 58 L39 70 M35.5 71 L42.5 71 M48 58 L49 70 M45.5 71 L52.5 71', 1.4, '#b8a890') +
+        // corps galbé bleu royal profond avec aile bronze-doré repliée
+        P('M32 50 C31 41 39 38 48 40 C56 42 58 51 54 57 C48 62 34 61 32 50Z', '#2d5eb0', 2.3) +
+        P('M36 46 Q44 42 52 48 Q48 55 37 54Z', '#c9944a', 1.5) +
+        L('M39 48 L47 48 M40 51 L46 51', 1, '#7a4f22') +
+        // long cou royal bleu-saphir irisé et petite tête à masque blanc
+        P('M49 46 C51 35 53 23 58 19 C63 17 67 21 65 26 C61 30 59 38 57 48Z', '#2754a4', 2.3) +
+        FE(60.5, 22.8, 3.4, 2.2, '#fffaf0', 0.92, -8) +
+        // bec doré, œil brillant et aigrette couronnée à trois perles turquoise-or
+        P('M64.5 23 L72 25 L64.5 28Z', '#f4a828', 1.8) +
+        eye(61, 22.2) +
+        L('M59 18 L56.5 11.5 M61.5 18 L61.5 10.5 M63.8 19 L66.5 12.5', 1.5, O) +
+        C(56.5, 11.2, 1.9, '#2ea894', 1.1) +
+        C(61.5, 10.2, 2, '#f2c848', 1.1) +
+        C(66.5, 12.2, 1.9, '#2ea894', 1.1) +
+        HL(54, 29, 1.6, 4.5, 12, 0.35),
+    // alpaga : laine en nuage moelleux, collier andin brodé à pompons, cou courbe, houppe et oreilles en banane
     alpaca: (o = {}) => {
         const long = o.coat === 1,
             curly = o.coat === 2;
@@ -363,8 +477,12 @@ Object.assign(animals, {
             alpLeg(47, 56, 16) +
             alpLeg(54, 54, 17) +
             fringe +
-            // cou : une courbe douce, qui part du poitrail
-            P('M44 47 C45 34 50 25 55 19 L65 23.5 C62 31 60 41 58.5 52Z', ALP_CREAM, 2) +
+            // cou : une courbe douce qui part du poitrail
+            P('M44 47 C45 34 50 25 55 19 L65 23.5 C62 31 60 41 58.5 52Z', ALP_CREAM, 2.2) +
+            // cordon andin tissé cramoisi et or autour du cou
+            L('M50 32 Q56 36 62 33', 3, '#d43c44') +
+            C(54, 36, 1.7, '#f4c848', 1) +
+            C(58.5, 36.2, 1.7, '#4aa8c8', 1) +
             (long
                 ? alpCloud(
                       [
@@ -377,11 +495,11 @@ Object.assign(animals, {
                       3.8,
                   )
                 : '') +
-            // queue
-            alpCloud([[14.5, 44, 4]], 4) +
-            // corps
-            alpCloud(body, 7) +
-            FE(36, 53, 14, 3.6, ALP_FAWN, 0.5) +
+            // queue en pompon
+            alpCloud([[14.5, 44, 4.2]], 4.2) +
+            // corps laineux moelleux
+            alpCloud(body, 7.2) +
+            F('M21 52 Q36 59 51 52 Q44 57 35 57 Q26 56 21 52Z', ALP_FAWN, 0.58) +
             HL(29, 41.5, 5.5, 2.2, -10, 0.75) +
             (curly
                 ? [
@@ -395,32 +513,31 @@ Object.assign(animals, {
                   ]
                       .map(([x, y]) => C(x, y, 2.5, 'none', 1.1))
                       .join('')
-                : '') +
-            // tête et museau
-            E(62, 17, 8.4, 7.4, ALP_CREAM, -10, 2) +
-            E(70, 20.6, 4.6, 3.5, ALP_FAWN, -10, 2) +
-            FC(71.8, 19.6, 1, O) +
-            FC(69.8, 22, 0.7, O, 0.8) +
-            L('M68.4 23 Q70.8 24.6 73 22.6', 1.1) +
-            // oreilles en banane
-            P('M57.5 11.5 Q53.5 4 57.2 2 Q61.2 4 61 11.5Z', ALP_CREAM, 1.8) +
-            FE(58.2, 7.8, 1, 3, '#f2b9b0', 0.85) +
-            P('M64.5 10.5 Q64 3 67.6 2.6 Q70.4 5.4 68 11.8Z', ALP_CREAM, 1.8) +
-            FE(66.8, 7.6, 1, 3, '#f2b9b0', 0.85) +
-            // houppe : un seul nuage sur le front
+                : L('M28 45 Q32 48 36 45 M39 48 Q43 51 47 48', 1.2, ALP_FAWN)) +
+            // tête douce, joue rosée et museau souriant
+            E(62, 17, 8.6, 7.5, ALP_CREAM, -10, 2.2) +
+            E(70.2, 20.6, 4.6, 3.6, ALP_FAWN, -10, 2) +
+            FC(72, 19.6, 1, O) +
+            L('M68.4 23 Q70.8 24.6 73 22.6', 1.1, O) +
+            FE(64.5, 20.6, 2.2, 1.2, '#f29ea6', 0.48) +
+            // oreilles en banane doublées de rose
+            P('M57.5 11.5 Q53.5 4 57.2 2 Q61.2 4 61 11.5Z', ALP_CREAM, 1.9) +
+            FE(58.2, 7.8, 1.1, 3, '#f2b9b0', 0.85) +
+            P('M64.5 10.5 Q64 3 67.6 2.6 Q70.4 5.4 68 11.8Z', ALP_CREAM, 1.9) +
+            FE(66.8, 7.6, 1.1, 3, '#f2b9b0', 0.85) +
+            // houppe nuageuse sur le front
             alpCloud(
                 [
-                    [57.6, 12.6, 3.2],
-                    [61.2, 10.6, 4],
-                    [65.4, 11.4, 3.4],
+                    [57.6, 12.6, 3.3],
+                    [61.2, 10.6, 4.1],
+                    [65.4, 11.4, 3.5],
                 ],
-                3.4,
-                1.8,
+                3.5,
+                1.9,
             ) +
-            // œil
-            FC(64.2, 16.6, 2.2, O) +
-            FC(65, 15.8, 0.75, '#fff') +
-            L('M62.2 14 Q64.2 13 66 14', 1.1)
+            // œil doux
+            eye(64.2, 16.6) +
+            L('M62 13.8 Q64.2 12.6 66.2 13.8', 1.1, O)
         );
     },
     buffalo: (o = {}) =>
@@ -510,19 +627,36 @@ Object.assign(animals, {
 
 Object.assign(animals, {
     turkey: () =>
-        SHADOW(40, 72, 21, 3.5) +
-        [-60, -35, -10, 15, 40]
+        SHADOW(40, 72, 22, 3.5) +
+        // roue opulente de 7 plumes bronze à bandeau sombre et liseré crème
+        [-64, -44, -24, -4, 16, 36, 54]
             .map(
-                a => `<g transform="rotate(${a} 26 44)">${E(26, 22, 6, 16, '#8b5a2b', 0, 2) + FE(26, 12, 3, 4, '#e8a93a') + FE(26, 10, 1.6, 2, '#f7f3ea')}</g>`,
+                (a, k) =>
+                    `<g transform="rotate(${a} 28 46)">` +
+                    E(28, 22, 5.8, 17, k % 2 ? '#7c4c26' : '#965c2c', 0, 1.9) +
+                    FE(28, 12, 3.6, 3.4, '#3a2214', 0.9) +
+                    FE(28, 8.6, 3.2, 2.2, '#f4e6cc', 0.95) +
+                    `</g>`,
             )
             .join('') +
-        leg('M36 60 L35 70 M32 71 L38 71', '#f5a623') +
-        leg('M46 60 L47 70 M44 71 L50 71', '#f5a623') +
-        E(40, 48, 15, 14, '#6d4a2e') +
-        L('M30 46 Q40 52 50 46 M32 54 Q40 58 48 54', 1.4, '#3a2618') +
-        P('M50 44 C48 34 50 24 56 22 C62 22 62 30 58 36 L56 44Z', '#8f8574') +
-        C(57, 24, 6, '#a8b0b8') +
-        P('M62 24 L68 27 L62 29Z', '#f5a623', 2) +
-        P('M58 28 Q62 34 58 40 Q55 34 57 28Z', '#e2412f', 1.8) +
-        eye(57, 22),
+        // pattes robustes orange doré
+        L('M36 60 L35 70 M31 71 L38 71 M46 60 L47 70 M43 71 L50 71', 3.4, O) +
+        L('M36 60 L35 70 M31 71 L38 71 M46 60 L47 70 M43 71 L50 71', 1.8, '#e89830') +
+        // corps rond bombé brun-bronze à reflets cuivrés et aile galbée
+        P('M25 48 C24 36 33 33 44 34 C54 35 58 43 56 52 C53 61 42 63 32 61 C26 59 25 54 25 48Z', '#6b4428', 2.4) +
+        F('M29 55 Q41 63 53 55 Q48 61 38 61 Q32 60 29 55Z', '#462a16', 0.6) +
+        P('M29 44 Q40 38 51 45 Q47 55 32 54 Q28 50 29 44Z', '#8c5630', 1.9) +
+        L('M33 46 Q40 49 47 46 M34 50.5 Q40 53 46 50', 1.3, '#d89b4e') +
+        // cou nu bleu-gris bleuté, caroncules rouge vif et pendeloque sur le bec
+        P('M49 44 C47 34 50 23 56 21 C62 21 63 29 59 36 L57 44Z', '#7f90a4', 2.2) +
+        C(57, 24, 6.2, '#96aac0', 2.1) +
+        // barbillons caronculés rouge écarlate
+        C(55.5, 34, 2.4, '#e03628', 1.4) +
+        C(57.5, 37.5, 2.6, '#e03628', 1.4) +
+        C(59.5, 33, 2.2, '#e03628', 1.4) +
+        // bec doré et pendeloque (caroncule frontale) qui retombe devant le bec
+        P('M62 24 L69.5 27 L62 29.5Z', '#f2a830', 1.8) +
+        P('M61 23 Q66 23 65.5 31 Q63 31 61.5 26Z', '#e03628', 1.4) +
+        eye(57.5, 22.5) +
+        HL(36, 41, 4.5, 1.8, -14, 0.35),
 });

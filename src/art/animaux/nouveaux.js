@@ -1,28 +1,33 @@
 // 1.35 : six animaux de plus. Même cadre que les autres (80 × 80, ombre vers y = 72).
 import { C, E, F, FC, FE, HL, L, P, SHADOW, animals } from '../kit.js';
-import { leg, eye } from '../animals.js';
+import { eye } from '../animals.js';
 
 const O = '#3a2618';
 
-// ---- le pigeon biset : gris bleuté, cou irisé, deux barres noires sur l'aile ----
+// ---- le pigeon biset : plumage gris bleuté lustré, cou irisé émeraude-améthyste, aile barrée de noir et pattes corail ----
 animals.pigeon = () =>
-    SHADOW(40, 72, 16, 3) +
-    leg('M36 60 L35 69 M32 70 L38 70', '#e87a8a') +
-    leg('M45 60 L46 69 M43 70 L49 70', '#e87a8a') +
-    P('M16 48 L8 58 L22 56Z', '#7a8696', 2) +
-    P('M14 50 Q14 38 28 36 Q36 36 42 38 Q56 38 58 48 Q56 62 38 63 Q20 63 14 50Z', '#9aa6b8') +
-    F('M22 54 Q34 62 50 56 Q42 60 30 60 Q24 58 22 54Z', '#c4cbd6', 0.9) +
-    P('M24 44 Q34 40 44 46 Q38 56 26 54Z', '#a9b4c4', 1.8) +
-    L('M27 44 L32 53 M33 42 L38 52', 2.2, '#4a5260') +
-    P('M44 38 Q46 28 54 26 Q62 26 62 34 Q62 40 56 44Z', '#8794a8') +
-    FE(54, 40, 7, 3.4, '#6aa88a', 0.85, 30) +
-    FE(51, 43, 5, 2.4, '#b878c0', 0.7, 20) +
-    P('M60 30 L68 32 L61 35Z', '#e8d8c0', 1.8) +
-    C(61, 30, 1.2, '#f2f2f2', 0) +
-    eye(57, 29) +
-    FC(57, 28, 3.4, '#f6a23a', 0) +
-    eye(57, 29) +
-    HL(24, 42, 5, 2, -10, 0.5);
+    SHADOW(40, 72, 18, 3.2) +
+    // pattes fines rose corail
+    L('M35 60 L34 70 M30 71 L37 71 M44 60 L45 70 M42 71 L49 71', 2.6, O) +
+    L('M35 60 L34 70 M30 71 L37 71 M44 60 L45 70 M42 71 L49 71', 1.3, '#e87886') +
+    // queue fuselée bordée de gris anthracite
+    P('M17 48 L6 59 L22 57Z', '#626d7d', 2) +
+    L('M10 56 L17 54', 2, '#3a404c') +
+    // corps dodu élancé gris bleuté avec poitrail bombé
+    P('M14 50 C14 37 25 35 39 36 C45 36 47 26 54 25 C62 24 64 32 61 38 C59 42 58 50 53 56 C46 63 26 64 14 50Z', '#9aa8bc', 2.4) +
+    F('M22 55 Q35 63 51 56 Q44 61 32 61 Q25 60 22 55Z', '#c8d2de', 0.85) +
+    // col irisé émeraude et améthyste
+    FE(53, 39, 7.2, 3.6, '#52a684', 0.88, 28) +
+    FE(50, 42.5, 5.6, 2.5, '#b674c4', 0.78, 18) +
+    // aile galbée claire aux deux barres noires emblématiques
+    P('M21 44 Q33 38 46 46 Q41 56 25 55 Q20 51 21 44Z', '#b4bfd0', 1.9) +
+    L('M26 44 L31 53.5 M33 42.5 L38 52.5', 2.3, '#3c4350') +
+    // bec fin à cire blanche et œil cerclé d'ambre
+    P('M61 30 L69 32.5 L61 35Z', '#5a6270', 1.8) +
+    C(62, 30.5, 1.5, '#fffaf0', 1) +
+    C(57, 29.5, 3, '#f6a83a', 1) +
+    eye(57, 29.5) +
+    HL(26, 42, 5, 1.8, -12, 0.5);
 
 // ---- la pintade : plumage gris-indigo perlé de blanc, aile galbée, tête bleutée à casque corné et barbillons rouges ----
 animals.guinea = () =>
@@ -66,32 +71,41 @@ animals.guinea = () =>
     eye(59, 21.5) +
     HL(27, 40, 5, 1.8, -12, 0.4);
 
-// ---- le faisan : plumage cuivré moucheté, tête verte, joue rouge, collier blanc, longue queue barrée ----
+// ---- le faisan : longue queue barrée fauve-or, plumage cuivré écaillé, tête vert émeraude, joue écarlate et collier blanc ----
 animals.pheasant = () =>
-    SHADOW(40, 72, 20, 3) +
-    P('M18 52 Q4 54 0 66 Q12 62 24 58Z', '#b8662a', 2) +
-    L('M6 62 L12 55 M10 64 L16 57', 1.2, '#6a3a1a') +
-    leg('M36 62 L35 70 M32 71 L38 71', '#a89878') +
-    leg('M46 62 L47 70 M44 71 L50 71', '#a89878') +
-    P('M14 52 Q12 40 28 38 Q38 36 46 40 Q58 42 58 54 Q54 64 36 64 Q18 64 14 52Z', '#c8742a') +
+    SHADOW(40, 72, 21, 3.2) +
+    // longue queue effilée barrée typique du faisan de Colchide
+    P('M21 51 Q7 52 -1 66 Q11 63 26 57Z', '#c97832', 2.2) +
+    L('M4 62 L9 57 M9 61 L14 55 M14 59 L19 54', 1.3, '#5c3014') +
+    // pattes fines élancées
+    L('M36 61 L35 70 M31 71 L38 71 M45 61 L46 70 M43 71 L50 71', 2.6, O) +
+    L('M36 61 L35 70 M31 71 L38 71 M45 61 L46 70 M43 71 L50 71', 1.3, '#b89f78') +
+    // corps galbé cuivré-acajou au poitrail chatoyant
+    P('M15 51 C14 39 25 36 39 37 C51 38 58 43 58 53 C56 62 44 64 31 63 C20 62 15 57 15 51Z', '#cf782c', 2.4) +
+    F('M22 57 Q36 64 52 57 Q44 62 32 62 Q25 61 22 57Z', '#8a4216', 0.65) +
+    // aile galbée dorée ornée d'écailles brunes
+    P('M21 44 Q33 38 46 46 Q41 56 26 55 Q20 51 21 44Z', '#dfa04c', 1.9) +
     [
-        [24, 46],
-        [32, 44],
-        [40, 46],
-        [28, 54],
-        [36, 56],
-        [44, 52],
-        [20, 52],
+        [26, 46],
+        [33, 44],
+        [40, 47],
+        [29, 51],
+        [36, 52],
+        [48, 52],
+        [52, 48],
     ]
-        .map(([x, y]) => FE(x, y, 2.2, 1.6, '#6a3a1a', 0.9, 20))
+        .map(([x, y]) => FE(x, y, 2.2, 1.3, '#6b3614', 0.88, 18))
         .join('') +
-    F('M24 58 Q36 64 50 58 Q42 61 32 61 Q27 60 24 58Z', '#8a4a1a', 0.9) +
-    P('M44 42 Q46 30 52 26 Q60 24 62 32 Q62 38 56 44Z', '#2f7a58') +
-    L('M46 42 Q54 46 60 42', 3, '#fffaf0') +
-    E(60, 30, 4, 3.4, '#e2412f', 0, 1.6) +
-    P('M62 30 L68 32 L62 35Z', '#e8d8a0', 1.8) +
-    eye(58, 28) +
-    HL(24, 44, 6, 2, -10, 0.45);
+    // cou et tête vert-émeraude lustré + collier blanc net
+    P('M44 43 Q46 30 52 25 Q60 23 62 31 Q62 38 56 44Z', '#226b50', 2.2) +
+    P('M52 25 Q54 21 57 24Z', '#1b5842', 1.2) +
+    L('M45.5 42 Q52.5 46.5 59.5 42', 3.4, '#fffaf0') +
+    // joue caronculée rouge vif, bec clair et œil doré
+    E(59.5, 30, 4.4, 3.4, '#e23a2c', -6, 1.5) +
+    P('M62.5 29.5 L70 32 L62.5 35Z', '#ead89e', 1.8) +
+    C(58, 28.5, 2.4, '#f6c848', 0.9) +
+    eye(58, 28.5) +
+    HL(27, 43, 5, 1.8, -12, 0.45);
 
 // ---- l'autruche : corps noir lustré à panaches blancs, long cou gracieux, regard malicieux à grands cils et longues jambes ----
 animals.ostrich = () =>
@@ -126,47 +140,51 @@ animals.ostrich = () =>
     L('M56 5 Q57 2 59 1 M59 4.5 Q61 1.5 63 1', 1.3, '#2d2f38') +
     HL(27, 35, 5, 1.8, -12, 0.32);
 
-// ---- la chèvre angora : toute en boucles blanches, petites cornes, barbiche ; coat 1 = longue, 2 = frisée ----
-const MH = '#fbf7ee',
-    MHD = '#d8cdb2';
-const cloud = (pts, r, w = 2) => pts.map(([x, y, rr]) => C(x, y, rr || r, MH, w)).join('') + pts.map(([x, y, rr]) => FC(x, y, (rr || r) - 0.6, MH)).join('');
+// ---- la chèvre angora : toison mohair soyeuse en boucles crème, cornes ivoire, oreilles tombantes et barbiche ; coat 1 = longue, 2 = frisée ----
+const MH = '#fcf8ef',
+    MHD = '#ddd0b6';
+const cloud = (pts, r, w = 2.1) => pts.map(([x, y, rr]) => C(x, y, rr || r, MH, w)).join('') + pts.map(([x, y, rr]) => FC(x, y, (rr || r) - 0.7, MH)).join('');
 animals.mohairGoat = (o = {}) => {
     const long = o.coat === 1,
         curly = o.coat === 2;
     const body = [
-        [22, 46],
-        [28, 40],
-        [36, 38],
-        [45, 40],
-        [52, 45],
+        [21, 46],
+        [27, 39.5],
+        [36, 37.5],
+        [45, 39.5],
+        [52, 44.5],
         [52, 52],
-        [44, 56],
-        [34, 57],
-        [26, 55],
-        [21, 51],
-        [36, 47, 12],
+        [44, 56.5],
+        [34, 57.5],
+        [25, 55.5],
+        [20, 51],
+        [36, 47, 12.5],
     ];
     const skirt = long
         ? [
-              [24, 60, 3.2, 7.5],
-              [32, 61, 3.2, 8.5],
-              [41, 61, 3.2, 8.5],
-              [49, 59, 3.2, 7],
+              [23, 60, 3.4, 7.8],
+              [31, 61.5, 3.4, 8.6],
+              [40, 61.5, 3.4, 8.6],
+              [49, 59.5, 3.4, 7.2],
           ]
               .map(([x, y, rx, ry]) => E(x, y, rx, ry, MH, 0, 2))
               .join('')
         : '';
     return (
-        SHADOW(38, 73, 22, 3.4) +
-        L('M27 56 L27 70 M33 58 L33 70 M45 58 L45 70 M51 56 L51 70', 5, O) +
-        L('M27 56 L27 70 M33 58 L33 70 M45 58 L45 70 M51 56 L51 70', 2.6, MH) +
-        L('M25.5 70.5 L29 70.5 M31.5 70.5 L35 70.5 M43.5 70.5 L47 70.5 M49.5 70.5 L53 70.5', 3, '#8a6a4a') +
+        SHADOW(38, 73, 23, 3.4) +
+        // pattes fines (arrière-plan crème ombré) et petits sabots beiges
+        L('M26 56 L26 70 M44 57 L44 70', 5.2, O) +
+        L('M26 56 L26 70 M44 57 L44 70', 2.6, MHD) +
+        L('M33 57 L33 70 M51 56 L51 70', 5.4, O) +
+        L('M33 57 L33 70 M51 56 L51 70', 2.8, MH) +
+        L('M24 70.5 L28.5 70.5 M31 70.5 L35.5 70.5 M42 70.5 L46.5 70.5 M49 70.5 L53.5 70.5', 3.2, '#6b4e34') +
         skirt +
-        P('M48 44 C50 38 54 34 58 32 L64 38 C62 44 60 50 58 54Z', MH, 2) +
-        cloud([[16, 46, 4]], 4) +
-        cloud(body, 7) +
-        FE(36, 54, 14, 3.4, MHD, 0.5) +
-        HL(30, 43, 5, 2, -10, 0.7) +
+        P('M47 45 C49 38 54 34 58 32 L64 38 C62 44 60 50 57 54Z', MH, 2.2) +
+        cloud([[15.5, 45.5, 4.2]], 4.2) +
+        cloud(body, 7.4) +
+        F('M21 53 Q35 61 51 53 Q44 58 34 58 Q25 58 21 53Z', MHD, 0.55) +
+        HL(30, 42, 5.5, 2, -10, 0.72) +
+        // mèches soyeuses ondulées de mohair
         (curly
             ? [
                   [25, 46],
@@ -177,9 +195,9 @@ animals.mohairGoat = (o = {}) => {
                   [39, 52],
                   [46, 52],
               ]
-                  .map(([x, y]) => C(x, y, 2.4, 'none', 1.1))
+                  .map(([x, y]) => C(x, y, 2.5, 'none', 1.1))
                   .join('')
-            : '') +
+            : L('M25 46 Q29 50 33 46 M35 44 Q39 48 43 44 M42 51 Q46 54 50 50 M27 52 Q31 55 35 52', 1.3, MHD)) +
         (long
             ? cloud(
                   [
@@ -187,26 +205,29 @@ animals.mohairGoat = (o = {}) => {
                       [55, 46],
                       [52, 50],
                   ],
-                  3.6,
+                  3.8,
               )
             : '') +
-        // la tête : museau court, barbiche, deux cornes en arrière
-        L('M58 28 Q52 20 46 22 M63 27 Q60 18 54 16', 4.2) +
-        L('M58 28 Q52 20 46 22 M63 27 Q60 18 54 16', 2, '#e8d8b8') +
-        E(63, 33, 8, 7, MH, -15, 2) +
-        E(70, 37, 4.6, 4, MHD, -15, 2) +
-        FC(72, 36, 0.9, O) +
-        L('M69 39.5 Q71 40.5 73 39', 1.1) +
-        P('M68 41 Q70 49 66 51 Q64 46 65 41Z', MH, 1.6) +
-        P('M56 31 Q50 31 50 37 Q56 38 59 34Z', MH, 1.8) +
+        // cornes striées recourbées vers l'arrière
+        L('M58 28 Q51 19 44 21 M63 27 Q59 17 52 15', 4.4, O) +
+        L('M58 28 Q51 19 44 21 M63 27 Q59 17 52 15', 2.2, '#ebd9b2') +
+        // tête douce, museau beige, barbiche soyeuse et oreille tombante doublée de rose
+        E(63, 33, 8.2, 7.2, MH, -14, 2.2) +
+        E(70.2, 37, 4.8, 4, '#ede0c6', -14, 2) +
+        FC(72, 36, 0.95, O) +
+        L('M69 39.4 Q71 40.8 73.2 39.2', 1.1, O) +
+        P('M67.5 41 Q70 50 65.5 52 Q63.5 47 64.5 41Z', MH, 1.7) +
+        P('M56 31 Q49 32 49.5 39 Q55.5 39 59 35Z', MH, 1.9) +
+        FE(54.2, 35.4, 2.4, 1.2, '#f4b4bc', 0.75, -18) +
         cloud(
             [
-                [60, 27, 3],
-                [64, 26, 3.4],
+                [59.5, 27, 3.2],
+                [64, 26, 3.6],
             ],
-            3.2,
+            3.4,
             1.8,
         ) +
+        FE(65.5, 36.2, 2.2, 1.2, '#f29ea6', 0.45) +
         eye(64, 32)
     );
 };

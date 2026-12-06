@@ -9,12 +9,15 @@ const PINK = '#f2a0a0',
     PAPER = '#f2e6d0';
 
 // ======================= la brebis laitière =======================
-// le mouton, tête et pattes brunes, une clochette au cou
+// le mouton à tête et pattes châtain chaud, muni d'un collier rouge et d'une clochette de laiton
 animals.ewe = (o = {}) =>
-    animals.sheep(o).replace(/#4a3b35/g, '#a8693a') +
-    L('M53 46 Q58 52 64 48', 2.4, '#8e2c22') +
-    P('M56 50 L62 50 L63 56 L55 56Z', '#e2a548', 1.8) +
-    FC(59, 57, 1.2, '#3a2618');
+    animals.sheep(o).replace(/#4a3b35/g, '#a8693a').replace(/#342824/g, '#7a4a24') +
+    // collier de cuir rouge à boucle dorée et clochette de laiton galbée
+    L('M51 47 Q57 53 64 49', 3.4, '#3a2618') +
+    L('M51 47 Q57 53 64 49', 2, '#b8322a') +
+    P('M55.5 50.5 L61.5 50.5 L63 57.5 Q58.5 59 54 57.5Z', '#ecc04a', 1.8) +
+    HL(57.2, 53.6, 1, 2, 0, 0.55) +
+    C(58.5, 58.6, 1.5, '#6b4218', 1);
 
 // ======================= les produits bruts =======================
 // une pièce posée sur un papier de boucher

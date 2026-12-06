@@ -3,7 +3,7 @@
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, animals, items, ui, people, BLD, KINDS } from '../kit.js';
 import { house2 } from '../buildings2.js';
 import { scaffold, grey, greyD, subAny } from '../buildings.js';
-import { leg, eye } from '../animals.js';
+import { eye } from '../animals.js';
 import { milkB } from '../items2.js';
 import { bust, face } from '../people.js';
 import { palmFrond } from './oasis.js';
@@ -135,61 +135,76 @@ animals.zebu = (o = {}) => {
 };
 
 // ======================= le mouton barbarin =======================
-// toison crème, tête et pattes fauves, la grosse queue plate qui pend ; coat 1 = longue, 2 = frisée ; horns 1 sans, 2 longues, 3 en lyre
-const MB = '#f4ead6',
-    MBD = '#d8c8a8',
-    MBH = '#b8743a',
-    MBHD = '#8a5226';
+// toison crème en nuage épais, tête et pattes fauves, grosse queue plate, cornes courbes ; coat 1 = longue, 2 = frisée ; horns 1 sans, 2 longues, 3 en lyre
+const MB = '#f6eedc',
+    MBD = '#dccba8',
+    MBH = '#be763c',
+    MBHD = '#8a4e22';
 animals.barbarySheep = (o = {}) => {
     const long = o.coat === 1,
         curly = o.coat === 2;
     const h = o.horns || 0;
-    const horn = d => L(d, 4) + L(d, 1.9, '#e8d6aa');
+    const horn = d => L(d, 4.2, O) + L(d, 2, '#f0deb2');
     const horns =
         h === 1
             ? ''
             : h === 2
-              ? horn('M58 30 Q50 24 52 16 Q56 12 60 16')
+              ? horn('M58 30 Q49 24 51 15 Q56 11 60 15')
               : h === 3
-                ? horn('M58 30 Q52 22 56 16 Q62 12 64 20 M66 28 Q72 22 74 16')
-                : horn('M58 30 Q52 28 52 22 Q53 17 58 18 Q61 20 59 24');
+                ? horn('M58 30 Q51 22 55 15 Q62 11 64 19 M66 28 Q73 21 75 15')
+                : horn('M58 30 Q51 28 51 21 Q53 16 58 18 Q61 20 59 24');
     const fleece = [
         [22, 40],
-        [30, 36],
-        [38, 35],
-        [46, 37],
-        [52, 42],
+        [30, 35.5],
+        [39, 34.5],
+        [47, 37],
+        [53, 43],
         [20, 50],
-        [30, 52],
-        [42, 52],
-        [50, 50],
+        [29, 53],
+        [40, 53],
+        [49, 51],
         [36, 44],
     ];
     return (
         SHADOW(40, 74, 24, 3.4) +
-        leg('M26 56 L26 71', MBH) +
-        leg('M33 58 L33 71', MBH) +
-        leg('M46 58 L46 71', MBH) +
-        leg('M52 56 L52 71', MBH) +
-        L('M23 71 L29 71 M30 71 L36 71 M43 71 L49 71 M49 71 L55 71', 3, O) +
-        // la grosse queue : un coussin de gras qui pend derrière
-        P('M18 42 Q8 44 8 56 Q8 64 15 64 Q21 62 20 54 Q20 48 22 46Z', MBD, 2.2) +
-        F('M10 56 Q12 62 16 62 Q14 58 12 54Z', '#fff', 0.5) +
-        // le corps laineux : un nuage de boucles, contour d'un seul tenant
-        fleece.map(([x, y]) => C(x, y + (long ? 3 : 0), 7.4, MB, 2.4)).join('') +
-        fleece.map(([x, y]) => FC(x, y + (long ? 3 : 0), 6.2, MB)).join('') +
+        // pattes fauves avec arrière-plan ombré et sabots sombres
+        L('M25 56 L25 70 M45 57 L45 70', 5.8, O) +
+        L('M25 56 L25 70 M45 57 L45 70', 2.8, MBHD) +
+        L('M32 57 L32 70 M52 56 L52 70', 6, O) +
+        L('M32 57 L32 70 M52 56 L52 70', 3, MBH) +
+        L('M22.5 71 L28 71 M29.5 71 L35 71 M42.5 71 L48 71 M49.5 71 L55 71', 3.2, '#322014') +
+        // grosse queue plate caractéristique du mouton barbarin
+        P('M18 42 Q7 44 7 56 Q8 65 15 64 Q22 62 21 54 Q21 48 23 45Z', MBD, 2.2) +
+        F('M10 54 Q11 61 16 61 Q15 56 12 52Z', '#fff9ec', 0.6) +
+        // toison épaisse en nuage sans coutures internes
+        fleece.map(([x, y]) => C(x, y + (long ? 2.5 : 0), 7.8, MB, 2.4)).join('') +
+        FE(36, 44 + (long ? 2.5 : 0), 15.5, 10, MB) +
+        fleece.map(([x, y]) => FC(x, y + (long ? 2.5 : 0), 6.8, MB)).join('') +
+        F('M21 53 Q35 60 50 53 Q44 58 34 58 Q25 57 21 53Z', MBD, 0.55) +
         (long ? L('M18 60 Q22 66 26 62 Q30 67 34 62 Q38 67 42 62 Q46 67 50 61', 2, MBD) : '') +
-        (curly ? fleece.map(([x, y]) => C(x, y, 2.2, 'none', 1)).join('') : '') +
-        HL(30, 36, 6, 2, -10, 0.5) +
-        // la tête fauve, longue, oreilles tombantes
+        (curly
+            ? [
+                  [26, 42],
+                  [35, 39],
+                  [44, 42],
+                  [31, 49],
+                  [42, 49],
+              ]
+                  .map(([x, y]) => C(x, y, 2.3, 'none', 1.1))
+                  .join('')
+            : L('M28 42 Q32 45 36 42 M38 47 Q42 50 46 47', 1.2, MBD)) +
+        HL(30, 36, 6, 2, -10, 0.55) +
+        // tête fauve allongée, oreille tombante, cornes, toupet de laine et œil doux en [65, 34]
         horns +
-        P('M54 32 Q60 24 68 28 Q76 34 74 42 Q72 48 66 46 Q58 44 56 38Z', MBH, 2.2) +
-        FE(70, 42, 4.4, 3.2, MBHD, 0.6) +
-        FC(72.6, 41.2, 0.9, O) +
-        L('M70 44.6 Q72 45.6 74 44.4', 1) +
-        P('M58 32 Q50 34 50 42 Q55 40 59 36Z', MBHD, 1.6) +
-        C(61, 28, 3, MB, 1.6) +
-        C(65, 26.5, 3, MB, 1.6) +
+        P('M54 33 C56 24 65 24 71 29 C76 34 76 43 71 46 C65 48 58 45 55 39Z', MBH, 2.3) +
+        FE(70, 42.2, 4.4, 3.2, MBHD, 0.55) +
+        FC(72.6, 41.2, 0.95, O) +
+        L('M69.5 44.6 Q71.8 45.8 74 44.2', 1.1, O) +
+        P('M58 32 Q49 34 50 42 Q55 40 59 36Z', MBHD, 1.8) +
+        C(60.5, 27.5, 3.2, MB, 1.6) +
+        C(65, 26, 3.4, MB, 1.6) +
+        FC(62.5, 27, 2.8, MB) +
+        FE(66, 38, 2.2, 1.2, '#f08e7c', 0.4) +
         eye(65, 34)
     );
 };

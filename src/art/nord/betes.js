@@ -104,45 +104,47 @@ animals.muskox = (o = {}) => {
 };
 
 // ======================= le lagopède =======================
-// la perdrix des neiges : ronde, pattes emplumées, sourcil rouge ; robe blanche d'hiver ou brune d'été selon la vraie saison (o.summer force l'une ou l'autre)
+// la perdrix des neiges : ronde et duveteuse, pattes raquettes emplumées, trait noir à l'œil et sourcil rouge ; hiver/été selon saison ou o.summer
 animals.ptarmigan = (o = {}) => {
     const m = new Date().getMonth();
     const summer = o.summer !== undefined ? !!o.summer : m >= 3 && m <= 8;
-    const b = summer ? '#a9824f' : '#fbfcfd',
-        bd = summer ? '#7a5a34' : '#d6e0ea',
-        bl = summer ? '#c7a674' : '#ffffff';
+    const b = summer ? '#b48a52' : '#fcfdfe',
+        bd = summer ? '#825e32' : '#d2e0ec',
+        bl = summer ? '#d6b682' : '#ffffff';
     return (
-        SHADOW(38, 72, 20, 3) +
-        // les pattes emplumées : de petites moufles
-        E(32, 66, 4.6, 5.6, bl, 0, 1.8) +
-        E(46, 66, 4.6, 5.6, bl, 0, 1.8) +
-        L('M28 71 L27 74 M32 71 L32 74 M36 71 L37 74', 1.4) +
-        L('M42 71 L41 74 M46 71 L46 74 M50 71 L51 74', 1.4) +
-        // la queue courte, bordée de noir
-        P('M15 42 Q8 38 7 46 Q10 54 20 54Z', '#2a2622', 1.8) +
-        P('M16 41 Q10 40 10 45 Q12 50 19 51Z', bd, 0) +
-        // le corps rond
-        P('M14 46 Q14 28 36 28 Q58 28 58 46 Q58 64 36 64 Q14 64 14 46Z', b) +
-        F('M18 54 Q36 66 56 52 Q50 60 36 62 Q22 62 18 54Z', bd, 0.7) +
-        // l'aile repliée
-        P('M20 42 Q34 34 46 40 Q42 54 28 54 Q20 52 20 42Z', bd, 1.8) +
+        SHADOW(38, 72, 20, 3.2) +
+        // pattes-raquettes bien emplumées typiques du lagopède
+        P('M27 61 Q26 70 31 71 L36 71 Q38 66 36 60Z', bl, 1.9) +
+        P('M41 61 Q40 70 45 71 L50 71 Q52 66 50 60Z', bl, 1.9) +
+        L('M27 72 L36 72 M41 72 L50 72', 2.2, '#4a4642') +
+        // queue courte bordée de noir profond
+        P('M15 43 Q6 39 6 48 Q10 56 21 55Z', '#282624', 2) +
+        P('M16 42 Q10 42 10 47 Q12 51 19 52Z', bd, 0) +
+        // corps tout rond duveteux de perdrix des neiges
+        P('M14 47 C13 31 25 27 39 28 C53 29 59 38 58 48 C57 60 45 64 33 63 C20 62 14 56 14 47Z', b, 2.4) +
+        F('M18 53 Q35 64 54 53 Q48 61 34 62 Q22 61 18 53Z', bd, 0.72) +
+        // aile repliée à plumes écaillées douces
+        P('M20 43 Q33 35 47 41 Q43 54 27 54 Q19 51 20 43Z', summer ? '#966d3c' : '#edf4fa', 1.9) +
         (summer
             ? [
                   [26, 46],
                   [34, 44],
                   [40, 48],
                   [30, 51],
+                  [24, 51],
               ]
-                  .map(([x, y]) => FC(x, y, 1.2, '#6a4a28'))
+                  .map(([x, y]) => FE(x, y, 2, 1.2, '#5c3c1e', 0.85, -12))
                   .join('')
-            : L('M26 46 Q34 42 42 46 M26 50 Q34 47 40 50', 1, 'rgba(120,150,180,.55)')) +
-        HL(30, 36, 6, 2.2, -12, 0.55) +
-        // la tête, le sourcil rouge, le bec noir
-        P('M48 40 Q46 26 56 24 Q66 24 66 34 Q66 42 58 44 Q52 44 48 40Z', b) +
-        FE(58, 25.4, 5, 2.6, '#d83a2c', 0.95) +
-        P('M64 31 L72 34 L64 37Z', '#2a2622', 1.4) +
-        eye(60, 32) +
-        HL(55, 27, 3, 1.2, -10, 0.5)
+            : L('M25 45 Q33 48 42 45 M26 50 Q33 52 40 49', 1.3, '#adc4d8')) +
+        HL(30, 35, 6, 2.2, -12, 0.55) +
+        // tête ronde, trait noir du bec à l'œil (lore) et caroncule sourcilière rouge vif
+        P('M47 40 C46 27 53 23 60 24 C66 25 68 33 66 40 C63 44 54 45 47 40Z', b, 2.3) +
+        P('M55 25 Q59 22 63 25 Q60 28 55 26Z', '#dc3428', 1.2) +
+        L('M59 32 L66 33', 2.4, '#282624') +
+        P('M65 31 L73 34 L65 37Z', '#2a2624', 1.8) +
+        eye(60, 31.6) +
+        FE(59.5, 36, 2.2, 1.2, '#f29898', 0.35) +
+        HL(55, 27.5, 2.6, 1.1, -12, 0.5)
     );
 };
 
