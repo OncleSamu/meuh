@@ -92,24 +92,6 @@ Object.assign(items, {
             .map(([x, y]) => P(`M${x - 3.5} ${y + 2} L${x} ${y - 3.5} L${x + 3.5} ${y + 2}Z`, '#9c6c42', 1.1))
             .join(''),
 
-    espelette: () => {
-        const chili = (x, y, rot, col) =>
-            `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-            L('M0 -11 L0 -15', 2, '#468c32') +
-            P('M-4.6 -10 C-7 1 -4 11 2 16 C6 10 8 -1 4.6 -10 Q0 -12.5 -4.6 -10Z', col, 1.9) +
-            F('M1 -10 C5.5 -6 7 4 2.5 14 C1 15 0 15 -0.5 14 C3.5 7 4 -3 1 -10Z', '#961218', 0.45) +
-            HL(-2, -3, 1.4, 5.2, 8, 0.58) +
-            `</g>`;
-        return (
-            SHADOW(32, 58, 21, 3) +
-            // corde basque reliant les trois piments d'Espelette
-            L('M24 22 Q32 10 40 22 M32 14 L32 23', 2, '#d6b478') +
-            chili(20, 38, 22, '#df2224') +
-            chili(44, 38, -22, '#d21c1e') +
-            chili(32, 41, 0, '#ef322c')
-        );
-    },
-
     barley: () =>
         SHADOW(32, 57, 19, 3) +
         L('M27 53 L19 28 M30 53 L26 22 M32 53 L32 19 M34 53 L38 22 M37 53 L45 28', 2.1, '#c4a64c') +
