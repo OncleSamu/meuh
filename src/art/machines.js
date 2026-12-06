@@ -63,29 +63,62 @@ Object.assign(machines, {
         R(10, 26, 44, 5, 2, '#d9a441', 2) +
         P('M40 24 L56 22 L54 27 Z', '#e8c38c', 2),
     dairy: () =>
-        SHADOW(32, 60, 24, 3) +
-        R(29, 4, 6, 18, 2, '#a8693a') +
-        E(32, 22, 14, 4.5, '#c08b52') +
-        P('M18 23 L46 23 L50 57 L14 57Z', '#d8b779') +
-        L('M17 33 L47 33 M15.5 47 L48.5 47', 3.5, '#8a8f98') +
-        E(32, 22, 14, 4.5, '#c08b52') +
-        F('M21 26 L25 26 L23 54 L18 54Z', '#fff', 0.35) +
-        C(51, 52, 9, '#f2c14e', 2.2) +
-        FC(51, 52, 4, '#d9a441', 0.7),
+        SHADOW(32, 60, 27, 3) +
+        // pot à lait en fer blanc à gauche derrière
+        P('M6 56 L7 34 L10 29 L10 24 L18 24 L18 29 L21 34 L22 56Z', '#d4dce4', 2) +
+        R(9, 21.5, 10, 3.2, 1.2, '#b6c2cc', 1.6) +
+        L('M7 36 L21 36', 1.2, '#8d99a6') +
+        HL(10.5, 42, 1.4, 6, 0, 0.65) +
+        // baratte à beurre en douelles de chêne cerclées
+        R(27.5, 5, 5, 17, 1.5, '#a8693a', 2) +
+        R(24, 4, 12, 3.5, 1.5, '#8b5a2b', 1.8) +
+        P('M17 22 L43 22 L46 57 Q30 60 14 57Z', '#dfb87c', 2.4) +
+        F('M35 23 L42 23 L45 56 L36 58Z', '#a87d44', 0.3) +
+        L('M24 24 L23 57 M30 24 L30 58 M36 24 L37 57', 1.1, '#a87d44') +
+        P('M16.2 31 Q30 34 43.8 31 L44.2 34.5 Q30 37.5 15.8 34.5Z', '#6c747e', 1.5) +
+        P('M15 46 Q30 49 45 46 L45.3 49.5 Q30 52.5 14.7 49.5Z', '#6c747e', 1.5) +
+        E(30, 22, 13.5, 4, '#c08b52', 0, 2.2) +
+        HL(21, 39, 1.6, 5.5, 5, 0.45) +
+        // meule de fromage doré et part entamée au premier plan droit
+        P('M40 46 L59 46 L59 56 Q49.5 59 40 56Z', '#e4a832', 2) +
+        E(49.5, 46, 9.5, 3.8, '#f6cc56', 0, 2) +
+        P('M49.5 46 L58 48 L58 55 L49.5 52Z', '#fff0a6', 1.4) +
+        FC(53.5, 51, 1.1, '#d99824') +
+        FC(56, 53, 0.85, '#d99824') +
+        // motte de beurre frais posée sur petite planchette devant
+        R(10, 54, 16, 4.5, 1.5, '#a8693a', 1.6) +
+        R(12, 49.5, 12, 5.5, 1.8, '#fff4b8', 1.6) +
+        HL(15, 51.2, 2.2, 0.8, 0, 0.6),
 });
 
 Object.assign(machines, {
     smokehouse: () =>
-        SHADOW(32, 60, 26, 3) +
-        R(38, 8, 8, 12, 1.5, '#8a8f98') +
-        L('M42 7 Q38 4 44 2', 2.2, '#c9d3dc') +
-        P('M8 58 L8 28 L32 12 L56 28 L56 58Z', '#8b5a2b') +
-        L('M8 38 L56 38 M8 48 L56 48', 1.6, '#5e3a1e') +
-        L('M4 30 L32 10 L60 30', 5) +
-        L('M4 30 L32 10 L60 30', 2.4, '#5e3a1e') +
-        R(22, 34, 20, 24, 2, '#3a2618') +
-        fishShape(32, 44, '#f2936f', 0.4, 90) +
-        L('M32 34 L32 38', 1.4, '#fff'),
+        SHADOW(32, 60, 27, 3) +
+        // fumée odorante de bois de hêtre sortant de la cheminée
+        L('M43 9 Q39 5 44 2 M47 10 Q51 6 47 2.5', 1.8, '#cbd4dc') +
+        // cheminée en pierre sur le versant droit
+        R(39, 10, 9, 14, 1.5, '#8a8f98', 2) +
+        R(37.5, 8.5, 12, 3.2, 1.2, '#696e76', 1.6) +
+        // cabane de fumage en madriers sombres sur soubassement de pierre
+        P('M9 58 L9 27 L32 12 L55 27 L55 58Z', '#8c5a2c', 2.4) +
+        R(8, 51, 48, 7, 1.8, '#8a8f98', 2) +
+        L('M9 34 L55 34 M9 41 L55 41 M9 48 L55 48', 1.3, '#5c3618') +
+        // toiture en bardeaux de bois débordante
+        P('M4 29 L32 10 L60 29 L56 32 L32 15.5 L8 32Z', '#5e381c', 2.2) +
+        L('M15 24 L49 24 M22 19 L42 19', 1.1, '#3a2210') +
+        // ouverture de fumage sombre avec braises douces en bas
+        R(18, 30, 28, 25, 2, '#2d1c12', 2.2) +
+        F('M21 54 Q26 48 32 50 Q38 48 43 54Z', '#e86820', 0.9) +
+        F('M26 54 Q32 49 38 54Z', '#ffcf48', 0.9) +
+        // barre de suspension en bois + poisson fumé doré + saucisse
+        L('M19 34 L45 34', 2, '#a8693a') +
+        L('M27 34 L27 37 M38 34 L38 37', 1.2, '#dfd4c0') +
+        fishShape(27, 43, '#e88a56', 0.36, 90) +
+        P('M36 37 Q41 37 41 42 Q41 47 36 47 Q35 42 36 37Z', '#a83c2a', 1.4) +
+        // volets bois ouverts sur les côtés
+        R(10, 30, 7, 22, 1.2, '#a8693a', 1.8) +
+        R(47, 30, 7, 22, 1.2, '#a8693a', 1.8) +
+        L('M12 37 L15 37 M12 45 L15 45 M49 37 L52 37 M49 45 L52 45', 1.1, '#6b3e1e'),
     tailor: () =>
         SHADOW(32, 60, 26, 3) +
         R(4, 50, 56, 8, 3, '#a8693a') +
@@ -96,35 +129,74 @@ Object.assign(machines, {
         F('M14 18 L18 18 L18 46 L14 46Z', '#fff', 0.35) +
         P('M24 50 L40 50 L38 44 L26 44Z', '#f6a5b5', 1.8),
     confectionery: () =>
-        SHADOW(32, 60, 26, 3) +
-        R(8, 30, 48, 28, 3, '#f6d6e8') +
-        P('M4 16 L60 16 L60 28 Q55 34 50 28 Q45 34 40 28 Q35 34 30 28 Q25 34 20 28 Q15 34 10 28 Q7 32 4 28Z', '#e8364b') +
-        F('M14 16 L22 16 L22 30 Q17 33 14 29Z', '#fff', 0.9) +
-        F('M30 16 L38 16 L38 29 Q34 33 30 29Z', '#fff', 0.9) +
-        F('M46 16 L54 16 L54 29 Q50 33 46 29Z', '#fff', 0.9) +
-        P('M4 16 L60 16 L60 28 Q55 34 50 28 Q45 34 40 28 Q35 34 30 28 Q25 34 20 28 Q15 34 10 28 Q7 32 4 28Z', 'none') +
-        R(16, 38, 32, 18, 4, '#e4f5ff') +
+        SHADOW(32, 60, 28, 3) +
+        // comptoir bois pastel mouluré de la confiserie
+        R(7, 41, 50, 17, 2.5, '#f6cadf', 2.4) +
+        R(11, 45, 42, 9, 1.8, '#fdebf3', 1.5) +
+        L('M7 42 L57 42', 2, '#e298b8') +
+        // montants soutenant l'auvent rayé rouge et blanc
+        R(8, 22, 4, 20, 1, '#f4e8dc', 1.8) +
+        R(52, 22, 4, 20, 1, '#f4e8dc', 1.8) +
+        // bonbonnières en verre remplies de bonbons multicolores posées sur le comptoir
+        R(14, 28, 12, 14, 4, '#e6f6ff', 1.8) +
+        R(16, 25.5, 8, 3, 1.2, '#e8364b', 1.5) +
+        R(38, 28, 12, 14, 4, '#e6f6ff', 1.8) +
+        R(40, 25.5, 8, 3, 1.2, '#5aa9e6', 1.5) +
         dots(
             [
-                [22, 48, '#e8364b'],
-                [29, 44, '#f2c14e'],
-                [36, 49, '#9bd35a'],
-                [42, 44, '#b58ad6'],
-                [26, 52, '#5aa9e6'],
+                [18, 38, '#e8364b'],
+                [22, 37, '#f2c14e'],
+                [20, 34, '#9bd35a'],
+                [42, 38, '#b58ad6'],
+                [46, 37, '#5aa9e6'],
+                [44, 34, '#f28ca8'],
             ],
-            2.6,
-        ),
+            2.1,
+        ) +
+        // pot central de sucettes tourbillon et sucre d'orge
+        R(28, 35, 8, 7, 1.8, '#fff7ec', 1.6) +
+        L('M30 35 L29 29 M34 35 L35 28', 1.5, '#fff') +
+        C(29, 27, 3.4, '#e8364b', 1.5) +
+        L('M27.5 27 Q29 25.2 30.5 27', 1.1, '#fff') +
+        C(35, 26.5, 3.2, '#5aa9e6', 1.5) +
+        L('M33.8 26.5 Q35 25 36.2 26.5', 1.1, '#fff') +
+        // store festonné rouge framboise et crème
+        P('M4 11 L60 11 L58 21 L6 21Z', '#e8364b', 2.2) +
+        [13, 27, 41].map(x => F(`M${x} 12 L${x + 8} 12 L${x + 8} 20.5 L${x} 20.5Z`, '#fffaf4')).join('') +
+        P('M4 11 L60 11 L58 21 L6 21Z', 'none', 2.2) +
+        [9.5, 18.5, 27.5, 36.5, 45.5, 54.5].map((x, k) => P(`M${x - 4.5} 21 a4.5 3.4 0 0 0 9 0Z`, k % 2 ? '#fffaf4' : '#e8364b', 1.6)).join('') +
+        // petit panneau sucre d'orge sur la façade
+        R(24, 47, 16, 5, 1.5, '#e8364b', 1.3) +
+        L('M27 49.5 L37 49.5', 1.3, '#fff'),
     icecream: () =>
-        SHADOW(32, 60, 26, 3) +
-        L('M32 30 L32 8', 3) +
-        P('M10 14 Q32 -4 54 14Z', '#f6a5b5') +
-        L('M21 7 L18 14 M32 5 L32 14 M43 7 L46 14', 1.4, '#fff') +
-        R(10, 30, 44, 22, 4, '#ffffff') +
-        L('M10 38 L54 38', 3, '#5aa9e6') +
-        C(20, 56, 4.5, '#3a3a3a', 2) +
-        C(44, 56, 4.5, '#3a3a3a', 2) +
-        C(26, 26, 5, '#ffe9a8', 1.8) +
-        C(37, 26, 5, '#f6a5b5', 1.8),
+        SHADOW(32, 60, 27, 3) +
+        // mât du parasol rayé rose et crème
+        L('M30 31 L30 9', 2.6, '#8b5a2b') +
+        P('M6 16 Q30 -1 54 16 Q46 19 38 15.5 Q30 19 22 15.5 Q14 19 6 16Z', '#f48aa4', 2.2) +
+        F('M22 15 Q30 5 38 15 Q30 18 22 15Z', '#fffaf2') +
+        L('M30 5 L30 16 M18 9 L14 16 M42 9 L46 16', 1.3, '#3a2618') +
+        C(30, 5.5, 2, '#f4c842', 1.4) +
+        // poignée de poussée en bois à gauche
+        L('M4 28 L10 34', 2.8, '#8b5a2b') +
+        C(4, 28, 2, '#c88c4a', 1.5) +
+        // cornets gaufrés et boules de glace exposées sur le chariot
+        P('M16 32 L21 32 L18.5 24Z', '#e4aa5a', 1.4) +
+        C(18.5, 23, 3.6, '#fff2b2', 1.6) +
+        C(27, 26.5, 4.4, '#f69ab2', 1.8) +
+        C(34.5, 26.5, 4.4, '#9ee0b8', 1.8) +
+        C(42, 27, 4, '#ffe696', 1.8) +
+        // vitrine réfrigérée et caisse du chariot vintage menthe et crème
+        R(10, 29, 42, 23, 4, '#fffaf2', 2.4) +
+        F('M11 38 L51 38 L51 51 Q51 51.5 48 51.5 L14 51.5 Q11 51.5 11 51Z', '#9cd8cc') +
+        L('M10 38 L52 38', 2.2, '#f48aa4') +
+        R(14, 31.5, 34, 5, 1.5, '#dff5fc', 1.4) +
+        // roues rétro à rayons
+        C(20, 54, 6.2, '#4a4e58', 2.2) +
+        C(20, 54, 3.4, '#fffaf2', 1.4) +
+        FC(20, 54, 1.2, '#e85a7a') +
+        C(43, 54, 6.2, '#4a4e58', 2.2) +
+        C(43, 54, 3.4, '#fffaf2', 1.4) +
+        FC(43, 54, 1.2, '#e85a7a'),
     soapworks: () =>
         SHADOW(32, 60, 27, 3) +
         // socle de briques et foyer doux
@@ -173,14 +245,32 @@ Object.assign(machines, {
 Object.assign(machines, {
     sawmill: () =>
         SHADOW(32, 60, 28, 3) +
-        P('M6 58 L6 30 L32 16 L58 30 L58 58Z', '#c08b52') +
-        L('M6 40 L58 40 M6 50 L58 50', 1.4, '#8b5a2b') +
-        R(4, 46, 56, 8, 2, '#a8693a') +
-        C(32, 40, 11, '#c9d3dc') +
-        [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a} 32 40)">${P('M32 27 L35 30 L32 31Z', '#8a8f98', 1)}</g>`).join('') +
-        C(32, 40, 3, '#8a8f98', 1.6) +
-        E(14, 50, 8, 4, '#a8693a', 0, 2) +
-        E(8, 50, 3, 4, '#e8c38c', 0, 1.6),
+        // abri charpenté ouvert en fond
+        R(7, 19, 4.5, 36, 1.2, '#7a4a2a', 2) +
+        R(52.5, 19, 4.5, 36, 1.2, '#7a4a2a', 2) +
+        P('M3 22 L32 8 L61 22 L57 25 L32 13 L7 25Z', '#9e442c', 2.2) +
+        // pile de planches fraîchement débitées à droite
+        R(41, 47, 17, 4, 1, '#e6c286', 1.6) +
+        R(42, 43, 16, 4, 1, '#d8aa66', 1.6) +
+        R(43, 39, 14, 4, 1, '#ebd09a', 1.6) +
+        // tas de sciure dorée sous le banc de scie
+        P('M18 58 Q28 49 38 58Z', '#f0cf88', 1.6) +
+        // banc de sciage en chêne solide
+        R(10, 44, 4, 14, 1, '#7a4a2a', 1.8) +
+        R(42, 44, 4, 14, 1, '#7a4a2a', 1.8) +
+        R(5, 39, 44, 6, 1.8, '#a8693a', 2.2) +
+        // lame circulaire en acier dentée dépassant du banc
+        C(28, 34, 11.5, '#cbd5de', 2) +
+        [0, 36, 72, 108, 144, 180, 216, 252, 288, 324]
+            .map(a => `<g transform="rotate(${a} 28 34)">${P('M27 20.5 L31 23 L27.5 24Z', '#8a949e', 1)}</g>`)
+            .join('') +
+        C(28, 34, 3.4, '#6d757e', 1.6) +
+        HL(24, 30, 2, 3.5, -25, 0.5) +
+        // grume de bois brut avancée sur le banc vers la lame
+        R(6, 33, 21, 9, 3, '#8b5a2b', 2) +
+        L('M10 36 L24 36 M11 39.5 L23 39.5', 1.1, '#5a3618') +
+        E(8, 37.5, 3.4, 4.4, '#e8c488', 0, 1.6) +
+        C(8, 37.5, 1.4, 'none', 1),
     forge: () =>
         SHADOW(32, 60, 28, 3) +
         // fumée de cheminée
@@ -274,13 +364,31 @@ Object.assign(machines, {
         L('M56 40 Q61 42 57 48', 2, '#3a2618') +
         HL(48, 43, 1.2, 3, 8, 0.55),
     pastaworks: () =>
-        SHADOW(32, 60, 26, 3) +
-        R(14, 22, 30, 26, 4, '#e8e1d2') +
-        R(18, 28, 22, 10, 2, '#8a8f98', 2) +
-        L('M44 30 L54 30 L54 18', 3) +
-        C(54, 16, 3, '#e2412f', 1.8) +
-        R(10, 48, 44, 10, 3, '#c08b52') +
-        [20, 26, 32, 38].map(x => L(`M${x} 38 Q${x + 1} 46 ${x - 1} 52`, 2.2, '#f7d374')).join(''),
+        SHADOW(32, 60, 28, 3) +
+        // séchoir à pâtes en bois à droite avec spaghettis dorés drapés
+        R(47, 13, 3.5, 36, 1, '#9e6234', 1.8) +
+        R(40, 14, 18, 3.5, 1.2, '#b87c44', 1.6) +
+        [43, 46, 51, 54].map(x => L(`M${x} 17.5 Q${x + 0.8} 26 ${x - 0.5} 34`, 1.9, '#f4cf62')).join('') +
+        // grand plan de travail en bois fariné
+        R(5, 47, 54, 11, 2.5, '#c48a4c', 2.4) +
+        FE(22, 52, 13, 3.2, '#fffaf0', 0.65) +
+        L('M8 54 L56 54', 1.1, '#8c5a28') +
+        // pâte fraîche dorée qui entre par le haut du laminoir
+        P('M12 10 L32 10 L30 22 L14 22Z', '#f6d67a', 1.8) +
+        // corps chromé du laminoir à pâtes italien avec manivelle rouge
+        R(8, 21, 28, 24, 3.5, '#d6dfe8', 2.4) +
+        F('M28 23 L35 23 L35 43 L28 43Z', '#94a2b0', 0.4) +
+        R(12, 26, 20, 9, 2, '#7d8792', 1.8) +
+        L('M14 29.5 L30 29.5', 1.4, '#eef5fa') +
+        HL(11, 32, 1.4, 6, 0, 0.55) +
+        // manivelle latérale à poignée vernie rouge
+        L('M36 28 L43 28 L43 18', 2.8, '#5a606c') +
+        R(41, 12, 4, 8, 2, '#d83838', 1.6) +
+        // rubans de tagliatelles dorées qui s'écoulent sur la planche farinée
+        [15, 19.5, 24, 28.5].map((x, k) => L(`M${x} 35 Q${x + (k % 2 ? 2 : -1.5)} 43 ${x + (k % 2 ? -1 : 1.5)} 51`, 2.6, '#f6cd52')).join('') +
+        // œuf frais et feuille de basilic sur le coin droit du plan
+        E(49, 46, 4.2, 3.2, '#f4dcb8', -12, 1.6) +
+        P('M52 46 Q56 41 60 44 Q57 48 52 46Z', '#58a83c', 1.3),
     dyeworks: () =>
         SHADOW(32, 60, 28, 3) +
         // portique en bois pour sécher les étoffes teintes
@@ -347,14 +455,33 @@ Object.assign(machines, {
         C(32, 9.5, 2.6, GOLD, 1.6),
     counter: () =>
         SHADOW(32, 60, 28, 3) +
-        R(8, 28, 48, 30, 3, '#f1d9a8') +
-        P('M4 30 L8 16 H56 L60 30Z', '#fff8e8') +
-        P('M8 16 H20 L18 30 H4Z M32 16 H44 L46 30 H34Z M56 16 H48 L50 30 H60Z', '#c8453a') +
-        R(12, 36, 14, 12, 2, '#bfe3ee', 2) +
-        R(40, 34, 12, 24, 2, '#8b5a2b', 2) +
-        R(26, 46, 12, 10, 2, '#a8693a', 2) +
-        E(32, 41, 6, 3.5, '#fff8e8', 1.8) +
-        L('M30 38 Q29 34 31 31 M34 38 Q33 34 35 31', 1.4, '#c9d3dc'),
+        // façade chaleureuse du comptoir de bistrot en chêne mouluré
+        R(6, 39, 52, 19, 2.5, '#9e6234', 2.4) +
+        R(10, 44, 24, 10, 1.5, '#b87842', 1.5) +
+        R(38, 44, 16, 10, 1.5, '#3a3d46', 1.6) +
+        L('M41 47.5 L51 47.5 M41 51 L48 51', 1.2, '#f5efe2') +
+        // plateau de comptoir en zinc et bois clair
+        R(4, 36, 56, 4.5, 1.8, '#e8dcc6', 2) +
+        // montants de soutien de l'auvent
+        R(8, 20, 3.5, 16, 1, '#7a4a24', 1.6) +
+        R(52.5, 20, 3.5, 16, 1, '#7a4a24', 1.6) +
+        // machine à expresso en laiton et cuivre à gauche sur le comptoir
+        R(13, 25, 14, 11, 2, '#d4823c', 1.8) +
+        R(15, 22, 10, 3.5, 1.2, GOLD, 1.5) +
+        R(16, 29, 8, 6.5, 1, '#3a2618', 1.2) +
+        R(18.5, 31.5, 3.5, 3.5, 0.8, '#fffaf0', 1) +
+        HL(15, 27, 1.2, 2.4, 0, 0.5) +
+        // tasse de café fumante au centre et assiette de croissant à droite
+        L('M34 29 Q32 25.5 34.5 23 M37.5 29 Q39 25.5 36.8 23', 1.3, '#d4dde6') +
+        P('M30 30 L40 30 Q40 36 35 36 Q30 36 30 30Z', '#fffaf0', 1.6) +
+        L('M40 31.5 Q43 31.5 42.5 34 Q42 35.5 39.5 35', 1.4, '#3a2618') +
+        E(47.5, 35.5, 6, 1.8, '#fffaf0', 0, 1.2) +
+        P('M43 34.5 Q47.5 29.5 52 34.5 Q47.5 35.5 43 34.5Z', '#e49c3a', 1.4) +
+        // store rayé terre cuite et crème avec festons
+        P('M4 10 L60 10 L58 20 L6 20Z', '#fff8e8', 2.2) +
+        [6, 20, 34, 48].map(x => F(`M${x} 11 L${x + 7} 11 L${x + 6.5} 19.5 L${x - 0.5} 19.5Z`, '#c8453a')).join('') +
+        P('M4 10 L60 10 L58 20 L6 20Z', 'none', 2.2) +
+        [9.5, 18.5, 27.5, 36.5, 45.5, 54.5].map((x, k) => P(`M${x - 4.5} 20 a4.5 3 0 0 0 9 0Z`, k % 2 ? '#fff8e8' : '#c8453a', 1.5)).join(''),
     sugarmill: () =>
         SHADOW(32, 60, 28, 3) +
         // cannes à sucre vertes engagées dans le pressoir

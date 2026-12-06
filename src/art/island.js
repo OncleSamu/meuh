@@ -507,12 +507,29 @@ Object.assign(machines, {
         sub('mangoPassion', 32, 22, 20),
     islandBakery: () =>
         SHADOW(32, 60, 28, 3) +
-        P('M8 58 L8 34 Q32 10 56 34 L56 58Z', '#f2a65a') +
-        P('M20 58 L20 44 Q32 32 44 44 L44 58Z', '#3a2618', 2) +
-        F('M24 58 L24 48 Q32 40 40 48 L40 58Z', '#ff8a3a', 0.9) +
-        F('M28 58 Q32 50 36 58Z', '#ffd84a') +
-        R(42, 10, 8, 16, 2, '#c8693a') +
-        sub('coconutFlan', 6, 38, 14),
+        // cheminée de pierre corallienne et fumée légère
+        L('M46 11 Q43 7 47 4', 1.6, 'rgba(255,255,255,.8)') +
+        R(41, 11, 9, 14, 1.8, '#c97848', 2) +
+        R(39, 9, 13, 3.5, 1.4, '#a85a2e', 1.8) +
+        // four tropical en pierre chaude et enduit ocre
+        R(6, 48, 52, 10, 2.5, '#b87c4a', 2.4) +
+        L('M6 53 L58 53 M20 48 L20 53 M42 48 L42 53', 1.1, '#7d4e26') +
+        P('M9 49 L9 32 Q9 16 30 16 Q51 16 51 32 L51 49Z', '#f0ba78', 2.4) +
+        F('M38 19 Q50 23 50 48 L41 48 Q44 30 38 19Z', '#c98842', 0.35) +
+        // petit auvent de palmes dorées au-dessus du four
+        P('M4 27 Q30 10 56 27 Q48 31 41 26 Q35 31 30 26 Q25 31 19 26 Q12 31 4 27Z', '#d8a64a', 2.2) +
+        L('M15 21 L12 26 M24 18 L22 25 M36 18 L38 25 M45 21 L48 26', 1.2, '#8c6220') +
+        // bouche du four et foyer de braises de coco
+        P('M19 49 L19 38 Q19 30 30 30 Q41 30 41 38 L41 49Z', '#3a2214', 2.2) +
+        F('M22 49 Q25 41 29 44 Q31 38 35 44 Q38 46 37 49Z', '#f58c22') +
+        F('M26 49 Q29 44 31 46 Q33 43 34 49Z', '#ffe262') +
+        // feuille de bananier devant le four portant une tarte dorée et un flan coco
+        P('M4 51 Q14 45 25 51 Q15 57 4 51Z', '#5aa63c', 1.8) +
+        E(14, 49.5, 6.5, 2.8, '#e8a842', 0, 1.6) +
+        E(14, 48.2, 4.6, 1.8, '#fff7dc', 0, 1.1) +
+        // fleur d'hibiscus rose posée sur le coin droit du four
+        C(51, 31, 3.6, '#ef5478', 1.5) +
+        FC(51, 31, 1.3, '#ffd84a'),
     roastery: () =>
         SHADOW(32, 60, 28, 3) +
         R(8, 50, 48, 8, 2, '#5e3a1e') +
@@ -524,13 +541,34 @@ Object.assign(machines, {
         sub('greenCoffee', 4, 6, 18),
     rumDistillery: () =>
         SHADOW(32, 60, 28, 3) +
-        R(6, 50, 52, 8, 2, '#5e3a1e') +
-        E(22, 38, 14, 14, '#d9844a') +
-        HL(16, 32, 3, 6, 20, 0.45) +
-        P('M18 24 L26 24 L24 14 L20 14Z', '#d9844a', 2) +
-        L('M22 14 Q30 6 40 14 L46 26', 3, '#b8692a') +
-        R(40, 26, 14, 24, 3, '#c8693a') +
-        L('M40 34 L54 34 M40 42 L54 42', 1.4, '#7a3f1e'),
+        // cannes à sucre derrière l'alambic
+        L('M8 46 L5 14 M13 46 L11 18', 3.8, '#3a2618') +
+        L('M8 46 L5 14 M13 46 L11 18', 2, '#a4c44a') +
+        P('M6 20 Q1 17 2 22 Q5 23 6 20Z', '#6cc04a', 1.2) +
+        // foyer de briques chaudes sous la cucurbite
+        P('M10 58 L12 46 L36 46 L38 58Z', '#b85c3a', 2.2) +
+        L('M12 52 L36 52 M20 46 L20 52 M28 46 L28 52', 1.1, '#7a341a') +
+        P('M19 58 L19 52 Q24 49 29 52 L29 58Z', '#3a2214', 1.5) +
+        F('M21 58 Q23 53 25 55 Q26 52 28 58Z', '#f59820') +
+        // cucurbite en cuivre martelé et chapiteau à col-de-cygne
+        P('M12 46 Q9 34 17 28 L31 28 Q39 34 36 46Z', '#d47c3c', 2.4) +
+        F('M27 30 L31 30 Q37 35 35 45 L28 45 Q31 37 27 30Z', '#8c4218', 0.35) +
+        HL(16, 36, 2.2, 5, 16, 0.45) +
+        P('M18 29 Q18 19 24 19 Q30 19 30 29Z', '#e4964c', 2.2) +
+        // col-de-cygne reliant au condenseur à serpentin
+        P('M24 19 Q24 8 36 8 Q47 8 47 22', 'none', 4) +
+        L('M24 19 Q24 8 36 8 Q47 8 47 22', 2, '#e8a858') +
+        // tonneau de rhum en chêne brûlé faisant condenseur/fût à droite
+        P('M40 26 L56 26 Q59 41 55 56 L41 56 Q37 41 40 26Z', '#9e6234', 2.4) +
+        L('M44 27 L44 55 M48 27 L48 55 M52 27 L52 55', 1, '#6b3d1a') +
+        L('M39.5 34 L56.5 34 M39.5 47 L56.5 47', 2.2, '#5a5f68') +
+        E(48, 26, 8, 2.5, '#7a4a24', 0, 1.8) +
+        E(48, 26, 6, 1.5, '#5aa9e6', 0, 1) +
+        // bouteille de rhum ambré au premier plan
+        P('M51 58 L51 46 Q51 43 53.5 42 L53.5 38 L56.5 38 L56.5 42 Q59 43 59 46 L59 58Z', '#d47c24', 1.8) +
+        R(53.5, 36.5, 3, 2, 0.8, '#8b5a2b', 1.2) +
+        R(52.2, 48, 5.6, 5.5, 0.8, '#f7eed8', 1) +
+        HL(53, 45, 0.8, 2, 0, 0.5),
 });
 
 // ---------------- bâtiments ----------------

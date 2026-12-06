@@ -708,18 +708,42 @@ const MACH = () => ({
         F('M16 14 L22 14 L18 28 L12 28Z', '#fff', 0.4) +
         R(8, 48, 48, 6, 2, '#fffaf0', 1.4) +
         FC(52, 38, 2, '#ffd23f'),
-    // la pâtisserie : vitrine rose sous un store, gâteaux et tartes
+    // la pâtisserie : comptoir parisien à store rose et crème, vitrine garnie de gâteaux et d'éclairs
     pastry:
         SHADOW(32, 60, 28, 3) +
-        R(6, 26, 52, 32, 4, '#fbe1ea') +
-        P('M4 14 L60 14 L58 24 L6 24Z', '#fff') +
-        [4, 18, 32, 46].map(x => F(`M${x + 1} 14 L${x + 8} 14 L${x + 8} 24 L${x + 2} 24Z`, '#f6a5b5')).join('') +
-        P('M4 14 L60 14 L58 24 L6 24Z', 'none', 2) +
-        [10, 24, 38, 52].map(x => P(`M${x - 6} 24 a6 3 0 0 0 12 0Z`, '#f6a5b5', 1.4)).join('') +
-        R(10, 30, 44, 22, 3, '#eaf6fd', 2) +
-        sub('strawberryCake', 12, 32, 18) +
-        sub('tatin', 32, 33, 18) +
-        F('M14 31 L18 31 L15 50 L12 50Z', '#fff', 0.45),
+        // soubassement bois crème mouluré avec filet doré
+        R(6, 44, 52, 14, 2.5, '#f6dce4', 2.4) +
+        R(10, 48, 44, 7, 1.5, '#fbeaf0', 1.4) +
+        L('M6 45 L58 45', 2, '#d9a441') +
+        // vitrine vitrée lumineuse à deux étages
+        R(8, 24, 48, 21, 2.5, '#eaf7fd', 2.2) +
+        L('M9 35 L55 35', 1.5, '#b8d6e4') +
+        // étage supérieur : fraisier et religieuse / tarte aux fruits
+        R(13, 27, 13, 7.5, 1.5, '#f6d6a8', 1.5) +
+        F('M13.5 30 L25.5 30 L25.5 32 L13.5 32Z', '#fffaf0') +
+        F('M13.5 27 L25.5 27 L25.5 29 L13.5 29Z', '#e84a62') +
+        FC(17, 26.5, 1.4, '#e2364b') +
+        FC(22, 26.5, 1.4, '#e2364b') +
+        // tarte aux baies sur plat doré à droite haut
+        E(41, 33.5, 9, 2.4, '#d9a441', 0, 1.4) +
+        P('M34 33 L35.5 28 L46.5 28 L48 33Z', '#d4924a', 1.5) +
+        FC(38, 28, 1.8, '#e2364b') +
+        FC(41, 27.4, 1.9, '#4c5eb8') +
+        FC(44, 28, 1.8, '#e2364b') +
+        // étage inférieur : éclairs au chocolat et tartelette citron
+        R(13, 39, 13, 4.5, 2.2, '#e4b068', 1.5) +
+        R(13.5, 38.5, 12, 2.2, 1.2, '#5a2e16', 1) +
+        R(32, 39, 10, 4.5, 2.2, '#e4b068', 1.5) +
+        R(32.5, 38.5, 9, 2.2, 1.2, '#f28ca8', 1) +
+        E(48, 41.5, 4.5, 2.5, '#f4c842', 0, 1.4) +
+        // reflets diagonaux de la vitrine
+        F('M12 25 L17 25 L13 44 L10 44Z', '#fff', 0.4) +
+        F('M21 25 L24 25 L19 44 L17 44Z', '#fff', 0.25) +
+        // store rayé rose poudré et crème avec lambrequin festonné
+        P('M4 11 L60 11 L58 22 L6 22Z', '#fffaf4', 2.2) +
+        [6, 20, 34, 48].map(x => F(`M${x} 12 L${x + 7} 12 L${x + 6.5} 21.5 L${x - 0.5} 21.5Z`, '#ee7896')).join('') +
+        P('M4 11 L60 11 L58 22 L6 22Z', 'none', 2.2) +
+        [9.5, 18.5, 27.5, 36.5, 45.5, 54.5].map((x, k) => P(`M${x - 4.5} 22 a4.5 3.2 0 0 0 9 0Z`, k % 2 ? '#fffaf4' : '#ee7896', 1.5)).join(''),
     // la poissonnerie : un étal de glace pilée, poissons, citron et ardoise
     fishmonger:
         SHADOW(32, 60, 28, 3) +
@@ -732,21 +756,39 @@ const MACH = () => ({
         sub('lime', 44, 24, 14) +
         R(46, 6, 14, 12, 2, '#3a3a3a', 1.8) +
         L('M49 10 L57 10 M49 14 L55 14', 1.2, '#fff'),
-    // le fourneau : cuisinière en fonte, cocotte rouge qui mijote
+    // le fourneau : cuisinière française en fonte émaillée, barre laiton, four lumineux, cocotte rouge et casserole de cuivre
     stove:
         SHADOW(32, 60, 28, 3) +
-        R(6, 30, 52, 28, 3, '#3a3a40') +
-        R(10, 40, 20, 14, 2, '#5a5a62', 1.8) +
-        R(34, 40, 20, 14, 2, '#5a5a62', 1.8) +
-        L('M14 47 L26 47 M38 47 L50 47', 2, '#c9a85a') +
-        R(4, 28, 56, 5, 2, '#c9a85a', 2) +
-        P('M14 28 L50 28 L48 14 Q48 10 44 10 L20 10 Q16 10 16 14Z', '#c8453a') +
-        E(32, 10, 16, 3, '#a8352a') +
-        C(32, 7, 3, '#3a3a40', 1.6) +
-        R(8, 16, 8, 5, 2.5, '#c8453a', 1.8) +
-        R(48, 16, 8, 5, 2.5, '#c8453a', 1.8) +
-        HL(22, 18, 2, 4, 0, 0.5) +
-        L('M24 8 Q20 5 24 2 M40 8 Q36 5 40 2', 1.6, '#fff'),
+        // pieds galbés en fonte
+        R(9, 54, 6, 5, 1.5, '#2f323a', 1.8) +
+        R(49, 54, 6, 5, 1.5, '#2f323a', 1.8) +
+        // corps de cuisinière en fonte gris anthracite et bandeau crème
+        R(6, 28, 52, 28, 3, '#3c404a', 2.4) +
+        R(4, 25, 56, 5, 2, '#5a606c', 2.2) +
+        // barre à torchons en laiton doré + boutons de réglage
+        L('M8 33 L56 33', 2.2, '#e2b24a') +
+        [14, 23, 41, 50].map(x => C(x, 30.5, 1.5, '#e8c464', 1)).join('') +
+        // grand four gauche à vitre éclairée par la chaleur
+        R(10, 36, 24, 16, 2.5, '#2b221c', 2) +
+        F('M12 40 L32 40 L32 50 L12 50Z', '#e87c24', 0.75) +
+        F('M15 44 Q22 39 29 44 L29 50 L15 50Z', '#ffd24a', 0.85) +
+        L('M14 38 L30 38', 1.8, '#e2b24a') +
+        // porte de foyer droite en fonte avec grille d'aération
+        R(38, 36, 16, 16, 2.5, '#525764', 2) +
+        L('M41 40 L51 40 M41 44 L51 44 M41 48 L51 48', 1.4, '#2f323a') +
+        FC(40.5, 44, 1.2, '#e2b24a') +
+        // vapeur aromatique au-dessus des marmites
+        L('M21 9 Q18 5 22 2 M27 8 Q29 4 26 1.5 M47 13 Q45 10 48 7.5', 1.5, 'rgba(255,255,255,.82)') +
+        // cocotte émaillée rouge sur le feu gauche
+        P('M10 25 L36 25 L35 13 Q35 10 32 10 L14 10 Q11 10 11 13Z', '#c93c32', 2.2) +
+        E(23, 12, 12.5, 2.6, '#e05246', 0, 1.6) +
+        C(23, 9, 2.2, '#e2b24a', 1.4) +
+        L('M9 16 L6 16 M37 16 L40 16', 2.4, '#3a2618') +
+        HL(15, 18, 1.6, 3.8, 0, 0.45) +
+        // petite casserole en cuivre à longue queue sur le feu droit
+        R(41, 16, 14, 9, 2, '#d47c3c', 2) +
+        L('M55 18 L61 15', 2.4, '#3a2618') +
+        HL(44, 20, 1.2, 2.4, 0, 0.45),
     // le séchoir : claies de bois au soleil, fruits en rangs
     dryer:
         SHADOW(32, 60, 28, 3) +

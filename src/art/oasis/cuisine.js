@@ -418,34 +418,40 @@ Object.assign(machines, {
         FC(36, 46, 2, '#e8501e') +
         `<g transform="translate(4 -10) scale(.88)">${tajinePot('#c8501e')}</g>` +
         steamF.replace(/M24 12/, 'M24 8'),
-    // la confiserie orientale : une échoppe à arche, un plateau étagé de pâtisseries
+    // la confiserie orientale : échoppe à arche outrepassée, zelliges bleus, lanterne de laiton et présentoir de loukoums et baklavas
     orientalSweets: () =>
         SHADOW(32, 60, 28, 3) +
-        R(6, 18, 52, 40, 3, '#f0dcae', 2.4) +
-        P('M14 58 L14 34 Q14 22 32 22 Q50 22 50 34 L50 58Z', '#2f4a8a', 2.2) +
-        P('M18 58 L18 36 Q18 26 32 26 Q46 26 46 36 L46 58Z', '#fbf3dc', 1.6) +
-        L('M32 30 L32 52', 1.6, '#c8862a') +
-        E(32, 52, 12, 3, '#c8862a', 0, 1.6) +
-        E(32, 41, 9, 2.4, '#c8862a', 0, 1.4) +
-        dots(
-            [
-                [26, 50],
-                [32, 49],
-                [38, 50],
-            ],
-            2,
-            '#e8b04a',
-        ) +
-        dots(
-            [
-                [28, 39],
-                [36, 39],
-            ],
-            1.8,
-            '#7cc04a',
-        ) +
-        P('M4 18 L60 18 L56 10 L8 10Z', '#c8302a', 2) +
-        [12, 22, 32, 42, 52].map(x => FC(x, 14, 1.4, '#ffd23f')).join(''),
+        // façade en stuc sable chaud avec couronnement crénelé
+        R(6, 16, 52, 42, 3, '#f3dfa8', 2.4) +
+        // auvent grenat bordé de pompons dorés
+        P('M4 17 L60 17 L55 8 L9 8Z', '#b82c2c', 2.2) +
+        L('M7 13 L57 13', 1.2, '#e8b642') +
+        [10, 17, 24, 32, 40, 47, 54].map(x => FC(x, 18.5, 1.5, '#f4c842')).join('') +
+        // encadrement de zelliges bleu cobalt et arche outrepassée
+        P('M12 58 L12 33 Q12 20 32 20 Q52 20 52 33 L52 58Z', '#284a8e', 2.2) +
+        [16, 24, 32, 40, 48].map(x => FC(x, 23.5, 1.1, '#6eb8e8')).join('') +
+        P('M16 58 L16 35 Q16 25 32 25 Q48 25 48 35 L48 58Z', '#fdf4dc', 1.8) +
+        // petite lanterne suspendue en laiton au sommet de l'arche
+        L('M32 25 L32 28', 1.4, '#c88c28') +
+        P('M29.5 31 L32 28 L34.5 31 L32 34.5Z', '#ffd24a', 1.4) +
+        // présentoir en laiton martelé à deux plateaux
+        L('M32 37 L32 55', 2, '#c88c28') +
+        P('M26 57 L38 57 L35 54 L29 54Z', '#c88c28', 1.4) +
+        E(32, 51, 13, 3.2, '#dfa038', 0, 1.8) +
+        E(32, 42, 9.5, 2.5, '#dfa038', 0, 1.6) +
+        // baklavas dorés losangés et cornes de gazelle sur le grand plateau
+        P('M22 50 L25 46 L28 50Z', '#e8a83a', 1.2) +
+        P('M29 50 L32 45.5 L35 50Z', '#f2be4a', 1.2) +
+        P('M36 50 L39 46 L42 50Z', '#e8a83a', 1.2) +
+        FC(32, 47.5, 1, '#5ca83a') +
+        // loukoums rose et pistache poudrés sur le plateau supérieur
+        R(26, 38, 4.5, 4, 1, '#f07898', 1.2) +
+        R(31.5, 37.5, 4.5, 4, 1, '#84c652', 1.2) +
+        FC(28, 39.5, 0.7, '#fff') +
+        FC(33.5, 39, 0.7, '#fff') +
+        // comptoir bas en cèdre sculpté devant l'arche
+        R(8, 53, 48, 5.5, 1.5, '#9e6234', 2) +
+        L('M12 55.8 L52 55.8', 1, '#d9a441'),
 });
 
 export const OASIS_DISHES = Object.keys(D);

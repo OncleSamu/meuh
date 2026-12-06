@@ -344,28 +344,64 @@ machines.wok = () =>
     steamF;
 
 machines.steamer = () =>
-    SHADOW(32, 58, 22, 3) +
-    // marmite de base
-    P('M14 44 L16 55 Q32 58 48 55 L50 44Z', '#464a54', 2.2) +
-    // deux étages de paniers en bambou tressé + couvercle bombé
-    R(13, 33, 38, 12, 3, '#d6aa64', 2.2) +
-    L('M13 39 L51 39', 1.4, '#9a6e34') +
-    R(13, 21, 38, 12, 3, '#e2b872', 2.2) +
-    L('M13 27 L51 27', 1.4, '#9a6e34') +
-    P('M12 22 Q32 10 52 22Z', '#c89852', 2.2) +
-    R(28, 11, 8, 4, 2, '#8a5a2e', 1.6) +
-    steamF;
+    SHADOW(32, 60, 25, 3) +
+    // grand nuage de vapeur aromatique
+    L('M22 14 Q19 9 23 5 M32 12 Q35 7 31 3 M42 15 Q45 10 41 6', 1.8, 'rgba(255,255,255,.88)') +
+    // marmite wok en fonte noire frémissante à la base
+    P('M12 45 Q14 58 32 58 Q50 58 52 45Z', '#3a3e48', 2.4) +
+    L('M8 44 L13 46 M56 44 L51 46', 2.8, '#3a2618') +
+    HL(19, 51, 2.2, 3.2, 20, 0.28) +
+    // premier panier en bambou tressé (étage inférieur)
+    P('M12 34 L52 34 L51 46 Q32 49 13 46Z', '#d6a458', 2.2) +
+    L('M12.5 39 Q32 42 51.5 39 M13 43 Q32 46 51 43', 1.2, '#9a6828') +
+    L('M22 35 L22 46 M32 35 L32 47 M42 35 L42 46', 1, 'rgba(122,74,36,.35)') +
+    // deuxième panier supérieur ouvert révélant trois baozi dodus sur feuille de chou
+    P('M12 24 L52 24 L51 35 Q32 38 13 35Z', '#e4b86a', 2.2) +
+    L('M12.5 29 Q32 32 51.5 29', 1.2, '#a67432') +
+    E(32, 24, 20, 5.5, '#c89242', 0, 2) +
+    E(32, 24, 17.5, 4.2, '#6cb44a', 0, 1.2) +
+    // trois brioches vapeur (baozi) plissées
+    C(23, 23, 4.5, '#fffaf0', 1.6) +
+    C(32, 21.8, 4.8, '#fffdf8', 1.6) +
+    C(41, 23, 4.5, '#fffaf0', 1.6) +
+    L('M23 19.8 L23 21.5 M32 18.5 L32 20.4 M41 19.8 L41 21.5', 1.1, '#c8bca6') +
+    // couvercle de bambou tressé posé de biais à droite derrière
+    `<g transform="translate(46 16) rotate(24)">` +
+    P('M-14 4 Q0 -7 14 4Z', '#cc984c', 2) +
+    L('M-11 2 L11 2 M-7 -1 L7 -1', 1.1, '#8c5c20') +
+    R(-3, -6, 6, 3.2, 1.2, '#8a5224', 1.4) +
+    `</g>` +
+    // paire de baguettes posées sur le rebord avant
+    L('M7 55 L26 49 M9 58 L28 51', 1.8, '#8a4c24');
 
 machines.wagashi = () =>
-    SHADOW(32, 58, 24, 3) +
-    // table de bois laqué et petit auvent rouge d'atelier de douceurs
-    R(10, 34, 44, 22, 4, '#8a5228', 2.2) +
-    R(14, 38, 36, 14, 3, '#f8efe0', 1.8) +
-    // mochis exposés en vitrine
-    C(23, 45, 4.5, '#fce0e8', 1.4) +
-    C(32, 45, 4.5, '#f2d458', 1.4) +
-    C(41, 45, 4.5, '#a8d890', 1.4) +
-    // auvent pagode vermillon
-    P('M6 34 Q32 18 58 34 L54 36 L10 36Z', '#c83c34', 2.2) +
-    P('M12 24 Q32 12 52 24 L48 26 L16 26Z', '#b03028', 1.8) +
-    FC(32, 16, 2.8, '#f4c644', 0.95);
+    SHADOW(32, 60, 27, 3) +
+    // comptoir bas en cyprès clair (hinoki) et bois laqué
+    R(6, 38, 52, 20, 2.5, '#c9985c', 2.4) +
+    R(10, 42, 44, 12, 2, '#e8c896', 1.6) +
+    // rideau noren traditionnel suspendu sous un petit auvent pagode vermillon
+    P('M4 21 Q32 8 60 21 L56 24 L8 24Z', '#c83a32', 2.4) +
+    L('M12 18 L52 18', 1.2, '#f2c44a') +
+    R(10, 24, 44, 9, 1.5, '#2c4c7e', 1.8) +
+    L('M24 24 L24 33 M40 24 L40 33', 1.6, '#f8efe0') +
+    C(17, 28.5, 2, '#f6b8c8', 1) +
+    C(32, 28.5, 2, '#f4c84a', 1) +
+    C(47, 28.5, 2, '#f6b8c8', 1) +
+    // plateau laqué noir posé sur le comptoir
+    R(9, 34, 29, 5, 1.5, '#3a221c', 1.8) +
+    L('M11 35.5 L36 35.5', 1, '#c83a32') +
+    // brochette de hanami dango tricolore (rose, blanc, vert)
+    L('M12 34 L25 27', 1.4, '#8a5a2b') +
+    C(15.5, 32, 2.8, '#8cc868', 1.4) +
+    C(19.5, 30, 2.8, '#fffaf0', 1.4) +
+    C(23.5, 28, 2.8, '#f6a8be', 1.4) +
+    // sakura mochi rose enveloppé de sa feuille verte
+    C(32, 32, 4, '#f8b4c8', 1.5) +
+    P('M29 33 Q32 30 36 33 Q33 36 29 33Z', '#4c943e', 1.2) +
+    // bol de thé matcha vert mousseux et fouet en bambou à droite
+    P('M41 32 L55 32 Q55 40 48 40 Q41 40 41 32Z', '#3a424a', 2) +
+    E(48, 32, 7, 2.2, '#78b848', 0, 1.2) +
+    L('M51 31 L56 25', 2, '#d8b468') +
+    // petite fleur de cerisier décorative sur le comptoir
+    C(16, 48, 2.4, '#f8b4c8', 1.2) +
+    FC(16, 48, 0.9, '#e85a7a');
