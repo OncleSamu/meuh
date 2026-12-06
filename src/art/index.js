@@ -113,6 +113,7 @@ import './retouches/cultures.js';
 import './retouches/cultures2.js';
 import './retouches/poissons.js';
 import './retouches/produits-animaux.js';
+import './retouches/decors.js';
 
 export const SPR = {
     farmhouse(l, roof) {

@@ -205,15 +205,22 @@ Object.assign(ui, {
         HL(16, 22, 8, 1.6, 20, 0.4),
 });
 
-// 1.95 : les huit fanions des saisons de la ferme (un mât, une flamme de la couleur du thème, son emblème) : dessins provisoires
+// 1.95 : les huit fanions des saisons de la ferme (mât tourné à boule dorée, flamme ondoyante bordée, socle de pierre)
 const banner = (cloth, trim, emblem) => () =>
-    SHADOW(32, 60, 16, 3) +
-    R(30, 6, 4, 52, 1.6, '#8a5a2a', 2) +
-    FC(32, 6, 3.4, '#e8b83a') +
-    P('M34 10 L58 10 L52 22 L58 34 L34 34Z', cloth, 2.4) +
-    L('M36 13 L54 13', 1.4, trim) +
-    emblem +
-    R(22, 54, 20, 6, 2, '#8f8574', 2);
+    SHADOW(32, 60, 17, 3) +
+    // socle de pierre sculpté à deux degrés
+    R(18, 53, 24, 6.5, 2, '#9c9488', 2) +
+    R(22, 49, 16, 4.5, 1.5, '#b8b0a4', 1.8) +
+    // mât tourné avec bagues dorées et boule sommitale
+    R(28, 8, 4.4, 42, 1.6, '#8a5a2a', 2) +
+    F('M30.4 9 L32.2 9 L32.2 49 L30.4 49Z', '#5e3a18', 0.55) +
+    C(30.2, 6.5, 3.6, '#f4c438', 1.8) +
+    FC(29, 5.5, 1.1, '#fff8c8', 0.85) +
+    // flamme ondoyante avec pli d'ombre et double liseré
+    P('M32.4 10 Q45 8 59 11 L53 23 L59 35 Q45 33 32.4 35Z', cloth, 2.2) +
+    F('M33 27 Q44 26 54 31 L58 34 Q45 32 33 34Z', 'rgba(0,0,0,.18)') +
+    L('M34.5 13 Q45 11.5 55.5 13.5 M34.5 32 Q45 30.5 55.5 32.5', 1.3, trim) +
+    `<g transform="translate(-1.2 -0.5)">${emblem}</g>`;
 Object.assign(ui, {
     // chevaux : un fer à cheval
     bannerHaras: banner('#2f6fb0', '#9ec6ea', L('M39 30 Q37 20 45 19 Q53 20 51 30', 2.6, '#f5d36b')),
