@@ -39,7 +39,7 @@ function tile(m, i, wanted) {
     return `<div class="mtile${G.machineBusy(m) ? ' working' : ''}${ready.length ? ' has-out' : ''}${m.fav ? ' is-fav' : ''}${needN ? ' wanted' : ''}" data-anchor="machine:${i}">
         <button class="mtile-fav${m.fav ? ' on' : ''}" data-act="toggleMachineFav" data-i="${i}" aria-label="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}" title="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}">${ico(['ui', 'star'])}</button>
         ${needN ? `<span class="mtile-need" title="${needN} recette${needN > 1 ? 's' : ''} demandée${needN > 1 ? 's' : ''}">Demandé</span>` : ''}
-        <button class="mtile-main" data-act="open" data-sheet="machine" data-i="${i}">
+        <button class="mtile-main" data-act="open" data-sheet="machine" data-i="${i}" data-from="workshop">
             <span class="m-art">${artImg('machine', m.type)}${puffs(m)}</span>
             <span class="m-name">${d.name}${m.loop ? ico(['ui', 'loop'], 'ico m-loop') : ''}</span>
             ${status}
@@ -305,7 +305,7 @@ defineSheet('machine', {
                       )
                     : '',
             ],
-            ['search', allRecs.length > 12 ? searchBox('rec', 'Chercher une recette ou un ingrédient') : ''],
+            ['search', allRecs.length > 12 || q ? searchBox('rec', 'Chercher une recette ou un ingrédient') : ''],
             [
                 'filters',
                 `<div class="ws-filter-bar"><div class="chips-row">${filters.map(([k, t]) => `<button class="pick-chip${f === k ? ' on' : ''}" data-act="recipeFilter" data-f="${k}">${t}</button>`).join('')}</div><div class="ws-batch" role="group" aria-label="Quantité par appui">${batches.map(([k, t]) => `<button class="pick-chip sm${batch === k ? ' on' : ''}" data-act="mBatch" data-n="${k}">${t}</button>`).join('')}</div></div>`,
@@ -322,12 +322,26 @@ defineSheet('machine', {
         const mm = state.machines[o.i];
         if (mm && G.machineCepFruits(mm.type).length && G.cepVarieties(G.machineCepFruits(mm.type)).length)
             G.tip(G.machineCepRace(mm.type) ? 'raceCheese' : 'cepageMachine');
+        ui.sel.q = ui.sel.q || {};
         if (o.focus) {
+            ui.sel.q.rec = '';
             ui.sel.recipeFilter = 'all';
             setTimeout(() => {
                 const t = byId('sheets').querySelector(`[data-anchor="recipe:${o.focus}"]`);
                 if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' });
             }, 120);
+        } else {
+            // Reporter la recherche active de Production si on ouvre l'atelier depuis Production et qu'elle correspond à une recette
+            const rawWq = o.from === 'workshop' ? ui.sel.q.workshop || '' : '';
+            const wq = o.from === 'workshop' ? queryOf('workshop') : '';
+            const matchesRec =
+                !!wq &&
+                !!mm &&
+                G.recipesOf(mm.type).some(r =>
+                    matchQ(wq, ITEMS[r.id]?.name || '', ...Object.keys(r.ing).map(k => ITEMS[k]?.name || '')),
+                );
+            ui.sel.q.rec = matchesRec ? rawWq : '';
+            if (matchesRec) ui.sel.recipeFilter = 'all';
         }
     },
 });
