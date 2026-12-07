@@ -436,50 +436,95 @@ const domTotalText = b =>
             `+${G.domStepSum('quay', 'line')} ligne${G.domStepSum('quay', 'line') > 1 ? 's' : ''}${G.domStepSum('quay', 'fast') ? `, retour ${Math.round(G.domStepSum('quay', 'fast') * 100)} % plus rapide` : ''}`,
         guests: () => `Les visiteurs restent ${Math.round(G.domStepSum('guests') * 100)} % plus longtemps`,
     })[b]();
+const domStepsBar = (l, max) =>
+    `<div class="dom-steps" role="progressbar" aria-valuenow="${l}" aria-valuemin="0" aria-valuemax="${max}">${Array.from({ length: max }, (_, k) => `<i class="${k < l ? 'on' : ''}"></i>`).join('')}</div>`;
+
+function domCardHtml({ thumb, isIcon = false, title, desc, l, max, unit, activeText, nextTitle, nextCost, canBuy, act, data }) {
+    const maxed = l >= max;
+    const cls = `card branch-card dom-card${maxed ? ' is-max' : ''}${!maxed && canBuy ? ' can-buy' : ''}`;
+    const pill = maxed
+        ? `<span class="dom-lvl-pill max">Max · ${l}/${max}</span>`
+        : `<span class="dom-lvl-pill">${unit} ${l}/${max}</span>`;
+    return `<div class="${cls}">
+        <div class="dom-card-head">
+            <div class="dom-thumb-wrap${isIcon ? ' is-ico' : ''}">${thumb}</div>
+            <div class="dom-card-body">
+                <div class="dom-card-top">
+                    <div class="dom-card-name">${title}</div>
+                    ${pill}
+                </div>
+                <div class="dom-card-desc">${desc}</div>
+                ${domStepsBar(l, max)}
+            </div>
+        </div>
+        ${activeText ? `<div class="dom-active-band"><span class="dom-active-tag">Actif</span><span class="dom-active-txt">${activeText}</span></div>` : ''}
+        ${
+            nextCost
+                ? `<div class="dom-next-row"><div class="dom-next-info"><div class="dom-next-lbl">${nextTitle}</div>${costRow(G.costParts(nextCost))}${missing(nextCost)}</div>${btn('Construire', { act, data, kind: canBuy ? 'green' : '', size: 'sm', disabled: !canBuy })}</div>`
+                : ''
+        }
+    </div>`;
+}
+
 function branchHtml(b) {
     const D = DOMAINE[b],
         l = G.domLvl(b),
         max = G.domMax();
-    const pips = Array.from({ length: max }, (_, k) => `<i class="${k < l ? 'on' : ''}"></i>`).join('');
     const next = l < max ? G.domCost(b) : null;
-    return `<div class="card branch-card"><div class="card-head"><div class="dom-thumb-wrap">${domThumb(b, l)}</div><div class="card-main"><div class="card-title">${D.name} · ${l} / ${max}</div>
-        <div class="card-sub">${D.desc}</div><span class="pips">${pips}</span></div></div>
-        ${l ? `<div class="card-sub">En tout : ${domTotalText(b)}</div>` : ''}
-        ${
-            next
-                ? `<div class="od-foot"><div class="card-main"><small>Palier ${l + 1} : ${stepName(b, l)}</small>${costRow(G.costParts(next))}${missing(next)}</div>${btn('Construire', { act: 'buyDomaine', data: { b }, kind: G.domCan(b) ? 'green' : '', size: 'sm', disabled: !G.domCan(b) })}</div>`
-                : '<div class="card-sub">Tout est construit.</div>'
-        }</div>`;
+    return domCardHtml({
+        thumb: domThumb(b, l),
+        title: D.name,
+        desc: D.desc,
+        l,
+        max,
+        unit: 'Palier',
+        activeText: l ? domTotalText(b) : '',
+        nextTitle: next ? `Palier ${l + 1} · ${stepName(b, l)}` : '',
+        nextCost: next,
+        canBuy: !!next && G.domCan(b),
+        act: 'buyDomaine',
+        data: { b },
+    });
 }
 // 1.107 : les dépendances du domaine
 function workHtml(w) {
     const W = WORKS[w],
         l = G.workLvl(w),
         max = G.workMax();
-    const pips = Array.from({ length: max }, (_, k) => `<i class="${k < l ? 'on' : ''}"></i>`).join('');
     const next = l < max ? G.workCost(w) : null;
-    return `<div class="card branch-card"><div class="card-head"><div class="dom-thumb-wrap">${workThumb(w, l)}</div><div class="card-main"><div class="card-title">${W.name} · ${l} / ${max}</div>
-        <div class="card-sub">${W.desc}</div><span class="pips">${pips}</span></div></div>
-        ${l ? `<div class="card-sub">Aujourd’hui : ${W.steps[l - 1].toLowerCase()}</div>` : ''}
-        ${
-            next
-                ? `<div class="od-foot"><div class="card-main"><small>Niveau ${l + 1} : ${W.steps[l]}</small>${costRow(G.costParts(next))}${missing(next)}</div>${btn('Construire', { act: 'buyWork', data: { w }, kind: G.gworkCan(w) ? 'green' : '', size: 'sm', disabled: !G.gworkCan(w) })}</div>`
-                : '<div class="card-sub">Tout est construit.</div>'
-        }</div>`;
+    return domCardHtml({
+        thumb: workThumb(w, l),
+        title: W.name,
+        desc: W.desc,
+        l,
+        max,
+        unit: 'Niv.',
+        activeText: l ? W.steps[l - 1] : '',
+        nextTitle: next ? `Niveau ${l + 1} · ${W.steps[l]}` : '',
+        nextCost: next,
+        canBuy: !!next && G.gworkCan(w),
+        act: 'buyWork',
+        data: { w },
+    });
 }
 function planUpHtml() {
     const l = G.planUpLvl(),
         max = G.planUpMax();
-    const pips = Array.from({ length: max }, (_, k) => `<i class="${k < l ? 'on' : ''}"></i>`).join('');
     const next = l < max ? G.planUpCost() : null;
-    return `<div class="card branch-card"><div class="card-head">${ico(PLAN_UPGRADE.icon, 'ico big')}<div class="card-main"><div class="card-title">${PLAN_UPGRADE.name} · ${l} / ${max}</div>
-        <div class="card-sub">${PLAN_UPGRADE.desc}</div><span class="pips">${pips}</span></div></div>
-        ${l ? `<div class="card-sub">Aujourd’hui : jusqu’à ${G.planCap()} plats ou bières par plan</div>` : ''}
-        ${
-            next
-                ? `<div class="od-foot"><div class="card-main"><small>Palier ${l + 1} : ${PLAN_UPGRADE.steps[l]}</small>${costRow(G.costParts(next))}${missing(next)}</div>${btn('Construire', { act: 'buyPlanUp', kind: G.planUpCan() ? 'green' : '', size: 'sm', disabled: !G.planUpCan() })}</div>`
-                : '<div class="card-sub">Tout est construit.</div>'
-        }</div>`;
+    return domCardHtml({
+        thumb: ico(PLAN_UPGRADE.icon, 'ico big'),
+        isIcon: true,
+        title: PLAN_UPGRADE.name,
+        desc: PLAN_UPGRADE.desc,
+        l,
+        max,
+        unit: 'Palier',
+        activeText: l ? `Jusqu’à ${G.planCap()} plats ou bières par plan` : '',
+        nextTitle: next ? `Palier ${l + 1} · ${PLAN_UPGRADE.steps[l]}` : '',
+        nextCost: next,
+        canBuy: !!next && G.planUpCan(),
+        act: 'buyPlanUp',
+    });
 }
 defineSheet('domaine', {
     cls: 'domaine-sheet',
@@ -519,17 +564,30 @@ defineSheet('domaine', {
             body = domWineCaveauHtml();
         } else {
             const sub = ui.sel.domSub === 'works' && G.worksOpen() ? 'works' : 'dom';
-            const subBar = `<div class="dw-subtabs">
-                <button class="pick-chip${sub === 'dom' ? ' on' : ''}" data-act="domSub" data-v="dom">Améliorations${nb ? ` (${nb})` : ''}</button>
-                <button class="pick-chip${sub === 'works' ? ' on' : ''}${G.worksOpen() ? '' : ' locked'}" data-act="domSub" data-v="works"${G.worksOpen() ? '' : ' disabled'}>Dépendances${nw ? ` (${nw})` : ''}</button>
+            const isWorks = sub === 'works';
+            const subBar = `<div class="dom-subbar">
+                <button class="dom-subbtn${!isWorks ? ' on' : ''}" data-act="domSub" data-v="dom"><span>Améliorations</span>${nb ? `<span class="dom-sub-badge">${nb}</span>` : ''}</button>
+                <button class="dom-subbtn${isWorks ? ' on' : ''}${G.worksOpen() ? '' : ' locked'}" data-act="domSub" data-v="works"${G.worksOpen() ? '' : ' disabled'}><span>Dépendances</span>${nw ? `<span class="dom-sub-badge">${nw}</span>` : ''}</button>
             </div>`;
-            const inner =
-                sub === 'works'
-                    ? G.worksOpen()
-                        ? `${worksScene(state.works)}${hint('Huit dépendances, trois niveaux chacune : bâtiments viticoles, tonnellerie, œnothèque et grands services du domaine.')}${WORK_IDS.map(workHtml).join('')}`
-                        : `<p class="empty">Les dépendances s’ouvrent au niveau ${WORKS_LVL}.</p>`
-                    : `${domaineScene(state.domaine)}${hint('Chaque palier ajoute du confort pour toujours : de la place, des files plus longues, des visiteurs qui restent. Les paliers 6 à 8 sont les grands chantiers de la fin de partie.')}${planUpHtml()}${DOMAINE_IDS.map(branchHtml).join('')}`;
-            body = `${subBar}${spent ? `<p class="card-sub center">${fmt(spent)} pièces investies dans le domaine</p>` : ''}${inner}`;
+            const curProg = isWorks ? G.worksTotal() : G.domTotal() + G.planUpLvl();
+            const maxProg = isWorks ? WORK_IDS.length * G.workMax() : DOMAINE_IDS.length * G.domMax() + G.planUpMax();
+            const pct = maxProg ? Math.round((curProg / maxProg) * 100) : 0;
+            const summary = `<div class="dom-summary">
+                <div class="dom-summary-main">
+                    <div class="dom-summary-row">
+                        <span class="dom-summary-title">${isWorks ? 'Dépendances bâties' : 'Avancement du domaine'}</span>
+                        <span class="dom-summary-val">${curProg} / ${maxProg}${curProg >= maxProg ? ' · Complet' : ''}</span>
+                    </div>
+                    <div class="dom-summary-track"><i style="width:${pct}%"></i></div>
+                </div>
+                ${spent ? `<div class="dom-spent-pill" title="Pièces investies dans le domaine">${COIN()}<span>${fmt(spent)}</span></div>` : ''}
+            </div>`;
+            const inner = isWorks
+                ? G.worksOpen()
+                    ? `<div class="dom-scene-frame">${worksScene(state.works)}</div>${summary}${hint('Huit dépendances, trois niveaux chacune : bâtiments viticoles, tonnellerie, œnothèque et grands services du domaine.')}<div class="dom-list">${WORK_IDS.map(workHtml).join('')}</div>`
+                    : `<p class="empty">Les dépendances s’ouvrent au niveau ${WORKS_LVL}.</p>`
+                : `<div class="dom-scene-frame">${domaineScene(state.domaine)}</div>${summary}${hint('Chaque palier ajoute du confort pour toujours : de la place, des files plus longues, des visiteurs qui restent. Les paliers 6 à 8 sont les grands chantiers de la fin de partie.')}<div class="dom-list">${planUpHtml()}${DOMAINE_IDS.map(branchHtml).join('')}</div>`;
+            body = `${subBar}${inner}`;
         }
         return `${segmented(tabs, tab, 'domTab')}${body}`;
     },

@@ -235,8 +235,7 @@ export const DOM_ART = {
     // ---------- Quai agrandi : ponton → grand quai avec grue ----------
     quay: [
         () =>
-            F('M0 64 H100 V90 H0Z', '#5aa9e6') +
-            L('M6 74 q6 -3 12 0 M66 78 q6 -3 12 0', 1.2, '#bfe6fb') +
+            L('M6 74 q6 -3 12 0 M66 78 q6 -3 12 0', 1.2, '#d4f0ff') +
             R(14, 56, 72, 8, 1.5, '#b57a45', 2) +
             [20, 38, 56, 74].map(x => R(x, 62, 5, 22, 1, WOODD, 1.6)).join('') +
             planks(14, 56, 86, 64) +
@@ -245,8 +244,7 @@ export const DOM_ART = {
             barrel(70, 46) +
             P('M44 56 L64 56 L60 68 L48 68Z', '#c8453a', 1.8),
         () =>
-            F('M0 62 H100 V90 H0Z', '#5aa9e6') +
-            L('M64 80 q6 -3 12 0 M20 82 q6 -3 12 0', 1.2, '#bfe6fb') +
+            L('M64 80 q6 -3 12 0 M20 82 q6 -3 12 0', 1.2, '#d4f0ff') +
             R(0, 52, 62, 14, 2, STONE, 2.2) +
             L('M8 52 v14 M22 52 v14 M36 52 v14 M50 52 v14', 1, STONED) +
             R(40, 18, 6, 34, 1, '#d9a22a', 1.8) +
@@ -329,9 +327,68 @@ const crown = () => L('M50 20 V4', 1.8) + P('M50 4 l13 4 l-13 5Z', '#f2c14e', 1.
 const STAR = (x, y, r) =>
     P(`M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y - r * 0.25} L${x + r * 0.45} ${y + r * 0.25} L${x + r * 0.6} ${y + r} L${x} ${y + r * 0.55} L${x - r * 0.6} ${y + r} L${x - r * 0.45} ${y + r * 0.25} L${x - r} ${y - r * 0.25} L${x - r * 0.3} ${y - r * 0.3}Z`, '#ffd23f', 1.2);
 export const domPiece = (b, lvl) => (domStage(lvl) ? DOM_ART[b][domStage(lvl) - 1]() + (lvl >= 8 ? crown() : '') : site(b, lvl));
+let _domSvgUid = 1;
+
+// ---------- Arbres & végétation illustrés (chênes multi-touffes, cyprès de domaine, buissons fleuris) ----------
+const oakTree = (x, y, s = 1) =>
+    `<g transform="translate(${x} ${y}) scale(${s})">` +
+    SHADOW(0, 2, 11.5, 3.2) +
+    // Tronc évasé + racine + écorce
+    `<path d="M-3.4 2 Q-2.2 -5 -1.8 -12 L1.8 -12 Q2.2 -5 3.4 2 Q0 3.2 -3.4 2Z" fill="#7c4d26" stroke="${O}" stroke-width="1.35" stroke-linejoin="round"/>` +
+    `<path d="M-1 -10 L-0.6 -1" stroke="#a66d3c" stroke-width="1.1" stroke-linecap="round" opacity="0.7"/>` +
+    // Houppier multi-touffes en 3 couches (ombre profonde, vert prairie, lumière dorée)
+    `<path d="M-12 -14 C-14 -21 -8 -27 -2 -26 C1 -31 9 -30 11 -24 C15 -22 15 -14 10 -11 C7 -9 -8 -9 -12 -14Z" fill="#3a7a2c" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<circle cx="-6" cy="-18.5" r="6.2" fill="#529e3b"/>` +
+    `<circle cx="4.5" cy="-20.5" r="6.5" fill="#5ca842"/>` +
+    `<circle cx="-1" cy="-24" r="5.6" fill="#6bb84a"/>` +
+    `<ellipse cx="-4.2" cy="-24.8" rx="3.4" ry="2.1" fill="#9cd968" opacity="0.72"/>` +
+    `<ellipse cx="4.2" cy="-24.2" rx="2.8" ry="1.7" fill="#9cd968" opacity="0.58"/>` +
+    `</g>`;
+
+const cypressTree = (x, y, s = 1) =>
+    `<g transform="translate(${x} ${y}) scale(${s})">` +
+    SHADOW(0, 2, 6.2, 2.2) +
+    `<rect x="-1.6" y="-7" width="3.2" height="9" rx="1" fill="#6e4320" stroke="${O}" stroke-width="1.1"/>` +
+    `<path d="M0 -30 C4.5 -24 6.5 -13 5 -6 C3.2 -4 -3.2 -4 -5 -6 C-6.5 -13 -4.5 -24 0 -30Z" fill="#2f6630" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>` +
+    `<path d="M-1.2 -26 C-3.2 -20 -3.8 -12 -2.6 -7 C-1 -6.2 0.8 -6.5 1.4 -7.5 C2.2 -13 1 -20 -1.2 -26Z" fill="#478742"/>` +
+    `<path d="M-1.5 -23 Q-2.2 -16 -1.5 -11" stroke="#7ec26b" stroke-width="1.2" stroke-linecap="round" opacity="0.65" fill="none"/>` +
+    `</g>`;
+
+const bush = (x, y, s = 1, flower = '#f7c948') =>
+    `<g transform="translate(${x} ${y}) scale(${s})">` +
+    SHADOW(0, 1.5, 8.5, 2.3) +
+    `<path d="M-8 1 C-9 -4 -5 -7 -1 -6 C1 -9 6 -8 7 -4 C10 -3 9 1 6 1.5 Z" fill="#468c34" stroke="${O}" stroke-width="1.25" stroke-linejoin="round"/>` +
+    `<circle cx="-3" cy="-3.5" r="3.2" fill="#6ab549"/>` +
+    `<circle cx="3" cy="-3" r="2.8" fill="#7bc657"/>` +
+    `<circle cx="-4.2" cy="-2.2" r="1.25" fill="${flower}"/>` +
+    `<circle cx="1.8" cy="-4.6" r="1.15" fill="#fff4d6"/>` +
+    `<circle cx="4.8" cy="-1.6" r="1.15" fill="${flower}"/>` +
+    `</g>`;
+
+const cloud = (x, y, s = 1) =>
+    `<g transform="translate(${x} ${y}) scale(${s})" fill="#ffffff" opacity="0.86">` +
+    `<ellipse cx="0" cy="0" rx="18" ry="5.5"/>` +
+    `<circle cx="-7" cy="-3.5" r="6.2"/>` +
+    `<circle cx="3" cy="-5" r="7.5"/>` +
+    `<circle cx="12" cy="-2" r="5"/>` +
+    `</g>`;
+
+const thumbBg = (uid, water = false) =>
+    `<defs>` +
+    `<linearGradient id="dt-sky-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9ad4f5"/><stop offset="68%" stop-color="#d9f0fc"/><stop offset="100%" stop-color="#f7edd4"/></linearGradient>` +
+    `<linearGradient id="dt-gr-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${water ? '#68b6eb' : '#9bd668'}"/><stop offset="100%" stop-color="${water ? '#3c86c4' : '#6ba844'}"/></linearGradient>` +
+    `</defs>` +
+    `<rect width="100" height="90" fill="url(#dt-sky-${uid})"/>` +
+    `<circle cx="84" cy="14" r="8" fill="#ffe896" opacity="0.65"/>` +
+    (water
+        ? `<path d="M0 58 Q36 53 72 57 T100 55 V90 H0Z" fill="#b3dc7c" opacity="0.82"/><path d="M0 63 H100 V90 H0Z" fill="url(#dt-gr-${uid})"/>`
+        : `<path d="M0 64 Q30 56 62 62 T100 60 V90 H0Z" fill="#b3dc7c" opacity="0.85"/><path d="M0 71 Q50 64 100 71 V90 H0Z" fill="url(#dt-gr-${uid})"/>`);
+
 // la vignette d'une branche (cartes de la feuille du domaine)
-export const domThumb = (b, lvl) =>
-    `<svg class="dom-thumb" viewBox="0 0 100 90" aria-hidden="true"><path d="M0 70 Q50 62 100 70 V90 H0Z" fill="#9bd96f"/>${domPiece(b, lvl)}</svg>`;
+export const domThumb = (b, lvl) => {
+    const uid = _domSvgUid++;
+    return `<svg class="dom-thumb" viewBox="0 0 100 90" aria-hidden="true">${thumbBg(uid, b === 'quay' && domStage(lvl) > 0)}${domPiece(b, lvl)}</svg>`;
+};
 
 // ---------- 1.107 : les grands travaux (un dessin qui s'enrichit à chaque niveau) ----------
 const WORK_SITE = { table: 'Table d’hôtes', pigeon: 'Pigeonnier', clock: 'Horloge', library: 'Bibliothèque', wheel: 'Charron', post: 'Relais', tonnellerie: 'Tonnellerie', oenotheque: 'Œnothèque' };
@@ -445,38 +502,92 @@ export const WORK_ART = {
         (l >= 3 ? flag(84, 46, '#f2c14e') + STAR(50, 36, 4.5) : ''),
 };
 export const workPiece = (w, lvl) => (lvl ? WORK_ART[w](lvl) : workSite(w));
-export const workThumb = (w, lvl) =>
-    `<svg class="dom-thumb" viewBox="0 0 100 90" aria-hidden="true"><path d="M0 70 Q50 62 100 70 V90 H0Z" fill="#9bd96f"/>${workPiece(w, lvl)}</svg>`;
-// la cour des grands travaux : les huit dépendances autour d'une place
+export const workThumb = (w, lvl) => {
+    const uid = _domSvgUid++;
+    return `<svg class="dom-thumb" viewBox="0 0 100 90" aria-hidden="true">${thumbBg(uid)}${workPiece(w, lvl)}</svg>`;
+};
+
+// la cour des dépendances : 2 terrasses vallonnées, allée courbe & placette pavée, arbres illustrés bien placés sans chevauchement
 const WSLOTS = {
-    pigeon: [8, 8, 0.74],
-    clock: [98, 2, 0.78],
-    library: [186, 10, 0.76],
-    tonnellerie: [274, 10, 0.76],
-    table: [8, 102, 0.82],
-    wheel: [98, 106, 0.8],
-    post: [188, 104, 0.8],
-    oenotheque: [274, 104, 0.8],
+    pigeon: [14, 24, 0.7],
+    clock: [100, 18, 0.74],
+    library: [186, 26, 0.72],
+    tonnellerie: [272, 26, 0.72],
+    table: [10, 114, 0.76],
+    wheel: [100, 116, 0.75],
+    post: [188, 115, 0.75],
+    oenotheque: [274, 115, 0.75],
 };
 export function worksScene(levels) {
+    const uid = _domSvgUid++;
     const lv = w => (levels && levels[w]) || 0;
+    const defs =
+        `<defs>` +
+        `<linearGradient id="ws-sky-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87c9f2"/><stop offset="65%" stop-color="#d4eefc"/><stop offset="100%" stop-color="#fff3d6"/></linearGradient>` +
+        `<linearGradient id="ws-h1-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9ad171"/><stop offset="100%" stop-color="#7ab854"/></linearGradient>` +
+        `<linearGradient id="ws-h2-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#88c75c"/><stop offset="100%" stop-color="#5e9e3d"/></linearGradient>` +
+        `</defs>`;
     const bg =
-        `<rect width="360" height="200" fill="#bfe6fb"/>` +
-        FE0(60, 16, 26, 7) +
-        FE0(300, 22, 24, 7) +
-        `<path d="M0 50 Q90 34 180 46 T360 40 V200 H0Z" fill="#b7d97a"/>` +
-        `<path d="M0 104 Q120 92 240 102 T360 98 V200 H0Z" fill="#9bd96f"/>` +
-        `<g stroke="#f2d6a2" stroke-width="9" fill="none" stroke-linecap="round"><path d="M0 188 H360 M180 188 V96 M60 96 H300"/></g>`;
-    const parts = Object.keys(WSLOTS).map(w => {
-        const [x, y, s] = WSLOTS[w];
-        return `<g transform="translate(${x} ${y}) scale(${s})">${workPiece(w, lv(w))}</g>`;
-    });
-    return `<svg class="dom-scene works-scene" viewBox="0 0 360 200" role="img" aria-label="Les dépendances du domaine">${bg}${tree(124, 96, 0.9)}${tree(250, 98, 0.9)}${tree(118, 190, 1)}${tree(254, 192, 1)}${parts.join('')}</svg>`;
+        `<rect width="360" height="210" fill="url(#ws-sky-${uid})"/>` +
+        `<circle cx="316" cy="24" r="14" fill="#ffe68c" opacity="0.88"/>` +
+        `<circle cx="316" cy="24" r="21" fill="#fff2b8" opacity="0.32"/>` +
+        cloud(66, 20, 0.9) +
+        cloud(230, 17, 0.8) +
+        // Colline lointaine brumeuse
+        `<path d="M0 54 Q75 30 165 44 Q255 28 360 48 V210 H0Z" fill="#a8d18a" opacity="0.72"/>` +
+        // Terrasse haute (rangée arrière)
+        `<path d="M0 70 Q100 54 180 62 T360 58 V210 H0Z" fill="url(#ws-h1-${uid})"/>` +
+        // Terrasse basse (premier plan)
+        `<path d="M0 116 Q120 104 240 114 T360 110 V210 H0Z" fill="url(#ws-h2-${uid})"/>` +
+        // Allées gravillonnées courbes + placette centrale en pierre
+        `<path d="M180 210 C180 184 180 160 180 110 M24 102 Q180 94 336 102 M24 194 Q180 186 336 194" fill="none" stroke="#c9a876" stroke-width="13" stroke-linecap="round"/>` +
+        `<path d="M180 210 C180 184 180 160 180 110 M24 102 Q180 94 336 102 M24 194 Q180 186 336 194" fill="none" stroke="#f0d9ad" stroke-width="9.5" stroke-linecap="round"/>` +
+        `<ellipse cx="180" cy="100" rx="22" ry="9" fill="#e8cfa0" stroke="#b89560" stroke-width="1.4"/>` +
+        `<ellipse cx="180" cy="100" rx="12" ry="4.5" fill="#73b54c" stroke="#3d6b26" stroke-width="1"/>` +
+        `<circle cx="176" cy="99" r="1.6" fill="#e8364b"/><circle cx="181" cy="98" r="1.6" fill="#ffd23f"/><circle cx="185" cy="100" r="1.6" fill="#f6a5b5"/>`;
+
+    // Végétation d'arrière-plan (sur la crête, DERRIÈRE les bâtiments)
+    const backFoliage =
+        cypressTree(12, 68, 0.72) +
+        oakTree(92, 64, 0.68) +
+        cypressTree(176, 62, 0.7) +
+        oakTree(264, 64, 0.66) +
+        cypressTree(348, 66, 0.74);
+
+    // Rangée arrière de bâtiments
+    const backRow = ['pigeon', 'clock', 'library', 'tonnellerie']
+        .map(w => {
+            const [x, y, s] = WSLOTS[w];
+            return `<g transform="translate(${x} ${y}) scale(${s})">${workPiece(w, lv(w))}</g>`;
+        })
+        .join('');
+
+    // Végétation intermédiaire (entre les 2 rangées, sur la pelouse hors de l’allée)
+    const midFoliage =
+        bush(10, 117, 0.84, '#ffd23f') +
+        oakTree(96, 92, 0.66) +
+        bush(268, 117, 0.84, '#f26a7e') +
+        cypressTree(350, 122, 0.74);
+
+    // Rangée avant de bâtiments
+    const frontRow = ['table', 'wheel', 'post', 'oenotheque']
+        .map(w => {
+            const [x, y, s] = WSLOTS[w];
+            return `<g transform="translate(${x} ${y}) scale(${s})">${workPiece(w, lv(w))}</g>`;
+        })
+        .join('');
+
+    // Petits buissons bas en bordure (jamais sur les façades)
+    const frontFoliage =
+        bush(6, 200, 0.9, '#f26a7e') +
+        bush(96, 202, 0.78, '#ffd23f') +
+        bush(264, 202, 0.78, '#9a74cc') +
+        bush(352, 200, 0.9, '#ffd23f');
+
+    return `<svg class="dom-scene works-scene" viewBox="0 0 360 210" role="img" aria-label="Les dépendances du domaine">${defs}${bg}${backFoliage}${backRow}${midFoliage}${frontRow}${frontFoliage}</svg>`;
 }
 
 // ---------- la vue d'ensemble du domaine ----------
-const tree = (x, y, s = 1) =>
-    `<g transform="translate(${x} ${y}) scale(${s})">${SHADOW(0, 2, 9, 2.4)}${R(-2, -9, 4, 11, 1, '#8b5a2b', 1.4)}${C(0, -17, 9, '#4f9f3a', 1.8)}${C(-4, -19, 3.4, '#7bc65a', 0)}</g>`;
 const fence = (x0, y, n) =>
     [...Array(n)].map((_, k) => R(x0 + k * 9, y - 7, 2.6, 8, 0.6, '#d9b57a', 1.1)).join('') + L(`M${x0} ${y - 4} H${x0 + n * 9}`, 1.5, O);
 const rows = (x, y, n) => [...Array(n)].map((_, k) => L(`M${x} ${y + k * 6} H${x + 40}`, 2.2, k % 2 ? '#5fae3c' : '#3f8f2e')).join('');
@@ -493,58 +604,71 @@ const SLOTS = {
     quay: [250, 336, 0.95],
 };
 export function domaineScene(levels) {
+    const uid = _domSvgUid++;
     const lv = b => (levels && levels[b]) || 0;
-    const order = Object.keys(SLOTS).sort((a, b) => SLOTS[a][1] + 90 * SLOTS[a][2] - (SLOTS[b][1] + 90 * SLOTS[b][2]));
+    const defs =
+        `<defs>` +
+        `<linearGradient id="dm-sky-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87c9f2"/><stop offset="70%" stop-color="#d4eefc"/><stop offset="100%" stop-color="#fff2d4"/></linearGradient>` +
+        `<linearGradient id="dm-g1-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a2d672"/><stop offset="100%" stop-color="#76b44d"/></linearGradient>` +
+        `<linearGradient id="dm-wat-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#68b6eb"/><stop offset="100%" stop-color="#3c86c4"/></linearGradient>` +
+        `</defs>`;
     const bg =
-        `<rect width="360" height="470" fill="#bfe6fb"/>` +
-        FE0(20, 22, 26, 8) +
-        FE0(280, 40, 30, 9) +
-        `<path d="M0 60 Q70 36 150 52 T360 40 V470 H0Z" fill="#b7d97a"/>` +
-        `<path d="M0 150 Q120 126 240 146 T360 138 V470 H0Z" fill="#9bd96f"/>` +
-        `<path d="M200 330 Q250 318 300 326 Q340 332 360 322 V470 H180 Q170 400 200 330Z" fill="#5aa9e6"/>` +
-        `<path d="M214 372 q10 -4 20 0 M290 440 q10 -4 20 0 M246 420 q8 -3 16 0" stroke="#bfe6fb" stroke-width="1.4" fill="none"/>` +
-        // chemins : une grande allée depuis l'entrée, des sentiers vers chaque bâtiment
-        `<g stroke="#f2d6a2" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+        `<rect width="360" height="470" fill="url(#dm-sky-${uid})"/>` +
+        `<circle cx="320" cy="24" r="14" fill="#ffe68c" opacity="0.88"/>` +
+        cloud(56, 22, 1) +
+        cloud(250, 30, 0.9) +
+        `<path d="M0 60 Q70 36 150 52 T360 40 V470 H0Z" fill="#b3dc7c"/>` +
+        `<path d="M0 150 Q120 126 240 146 T360 138 V470 H0Z" fill="url(#dm-g1-${uid})"/>` +
+        `<path d="M200 330 Q250 318 300 326 Q340 332 360 322 V470 H180 Q170 400 200 330Z" fill="url(#dm-wat-${uid})"/>` +
+        `<path d="M214 372 q10 -4 20 0 M290 440 q10 -4 20 0 M246 420 q8 -3 16 0" stroke="#d4f0ff" stroke-width="1.5" fill="none" stroke-linecap="round"/>` +
+        // chemins gravillonnés ombrés
+        `<g stroke="#c9a876" stroke-width="12.5" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
         `<path d="M170 470 C172 430 150 410 170 380 C190 350 150 330 170 300 C190 270 150 250 172 220 C190 190 160 170 176 120 C186 90 170 70 160 60"/>` +
         `<path d="M170 300 C140 296 110 296 60 292 M172 220 C140 212 100 212 80 196 M176 120 C150 118 120 124 100 124"/>` +
         `<path d="M172 220 C210 226 240 226 260 214 M176 150 C220 154 250 150 290 126 M174 372 C200 376 220 380 245 384"/>` +
         `<path d="M180 70 C220 70 250 70 280 70"/></g>` +
-        `<g stroke="#e4bf84" stroke-width="2" fill="none" stroke-dasharray="1 5" stroke-linecap="round"><path d="M170 470 C172 430 150 410 170 380"/></g>`;
-    // portail d'entrée
+        `<g stroke="#f0d9ad" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+        `<path d="M170 470 C172 430 150 410 170 380 C190 350 150 330 170 300 C190 270 150 250 172 220 C190 190 160 170 176 120 C186 90 170 70 160 60"/>` +
+        `<path d="M170 300 C140 296 110 296 60 292 M172 220 C140 212 100 212 80 196 M176 120 C150 118 120 124 100 124"/>` +
+        `<path d="M172 220 C210 226 240 226 260 214 M176 150 C220 154 250 150 290 126 M174 372 C200 376 220 380 245 384"/>` +
+        `<path d="M180 70 C220 70 250 70 280 70"/></g>`;
+
     const gate =
         R(142, 452, 5, 18, 1, '#8b5a2b', 1.6) +
         R(194, 452, 5, 18, 1, '#8b5a2b', 1.6) +
         L('M144 454 Q170 444 197 454', 2.6) +
         `<rect x="156" y="440" width="30" height="8" rx="2" fill="#f7ecd8" stroke="${O}" stroke-width="1.4"/><text x="171" y="446.4" font-size="6" font-weight="700" text-anchor="middle" fill="${O}" font-family="sans-serif">DOMAINE</text>`;
-    const deco =
+
+    const groundDeco =
         fence(8, 134, 8) +
-        fence(200, 104, 3) +
+        fence(194, 104, 3) +
         fence(8, 236, 7) +
         fence(234, 238, 9) +
-        tree(112, 108, 1.1) +
-        tree(232, 110, 0.9) +
-        tree(120, 222, 1.1) +
-        tree(222, 232, 1) +
-        tree(8, 300, 1.2) +
-        tree(36, 330, 1) +
-        tree(100, 330, 0.9) +
-        tree(212, 326, 1) +
-        tree(330, 232, 1.1) +
-        tree(346, 262, 0.9) +
-        tree(60, 440, 1.1) +
-        tree(100, 456, 0.9) +
         bed(110, 290) +
-        bed(220, 290) +
+        bed(216, 292) +
         bed(100, 400) +
-        bed(236, 300) +
-        rows(18, 226, 3) +
-        '';
-    const parts = order.map(b => {
-        const [x, y, s] = SLOTS[b];
-        return `<g transform="translate(${x} ${y}) scale(${s})">${domPiece(b, lv(b))}</g>`;
-    });
-    return `<svg class="dom-scene" viewBox="0 0 360 470" role="img" aria-label="Vue du domaine">${bg}${deco}${gate}${parts.join('')}</svg>`;
-}
-function FE0(x, y, rx, ry) {
-    return `<ellipse cx="${x + rx}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".85"/><ellipse cx="${x + rx + 14}" cy="${y - 4}" rx="${rx * 0.6}" ry="${ry * 0.8}" fill="#fff" opacity=".85"/>`;
+        rows(18, 226, 3);
+
+    // Tri en profondeur (bâtiments + chênes + cyprès + buissons) pour zéro chevauchement illogique
+    const renderables = [
+        ...Object.keys(SLOTS).map(b => {
+            const [x, y, s] = SLOTS[b];
+            return { y: y + 86 * s, svg: `<g transform="translate(${x} ${y}) scale(${s})">${domPiece(b, lv(b))}</g>` };
+        }),
+        { y: 108, svg: oakTree(122, 108, 0.92) },
+        { y: 94, svg: cypressTree(232, 94, 0.92) },
+        { y: 218, svg: oakTree(118, 218, 0.9) },
+        { y: 224, svg: cypressTree(224, 224, 0.92) },
+        { y: 312, svg: oakTree(14, 312, 1.0) },
+        { y: 334, svg: bush(44, 334, 0.95, '#f26a7e') },
+        { y: 334, svg: cypressTree(106, 334, 0.88) },
+        { y: 310, svg: oakTree(258, 310, 0.9) },
+        { y: 230, svg: oakTree(334, 230, 0.95) },
+        { y: 266, svg: bush(344, 266, 0.9, '#ffd23f') },
+        { y: 444, svg: oakTree(56, 444, 1.0) },
+        { y: 454, svg: cypressTree(96, 454, 0.92) },
+        { y: 458, svg: bush(122, 458, 0.88, '#ffd23f') },
+    ].sort((a, b) => a.y - b.y);
+
+    return `<svg class="dom-scene" viewBox="0 0 360 470" role="img" aria-label="Vue du domaine">${defs}${bg}${groundDeco}${renderables.map(r => r.svg).join('')}${gate}</svg>`;
 }
