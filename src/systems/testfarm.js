@@ -53,7 +53,7 @@ export function buildTestFarm100() {
     s.stats.earnedRun = 80_000_000;
     s.stats.earned = 250_000_000;
     s.prestige = { rubans: 50 };
-    s.renown = { pts: 120, ...(s.renown || {}) };
+    s.renown = 120;
     s.tutorial = { step: 0, done: true };
     s.me = { ...(s.me || {}), name: 'Testeur', farm: 'Domaine Niveau 100', asked: true, done: true };
     s.barn = { ...(s.barn || {}), lvl: 16, cap: 5000 };
@@ -104,10 +104,36 @@ export function buildTestFarm100() {
         ensureTable();
         ensureFromagerie();
 
-        // 2 cépages génétiques du Labo prêts pour le Chai (génomes complets valides)
+        // 2 cépages génétiques du Labo prêts pour le Chai (schéma complet de variété fixée)
         ensureGenetics();
-        state.genetics.vars.gv1 = { id: 'gv1', crop: 'grape', name: 'Pinot d’Or', parents: ['grape', 'grape'], gen: 2, g: wildPlant('grape') };
-        state.genetics.vars.gv2 = { id: 'gv2', crop: 'grape', name: 'Muscat Royal', parents: ['grape', 'grape'], gen: 3, g: wildPlant('grape') };
+        const makeGrapeVar = (id, name, gen, boosts) => {
+            const g = wildPlant('grape');
+            for (const [k, val] of Object.entries(boosts)) {
+                if (g.t[k]) {
+                    g.t[k] = [
+                        [val, 1],
+                        [val, 1],
+                    ];
+                }
+            }
+            return {
+                id,
+                kind: 'plant',
+                base: 'grape',
+                auto: name,
+                name,
+                g,
+                gen,
+                fixed: true,
+                analyzed: true,
+                mut: false,
+                born: T - 3600 * 1000,
+            };
+        };
+        state.genetics.vars.gv1 = makeGrapeVar('gv1', 'Pinot d’Or', 3, { sweet: 5, yield: 4 });
+        state.genetics.vars.gv2 = makeGrapeVar('gv2', 'Muscat Royal', 4, { sweet: 4, sour: 3, hardy: 4 });
+        state.genetics.seeds.gv1 = 15;
+        state.genetics.seeds.gv2 = 15;
         state.genetics.stock.gv1 = 25;
         state.genetics.stock.gv2 = 25;
 

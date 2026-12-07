@@ -108,7 +108,53 @@ export function ensureGenetics() {
     // 1.22 : caractères discrets et finitions pour les créations d'avant
     state.animals.forEach(a => addExtras(a.g, extraFor(a.type), a.type));
     Object.values(G.races).forEach(r => addExtras(r.g, extraFor(r.type), r.type));
-    Object.values(G.vars).forEach(v => v && v.g && addExtras(v.g, EXTRA_PLANT, v.g.form));
+    // 1.200 : répare ou écarte toute variété incomplète (fermes de test ou anciennes sauvegardes sans base ni génome)
+    for (const [id, v] of Object.entries(G.vars)) {
+        if (!v || typeof v !== 'object') {
+            delete G.vars[id];
+            continue;
+        }
+        const base = v.base || v.crop || (v.g && v.g.form);
+        if (!base || !ITEMS[base]) {
+            delete G.vars[id];
+            delete G.seeds[id];
+            delete G.stock[id];
+            continue;
+        }
+        v.id = v.id || id;
+        v.kind = v.kind || 'plant';
+        v.base = base;
+        if ('crop' in v) delete v.crop;
+        if (!v.g || !v.g.t || !v.g.l) {
+            const g = wildPlant(base);
+            if (Array.isArray(v.traits)) {
+                for (const k of v.traits) {
+                    if (g.t[k]) g.t[k] = pair(4);
+                }
+            }
+            v.g = g;
+        }
+        if ('traits' in v) delete v.traits;
+        if ('parents' in v) delete v.parents;
+        v.g.form = v.g.form && ITEMS[v.g.form] ? v.g.form : base;
+        const fl = FLAVORS[v.g.form] || [0, 0, 0, 0, 0];
+        FLAVOR_IDS.forEach((k, j) => {
+            if (!v.g.t[k]) v.g.t[k] = pair(fl[j]);
+        });
+        for (const [k, def] of Object.entries(PLANT_BASE)) {
+            if (!v.g.t[k]) v.g.t[k] = pair(def);
+        }
+        for (const [k, def] of Object.entries(baseLooks(true))) {
+            if (!v.g.l[k]) v.g.l[k] = def;
+        }
+        if (v.g.halo === undefined) v.g.halo = false;
+        addExtras(v.g, EXTRA_PLANT, v.g.form);
+        v.gen = v.gen || 1;
+        v.fixed = v.fixed === undefined ? !!v.name : !!v.fixed;
+        v.analyzed = !!v.analyzed;
+        v.born = v.born || now();
+        if (!v.name && !v.auto) v.auto = ITEMS[base].name;
+    }
     // 1.23 : un cheval d'avant a la docilité et la détente d'un cheval sauvage (gène 2) au lieu de 0, une seule fois
     if (!G.v123) {
         G.v123 = true;

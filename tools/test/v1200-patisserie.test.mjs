@@ -221,7 +221,30 @@ test('v1.200 Ferme de test niveau 100 : buildTestFarm100 passe tout le cycle loa
     G.loadGame();
     assert.equal(G.loadIssue, null, 'Aucune restauration / erreur au chargement');
     assert.equal(state.level, 100);
+    assert.equal(state.renown, 120);
     G.offlineProgress();
     G.ensureQuests();
     G.checkNewAchievements();
+    // Les 2 variétés de raisin du Labo ont un schéma complet (base, génome, fixée) et remontent au Chai
+    assert.equal(state.genetics.vars.gv1.base, 'grape');
+    assert.equal(state.genetics.vars.gv1.fixed, true);
+    assert.equal(G.junkVarieties().length, 0);
+    assert.equal(G.fixedVarieties().length, 2);
+    assert.ok(G.domWineSources().some(x => x.src === 'v:gv1'), 'Cépage du Labo visible dans le Chai');
+
+    // Non-régression : une sauvegarde contenant d'anciennes variétés incomplètes (sans g ni base) est réparée sur place
+    state.genetics.vars.broken1 = { id: 'broken1', crop: 'grape', name: 'Pinot Ancien', traits: ['sweet', 'yield'], gen: 2 };
+    state.genetics.vars.broken2 = { id: 'broken2', crop: 'unknown_item_xyz', name: 'Invalide' };
+    G.ensureGenetics();
+    assert.equal(state.genetics.vars.broken1.base, 'grape');
+    assert.equal(state.genetics.vars.broken1.fixed, true);
+    assert.ok(state.genetics.vars.broken1.g && state.genetics.vars.broken1.g.t && state.genetics.vars.broken1.g.l);
+    assert.equal(state.genetics.vars.broken2, undefined, 'Variété sans espèce valide écartée proprement');
+    assert.doesNotThrow(() => {
+        G.junkVarieties();
+        G.varieties();
+        G.fixedVarieties();
+        G.plantParents();
+        G.salonCandidates();
+    });
 });
