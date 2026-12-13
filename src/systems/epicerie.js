@@ -27,7 +27,7 @@ import { earn, spend, addXp } from './player.js';
 import { clampQuality, qual } from './farm.js';
 import { addFriendship } from './village.js';
 import { addRenom } from './renom.js';
-import { domLvl } from './estate.js';
+import { domLvl, domStepSum, workFx } from './estate.js';
 import { metierArtisan } from './metier.js';
 import { varName, clampVarieties, takeVarUnits, varRanks, plainRanks, QK, vdef, vdefMult } from './genetics.js';
 
@@ -344,8 +344,9 @@ export function epiceriePreview(kind, draftOverride = null) {
         rawVal += unitVal * ((m && m.qty) || 1);
     }
     const classicMult = h.classic ? 1.2 : 1;
-    const value = Math.max(75, Math.round((rawVal * kDef.baseMult * HARMONY_MULT[h.stars] * classicMult * h.terroirMult) / kDef.batch / 5) * 5);
-    const time = Math.round(kDef.time * (1 - 0.05 * skill('quickHands')));
+    const galerieMult = 1 + domStepSum('galerie', 'val');
+    const value = Math.max(75, Math.round((rawVal * kDef.baseMult * HARMONY_MULT[h.stars] * classicMult * h.terroirMult * galerieMult) / kDef.batch / 5) * 5);
+    const time = Math.max(60, Math.round(kDef.time * (1 - 0.05 * skill('quickHands')) * (1 - workFx('orangerie'))));
     const q = epicerieIngQuality(cost.items, ings);
     const E = ensureEpicerie();
     const freeJar = E.jars.findIndex(j => !j);

@@ -33,7 +33,7 @@ import { earn, addXp } from './player.js';
 import { clampQuality, qual } from './farm.js';
 import { addFriendship } from './village.js';
 import { addRenom } from './renom.js';
-import { domLvl } from './estate.js';
+import { domLvl, domStepSum } from './estate.js';
 import { metierArtisan } from './metier.js';
 import { kidFx } from './family.js';
 import { presentVillagers } from './home.js';
@@ -326,7 +326,8 @@ export function fromagePreview(draftOverride = null) {
     const starBonus = stars === 3 ? 1.22 : stars === 2 ? 1.1 : 1.0;
     const classicMult = classic ? 1.3 : 1.0;
     const crossMult = crossTerroir ? 1.2 : 1.0;
-    const value = Math.max(120, Math.round((raw * baseMult * starBonus * classicMult * crossMult) / FROMAGE_BATCH / 5) * 5);
+    const galerieMult = 1 + domStepSum('galerie', 'val');
+    const value = Math.max(120, Math.round((raw * baseMult * starBonus * classicMult * crossMult * galerieMult) / FROMAGE_BATCH / 5) * 5);
 
     const time = Math.max(
         180,

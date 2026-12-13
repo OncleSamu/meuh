@@ -32,7 +32,7 @@ import { earn, addXp } from './player.js';
 import { clampQuality, qual } from './farm.js';
 import { addFriendship } from './village.js';
 import { addRenom, RENOM } from './renom.js';
-import { domLvl } from './estate.js';
+import { domLvl, domStepSum, workFx } from './estate.js';
 import { honeyProd } from './honey.js';
 import { varName, traitOf, FLAVOR_IDS, clampVarieties, takeVarUnits, varRanks, plainRanks, QK, vdef, vdefMult } from './genetics.js';
 
@@ -326,10 +326,11 @@ export function confPreview(kind, draftOverride = null) {
     }
     const miss = Object.entries(cost).filter(([id, n]) => confIngHave(id) < n || (state.inventory[confIngBase(id)] || 0) < byBase[confIngBase(id)]);
     const rawVal = Object.entries(cost).reduce((s, [id, n]) => s + confIngValue(id) * n, 0);
-    const basePieceVal = Math.max(45, Math.round(((rawVal * 1.48 * CONF_HARMONY[h.stars]) / kDef.batch) * 1.15));
+    const galerieMult = 1 + domStepSum('galerie', 'val');
+    const basePieceVal = Math.max(45, Math.round(((rawVal * 1.48 * CONF_HARMONY[h.stars]) / kDef.batch) * 1.15 * galerieMult));
     const mainTop = ings.length ? topNote(confIngFlavor(ings[0])) : 0;
     const accentCol = CONF_NOTE_COL[mainTop] || '#f5c842';
-    const time = Math.round((kDef.baseTime + kDef.perIng * ings.length) * (1 - 0.05 * skill('quickHands')));
+    const time = Math.max(60, Math.round((kDef.baseTime + kDef.perIng * ings.length) * (1 - 0.05 * skill('quickHands')) * (1 - workFx('orangerie'))));
     const q = confIngQuality(cost, ings);
     const freeKettle = ensureConf().kettles.findIndex(v => !v);
     return {

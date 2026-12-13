@@ -8,8 +8,9 @@ import { FETE_END } from '../data/world.js';
 import { HOUSE, FARMHAND } from '../data/progress.js';
 import { THEO_OPTS } from '../data/team.js';
 import { DOMAINE, DOMAINE_IDS, DOMAINE_COINS, DOMAINE_MATS, PLAN_UPGRADE, WORKS, WORK_IDS, WORKS_COINS, WORKS_MATS } from '../data/domaine.js';
-import { domaineOpen, domLvl, domMax, domStepSum, planUpLvl, planUpMax, worksOpen, workLvl, workMax } from './estate.js';
-import { spend, addXp, speedMult } from './player.js';
+import { VINE_TERROIRS, DOMWINE_LVL } from '../data/domwine.js';
+import { domaineOpen, domLvl, domMax, domStepSum, planUpLvl, planUpMax, worksOpen, workLvl, workMax, workFx } from './estate.js';
+import { earn, spend, addXp, speedMult } from './player.js';
 import { chapterOpen, projectDone } from './story.js';
 import { addPhoto } from './style.js';
 import { ensureQuests } from './orders.js';
@@ -304,5 +305,48 @@ export function buyDomaine(b, at) {
     toast(`${DOMAINE[b].name} : ${DOMAINE[b].steps[domLvl(b) - 1][0].toLowerCase()}`, DOMAINE[b].icon);
     ensureQuests();
     ensureStall();
+    return true;
+}
+
+// 1.200 : Rente quotidienne d'intendance du Grand Domaine (récompense active proportionnelle aux bâtiments et dépendances bâtis)
+const DOM_TRIB_MATS = ['plank', 'beam', 'tools', 'nail', 'paint'];
+export const domTributeOpen = () => domaineOpen() && domTotal() + planUpLvl() + worksTotal() > 0;
+export const domTributeReady = () => domTributeOpen() && (!state.domaine || state.domaine.tributeDay !== (state.day || 1));
+
+export function domTributePreview() {
+    const dt = domTotal() + planUpLvl();
+    const wt = worksTotal();
+    const mult = 1 + workFx('kiosque');
+    const coins = Math.max(500, Math.round((800 + dt * 950 + wt * 4800) * mult / 10) * 10);
+    const matCount = 1 + Math.floor(dt / 22) + Math.floor(wt / 6);
+    const dayIdx = Math.max(0, (state.day || 1) - 1);
+    const matId = DOM_TRIB_MATS[dayIdx % DOM_TRIB_MATS.length];
+    let grapeTerroir = null,
+        grapeQty = 0;
+    if (state.level >= DOMWINE_LVL && state.domWine && state.domWine.plots) {
+        const unlocked = VINE_TERROIRS.filter(t => state.domWine.plots[t.id] && state.domWine.plots[t.id].unlocked);
+        if (unlocked.length) {
+            grapeTerroir = unlocked[dayIdx % unlocked.length].id;
+            grapeQty = 2 + Math.floor(dt / 25) + domStepSum('treilles', 'yield');
+        }
+    }
+    return { coins, matId, matCount, grapeTerroir, grapeQty };
+}
+
+export function claimDomTribute(at) {
+    if (!domTributeReady()) return false;
+    const pv = domTributePreview();
+    state.domaine = state.domaine || {};
+    state.domaine.tributeDay = state.day || 1;
+    earn(pv.coins, at);
+    state.inventory[pv.matId] = (state.inventory[pv.matId] || 0) + pv.matCount;
+    if (pv.grapeTerroir && state.domWine && state.domWine.grapes) {
+        state.domWine.grapes[pv.grapeTerroir] = (state.domWine.grapes[pv.grapeTerroir] || 0) + pv.grapeQty;
+    }
+    addXp(40 + domTotal() * 3 + worksTotal() * 10, at);
+    sfx('level');
+    buzz(25);
+    burst(at, 'gold', 14);
+    toast(`Rente d’intendance encaissée : +${pv.coins} pièces et +${pv.matCount} ${ITEMS[pv.matId].name.toLowerCase()}${pv.grapeQty ? ` (+${pv.grapeQty} raisins)` : ''} !`, ['ui', 'house']);
     return true;
 }

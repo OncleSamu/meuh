@@ -1,13 +1,22 @@
 // Morceaux partagés par plusieurs vues : lignes de commande, récompenses, commande épinglée.
-import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import * as G from '../../systems/index.js';
 import { ico, art, qStar } from '../icons.js';
+import { esc } from '../dom.js';
+
+export const orderItemIco = x => (x.pt ? ['ui', 'patisserie'] : x.dw ? ['ui', 'domWine'] : ['item', x.id]);
 
 // une ligne « produit demandé » : touchez-la pour aller le produire
-export function itemLine(x, have = state.inventory[x.id]) {
+export function itemLine(x, have = G.itemHave(x)) {
     const ok = have >= x.qty;
+    if (x.pt || x.dw) {
+        const ic = x.pt ? ['ui', 'patisserie'] : ['ui', 'domWine'];
+        const name = x.pt ? G.ptReqTxt(x.pt) : G.dwReqTxt(x.dw);
+        const where = x.pt ? 'La Haute Pâtisserie' : 'Le Grand Domaine · Chai';
+        const act = x.pt ? 'ptGoAtelier' : 'dwGoAtelier';
+        return `<${ok ? 'div' : 'button'} class="oline${ok ? ' ok' : ' go'}"${ok ? '' : ` data-act="${act}"`}>${ico(ic)}<span class="oline-main"><span>${esc(name)}</span>${ok ? '' : `<small>${where}</small>`}</span><b>${Math.min(have, x.qty)} / ${x.qty}</b>${ok ? ico(['ui', 'check'], 'ico tick') : ico(['ui', 'arrow'], 'ico go-arrow')}</${ok ? 'div' : 'button'}>`;
+    }
     const cooking = ok ? 0 : G.inProduction(x.id);
     const hint = ok ? '' : `<small>${G.sourceOf(x.id)}${cooking ? ` · ${cooking} en préparation` : ''}</small>`;
     return `<${ok ? 'div' : 'button'} class="oline${ok ? ' ok' : ' go'}"${ok ? '' : ` data-act="produce" data-id="${x.id}"`}>${ico(['item', x.id])}<span class="oline-main"><span>${ITEMS[x.id].name}${x.q ? ` ${qStar(x.q)}` : ''}</span>${x.q ? `<small>${x.q === 2 ? 'or ou mieux' : 'argent ou mieux'}</small>` : ''}${hint}</span><b>${Math.min(have, x.qty)} / ${x.qty}</b>${ok ? ico(['ui', 'check'], 'ico tick') : ico(['ui', 'arrow'], 'ico go-arrow')}</${ok ? 'div' : 'button'}>`;
@@ -24,7 +33,7 @@ export function pinBar() {
     return `<button class="pin-bar${ready ? ' ready' : ''}" data-act="go" data-path="village/orders">${ico(['ui', 'pin'], 'ico pin')}<span class="pin-who">${art('villager', q.vid)}</span>${q.items
         .map(x => {
             const have = G.itemHave(x);
-            return `<span class="${have >= x.qty ? 'ok' : ''}">${ico(['item', x.id])}${x.q ? qStar(x.q) : ''}${Math.min(have, x.qty)}/${x.qty}</span>`;
+            return `<span class="${have >= x.qty ? 'ok' : ''}">${ico(orderItemIco(x))}${x.q ? qStar(x.q) : ''}${Math.min(have, x.qty)}/${x.qty}</span>`;
         })
         .join('')}<b>${ready ? 'Prête !' : `${fmt(q.gold)}${ico(['ui', 'coin'])}`}</b></button>`;
 }

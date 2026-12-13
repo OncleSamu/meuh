@@ -41,6 +41,8 @@ import { addPhoto } from './style.js';
 import { stayOf, domStepSum } from './estate.js';
 import { talentFx } from './friends.js';
 import { addRenom } from './renom.js';
+import { ptTransportOk, ptReq, ptEstimate, ptHave, pullPt } from './patisserie.js';
+import { dwTransportOk, dwReq, dwEstimate, dwHave, pullDw } from './domwine.js';
 
 // ---------------- pêche en mer (1.187 : 3 zones de profondeur + 2 équipements + Carnet) ----------------
 export const netOpen = () => projectDone('lighthouse');
@@ -203,8 +205,9 @@ export const boatCrateXp = cr =>
     cr.xp !== undefined ? cr.xp : Math.max(5, Math.round((ITEMS[cr.id] ? ITEMS[cr.id].sell : 10) * cr.qty * BOAT_PAY * BALANCE.balloonXp * xpBonus()));
 export const boatBonus = () => round5((state.boat && state.boat.items ? state.boat.items : []).reduce((a, cr) => a + boatCratePay(cr), 0) * boatPort().bonusMult);
 export const boatBonusXp = () => Math.round((state.boat && state.boat.items ? state.boat.items : []).reduce((a, cr) => a + boatCrateXp(cr), 0) * 0.45);
+export const boatCrateHave = cr => (cr.pt ? ptHave(cr.pt) : cr.dw ? dwHave(cr.dw) : state.inventory[cr.id] || 0);
 export const boatReady = () =>
-    state.boat && state.boat.status === 'here' ? (state.boat.items || []).filter(cr => !cr.loaded && (state.inventory[cr.id] || 0) >= cr.qty).length : 0;
+    state.boat && state.boat.status === 'here' ? (state.boat.items || []).filter(cr => !cr.loaded && boatCrateHave(cr) >= cr.qty).length : 0;
 
 export function boatTick() {
     if (!boatOpen()) return false;
@@ -238,6 +241,24 @@ export function boatTick() {
             const xp = Math.max(8, Math.round(it.sell * qtyOld * BOAT_PAY * BALANCE.balloonXp * xpBonus()));
             return { id: it.id, qty, loaded: false, gold, xp };
         });
+        // 1.200 : une caisse de prestige maritime peut demander des Vins du Domaine ou des Gâteaux de Haute Pâtisserie
+        const specPool = [];
+        if (ptTransportOk()) specPool.push('pt');
+        if (dwTransportOk()) specPool.push('dw');
+        if (specPool.length && items.length >= 3 && Math.random() < 0.45) {
+            const sk = pickRand(specPool);
+            if (sk === 'pt') {
+                const pt = ptReq();
+                const qty = 2 + Math.floor(Math.random() * 3);
+                const gold = round5(ptEstimate(pt) * qty * pay * 1.45);
+                items[items.length - 1] = { id: 'patisserieCustom', pt, qty, loaded: false, gold, xp: Math.max(12, Math.round(gold * BALANCE.balloonXp * xpBonus() * 0.65)) };
+            } else {
+                const dw = dwReq();
+                const qty = 2 + Math.floor(Math.random() * 4);
+                const gold = round5(dwEstimate(dw) * qty * pay * 1.45);
+                items[items.length - 1] = { id: 'domWineCustom', dw, qty, loaded: false, gold, xp: Math.max(12, Math.round(gold * BALANCE.balloonXp * xpBonus() * 0.65)) };
+            }
+        }
         const port = boatPort();
         const gold = items.reduce((a, cr) => a + round5(cr.gold * port.payMult), 0);
         const xp = items.reduce((a, cr) => a + cr.xp, 0);
@@ -287,13 +308,25 @@ function finishBoat(at) {
     return true;
 }
 
+function consumeBoatCrate(cr) {
+    if (cr.pt) {
+        const val = pullPt(cr.pt, cr.qty);
+        cr.gold = round5(val * boatPay() * 1.45);
+    } else if (cr.dw) {
+        const val = pullDw(cr.dw, cr.qty);
+        cr.gold = round5(val * boatPay() * 1.45);
+    } else {
+        state.inventory[cr.id] -= cr.qty;
+        clampQuality(cr.id);
+    }
+    cr.loaded = true;
+}
+
 export function loadBoatCrate(k, at) {
     const b = state.boat;
     const cr = b && b.status === 'here' && b.items && b.items[k];
-    if (!cr || cr.loaded || (state.inventory[cr.id] || 0) < cr.qty) return false;
-    state.inventory[cr.id] -= cr.qty;
-    clampQuality(cr.id);
-    cr.loaded = true;
+    if (!cr || cr.loaded || boatCrateHave(cr) < cr.qty) return false;
+    consumeBoatCrate(cr);
     const pay = boatCratePay(cr);
     const xp = boatCrateXp(cr);
     earn(pay, at);
@@ -310,11 +343,9 @@ export function sendBoat(at) {
     const b = state.boat;
     if (!b || b.status !== 'here' || !b.items || !b.items.length) return false;
     const todo = b.items.map((cr, k) => [cr, k]).filter(([cr]) => !cr.loaded);
-    if (!todo.length || !todo.every(([cr]) => (state.inventory[cr.id] || 0) >= cr.qty)) return false;
+    if (!todo.length || !todo.every(([cr]) => boatCrateHave(cr) >= cr.qty)) return false;
     for (const [cr] of todo) {
-        state.inventory[cr.id] -= cr.qty;
-        clampQuality(cr.id);
-        cr.loaded = true;
+        consumeBoatCrate(cr);
         const pay = boatCratePay(cr);
         const xp = boatCrateXp(cr);
         earn(pay, at);

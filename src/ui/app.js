@@ -17,6 +17,7 @@ import { HARAS_LVL } from '../data/haras.js';
 import { CAMPING } from '../data/camping.js';
 import { COMICE, FAIR } from '../data/elevage.js';
 import { NMARKET } from '../data/commerce.js';
+import { DOMAINE_LVL } from '../data/domaine.js';
 import { MAX_LEVEL } from '../data/progress.js';
 import * as G from '../systems/index.js';
 import { $$, byId, patch, setupActions, afterAction, actions, QUIET } from './dom.js';
@@ -83,6 +84,7 @@ export const TABS = [
         subs: [
             ['orders', 'Commandes', ['ui', 'scroll']],
             ['village', 'Village', ['ui', 'village']],
+            ['domaine', 'Domaine', ['ui', 'domWine'], () => DOMAINE_LVL],
             // 1.103 : le camping, ce sont des gens (campeurs, résidents, la fête) : il rejoint le Village
             ['camping', 'Camping', ['ui', 'tent'], () => CAMPING.lvl],
             // 1.123 : la famille
@@ -272,6 +274,7 @@ const HELP = {
     'machines/maison': 'maison',
     'village/orders': 'orders',
     'village/village': 'village',
+    'village/domaine': 'domaine',
     'market/shop': 'market',
     'market/sell': 'market',
     'market/place': 'market',

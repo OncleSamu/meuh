@@ -44,6 +44,7 @@ function boot(lvl = 65) {
     s.inventory.saffron = 20;
     setState(s);
     setClock(() => 1_750_000_000_000);
+    G.ensureOrchard();
     return s;
 }
 
@@ -183,3 +184,173 @@ test('v1.200 Domaine Viticole : cycle complet Vignoble → Chai → Soutirage �
     assert.ok(Object.keys(state.domWine.creations).length >= 1, 'Créations viticoles conservées au Prestige');
     assert.deepEqual(state.domWine.stock, {}, 'Stock remis à zéro au Prestige');
 });
+
+test('v1.200 Ticket #1 & #3 : Arrachage / Replantation de vigne, vignettes terroir SVG et zoom Étiquette HD', async () => {
+    const { domWineLabelSvg, vinePlotSvg } = await import('../../src/art/domwine.js');
+    boot(75);
+    G.ensureDomWine();
+    assert.equal(G.vinePlotPlanted('calcaire'), true);
+    assert.equal(G.uprootVinePlot('calcaire'), true);
+    assert.equal(G.vinePlotPlanted('calcaire'), false);
+    assert.equal(G.vinePlotStage('calcaire'), null);
+
+    const fallowSvg = vinePlotSvg('calcaire', { unlocked: true, plantedAt: 0 }, 'ete');
+    assert.ok(fallowSvg.includes('<svg'), 'Vignette jachère rendue');
+
+    assert.equal(G.replantVinePlot('calcaire'), true);
+    assert.equal(G.vinePlotPlanted('calcaire'), true);
+    const plantedSvg = vinePlotSvg('calcaire', { unlocked: true, plantedAt: 1_750_000_000_000, stage: 'tardive', harvests: 18 }, 'automne');
+    assert.ok(plantedSvg.includes('<svg'), 'Vignette terroir mûr rendue');
+
+    const lblSvg = domWineLabelSvg({
+        family: 'champagne',
+        bottle: 'magnum',
+        labelShape: 'arche',
+        paper: 'velours',
+        crest: 'cerf',
+        name: 'Grande Réserve des Coteaux',
+        year: 14,
+        yearFmt: 'roman',
+    });
+    assert.ok(lblSvg.includes('<svg') && lblSvg.includes('XIV') && lblSvg.includes('MAGNUM'), 'Étiquette zoomée complète et lisible');
+});
+
+test('v1.200 Ticket #6 : Nouvelles branches Domaine (treilles, galerie), Dépendances (orangerie, kiosque) et Rente quotidienne', async () => {
+    const { domaineScene, worksScene } = await import('../../src/art/village/domaine.js');
+    boot(80);
+    for (const k of ['plank', 'paint', 'beam', 'nail', 'tools']) state.inventory[k] = 1000;
+    state.money = 1e10;
+
+    const baseGrow = G.vineGrowSec('calcaire');
+    assert.equal(G.buyDomaine('treilles'), true);
+    assert.ok(G.vineGrowSec('calcaire') < baseGrow, 'Treilles accélère la pousse du vignoble');
+
+    const pvBefore = G.previewDomWine();
+    for (let i = 0; i < 8; i++) assert.equal(G.buyDomaine('galerie'), true);
+    const pvAfter = G.previewDomWine();
+    assert.ok(pvAfter.unitPrice > pvBefore.unitPrice, 'Galerie des artisans valorise les cuvées');
+    assert.ok(G.domWineVatCap() >= 3, 'Galerie palier 8 ajoute une cuve au chai');
+
+    assert.equal(G.buyWork('orangerie'), true);
+    assert.equal(G.buyWork('kiosque'), true);
+    assert.ok(G.workFx('orangerie') > 0 && G.workFx('kiosque') > 0);
+
+    // Rente quotidienne d'intendance : encaissable une fois par jour
+    assert.equal(G.domTributeOpen(), true);
+    assert.equal(G.domTributeReady(), true);
+    const moneyBefore = state.money;
+    assert.equal(G.claimDomTribute(), true);
+    assert.ok(state.money > moneyBefore, 'Rente quotidienne verse des pièces');
+    assert.equal(G.domTributeReady(), false, 'Rente déjà reçue pour ce jour');
+    state.day = (state.day || 1) + 1;
+    assert.equal(G.domTributeReady(), true, 'Rente à nouveau prête le lendemain');
+
+    const dSvg = domaineScene(state.domaine);
+    const wSvg = worksScene(state.works);
+    assert.ok(dSvg.includes('data-id="treilles"') && dSvg.includes('data-id="galerie"'));
+    assert.ok(wSvg.includes('data-id="orangerie"') && wSvg.includes('data-id="kiosque"'));
+});
+
+test('v1.200 Ticket #7 : Pâtisseries (pt) et Vins du Domaine (dw) intégrés dans Commandes, Train, Cargo, Montgolfière, Bateau et Armand', () => {
+    setClock(() => Date.now());
+    const s = JSON.parse(G.buildTestFarm100());
+    setState(s);
+
+    // 1. Pâtisseries et Vins disponibles pour les transports
+    assert.equal(G.ptTransportOk(), true, 'Haute Pâtisserie éligible aux transports');
+    assert.equal(G.dwTransportOk(), true, 'Vins du Domaine éligibles aux transports');
+
+    const ptReq = { shape: null, minStars: 1 };
+    const dwReq = { family: null, minStars: 1 };
+    assert.ok(G.ptHave(ptReq) >= 3, 'Stock pâtisserie détecté');
+    assert.ok(G.dwHave(dwReq) >= 3, 'Stock vin du domaine détecté');
+
+    // 2. Commandes villageoises (panneau) avec pt et dw
+    s.quests[0] = {
+        id: 901,
+        vid: 'claire',
+        title: 'Réception sucrée-salée',
+        items: [
+            { id: 'patisserieCustom', qty: 1, pt: ptReq },
+            { id: 'domWineCustom', qty: 1, dw: dwReq },
+        ],
+        coins: 2500,
+        xp: 400,
+    };
+    assert.equal(G.checkQuestReady(s.quests[0]), true, 'Commande villageoise pt + dw reconnue prête');
+    assert.equal(G.turnInQuest(0), true, 'Livraison commande villageoise pt + dw réussie');
+
+    // 3. Train de marchandises avec wagons spécialisés pt et dw
+    const ptReq2 = { shape: null, minStars: 1 };
+    const dwReq2 = { family: null, minStars: 1 };
+    s.truck = {
+        status: 'here',
+        arrivesAt: 0,
+        leavesAt: Date.now() + 600_000,
+        bonusCoins: 1000,
+        bonusXp: 200,
+        slots: [
+            { id: 'patisserieCustom', qty: 1, pt: ptReq2, coins: 900, xp: 120, loaded: false },
+            { id: 'domWineCustom', qty: 1, dw: dwReq2, coins: 1100, xp: 140, loaded: false },
+        ],
+    };
+    assert.equal(G.loadSlot(0), true, 'Wagon Haute Pâtisserie chargé');
+    assert.equal(G.loadSlot(1), true, 'Wagon Grand Domaine chargé');
+
+    // 4. Montgolfière express avec pt et dw
+    s.balloon = {
+        status: 'here',
+        leavesAt: Date.now() + 300_000,
+        arriveAt: 0,
+        gold: 1800,
+        xp: 260,
+        mats: [],
+        items: [
+            { id: 'patisserieCustom', qty: 1, pt: { shape: null, minStars: 1 } },
+            { id: 'domWineCustom', qty: 1, dw: { family: null, minStars: 1 } },
+        ],
+    };
+    assert.equal(G.sendBalloon(), true, 'Montgolfière express pt + dw envoyée');
+
+    // 5. Avion-cargo avec soutes spécialisées pt et dw
+    s.cargo = {
+        status: 'here',
+        arrivesAt: 0,
+        leavesAt: Date.now() + 600_000,
+        done: false,
+        bonusCoins: 2000,
+        bonusXp: 300,
+        rare: 'voucher',
+        holds: [
+            { id: 'patisserieCustom', qty: 1, got: 0, pt: { shape: null, minStars: 1 }, coins: 1000, xp: 150 },
+            { id: 'domWineCustom', qty: 1, got: 0, dw: { family: null, minStars: 1 }, coins: 1200, xp: 160 },
+        ],
+    };
+    assert.equal(G.loadHold(0), true, 'Soute cargo Haute Pâtisserie chargée');
+    assert.equal(G.loadHold(1), true, 'Soute cargo Grand Domaine chargée');
+
+    // 6. Bateau de livraison avec caisses pt et dw
+    const ptReq3 = { shape: null, minStars: 1 };
+    const dwReq3 = { family: null, minStars: 1 };
+    s.boat = {
+        status: 'here',
+        leavesAt: Date.now() + 600_000,
+        arriveAt: 0,
+        line: 0,
+        tokens: 2,
+        coins: 2000,
+        xp: 300,
+        items: [
+            { id: 'patisserieCustom', qty: 1, pt: ptReq3, loaded: false },
+            { id: 'domWineCustom', qty: 1, dw: dwReq3, loaded: false },
+        ],
+    };
+    assert.equal(G.loadBoatCrate(0), true, 'Caisse bateau Pâtisserie chargée');
+    assert.equal(G.loadBoatCrate(1), true, 'Caisse bateau Vin du Domaine chargée');
+
+    // 7. Armand accepte patisserie et domwine avec leurs vrais rangs de qualité
+    const cands = G.armandCandidates();
+    assert.ok(cands.some(id => id.startsWith('patisserie:')), 'Pâtisserie proposée à Armand');
+    assert.ok(cands.some(id => id.startsWith('domwine:')), 'Vin du Domaine proposé à Armand');
+});
+

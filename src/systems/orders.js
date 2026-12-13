@@ -7,6 +7,8 @@ import { pfTransportOk, pfReq, pfEstimate, pfHave, pullPf } from './perfume.js';
 import { cfTransportOk, cfReq, cfEstimate, cfHave, pullCf } from './confiserie.js';
 import { brTransportOk, brReq, brEstimate, brHave, pullBr } from './brewery.js';
 import { epTransportOk, epReq, epEstimate, epHave, pullEp } from './epicerie.js';
+import { ptTransportOk, ptReq, ptEstimate, ptHave, pullPt } from './patisserie.js';
+import { dwTransportOk, dwReq, dwEstimate, dwHave, pullDw } from './domwine.js';
 import { islandOpen } from './island.js';
 import { oasisOpen } from './oasis.js';
 import { nordOpen } from './nord.js';
@@ -172,10 +174,27 @@ export function makeOrder() {
     const rnds = its.map(() => 0.6 + Math.random() * 0.8);
     const items = its.map((it, k) => ({ id: it.id, qty: qtyFor(it, target * rnds[k], maxQ) }));
     const oldValue = its.reduce((a, it, k) => a + it.sell * qtyFor(it, oldTarget * rnds[k]), 0);
+    // 1.200 : les villageois demandent parfois un gâteau de Haute Pâtisserie ou une bouteille du Domaine Viticole
+    const craftVillPool = [];
+    if (ptTransportOk()) craftVillPool.push('pt');
+    if (dwTransportOk()) craftVillPool.push('dw');
+    if (craftVillPool.length && Math.random() < 0.25) {
+        const ck = pickRand(craftVillPool);
+        const slot = items.length - 1;
+        if (ck === 'pt') {
+            const pt = ptReq();
+            const qty = 1 + (Math.random() < 0.3 ? 1 : 0);
+            items[slot] = { id: 'patisserieCustom', pt, qty, est: ptEstimate(pt) };
+        } else {
+            const dw = dwReq();
+            const qty = 1 + (Math.random() < 0.4 ? 1 : 0);
+            items[slot] = { id: 'domWineCustom', dw, qty, est: dwEstimate(dw) };
+        }
+    }
     // 1.183 : commandes dorées (dès le niveau 10, exige Argent ou Or sur un produit déjà produit à ce rang, prime +45 % pièces et +35 % XP)
     let goldOrder = false;
     if (state.level >= GOLD_ORDER.lvl && Math.random() < GOLD_ORDER.chance) {
-        const cand = items.filter(x => madeQ(x.id, 1));
+        const cand = items.filter(x => ITEMS[x.id] && madeQ(x.id, 1));
         if (cand.length) {
             const pick = pickRand(cand);
             pick.q = madeQ(pick.id, 2) && Math.random() < GOLD_ORDER.goldChance ? 2 : 1;
@@ -184,13 +203,15 @@ export function makeOrder() {
         }
     }
     const qMultOf = x => (x.q && QUALITY[x.q] ? QUALITY[x.q].mult : 1);
-    const value = items.reduce((a, x) => a + ITEMS[x.id].sell * x.qty * qMultOf(x), 0);
+    const lineUnit = x => (x.est ? x.est : ITEMS[x.id] ? ITEMS[x.id].sell : 10);
+    const value = items.reduce((a, x) => a + lineUnit(x) * x.qty * qMultOf(x), 0);
     // la maîtrise et la maison paient plus, sans changer l'expérience
+    const stdIds = items.filter(x => ITEMS[x.id]).map(x => x.id);
     const bonus =
-        (items.reduce((a, x) => a + ITEMS[x.id].sell * masteryMult(x.id) * x.qty * qMultOf(x), 0) / Math.max(1, value)) *
+        (items.reduce((a, x) => a + lineUnit(x) * (ITEMS[x.id] ? masteryMult(x.id) : 1.15) * x.qty * qMultOf(x), 0) / Math.max(1, value)) *
         housePay() *
         (1 + workFx('post')) *
-        metierOrderPay(items.map(x => x.id)); // 1.107 : le relais de poste ; 1.114 : le métier
+        (stdIds.length ? metierOrderPay(stdIds) : 1); // 1.107 : le relais de poste ; 1.114 : le métier
     let mult = BALANCE.orderPay * (0.95 + Math.random() * 0.15);
     if (heartsOf(vid) >= 5) mult *= BEST_FRIEND_BONUS;
     if (vid === 'paul' && projectDone('bakery')) mult *= 1.2;
@@ -228,7 +249,13 @@ export function ensureQuests() {
     if (state.quests.some(isOpen)) {
         const can = makeCanProduce();
         state.quests.forEach((q, i) => {
-            if (isOpen(q) && q.items.some(x => ITEMS[x.id]?.type === 'fish' || !can(x.id))) {
+            const badLine = x =>
+                x.pt
+                    ? !ptTransportOk()
+                    : x.dw
+                      ? !dwTransportOk()
+                      : ITEMS[x.id]?.type === 'fish' || !can(x.id);
+            if (isOpen(q) && q.items.some(badLine)) {
                 state.quests[i] = emptyOrder(0);
                 changed = true;
             }
@@ -275,9 +302,13 @@ export const itemHave = x =>
               ? brHave(x.br)
               : x.ep
                 ? epHave(x.ep)
-                : x.q
-                  ? haveQ(x.id, x.q)
-                  : state.inventory[x.id] || 0;
+                : x.pt
+                  ? ptHave(x.pt)
+                  : x.dw
+                    ? dwHave(x.dw)
+                    : x.q
+                      ? haveQ(x.id, x.q)
+                      : state.inventory[x.id] || 0;
 export const hasAll = items => items.every(x => itemHave(x) >= x.qty);
 export const checkQuestReady = q => isOpen(q) && hasAll(q.items);
 
@@ -288,6 +319,8 @@ export function payItems(items) {
         else if (x.cf) pullCf(x.cf, x.qty);
         else if (x.br) pullBr(x.br, x.qty);
         else if (x.ep) pullEp(x.ep, x.qty);
+        else if (x.pt) pullPt(x.pt, x.qty);
+        else if (x.dw) pullDw(x.dw, x.qty);
         else if (x.q) takeQ(x.id, x.qty, x.q);
         else {
             state.inventory[x.id] -= x.qty;
@@ -391,7 +424,11 @@ const TRAIN_PK = 0.35,
     TRAIN_BR = 0.35,
     TRAIN_BR_PAY = 1.7,
     TRAIN_EP = 0.35,
-    TRAIN_EP_PAY = 1.75;
+    TRAIN_EP_PAY = 1.75,
+    TRAIN_PT = 0.35,
+    TRAIN_PT_PAY = 1.8,
+    TRAIN_DW = 0.35,
+    TRAIN_DW_PAY = 1.8;
 // 1.106 : la valeur de marchandises demandée par wagon. Avant, elle grandissait en ligne droite (1 250 au niveau 60) alors que
 // la production de la ferme double tous les huit niveaux : un train plein ne pesait plus rien. Elle suit maintenant la production
 // (environ 600 au niveau 15, 5 000 au niveau 40, 30 000 au niveau 60), et un wagon peut demander jusqu'à 60 produits.
@@ -408,7 +445,11 @@ export const slotHave = sl =>
               ? brHave(sl.br) >= sl.qty
               : sl.ep
                 ? epHave(sl.ep) >= sl.qty
-                : (state.inventory[sl.id] || 0) >= sl.qty;
+                : sl.pt
+                  ? ptHave(sl.pt) >= sl.qty
+                  : sl.dw
+                    ? dwHave(sl.dw) >= sl.qty
+                    : (state.inventory[sl.id] || 0) >= sl.qty;
 export const trainOpen = () => projectDone('station');
 // chaque cheval fait revenir le train 10 % plus tôt (30 % au plus)
 export const trainAway = () => TRAIN_AWAY * (1 - Math.min(0.3, 0.1 * state.animals.filter(a => a.type === 'horse' && isAdult(a)).length));
@@ -458,6 +499,18 @@ function makeSpecialtyWagon(kind, mult) {
         const gold = round5(epEstimate(ep) * qty * TRAIN_EP_PAY * mult);
         return { id: 'epicerieCustom', ep, qty, mult, loaded: false, gold, xp: Math.max(5, Math.round(gold * BALANCE.truckXp * xpBonus() * 2)), mat: Math.random() < 0.5 ? pickRand(RARE) : null };
     }
+    if (kind === 'pt') {
+        const pt = ptReq();
+        const qty = 1 + Math.floor(Math.random() * 3);
+        const gold = round5(ptEstimate(pt) * qty * TRAIN_PT_PAY * mult);
+        return { id: 'patisserieCustom', pt, qty, mult, loaded: false, gold, xp: Math.max(5, Math.round(gold * BALANCE.truckXp * xpBonus() * 2)), mat: Math.random() < 0.5 ? pickRand(RARE) : null };
+    }
+    if (kind === 'dw') {
+        const dw = dwReq();
+        const qty = 2 + Math.floor(Math.random() * 3);
+        const gold = round5(dwEstimate(dw) * qty * TRAIN_DW_PAY * mult);
+        return { id: 'domWineCustom', dw, qty, mult, loaded: false, gold, xp: Math.max(5, Math.round(gold * BALANCE.truckXp * xpBonus() * 2)), mat: Math.random() < 0.5 ? pickRand(RARE) : null };
+    }
     const br = brReq();
     const qty = 2 + Math.floor(Math.random() * 3);
     const gold = round5(brEstimate(br) * qty * TRAIN_BR_PAY * mult);
@@ -496,13 +549,15 @@ function makeTruck() {
             mat: Math.random() < 0.25 ? pickRand(RARE) : null,
         };
     });
-    // 1.104.1, 1.146, 1.183 & 1.189 : jusqu'à deux wagons d'ateliers spécialisés (paquets, parfums, confiseries, brasserie, épicerie)
+    // 1.104.1, 1.146, 1.183, 1.189 & 1.200 : jusqu'à deux wagons d'ateliers spécialisés
     const specPool = [];
     if (pkTransportOk()) specPool.push(['pk', TRAIN_PK]);
     if (pfTransportOk()) specPool.push(['pf', TRAIN_PF]);
     if (cfTransportOk()) specPool.push(['cf', TRAIN_CF]);
     if (brTransportOk()) specPool.push(['br', TRAIN_BR]);
     if (epTransportOk()) specPool.push(['ep', TRAIN_EP]);
+    if (ptTransportOk()) specPool.push(['pt', TRAIN_PT]);
+    if (dwTransportOk()) specPool.push(['dw', TRAIN_DW]);
     if (specPool.length) {
         const first = pickRand(specPool);
         if (Math.random() < Math.min(0.65, first[1] + (specPool.length - 1) * 0.1)) {
@@ -514,7 +569,7 @@ function makeTruck() {
             }
         }
     }
-    const isSpec = sl => !!(sl.pk || sl.pf || sl.cf || sl.br || sl.ep);
+    const isSpec = sl => !!(sl.pk || sl.pf || sl.cf || sl.br || sl.ep || sl.pt || sl.dw);
     const sum = slots.reduce((a, sl) => a + sl.gold, 0);
     const xpSum = slots.reduce((a, sl) => a + (isSpec(sl) ? sl.xp / 2 : sl.xp), 0);
     Object.assign(t, {
@@ -569,11 +624,19 @@ export function loadSlot(k, at) {
         const val = pullEp(sl.ep, sl.qty);
         sl.gold = round5(val * TRAIN_EP_PAY * (sl.mult || 1));
         sl.xp = Math.max(5, Math.round(sl.gold * BALANCE.truckXp * xpBonus() * 2));
+    } else if (sl.pt) {
+        const val = pullPt(sl.pt, sl.qty);
+        sl.gold = round5(val * TRAIN_PT_PAY * (sl.mult || 1));
+        sl.xp = Math.max(5, Math.round(sl.gold * BALANCE.truckXp * xpBonus() * 2));
+    } else if (sl.dw) {
+        const val = pullDw(sl.dw, sl.qty);
+        sl.gold = round5(val * TRAIN_DW_PAY * (sl.mult || 1));
+        sl.xp = Math.max(5, Math.round(sl.gold * BALANCE.truckXp * xpBonus() * 2));
     } else {
         state.inventory[sl.id] -= sl.qty;
         clampQuality(sl.id);
     }
-    if (sl.pk || sl.pf || sl.cf || sl.br || sl.ep) {
+    if (sl.pk || sl.pf || sl.cf || sl.br || sl.ep || sl.pt || sl.dw) {
         t.gold = round5(t.slots.reduce((a, x) => a + x.gold, 0) * 0.5);
     }
     sl.loaded = true;
@@ -645,12 +708,14 @@ export function balloonTick() {
                 prestige = true;
             }
         }
-        // 3e ligne : parfois une création d'atelier (parfum, confiserie, cuvée d'abbaye ou épicerie fine)
+        // 3e ligne : parfois une création d'atelier (parfum, confiserie, cuvée d'abbaye, épicerie fine, haute pâtisserie ou vin du domaine)
         const craftPool = [];
         if (pfTransportOk()) craftPool.push('pf');
         if (cfTransportOk()) craftPool.push('cf');
         if (brTransportOk()) craftPool.push('br');
         if (epTransportOk()) craftPool.push('ep');
+        if (ptTransportOk()) craftPool.push('pt');
+        if (dwTransportOk()) craftPool.push('dw');
         if (craftPool.length && Math.random() < 0.55) {
             const cKind = pickRand(craftPool);
             if (cKind === 'pf') {
@@ -665,6 +730,14 @@ export function balloonTick() {
                 const ep = epReq();
                 const qty = 1 + Math.floor(Math.random() * 2);
                 items[2] = { id: 'epicerieCustom', ep, qty, est: Math.round(epEstimate(ep) * 1.65) };
+            } else if (cKind === 'pt') {
+                const pt = ptReq();
+                const qty = 1 + Math.floor(Math.random() * 2);
+                items[2] = { id: 'patisserieCustom', pt, qty, est: Math.round(ptEstimate(pt) * 1.7) };
+            } else if (cKind === 'dw') {
+                const dw = dwReq();
+                const qty = 1 + Math.floor(Math.random() * 2);
+                items[2] = { id: 'domWineCustom', dw, qty, est: Math.round(dwEstimate(dw) * 1.7) };
             } else {
                 const br = brReq();
                 const qty = 1 + Math.floor(Math.random() * 2);
@@ -707,7 +780,7 @@ export function sendBalloon(at) {
     if (b.status !== 'here' || !hasAll(b.items)) return false;
     let totalGold = b.gold;
     // Si la nacelle contient une création artisanale, on recalcule sa part sur la valeur réelle prélevée
-    const hasSpec = b.items.some(x => x.pf || x.cf || x.br || x.ep || x.pk);
+    const hasSpec = b.items.some(x => x.pf || x.cf || x.br || x.ep || x.pk || x.pt || x.dw);
     if (hasSpec) {
         let stdVal = 0;
         let specVal = 0;
@@ -717,6 +790,8 @@ export function sendBalloon(at) {
             else if (x.br) specVal += pullBr(x.br, x.qty) * 1.6;
             else if (x.ep) specVal += pullEp(x.ep, x.qty) * 1.65;
             else if (x.pk) specVal += pullPk(x.pk, x.qty) * 1.6;
+            else if (x.pt) specVal += pullPt(x.pt, x.qty) * 1.65;
+            else if (x.dw) specVal += pullDw(x.dw, x.qty) * 1.65;
             else {
                 if (x.q) takeQ(x.id, x.qty, x.q);
                 else {
@@ -726,7 +801,7 @@ export function sendBalloon(at) {
                 stdVal += ITEMS[x.id].sell * x.qty * (x.q && QUALITY[x.q] ? QUALITY[x.q].mult : 1);
             }
         });
-        totalGold = Math.max(b.gold, round5((stdVal + specVal) * BALANCE.balloonPay * studPay() * (b.prestige ? 1.2 : 1)));
+        totalGold = Math.max(b.gold || 0, round5((stdVal + specVal) * BALANCE.balloonPay * studPay() * (b.prestige ? 1.2 : 1)));
     } else {
         payItems(b.items);
     }

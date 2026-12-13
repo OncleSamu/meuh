@@ -751,6 +751,40 @@ html.dark .dom-thumb-wrap.is-ico {
     background: linear-gradient(180deg, #2d3e4f 0%, #3a3126 100%);
 }
 
+.dom-view-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.dom-bldg-hit {
+    cursor: pointer;
+    transition: filter 0.14s ease;
+}
+.dom-bldg-hit:hover {
+    filter: brightness(1.08) drop-shadow(0 2px 4px rgba(58, 38, 24, 0.25));
+}
+.dom-card.is-focus {
+    border-color: #d4961a;
+    box-shadow: 0 0 0 2px rgba(212, 150, 26, 0.26);
+}
+.dom-tribute-card {
+    margin-bottom: 10px;
+    border-color: rgba(201, 134, 20, 0.42);
+    background: linear-gradient(180deg, #fffdf6 0%, #f9eed4 100%);
+}
+.dom-tribute-card.ready {
+    border-color: #d4961a;
+    box-shadow: 0 2px 8px rgba(201, 134, 20, 0.18);
+}
+html.dark .dom-card.is-focus {
+    border-color: #e6a82e;
+    box-shadow: 0 0 0 2px rgba(230, 168, 46, 0.3);
+}
+html.dark .dom-tribute-card {
+    background: linear-gradient(180deg, #332718 0%, #261d12 100%);
+    border-color: rgba(230, 168, 46, 0.38);
+}
+
 /* l'Agenda replié : une ligne fine */
 .agenda-card {
     padding: 4px 8px;

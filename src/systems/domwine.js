@@ -22,8 +22,10 @@ import {
     WINE_TOUCHES,
     WINE_TOUCH_BY_ID,
     WINE_METHOD_BY_ID,
+    WINE_VESSELS,
     WINE_VESSEL_BY_ID,
     WINE_TOAST_BY_ID,
+    BOTTLE_SHAPES,
     BOTTLE_SHAPE_BY_ID,
     BOTTLE_GLASS_BY_ID,
     BOTTLE_SEAL_BY_ID,
@@ -40,7 +42,7 @@ import { hasMats } from './market.js';
 import { clampQuality, qual } from './farm.js';
 import { addFriendship } from './village.js';
 import { addRenom } from './renom.js';
-import { domLvl, workLvl, workFx } from './estate.js';
+import { domLvl, domStepSum, workLvl, workFx } from './estate.js';
 import { metierCellar } from './metier.js';
 import { kidFx } from './family.js';
 import { presentVillagers } from './home.js';
@@ -64,7 +66,7 @@ export function domWineVatCap() {
     if (!domWineOpen()) return 0;
     const ton = workLvl('tonnellerie');
     const k = domLvl('annex');
-    return 2 + (ton >= 1 ? 1 : 0) + (ton >= 2 || k >= 3 || state.level >= 55 ? 1 : 0);
+    return 2 + (ton >= 1 ? 1 : 0) + (ton >= 2 || k >= 3 || state.level >= 55 ? 1 : 0) + domStepSum('galerie', 'chaiVat');
 }
 
 export function oenothequeCap() {
@@ -169,6 +171,22 @@ export function ensureDomWine() {
     D.oenotheque = Array.isArray(D.oenotheque) ? D.oenotheque : [];
     D.book = D.book && typeof D.book === 'object' ? D.book : {};
     D.claimed = D.claimed && typeof D.claimed === 'object' ? D.claimed : {};
+    D.usedTerroirs = D.usedTerroirs && typeof D.usedTerroirs === 'object' ? D.usedTerroirs : {};
+    D.usedFamilies = D.usedFamilies && typeof D.usedFamilies === 'object' ? D.usedFamilies : {};
+    D.usedVessels = D.usedVessels && typeof D.usedVessels === 'object' ? D.usedVessels : {};
+    D.usedBottles = D.usedBottles && typeof D.usedBottles === 'object' ? D.usedBottles : {};
+    for (const c of Object.values(D.creations)) {
+        if (!c) continue;
+        if (c.family) D.usedFamilies[c.family] = true;
+        if (c.vessel) D.usedVessels[c.vessel] = true;
+        if (c.bottle) D.usedBottles[c.bottle] = true;
+        for (const b of c.blend || []) {
+            if (b && typeof b.src === 'string' && b.src.startsWith('t:')) D.usedTerroirs[b.src.slice(2)] = true;
+        }
+    }
+    for (const tr of VINE_TERROIRS) {
+        if ((D.plots[tr.id] && D.plots[tr.id].harvests > 0) || (D.grapes[tr.id] || 0) > 0) D.usedTerroirs[tr.id] = true;
+    }
     D.orders = Array.isArray(D.orders) ? D.orders : [];
     D.demand = D.demand && typeof D.demand === 'object' ? D.demand : {};
     const day = state.day || 1;
@@ -226,16 +244,30 @@ export function domWineVesselUnlocked(vid) {
 }
 
 // ---------------- Vignoble du Domaine ----------------
+export function vineGrowSec(tid) {
+    const tr = VINE_TERROIR_BY_ID[tid];
+    if (!tr) return 300;
+    const speedBonus = domStepSum('treilles', 'speed');
+    return Math.max(60, Math.round(tr.growSec / (1 + speedBonus)));
+}
+
+export function vinePlotPlanted(tid) {
+    const D = ensureDomWine();
+    const pl = D.plots[tid];
+    return !!(pl && pl.unlocked && pl.plantedAt > 0);
+}
+
 export function vinePlotPct(tid) {
     const D = ensureDomWine();
     const tr = VINE_TERROIR_BY_ID[tid];
     const pl = D.plots[tid];
     if (!tr || !pl || !pl.unlocked || !pl.plantedAt) return 0;
     const elapsedSec = Math.max(0, (now() - pl.plantedAt) / 1000);
-    return elapsedSec / tr.growSec;
+    return elapsedSec / vineGrowSec(tid);
 }
 
 export function vinePlotStage(tid) {
+    if (!vinePlotPlanted(tid)) return null;
     const pct = vinePlotPct(tid);
     if (pct >= HARVEST_STAGE_BY_ID.tardive.pct) return 'tardive';
     if (pct >= HARVEST_STAGE_BY_ID.maturite.pct) return 'maturite';
@@ -248,10 +280,11 @@ export function vinePlotLeftSec(tid) {
     const tr = VINE_TERROIR_BY_ID[tid];
     const pl = D.plots[tid];
     if (!tr || !pl || !pl.unlocked || !pl.plantedAt) return 0;
+    const gSec = vineGrowSec(tid);
     const elapsedSec = Math.max(0, (now() - pl.plantedAt) / 1000);
-    if (elapsedSec < tr.growSec * HARVEST_STAGE_BY_ID.precoce.pct) return Math.ceil(tr.growSec * HARVEST_STAGE_BY_ID.precoce.pct - elapsedSec);
-    if (elapsedSec < tr.growSec) return Math.ceil(tr.growSec - elapsedSec);
-    if (elapsedSec < tr.growSec * HARVEST_STAGE_BY_ID.tardive.pct) return Math.ceil(tr.growSec * HARVEST_STAGE_BY_ID.tardive.pct - elapsedSec);
+    if (elapsedSec < gSec * HARVEST_STAGE_BY_ID.precoce.pct) return Math.ceil(gSec * HARVEST_STAGE_BY_ID.precoce.pct - elapsedSec);
+    if (elapsedSec < gSec) return Math.ceil(gSec - elapsedSec);
+    if (elapsedSec < gSec * HARVEST_STAGE_BY_ID.tardive.pct) return Math.ceil(gSec * HARVEST_STAGE_BY_ID.tardive.pct - elapsedSec);
     return 0;
 }
 
@@ -279,10 +312,38 @@ export function buyVinePlot(tid, at) {
             clampQuality(k);
         }
     }
-    D.plots[tid] = { unlocked: true, plantedAt: now() - tr.growSec * 1000, harvests: 0 };
+    D.plots[tid] = { unlocked: true, plantedAt: now() - vineGrowSec(tid) * 1000, harvests: 0 };
     sfx('level');
     burst(at, 'gold', 10);
     toast(`${tr.name} planté ! Première vendange prête.`, ['ui', 'domWine']);
+    emit('domWine');
+    return true;
+}
+
+export function uprootVinePlot(tid, at) {
+    const D = ensureDomWine();
+    const tr = VINE_TERROIR_BY_ID[tid];
+    const pl = D.plots[tid];
+    if (!tr || !pl || !pl.unlocked || !pl.plantedAt) return false;
+    pl.plantedAt = 0;
+    pl.harvests = 0;
+    sfx('shovel');
+    burst(at, 'leaf', 6);
+    toast(`Ceps retirés sur ${tr.name} : la parcelle est en jachère.`, ['ui', 'shovel']);
+    emit('domWine');
+    return true;
+}
+
+export function replantVinePlot(tid, at) {
+    const D = ensureDomWine();
+    const tr = VINE_TERROIR_BY_ID[tid];
+    const pl = D.plots[tid];
+    if (!tr || !pl || !pl.unlocked || pl.plantedAt > 0) return false;
+    pl.plantedAt = now();
+    pl.harvests = 0;
+    sfx('plant');
+    burst(at, 'leaf', 8);
+    toast(`Nouveaux ceps plantés sur ${tr.name} !`, ['ui', 'domWine']);
     emit('domWine');
     return true;
 }
@@ -294,10 +355,11 @@ export function harvestVinePlot(tid, at) {
     const stage = vinePlotStage(tid);
     if (!tr || !pl || !pl.unlocked || !stage) return 0;
     const age = vineAgeOf(pl.harvests || 0);
-    // Vendanges tardives = moins de volume (-1) mais raisin concentré ; vieilles vignes = bonus qualité
-    const qty = Math.max(2, tr.yieldBase - (stage === 'tardive' ? 1 : 0));
+    // Vendanges tardives = moins de volume (-1) mais raisin concentré ; Coteaux & treilles du Domaine = bonus de rendement
+    const qty = Math.max(2, tr.yieldBase + domStepSum('treilles', 'yield') - (stage === 'tardive' ? 1 : 0));
     D.grapes[tid] = (D.grapes[tid] || 0) + qty;
     D.harvestStages[tid] = stage;
+    D.usedTerroirs[tid] = true;
     pl.harvests = (pl.harvests || 0) + 1;
     pl.plantedAt = now();
     const newAge = vineAgeOf(pl.harvests);
@@ -528,9 +590,10 @@ export function previewDomWine(rawDraft) {
     const classic = matchDomWineClassic(d);
     const classicMult = classic ? 1.3 : 1.0;
 
-    // Bonus des nouvelles dépendances viticoles
+    // Bonus des dépendances viticoles et de la Galerie des artisans du Domaine
     const tonBonus = workLvl('tonnellerie') >= 3 ? 1.2 : 1.0;
     const oenoBonus = 1 + workFx('oenotheque');
+    const galBonus = 1 + domStepSum('galerie', 'val');
 
     const unitPrice = Math.round(
         fam.basePrice *
@@ -547,6 +610,7 @@ export function previewDomWine(rawDraft) {
             classicMult *
             tonBonus *
             oenoBonus *
+            galBonus *
             metierCellar(),
     );
 
@@ -554,6 +618,13 @@ export function previewDomWine(rawDraft) {
     const timeSec = Math.max(120, Math.round(fam.time * meth.timeMult * ves.timeMult * speedMult));
     const batch = bot.batch || 4;
     const year = curYear();
+    const wxFav = wx.fav.includes(d.family);
+    const stars = classic || harmony >= 88 ? 3 : harmony >= 72 || crossBlend ? 2 : 1;
+    const reasons = [];
+    if (classic) reasons.push(`Grand Cru : ${classic.name} (+30 %)`);
+    if (crossBlend) reasons.push('Assemblage multi-terroirs (+18 %)');
+    if (wxFav) reasons.push(`Millésime favorable (×${String(wx.mult).replace('.', ',')})`);
+    reasons.push(`Harmonie des 4 notes : ${harmony} %`);
 
     return {
         ...d,
@@ -561,8 +632,10 @@ export function previewDomWine(rawDraft) {
         name: autoDomWineName(d, classic),
         axes,
         harmony,
+        stars,
+        reasons,
         wx,
-        wxFav: wx.fav.includes(d.family),
+        wxFav,
         crossBlend,
         hasTerroir,
         classic,
@@ -571,6 +644,7 @@ export function previewDomWine(rawDraft) {
         timeSec,
         cost: domWineCost(d),
         canCraft: canCraftDomWine(d),
+        freeVat: D.vats.findIndex(v => !v),
     };
 }
 
@@ -734,6 +808,7 @@ function findOrCreateWine(pv) {
         year: pv.year,
         axes: { ...pv.axes },
         harmony: pv.harmony,
+        stars: pv.stars || 1,
         classic: pv.classic ? pv.classic.id : null,
         unitPrice: pv.unitPrice,
         batch: pv.batch,
@@ -743,7 +818,7 @@ function findOrCreateWine(pv) {
     return c;
 }
 
-export function startDomWineVat(slotIdx = -1, at) {
+export function startDomWineVat(slotIdx = -1, at, loop = false) {
     const D = ensureDomWine();
     const idx = slotIdx >= 0 ? slotIdx : D.vats.findIndex(v => !v);
     if (idx < 0 || idx >= D.vats.length || D.vats[idx]) {
@@ -767,11 +842,11 @@ export function startDomWineVat(slotIdx = -1, at) {
         dur: pv.timeSec * 1000,
         q: baseQ,
         cared: false,
-        loop: false,
+        loop: !!loop,
     };
     sfx('machine');
     burst(at, 'sparkle', 6);
-    toast(`Cuvée « ${c.name} » mise en élevage au chai !`, ['ui', 'domWine']);
+    toast(`Cuvée « ${c.name} » mise en élevage${loop ? ' (boucle active)' : ''} !`, ['ui', 'domWine']);
     emit('domWine');
     return true;
 }
@@ -810,6 +885,12 @@ function finalizeVat(v, at, quiet = false) {
     if (!D.q[c.id]) D.q[c.id] = [0, 0, 0, 0, 0];
     D.q[c.id][finalQ] = (D.q[c.id][finalQ] || 0) + qty;
     if (v.cared) c.cared = true;
+    if (c.family) D.usedFamilies[c.family] = true;
+    if (c.vessel) D.usedVessels[c.vessel] = true;
+    if (c.bottle) D.usedBottles[c.bottle] = true;
+    for (const b of c.blend || []) {
+        if (b && typeof b.src === 'string' && b.src.startsWith('t:')) D.usedTerroirs[b.src.slice(2)] = true;
+    }
     D.total = (D.total || 0) + qty;
     const val = domWinePrice(c.id);
     if (val > (D.bestVal || 0)) D.bestVal = val;
@@ -842,6 +923,51 @@ export function collectDomWineVat(idx, at) {
     }
     emit('domWine');
     return qty;
+}
+
+export function collectAllDomWineVats(at) {
+    const D = ensureDomWine();
+    let total = 0;
+    for (let i = 0; i < D.vats.length; i++) {
+        if (D.vats[i] && now() >= D.vats[i].endAt) total += collectDomWineVat(i, at);
+    }
+    return total;
+}
+
+export function domWineReadyCount() {
+    if (!domWineOpen() || !state.domWine) return 0;
+    const t = now();
+    return (state.domWine.vats || []).filter(v => v && t >= v.endAt).length;
+}
+
+export function domWineCareCount() {
+    if (!domWineOpen() || !state.domWine) return 0;
+    const t = now();
+    return (state.domWine.vats || []).filter(v => v && !v.cared && t < v.endAt).length;
+}
+
+export function toggleDomWineFav(cid) {
+    const c = domWineOf(cid);
+    if (!c) return false;
+    c.fav = !c.fav;
+    sfx('click');
+    return c.fav;
+}
+
+export function deleteDomWine(cid) {
+    const D = ensureDomWine();
+    if (!D.creations[cid]) return false;
+    if (D.vats.some(v => v && v.cid === cid)) {
+        toast('Impossible de retirer une cuvée actuellement en élevage.', ['ui', 'domWine']);
+        sfx('error');
+        return false;
+    }
+    delete D.creations[cid];
+    delete D.stock[cid];
+    delete D.q[cid];
+    sfx('click');
+    emit('domWine');
+    return true;
 }
 
 export function domWineVatPct(idx) {
@@ -1024,7 +1150,31 @@ export function removeFromOenotheque(oid) {
     return true;
 }
 
-// ---------------- Carnet des 18 Grands Crus ----------------
+// ---------------- Carnet des 18 Grands Crus & Savoir-faire ----------------
+export function domWineProgress() {
+    const D = ensureDomWine();
+    const terroirsDone = VINE_TERROIRS.filter(t => D.usedTerroirs[t.id]).length;
+    const familiesDone = WINE_FAMILIES.filter(f => D.usedFamilies[f.id]).length;
+    const vesselsDone = WINE_VESSELS.filter(v => D.usedVessels[v.id]).length;
+    const bottlesDone = BOTTLE_SHAPES.filter(b => D.usedBottles[b.id]).length;
+    const terroirsTotal = VINE_TERROIRS.length;
+    const familiesTotal = WINE_FAMILIES.length;
+    const vesselsTotal = WINE_VESSELS.length;
+    const bottlesTotal = BOTTLE_SHAPES.length;
+    return {
+        terroirsDone,
+        terroirsTotal,
+        familiesDone,
+        familiesTotal,
+        vesselsDone,
+        vesselsTotal,
+        bottlesDone,
+        bottlesTotal,
+        totalDone: terroirsDone + familiesDone + vesselsDone + bottlesDone,
+        totalAll: terroirsTotal + familiesTotal + vesselsTotal + bottlesTotal,
+    };
+}
+
 export function domWineBookCount() {
     const D = state.domWine;
     if (!D || !D.book) return 0;
@@ -1083,6 +1233,17 @@ export function domWineMatchesOrder(c, order) {
     return true;
 }
 
+export function domWineOrderPay(order, cid) {
+    if (!order || !domWineOf(cid)) return 0;
+    return Math.round(domWinePrice(cid) * (order.qty || 1) * ORDERS_PAY_MULT * (1 + workFx('kiosque')));
+}
+
+export function domWineOrdersReady() {
+    if (!domWineOpen() || !state.domWine) return 0;
+    const wines = myDomWines();
+    return (state.domWine.orders || []).filter(o => wines.some(c => domWineStock(c.id) >= o.qty && domWineMatchesOrder(c, o))).length;
+}
+
 export function deliverDomWineOrder(oid, cid, at) {
     const D = ensureDomWine();
     const i = D.orders.findIndex(o => o.id === oid);
@@ -1090,8 +1251,8 @@ export function deliverDomWineOrder(oid, cid, at) {
     if (i < 0 || !c) return false;
     const o = D.orders[i];
     if (!domWineMatchesOrder(c, o) || domWineStock(cid) < o.qty) return false;
+    const pay = domWineOrderPay(o, cid);
     takeDomWineUnitsForUse(cid, o.qty);
-    const pay = Math.round(domWinePrice(cid) * o.qty * ORDERS_PAY_MULT);
     earn(pay, at);
     addXp(55 + o.qty * 15, at);
     addFriendship(o.vid, 2);
@@ -1190,4 +1351,75 @@ export function domWineBadge() {
     const readyVines = VINE_TERROIRS.filter(tr => vinePlotStage(tr.id) === 'maturite' || vinePlotStage(tr.id) === 'tardive').length;
     const readyOrders = D.orders.filter(o => myDomWines().some(c => domWineStock(c.id) >= o.qty && domWineMatchesOrder(c, o))).length;
     return readyVats + (readyVines > 0 ? 1 : 0) + readyOrders + domWineBookClaimable();
+}
+
+// ---------------- Intégration économique (Commandes villageois, Train, Cargo, Montgolfière, Bateau) ----------------
+export const dwTransportOk = () =>
+    domWineOpen() &&
+    !!state.domWine &&
+    ((state.domWine.total || 0) > 0 || myDomWines().some(c => domWineStock(c.id) > 0));
+
+export function dwReq() {
+    const made = myDomWines();
+    const madeFams = [...new Set(made.map(c => c.family).filter(f => WINE_FAMILY_BY_ID[f]))];
+    const pool = [...madeFams, ...WINE_FAMILIES.map(f => f.id), null, null];
+    const family = pickRand(pool);
+    const minStars = Math.random() < 0.3 && made.some(c => (c.stars || 1) >= 2) ? 2 : 1;
+    return { family, minStars };
+}
+
+export const dwReqTxt = req => {
+    const f = req && req.family && WINE_FAMILY_BY_ID[req.family] ? `Cuvée ${WINE_FAMILY_BY_ID[req.family].name.toLowerCase()} du Domaine` : 'Bouteille du Domaine';
+    const parts = [f];
+    if (req && req.minStars >= 2) parts.push(`${req.minStars}★+`);
+    return parts.join(', ');
+};
+
+export const dwReqTag = req => {
+    const parts = [];
+    if (req && req.family && WINE_FAMILY_BY_ID[req.family]) parts.push(WINE_FAMILY_BY_ID[req.family].short.toLowerCase());
+    if (req && req.minStars >= 2) parts.push(`${req.minStars}★+`);
+    return parts.join(' · ');
+};
+
+const dwFits = (c, req) =>
+    !!c &&
+    domWineStock(c.id) > 0 &&
+    (!req || ((!req.family || c.family === req.family) && (c.stars || 1) >= (req.minStars || 1)));
+
+export function dwEstimate(req) {
+    const all = myDomWines();
+    const matching = all.filter(c => !req || ((!req.family || c.family === req.family) && (c.stars || 1) >= (req.minStars || 1)));
+    const list = matching.length ? matching : all;
+    if (!list.length) {
+        const f = (req && req.family && WINE_FAMILY_BY_ID[req.family]) || WINE_FAMILIES[0];
+        return Math.round(f.basePrice * 1.35);
+    }
+    return Math.max(240, Math.round(list.reduce((a, c) => a + (domWinePrice(c.id) || c.unitPrice || 420), 0) / list.length));
+}
+
+export const dwHave = req =>
+    myDomWines()
+        .filter(c => dwFits(c, req))
+        .reduce((a, c) => a + domWineStock(c.id), 0);
+
+export function pullDw(req, n) {
+    if (dwHave(req) < n) return 0;
+    const list = myDomWines()
+        .filter(c => dwFits(c, req))
+        .sort((a, b) => (domWinePrice(a.id) || 0) - (domWinePrice(b.id) || 0));
+    let left = n;
+    let val = 0;
+    for (const c of list) {
+        if (left <= 0) break;
+        const have = domWineStock(c.id);
+        const take = Math.min(left, have);
+        if (take <= 0) continue;
+        const unit = domWinePrice(c.id) || c.unitPrice || 420;
+        if (takeDomWineUnitsForUse(c.id, take)) {
+            val += unit * take;
+            left -= take;
+        }
+    }
+    return val;
 }

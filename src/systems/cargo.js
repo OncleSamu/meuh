@@ -19,6 +19,8 @@ import { pfTransportOk, pfReq, pfEstimate, pfHave, pullPf } from './perfume.js';
 import { cfTransportOk, cfReq, cfEstimate, cfHave, pullCf } from './confiserie.js';
 import { brTransportOk, brReq, brEstimate, brHave, pullBr } from './brewery.js';
 import { epTransportOk, epReq, epEstimate, epHave, pullEp } from './epicerie.js';
+import { ptTransportOk, ptReq, ptEstimate, ptHave, pullPt } from './patisserie.js';
+import { dwTransportOk, dwReq, dwEstimate, dwHave, pullDw } from './domwine.js';
 import { wagonTarget } from './orders.js';
 import { metierTransportPay } from './metier.js';
 
@@ -53,6 +55,14 @@ function makeSpecHold(kind) {
         const ep = epReq();
         return { id: 'epicerieCustom', ep, qty: 3 + Math.floor(Math.random() * 4), got: 0, est: Math.round(epEstimate(ep) * CARGO_EP_PAY) };
     }
+    if (kind === 'pt') {
+        const pt = ptReq();
+        return { id: 'patisserieCustom', pt, qty: 2 + Math.floor(Math.random() * 3), got: 0, est: Math.round(ptEstimate(pt) * CARGO_PT_PAY) };
+    }
+    if (kind === 'dw') {
+        const dw = dwReq();
+        return { id: 'domWineCustom', dw, qty: 2 + Math.floor(Math.random() * 4), got: 0, est: Math.round(dwEstimate(dw) * CARGO_DW_PAY) };
+    }
     const br = brReq();
     return { id: 'brewCustom', br, qty: 3 + Math.floor(Math.random() * 4), got: 0, est: Math.round(brEstimate(br) * CARGO_BR_PAY) };
 }
@@ -79,13 +89,15 @@ function makeHolds() {
         qty: Math.max(CARGO.min, Math.min(CARGO.max, Math.round((value * (0.8 + Math.random() * 0.4)) / Math.max(1, it.sell)))),
         got: 0,
     }));
-    // 1.104.1, 1.146, 1.183 & 1.189 : jusqu'à deux soutes spécialisées (paquets, parfums, confiseries, brasserie, épicerie)
+    // 1.104.1, 1.146, 1.183, 1.189 & 1.200 : jusqu'à deux soutes spécialisées (paquets, parfums, confiseries, brasserie, épicerie, pâtisserie, vins du domaine)
     const specPool = [];
     if (pkTransportOk()) specPool.push(['pk', CARGO_PK]);
     if (pfTransportOk()) specPool.push(['pf', CARGO_PF]);
     if (cfTransportOk()) specPool.push(['cf', CARGO_CF]);
     if (brTransportOk()) specPool.push(['br', CARGO_BR]);
     if (epTransportOk()) specPool.push(['ep', CARGO_EP]);
+    if (ptTransportOk()) specPool.push(['pt', CARGO_PT]);
+    if (dwTransportOk()) specPool.push(['dw', CARGO_DW]);
     if (specPool.length && holds.length) {
         const first = pickRand(specPool);
         if (Math.random() < Math.min(0.75, first[1] + (specPool.length - 1) * 0.1)) {
@@ -108,10 +120,28 @@ const CARGO_PK = 0.5,
     CARGO_BR = 0.45,
     CARGO_BR_PAY = 1.7,
     CARGO_EP = 0.45,
-    CARGO_EP_PAY = 1.75;
-const isSpecHold = h => !!(h && (h.pk || h.pf || h.cf || h.br || h.ep));
+    CARGO_EP_PAY = 1.75,
+    CARGO_PT = 0.45,
+    CARGO_PT_PAY = 1.8,
+    CARGO_DW = 0.45,
+    CARGO_DW_PAY = 1.8;
+const isSpecHold = h => !!(h && (h.pk || h.pf || h.cf || h.br || h.ep || h.pt || h.dw));
 const haveFor = h =>
-    h.pk ? pkHave(h.pk) : h.pf ? pfHave(h.pf) : h.cf ? cfHave(h.cf) : h.br ? brHave(h.br) : h.ep ? epHave(h.ep) : state.inventory[h.id] || 0;
+    h.pk
+        ? pkHave(h.pk)
+        : h.pf
+          ? pfHave(h.pf)
+          : h.cf
+            ? cfHave(h.cf)
+            : h.br
+              ? brHave(h.br)
+              : h.ep
+                ? epHave(h.ep)
+                : h.pt
+                  ? ptHave(h.pt)
+                  : h.dw
+                    ? dwHave(h.dw)
+                    : state.inventory[h.id] || 0;
 export const holdHave = h => haveFor(h);
 export const holdPay = (h, n) => round5((isSpecHold(h) ? h.est : ITEMS[h.id].sell * metierTransportPay(h.id)) * n * CARGO.pay);
 export const cargoTotal = () => (state.cargo && state.cargo.holds ? state.cargo.holds.reduce((a, h) => a + holdPay(h, h.qty), 0) : 0);
@@ -157,6 +187,8 @@ export function loadHold(i, at, n) {
     else if (h.cf) val = pullCf(h.cf, can);
     else if (h.br) val = pullBr(h.br, can);
     else if (h.ep) val = pullEp(h.ep, can);
+    else if (h.pt) val = pullPt(h.pt, can);
+    else if (h.dw) val = pullDw(h.dw, can);
     else {
         state.inventory[h.id] -= can;
         clampQuality(h.id);

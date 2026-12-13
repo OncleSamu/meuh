@@ -18,9 +18,9 @@ import { DAYS_PER_SEASON } from '../../data/world.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
 import { btn, bar, timer, card, section, empty } from '../kit.js';
-import { defineView, defineLive, ui } from '../app.js';
+import { defineView, defineLive, go, ui } from '../app.js';
 import { foldWrap } from '../fold.js';
-import { defineSheet, closeSheet, openSheet, sheetOpts } from '../sheets.js';
+import { defineSheet, closeSheet, sheetOpts } from '../sheets.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { chateauCard, classTag, lotChateauTag, primeurTag, lotChateauActions, reserveChateauActions } from './chateau.js';
 import { innerTabs } from '../innertabs.js';
@@ -508,7 +508,7 @@ export function setupCave() {
     actions({
         openDomWine: () => {
             ui.sel.domTab = 'chai';
-            openSheet('domaine', {});
+            go('village/domaine#chai');
         },
         nudge: (el, d) => G.nudgeClimate(d.k, +d.d),
         careLot: (el, d) => G.careLot(+d.i, el),

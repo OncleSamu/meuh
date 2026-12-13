@@ -35,7 +35,7 @@ import { earn, addXp } from './player.js';
 import { clampQuality, qual } from './farm.js';
 import { addFriendship } from './village.js';
 import { addRenom } from './renom.js';
-import { domLvl } from './estate.js';
+import { domLvl, domStepSum, workFx } from './estate.js';
 import { presentVillagers } from './home.js';
 import { plainRanks, QK } from './genetics.js';
 
@@ -52,7 +52,7 @@ export const patisserieOpen = () => state.level >= PAT_LVL;
 export function patisserieSlotCap() {
     if (!patisserieOpen()) return 0;
     const k = domLvl('annex');
-    return 2 + (state.level >= 52 || k >= 2 ? 1 : 0) + (state.level >= 64 || k >= 4 ? 1 : 0);
+    return 2 + (state.level >= 52 || k >= 2 ? 1 : 0) + (state.level >= 64 || k >= 4 ? 1 : 0) + domStepSum('galerie', 'patSlot');
 }
 
 function defaultDraft() {
@@ -249,9 +249,10 @@ export function previewPat(rawDraft) {
 
     const classic = matchPatClassic(d);
     const classicMult = classic ? 1.3 : 1.0;
+    const galMult = 1 + domStepSum('galerie', 'val');
 
-    const unitPrice = Math.round(sh.basePrice * base.mult * cream.mult * insMult * glzSt.mult * decMult * stand.mult * balMult * classicMult);
-    const speedMult = Math.max(0.55, 1 - 0.05 * skill('baker'));
+    const unitPrice = Math.round(sh.basePrice * base.mult * cream.mult * insMult * glzSt.mult * decMult * stand.mult * balMult * classicMult * galMult);
+    const speedMult = Math.max(0.45, (1 - 0.05 * skill('baker')) * (1 - workFx('orangerie')));
     const timeSec = Math.max(90, Math.round(sh.time * speedMult));
     const stars = classic || balance >= 88 ? 3 : balance >= 74 || d.inserts.length === 2 ? 2 : 1;
     const reasons = [];
@@ -861,7 +862,7 @@ export function patOrderMatches(order) {
 
 export function patOrderPay(order, cid) {
     if (!order || !patOf(cid)) return 0;
-    return Math.round(patPrice(cid) * (order.qty || 1) * (order.mult || 1.9));
+    return Math.round(patPrice(cid) * (order.qty || 1) * (order.mult || 1.9) * (1 + workFx('kiosque')));
 }
 
 export function patOrdersReady() {
@@ -1039,4 +1040,76 @@ export function patisserieBadge() {
     const readySlots = P.slots.filter(s => s && !s.loop && t >= s.endAt).length;
     const readyOrders = P.orders.filter(o => myPatisseries().some(c => patStock(c.id) >= o.qty && patMatchesOrder(c, o))).length;
     return readySlots + readyOrders + patBookClaimable();
+}
+
+// ---------------- Intégration économique (Commandes villageois, Train, Cargo, Montgolfière, Bateau) ----------------
+export const ptTransportOk = () =>
+    patisserieOpen() &&
+    !!state.patisserie &&
+    ((state.patisserie.total || 0) > 0 || myPatisseries().some(c => patStock(c.id) > 0));
+
+export function ptReq() {
+    const made = myPatisseries();
+    const madeShapes = [...new Set(made.map(c => c.shape).filter(s => PAT_SHAPE_BY_ID[s]))];
+    const unlockedShapes = PAT_SHAPES.filter(s => patShapeUnlocked(s.id)).map(s => s.id);
+    const pool = [...madeShapes, ...unlockedShapes, null, null];
+    const shape = pickRand(pool);
+    const minStars = Math.random() < 0.35 && made.some(c => (c.stars || 1) >= 2) ? 2 : 1;
+    return { shape, minStars };
+}
+
+export const ptReqTxt = req => {
+    const sh = req && req.shape && PAT_SHAPE_BY_ID[req.shape] ? PAT_SHAPE_BY_ID[req.shape].name : 'Gâteau de Haute Pâtisserie';
+    const parts = [sh];
+    if (req && req.minStars >= 2) parts.push(`${req.minStars}★+`);
+    return parts.join(', ');
+};
+
+export const ptReqTag = req => {
+    const parts = [];
+    if (req && req.shape && PAT_SHAPE_BY_ID[req.shape]) parts.push(PAT_SHAPE_BY_ID[req.shape].short.toLowerCase());
+    if (req && req.minStars >= 2) parts.push(`${req.minStars}★+`);
+    return parts.join(' · ');
+};
+
+const ptFits = (c, req) =>
+    !!c &&
+    patStock(c.id) > 0 &&
+    (!req || ((!req.shape || c.shape === req.shape) && (c.stars || 1) >= (req.minStars || 1)));
+
+export function ptEstimate(req) {
+    const all = myPatisseries();
+    const matching = all.filter(c => !req || ((!req.shape || c.shape === req.shape) && (c.stars || 1) >= (req.minStars || 1)));
+    const list = matching.length ? matching : all;
+    if (!list.length) {
+        const sh = (req && req.shape && PAT_SHAPE_BY_ID[req.shape]) || PAT_SHAPES[0];
+        return Math.round(sh.basePrice * 1.35);
+    }
+    return Math.max(350, Math.round(list.reduce((a, c) => a + (patPrice(c.id) || c.unitPrice || 550), 0) / list.length));
+}
+
+export const ptHave = req =>
+    myPatisseries()
+        .filter(c => ptFits(c, req))
+        .reduce((a, c) => a + patStock(c.id), 0);
+
+export function pullPt(req, n) {
+    if (ptHave(req) < n) return 0;
+    const list = myPatisseries()
+        .filter(c => ptFits(c, req))
+        .sort((a, b) => (patPrice(a.id) || 0) - (patPrice(b.id) || 0));
+    let left = n;
+    let val = 0;
+    for (const c of list) {
+        if (left <= 0) break;
+        const have = patStock(c.id);
+        const take = Math.min(left, have);
+        if (take <= 0) continue;
+        const unit = patPrice(c.id) || c.unitPrice || 550;
+        if (takePatUnitsForUse(c.id, take)) {
+            val += unit * take;
+            left -= take;
+        }
+    }
+    return val;
 }

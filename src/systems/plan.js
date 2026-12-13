@@ -498,7 +498,7 @@ export function orderPlanData(kind, ref) {
         if (!t || t.status !== 'here') return null;
         return buildOrderPlan(
             'Train de marchandises',
-            t.slots.filter(sl => !sl.loaded && !sl.pk && !sl.pf && !sl.cf && !sl.br && !sl.ep).map(sl => ({ id: sl.id, qty: sl.qty })),
+            t.slots.filter(sl => !sl.loaded && !sl.pk && !sl.pf && !sl.cf && !sl.br && !sl.ep && !sl.pt && !sl.dw).map(sl => ({ id: sl.id, qty: sl.qty })),
         );
     }
     if (kind === 'balloon') {
@@ -506,7 +506,7 @@ export function orderPlanData(kind, ref) {
         if (!b || b.status !== 'here') return null;
         return buildOrderPlan(
             'Montgolfière',
-            (b.items || []).filter(x => !x.pk && !x.pf && !x.cf && !x.br && !x.ep),
+            (b.items || []).filter(x => !x.pk && !x.pf && !x.cf && !x.br && !x.ep && !x.pt && !x.dw),
         );
     }
     if (kind === 'boat') {
@@ -514,7 +514,7 @@ export function orderPlanData(kind, ref) {
         if (!b || b.status !== 'here') return null;
         return buildOrderPlan(
             'Bateau de livraison',
-            (b.items || []).filter(cr => !cr.loaded && !cr.pk && !cr.pf && !cr.cf && !cr.br && !cr.ep),
+            (b.items || []).filter(cr => !cr.loaded && !cr.pk && !cr.pf && !cr.cf && !cr.br && !cr.ep && !cr.pt && !cr.dw),
         );
     }
     if (kind === 'project') {
@@ -529,14 +529,14 @@ export function orderPlanData(kind, ref) {
         const q = state.quests && state.quests[ref];
         if (!isOpen(q)) return null;
         const v = VILLAGERS[q.vid];
-        return buildOrderPlan(`Commande de ${v ? v.name : 'villageois'}`, q.items || []);
+        return buildOrderPlan(`Commande de ${v ? v.name : 'villageois'}`, (q.items || []).filter(x => ITEMS[x.id]));
     }
     if (kind === 'cargo') {
         const c = state.cargo;
         if (!cargoHere() || !c || c.done || !c.holds || !c.holds.length) return null;
         return buildOrderPlan(
             'Avion-cargo',
-            c.holds.filter(h => !h.pk && !h.pf && !h.cf && !h.br && !h.ep && h.got < h.qty).map(h => ({ id: h.id, qty: h.qty - h.got })),
+            c.holds.filter(h => !h.pk && !h.pf && !h.cf && !h.br && !h.ep && !h.pt && !h.dw && h.got < h.qty).map(h => ({ id: h.id, qty: h.qty - h.got })),
         );
     }
     if (kind === 'armand') {

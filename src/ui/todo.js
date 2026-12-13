@@ -190,14 +190,37 @@ export function todoList() {
         if (fo) push('machines/fromagerie#orders', ['ui', 'fromagerie'], `${fo} commande${s(fo)} fromagère${s(fo)} à livrer`, fo);
         if (G.fromageBookClaimable()) push('machines/fromagerie#carnet', ['ui', 'fromagerie'], 'Récompense du Carnet du Maître Fromager', 1);
     }
-    // 1.20 : le domaine
+    if (G.patisserieOpen() && state.patisserie) {
+        const pr = G.patReadyCount();
+        if (pr) push('machines/patisserie#make', ['ui', 'patisserie'], `${pr} vitrine${s(pr)} de pâtisserie prête${s(pr)}`, pr);
+        const pc = G.patCareCount();
+        if (pc) push('machines/patisserie#make', ['ui', 'patisserie'], `${pc} pâtisserie${s(pc)} à glacer`, pc);
+        const po = G.patOrdersReady();
+        if (po) push('machines/patisserie#orders', ['ui', 'patisserie'], `${po} commande${s(po)} de cérémonie à livrer`, po);
+        if (G.patBookClaimable()) push('machines/patisserie#carnet', ['ui', 'patisserie'], 'Récompense du Carnet du Maître Pâtissier', 1);
+    }
+    // 1.20 & 1.200 : Le Grand Domaine & Domaine Viticole
     if (G.metierCanRank()) push('sheet:metier', ['ui', 'star'], 'Un rang de métier à passer', 1);
     if (G.clientOpen()) {
         const c = G.metierClient();
         if (c && !c.done && G.hasAll(c.items)) push('sheet:metier', ['ui', 'star'], `${G.clientOf().name} attend sa commande`, 1);
     }
-    if (G.domaineOpen() && G.domReady())
-        push('village/village#story', ['ui', 'house'], `${G.domReady()} chantier${s(G.domReady())} du domaine à lancer`, G.domReady());
+    if (G.domaineOpen()) {
+        if (G.domReady()) push('village/domaine#dom', ['ui', 'house'], `${G.domReady()} chantier${s(G.domReady())} du domaine à lancer`, G.domReady());
+        if (G.domTributeReady && G.domTributeReady()) push('village/domaine#dom', ['ui', 'coin'], 'Rente quotidienne du domaine à encaisser', 1);
+    }
+    if (G.domWineOpen && G.domWineOpen() && state.domWine) {
+        const D = state.domWine;
+        const vr = Object.keys(D.plots || {}).filter(id => G.vinePlotStage(id) === 'maturite' || G.vinePlotStage(id) === 'tardive').length;
+        if (vr) push('village/domaine#vignoble', ['ui', 'domWine'], `${vr} parcelle${s(vr)} de vigne à vendanger`, vr);
+        const wr = G.domWineReadyCount();
+        if (wr) push('village/domaine#chai', ['ui', 'domWine'], `${wr} cuve${s(wr)} du chai prête${s(wr)}`, wr);
+        const wc = G.domWineCareCount();
+        if (wc) push('village/domaine#chai', ['ui', 'domWine'], `${wc} cuve${s(wc)} du chai à soutirer`, wc);
+        const wo = G.domWineOrdersReady();
+        if (wo) push('village/domaine#caveau', ['ui', 'domWine'], `${wo} sélection${s(wo)} de sommelier à livrer`, wo);
+        if (G.domWineBookClaimable()) push('village/domaine#caveau', ['ui', 'domWine'], 'Récompense du Carnet du Maître de Chai', 1);
+    }
     // 1.19.1 : Armand
     if (G.armandHere()) {
         const slots = Array.from({ length: G.armandSlots() }, (_, i) => G.armandOrder(i));

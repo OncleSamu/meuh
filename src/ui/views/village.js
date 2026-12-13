@@ -20,11 +20,12 @@ import * as G from '../../systems/index.js';
 import { blocks, actions } from '../dom.js';
 import { ico, artImg } from '../icons.js';
 import { btn, bar, timer, hearts, card } from '../kit.js';
-import { defineView, ui } from '../app.js';
+import { defineView, go, ui } from '../app.js';
 import { itemLine, rewardHtml } from './common.js';
 import { askBuy } from '../sheets/askbuy.js';
-import { defineSheet, openSheet } from '../sheets.js';
+import { defineSheet, closeSheet } from '../sheets.js';
 import { DOMAINE, DOMAINE_IDS, DOMAINE_LVL, PLAN_UPGRADE, WORKS, WORK_IDS, WORKS_LVL } from '../../data/domaine.js';
+import { VINE_TERROIR_BY_ID } from '../../data/domwine.js';
 import { costRow, segmented, hint } from '../kit.js';
 import { domaineScene, domThumb, worksScene, workThumb } from '../../art/village/domaine.js';
 import { domWineVignobleHtml, domWineChaiHtml, domWineCaveauHtml } from './domwine.js';
@@ -435,17 +436,22 @@ const domTotalText = b =>
         quay: () =>
             `+${G.domStepSum('quay', 'line')} ligne${G.domStepSum('quay', 'line') > 1 ? 's' : ''}${G.domStepSum('quay', 'fast') ? `, retour ${Math.round(G.domStepSum('quay', 'fast') * 100)} % plus rapide` : ''}`,
         guests: () => `Les visiteurs restent ${Math.round(G.domStepSum('guests') * 100)} % plus longtemps`,
+        treilles: () =>
+            `Vignes ${Math.round(G.domStepSum('treilles', 'grow') * 100)} % plus rapides${G.domStepSum('treilles', 'yield') ? ` et +${G.domStepSum('treilles', 'yield')} raisin${G.domStepSum('treilles', 'yield') > 1 ? 's' : ''} par vendange` : ''}`,
+        galerie: () =>
+            `+${Math.round(G.domStepSum('galerie', 'val') * 100)} % valeur créations & crus${G.domStepSum('galerie', 'pat') ? `, +${G.domStepSum('galerie', 'pat')} vitrine pâtissière` : ''}${G.domStepSum('galerie', 'vat') ? `, +${G.domStepSum('galerie', 'vat')} cuve au chai` : ''}`,
     })[b]();
 const domStepsBar = (l, max) =>
     `<div class="dom-steps" role="progressbar" aria-valuenow="${l}" aria-valuemin="0" aria-valuemax="${max}">${Array.from({ length: max }, (_, k) => `<i class="${k < l ? 'on' : ''}"></i>`).join('')}</div>`;
 
-function domCardHtml({ thumb, isIcon = false, title, desc, l, max, unit, activeText, nextTitle, nextCost, canBuy, act, data }) {
+function domCardHtml({ cardId = '', thumb, isIcon = false, title, desc, l, max, unit, activeText, nextTitle, nextCost, canBuy, act, data }) {
     const maxed = l >= max;
-    const cls = `card branch-card dom-card${maxed ? ' is-max' : ''}${!maxed && canBuy ? ' can-buy' : ''}`;
+    const foc = cardId && ui.sel.domFocus === cardId ? ' is-focus' : '';
+    const cls = `card branch-card dom-card${maxed ? ' is-max' : ''}${!maxed && canBuy ? ' can-buy' : ''}${foc}`;
     const pill = maxed
         ? `<span class="dom-lvl-pill max">Max · ${l}/${max}</span>`
         : `<span class="dom-lvl-pill">${unit} ${l}/${max}</span>`;
-    return `<div class="${cls}">
+    return `<div class="${cls}"${cardId ? ` id="dom-card-${cardId}"` : ''}>
         <div class="dom-card-head">
             <div class="dom-thumb-wrap${isIcon ? ' is-ico' : ''}">${thumb}</div>
             <div class="dom-card-body">
@@ -472,6 +478,7 @@ function branchHtml(b) {
         max = G.domMax();
     const next = l < max ? G.domCost(b) : null;
     return domCardHtml({
+        cardId: b,
         thumb: domThumb(b, l),
         title: D.name,
         desc: D.desc,
@@ -486,13 +493,14 @@ function branchHtml(b) {
         data: { b },
     });
 }
-// 1.107 : les dépendances du domaine
+// 1.107 & 1.200 : les dépendances du domaine
 function workHtml(w) {
     const W = WORKS[w],
         l = G.workLvl(w),
         max = G.workMax();
     const next = l < max ? G.workCost(w) : null;
     return domCardHtml({
+        cardId: w,
         thumb: workThumb(w, l),
         title: W.name,
         desc: W.desc,
@@ -512,6 +520,7 @@ function planUpHtml() {
         max = G.planUpMax();
     const next = l < max ? G.planUpCost() : null;
     return domCardHtml({
+        cardId: 'plan',
         thumb: ico(PLAN_UPGRADE.icon, 'ico big'),
         isIcon: true,
         title: PLAN_UPGRADE.name,
@@ -526,71 +535,108 @@ function planUpHtml() {
         act: 'buyPlanUp',
     });
 }
+
+function domTributeCardHtml() {
+    if (!G.domTributeOpen || !G.domTributeOpen()) return '';
+    const ready = G.domTributeReady();
+    const pv = G.domTributePreview();
+    const matName = ITEMS[pv.matId] ? ITEMS[pv.matId].name.toLowerCase() : pv.matId;
+    const tr = pv.grapeTerroir ? VINE_TERROIR_BY_ID[pv.grapeTerroir] : null;
+    const grapePart = tr ? ` · +${pv.grapeQty} ${tr.grapeName.toLowerCase()}` : '';
+    return `<div class="card dom-tribute-card${ready ? ' ready' : ''}">
+        <div class="card-head">
+            ${ico(['ui', 'house'], 'ico big')}
+            <div class="card-main">
+                <div class="card-title">Rente quotidienne d’intendance</div>
+                <div class="card-sub">Chaque jour de ferme, vos bâtiments rapportent <b>+${fmt(pv.coins)}</b>${COIN()} · <b>+${pv.matCount}</b> ${ico(['item', pv.matId])}${matName}${grapePart}.</div>
+            </div>
+            <div class="card-side">${
+                ready
+                    ? btn('Encaisser', { act: 'claimDomTribute', kind: 'gold', size: 'sm' })
+                    : '<span class="chip ok">Reçue</span>'
+            }</div>
+        </div>
+    </div>`;
+}
+
+function renderDomaineHtml() {
+    const wineOpen = G.domWineOpen();
+    let tab = ui.sel.domTab || (wineOpen ? 'vignoble' : 'dom');
+    if (tab === 'works') {
+        tab = 'dom';
+        ui.sel.domSub = 'works';
+    }
+    if (!['vignoble', 'chai', 'caveau', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
+    if (!wineOpen && tab !== 'dom') tab = 'dom';
+
+    const nb = DOMAINE_IDS.filter(G.domCan).length + (G.planUpCan() ? 1 : 0);
+    const nw = G.worksOpen() ? WORK_IDS.filter(G.gworkCan).length : 0;
+    const trib = G.domTributeReady && G.domTributeReady() ? 1 : 0;
+    const D = wineOpen ? G.ensureDomWine() : null;
+    const readyVines = D ? Object.keys(D.plots).filter(id => G.vinePlotStage(id) === 'maturite' || G.vinePlotStage(id) === 'tardive').length : 0;
+    const readyVats = D ? G.domWineReadyCount() + G.domWineCareCount() : 0;
+    const readyCaveau = D ? G.domWineOrdersReady() + (G.domWineBookClaimable() ? 1 : 0) : 0;
+
+    const tabs = [
+        ['vignoble', 'Vignoble', null, readyVines, !wineOpen],
+        ['chai', 'Chai', null, readyVats, !wineOpen],
+        ['caveau', 'Caveau', null, readyCaveau, !wineOpen],
+        ['dom', 'Domaine', null, nb + nw + trib],
+    ];
+    const spent = G.domSpent();
+    let body;
+    if (tab === 'vignoble') {
+        body = domWineVignobleHtml();
+    } else if (tab === 'chai') {
+        body = domWineChaiHtml();
+    } else if (tab === 'caveau') {
+        body = domWineCaveauHtml();
+    } else {
+        const sub = ui.sel.domSub === 'works' && G.worksOpen() ? 'works' : 'dom';
+        const isWorks = sub === 'works';
+        const subBar = `<div class="dom-subbar">
+            <button class="dom-subbtn${!isWorks ? ' on' : ''}" data-act="domSub" data-v="dom"><span>Améliorations</span>${nb ? `<span class="dom-sub-badge">${nb}</span>` : ''}</button>
+            <button class="dom-subbtn${isWorks ? ' on' : ''}${G.worksOpen() ? '' : ' locked'}" data-act="domSub" data-v="works"${G.worksOpen() ? '' : ' disabled'}><span>Dépendances</span>${nw ? `<span class="dom-sub-badge">${nw}</span>` : ''}</button>
+        </div>`;
+        const curProg = isWorks ? G.worksTotal() : G.domTotal() + G.planUpLvl();
+        const maxProg = isWorks ? WORK_IDS.length * G.workMax() : DOMAINE_IDS.length * G.domMax() + G.planUpMax();
+        const pct = maxProg ? Math.round((curProg / maxProg) * 100) : 0;
+        const summary = `<div class="dom-summary">
+            <div class="dom-summary-main">
+                <div class="dom-summary-row">
+                    <span class="dom-summary-title">${isWorks ? 'Dépendances bâties' : 'Avancement du domaine'}</span>
+                    <span class="dom-summary-val">${curProg} / ${maxProg}${curProg >= maxProg ? ' · Complet' : ''}</span>
+                </div>
+                <div class="dom-summary-track"><i style="width:${pct}%"></i></div>
+            </div>
+            ${spent ? `<div class="dom-spent-pill" title="Pièces investies dans le domaine">${COIN()}<span>${fmt(spent)}</span></div>` : ''}
+        </div>`;
+        const tribute = domTributeCardHtml();
+        const inner = isWorks
+            ? G.worksOpen()
+                ? `<div class="dom-scene-frame">${worksScene(state.works)}</div>${summary}${tribute}${hint('Dix dépendances, trois niveaux chacune : orangerie, pavillon des gourmets, tonnellerie, œnothèque et grands services du domaine. Touchez un bâtiment sur la cour pour accéder à sa fiche.')}<div class="dom-list">${WORK_IDS.map(workHtml).join('')}</div>`
+                : `<p class="empty">Les dépendances s’ouvrent au niveau ${WORKS_LVL}.</p>`
+            : `<div class="dom-scene-frame">${domaineScene(state.domaine)}</div>${summary}${tribute}${hint('Onze branches d’améliorations durables : grange, cuisines, treilles viticoles, galerie des artisans, transports et réception. Touchez un édifice sur le plan pour accéder à sa fiche.')}<div class="dom-list">${planUpHtml()}${DOMAINE_IDS.map(branchHtml).join('')}</div>`;
+        body = `${subBar}${inner}`;
+    }
+    return `<div class="dom-view-wrap">${segmented(tabs, tab, 'domTab')}${body}</div>`;
+}
+
+function renderDomaineView(el) {
+    if (ui.sel.domaine) {
+        if (['vignoble', 'chai', 'caveau', 'dom', 'works'].includes(ui.sel.domaine)) {
+            ui.sel.domTab = ui.sel.domaine;
+        }
+        ui.sel.domaine = null;
+    }
+    blocks(el, [['domaineMain', renderDomaineHtml()]]);
+}
+defineView('village/domaine', renderDomaineView);
+
 defineSheet('domaine', {
     cls: 'domaine-sheet',
     title: () => 'Le Grand Domaine',
-    render: () => {
-        const wineOpen = G.domWineOpen();
-        let tab = ui.sel.domTab || (wineOpen ? 'vignoble' : 'dom');
-        if (tab === 'works') {
-            tab = 'dom';
-            ui.sel.domSub = 'works';
-        }
-        if (!['vignoble', 'chai', 'caveau', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
-        if (!wineOpen && tab !== 'dom') tab = 'dom';
-
-        const nb = DOMAINE_IDS.filter(G.domCan).length + (G.planUpCan() ? 1 : 0);
-        const nw = G.worksOpen() ? WORK_IDS.filter(G.gworkCan).length : 0;
-        const D = wineOpen ? G.ensureDomWine() : null;
-        const readyVines = D ? Object.keys(D.plots).filter(id => G.vinePlotStage(id) === 'maturite' || G.vinePlotStage(id) === 'tardive').length : 0;
-        const readyVats = D ? D.vats.filter(v => v && !v.loop && now() >= v.endAt).length : 0;
-        const readyCaveau = D
-            ? D.orders.filter(o => G.myDomWines().some(c => G.domWineStock(c.id) >= o.qty && G.domWineMatchesOrder(c, o))).length + G.domWineBookClaimable()
-            : 0;
-
-        const tabs = [
-            ['vignoble', 'Vignoble', null, readyVines, !wineOpen],
-            ['chai', 'Chai', null, readyVats, !wineOpen],
-            ['caveau', 'Caveau', null, readyCaveau, !wineOpen],
-            ['dom', 'Domaine', null, nb + nw],
-        ];
-        const spent = G.domSpent();
-        let body;
-        if (tab === 'vignoble') {
-            body = domWineVignobleHtml();
-        } else if (tab === 'chai') {
-            body = domWineChaiHtml();
-        } else if (tab === 'caveau') {
-            body = domWineCaveauHtml();
-        } else {
-            const sub = ui.sel.domSub === 'works' && G.worksOpen() ? 'works' : 'dom';
-            const isWorks = sub === 'works';
-            const subBar = `<div class="dom-subbar">
-                <button class="dom-subbtn${!isWorks ? ' on' : ''}" data-act="domSub" data-v="dom"><span>Améliorations</span>${nb ? `<span class="dom-sub-badge">${nb}</span>` : ''}</button>
-                <button class="dom-subbtn${isWorks ? ' on' : ''}${G.worksOpen() ? '' : ' locked'}" data-act="domSub" data-v="works"${G.worksOpen() ? '' : ' disabled'}><span>Dépendances</span>${nw ? `<span class="dom-sub-badge">${nw}</span>` : ''}</button>
-            </div>`;
-            const curProg = isWorks ? G.worksTotal() : G.domTotal() + G.planUpLvl();
-            const maxProg = isWorks ? WORK_IDS.length * G.workMax() : DOMAINE_IDS.length * G.domMax() + G.planUpMax();
-            const pct = maxProg ? Math.round((curProg / maxProg) * 100) : 0;
-            const summary = `<div class="dom-summary">
-                <div class="dom-summary-main">
-                    <div class="dom-summary-row">
-                        <span class="dom-summary-title">${isWorks ? 'Dépendances bâties' : 'Avancement du domaine'}</span>
-                        <span class="dom-summary-val">${curProg} / ${maxProg}${curProg >= maxProg ? ' · Complet' : ''}</span>
-                    </div>
-                    <div class="dom-summary-track"><i style="width:${pct}%"></i></div>
-                </div>
-                ${spent ? `<div class="dom-spent-pill" title="Pièces investies dans le domaine">${COIN()}<span>${fmt(spent)}</span></div>` : ''}
-            </div>`;
-            const inner = isWorks
-                ? G.worksOpen()
-                    ? `<div class="dom-scene-frame">${worksScene(state.works)}</div>${summary}${hint('Huit dépendances, trois niveaux chacune : bâtiments viticoles, tonnellerie, œnothèque et grands services du domaine.')}<div class="dom-list">${WORK_IDS.map(workHtml).join('')}</div>`
-                    : `<p class="empty">Les dépendances s’ouvrent au niveau ${WORKS_LVL}.</p>`
-                : `<div class="dom-scene-frame">${domaineScene(state.domaine)}</div>${summary}${hint('Chaque palier ajoute du confort pour toujours : de la place, des files plus longues, des visiteurs qui restent. Les paliers 6 à 8 sont les grands chantiers de la fin de partie.')}<div class="dom-list">${planUpHtml()}${DOMAINE_IDS.map(branchHtml).join('')}</div>`;
-            body = `${subBar}${inner}`;
-        }
-        return `${segmented(tabs, tab, 'domTab')}${body}`;
-    },
+    render: renderDomaineHtml,
 });
 
 function renderVillage(el) {
@@ -624,10 +670,23 @@ defineView('village/village', renderVillage);
 
 export function setupVillage() {
     actions({
-        domaine: () => openSheet('domaine', {}),
+        domaine: () => {
+            closeSheet('domaine');
+            ui.sel.domTab = 'dom';
+            go('village/domaine#dom');
+        },
         domaineWine: () => {
+            closeSheet('domaine');
             ui.sel.domTab = 'vignoble';
-            openSheet('domaine', {});
+            go('village/domaine#vignoble');
+        },
+        claimDomTribute: el => G.claimDomTribute(el),
+        domFocusBldg: (el, d) => {
+            if (!d.id) return;
+            ui.sel.domFocus = d.id;
+            setTimeout(() => {
+                document.getElementById('dom-card-' + d.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 30);
         },
         domTab: (el, d) => {
             if (d.v !== 'dom' && !G.domWineOpen()) return;

@@ -39,7 +39,7 @@ import {
     PERFUME_ORGAN,
 } from '../data/perfume.js';
 import { mixHex } from '../art/perfume.js';
-import { domLvl } from './estate.js';
+import { domLvl, domStepSum } from './estate.js';
 import { earn, addXp } from './player.js';
 import { metierArtisan } from './metier.js';
 import { addFriendship } from './village.js';
@@ -307,7 +307,8 @@ export function perfumeValue(head, heart, base, method, conc, stars) {
     const c = CONCENTRATIONS[conc] || CONCENTRATIONS.fraiche;
     const raw = (noteValue(head) + noteValue(heart) + noteValue(base)) * c.qty;
     const baseVal = (raw * PERFUME.priceMult + c.stageSec * 0.25) / c.bottles;
-    const v = baseVal * m.valMult * c.valMult * PERFUME.harmony[Math.max(0, Math.min(3, stars))];
+    const galerieMult = 1 + domStepSum('galerie', 'val');
+    const v = baseVal * m.valMult * c.valMult * PERFUME.harmony[Math.max(0, Math.min(3, stars))] * galerieMult;
     return Math.max(25, Math.round(v / 5) * 5);
 }
 

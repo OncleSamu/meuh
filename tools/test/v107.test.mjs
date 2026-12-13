@@ -31,7 +31,7 @@ test('domaine : huit paliers par branche, chacun avec son effet et son coût', (
         for (let k = 0; k < 8; k++) assert.ok(G.buyDomaine(b), `${b} ${k + 1}`);
         assert.equal(G.buyDomaine(b), false);
     }
-    assert.equal(G.domTotal(), 72);
+    assert.equal(G.domTotal(), DOMAINE_IDS.length * 8);
     // tout le domaine : plus d'un milliard et demi de pièces
     assert.ok(G.domSpent() > 1.5e9);
 });

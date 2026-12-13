@@ -74,10 +74,13 @@ const CREATORS = {
     perfume: { tag: 'Parfumerie', goPath: 'machines/perfume', of: perfumeOf, stock: perfumeStock, qual: perfumeQual, price: perfumePrice, store: () => state.perfume },
     domwine: {
         tag: 'Domaine Viticole',
-        goPath: 'sheet:domaine',
+        goPath: 'village/domaine#chai',
         of: domWineOf,
         stock: domWineStock,
-        qual: () => ({}),
+        qual: cid => {
+            const a = (state.domWine && state.domWine.q && state.domWine.q[cid]) || [];
+            return { s: a[1] || 0, g: a[2] || 0, p: a[3] || 0, d: a[4] || 0 };
+        },
         price: domWinePrice,
         take: (cid, n) => takeDomWineUnitsForUse(cid, n),
     },
@@ -86,7 +89,10 @@ const CREATORS = {
         goPath: 'machines/patisserie',
         of: patOf,
         stock: patStock,
-        qual: () => ({}),
+        qual: cid => {
+            const a = (state.patisserie && state.patisserie.q && state.patisserie.q[cid]) || [];
+            return { s: a[1] || 0, g: a[2] || 0, p: a[3] || 0, d: a[4] || 0 };
+        },
         price: patPrice,
         take: (cid, n) => takePatUnitsForUse(cid, n),
     },

@@ -161,6 +161,38 @@ export const DOMAINE = {
             ['Les visiteurs restent 160 % plus longtemps', 0.2],
         ],
     },
+    treilles: {
+        name: 'Coteaux & treilles',
+        icon: ['ui', 'domWine'],
+        mats: ['plank', 'beam'],
+        desc: 'Des vignes mieux exposées : maturation accélérée et vendanges plus généreuses',
+        steps: [
+            ['Vignes du domaine 4 % plus rapides', { speed: 0.04 }],
+            ['Vignes du domaine 4 % plus rapides', { speed: 0.04 }],
+            ['+1 raisin de terroir par vendange et +4 % vitesse', { speed: 0.04, yield: 1 }],
+            ['Vignes du domaine 4 % plus rapides', { speed: 0.04 }],
+            ['Vignes du domaine 4 % plus rapides', { speed: 0.04 }],
+            ['+1 raisin de terroir par vendange et +4 % vitesse', { speed: 0.04, yield: 1 }],
+            ['Vignes du domaine 4 % plus rapides', { speed: 0.04 }],
+            ['+1 raisin de terroir par vendange et +4 % vitesse', { speed: 0.04, yield: 1 }],
+        ],
+    },
+    galerie: {
+        name: 'Galerie des artisans',
+        icon: ['ui', 'sparkle'],
+        mats: ['beam', 'paint'],
+        desc: 'Valorise vos créations sur mesure et agrandit la Pâtisserie et le Chai',
+        steps: [
+            ['Créations d’atelier & Grands Crus +3 % de valeur', { val: 0.03 }],
+            ['Créations d’atelier & Grands Crus +3 % de valeur', { val: 0.03 }],
+            ['Créations d’atelier & Grands Crus +3 % de valeur', { val: 0.03 }],
+            ['+1 vitrine de Haute Pâtisserie et +3 % de valeur', { val: 0.03, patSlot: 1 }],
+            ['Créations d’atelier & Grands Crus +3 % de valeur', { val: 0.03 }],
+            ['Créations d’atelier & Grands Crus +3 % de valeur', { val: 0.03 }],
+            ['Créations d’atelier & Grands Crus +3 % de valeur', { val: 0.03 }],
+            ['+1 cuve au Chai du Domaine et +3 % de valeur', { val: 0.03, chaiVat: 1 }],
+        ],
+    },
 };
 export const DOMAINE_IDS = Object.keys(DOMAINE);
 
@@ -187,7 +219,7 @@ export const PLAN_UPGRADE = {
 };
 
 // ---------------- 1.107 : les dépendances du domaine ----------------
-// Six bâtiments d'apparat, trois niveaux chacun, à des dizaines de millions de pièces : la vraie dépense de la fin de partie.
+// Dix bâtiments d'apparat, trois niveaux chacun, à des dizaines de millions de pièces : la vraie dépense de la fin de partie.
 // Chacun a un effet utile ; fx : la valeur cumulée au niveau 1, 2 et 3 (lue par workFx dans systems/estate.js).
 export const WORKS_LVL = lv100(lv80(45));
 export const WORKS_COINS = [15000000, 40000000, 100000000];
@@ -252,6 +284,20 @@ export const WORKS = {
         desc: 'Exposition des grands millésimes et dégustations VIP au domaine',
         fx: [0.12, 0.24, 0.38],
         steps: ['Vins du Domaine +12 % de valeur · 24 places d’Œnothèque', 'Vins du Domaine +24 % de valeur · +1 commande de sommelier', 'Vins du Domaine +38 % de valeur · +2 Renom par Grand Cru classé'],
+    },
+    orangerie: {
+        name: 'L’orangerie du domaine',
+        mats: ['plank', 'paint'],
+        desc: 'Verrière tempérée qui accélère la Haute Pâtisserie, la Confiserie et l’Épicerie fine',
+        fx: [0.1, 0.2, 0.3],
+        steps: ['Pâtisserie, Confiserie & Épicerie 10 % plus rapides', 'Pâtisserie, Confiserie & Épicerie 20 % plus rapides', 'Pâtisserie, Confiserie & Épicerie 30 % plus rapides'],
+    },
+    kiosque: {
+        name: 'Le pavillon des gourmets',
+        mats: ['beam', 'nail'],
+        desc: 'Reçoit les critiques et sommeliers : prime sur les commandes spéciales et la rente du domaine',
+        fx: [0.15, 0.3, 0.5],
+        steps: ['Commandes de Sommeliers & Cérémonies +15 % · Rente +15 %', 'Commandes de Sommeliers & Cérémonies +30 % · Rente +30 %', 'Commandes de Sommeliers & Cérémonies +50 % · Rente +50 %'],
     },
 };
 export const WORK_IDS = Object.keys(WORKS);
