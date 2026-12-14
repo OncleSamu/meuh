@@ -1,10 +1,11 @@
-// Audit d'état : ferme de niveau 64 complète, 72 h simulées (jeu + absence), recherche de valeurs impossibles.
+// Audit d'état : ferme de niveau 100 complète, 72 h simulées (jeu + absence), recherche de valeurs impossibles.
 // usage : node tools/dev/audit.mjs
 import { setClock } from '../../src/core/clock.js';
 import { state, setStore, fromSave } from '../../src/core/state.js';
 import { setView } from '../../src/core/view.js';
 import * as G from '../../src/systems/index.js';
 import { ITEMS } from '../../src/data/items.js';
+import { MAX_LEVEL } from '../../src/data/progress.js';
 import { PROJECTS } from '../../src/data/village.js';
 
 let now = Date.UTC(2026, 10, 8, 8, 0, 0);
@@ -12,7 +13,7 @@ setClock(() => now);
 setStore(null);
 G.loadGame();
 setView({ started: false, tab: 'farm' });
-state.level = 80;
+state.level = MAX_LEVEL;
 state.money = 50_000_000;
 state.barn.lvl = 50;
 for (const p of Object.values(PROJECTS)) state.projects[p.id] = { given: {}, done: true };

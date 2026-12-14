@@ -8,15 +8,15 @@ Guide rapide pour s’orienter dans le code source de Meuh, ajouter du contenu o
 src/
 ├── core/        # État global (state.js), horloge (clock.js), bus d’événements (bus.js), vue active
 ├── data/        # Données statiques du jeu (produits, machines, animaux, contrées, niveaux)
-│   ├── levels.js         ← SOURCE DE VÉRITÉ UNIQUE des niveaux de déblocage (1 à 80)
+│   ├── levels.js         ← SOURCE DE VÉRITÉ UNIQUE des niveaux de déblocage (1 à 100)
 │   ├── legacy-levels.js  ← Archive des anciens seuils (uniquement pour la migration d’anciennes sauvegardes)
-│   ├── lv80.js           ← Convertisseur mathématique d’échelle 64 ↔ 80 (utilisé par ecoLvl / scaleLvl)
-│   ├── items.js          ← Registre ITEMS (1 136 produits : cultures, arbres, élevage, artisanat, matériaux)
-│   ├── machines.js       ← Registres MACHINES (48 ateliers) et RECIPES (882 recettes)
-│   ├── animals.js        ← Registre ANIMALS (29 espèces) et constantes d’élevage
+│   ├── lv80.js / lv100.js← Convertisseurs mathématiques d’échelle 64 ↔ 80 ↔ 100 (utilisés par ecoLvl / scaleLvl)
+│   ├── items.js          ← Registre ITEMS (1 314 produits : cultures, arbres, élevage, artisanat, matériaux)
+│   ├── machines.js       ← Registres MACHINES (51 ateliers) et RECIPES (1 012 recettes)
+│   ├── animals.js        ← Registre ANIMALS (33 espèces) et constantes d’élevage
 │   ├── farm.js           ← Parcelles, sols, qualité, DECOS, UPGRADES
-│   ├── ajouts/           ← Extensions thématiques (cultures, arbres, île, poissons, cave, château, pizzeria, oasis, Nord…)
-│   └── *.js              ← Modules dédiés : abbey.js, cave.js, perfume.js, genetics.js, haras.js, honey.js, island.js, oasis.js, nord.js, paquets.js, village.js…
+│   ├── ajouts/           ← Extensions thématiques (cultures, arbres, île, poissons, cave, château, pizzeria, oasis, Nord, Asie…)
+│   └── *.js              ← Modules dédiés : abbey.js, asie.js, cave.js, confiserie.js, domwine.js, epicerie.js, fromagerie.js, genetics.js, haras.js, honey.js, island.js, oasis.js, nord.js, patisserie.js, perfume.js, table.js, tcg.js, village.js…
 ├── art/         # Tous les dessins SVG procéduraux (zéro image externe)
 │   ├── kit.js            ← Primitives SVG (P, E, C, L, R, SHADOW, HL) et registres items/animals/machines/ui/people
 │   ├── index.js          ← Point d’entrée SPR (importe socle → refontes → extensions → retouches)
@@ -30,15 +30,15 @@ tools/
 ├── codex.mjs            # Génère dist/codex.html (ou --publish vers tools/codex.html : encyclopédie autonome)
 ├── dev/check-all.mjs    # Garde-fou complet (levels.js, sync inline, recettes, saveurs, sprites SVG)
 ├── dev/check-econ.mjs   # Audit de rentabilité économique (pièces/min, marges, XP/min, goulots, anomalies)
-├── dev/check-levels.mjs # Vérifie les invariants de src/data/levels.js et affiche la feuille de route 1..80
-├── dev/audit.mjs        # Simule 72 h sur une ferme niv. 80 pour détecter NaN/infinis/négatifs
-└── test/                # 100+ suites de tests Node (npm test)
+├── dev/check-levels.mjs # Vérifie les invariants de src/data/levels.js et affiche la feuille de route 1..100
+├── dev/audit.mjs        # Simule 72 h sur une ferme niv. 100 pour détecter NaN/infinis/négatifs
+└── test/                # 140+ suites de tests Node (npm test, ~900 tests)
 
 .github/workflows/
 └── ci.yml               # Intégration continue : check, econ --strict, lint, test, build et codex
 ```
 
-## Comment fonctionnent les niveaux (1 à 80)
+## Comment fonctionnent les niveaux (1 à 100)
 
 Auparavant, les niveaux étaient réécrits au chargement par cinq passes successives (`levels14` → `levels18` → `levels60` → `levels64` → `applyLevels80`). Désormais :
 
@@ -84,10 +84,10 @@ Auparavant, les niveaux étaient réécrits au chargement par cinq passes succes
 npm run check                             # Garde-fou global en 1 s (niveaux, sync inline, recettes, saveurs, sprites)
 npm run econ                              # Audit de rentabilité économique (--json, --top N, --machine id, --strict)
 npm run lint                              # Vérification ESLint (src et tools)
-npm test                                  # Lancer toute la suite de tests (700+ tests)
+npm test                                  # Lancer toute la suite de tests (~900 tests)
 npm run build                             # Générer dist/Meuh <version>.html (--publish pour la racine GitHub Pages)
 npm run codex                             # Générer dist/codex.html (--publish pour tools/codex.html)
-node tools/dev/check-levels.mjs --roadmap # Voir tout ce qui se débloque du niveau 1 au 80
+node tools/dev/check-levels.mjs --roadmap # Voir tout ce qui se débloque du niveau 1 au 100
 node tools/dev/check-levels.mjs --level 40
 node tools/dev/audit.mjs                  # Audit de simulation sur 72 h
 ```

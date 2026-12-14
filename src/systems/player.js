@@ -19,6 +19,11 @@ import { GENETICS } from '../data/genetics.js';
 import { CAVE_LVL } from '../data/cave.js';
 import { PERFUME_LVL } from '../data/perfume.js';
 import { CONF_LVL } from '../data/confiserie.js';
+import { EPICERIE_LVL } from '../data/epicerie.js';
+import { TABLE_LVL } from '../data/table.js';
+import { FROMAGE_LVL } from '../data/fromagerie.js';
+import { DOMWINE_LVL } from '../data/domwine.js';
+import { PAT_LVL } from '../data/patisserie.js';
 import { HARAS_LVL } from '../data/haras.js';
 import { COMP_LVL } from '../data/companions.js';
 import { INCIDENT_LVL, RARE_EVENT_LVL } from '../data/surprises.js';
@@ -455,6 +460,36 @@ export function unlocksAt(lvl) {
     if (lvl === LANE2_LVL) addGo('machines/workshop', ['machine', 'mill'], 'Le deuxième poste : une machine fait deux lots à la fois (fiche de la machine)');
     if (lvl === WORKS_LVL) addGo('village/village', ['ui', 'house'], 'Les dépendances du domaine : six bâtiments d’apparat, trois niveaux chacun (Village › Village, Domaine)');
     Object.entries(APIARY).forEach(([k, a]) => a && a.lvl === lvl && a.name && addGo(`farm/island#${k === 'island' ? 'isle' : k}`, ['ui', a.icon], `${a.name} : des ruches qui ne butinent que leur contrée`));
+    if (lvl === DOMWINE_LVL)
+        bigGo(
+            'village/domaine#vignoble',
+            ['ui', 'domWine'],
+            'Grande étape : le Grand Domaine Viticole (5 terroirs, vignes centenaires, assemblages au Chai et bouteilles personnalisées), Village › Domaine',
+        );
+    if (lvl === FROMAGE_LVL)
+        bigGo(
+            'machines/fromagerie',
+            ['ui', 'fromagerie'],
+            'Grande étape : la Fromagerie d’Artisan (11 laits, 6 croûtes, 20 cœurs de terroir, claies d’affinage et 18 Grands Classiques), Atelier › Créations',
+        );
+    if (lvl === TABLE_LVL)
+        bigGo(
+            'machines/counter#table',
+            ['ui', 'toque'],
+            'Grande étape : la Table d’hôtes (menus gastronomiques en 5 choix, accords Mets & Vins et Livre d’Or à 5 Toques), Atelier › Comptoir',
+        );
+    if (lvl === PAT_LVL)
+        bigGo(
+            'machines/patisserie',
+            ['ui', 'patisserie'],
+            'Grande étape : la Haute Pâtisserie (entremets, tartes haute couture et pièces montées sur mesure à 7 couches), Atelier › Créations',
+        );
+    if (lvl === EPICERIE_LVL)
+        bigGo(
+            'machines/epicerie',
+            ['ui', 'epicerie'],
+            'Grande étape : l’Atelier d’Épicerie fine (moutardes, huiles infusées, vinaigres balsamiques et condiments de terroir), Atelier › Créations',
+        );
     if (lvl === CONF_LVL)
         bigGo('machines/confiserie', ['ui', 'confiserie'], 'Grande étape : l’Atelier Confiserie (chocolats, caramels aux miels de fleurs, berlingots et 3 mini-jeux inédits), Atelier › Confiserie');
     if (lvl === PERFUME_LVL)

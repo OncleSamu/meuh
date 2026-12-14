@@ -88,9 +88,18 @@ test('1.66 : moins de quantité : accepté, sans fidélité gagnée à la fin', 
 
 test('1.66 : prudent (+10 %, puis on accepte sa proposition), on gagne en moyenne 3 à 12 % ; gourmand, on perd', () => {
     const run = (strategy, fid) => {
+        G.loadGame();
+        state.level = 30;
+        state.mastery.apple = 1000;
+        setClock(() => base + 1000);
         let sum = 0;
         for (let i = 0; i < 4000; i++) {
-            const o = visit('apple', fid);
+            state.armand = null;
+            G.armandTick();
+            G.setFlagship('apple');
+            if (fid) state.armand.fid.apple = fid;
+            const o = G.armandOrder();
+            delete o.mood;
             const r = G.armandTalk(0, strategy);
             if (r === 'counter') G.armandTalk(0, 'yes');
             sum += G.armandDealt(o) ? o.pm : 0;

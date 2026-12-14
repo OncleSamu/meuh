@@ -134,9 +134,14 @@ test('la mine : chaque profondeur garde ses pierres quand on change', () => {
 test('fiche des niveaux : chaque ligne mène quelque part', () => {
     G.loadGame();
     const ok = /^(sheet:[a-z]+|produce:[A-Za-z]+|(farm|animals|machines|village|market)(\/[a-z]+)?(#[a-z]+)?)$/;
-    for (let l = 1; l <= 60; l++)
+    for (let l = 1; l <= 100; l++)
         for (const u of G.unlocksAt(l)) {
             assert.ok(u.go, `niveau ${l} : ${u.name}`);
             assert.match(u.go, ok, `niveau ${l} : ${u.go}`);
         }
+    assert.ok(G.unlocksAt(25).some(u => u.go === 'village/domaine#vignoble'));
+    assert.ok(G.unlocksAt(36).some(u => u.go === 'machines/fromagerie'));
+    assert.ok(G.unlocksAt(38).some(u => u.go === 'machines/counter#table'));
+    assert.ok(G.unlocksAt(42).some(u => u.go === 'machines/patisserie'));
+    assert.ok(G.unlocksAt(46).some(u => u.go === 'machines/epicerie'));
 });

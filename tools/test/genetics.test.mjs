@@ -107,6 +107,9 @@ test('une recette faite avec de meilleurs ingrédients sort en or', () => {
 test('élevage : un petit naît avec les gènes de ses parents ; une race se fixe', () => {
     const cows = state.animals.filter(a => a.type === 'cow' && G.isAdult(a));
     assert.ok(cows.length >= 2);
+    // pendant les ticks précédents, une bête a pu tomber malade au hasard
+    cows[0].sick = false;
+    cows[1].sick = false;
     if (G.herdFull()) G.buyPasture();
     const n = state.animals.length;
     assert.ok(G.startBreed(cows[0].uid, cows[1].uid));

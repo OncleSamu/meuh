@@ -1,7 +1,7 @@
-// Vérifie la cohérence de src/data/levels.js et affiche au besoin la progression niveau par niveau (1 à 80).
+// Vérifie la cohérence de src/data/levels.js et affiche au besoin la progression niveau par niveau (1 à 100).
 // Usage :
 //   node tools/dev/check-levels.mjs               → contrôle tous les invariants
-//   node tools/dev/check-levels.mjs --roadmap     → affiche ce qui se débloque à chaque niveau (1..80)
+//   node tools/dev/check-levels.mjs --roadmap     → affiche ce qui se débloque à chaque niveau (1..100)
 //   node tools/dev/check-levels.mjs --level 42    → détail d’un niveau précis
 import { ITEMS } from '../../src/data/items.js';
 import { ANIMALS } from '../../src/data/animals.js';
