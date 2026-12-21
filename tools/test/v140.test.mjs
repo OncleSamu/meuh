@@ -133,7 +133,7 @@ test('la mine : chaque profondeur garde ses pierres quand on change', () => {
 
 test('fiche des niveaux : chaque ligne mène quelque part', () => {
     G.loadGame();
-    const ok = /^(sheet:[a-z]+|produce:[A-Za-z]+|(farm|animals|machines|village|market)(\/[a-z]+)?(#[a-z]+)?)$/;
+    const ok = /^(sheet:[a-z]+|produce:[A-Za-z]+|(farm|animals|machines|village|market)(\/[a-z]+)?(#[a-z]+(-[a-z]+)?)?)$/;
     for (let l = 1; l <= 100; l++)
         for (const u of G.unlocksAt(l)) {
             assert.ok(u.go, `niveau ${l} : ${u.name}`);

@@ -10,6 +10,7 @@ import { ui } from '../app.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, timer } from '../kit.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
+import { foldCard } from '../fold.js';
 import { askBuy } from './askbuy.js';
 
 const pips = n => `<span class="pips">${Array.from({ length: METIER_RANKS }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -80,7 +81,7 @@ function dashboard() {
         }
         ${clientHtml()}
         ${signatureHtml()}
-        <div class="card"><div class="card-title">Les bonus du métier</div>${perks}</div>
+        ${foldCard('metierPerks', ['ui', 'star'], 'Les bonus du métier', r ? `Rang ${r} sur ${METIER_RANKS}` : 'Dès le rang 1', perks)}
         ${asleep.length ? `<div class="card"><div class="card-title">Métiers endormis</div><div class="card-sub">${asleep.map(k => `${METIERS[k].name} (rang ${G.metierRankOf(k)})`).join(', ')}. Leurs rangs sont gardés, leurs bonus dorment.</div></div>` : ''}
         <div class="card"><div class="card-title">Changer de métier</div><div class="card-sub">${
             wait > 0

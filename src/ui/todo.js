@@ -38,52 +38,52 @@ export function todoList() {
     // l'île : cultures prêtes, fruits au pied des arbres
     if (state.island && G.islandOpen()) {
         const r = G.islandReady();
-        add('farm/island#isle', ['item', 'pineapple'], `${r} récolte${s(r)} sur l’île`, r);
+        add('farm/island#isle-field', ['item', 'pineapple'], `${r} récolte${s(r)} sur l’île`, r);
         const isl = G.slotsOf('island').filter(x => x.tree && x.tree.ground > 0);
         const fr = isl.reduce((a, x) => a + x.tree.ground, 0);
-        if (fr) add('farm/island#isle', ['item', isl[0].tree.id], `${fr} fruit${s(fr)} sur l’île`, isl.length, { urgent: isl.some(x => G.groundFull(x.tree)) });
+        if (fr) add('farm/island#isle-grove', ['item', isl[0].tree.id], `${fr} fruit${s(fr)} sur l’île`, isl.length, { urgent: isl.some(x => G.groundFull(x.tree)) });
         const dd = G.deadTrees('island');
-        add('farm/island#isle', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} sur l’île`, dd);
-        if (G.schoonerBack()) add('farm/island#isle', ['ui', 'schooner'], 'La goélette des îles est rentrée !', 1, { urgent: true });
-        if (G.lagoonReady()) push('farm/island#isle', ['ui', 'lagoon'], 'Lagon aux perles prêt sur l’île', 0, { cat: 'farm' });
+        add('farm/island#isle-grove', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} sur l’île`, dd);
+        if (G.schoonerBack()) add('farm/island#isle-trade', ['ui', 'schooner'], 'La goélette des îles est rentrée !', 1, { urgent: true });
+        if (G.lagoonReady()) push('farm/island#isle-trade', ['ui', 'lagoon'], 'Lagon aux perles prêt sur l’île', 0, { cat: 'farm' });
     }
     // 1.48 : l'oasis : récoltes, fruits, citerne vide, chadouf
     if (state.oasis && G.oasisOpen()) {
         const r = G.oasisToPick();
-        add('farm/island#oasis', ['ui', 'oaOasis'], `${r} récolte${s(r)} à l’oasis`, r);
+        add('farm/island#oasis-field', ['ui', 'oaOasis'], `${r} récolte${s(r)} à l’oasis`, r);
         const dd = G.deadTrees('oasis');
-        add('farm/island#oasis', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} à l’oasis`, dd);
-        if (state.oasis.dry) add('farm/island#oasis', ['ui', 'drop'], 'La citerne est vide : l’oasis a soif', 1, { urgent: true });
+        add('farm/island#oasis-field', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} à l’oasis`, dd);
+        if (state.oasis.dry) add('farm/island#oasis-field', ['ui', 'drop'], 'La citerne est vide : l’oasis a soif', 1, { urgent: true });
         else if (G.chadoufOpen() && G.chadoufLeft() && G.oasisWater() < G.tankCap() * 0.3)
-            add('farm/island#oasis', ['ui', 'oaChadouf'], 'Le chadouf vous attend', 1);
-        if (G.caravanBack()) add('farm/island#oasis', ['ui', 'oaCaravane'], 'La caravane de l’oasis est rentrée !', 1, { urgent: true });
+            add('farm/island#oasis-field', ['ui', 'oaChadouf'], 'Le chadouf vous attend', 1);
+        if (G.caravanBack()) add('farm/island#oasis-trade', ['ui', 'oaCaravane'], 'La caravane de l’oasis est rentrée !', 1, { urgent: true });
     }
     // 1.51 : le Grand Nord : récoltes, fruits, poêles à nourrir, bois à fendre
     if (state.nord && G.nordOpen()) {
         const r = G.nordToPick();
-        add('farm/island#nord', ['ui', 'noNord'], `${r} récolte${s(r)} au Grand Nord`, r);
+        add('farm/island#nord-field', ['ui', 'noNord'], `${r} récolte${s(r)} au Grand Nord`, r);
         const dd = G.deadTrees('nord');
-        add('farm/island#nord', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} au Grand Nord`, dd);
+        add('farm/island#nord-field', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} au Grand Nord`, dd);
         if (G.nordChilly()) {
             const out = G.stoveKeys().filter(k => !G.stoveLit(k)).length;
-            if (out) add('farm/island#nord', ['ui', 'noPoele'], `${out} poêle${s(out)} éteint${s(out)} au Grand Nord`, out, { urgent: true });
+            if (out) add('farm/island#nord-field', ['ui', 'noPoele'], `${out} poêle${s(out)} éteint${s(out)} au Grand Nord`, out, { urgent: true });
         }
-        if (G.chopOpen() && G.chopLeft() && (state.inventory.wood || 0) < 40) add('farm/island#nord', ['ui', 'noFendre'], 'Du bois à fendre', 1);
-        if (G.sledBack()) add('farm/island#nord', ['ui', 'noTraineau'], 'Le traîneau du Grand Nord est rentré !', 1, { urgent: true });
+        if (G.chopOpen() && G.chopLeft() && (state.inventory.wood || 0) < 40) add('farm/island#nord-field', ['ui', 'noFendre'], 'Du bois à fendre', 1);
+        if (G.sledBack()) add('farm/island#nord-trade', ['ui', 'noTraineau'], 'Le traîneau du Grand Nord est rentré !', 1, { urgent: true });
     }
     // 1.171 : les Terres d'Asie : récoltes, boue, bassin, roue à eau, jonque
     if (state.asie && G.asieOpen()) {
         const r = G.asieToPick();
-        add('farm/island#asie', ['ui', 'asAsie'], `${r} récolte${s(r)} aux Terres d’Asie`, r);
+        add('farm/island#asie-field', ['ui', 'asAsie'], `${r} récolte${s(r)} aux Terres d’Asie`, r);
         const dd = G.deadTrees('asie');
-        add('farm/island#asie', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} aux Terres d’Asie`, dd);
+        add('farm/island#asie-field', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} aux Terres d’Asie`, dd);
         const mud = G.mudCells();
-        if (mud) add('farm/island#asie', ['ui', 'asMousson'], `${mud} terrasse${s(mud)} envasée${s(mud)} à drainer`, mud, { urgent: true });
+        if (mud) add('farm/island#asie-field', ['ui', 'asMousson'], `${mud} terrasse${s(mud)} envasée${s(mud)} à drainer`, mud, { urgent: true });
         if (G.asieWater() <= 0 && !G.monsoonOn() && G.asieDryCount())
-            add('farm/island#asie', ['ui', 'asSec'], 'Le bassin est vide : les terrasses ont soif', 1, { urgent: true });
+            add('farm/island#asie-field', ['ui', 'asSec'], 'Le bassin est vide : les terrasses ont soif', 1, { urgent: true });
         else if (G.wheelOpen() && G.wheelLeft() && G.asieWater() < G.asieBasinCap() * 0.35)
-            add('farm/island#asie', ['ui', 'asRoue'], 'La roue à eau vous attend', 1);
-        if (G.junkBack()) add('farm/island#asie', ['ui', 'asJonque'], 'La jonque de la soie est rentrée !', 1, { urgent: true });
+            add('farm/island#asie-field', ['ui', 'asRoue'], 'La roue à eau vous attend', 1);
+        if (G.junkBack()) add('farm/island#asie-trade', ['ui', 'asJonque'], 'La jonque de la soie est rentrée !', 1, { urgent: true });
     }
     // 1.172 : Le Musée de la vallée (dons, géodes, paliers)
     if (G.museumOpen()) {
@@ -104,7 +104,7 @@ export function todoList() {
     ])
         if (G.apiaryOpen(land) && G.apiaryHives(land)) {
             const j = Math.floor(G.apiaryOf(land).honey);
-            add('farm/island#' + where, ['ui', G.APIARY[land].icon], `${j} pot${s(j)} de miel ${name}`, j, { urgent: j >= G.apiaryCap(land) });
+            add('farm/island#' + where + '-grove', ['ui', G.APIARY[land].icon], `${j} pot${s(j)} de miel ${name}`, j, { urgent: j >= G.apiaryCap(land) });
         }
     // le verger : un arbre au sol plein compte comme une tâche
     if (state.orchard) {

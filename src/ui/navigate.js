@@ -32,22 +32,22 @@ export function produce(id) {
         return toast(G.storyLockText(it), ['ui', 'village']);
     }
     if (it.asie && (it.type === 'tree' || it.type === 'crop')) {
-        go(G.asieOpen() ? 'farm/island#asie' : 'village/village#story');
+        go(G.asieOpen() ? `farm/island#asie-${it.type === 'tree' ? 'grove' : 'field'}` : 'village/village#story');
         return toast(
             G.asieOpen() ? `${it.name} : à cultiver aux Terres d’Asie` : 'Ouvrez d’abord la vanne de Mei pour rejoindre les Terres d’Asie',
             ['item', id],
         );
     }
     if (it.nord && (it.type === 'tree' || it.type === 'crop')) {
-        go(G.nordOpen() ? 'farm/island#nord' : 'village/village#story');
+        go(G.nordOpen() ? `farm/island#nord-${it.type === 'tree' ? 'grove' : 'field'}` : 'village/village#story');
         return toast(G.nordOpen() ? `${it.name} : à cultiver au Grand Nord` : 'Rallumez d’abord le poêle de Tuomas pour rejoindre le Grand Nord', ['item', id]);
     }
     if (it.oasis && (it.type === 'tree' || it.type === 'crop')) {
-        go(G.oasisOpen() ? 'farm/island#oasis' : 'village/village#story');
+        go(G.oasisOpen() ? `farm/island#oasis-${it.type === 'tree' ? 'grove' : 'field'}` : 'village/village#story');
         return toast(G.oasisOpen() ? `${it.name} : à cultiver à l’oasis` : 'Rouvrez d’abord le puits d’Idris pour rejoindre l’oasis', ['item', id]);
     }
     if (it.island && (it.type === 'tree' || it.type === 'crop')) {
-        go(G.islandOpen() ? 'farm/island#isle' : 'village/village#story');
+        go(G.islandOpen() ? `farm/island#isle-${it.type === 'tree' ? 'grove' : 'field'}` : 'village/village#story');
         return toast(G.islandOpen() ? `${it.name} : à cultiver sur l’île` : 'Réparez d’abord le bac de Tiago pour rejoindre l’île', ['item', id]);
     }
     if (it.type === 'tree') {
@@ -72,7 +72,7 @@ export function produce(id) {
     }
     // 1.79.1 : la cardamome revient avec le traîneau du Grand Nord
     if (id === 'cardamom') {
-        go(G.nordOpen() ? 'farm/island#nord' : 'village/village#story');
+        go(G.nordOpen() ? 'farm/island#nord-trade' : 'village/village#story');
         return toast(
             G.nordOpen() ? 'La cardamome revient parfois avec le traîneau du Grand Nord' : 'Rallumez d’abord le poêle de Tuomas pour rejoindre le Grand Nord',
             ['item', id],
@@ -80,7 +80,7 @@ export function produce(id) {
     }
     // 1.171 : la badiane étoilée revient avec la jonque des Terres d'Asie
     if (id === 'starAnise') {
-        go(G.asieOpen() ? 'farm/island#asie' : 'village/village#story');
+        go(G.asieOpen() ? 'farm/island#asie-trade' : 'village/village#story');
         return toast(
             G.asieOpen() ? 'La badiane étoilée revient parfois avec la jonque de la soie' : 'Ouvrez d’abord la vanne de Mei pour rejoindre les Terres d’Asie',
             ['item', id],
@@ -92,7 +92,7 @@ export function produce(id) {
         const a = Object.values(ANIMALS).find(x => x.prodId === id) || extra;
         if (!a) return toast(`${it.name} : ${G.sourceOf(id) || 'introuvable pour l’instant'}`, ['item', id]);
         const owned = G.animalCount(a.id) > 0;
-        const home = a.oasis ? 'farm/island#oasis' : a.nord ? 'farm/island#nord' : a.asie ? 'farm/island#asie' : 'animals';
+        const home = a.oasis ? 'farm/island#oasis-beasts' : a.nord ? 'farm/island#nord-beasts' : a.asie ? 'farm/island#asie-beasts' : 'animals';
         if (extra && extra === a) {
             go(owned ? home : 'market/shop');
             return toast(
@@ -164,7 +164,7 @@ export function goalGo(kind, id) {
     }
     if (kind === 'hive') {
         closeAll();
-        return go('farm/island#' + (id === 'island' ? 'isle' : id));
+        return go(`farm/island#${id === 'island' ? 'isle' : id}-grove`);
     }
     if (kind === 'mead') {
         closeAll();

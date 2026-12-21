@@ -784,23 +784,23 @@ export function setupLab() {
                 go('farm/nature#champi');
             } else if (vk === 'tree') {
                 const z = G.treeZone(ITEMS[v.base]);
-                if (z === 'asieV') go('farm/island#asie');
-                else if (z === 'nordV') go('farm/island#nord');
-                else if (z === 'oasisV') go('farm/island#oasis');
-                else if (z === 'island') go('farm/island#isle');
+                if (z === 'asieV') go('farm/island#asie-grove');
+                else if (z === 'nordV') go('farm/island#nord-grove');
+                else if (z === 'oasisV') go('farm/island#oasis-grove');
+                else if (z === 'island') go('farm/island#isle-grove');
                 else go('farm/orchard');
             } else if (ITEMS[v.base].asie) {
                 ui.sel.asVar = v.id;
-                go('farm/island#asie');
+                go('farm/island#asie-field');
             } else if (ITEMS[v.base].nord) {
                 ui.sel.nrVar = v.id;
-                go('farm/island#nord');
+                go('farm/island#nord-field');
             } else if (ITEMS[v.base].oasis) {
                 ui.sel.oaVar = v.id;
-                go('farm/island#oasis');
+                go('farm/island#oasis-field');
             } else if (ITEMS[v.base].island) {
                 ui.sel.isleVar = v.id;
-                go('farm/island#isle');
+                go('farm/island#isle-field');
             } else {
                 G.selectTool('var');
                 go('farm/field');

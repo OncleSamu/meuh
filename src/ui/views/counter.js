@@ -154,13 +154,14 @@ defineSheet('carte', {
             .filter(r => G.recipeUnlocked(r.id))
             .map(r => r.id)
             .sort((a, b) => carte.includes(b) - carte.includes(a) || fansOf(b).length - fansOf(a).length || (state.inventory[b] || 0) - (state.inventory[a] || 0) || ITEMS[a].name.localeCompare(ITEMS[b].name, 'fr'));
-        return `${hint(`Touchez une boisson pour l’ajouter à la carte ou l’en retirer (${maxC} au plus). Un ${ico(['ui', 'heart'])} : la boisson préférée d’un habitué que vous connaissez.`)}<div class="pick-grid">${all
+        const pg = page('carte', all, 15, { foot: true });
+        return `${hint(`Touchez une boisson pour l’ajouter à la carte ou l’en retirer (${maxC} au plus). Un ${ico(['ui', 'heart'])} : la boisson préférée d’un habitué que vous connaissez.`)}${pg.top}<div class="pick-grid">${pg.items
             .map(id => {
                 const on = carte.includes(id),
                     fans = fansOf(id);
                 return `<button class="pick-cell${on ? ' on' : ''}" data-act="carteToggle" data-id="${id}"${!on && carte.length >= maxC ? ' disabled' : ''}>${ico(['item', id], 'ico big')}<b>${ITEMS[id].name}</b><small>×${state.inventory[id] || 0}${fans.length ? ` · ♥ ${fans.map(v => VILLAGERS[v].name).join(', ')}` : ''}</small></button>`;
             })
-            .join('')}</div>`;
+            .join('')}</div>${pg.more}`;
     },
 });
 // 1.191 : bandeau Service du jour (3 paliers quotidiens)

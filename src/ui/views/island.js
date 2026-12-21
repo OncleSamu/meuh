@@ -7,7 +7,7 @@ import { ISLAND, SCHOONER } from '../../data/island.js';
 import { PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc } from '../dom.js';
-import { searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, section, tip15, timer } from '../kit.js';
@@ -17,6 +17,7 @@ import { burstAt } from '../fx.js';
 import { spot } from './orchard.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
+import { innerTabs } from '../innertabs.js';
 
 defineLive('isle', k => G.islandPct(G.islandPlots()[+k] || {}));
 
@@ -115,15 +116,31 @@ export function renderIsland(el) {
     const ready = G.islandReady(),
         empty = plots.filter(p => p.open && !p.id && p.last).length,
         fruits = G.fruitsOnGround('island');
+    const T = innerTabs(
+        'v-isle',
+        [
+            ['field', 'Plantations', null, ready],
+            ['grove', 'Verger', null, fruits ? 1 : 0],
+            ['trade', 'Au large', null, (G.lagoonReady() ? 1 : 0) + (G.schoonerBack() ? 1 : 0)],
+        ],
+        'field',
+    );
+    const on1 = T.cur === 'field',
+        on2 = T.cur === 'grove',
+        on3 = T.cur === 'trade';
     blocks(el, [
+        ['tabs', T.html],
         [
             'top',
-            `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestIsland', kind: ready ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !ready })}${btn('Replanter', { act: 'replantIsland', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${btn('Ramasser', { act: 'pickAllTrees', data: { z: 'island' }, kind: fruits ? 'gold' : '', size: 'sm', icon: ['item', 'banana'], disabled: !fruits })}</div></div>`,
+            on3
+                ? ''
+                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestIsland', kind: ready ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !ready })}${btn('Replanter', { act: 'replantIsland', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${btn('Ramasser', { act: 'pickAllTrees', data: { z: 'island' }, kind: fruits ? 'gold' : '', size: 'sm', icon: ['item', 'banana'], disabled: !fruits })}</div></div>`,
         ],
-        ['h1', section('Les plantations')],
         [
             'plots',
-            `<div class="field isle"><div class="plots">${plots
+            !on1
+                ? ''
+                : `<div class="field isle"><div class="plots">${plots
                 .map((p, k) =>
                     plotHtml(
                         p,
@@ -133,10 +150,12 @@ export function renderIsland(el) {
                 )
                 .join('')}</div><div class="field-night"></div></div>`,
         ],
-        ['h2', section('Le verger des îles', `<small class="o-count small">${G.treeCountText('island')}</small>`)],
+        ['h2', on2 ? section('Le verger des îles', `<small class="o-count small">${G.treeCountText('island')}</small>`) : ''],
         [
             'orchard',
-            `<div class="orchard island">${slots
+            !on2
+                ? ''
+                : `<div class="orchard island">${slots
                 .map((sl, k) =>
                     spot(
                         sl,
@@ -147,9 +166,9 @@ export function renderIsland(el) {
                 )
                 .join('')}</div>`,
         ],
-        ['apiary', apiaryHtml('island')],
-        ['lagoon', lagoonCard()],
-        ['schooner', schoonerCard()],
+        ['apiary', on2 ? apiaryHtml('island') : ''],
+        ['lagoon', on3 ? lagoonCard() : ''],
+        ['schooner', on3 ? schoonerCard() : ''],
         [
             'hint',
             tip15(
@@ -167,10 +186,11 @@ defineSheet('schoonerLoad', {
         if (room <= 0) return '<p class="card-sub center">La cale est pleine ! Vous pouvez expédier la goélette.</p>';
         const q = queryOf('schoonerLoad');
         const all = G.schoonerGoods();
-        const goods = all.filter(id => matchQ(q, ITEMS[id].name)).slice(0, 48);
+        const goods = all.filter(id => matchQ(q, ITEMS[id].name));
+        const pg = page('schoonerLoad', goods, 12, { foot: true });
         if (!all.length) return '<p class="card-sub center">Aucun produit disponible dans votre grange.</p>';
         const head = `<p class="card-sub">Place restante : <b>${room} / ${SCHOONER.cap}</b>. Les produits tropicaux et poissons de mer valent ×${dec(SCHOONER.mult)}.</p>`;
-        const list = goods.length ? `<div class="rneeds">${goods
+        const list = goods.length ? `${pg.top}<div class="rneeds">${pg.items
                 .map(id => {
                     const have = state.inventory[id] || 0;
                     const mult = G.schoonerMult(id);
@@ -178,7 +198,7 @@ defineSheet('schoonerLoad', {
                     const maxAdd = Math.min(room, have);
                     return `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${ITEMS[id].name} <small>×${fmt(have)}</small></b><small>${fmt(unit)} p./u. (×${dec(mult)})</small></span><span class="cut-btns">${btn('+1', { act: 'schoonerAdd', data: { id, n: 1 }, size: 'sm' })}${maxAdd > 1 ? btn(`+${Math.min(5, maxAdd)}`, { act: 'schoonerAdd', data: { id, n: Math.min(5, maxAdd) }, kind: 'gold', size: 'sm' }) : ''}</span></div>`;
                 })
-                .join('')}</div>` : `<p class="empty">Aucun produit ne correspond à « ${esc(ui.sel.q.schoonerLoad)} ».</p>`;
+                .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit ne correspond à « ${esc(ui.sel.q.schoonerLoad)} ».</p>`;
         return [
             ['head', head],
             ['search', all.length > 12 ? searchBox('schoonerLoad', 'Chercher un produit') : ''],

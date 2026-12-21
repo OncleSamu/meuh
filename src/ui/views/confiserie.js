@@ -456,7 +456,8 @@ defineSheet('confPick', {
         const list = (f === 'stock' ? all.filter(id => G.confIngHave(id) >= 2) : f === 'vars' ? vars : all)
             .filter(id => matchQ(q, G.confIngName(id)))
             .sort((a, b) => (sort === 'name' ? 0 : G.confIngHave(b) - G.confIngHave(a)) || G.confIngName(a).localeCompare(G.confIngName(b), 'fr'));
-        const cells = list
+        const pg = page('confIng', list, 15, { foot: true });
+        const cells = pg.items
             .map(id => {
                 const have = G.confIngHave(id);
                 const top = NOTE_NAMES[topNoteIdx(G.confIngFlavor(id))] || '';
@@ -472,7 +473,7 @@ defineSheet('confPick', {
         return [
             ['search', listBar('confIng', { search: 'Chercher une récolte, variété ou épice', sorts: ING_SORTS })],
             ['chips', filterChips('confIng', opts, f)],
-            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : empty('Aucun ingrédient ne correspond.')],
+            ['cells', list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : empty('Aucun ingrédient ne correspond.')],
         ];
     },
 });

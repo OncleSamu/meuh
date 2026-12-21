@@ -8,7 +8,7 @@ import { NORD, BARN, SLED } from '../../data/nord.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
-import { searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, costRow, timer } from '../kit.js';
@@ -18,6 +18,7 @@ import { burstAt } from '../fx.js';
 import { longPress } from '../longpress.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
+import { innerTabs } from '../innertabs.js';
 import { treeArt, anchorOf, spot } from './orchard.js';
 
 defineLive('nocell', k => {
@@ -130,23 +131,41 @@ export function renderNord(el) {
     const pick = G.nordToPick(),
         empty = plots.filter((p, k) => p.open && !p.id && p.last && !G.slotsOf('nord')[k].tree && !G.stoveAt(k)).length;
     const dead = G.deadTrees('nord');
+    const trade = sledHtml();
+    const grove = groveSlots.filter(sl => sl.tree && sl.tree.ground).length;
+    const T = innerTabs(
+        'v-nord',
+        [
+            ['field', 'Champ', null, pick - grove],
+            ['grove', 'Verger', null, grove],
+            ['beasts', 'Étable', null, 0],
+            ...(trade ? [['trade', 'Traîneau', null, G.sledBack() ? 1 : 0]] : []),
+        ],
+        'field',
+    );
+    const on1 = T.cur === 'field',
+        on2 = T.cur === 'grove',
+        on3 = T.cur === 'beasts';
     blocks(el, [
-        ['heat', heatCard()],
+        ['tabs', T.html],
+        ['heat', on1 ? heatCard() : ''],
         [
             'top',
-            `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestNord', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantNord', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'nord' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
+            !on1 && !on2
+                ? ''
+                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestNord', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantNord', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'nord' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
         ],
-        ['h1', section('Le champ de neige', `<small class="o-count small">${plots.filter(p => p.open).length} cases</small>`)],
-        ['grid', `<div class="oa-grid no-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>`],
-        ['hv', section('Le verger du Grand Nord', `<small class="o-count small">${G.treeCountText('nordV')}</small>`)],
-        ['verger', `<div class="orchard island">${groveSlots.map((sl, k) => spot(sl, k, groveNext, 'nordV')).join('')}</div>`],
-        ['hvt', hint('Les arbres du verger sont rustiques : pas besoin de poêle. La nuit de gel ils poussent deux fois moins vite, l’aurore les accélère.')],
-        ['apiary', apiaryHtml('nord')],
-        ['h2', section(BARN.name, G.nordBarnOpen() ? `<small class="o-count small">${G.nordBeasts().length}/${G.nordBarnCap()}</small>` : '')],
-        ['pmode', G.nordBarnOpen() ? penModeBar(BARN.key) : ''],
-        ['pasture', G.nordBarnOpen() ? penBodyHtml(BARN.key, 'snow') : ''],
-        ['barn', barnHtml()],
-        ['sled', sledHtml()],
+        ['h1', on1 ? section('Le champ de neige', `<small class="o-count small">${plots.filter(p => p.open).length} cases</small>`) : ''],
+        ['grid', on1 ? `<div class="oa-grid no-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>` : ''],
+        ['hv', on2 ? section('Le verger du Grand Nord', `<small class="o-count small">${G.treeCountText('nordV')}</small>`) : ''],
+        ['verger', on2 ? `<div class="orchard island">${groveSlots.map((sl, k) => spot(sl, k, groveNext, 'nordV')).join('')}</div>` : ''],
+        ['hvt', on2 ? hint('Les arbres du verger sont rustiques : pas besoin de poêle. La nuit de gel ils poussent deux fois moins vite, l’aurore les accélère.') : ''],
+        ['apiary', on2 ? apiaryHtml('nord') : ''],
+        ['h2', on3 ? section(BARN.name, G.nordBarnOpen() ? `<small class="o-count small">${G.nordBeasts().length}/${G.nordBarnCap()}</small>` : '') : ''],
+        ['pmode', on3 && G.nordBarnOpen() ? penModeBar(BARN.key) : ''],
+        ['pasture', on3 && G.nordBarnOpen() ? penBodyHtml(BARN.key, 'snow') : ''],
+        ['barn', on3 ? barnHtml() : ''],
+        ['sled', T.cur === 'trade' ? trade : ''],
     ]);
     renderPenCritters();
 }
@@ -185,22 +204,21 @@ defineSheet('sledLoad', {
         const all = G.sledGoods();
         const goods = all
             .filter(id => matchQ(q, ITEMS[id].name))
-           
             .map(id => [id, G.sellPrice(id)])
-            .sort((a, b) => b[1] * G.sledMult(b[0]) - a[1] * G.sledMult(a[0]))
-            .slice(0, 60);
+            .sort((a, b) => b[1] * G.sledMult(b[0]) - a[1] * G.sledMult(a[0]));
+        const pg = page('sledLoad', goods, 15, { foot: true });
         const head = `<p class="card-sub center">${G.sledLoads()}/${SLED.loads} charges. Touchez un produit pour en charger ${SLED.perLoad}.</p>`;
         const on = loaded.length
             ? `<p class="card-sub center">Dans le traîneau : touchez pour décharger.</p><div class="chips-row wrap center">${chips}</div>`
             : '';
         if (!all.length)
             return `${head}${on}${loaded.length ? '' : `<p class="empty">Il faut au moins ${SLED.perLoad} produits d’une même sorte dans la grange.</p>`}`;
-        const grid = goods.length ? `<div class="pick-grid trees">${goods
+        const grid = goods.length ? `${pg.top}<div class="pick-grid trees">${pg.items
             .map(
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="sledAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * SLED.perLoad * G.sledMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.sledLoad)} ».</p>`;
+            .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.sledLoad)} ».</p>`;
         return [
             ['head', head + on],
             ['search', all.length > 12 ? searchBox('sledLoad', 'Chercher un produit') : ''],

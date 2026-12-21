@@ -8,7 +8,7 @@ import { OASIS, PEN, CARAVAN } from '../../data/oasis.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
-import { searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, segmented, costRow, timer } from '../kit.js';
@@ -23,6 +23,7 @@ import { NORD } from '../../data/nord.js';
 import { renderAsie } from './asie.js';
 import { ASIE } from '../../data/asie.js';
 import { apiaryHtml } from './apiary.js';
+import { innerTabs } from '../innertabs.js';
 import { treeArt, anchorOf, spot } from './orchard.js';
 import { svg } from '../../art/kit.js';
 import { chadouf } from '../../art/oasis/oasis.js';
@@ -160,28 +161,48 @@ function renderOasis(el) {
     const dead = G.deadTrees('oasis');
     const groveSlots = G.slotsOf('oasisV'),
         groveNext = groveSlots.findIndex(x => !x.open);
+    const trade = caravanHtml();
+    const grove = groveSlots.filter(sl => sl.tree && sl.tree.ground).length;
+    const T = innerTabs(
+        'v-oasis',
+        [
+            ['field', 'Palmeraie', null, pick - grove],
+            ['grove', 'Verger', null, grove],
+            ['beasts', 'Enclos', null, 0],
+            ...(trade ? [['trade', 'Caravane', null, G.caravanBack() ? 1 : 0]] : []),
+        ],
+        'field',
+    );
+    const on1 = T.cur === 'field',
+        on2 = T.cur === 'grove',
+        on3 = T.cur === 'beasts';
     blocks(el, [
-        ['water', waterCard()],
+        ['tabs', T.html],
+        ['water', on1 ? waterCard() : ''],
         [
             'top',
-            `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestOasis', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantOasis', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'oasis' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
+            !on1 && !on2
+                ? ''
+                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestOasis', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantOasis', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'oasis' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
         ],
-        ['h1', section('La palmeraie', `<small class="o-count small">${plots.filter(p => p.open).length} cases</small>`)],
-        ['grid', `<div class="oa-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>`],
-        ['hv', section('Le verger de l’oasis', `<small class="o-count small">${G.treeCountText('oasisV')}</small>`)],
-        ['verger', `<div class="orchard island">${groveSlots.map((sl, k) => spot(sl, k, groveNext, 'oasisV')).join('')}</div>`],
+        ['h1', on1 ? section('La palmeraie', `<small class="o-count small">${plots.filter(p => p.open).length} cases</small>`) : ''],
+        ['grid', on1 ? `<div class="oa-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>` : ''],
+        ['hv', on2 ? section('Le verger de l’oasis', `<small class="o-count small">${G.treeCountText('oasisV')}</small>`) : ''],
+        ['verger', on2 ? `<div class="orchard island">${groveSlots.map((sl, k) => spot(sl, k, groveNext, 'oasisV')).join('')}</div>` : ''],
         [
             'hvt',
-            hint(
+            !on2
+                ? ''
+                : hint(
                 `Chaque arbre du verger boit ${OASIS.drink.tree} L/h à la citerne tant qu’il pousse ou porte des fruits (le double aux heures chaudes). Sans eau, il attend sans mourir.`,
             ),
         ],
-        ['apiary', apiaryHtml('oasis')],
-        ['h2', section(PEN.name, G.enclosOpen() ? `<small class="o-count small">${G.penBeasts().length}/${G.enclosCap()}</small>` : '')],
-        ['pmode', G.enclosOpen() ? penModeBar(PEN.key) : ''],
-        ['pasture', G.enclosOpen() ? penBodyHtml(PEN.key, 'desert') : ''],
-        ['pen', penHtml()],
-        ['caravan', caravanHtml()],
+        ['apiary', on2 ? apiaryHtml('oasis') : ''],
+        ['h2', on3 ? section(PEN.name, G.enclosOpen() ? `<small class="o-count small">${G.penBeasts().length}/${G.enclosCap()}</small>` : '') : ''],
+        ['pmode', on3 && G.enclosOpen() ? penModeBar(PEN.key) : ''],
+        ['pasture', on3 && G.enclosOpen() ? penBodyHtml(PEN.key, 'desert') : ''],
+        ['pen', on3 ? penHtml() : ''],
+        ['caravan', T.cur === 'trade' ? trade : ''],
     ]);
     renderPenCritters();
 }
@@ -248,22 +269,21 @@ defineSheet('caravanLoad', {
         const all = G.caravanGoods();
         const goods = all
             .filter(id => matchQ(q, ITEMS[id].name))
-           
             .map(id => [id, G.sellPrice(id)])
-            .sort((a, b) => b[1] * G.caravanMult(b[0]) - a[1] * G.caravanMult(a[0]))
-            .slice(0, 60);
+            .sort((a, b) => b[1] * G.caravanMult(b[0]) - a[1] * G.caravanMult(a[0]));
+        const pg = page('caravanLoad', goods, 15, { foot: true });
         const head = `<p class="card-sub center">${G.caravanLoads()}/${CARAVAN.loads} charges. Touchez un produit pour en charger ${CARAVAN.perLoad}.</p>`;
         const on = loaded.length
             ? `<p class="card-sub center">Sur la caravane : touchez pour décharger.</p><div class="chips-row wrap center">${chips}</div>`
             : '';
         if (!all.length)
             return `${head}${on}${loaded.length ? '' : `<p class="empty">Il faut au moins ${CARAVAN.perLoad} produits d’une même sorte dans la grange.</p>`}`;
-        const grid = goods.length ? `<div class="pick-grid trees">${goods
+        const grid = goods.length ? `${pg.top}<div class="pick-grid trees">${pg.items
             .map(
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="caravanAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * CARAVAN.perLoad * G.caravanMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.caravanLoad)} ».</p>`;
+            .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.caravanLoad)} ».</p>`;
         return [
             ['head', head + on],
             ['search', all.length > 12 ? searchBox('caravanLoad', 'Chercher un produit') : ''],

@@ -902,8 +902,8 @@
 }
 .maison-emb.on,
 .maison-pal.on {
-    border-color: #e2412f;
-    box-shadow: 0 0 0 2px #e2412f55;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px var(--gold);
 }
 
 /* 1.100 : la fête de la vallée, le bilan et le générique */
@@ -1097,8 +1097,8 @@
     gap: 2px;
     padding: 6px 4px;
     border-radius: 12px;
-    border: 2px solid #d9c9a8;
-    background: #fffaf0;
+    border: 2px solid var(--ink);
+    background: var(--paper-l);
     min-width: 0;
 }
 .pk-pick b {
@@ -1112,8 +1112,7 @@
     min-height: 1em;
 }
 .pk-pick.on {
-    border-color: #e2412f;
-    box-shadow: 0 0 0 2px #e2412f55;
+    background: var(--gold);
 }
 .pk-pick.locked,
 .pk-pick.nofit {
@@ -1350,8 +1349,7 @@ button.cm-spot:active {
     height: 100%;
 }
 .emb-cell.on {
-    border-color: #e2412f;
-    box-shadow: 0 0 0 2px #e2412f55;
+    background: var(--gold);
 }
 .maison-emb.more {
     display: flex;

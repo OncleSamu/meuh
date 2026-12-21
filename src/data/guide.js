@@ -152,7 +152,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Les cinq onglets',
                 b: [
-                    'Ferme : le champ et la serre, le verger, la nature (forêt, mine et champignonnière), la pêche et les voyages (l’île, l’oasis, le Grand Nord, l’Asie).',
+                    'Ferme : le champ et la serre, le verger, la nature (forêt, mine et champignonnière), la pêche et les voyages (l’île, l’oasis, le Grand Nord, l’Asie, chacune avec ses onglets : cultures, verger, bêtes, transport).',
                     'Animaux : les prés (l’étable, la transhumance), le Comice et le haras (écuries, concours, élevage).',
                     'Atelier : la production (les machines), le comptoir et sa Table d’hôtes, la cave, les créations (brasserie, fromagerie, épicerie, confiserie, parfums, pâtisserie), le labo et votre marque, la Maison.',
                     'Village : les commandes et les transports, le village (chapitres, villageois, concours), le domaine (vignoble, chai, caveau, bâtiments), le camping et la famille.',

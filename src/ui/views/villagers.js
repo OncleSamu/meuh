@@ -80,14 +80,6 @@ export function familyPeople() {
 }
 const famRow = p =>
     `<div class="vl-row" data-act="go" data-path="village/family"><div class="avatar xs">${art('villager', p.pic)}</div><div class="vl-main"><b>${esc(p.name)}</b><span class="vl-sub"><small class="vl-job">${esc(p.sub)}</small></span></div><span class="vl-go">›</span></div>`;
-const famBlock = () => {
-    const fam = familyPeople();
-    return fam.length ? `<h4 class="vf-h">La famille</h4><div class="vl-list">${fam.map(famRow).join('')}</div>` : '';
-};
-const resBlock = () => {
-    const rs = G.campRes();
-    return rs.length ? `<h4 class="vf-h">Résidents du camping</h4><div class="vl-list">${rs.map(resRow).join('')}</div>` : '';
-};
 export function villagersCard(flat = false) {
     const ids = G.presentVillagers();
     const rsn = G.campRes().length;
@@ -114,8 +106,15 @@ export function villagersCard(flat = false) {
     const tourN = G.giftTourCount(ids);
     const opts = [['all', 'Tous', ids.length + rsn + fmn], ['gift', 'À gâter', gift], ...(story.length ? [['story', 'Histoires', story.length]] : []), ...(fmn ? [['fam', 'Famille', fmn]] : []), ...(rsn ? [['res', 'Résidents', rsn]] : [])];
     const f = filterOf('villagers', opts);
-    const list = f === 'res' || f === 'fam' ? [] : f === 'gift' ? ids.filter(id => !G.giftedToday(id) && G.giftable(id).length) : f === 'story' ? story : ids;
-    const pg = page('villagers:' + f, list, 14);
+    // 1.209 : une seule liste à pages (les habitants, la famille, les résidents), au lieu de trois listes à la suite
+    const res = G.campRes().map((r, i) => [r, i]);
+    const folk = f === 'res' || f === 'fam' ? [] : f === 'gift' ? ids.filter(id => !G.giftedToday(id) && G.giftable(id).length) : f === 'story' ? story : ids;
+    const list = [
+        ...folk.map(id => () => rowHtml(id)),
+        ...(f === 'all' || f === 'fam' ? familyPeople().map(p => () => famRow(p)) : []),
+        ...(f === 'story' || f === 'fam' ? [] : res.filter(([r]) => f !== 'gift' || resCan(r)).map(([r, i]) => () => resRow(r, i))),
+    ];
+    const pg = page('villagers:' + f, list, 10, { foot: true });
     const tourBar =
         tourN >= 2
             ? `<div class="vl-tour-bar"><span><b>${tourN}</b> villageois à gâter aujourd’hui <small>(hors produits cadenassés)</small></span>${btn(`Tournée (${tourN})`, { act: 'giveAllGifts', kind: 'gold', size: 'sm', icon: ['ui', 'heart'] })}</div>`
@@ -126,10 +125,8 @@ export function villagersCard(flat = false) {
         tourBar +
         filterChips('villagers', opts, f) +
         pg.top +
-        (pg.items.length ? `<div class="vl-list">${pg.items.map(rowHtml).join('')}</div>` : f === 'res' || f === 'fam' ? '' : empty('Personne ici pour le moment.')) +
-        pg.more +
-        (f === 'all' || f === 'fam' ? famBlock() : '') +
-        (f === 'all' || f === 'res' ? resBlock() : f === 'gift' && G.campRes().some(resCan) ? `<h4 class="vf-h">Résidents du camping</h4><div class="vl-list">${G.campRes().map((r, i) => (resCan(r) ? resRow(r, i) : '')).join('')}</div>` : '');
+        (pg.items.length ? `<div class="vl-list">${pg.items.map(row => row()).join('')}</div>` : empty('Personne ici pour le moment.')) +
+        pg.more;
     // 1.73 : dans son onglet du village, la liste est déjà ouverte
     if (flat) return `<div class="card vl-card">${body}</div>`;
     return foldCard('villagers', ['ui', 'heart'], 'Les villageois', sum, body, gift > 0 || today > 0);
