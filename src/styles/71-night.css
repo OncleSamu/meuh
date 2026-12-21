@@ -150,3 +150,60 @@ html.calm #wish-star.go {
 html.night .field-night {
     opacity: 1;
 }
+
+/* 1.202 : la nuit tombe partout en même temps. Le verger : l'herbe et les arbres s'assombrissent, pas les noms ni les minuteurs ;
+   les prés et les contrées : un voile, comme sur le champ ; le camping : le sol et les tentes, avec les lumières allumées */
+.orchard,
+.oa-grid {
+    position: relative;
+    isolation: isolate;
+}
+.orchard::after,
+.meadow::after,
+.oa-grid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 19px;
+    background: rgba(24, 26, 70, 0.3);
+    opacity: 0;
+    transition: opacity 2s;
+    pointer-events: none;
+}
+.orchard::after {
+    z-index: -1;
+}
+.meadow::after,
+.oa-grid::after {
+    z-index: 5;
+}
+html.night .orchard::after,
+html.night .meadow::after,
+html.night .oa-grid::after {
+    opacity: 1;
+}
+.o-tree svg,
+.o-hole {
+    transition: filter 2s;
+}
+html.night .o-tree svg,
+html.night .o-hole {
+    filter: brightness(0.74) saturate(0.9);
+}
+.cm-night,
+.cm-glow {
+    opacity: 0;
+    transition: opacity 2s;
+}
+.cm-glow.fire {
+    animation-play-state: paused;
+    display: none;
+}
+html.night .cm-night,
+html.night .cm-glow {
+    opacity: 1;
+}
+html.night .cm-glow.fire {
+    display: block;
+    animation-play-state: running;
+}

@@ -37,3 +37,7 @@ export function pinBar() {
         })
         .join('')}<b>${ready ? 'Prête !' : `${fmt(q.gold)}${ico(['ui', 'coin'])}`}</b></button>`;
 }
+
+// 1.202 : les places libres d'un atelier de création tiennent sur une ligne (« 5 cuves libres »), pour laisser la place aux réglages
+export const freeSlots = (icon, n, one, many) =>
+    n ? `<div class="brew-vat empty free-line">${ico(icon)}<span>${n > 1 ? `${n} ${many}` : one}</span></div>` : '';

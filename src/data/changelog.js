@@ -1,6 +1,32 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.203",
+  "title": "Les vignes et les étiquettes",
+  "date": "21 décembre 2026",
+  "items": [
+   "Vignoble redessiné : cinq terrasses avec leur propre sol, de vrais rangs de vigne et des pancartes qui ne cachent plus les ceps. Les vignes changent avec la saison, leur âge et la maturité, et le mas s’allume la nuit",
+   "Vignoble plus court : touchez une terrasse pour ouvrir sa fiche, puis une ligne par parcelle avec son stock et son bouton. Les repères Précoce, Maturité et Tardive tombent enfin au bon endroit",
+   "Bouteilles redessinées : six formes bien distinctes, le vin et son niveau dans le verre, la cire qui coule, la coiffe et le muselet. Un Grand Cru porte une médaille, une cuvée soutirée une collerette",
+   "Quatre étiquettes vraiment différentes (cadre classique, écusson, arche, bandeau) et sept blasons refaits. Le nom et l’année ne se chevauchent plus",
+   "Chai : cinq étapes au lieu d’une longue page, avec la bouteille juste au-dessus. Forme d’étiquette, papier et blason se choisissent en image, ici comme sur une bouteille en cave",
+   "Caveau : trois ou quatre boutons par cuvée, le reste sous « Plus ». Touchez une bouteille pour la voir en grand. L’œnothèque range les bouteilles sur une étagère, et en retirer une demande confirmation",
+   "Carnet : chacun des 18 Grands Crus a son habillage, posé sur la bouteille avec « Préparer »",
+   "Cave : les vins millésimés ont aussi quatre étiquettes différentes, avec l’année lisible sous le motif"
+  ]
+ },
+ {
+  "v": "1.202",
+  "title": "La nuit tombe partout",
+  "date": "21 décembre 2026",
+  "items": [
+   "Vendre et Magasin : les produits et les graines arrivent plus haut dans l’écran. Les numéros de page sont sous la liste, et la taille des lots de graines (×10 ou ×50) se change au bout de la barre de recherche",
+   "Créations : les six ateliers tiennent sur une rangée, les places libres sur une ligne, et les réglages commencent juste en dessous",
+   "Nuit : le verger, les prés, l’île, l’oasis, le Grand Nord et l’Asie s’assombrissent en même temps que le champ. Le camping suit l’heure de la ferme au lieu de celle du téléphone",
+   "17 plats redessinés : les raviolis à la courgette, les raviolis au lotus, les lasagnes d’agneau, et 14 plats de lotte, d’espadon, d’omble, de morue, de flétan, de crabe royal et d’ayu, qui se ressemblaient trop"
+  ]
+ },
+ {
   "v": "1.201",
   "title": "Le grand ménage",
   "date": "21 décembre 2026",

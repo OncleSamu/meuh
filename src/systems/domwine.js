@@ -35,6 +35,7 @@ import {
     YEAR_FORMAT_BY_ID,
     VINTAGE_WEATHERS,
     DOMWINE_CLASSICS,
+    classicLook,
     DOMWINE_BOOK_TIERS,
 } from '../data/domwine.js';
 import { earn, spend, addXp } from './player.js';
@@ -1099,8 +1100,7 @@ export function loadDomWineClassic(clId) {
     const patch = {
         family: fam.id,
         bottle: cl.bottle || fam.defaultBottle,
-        glass: fam.defaultGlass,
-        seal: fam.defaultSeal,
+        ...classicLook(cl.id),
         vessel: cl.vessel && domWineVesselUnlocked(cl.vessel) ? cl.vessel : D.draft.vessel || 'oak',
         method: cl.method || (fam.id === 'champagne' ? 'lattes' : fam.id === 'sweet' ? 'passerillage' : 'direct'),
         harvest: cl.harvest || 'maturite',

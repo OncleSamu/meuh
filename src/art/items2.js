@@ -2,17 +2,6 @@
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, leaf, sub, items, animals, machines } from './kit.js';
 
 // ---------------- les vins et champagnes ----------------
-const grapeMark = (x, y, c) =>
-    [
-        [0, 0],
-        [-2.6, 0],
-        [2.6, 0],
-        [-1.3, 2.3],
-        [1.3, 2.3],
-        [0, 4.6],
-    ]
-        .map(([dx, dy]) => FC(x + dx, y + dy, 1.5, c))
-        .join('') + L(`M${x} ${y - 1.6} Q${x + 1} ${y - 3.6} ${x + 2.6} ${y - 4}`, 0.9, '#5a7a2e');
 const WINE_P = {
     tableWine: { glass: '#9a7a3c', glassHi: '#e8d5a0', wine: '#8a2b3a', label: '#fff7e0', band: '#b07a45', capsule: '#b07a45', capsuleD: '#7a5028', mark: '#8a2b3a' },
     redWine: { glass: '#2b4f30', glassHi: '#7fb08a', wine: '#6b1424', label: '#f7ecd8', band: '#8e2c22', capsule: '#a12a36', capsuleD: '#6b1424', mark: '#6b2a5e' },
@@ -32,73 +21,80 @@ export const LABEL_STYLES = [
 ];
 // la capsule dit la qualité de l'année : froide (grise), grande (argent), siècle (or)
 const CAPS = [['#8a9a9a', '#5a6a6a'], null, ['#cfd6dc', '#8a96a0'], ['#ffd23f', '#b8860b']];
-const yearText = (x, y, year) =>
-    `<text x="${x}" y="${y}" font-family="Georgia,serif" font-size="6.8" font-weight="700" text-anchor="middle" fill="#3a2618">${year}</text>`;
+const yearText = (x, y, year, fill = '#3a2618') =>
+    `<text x="${x}" y="${y}" font-family="Georgia,'Noto Serif',serif" font-size="${String(year).length > 2 ? 6 : 7.6}" font-weight="700" text-anchor="middle" fill="${fill}">${year}</text>`;
+const mark2 = (x, y, c) =>
+    [
+        [-2.1, 0],
+        [0, 0],
+        [2.1, 0],
+        [-1.05, 1.9],
+        [1.05, 1.9],
+        [0, 3.8],
+    ]
+        .map(([dx, dy]) => FC(x + dx, y + dy, 1.3, c))
+        .join('') + L(`M${x} ${y - 1.4} Q${x + 0.6} ${y - 3} ${x + 2.4} ${y - 3.2}`, 1, '#5a7a2e');
+// 1.203 : quatre étiquettes qui se reconnaissent à leur découpe, l'année toujours lisible sous le motif (x : 22 à 42, y : 35 à 55)
+const vintageLabel = (ls, { label, band, mark }, year) => {
+    const y0 = year || '';
+    if (ls === 1) return P('M22 35 H42 V48 Q42 54 32 56.5 Q22 54 22 48Z', label, 1.7) + F('M23 36 H41 V43.4 H23Z', band) + P('M28 42.4 V38.6 H29.6 V39.8 H31.2 V38.6 H32.8 V39.8 H34.4 V38.6 H36 V42.4Z', '#f1d27a', 0.7) + L('M22 43.6 H42', 1.1) + yearText(32, 51.4, y0, mark);
+    if (ls === 2) return P('M21.6 36 L25 35 L29 36.2 L34 35 L38 36 L42.4 35.2 L41.8 41 L42.6 47 L41.8 54.6 L37 55.4 L32 54.4 L27 55.6 L22 54.6 L22.4 47 L21.4 41Z', label, 1.7) + mark2(32, 39.4, mark) + L('M25 46.6 H39', 0.9, band) + yearText(32, 53.4, y0, mark);
+    if (ls === 3) return P('M32 34.4 C39 34.4 42.4 39 42.4 45 C42.4 51 39 55.8 32 55.8 C25 55.8 21.6 51 21.6 45 C21.6 39 25 34.4 32 34.4Z', band, 1.7) + F('M32 36.6 C37.6 36.6 40.4 40.2 40.4 45 C40.4 49.8 37.6 53.6 32 53.6 C26.4 53.6 23.6 49.8 23.6 45 C23.6 40.2 26.4 36.6 32 36.6Z', label) + mark2(32, 39.6, mark) + yearText(32, 52, y0, mark);
+    return R(22, 35, 20, 20.5, 1.6, label, 1.7) + F('M23 36 H41 V38 H23Z', band) + mark2(32, 41, mark) + yearText(32, 53, y0);
+};
 const wineDraw = ({ glass, glassHi, wine, label, band, capsule, capsuleD, mark }, o = {}) => {
     const st = LABEL_STYLES[o.ls] || LABEL_STYLES[0];
     if (st.label) ({ label, band, mark } = { label: st.label, band: st.band, mark: st.mark });
     const cp = o.vq != null ? CAPS[o.vq] : null;
     if (cp) [capsule, capsuleD] = cp;
-    const body = 'M27.5 3 L36.5 3 L36.5 19 Q36.5 22 39 23.5 Q45 27 45 34 L45 57 Q45 61 41 61 L23 61 Q19 61 19 57 L19 34 Q19 27 25 23.5 Q27.5 22 27.5 19Z';
+    const body = 'M28 4 H36 V19 Q36 22 39.4 23.6 Q45 26.4 45 32.6 V57.4 Q45 61 41.4 61 H22.6 Q19 61 19 57.4 V32.6 Q19 26.4 24.6 23.6 Q28 22 28 19Z';
     return (
-        SHADOW(32, 61.5, 14, 2.6) +
+        SHADOW(32, 61.5, 15, 2.4) +
         P(body, glass) +
-        // le vin, vu à travers le verre
-        F('M20.6 30 Q22 26.5 26 25 L38 25 Q42 26.5 43.4 30 L43.4 57 Q43.4 59.4 41 59.4 L23 59.4 Q20.6 59.4 20.6 57Z', wine, 0.85) +
-        F('M21 30 Q32 27.5 43 30 L43 31.6 Q32 29 21 31.6Z', '#fff', 0.18) +
-        // l'étiquette
-        R(21.5, 36, 21, 16, 2.2, label, 1.6) +
-        R(21.5, 36, 21, 3.4, 1, band, 0) +
-        L('M21.5 39.4 L42.5 39.4', 1.2) +
-        grapeMark(32, 42.5, mark) +
-        (o.year ? yearText(32, 51, o.year) : L('M26 49.5 L38 49.5', 1.1, 'rgba(58,38,24,.5)')) +
-        // la capsule plissée et le col
-        P('M27 2 L37 2 L37 15 L27 15Z', capsule, 2.2) +
-        L('M29.5 4 L29.5 14 M32 4 L32 14 M34.5 4 L34.5 14', 0.8, capsuleD) +
-        L('M27 11 L37 11', 1.4) +
-        // reflets du verre
-        F('M22.6 32 Q22.8 27.8 25.6 26 L25.6 55 Q22.6 55 22.6 52Z', glassHi, 0.55) +
-        FE(40.5, 30, 1.2, 2.8, '#fff', 0.55, 20) +
-        FC(24, 57, 0.9, '#fff', 0.5) +
-        (o.vq === 3 ? P('M49 5 L50.6 9 L54.6 10.4 L50.6 11.8 L49 16 L47.4 11.8 L43.4 10.4 L47.4 9Z', '#ffd23f', 1.4) : '') +
-        P(body, 'none')
+        // le vin, vu à travers le verre, et l'ombre du côté droit
+        F('M20.6 33 Q20.6 28.4 25 26 H39 Q43.4 28.4 43.4 33 V57 Q43.4 59.4 41 59.4 H23 Q20.6 59.4 20.6 57Z', wine, 0.86) +
+        F('M37.6 25.4 Q43.4 28 43.4 33 V57 Q43.4 59.4 41 59.4 H37.6Z', '#2a0f0a', 0.2) +
+        L('M23.4 34 V56', 2, glassHi) +
+        L('M24 30.4 Q24.6 28 27.4 26.6', 1.7, glassHi) +
+        vintageLabel(o.ls || 0, { label, band, mark }, o.year) +
+        // la capsule
+        P('M27 3.4 Q27 2 28.4 2 H35.6 Q37 2 37 3.4 V15.4 Q32 17 27 15.4Z', capsule, 2) +
+        F('M33 3 H36 V14.8 L33 15.3Z', capsuleD, 0.85) +
+        L('M27.4 6 H36.6', 1.2) +
+        L('M27.8 12.8 Q32 14 36.2 12.8', 1.1, '#fff3c4') +
+        (o.vq === 3 ? P('M49 5 L50.6 9 L54.6 10.4 L50.6 11.8 L49 16 L47.4 11.8 L43.4 10.4 L47.4 9Z', '#ffd23f', 1.4) : '')
     );
 };
 export const wineBottle = (id, o) => (WINE_P[id] ? wineDraw(WINE_P[id], o) : CHAMP_P[id] ? champDraw(CHAMP_P[id], o) : '');
 const champDraw = ({ label, foil, foilD, wine }, o = {}) => {
     const st = LABEL_STYLES[o.ls] || LABEL_STYLES[0];
-    if (st.label) label = st.label;
     const cp = o.vq != null ? CAPS[o.vq] : null;
     if (cp) [foil, foilD] = cp;
-    const body = 'M28.5 6 L35.5 6 L35.5 20 Q35.5 23 38.5 25 Q46 29 46 37 L46 57 Q46 61 42 61 L22 61 Q18 61 18 57 L18 37 Q18 29 25.5 25 Q28.5 23 28.5 20Z';
+    const body = 'M28 7 H36 V20 Q36 24 40 27.6 Q46 32 46 39 V57 Q46 61 42 61 H22 Q18 61 18 57 V39 Q18 32 24 27.6 Q28 24 28 20Z';
     return (
-        SHADOW(32, 61.5, 15, 2.6) +
-        P(body, '#24432a') +
-        F('M19.6 36 Q21 30 26 28 L38 28 Q43 30 44.4 36 L44.4 57 Q44.4 59.4 42 59.4 L22 59.4 Q19.6 59.4 19.6 57Z', '#1d3a22', 0.55) +
-        // bulles
+        SHADOW(32, 61.5, 16, 2.4) +
+        P(body, '#2c6844') +
+        F('M38.4 28.4 Q44.4 33 44.4 39 V57 Q44.4 59.4 42 59.4 H38.4Z', '#173a26', 0.9) +
         [
-            [26, 55],
-            [38, 56],
-            [41, 39],
-            [24, 37],
+            [26, 31.4],
+            [30, 58.2],
+            [35, 58.4],
+            [36.4, 31],
         ]
-            .map(([x, y], k) => C(x, y, k % 2 ? 1 : 1.3, wine, 0.8))
+            .map(([x, y], k) => C(x, y, k % 2 ? 0.8 : 1.1, wine, 0.6))
             .join('') +
-        // la feuille d'or qui coiffe le col
-        P('M26.5 1.5 L37.5 1.5 L37.5 21 Q35 25.5 32 25.5 Q29 25.5 26.5 21Z', foil, 2.2) +
-        L('M28 8 L36 8 M28 13 L36 13 M28 18 L36 18', 0.9, foilD) +
-        // l'étiquette en écusson et le médaillon
-        P('M20.5 38 Q32 34 43.5 38 L43.5 51 Q32 55 20.5 51Z', label, 1.6) +
-        (o.year ? yearText(32, 47, o.year) : C(32, 44.5, 4.2, foil, 1.3) + P('M30 43.5 L32 41.5 L34 43.5 L32 47.5Z', foilD, 0)) +
-        F('M22 33 Q22.5 29.5 25.5 28 L25.5 55 Q22 55 22 52Z', '#ffffff', 0.22) +
-        FE(41, 33, 1.2, 2.6, '#fff', 0.5, 20) +
-        // l'étincelle de fête
+        L('M22.4 40 V56', 2, '#8ed1a4') +
+        L('M23 35.6 Q24.4 32 27.6 29', 1.7, '#8ed1a4') +
+        vintageLabel(o.ls || 0, { label: st.label || label, band: st.band || foilD, mark: st.mark || '#8e2c22' }, o.year) +
+        // la coiffe, le bouchon et le fil du muselet
+        P('M27 7 H37 L38.4 22 L35.4 24.4 L32 22.6 L28.6 24.4 L25.6 22Z', foil, 2) +
+        F('M33.4 8 H36 L37.4 21.6 L35.4 23.2 L33.4 22Z', foilD, 0.75) +
+        L('M27 12.4 H37 M26.6 17 H37.4', 0.9, foilD) +
+        P('M26 7.4 Q25.4 1.8 32 1.6 Q38.6 1.8 38 7.4Z', foil, 2) +
         P('M49 5 L50.6 9 L54.6 10.4 L50.6 11.8 L49 16 L47.4 11.8 L43.4 10.4 L47.4 9Z', '#ffd23f', 1.4) +
-        FC(53, 15, 1, '#fff', 0.9) +
-        P(body, 'none')
+        FC(53, 15, 1, '#fff', 0.9)
     );
 };
-
 const WINES = {
 };
 

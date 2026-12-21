@@ -165,9 +165,39 @@
     margin-top: 2px;
 }
 
-/* Grille 3x2 nette pour les 6 ateliers de Créations */
+/* 1.202 : les 6 ateliers de Créations sur une seule rangée, avec le trait et l'ombre des autres boutons de Meuh */
 .crea-pick {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 0;
+}
+.crea-tile {
+    min-height: 50px;
+    padding: 5px 0 4px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 2px 0 rgba(58, 38, 24, 0.3);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+.crea-lbl {
+    line-height: 1.4;
+}
+@media (max-width: 380px) {
+    .crea-pick {
+        gap: 3px;
+    }
+    .crea-tile {
+        font-size: 0.6rem;
+        letter-spacing: -0.035em;
+    }
+}
+.crea-tile.on {
+    background: var(--gold, #f2c14e);
+    border-color: var(--ink);
+    box-shadow: 0 2px 0 rgba(58, 38, 24, 0.3);
 }
 
 /* ---------------- Mode sombre (html.dark) ---------------- */

@@ -25,6 +25,7 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { btn, bar, timer, empty, hint } from '../kit.js';
+import { freeSlots } from './common.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
@@ -80,7 +81,7 @@ function kettlesHtml() {
     const allBtn = nReady > 1 ? btn(`Tout récolter (${nReady})`, { act: 'confCollectAll', kind: 'green', wide: true }) : '';
     return `${allBtn}<div class="cf-kettles">${C.kettles
         .map((k, i) => {
-            if (!k) return `<div class="brew-vat empty">${ico(['ui', 'confiserie'])}<span>Chaudron libre</span></div>`;
+            if (!k) return '';
             const ready = G.confKettleReady(k);
             const canCare = G.confKettleCanCare(k);
             const p = k.pv;
@@ -99,7 +100,7 @@ function kettlesHtml() {
                 }${btn(k.loop ? 'En boucle' : 'Boucle', { act: 'confLoop', data: { i }, kind: k.loop ? 'blue' : '', size: 'sm', icon: ['ui', 'loop'], title: 'Récolter et relancer ce chaudron automatiquement' })}</div>
             </div>`;
         })
-        .join('')}</div>`;
+        .join('')}${freeSlots(['ui', 'confiserie'], C.kettles.filter(x => !x).length, '1 chaudron libre', 'chaudrons libres')}</div>`;
 }
 
 // ---------------- Compositeur (Confectionner : Chocolat / Caramel / Berlingots / Nougats) ----------------
@@ -425,9 +426,9 @@ export function renderConfiserie(el) {
             : '';
     blocks(el, [
         ['tabs', T.html],
-        ['head', head],
         ['kettles', t === 'make' ? kettlesHtml() : ''],
         ['compose', t === 'make' ? composerHtml(kind) : ''],
+        ['head', head],
         ['stockSearch', t === 'stock' && confCount > 4 ? listBar('confs', { search: 'Chercher une confiserie ou un ingrédient' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
         ['orders', t === 'orders' ? ordersHtml() : ''],

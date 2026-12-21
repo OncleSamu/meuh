@@ -37,6 +37,7 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { btn, bar, timer, empty, hint } from '../kit.js';
+import { freeSlots } from './common.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
@@ -97,7 +98,7 @@ function vatsHtml() {
     const all = nReady > 1 ? btn(`Tout mettre en flacon (${nReady})`, { act: 'bottleAllPerf', kind: 'green', wide: true }) : '';
     return `${all}<div class="pf-vats">${P.vats
         .map((v, i) => {
-            if (!v) return `<div class="brew-vat empty">${ico(['ui', 'perfume'])}<span>Dame-jeanne libre</span></div>`;
+            if (!v) return '';
             const p = P.creations[v.pid];
             const ready = G.perfumeVatReady(v);
             const canCare = G.perfumeVatCanCare(v);
@@ -128,7 +129,7 @@ function vatsHtml() {
                 }</div>
             </div>`;
         })
-        .join('')}</div>`;
+        .join('')}${freeSlots(['ui', 'perfume'], P.vats.filter(x => !x).length, '1 dame-jeanne libre', 'dames-jeannes libres')}</div>`;
 }
 
 // ---------------- compositeur : pyramide olfactive ----------------
