@@ -212,7 +212,7 @@ function seeds() {
                 (needed.has(i.id) ? '<span class="need-dot">Commande</span>' : '') + sellBack;
             return {
                 html: `<div class="srow"><span class="srow-art">${artImg('seed', i.id)}</span><div class="srow-main"><b>${i.seedName}</b>
-                    <small><span class="meta-it">${ico(['ui', 'clock'])}${formatDuration(i.time / sm)}</span><span class="meta-it">${ico(['ui', 'coin'])}${fmt(G.sellPrice(i.id))}</span>${soil ? `<span class="meta-it">${ico(['ui', SOILS[soil].icon])}</span>` : ''}${i.seasons ? `<span class="${inS ? 'in' : 'out'}">${ico(['ui', SEASONS.find(sv => sv.id === i.seasons[0]).icon])}${inS ? 'de saison' : 'hors saison'}</span>` : ''}${st ? `<b class="st">${fmt(st)} en stock</b>` : ''}${i.ghOnly ? '<span class="meta-it">serre</span>' : ''}</small>${badges ? `<div class="srow-tags">${badges}</div>` : ''}</div>
+                    <small><span class="meta-it">${ico(['ui', 'clock'])}${formatDuration(i.time / sm)}</span><span class="meta-it">${ico(['ui', 'coin'])}${fmt(G.sellPrice(i.id))}</span>${soil ? `<span class="meta-it">${ico(['ui', SOILS[soil].icon])}</span>` : ''}${inS ? '' : `<span class="out">${ico(['ui', SEASONS.find(sv => sv.id === i.seasons[0]).icon])}hors saison</span>`}${st ? `<b class="st">${fmt(st)} en stock</b>` : ''}${i.ghOnly ? '<span class="meta-it">serre</span>' : ''}</small>${badges ? `<div class="srow-tags">${badges}</div>` : ''}</div>
                     <div class="srow-btns">${btns}</div></div>`,
                 locked,
                 lvl: i.reqLvl,
@@ -456,11 +456,9 @@ function neighborsList() {
                 )
                 .join('');
             return `<div class="card nm-stall" style="--a1:${c1};--a2:${c2}"><div class="nm-awning"></div>
-                <div class="card-head"><div class="avatar sm">${artImg('villager', r.avatar)}</div><div class="card-main"><div class="card-title">${r.owner}</div><div class="card-sub">${r.name} · ${NMARKET.specs[st.k]}</div>${hearts(h)}</div>
+                <div class="card-head"><div class="avatar sm">${artImg('villager', r.avatar)}</div><div class="card-main"><div class="card-title">${r.owner}</div><div class="card-sub">${r.name} · ${NMARKET.specs[st.k]}</div><div class="nm-bond">${hearts(h)}<span class="nm-loyal"><small>Fidélité</small><i><u style="width:${Math.round(G.loyaltyPct(st.k) * 100)}%"></u></i></span></div></div>
                 <small class="nm-price${h >= 3 ? ' good' : ''}">${h >= 5 ? 'Prix d’ami' : h >= 3 ? 'Bons prix' : 'Prix normal'}</small></div>
-                <div class="offers">${offers || '<small>Rien à vendre pour l’instant : débloquez ses produits.</small>'}</div>
-                ${beastOffer(st.k)}
-                <div class="nm-loyal"><small>Fidélité</small><i><u style="width:${Math.round(G.loyaltyPct(st.k) * 100)}%"></u></i></div></div>`;
+                <div class="offers">${offers || (beastOffer(st.k) ? '' : '<small>Rien à vendre pour l’instant : débloquez ses produits.</small>')}${beastOffer(st.k)}</div></div>`;
         })
         .join('');
     const askHead = `<div class="card nm-askhead"><span class="offer-art">${artImg('ui', 'nmDemande')}</span><div class="card-main"><div class="card-title">Demande d’achat</div><div class="card-sub">L’étal à l’envers : vous fixez votre prix, un voisin livre d’autant plus vite. ${m.asks.length}/${G.askSlots()} demandes.</div></div>${btn('Demander', { act: 'open', data: { sheet: 'nmAsk' }, kind: 'gold', size: 'sm', disabled: m.asks.length >= G.askSlots() })}</div>`;
@@ -475,7 +473,7 @@ function beastOffer(k) {
     const genes = o.traits.map(t => `${G.ANIMAL_TRAIT_NAME(t)} ${G.animalTrait(a, t)} (+${G.animalTrait(a, t) - G.animalBase(a, t)})`).join(', ');
     const aKey = animalKey(a.type, a.g);
     const aSpr = genHasLook(a.g) ? genWrap(art('animal', aKey), a.g) : artImg('animal', aKey);
-    return `<div class="nb-beast${o.sold ? ' sold' : ''}"><span class="offer-art">${aSpr}</span><div class="card-main"><b>${esc(a.name)}, ${ANIMALS[a.type].name.toLowerCase()}</b><small>Bête de choix du jour : ${genes}${o.look ? ` · robe ${esc(looksText(a.g).replace(/^Normale, /, ''))}` : ''}</small></div>${
+    return `<div class="offer nm-offer nb-beast${o.sold ? ' sold' : ''}" title="Bête de choix du jour"><span class="offer-art">${aSpr}</span><b>${esc(a.name)}, ${ANIMALS[a.type].name.toLowerCase()}</b><small>${genes}${o.look ? `, robe ${esc(looksText(a.g).replace(/^Normale, /, ''))}` : ''}</small>${
         o.sold
             ? '<small>Vendue</small>'
             : btn(`${fmt(o.price)}${COIN()}`, {
@@ -649,10 +647,10 @@ function goodsGrid() {
             return `<div class="goods${k === hot ? ' hot' : ''}${locked ? ' is-locked' : ''}" data-anchor="goods:${k}" data-item="${k}">
                 ${k === hot ? '<span class="hot-tag">+50 %</span>' : ''}
                 <button class="goods-art" data-act="open" data-sheet="item" data-id="${k}" aria-label="Fiche : ${it.name}">${artImg('item', k)}</button>
-                <b class="goods-name"><span class="goods-txt">${it.name} <small>×${fmt(n)}</small></span><button class="goods-lk${locked ? ' on' : ''}" data-act="toggleLock" data-id="${k}" title="${locked ? 'Déverrouiller (autoriser la vente)' : 'Verrouiller (protéger de Tout vendre)'}" aria-label="${locked ? 'Déverrouiller' : 'Verrouiller'} ${it.name}">${ico(['ui', 'lock'])}</button></b>
-                <span class="goods-meta">${qs ? `<span class="qrow">${qs}</span>` : ''}
+                <b class="goods-name"><span class="goods-txt">${it.name}</span><button class="goods-lk${locked ? ' on' : ''}" data-act="toggleLock" data-id="${k}" title="${locked ? 'Déverrouiller (autoriser la vente)' : 'Verrouiller (protéger de Tout vendre)'}" aria-label="${locked ? 'Déverrouiller' : 'Verrouiller'} ${it.name}">${ico(['ui', 'lock'])}</button></b>
+                <span class="goods-meta"><b class="goods-n">×${fmt(n)}</b>${qs ? `<span class="qrow">${qs}</span>` : ''}
                 ${locked ? `<span class="reserved">${ico(['ui', 'lock'])} verrouillé</span>` : keep ? `<span class="reserved">${keep} gardé${keep > 1 ? 's' : ''}</span>` : ''}
-                <span class="unit">${COIN()}${fmt(G.unitPrice(k, 0))} ${trend}</span></span>
+                ${trend || fmt(G.unitPrice(k, 0)) !== fmt(one.gain) ? `<span class="unit">${COIN()}${fmt(G.unitPrice(k, 0))} ${trend}</span>` : ''}</span>
                 <span class="goods-btns">${btn(`+${fmt(one.gain)}`, { act: 'sell', data: { id: k, n: 1 }, size: 'sm', disabled: locked })}${btn(allB.sold ? fmt(allB.gain) : locked ? 'Protégé' : 'Gardé', { act: 'sell', data: { id: k, n: 0 }, kind: 'gold', size: 'sm', disabled: !allB.sold || locked })}</span>
             </div>`;
         })
@@ -692,7 +690,7 @@ function buyerCard(b) {
         <div class="card-main"><div class="card-title">${esc(G.buyerName(b))}</div><div class="card-sub">Veut ${wants} · repart dans ${timer(b.until)}</div></div>
         <b class="fair-price">${fmt(G.buyerPrice(b))}${COIN()}</b></div>
         <div class="fair-reqs">${reqs}</div>
-        <div class="fair-match">${
+        <div class="fair-match${ready ? '' : ' none'}">${
             ready
                 ? `<span class="fair-pick">${pick.map(a => `<span class="fair-mini" title="${esc(a.name)}">${artImg('animal', a.type)}</span>`).join('')}</span><small>${pick.map(a => esc(a.name)).join(', ')}</small>${m.length > b.count || G.buyerHandPicked(b) ? btn('Choisir', { act: 'open', data: { sheet: 'fairPick', id: b.id }, size: 'sm', icon: ['ui', 'heart'] }) : ''}${btn('Vendre', { act: 'fairSell', data: { id: b.id }, kind: 'gold', size: 'sm', disabled: pick.length < b.count })}`
                 : `<small>${m.length ? `${m.length} sur ${b.count} conviennent` : 'Aucune de vos bêtes ne convient encore'}</small>${btn('Renvoyer', { act: 'fairDismiss', data: { id: b.id }, kind: 'ghost', size: 'sm' })}`

@@ -35,7 +35,9 @@ function tile(m, i, wanted) {
     const needN = machineWantedCount(m, wanted);
     const status = cur
         ? `<div class="m-now">${ico(['item', cur])}<span>${ITEMS[cur].name}</span></div>${bar(0, 'm-bar', `mac:${i}`)}<div class="m-time"><span data-live-t="macLeft:${i}"></span>${m.queue.length > 1 ? ` · +${m.queue.length - 1} en file` : ''}</div>`
-        : `<div class="m-idle">${m.loop ? 'En boucle : ingrédients manquants' : 'À l’arrêt'}</div>`;
+        : m.loop
+          ? '<div class="m-idle">En boucle : ingrédients manquants</div>'
+          : '';
     return `<div class="mtile${G.machineBusy(m) ? ' working' : ''}${ready.length ? ' has-out' : ''}${m.fav ? ' is-fav' : ''}${needN ? ' wanted' : ''}" data-anchor="machine:${i}">
         <button class="mtile-fav${m.fav ? ' on' : ''}" data-act="toggleMachineFav" data-i="${i}" aria-label="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}" title="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}">${ico(['ui', 'star'])}</button>
         ${needN ? `<span class="mtile-need" title="${needN} recette${needN > 1 ? 's' : ''} demandée${needN > 1 ? 's' : ''}">Demandé</span>` : ''}

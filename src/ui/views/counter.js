@@ -6,7 +6,7 @@ import { ITEMS } from '../../data/items.js';
 import { MACHINES, RECIPES } from '../../data/machines.js';
 import { toast } from '../../core/bus.js';
 import { VILLAGERS } from '../../data/village.js';
-import { AUTO_BREW, DECORS, DECOR_COST, DECOR_PATIENCE, DECOR_FX, SALON, FAVORITE, CARTE, SALON_DAILY_TIERS, FAV_MILESTONES, TREAT_MULT, HAND_PAY_MULT } from '../../data/counter.js';
+import { AUTO_BREW, DECORS, DECOR_COST, DECOR_PATIENCE, DECOR_FX, SALON, FAVORITE, CARTE, SALON_DAILY_TIERS, FAV_MILESTONES, TREAT_MULT } from '../../data/counter.js';
 import { salonScene } from '../../art/village/salon.js';
 import { epicerieSvg } from '../../art/epicerie.js';
 import { patisserieSvg } from '../../art/patisserie.js';
@@ -19,6 +19,7 @@ import { defineView, defineLive, ui } from '../app.js';
 import { openBrew } from '../brew.js';
 import { openSheet, closeSheet, defineSheet } from '../sheets.js';
 import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { foldCard, foldWrap } from '../fold.js';
 import { tableHtml, setupTableActions } from './table.js';
 
 const tab = () => {
@@ -57,6 +58,8 @@ const stockQ = id => {
 };
 
 // ---------------- le salon ----------------
+// 1.208 : chaque façon de servir porte son prix
+const serveLbl = (label, price) => `<span class="cs-lbl">${label}<b>${fmt(price)}${COIN()}</b></span>`;
 function seatCard(s, i) {
     const v = VILLAGERS[s.drink && s.vid];
     const have = state.inventory[s.drink] || 0;
@@ -80,14 +83,14 @@ function seatCard(s, i) {
         <div class="avatar sm">${art('villager', s.vid)}</div>
         <div class="card-main">
             <div class="cs-name"><b>${v.name}</b>${hearts(G.heartsOf(s.vid))}${fav ? `<span class="cs-fav" title="Sa boisson préférée">${ico(['ui', 'heart'])}</span>` : ''}${thBoost ? '<span class="chip ok">Thème</span>' : ''}</div>
-            <div class="cs-order">${ico(['item', s.drink])}<span>${ITEMS[s.drink].name}</span></div>
+            <div class="cs-order">${ico(['item', s.drink])}<span>${ITEMS[s.drink].name}</span>${have ? `<small>×${have}${sq ? ` ${qStar(sq)}` : ''}</small>` : ''}</div>
             ${treatRow}
             ${bar(0, 'thin cs-pat', `seat:${i}`)}
-            <small>${fmt(priceStock)}${COIN()} du stock${priceFormula ? ` · <b>${fmt(priceFormula)}${COIN()} en formule</b>` : ''} · ${fmt(priceHand)}${COIN()} à la main (×${String(HAND_PAY_MULT).replace('.', ',')})${sp ? ' · assaisonné' : ''}</small>
+            ${sp ? '<small>Assaisonné</small>' : ''}
             <div class="cs-acts">
-                ${have && treatHave ? btn('Formule + douceur', { act: 'seatTreat', data: { i }, kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] }) : ''}
-                ${have ? btn(`Du stock ×${have}${sq ? ` ${qStar(sq)}` : ''}`, { act: 'seatStock', data: { i }, kind: treatHave ? '' : 'green', size: 'sm' }) : ''}
-                ${showHandBtn ? btn('À la main', { act: 'seatBrew', data: { id: s.drink, vid: s.vid }, kind: have ? '' : 'gold', size: 'sm', disabled: !ok, icon: ['ui', 'star'] }) : ''}
+                ${have && treatHave ? btn(serveLbl('Formule', priceFormula), { act: 'seatTreat', data: { i }, kind: 'gold', size: 'sm' }) : ''}
+                ${have ? btn(serveLbl('Du stock', priceStock), { act: 'seatStock', data: { i }, kind: treatHave ? '' : 'green', size: 'sm' }) : ''}
+                ${showHandBtn ? btn(serveLbl('À la main', priceHand), { act: 'seatBrew', data: { id: s.drink, vid: s.vid }, kind: have ? '' : 'gold', size: 'sm', disabled: !ok }) : ''}
                 ${btn('', { act: 'seatAway', data: { i }, size: 'sm', icon: ['ui', 'cross'], kind: 'ghost', title: 'Renvoyer' })}
             </div>
             ${ok || have ? '' : canCookNow ? '<small class="cs-rest">Le comptoir se repose…</small>' : `<button class="cs-miss" data-act="needs" data-id="${s.drink}"><span><b>Manque :</b> ${G.missingFor(s.drink).join(', ')}</span><em>Voir ›</em></button>`}
@@ -203,12 +206,12 @@ function salonHtml() {
         <div class="card-title">Salon · ${d.seats} places <small>standing ×${G.salonStandingMult().toFixed(2).replace('.', ',')}</small></div>
         <div class="card-sub">Clients servis : ${C.served}/${G.salonDailyMax()} · pourboires ${C.tips}/${G.salonTipMax()}</div>
         <div class="sl-theme">${ico(['ui', 'sparkle'])}<span><b>Thème du jour : ${th.name}</b> · ${th.txt}</span></div>
-        ${dailyTiersHtml()}
         ${quickBar}</div></div>
-        ${carteHtml()}
-        ${spiceHtml()}
-        ${patVitrineHtml()}
         ${rows.join('')}
+        ${foldCard('slDaily', ['ui', 'trophy'], 'Service du jour', `${G.salonServicePts()} / ${SALON_DAILY_TIERS[SALON_DAILY_TIERS.length - 1].pts} pts`, dailyTiersHtml(), G.salonDailyClaimableCount() > 0)}
+        ${foldWrap('slCarte', ['item', 'coffee'], 'La carte du salon', `${G.counterCarte().length} / ${G.carteMax()} boissons`, carteHtml())}
+        ${foldWrap('slSpice', ['ui', 'epicerie'], 'Assaisonnement', G.counterSpice() ? `${G.counterSpice().left} service${G.counterSpice().left > 1 ? 's' : ''}` : 'Aucun pot posé', spiceHtml()) || ''}
+        ${foldWrap('slVitrine', ['ui', 'patisserie'], 'Vitrine de pâtisserie', `${G.salonPatShowcase().filter(Boolean).length} / 3 gâteaux`, patVitrineHtml()) || ''}
         ${hint('Servez vite du stock (ou avec le Percolateur auto dans Recettes), ou préparez « À la main » dans le mini-jeu pour ×1,75 paiement et ×2 pourboires !')}`;
 }
 

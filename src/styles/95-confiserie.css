@@ -58,8 +58,8 @@
     gap: 5px;
     padding: 10px 6px;
     border-radius: 12px;
-    border: 2px solid rgba(90, 56, 30, 0.22);
-    background: #fffdf8;
+    border: 2.5px solid var(--ink);
+    background: var(--paper-l);
     color: var(--ink);
     font: inherit;
     font-size: 0.82rem;
@@ -71,9 +71,7 @@
 }
 
 .cf-shape-btn.on {
-    border-color: #c77b24;
-    background: #fff4df;
-    box-shadow: 0 2px 0 rgba(199, 123, 36, 0.28);
+    background: var(--gold);
 }
 
 .cf-sh-ico {
