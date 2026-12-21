@@ -436,7 +436,7 @@ function openParade(opts) {
     overlay.innerHTML = `<div class="com2-modal">
         <div class="com2-mhead">
             <span class="com2-mart">${beastArt(a)}</span>
-            <div><b>La Parade du Jury · ${esc(a.name)}</b><small>Touche au bon tempo quand le marqueur traverse la zone dorée (5 passages) !</small></div>
+            <div><b>La Parade du Jury · ${esc(a.name)}</b><small>Touchez au bon tempo quand le marqueur traverse la zone dorée (5 passages) !</small></div>
         </div>
         <div class="com2-pstage" id="com2-pstage">
             <div class="com2-pcount" id="com2-pcount">Passage 1 / 5 · Allure 0 %</div>

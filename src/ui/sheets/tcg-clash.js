@@ -126,7 +126,7 @@ export function renderClashArena(T, selectedHandIdx) {
                     : `${ti(['ui', 'tcgDuel'])} Défaite…`;
         const summary =
             C.result === 'retreat'
-                ? `Tu t’es couché avant la casse (+${C.gainTokens} ${ICO_TOK()}).`
+                ? `Vous vous êtes couché avant la casse (+${C.gainTokens} ${ICO_TOK()}).`
                 : `Terrains remportés : <b>${board.pWins}</b> à <b>${board.oWins}</b> (Puissance totale ${board.pSum} vs ${board.oSum}) · <b>+${C.gainTokens} ${ICO_TOK()}</b>${C.leagueGain > 0 ? ` · <span class="tcg-lg-gain">+${C.leagueGain} pts Ligue${C.leagueUp ? ` (${esc(C.leagueUp)} !)` : ''}</span>` : ''}${C.firstWinPack ? ` · <b>+1 ${ICO_PACK()} 1re victoire !</b>` : ''}`;
         const masteryHtml =
             C.masteryUps && C.masteryUps.length
@@ -172,9 +172,9 @@ export function renderClashArena(T, selectedHandIdx) {
         const selHint = selCard
             ? `<div class="tc2-sel-hint">
                   <b>${esc(selCard.name)}</b> (${selStats.energy} Énergie · ${selStats.power} Puissance) — <span>${esc(selStats.ability.desc)}</span>
-                  ${canDropSelected ? '<em>Touche un terrain illuminé pour poser !</em>' : '<em class="warn">Énergie insuffisante ce tour.</em>'}
+                  ${canDropSelected ? '<em>Touchez un terrain illuminé pour poser !</em>' : '<em class="warn">Énergie insuffisante ce tour.</em>'}
                </div>`
-            : `<div class="tc2-sel-hint muted">Touche une carte de ta main puis choisis un terrain (${C.staged.length} posée${C.staged.length > 1 ? 's' : ''} ce tour).</div>`;
+            : `<div class="tc2-sel-hint muted">Touchez une carte de votre main puis choisissez un terrain (${C.staged.length} posée${C.staged.length > 1 ? 's' : ''} ce tour).</div>`;
 
         bottomHtml = `
             ${selHint}
@@ -232,7 +232,7 @@ export function renderArenaView() {
                 <span class="tc2-arena-emblem">${ICO_ARENA()}</span>
                 <div>
                     <h3>Arène Draft · 370 Cartes</h3>
-                    <p>Compose un deck éphémère de <b>8 cartes</b> (Légendaires &amp; Secrètes garanties !) et vise <b>5 victoires</b> avant 2 défaites en Clash 3-Terrains.</p>
+                    <p>Composez un deck éphémère de <b>8 cartes</b> (Légendaires &amp; Secrètes garanties !) et visez <b>5 victoires</b> avant 2 défaites en Clash 3-Terrains.</p>
                 </div>
             </div>
             <div class="tc2-ladder">${ladderHtml}</div>
@@ -240,7 +240,7 @@ export function renderArenaView() {
                 <button type="button" class="btn ${A.freeReady ? 'green' : A.canStart ? 'gold' : ''} sm" data-act="tcgArenaStart" ${A.canStart ? '' : 'disabled'}>
                     ${ICO_ARENA()} ${A.freeReady ? 'Entrer · Ticket gratuit du jour !' : `Entrer · ${A.cost} ${ICO_TOK()}`}
                 </button>
-                <small>1 ticket d’Arène offert chaque jour · Tous les joueurs partent à armes égales !</small>
+                <small>1 ticket d’Arène offert chaque jour · Tout le monde part à armes égales !</small>
             </div>
         </div>`;
     }
@@ -323,8 +323,8 @@ export function renderArenaView() {
     return `<div class="tc2-arena-run${A.phase === 'done' ? ' done' : ''}">
         <div class="tc2-run-head">
             <div>
-                <b>${ICO_ARENA()} Run d’Arène en cours</b>
-                <small>${A.phase === 'done' ? (A.wins >= A.maxWins ? 'Champion absolu de l’Arène !' : 'Run terminée — ouvre ton coffre !') : `Match ${A.wins + 1}/${A.maxWins}`}</small>
+                <b>${ICO_ARENA()} Parcours d’Arène en cours</b>
+                <small>${A.phase === 'done' ? (A.wins >= A.maxWins ? 'Champion absolu de l’Arène !' : 'Parcours terminé : ouvrez votre coffre !') : `Match ${A.wins + 1}/${A.maxWins}`}</small>
             </div>
             <div class="tc2-run-track">
                 <div class="tc2-run-stars" title="${A.wins}/${A.maxWins} victoires">${winStars}</div>
@@ -339,7 +339,9 @@ export function renderArenaView() {
             ${
                 A.phase === 'done'
                     ? `<button type="button" class="btn gold sm" data-act="tcgArenaClaim">${ti(['ui', 'trophy'])} Ouvrir le coffre</button>`
-                    : `<button type="button" class="btn sm" data-act="tcgArenaClaim">Encaisser</button>`
+                    : A.wins + A.losses > 0
+                      ? `<button type="button" class="btn sm" data-act="tcgArenaClaim">Encaisser</button>`
+                      : ''
             }
         </div>
         ${

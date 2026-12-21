@@ -46,7 +46,7 @@ function wingsTab() {
         const pct = G.museumWingBonusPct(w.id);
         const readyInWing = MUSEUM_BY_WING[w.id].filter(id => !G.museumHasDonated(id) && G.museumBagCount(id) > 0).length;
         return `<button class="ms-wing-btn${w.id === curWing ? ' on' : ''}" data-act="msWing" data-id="${w.id}">
-            ${ico(['ui', w.icon], 'ico big')}<div><b>${w.name}</b><small>${n}/${tot}${pct ? ` · +${pct}%` : ''}</small></div>
+            ${ico(['ui', w.icon], 'ico big')}<div><b>${w.name}</b><small>${n}/${tot}${pct ? ` · +${pct} %` : ''}</small></div>
             ${readyInWing ? `<span class="ms-tag">+${readyInWing}</span>` : ''}</button>`;
     }).join('')}</div>`;
 
@@ -93,7 +93,7 @@ function wingsTab() {
     }
 
     const wingBonus = G.museumWingBonusPct(curWing);
-    const wingHead = `<p class="card-sub center"><b>${wDef.name}</b> — ${wDef.desc} Bonus : <b>+${wingBonus}%</b> ${wDef.bonusName.toLowerCase()} (palier à 4 : +${wDef.halfPct}%, complet à 8 : +${wDef.fullPct}%).</p>`;
+    const wingHead = `<p class="card-sub center"><b>${wDef.name}</b> — ${wDef.desc} Bonus : <b>+${wingBonus} %</b> ${wDef.bonusName.toLowerCase()} (palier à 4 : +${wDef.halfPct} %, complet à 8 : +${wDef.fullPct} %).</p>`;
     return wingBtns + wingHead + grid + detail;
 }
 
@@ -156,7 +156,7 @@ function bonusesTab() {
             pct = G.museumWingBonusPct(w.id);
         return `<div class="ms-bonus-row">
             <span>${ico(['ui', w.icon])} <b>${w.name}</b> <small>(${n}/${tot})</small><br><small>${w.bonusName}</small></span>
-            <span class="chip${pct ? ' ok' : ''}">+${pct} %</span>
+            <span class="chip${pct ? ' ok' : ''}">+${pct} %</span>
         </div>`;
     }).join('');
 

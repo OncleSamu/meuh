@@ -781,7 +781,7 @@ export function tcgArenaPick(choiceIdx) {
         A.phase = 'play';
         A.choices = [];
         sfx('tcgRare');
-        toast('Deck d’Arène prêt (8 cartes) ! Lance ton 1er match !', ['ui', 'tcgArena']);
+        toast('Deck d’Arène prêt (8 cartes) ! Lancez votre 1er match !', ['ui', 'tcgArena']);
     } else {
         A.choices = makeDraftChoices(A.deck.length, A.deck);
         sfx('pop');

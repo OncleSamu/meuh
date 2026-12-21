@@ -178,14 +178,14 @@ function runTemperMini(stage, pv, finish) {
 function runAmberMini(stage, pv, finish) {
     // 2 cuissons rapides : glisser le beurre vers le haut (ou toucher le chaudron) dans la zone ambrée (66 % – 86 %)
     stage.innerHTML = `<div class="cfm-amber">
-        <div class="cfm-phase" id="cfm-aph">Fournée 1/2 · Attends la teinte ambrée !</div>
+        <div class="cfm-phase" id="cfm-aph">Fournée 1/2 · Attendez la teinte ambrée !</div>
         <div class="cfm-pot" id="cfm-pot">
             <div class="cfm-liquid" id="cfm-liq"></div>
             <span class="cfm-pot-deg" id="cfm-deg">110 °C</span>
         </div>
         <div class="cfm-cbar"><div class="cfm-czone"></div><i id="cfm-cprog"></i></div>
         <div class="cfm-butter-pad">
-            <button type="button" class="btn gold wide lg cfm-drop" id="cfm-drop">Glisse vers le haut ou touche pour déglacer !</button>
+            <button type="button" class="btn gold wide lg cfm-drop" id="cfm-drop">Glissez vers le haut ou touchez pour déglacer !</button>
         </div>
     </div>`;
 
@@ -369,7 +369,7 @@ function runSnipMini(stage, pv, finish) {
 function runWhipMini(stage, pv, finish) {
     const honeyCol = pv.baseCol2 || '#e8b339';
     stage.innerHTML = `<div class="cfm-whip">
-        <div class="cfm-phase" id="cfm-wph">Garde la cadence dans la zone verte !</div>
+        <div class="cfm-phase" id="cfm-wph">Gardez la cadence dans la zone verte !</div>
         <div class="cfm-bowl-wrap" id="cfm-bowl">
             <div class="cfm-pour" style="background:${honeyCol}"></div>
             <div class="cfm-bowl">

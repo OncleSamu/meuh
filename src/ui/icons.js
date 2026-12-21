@@ -43,7 +43,9 @@ export function art(kind, id) {
 }
 
 // 1.160 : chaque icône en <img> mise en cache (1 seul nœud DOM au lieu de ~60 balises SVG, texture partagée par le navigateur)
-const IMG_CACHE_MAX = 600;
+// 1.201 : une adresse d'image n'est plus jamais révoquée. Les titres fixes des tiroirs et les blocs déjà affichés la gardent :
+// passé 600 icônes vues, ils montraient une image cassée (« Demande d'achat », grange de fin de partie…).
+const IMG_CACHE_MAX = 4000;
 const imgCache = new Map();
 const imgUrls = new Map();
 const canBlobUrl = () =>
@@ -66,20 +68,15 @@ export function artImg(kind, id) {
     if (!svg) {
         s = '';
     } else if (canBlobUrl()) {
-        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        // la même adresse si l'icône a déjà été dessinée puis oubliée par le cache
+        const url = imgUrls.get(key) || URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
         imgUrls.set(key, url);
         s = `<img class="spr" src="${url}" alt="" draggable="false">`;
     } else {
         s = `<img class="spr" src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="" draggable="false">`;
     }
     if (imgCache.size >= IMG_CACHE_MAX) {
-        const oldest = imgCache.keys().next().value;
-        imgCache.delete(oldest);
-        const oldUrl = imgUrls.get(oldest);
-        if (oldUrl) {
-            URL.revokeObjectURL(oldUrl);
-            imgUrls.delete(oldest);
-        }
+        imgCache.delete(imgCache.keys().next().value);
     }
     imgCache.set(key, s);
     return s;

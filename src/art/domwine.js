@@ -600,8 +600,8 @@ export function vignobleScene(plots = {}, seasonId = 'ete', opts = {}) {
         if (!unlocked) {
             rowSvg +=
                 `<path d="M${x0} ${y + 2} Q180 ${y - 4} ${x1} ${y + 2}" fill="none" stroke="#6c5d49" stroke-width="2.2" stroke-dasharray="5 5" opacity="0.55"/>` +
-                `<rect x="142" y="${y - 9}" width="76" height="13" rx="6.5" fill="#f5ebd6" stroke="${O}" stroke-width="1.2" opacity="0.9"/>` +
-                `<text x="180" y="${y + 0.5}" font-family="sans-serif" font-size="7.5" font-weight="700" text-anchor="middle" fill="#6b543c">${xmlEsc(t.short)} · Niv. ${t.lvl}</text>`;
+                `<rect x="122" y="${y - 11}" width="116" height="17" rx="8.5" fill="#f5ebd6" stroke="${O}" stroke-width="1.2" opacity="0.9"/>` +
+                `<text x="180" y="${y + 1.4}" font-family="Nunito,sans-serif" font-size="11" font-weight="800" text-anchor="middle" fill="#6b543c">${xmlEsc(t.short)} · ${(opts.level || 0) >= t.lvl ? 'À planter' : `Niv. ${t.lvl}`}</text>`;
         } else {
             // Bande de terre du terroir + muret de pierres sèches
             rowSvg +=
@@ -628,8 +628,8 @@ export function vignobleScene(plots = {}, seasonId = 'ete', opts = {}) {
             const badgeFg = stage && stage !== 'tardive' ? '#ffffff' : O;
             const badgeTxt = stage ? `${t.short} · Prêt` : !planted ? `${t.short} · Jachère` : t.short;
             rowSvg +=
-                `<rect x="${x0}" y="${y - 13}" width="${stage || !planted ? 66 : 46}" height="12.5" rx="6" fill="${badgeBg}" stroke="${O}" stroke-width="1.2"/>` +
-                `<text x="${x0 + (stage || !planted ? 33 : 23)}" y="${y - 4.2}" font-family="sans-serif" font-size="7.2" font-weight="800" text-anchor="middle" fill="${badgeFg}">${xmlEsc(badgeTxt)}</text>`;
+                `<rect x="${x0}" y="${y - 14}" width="${stage || !planted ? 94 : 62}" height="16" rx="8" fill="${badgeBg}" stroke="${O}" stroke-width="1.2"/>` +
+                `<text x="${x0 + (stage || !planted ? 47 : 31)}" y="${y - 2.4}" font-family="Nunito,sans-serif" font-size="10.5" font-weight="800" text-anchor="middle" fill="${badgeFg}">${xmlEsc(badgeTxt)}</text>`;
         }
 
         terraces += `<g class="${hitCls}" data-act="dwSelectPlot" data-id="${t.id}" role="button" tabindex="0" aria-label="${xmlEsc(t.name)}"><title>${xmlEsc(t.name)}</title>${rowSvg}</g>`;

@@ -162,7 +162,7 @@ export async function cloudEnable() {
     const device = existing.device || detectDevice();
     writeCfg({ token, device, lastError: '' });
     const ok = await cloudPush({ force: true, silent: false });
-    if (ok) toast('Synchro cloud activée ! Partage le code ou le lien vers ton autre appareil.', ['ui', 'check']);
+    if (ok) toast('Synchro cloud activée ! Partagez le code ou le lien vers votre autre appareil.', ['ui', 'check']);
     return ok;
 }
 
@@ -180,7 +180,7 @@ export function cloudDisable() {
         }
     }
     notifyHook();
-    toast('Synchro cloud désactivée sur cet appareil (ta ferme locale reste intacte).', ['ui', 'info']);
+    toast('Synchro cloud désactivée sur cet appareil (votre ferme locale reste intacte).', ['ui', 'info']);
     return true;
 }
 
@@ -238,7 +238,7 @@ async function pushCore({ force = false, keepalive = false, silent = true, onlyI
                 writeCfg({ lastError: 'Sauvegarde cloud illisible.' });
             }
             notifyHook();
-            if (!silent) toast('Une sauvegarde plus récente existe dans le cloud : choisis dans Réglages › Sauvegarde.', ['ui', 'download']);
+            if (!silent) toast('Une sauvegarde plus récente existe dans le cloud : choisissez dans Réglages › Sauvegarde.', ['ui', 'download']);
             return false;
         }
         writeCfg({ lastError: 'Impossible d’envoyer la sauvegarde.' }, { notify: !keepalive });
@@ -349,7 +349,7 @@ export async function cloudSync({ autoApply = true, silent = true } = {}) {
         return { ok: true, action: 'noop' };
     } catch {
         writeCfg({ lastError: 'Hors ligne ou serveur indisponible.' });
-        if (!silent) toast('Synchro impossible pour le moment (vérifie ta connexion).', ['ui', 'info']);
+        if (!silent) toast('Synchro impossible pour le moment (vérifiez votre connexion).', ['ui', 'info']);
         return { ok: false };
     } finally {
         busy = false;
@@ -398,7 +398,7 @@ export async function cloudLinkToken(rawToken) {
         return { ok: true, found: false };
     } catch {
         writeCfg({ lastError: 'Connexion au cloud impossible.' });
-        toast('Impossible de joindre le cloud (vérifie ta connexion).', ['ui', 'info']);
+        toast('Impossible de joindre le cloud (vérifiez votre connexion).', ['ui', 'info']);
         return { ok: false, error: 'network' };
     } finally {
         busy = false;

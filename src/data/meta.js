@@ -497,7 +497,11 @@ Object.assign(FISH, FISH_133, FISH_187);
 // machines : les machines dont les recettes forment la page ; dyn : la page n'entre pas dans le total du livre.
 // 1.139 : les produits sans recette ni bête qui manquaient au livre (pêche en mer, miel, lait d'alpage, cardamome)
 export const BOOK_EXTRA = {
-    sea: { ids: ['sardine', 'mackerel', 'shrimp', 'seabass', 'lobster', 'squid', 'bream', 'skate', 'tuna'], hint: 'Pêché en mer' },
+    garden: {
+        ids: ['parisMush', 'oysterGrey', 'oysterGold', 'oysterPink', 'chanterelle', 'trompette', 'piedMouton', 'cepe', 'enoki', 'morille', 'lionMane', 'reishi'],
+        hint: 'Cultivé à la Champignonnière',
+    },
+    sea: { ids: ['sardine', 'mackerel', 'shrimp', 'seabass', 'lobster', 'squid', 'bream', 'skate', 'tuna', 'monkfish', 'swordfish'], hint: 'Pêché en mer' },
     herd: { ids: ['honey', 'alpineMilk'], hint: 'Des ruches, ou de l’alpage' },
     pantry: { ids: ['cardamom', 'starAnise'], hint: 'Rapportées par le traîneau du Grand Nord ou la jonque d’Asie' },
 };

@@ -178,7 +178,7 @@ function livreDorHtml(T) {
 
     return `${section('Le Livre d’Or · 5 Toques', `<small>${T.pts} pts</small>`)}
         <div class="card"><div class="card-main">
-            <div class="tiles">${[
+            <div class="tiles four">${[
                 [fmt(T.total || 0), 'services'],
                 [fmt(T.bestPay || 0), 'record pièces'],
                 [`${T.bestToques || 0}/5`, 'meilleure note'],

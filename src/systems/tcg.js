@@ -459,7 +459,8 @@ function wonderBox(T) {
         const poolF = byMin('F');
         const poolL = byMin('L');
         for (let t = 0; t < 3; t++) {
-            const h = hosts[Math.floor(rnd() * hosts.length)];
+            // 1.201 : trois hôtes différents (la même personne tenait parfois deux tables)
+            const h = hosts.splice(Math.floor(rnd() * hosts.length), 1)[0];
             const used = new Set();
             const pickFrom = arr => {
                 for (let k = 0; k < 10; k++) {
@@ -950,7 +951,7 @@ export function tcgAcceptTrade(idx) {
     const giveId = tcgTradeCandidate(offer.giveRarity, offer.offerCardId);
     if (!giveId) {
         const rName = TCG_RARITIES[offer.giveRarity]?.name || offer.giveRarity;
-        toast(`Il te faut un doublon ${rName} pour cet échange.`, ['ui', 'meuhcg']);
+        toast(`Il vous faut un doublon ${rName} pour cet échange.`, ['ui', 'meuhcg']);
         return false;
     }
     const c = TCG_CARD_BY_ID[offer.offerCardId];
@@ -1215,7 +1216,7 @@ export function tcgStartTourneyMatch() {
     const T = ensureTcg();
     const box = tourneyBox(T);
     if (box.wonToday) {
-        toast('Tu as déjà remporté le Tournoi de la Vallée aujourd’hui ! Reviens demain.', ['ui', 'meuhcg']);
+        toast('Vous avez déjà remporté le Tournoi de la Vallée aujourd’hui ! Revenez demain.', ['ui', 'meuhcg']);
         return false;
     }
     const rule = TCG_TOURNEY_RULES.find(r => r.id === box.ruleId) || TCG_TOURNEY_RULES[0];
@@ -1362,8 +1363,8 @@ export function tcgStartDuel(oppId, tourneyOpt = null, extraOpt = null) {
     if (tcgDeckCost(T.deck) > budget) {
         toast(
             budget < TCG_DECK_BUDGET
-                ? `Ce tournoi impose un budget de ${budget} étoiles max : utilise « Auto ${budget}★ » ou un autre deck !`
-                : `Ton deck dépasse le budget de ${budget} étoiles : ajuste-le dans Mon Deck ou clique sur Auto !`,
+                ? `Ce tournoi impose un budget de ${budget} étoiles max : utilisez « Auto ${budget}★ » ou un autre deck !`
+                : `Votre deck dépasse le budget de ${budget} étoiles : ajustez-le dans Mon Deck ou touchez Auto !`,
             ['ui', 'meuhcg'],
         );
         return false;
@@ -1598,7 +1599,7 @@ export function tcgPlayDuelCard(handIdx) {
         if (pts === 2) notes.unshift('Manche double (×2) : +2 points !');
         if (pCard.family === 'potager') {
             D.pNextBonus = 2;
-            notes.push('Récolte : +2 sur ta prochaine carte !');
+            notes.push('Récolte : +2 sur votre prochaine carte !');
         }
     } else if (outcome === 'lose') {
         D.oScore += pts;
@@ -1610,7 +1611,7 @@ export function tcgPlayDuelCard(handIdx) {
     }
     if (pCard.family === 'village' && D.pHand.length) {
         D.pEntraide = (D.pEntraide || 0) + 2;
-        notes.push('Entraide : +1 sur tes 2 prochaines cartes !');
+        notes.push('Entraide : +1 sur vos 2 prochaines cartes !');
     }
     if (oCard.family === 'village' && D.oHand.length) {
         D.oEntraide = (D.oEntraide || 0) + 2;

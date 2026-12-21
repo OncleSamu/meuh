@@ -333,7 +333,7 @@ function stockHtml() {
 function ordersHtml() {
     const E = state.epicerie;
     if (!E.orders.length) return empty('Aucune commande d’épicerie pour le moment : les clients du village reviennent vite.');
-    return `${hint('Livrez vos créations en stock au Comptoir pour un tarif majoré (+75 %), +3 amitié et +1 Renom.')}<div class="list">${E.orders
+    return `${hint('Livrez vos créations en stock pour un tarif majoré (+75 %), +3 amitié et +1 Renom.')}<div class="list">${E.orders
         .map(o => {
             const matches = G.epicerieOrderMatches(o);
             const best = matches[0];
@@ -435,7 +435,7 @@ export function renderEpicerie(el) {
         [
             ['make', 'Composer', null, ready + care],
             ['stock', 'Créations', null, 0],
-            ['orders', 'Comptoir', null, ord],
+            ['orders', 'Commandes', null, ord],
             ['carnet', 'Carnet', null, claim],
         ],
         'make',

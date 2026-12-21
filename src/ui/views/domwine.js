@@ -262,10 +262,10 @@ export function domWineVignobleHtml() {
                     <div class="card-title">Millésime · ${esc(wx.name)}</div>
                     <div class="card-sub">${esc(wx.desc)} · <b>${totalGrapes}</b> raisin${totalGrapes > 1 ? 's' : ''} de terroir au chai</div>
                 </div>
-                ${readyCount ? btn(`Tout vendanger (${readyCount})`, { act: 'dwHarvestAll', kind: 'gold', size: 'sm' }) : ''}
             </div>
+            ${readyCount ? btn(`Tout vendanger (${readyCount})`, { act: 'dwHarvestAll', kind: 'gold', size: 'sm', wide: true }) : ''}
         </div>
-        <div class="dw-scene-box">${vignobleScene(D.plots, seasonId, { stages, selectedId })}</div>
+        <div class="dw-scene-box">${vignobleScene(D.plots, seasonId, { stages, selectedId, level: state.level })}</div>
         ${focusBar}
         ${hint('Touchez directement un rang sur le coteau pour l’inspecter. Récoltez tôt pour un vin vif et tendu, à pleine maturité pour l’équilibre, ou patientez jusqu’aux Vendanges tardives. Vous pouvez arracher une parcelle à tout moment pour la mettre en jachère.')}
         <div class="list">${plotsHtml}</div>
@@ -421,7 +421,7 @@ export function domWineChaiHtml() {
             return `<button class="fm-chip${on ? ' on' : ''}${ok ? '' : ' short'}" data-act="dwToggleSrc" data-v="${esc(s.src)}" title="${esc(s.name)}">
                 <i class="fm-dot" style="background:${s.col}"></i>
                 <span>${esc(s.name)}</span>
-                <small>${on ? `${entry.pct}% · ` : ''}${s.have}</small>
+                <small>${on ? `${entry.pct} % · ` : ''}${s.have}</small>
             </button>`;
         })
         .join('');

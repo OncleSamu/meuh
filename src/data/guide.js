@@ -3,6 +3,16 @@
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
 import { RENOM } from '../systems/renom.js';
+import { CHAMPI_LVL } from './champi.js';
+import { DOMWINE_LVL } from './domwine.js';
+import { FROMAGE_LVL } from './fromagerie.js';
+import { TABLE_LVL } from './table.js';
+import { PAT_LVL } from './patisserie.js';
+import { EPICERIE_LVL } from './epicerie.js';
+import { CONF_LVL } from './confiserie.js';
+import { PERFUME_LVL } from './perfume.js';
+import { MEAD } from './abbey.js';
+import { DOMAINE_LVL, DOMAINE_IDS, WORK_IDS, WORKS_LVL } from './domaine.js';
 import { ITEMS } from './items.js';
 import { OASIS, PEN, CARAVAN } from './oasis.js';
 import { NORD, SLED } from './nord.js';
@@ -142,11 +152,11 @@ export const GUIDE_PAGES = [
             {
                 h: 'Les cinq onglets',
                 b: [
-                    'Ferme : le champ, la serre, le verger, la nature (forêt et mine), la pêche et les voyages (l’île, l’oasis, le Grand Nord).',
-                    'Animaux : les prés (l’étable, la transhumance) et le haras (écuries, concours, élevage).',
-                    'Atelier : la production (les machines), le comptoir, la cave, les parfums, la brasserie, le labo et la Maison de la ferme.',
-                    'Village : les commandes (tableau, train, cargo, Armand…), le village (chapitres, villageois, concours, domaine), le camping et la famille.',
-                    'Marché : le magasin pour acheter, le grossiste et l’étal pour vendre.',
+                    'Ferme : le champ et la serre, le verger, la nature (forêt, mine et champignonnière), la pêche et les voyages (l’île, l’oasis, le Grand Nord, l’Asie).',
+                    'Animaux : les prés (l’étable, la transhumance), le Comice et le haras (écuries, concours, élevage).',
+                    'Atelier : la production (les machines), le comptoir et sa Table d’hôtes, la cave, les créations (brasserie, fromagerie, épicerie, confiserie, parfums, pâtisserie), le labo et votre marque, la Maison.',
+                    'Village : les commandes et les transports, le village (chapitres, villageois, concours), le domaine (vignoble, chai, caveau, bâtiments), le camping et la famille.',
+                    'Marché : le magasin, la vente (grossiste et étal), la place (voisins, Zéphyr, marché de nuit) et la foire aux bestiaux.',
                     'Le « ? » au bout des onglets du haut ouvre la page du guide de l’écran où vous êtes.',
                 ],
             },
@@ -265,7 +275,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Les grandes étapes',
-                t: `Verger 10, serre 15, cave 20, hameau et commis 25, port 30, famille ${FAMILY.lvl}, abbaye 36, île 40, génétique 43, grand hall du Comice 47, Haras ${HARAS_LVL}, Parfums 58, Maison prestige 62, Confiserie 64, alpage ${chLvl(9)}, camping et fête de la vallée ${CAMPING.lvl}, Grands Défis et Coupe 75, oasis ${chLvl(21)}, Grand Nord ${chLvl(23)}, Terres d’Asie ${chLvl(25)}, et le niveau ${MAX_LEVEL} pour la renommée et le prestige. Entre deux : Armand au 22, le domaine au 25, le comptoir au 32.`,
+                t: `Verger 10, serre 15, cave 20, Champignonnière ${CHAMPI_LVL}, hameau, commis et Grand Domaine viticole ${DOMWINE_LVL}, port 30, famille ${FAMILY.lvl}, abbaye et Fromagerie d’Artisan ${FROMAGE_LVL}, Table d’hôtes ${TABLE_LVL}, île ${chLvl(13)}, Haute Pâtisserie ${PAT_LVL}, génétique ${chLvl(15)}, Épicerie fine ${EPICERIE_LVL}, grand hall du Comice ${chLvl(16)}, Haras ${HARAS_LVL}, Confiserie ${CONF_LVL}, Parfums ${PERFUME_LVL}, Maison prestige 62, alpage ${chLvl(9)}, camping et fête de la vallée ${CAMPING.lvl}, Grands Défis et Coupe 75, oasis ${chLvl(21)}, Grand Nord ${chLvl(23)}, Terres d’Asie ${chLvl(25)}, et le niveau ${MAX_LEVEL} pour la renommée et le prestige. Entre deux : Armand au 22, les améliorations du domaine au 25, le comptoir au 32.`,
             },
             { h: `Après le niveau ${MAX_LEVEL}`, t: 'L’expérience donne des étoiles de renommée : voir « Renommée et Ferme légendaire ».' },
         ],
@@ -609,7 +619,7 @@ export const GUIDE_PAGES = [
                 t: `Après le chantier du chadouf : ${OASIS.chadouf.perDay} fois par jour, remontez ${OASIS.chadouf.scoops} seaux en touchant quand le seau plonge dans l’eau. Jusqu’à ${OASIS.chadouf.max} litres.`,
             },
             {
-                h: 'L’enclos de la palmeraie (niveau 73)',
+                h: `L’enclos de la palmeraie (niveau ${chLvl(22)})`,
                 b: [
                     `Après le chantier de l’enclos (chapitre « Le souk de l’oasis ») : ${PEN.cap[0]} places, ${PEN.cap[1]} avec la palissade agrandie.`,
                     'Seulement les bêtes de l’oasis : le dromadaire (lait de chamelle, et parfois de la laine), le zébu (lait de zébu) et le mouton barbarin (laine barbarine). Elles ne vont pas dans les prés de la ferme.',
@@ -639,7 +649,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'La cuisine de l’oasis (1.50)',
                 b: [
-                    'Trois machines, après le puits d’Idris : le four en terre (niveau 70 : kesra, msemen, pains), le tajine (72 : tajines, couscous, harira, chakchouka, keftas) et la confiserie orientale (73 : cornes de gazelle, baklava, makrout, loukoums…).',
+                    `Trois machines, après le puits d’Idris : le four en terre (niveau ${lv('earthOven')} : kesra, msemen, pains), le tajine (${lv('tajine')} : tajines, couscous, harira, chakchouka, keftas) et la confiserie orientale (${lv('orientalSweets')} : cornes de gazelle, baklava, makrout, loukoums…).`,
                     'Dans les machines que vous avez déjà : semoule et ras el-hanout au moulin, harissa à la marmite, citrons confits à la poterie, pâte de dattes, sirop de jujube et confiture de bigarades à la sucrerie, huile de sésame et tahini à l’huilerie, eau de fleur d’oranger à l’alambic, fromage de chamelle, smen et lben à la fromagerie, tapis berbère et couverture de caravane au métier à tisser.',
                 ],
             },
@@ -738,7 +748,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'La cuisine du Nord (1.53)',
                 b: [
-                    'Trois machines, du niveau 75 au 79 : le poêle-four (75, après le poêle de Tuomas : pain de seigle noir, tarte de Carélie, pulla, pâtisseries aux airelles et au chicoutai), le chaudron de la taïga (77, après l’étable : soupes de saumon et de champignons, bouillie de seigle, kalakukko) et la sucrerie de baies (79, après la serre de rondins : confitures, gelées, pastilles, bonbons à l’épicéa).',
+                    `Trois machines, du niveau ${lv('tiledStove')} au ${lv('berryKettle')} : le poêle-four (${lv('tiledStove')}, après le poêle de Tuomas : pain de seigle noir, tarte de Carélie, pulla, pâtisseries aux airelles et au chicoutai), le chaudron de la taïga (${lv('taigaPot')}, après l’étable : soupes de saumon et de champignons, bouillie de seigle, kalakukko) et la sucrerie de baies (${lv('berryKettle')}, après la serre de rondins : confitures, gelées, pastilles, bonbons à l’épicéa).`,
                     'Dans les machines que vous avez déjà : farine de seigle au moulin, huile d’argousier à la huilerie, fromage de renne et lait fermenté à la fromagerie d’alpage, liqueur de chicoutai et eau-de-vie de sorbier à l’alambic, écharpe et bonnet en qiviut au métier à tisser, bois de renne gravé à la scierie, gravlax à la poissonnerie, glace au chicoutai au glacier.',
                     'La cardamome que rapporte le traîneau parfume la pulla, les biscuits de seigle et la crème de chicoutai.',
                 ],
@@ -963,7 +973,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'La foire aux bestiaux (Marché › Vendre › Bêtes)',
+                h: 'La foire aux bestiaux (Marché › Foire)',
                 b: [
                     'Des acheteurs passent avec une demande : une espèce, une à trois bêtes adultes, et parfois une exigence (un bon gène, une robe originale, une race fixée).',
                     'Le jeu coche ce que vos bêtes remplissent et propose d’abord les moins précieuses qui conviennent. Vous pouvez choisir vous-même les bêtes à vendre (bouton « Choisir ») pour garder celles que vous aimez.',
@@ -972,7 +982,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Les bêtes des voisins (Marché › Acheter › Voisins)',
+                h: 'Les bêtes des voisins (Marché › Place)',
                 t: 'Chaque ferme voisine propose une bête de choix par jour, avec un gène au-dessus de la moyenne (deux avec trois cœurs d’amitié). Mise au pré avec les naissances allumées, elle transmet ses bons gènes aux petits : c’est le moyen d’améliorer son troupeau avant le labo.',
             },
             {
@@ -1035,7 +1045,7 @@ export const GUIDE_PAGES = [
         go: 'animals/haras',
         intro: 'Logez vos chevaux en boxes, entraînez-les sur 4 disciplines, concourez chaque semaine et élevez vos lignées.',
         facts: [
-            { icon: ['ui', 'hEcuries'], v: '4 à 12 boxes', l: 'Écuries (niv. 48)' },
+            { icon: ['ui', 'hEcuries'], v: '4 à 12 boxes', l: `Écuries (niv. ${HARAS_LVL})` },
             { icon: ['ui', 'hForme'], v: '5 pastilles', l: '+1 / 30 min' },
             { icon: ['ui', 'hGalop'], v: '4 disciplines', l: 'Mini-jeux ou rapide' },
             { icon: ['ui', 'hCup0'], v: '5 divisions', l: 'Concours / semaine' },
@@ -1165,8 +1175,8 @@ export const GUIDE_PAGES = [
                 b: [
                     '57 boissons. Chacune se prépare en 2 à 4 gestes, et la règle de chacun s’affiche avant de commencer : température, infusion, mouture, extraction, service, fouet, mousse (cœur, feuille ou tulipe, en 12 secondes), presser un agrume, remuer sans déborder, secouer le shaker, attraper les glaçons, doser une goutte, verser de haut (le verre va et vient : on ne verse que lorsqu’il passe sous le jet). Note de 1 à 3 étoiles (qualité normale, argent, or).',
                     'Les cafés s’ouvrent avec la brûlerie de l’île.',
-                    'Huit boissons de l’oasis (niveaux 70 à 80) : thé du désert, thé à la datte, tisane de jujube, thé à la bigarade, café de noyaux de datte ; et, après l’enclos de la palmeraie, lait de sésame glacé, lait de dromadaire aux dattes et lait safrané. Elles s’ouvrent avec le puits d’Idris.',
-                    'Huit boissons du Grand Nord (niveaux 75 à 80) : café de seigle, thé aux pousses d’épicéa, tisane d’airelles, infusion de chicoutai, argousier chaud, thé glacé au sorbier, kvas de seigle ; et, avec le traîneau, lait de renne à la cardamome. Elles s’ouvrent avec le poêle de Tuomas.',
+                    'Huit boissons de l’oasis (niveaux 77 à 100) : thé du désert, thé à la datte, tisane de jujube, thé à la bigarade, café de noyaux de datte ; et, après l’enclos de la palmeraie, lait de sésame glacé, lait de dromadaire aux dattes et lait safrané. Elles s’ouvrent avec le puits d’Idris.',
+                    'Huit boissons du Grand Nord (niveaux 84 à 99) : café de seigle, thé aux pousses d’épicéa, tisane d’airelles, infusion de chicoutai, argousier chaud, thé glacé au sorbier, kvas de seigle ; et, avec le traîneau, lait de renne à la cardamome. Elles s’ouvrent avec le poêle de Tuomas.',
                     'Le stock sert aux commandes, au train et aux quêtes.',
                 ],
             },
@@ -1508,7 +1518,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'L’hydromel (niveau 45)',
+                h: `L’hydromel (niveau ${MEAD.lvl})`,
                 b: [
                     'Choisissez « Hydromel » : 6 pots de miel à la place du malt, pas de houblon, et un ingrédient de plus que pour une bière (4 au plus).',
                     'Le miel toutes fleurs va avec tout, sans éclat ; chaque miel de fleur (lavande, châtaignier, oranger…) aime certains goûts.',
@@ -2113,7 +2123,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'L’arbre et le village',
-                t: 'Le bouton « L’arbre de la famille » (onglet Enfants) montre toutes les générations. Toute la famille vit au village : enfants, leurs époux, petits-enfants, frères et sœurs, anciens. On les retrouve dans Village › Villageois, avec le filtre « Famille ».',
+                t: 'Le bouton « L’arbre de la famille » (onglet Enfants) montre toutes les générations. Toute la famille vit au village : enfants, leurs époux, petits-enfants, frères et sœurs, anciens. On les retrouve dans Village › Village › Villageois, avec le filtre « Famille ».',
             },
         ],
         see: ['village'],
@@ -2129,7 +2139,7 @@ export const GUIDE_PAGES = [
         secs: [
             {
                 h: 'Où le trouver',
-                t: 'Onglet Village › sous-onglet Village, en trois onglets : Histoire (la carte, les chantiers et le domaine), Villageois et Concours.',
+                t: 'Onglet Village › sous-onglet Village, en trois onglets : Histoire (la carte, et les chantiers), Villageois et Concours.',
             },
             {
                 h: 'L’histoire',
@@ -2275,7 +2285,7 @@ export const GUIDE_PAGES = [
                     'Niveau 14, véranda : +1 commande au tableau.',
                     'Niveau 23, étage : +1 place dans la file de chaque machine.',
                     'Niveau 32, belle demeure : +1 place à l’étal.',
-                    'Niveau 45, grande ferme : toutes les commandes paient 10 % de plus.',
+                    'Niveau 47, grande ferme : toutes les commandes paient 10 % de plus.',
                     `Niveau ${HOUSE[HOUSE.length - 1].lvl}, le manoir : +80 places dans la grange et 1 place de plus à l’étal.`,
                 ],
             },
@@ -2334,7 +2344,7 @@ export const GUIDE_PAGES = [
                 ],
             },
         ],
-        tips: ['Le métier d’Artisan est idéal dès que vous ouvrez la Parfumerie (niv. 58) et la Confiserie (niv. 64).'],
+        tips: [`Le métier d’Artisan est idéal dès que vous ouvrez la Parfumerie (niv. ${PERFUME_LVL}) et la Confiserie (niv. ${CONF_LVL}).`],
         see: ['start', 'skills', 'workshop'],
     },
     {
@@ -2388,7 +2398,7 @@ export const GUIDE_PAGES = [
         secs: [
             {
                 h: 'Où le trouver',
-                t: 'Village › sous-onglet Village, sous la carte de l’histoire (niveau 25). Deux volets : Améliorations (le Tableau d’intendance et les neuf branches) et Dépendances (six bâtiments, niveau 49).',
+                t: `Village › Domaine, volet Bâtiments (niveau ${DOMAINE_LVL}). Deux parties : Améliorations (le Tableau d’intendance et les ${DOMAINE_IDS.length} branches) et Dépendances (${WORK_IDS.length} bâtiments, niveau ${WORKS_LVL}).`,
             },
             {
                 h: 'Le Tableau d’intendance (4 paliers)',
@@ -2420,7 +2430,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Les dépendances (niveau 49)',
+                h: `Les dépendances (niveau ${WORKS_LVL})`,
                 b: [
                     'Six bâtiments d’apparat, trois niveaux chacun : 15, 40 puis 100 millions de pièces.',
                     'La table d’hôtes : le renom du domaine ne descend jamais sous 2, 4 puis 6 %.',
@@ -2603,7 +2613,7 @@ export const GUIDE_PAGES = [
         secs: [
             {
                 h: 'Ce qui l’ouvre',
-                t: 'La station de recherche (niveau 43) : Agathe et Victor. La serre de pollinisation, puis le laboratoire et le conservatoire des semences, sont des chantiers du village.',
+                t: `La station de recherche (niveau ${chLvl(15)}) : Agathe et Victor. La serre de pollinisation, puis le laboratoire et le conservatoire des semences, sont des chantiers du village.`,
             },
             {
                 h: 'Croiser',
@@ -2666,7 +2676,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Le grand hall du Comice (niveau 47)',
+                h: `Le grand hall du Comice (niveau ${chLvl(16)})`,
                 t: 'Le chantier de l’ancien Salon de l’agriculture ouvre le grand hall : le Comice agricole a une catégorie de bêtes de plus, et ses prix sont doublés. Les variétés, elles, ont le concours du potager au labo (un critère tous les deux jours : fruit le plus sucré, légume le plus épicé…).',
             },
         ],
@@ -2692,7 +2702,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Les résidents en cabane',
                 b: [
-                    'Un campeur ravi peut demander à s’installer dans une cabane (jusqu’à 12 résidents). Il apparaît aussi dans Village › Villageois (filtre « Résidents ») avec sa fiche Amitié, Cadeau, Goûts et Histoire.',
+                    'Un campeur ravi peut demander à s’installer dans une cabane (jusqu’à 12 résidents). Il apparaît aussi dans Village › Village › Villageois (filtre « Résidents ») avec sa fiche Amitié, Cadeau, Goûts et Histoire.',
                     'Il passe une commande permanente payée 1,6 fois sa valeur, accepte un cadeau toutes les 6 heures et aide le camping grâce à son métier (panier quotidien ou bonus proportionnel à ses cœurs).',
                 ],
             },
@@ -2720,7 +2730,7 @@ export const GUIDE_PAGES = [
                 h: 'Composer un paquet',
                 b: [
                     'Une fois le camping bâti, fondez la Maison : choisissez son nom, son emblème et ses couleurs (Atelier › Maison).',
-                    'Composez un paquet avec trois produits de la ferme (tous genres sauf matériaux bruts) et une boîte (carton gratuit, ou cagette, panier, filet, caisse, tonnelet, malle, cloche, écrin fabriqués à l’emballerie dès le niveau 68).',
+                    `Composez un paquet avec trois produits de la ferme (tous genres sauf matériaux bruts) et une boîte (carton gratuit, ou cagette, panier, filet, caisse, tonnelet, malle, cloche, écrin fabriqués à l’emballerie dès le niveau ${lv('emballerie')}).`,
                     'La qualité du paquet est celle de son produit le moins élevé. Trois genres différents, une belle boîte et la réputation de la Maison augmentent sa valeur. Chaque composition s’enregistre comme recette pour la refaire en un geste.',
                 ],
             },

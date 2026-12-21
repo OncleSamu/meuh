@@ -31,7 +31,7 @@ export const TCG_FAMILIES = {
         bg1: '#d4f5c4',
         bg2: '#5cb85c',
         power: 'Récolte',
-        powerDesc: 'Si elle gagne, ta prochaine carte reçoit +2.',
+        powerDesc: 'Si elle gagne, votre prochaine carte reçoit +2.',
     },
     elevage: {
         id: 'elevage',
@@ -81,7 +81,7 @@ export const TCG_FAMILIES = {
         bg1: '#ffd9e4',
         bg2: '#d96482',
         power: 'Entraide',
-        powerDesc: 'Donne +1 à tes 2 prochaines cartes jouées.',
+        powerDesc: 'Donne +1 à vos 2 prochaines cartes jouées.',
     },
 };
 
@@ -942,7 +942,7 @@ export const TCG_DUOS = [
 // 1.162 : 5 règles tournantes du Tournoi de la Vallée (3 matchs éliminatoires, 1 règle par jour)
 export const TCG_TOURNEY_RULES = [
     { id: 'classic', name: 'Coupe de la Vallée', desc: 'Règles classiques (budget 16 étoiles).', budget: 16 },
-    { id: 'light', name: 'Coupe Poids Plume', desc: 'Budget réduit à 12 étoiles : fais briller tes Communes et Peu communes !', budget: 12 },
+    { id: 'light', name: 'Coupe Poids Plume', desc: 'Budget réduit à 12 étoiles : faites briller vos Communes et Peu communes !', budget: 12 },
     { id: 'random_terrain', name: 'Tournoi Vagabond', desc: 'Le terrain change à chaque manche !', budget: 16 },
     { id: 'double_syn', name: 'Fête des Familles', desc: 'Les synergies de famille donnent +3 au lieu de +2 !', budget: 16 },
     { id: 'boost_saveur', name: 'Grand Banquet', desc: 'Les manches Saveur accordent +2 à toutes les cartes !', budget: 16 },

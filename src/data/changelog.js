@@ -1,6 +1,23 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.201",
+  "title": "Le grand ménage",
+  "date": "21 décembre 2026",
+  "items": [
+   "Maison : les noms des cinq onglets, invisibles sur téléphone, sont revenus ; les six onglets de l’Atelier et les trois onglets des Animaux tiennent aussi sur un petit écran",
+   "Images : après une longue partie, certaines icônes de titres pouvaient s’afficher cassées. C’est corrigé",
+   "Mode sombre : les tables de la Pioche Miracle, les étiquettes, les compteurs et les textes posés sur le ciel sont de nouveau lisibles",
+   "Charger la goélette, la caravane, le traîneau ou la jonque : une recherche, et les produits rangés du plus cher au moins cher",
+   "MeuhCG : la mise annonce le vrai gain (jusqu’à ×4), la Pioche Miracle propose trois voisins différents, une partie d’Arène ne peut plus être encaissée par erreur avant le premier match, et les boutons sont centrés",
+   "Une seule voix : les écrans récents vous tutoyaient, ils vous vouvoient comme le reste du jeu (les personnages, eux, parlent toujours comme ils veulent)",
+   "Livre de la ferme : les 12 champignons, la lotte et l’espadon ont leur place. Liste des niveaux : l’hydromel y figure et les doublons ont disparu",
+   "Guide : les niveaux d’ouverture périmés sont corrigés (oasis, Grand Nord, haras, génétique, confiserie…) et suivent maintenant le jeu ; les onglets décrits sont les bons",
+   "Vignoble : les noms des coteaux sont lisibles, et un coteau que vous pouvez acheter dit « À planter » au lieu d’un niveau déjà atteint",
+   "Petits textes : plus d’« Eau eau de fleur d’oranger », de noms de gâteaux coupés, ni de messages longs qui disparaissent avant la fin de la lecture"
+  ]
+ },
+ {
   "v": "1.200",
   "title": "Le Grand Domaine Viticole & La Haute Pâtisserie",
   "date": "6 décembre 2026",

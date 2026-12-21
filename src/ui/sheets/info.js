@@ -398,7 +398,7 @@ defineSheet('guide', {
     render: o => [
         [
             'search',
-            searchBox('guide', 'Chercher un produit, un atelier, un animal ou un sujet', { input: 'guideSearch', value: o.q || '' }),
+            searchBox('guide', 'Chercher un produit, un sujet…', { input: 'guideSearch', value: o.q || '' }),
         ],
         ['res', `<div id="guide-res">${guideBody(o)}</div>`],
     ],

@@ -318,8 +318,10 @@ export function perfumeAutoName(head, heart, base, conc, classicId) {
         if (cl) return cl.name;
     }
     const prefix = conc === 'extrait' ? 'Extrait' : conc === 'toilette' ? 'Parfum' : 'Eau';
-    const hn = perfumeNoteName(heart).toLowerCase();
     const bn = perfumeNoteName(base).toLowerCase();
+    const hn = perfumeNoteName(heart).toLowerCase();
+    // pas de « Eau eau de fleur d’oranger » : le nom de la note suffit
+    if (prefix === 'Eau' && hn.startsWith('eau')) return `E${hn.slice(1)} & ${bn}`;
     return `${prefix} ${hn} & ${bn}`;
 }
 

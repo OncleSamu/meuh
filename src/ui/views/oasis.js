@@ -8,6 +8,7 @@ import { OASIS, PEN, CARAVAN } from '../../data/oasis.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
+import { searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, segmented, costRow, timer } from '../kit.js';
@@ -242,22 +243,32 @@ defineSheet('caravanLoad', {
                     `<button class="pick-chip on" data-act="caravanDel" data-id="${id}">${ico(['item', id])}<span>${n * CARAVAN.perLoad}</span></button>`,
             )
             .join('');
-        const goods = G.caravanGoods()
+        // 1.201 : une recherche (la grange de fin de partie a des centaines de produits), et les plus payés d'abord
+        const q = queryOf('caravanLoad');
+        const all = G.caravanGoods();
+        const goods = all
+            .filter(id => matchQ(q, ITEMS[id].name))
+           
             .map(id => [id, G.sellPrice(id)])
-            .sort((a, b) => b[1] - a[1])
+            .sort((a, b) => b[1] * G.caravanMult(b[0]) - a[1] * G.caravanMult(a[0]))
             .slice(0, 60);
         const head = `<p class="card-sub center">${G.caravanLoads()}/${CARAVAN.loads} charges. Touchez un produit pour en charger ${CARAVAN.perLoad}.</p>`;
         const on = loaded.length
             ? `<p class="card-sub center">Sur la caravane : touchez pour décharger.</p><div class="chips-row wrap center">${chips}</div>`
             : '';
-        if (!goods.length)
+        if (!all.length)
             return `${head}${on}${loaded.length ? '' : `<p class="empty">Il faut au moins ${CARAVAN.perLoad} produits d’une même sorte dans la grange.</p>`}`;
-        return `${head}${on}<div class="pick-grid trees">${goods
+        const grid = goods.length ? `<div class="pick-grid trees">${goods
             .map(
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="caravanAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * CARAVAN.perLoad * G.caravanMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>`;
+            .join('')}</div>` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.caravanLoad)} ».</p>`;
+        return [
+            ['head', head + on],
+            ['search', all.length > 12 ? searchBox('caravanLoad', 'Chercher un produit') : ''],
+            ['grid', grid],
+        ];
     },
 });
 

@@ -297,7 +297,7 @@ defineSheet('barn', {
         const can = G.canUpgradeBarn();
         return [
             ['meter', `<div class="barn-meter">${bar(used / cap, used >= cap ? 'red' : '')}<b>${used} / ${cap}</b></div>`],
-            ['search', all.length > 12 ? listBar('barn', { search: `Chercher parmi ${all.length} produits`, sorts: BARN_SORTS }) : ''],
+            ['search', all.length > 12 ? listBar('barn', { search: 'Chercher un produit', sorts: BARN_SORTS }) : ''],
             [
                 'fams',
                 all.length > 12

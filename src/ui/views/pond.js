@@ -251,7 +251,7 @@ defineSheet('vivierPick', {
             .sort((a, b) => (FISH[b].sell || 0) - (FISH[a].sell || 0));
         if (!list.length)
             return '<p class="empty">Aucun poisson disponible en grange. Pêche d’abord un poisson à la canne (ou garde-en un avant de vendre) pour lancer un bassin !</p>';
-        return `<p class="card-sub center">Choisis 1 poisson à installer dans le bassin ${slot + 1}. Les espèces rares (esturgeon, langouste, crabe royal, fugu, poisson doré) sont particulièrement rentables.</p>
+        return `<p class="card-sub center">Choisissez 1 poisson à installer dans le bassin ${slot + 1}. Les espèces rares (esturgeon, langouste, crabe royal, fugu, poisson doré) sont particulièrement rentables.</p>
             <div class="pick-grid trees">${list
                 .map(
                     id =>
@@ -404,7 +404,7 @@ function renderPond(el) {
         ['contest', foldContest()],
         ['gear', foldWrap('gear', ['ui', 'rod'], 'Le matériel', G.rodNow().name, gearCard())],
         ['net', foldNet()],
-        ['hint', tip15('L’étang : la canne pour les gros poissons et les records, le vivier pour multiplier tes espèces rares, les nasses et la mer pour le quotidien.')],
+        ['hint', tip15('L’étang : la canne pour les gros poissons et les records, le vivier pour multiplier vos espèces rares, les nasses et la mer pour le quotidien.')],
     ]);
     if (G.fishing.phase !== 'idle') fishLoop();
 }

@@ -501,7 +501,7 @@ function renderShop(el) {
             'cats',
             `<div class="chips-row cats">${CATS.map(([id, label, icon]) => `<button class="pick-chip${id === cat ? ' on' : ''}" data-act="shopCat" data-c="${id}">${ico(icon)}${label}</button>`).join('')}</div>`,
         ],
-        ['search', cat === 'seeds' ? listBar('shopSeeds', { search: 'Chercher une graine ou un arbre', sorts: SEED_SORTS }) : ''],
+        ['search', cat === 'seeds' ? listBar('shopSeeds', { search: 'Chercher une graine', sorts: SEED_SORTS }) : ''],
         ['list', `<div class="list shop-list">${c[3]()}</div>`],
     ]);
 }
@@ -844,7 +844,7 @@ defineSheet('stall', {
             : !shown.length
               ? `${chips}${empty(q ? `Aucun produit ne correspond à « ${esc(ui.sel.q.stall)} ».` : 'Rien dans cette famille.')}`
               : `${chips}${pg.top}<div class="barn-goods">${list.map(id => `<button class="bgood${o.id === id ? ' sel' : ''}" data-act="stallPick" data-id="${id}" title="${ITEMS[id].name}">${ico(['item', id])}<b>${G.sellableQty(id)}</b></button>`).join('')}</div>`;
-        const search = ['search', all.length > 12 ? listBar('stall', { search: `Chercher parmi ${all.length} produits`, sorts: GOODS_SORTS }) : ''];
+        const search = ['search', all.length > 12 ? listBar('stall', { search: 'Chercher un produit', sorts: GOODS_SORTS }) : ''];
         if (!o.id || !all.includes(o.id)) return [search, ['grid', grid + (all.length ? '<p class="card-sub center">Choisissez un produit à mettre en vente.</p>' : '')], ['form', '']];
         const qAvail = [0, 1, 2, 3, 4].filter(r => r === 0 || G.stallQualityStock(o.id, r) > 0);
         if (!qAvail.includes(o.q || 0)) o.q = 0;

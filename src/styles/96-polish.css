@@ -1076,3 +1076,162 @@ html.ts-2 #hud .pill {
         user-select: none !important;
     }
 }
+
+/* ================= 1.201 : audit des ajouts ================= */
+/* le niveau 100 tient dans l'étoile */
+.lvl-star b.three {
+    font-size: 0.66rem;
+    letter-spacing: -0.07em;
+}
+/* téléphone : les volets intérieurs partagent la place selon leur nom (« Grand Comice », « Confectionner » en entier) */
+@media (max-width: 520px) {
+    .inner-tabs:not(.strip) .seg:not(.n5):not(.n6) > button {
+        flex: 1 1 auto;
+    }
+    /* cinq volets sans icône (la Maison) : tous les noms, en plus petit */
+    .seg.n5:not(:has(> button > .ico)) {
+        gap: 2px;
+    }
+    .seg.n5:not(:has(> button > .ico)) > button {
+        flex: 1 1 auto;
+        padding: 5px 3px;
+        font-size: 0.72rem;
+        letter-spacing: -0.02em;
+    }
+}
+/* téléphone : les six volets de l'Atelier visibles d'un coup, sans faire glisser la bande */
+@media (max-width: 700px) {
+    .subnav-row.strip.stack > .seg.n6 {
+        overflow: visible;
+        gap: 1px;
+        padding: 3px;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .subnav-row.strip.stack > .seg.n6 > button {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 4px 2px 3px;
+        font-size: 0.62rem;
+        letter-spacing: -0.03em;
+    }
+}
+@media (max-width: 360px) {
+    .subnav-row.strip.stack > .seg.n6 > button {
+        flex: 1 1 auto;
+        padding: 4px 1px 3px;
+        font-size: 0.56rem;
+        letter-spacing: -0.04em;
+    }
+}
+/* le Domaine : ses deux volets ont le même cadre que partout ailleurs */
+.dom-inner {
+    margin: 10px 0;
+}
+.dom-inner .seg > button.locked {
+    font-size: 0.72rem;
+}
+/* aménagements du camping : le texte sur toute la largeur, le prix dessous */
+.camp-ups .od-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px dashed rgba(58, 38, 24, 0.18);
+}
+.camp-ups .od-line:last-child {
+    border-bottom: 0;
+}
+.camp-ups .od-line > .btn {
+    align-self: flex-end;
+}
+/* une étiquette posée sur le ciel a son propre fond, en clair comme en sombre */
+.view .shop-tools .meta,
+.dom-summary {
+    background: rgba(255, 250, 238, 0.92);
+}
+/* MeuhCG : boutons centrés, texte continu, un peu d'air sous les onglets */
+.tc2-retreat-btn,
+.tc2-drop-btn,
+.tc2-snap-btn {
+    text-align: center;
+    justify-content: center;
+}
+.tc2-clash-intro small b {
+    display: inline;
+    font-size: inherit;
+}
+.tc2-topbar {
+    margin-top: 8px;
+}
+.tc2-hcard-name {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    min-height: 2.2em;
+}
+.tc2-mode-tabs {
+    margin-top: 10px;
+}
+.tcg-tourney-banner {
+    margin-top: 8px;
+}
+.pf-hint.cf-mini-tip {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-top: 8px;
+}
+.tiles.four {
+    grid-template-columns: repeat(2, 1fr);
+}
+/* almanach : « Topinambour » tient sur une ligne ; de l'air entre une carte et ce qui la suit */
+.alm-crops {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+}
+.alm-crop {
+    width: auto;
+}
+.card + .card-sub.center {
+    margin-top: 12px;
+}
+[data-key] > .card + .view-top,
+.card + .view-top,
+.view-top > .actions {
+    margin-top: 4px;
+}
+.pas-chip.on small {
+    color: inherit;
+}
+/* textes posés sur le paysage : leur propre fond */
+.bait.craft {
+    background: rgba(255, 250, 238, 0.88);
+}
+.fair-foot {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 250, 238, 0.9);
+}
+.ranking li.me b,
+.ranking li.me:first-child b {
+    color: #3a2618;
+}
+@media (max-width: 360px) {
+    #subnav .seg.n3 > button {
+        gap: 3px;
+        padding-inline: 3px;
+        font-size: 0.76rem;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    #subnav .seg.n3 > button .ico {
+        width: 18px;
+        height: 18px;
+    }
+}

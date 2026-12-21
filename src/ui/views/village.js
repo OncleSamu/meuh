@@ -334,6 +334,7 @@ function raceLine(list) {
         return `<p class="race-line">${ico(['ui', 'podium'])}<span>À <b>${fmt(r.score - me + 1)}</b> points de ${r.owner} (${r.name})</span></p>`;
     }
     const r = list[1];
+    if (r && me - r.score < 1) return `<p class="race-line">${ico(['ui', 'podium'])}<span>À égalité avec ${r.owner} : livrez, récoltez, vendez pour prendre la tête.</span></p>`;
     return r ? `<p class="race-line lead">${ico(['ui', 'cupGold'])}<span>Vous menez de <b>${fmt(me - r.score)}</b> points devant ${r.owner}</span></p>` : '';
 }
 function feedHtml(c) {
@@ -581,7 +582,7 @@ function renderDomaineHtml() {
         ['vignoble', 'Vignoble', null, readyVines, !wineOpen],
         ['chai', 'Chai', null, readyVats, !wineOpen],
         ['caveau', 'Caveau', null, readyCaveau, !wineOpen],
-        ['dom', 'Domaine', null, nb + nw + trib],
+        ['dom', 'Bâtiments', null, nb + nw + trib],
     ];
     const spent = G.domSpent();
     let body;
@@ -594,10 +595,14 @@ function renderDomaineHtml() {
     } else {
         const sub = ui.sel.domSub === 'works' && G.worksOpen() ? 'works' : 'dom';
         const isWorks = sub === 'works';
-        const subBar = `<div class="dom-subbar">
-            <button class="dom-subbtn${!isWorks ? ' on' : ''}" data-act="domSub" data-v="dom"><span>Améliorations</span>${nb ? `<span class="dom-sub-badge">${nb}</span>` : ''}</button>
-            <button class="dom-subbtn${isWorks ? ' on' : ''}${G.worksOpen() ? '' : ' locked'}" data-act="domSub" data-v="works"${G.worksOpen() ? '' : ' disabled'}><span>Dépendances</span>${nw ? `<span class="dom-sub-badge">${nw}</span>` : ''}</button>
-        </div>`;
+        const subBar = `<div class="inner-tabs dom-inner">${segmented(
+            [
+                ['dom', 'Améliorations', null, nb],
+                ['works', G.worksOpen() ? 'Dépendances' : `Dépendances · niv. ${WORKS_LVL}`, null, nw, !G.worksOpen()],
+            ],
+            sub,
+            'domSub',
+        )}</div>`;
         const curProg = isWorks ? G.worksTotal() : G.domTotal() + G.planUpLvl();
         const maxProg = isWorks ? WORK_IDS.length * G.workMax() : DOMAINE_IDS.length * G.domMax() + G.planUpMax();
         const pct = maxProg ? Math.round((curProg / maxProg) * 100) : 0;

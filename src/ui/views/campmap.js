@@ -1,6 +1,6 @@
 // 1.101 : la carte du camping de la vallée. Un vrai terrain, tout près de la ferme : les emplacements avec leurs tentes, les cabanes
 // des résidents, les aménagements, le feu de camp, la Maison et la tente de la fête. On touche un campeur pour lui parler.
-import { fmt } from '../../core/format.js';
+import { fmt, dec } from '../../core/format.js';
 import { CAMPING, PROFILES, EVENT_BONUS, CAMP_REP, CAMPFIRE_THEMES } from '../../data/camping.js';
 import { now } from '../../core/clock.js';
 import { PALETTES } from '../../data/maison.js';
@@ -237,7 +237,7 @@ defineSheet('campevent', {
     title: 'Les soirées du camping',
     render: () => {
         const ev = G.campEvent();
-        return `<div class="card camp-card"><div class="card-title">Aujourd’hui : ${ev.name}</div><p class="card-sub">${ev.txt} au camping (×${EVENT_BONUS}). Chaque jour, une nouvelle soirée :</p>${CAMP_EVENTS_LIST()}</div>`;
+        return `<div class="card camp-card"><div class="card-title">Aujourd’hui : ${ev.name}</div><p class="card-sub">${ev.txt} au camping (×${dec(EVENT_BONUS)}). Chaque jour, une nouvelle soirée :</p>${CAMP_EVENTS_LIST()}</div>`;
     },
 });
 const CAMP_EVENTS_LIST = () =>
@@ -246,7 +246,7 @@ const CAMP_EVENTS_LIST = () =>
         .join('');
 defineSheet('campups', {
     title: 'Aménagements du camping',
-    render: () => `<div class="card camp-card">${upsHtml()}</div>`,
+    render: () => `<div class="card camp-card camp-ups">${upsHtml()}</div>`,
 });
 
 export function setupCampMap() {

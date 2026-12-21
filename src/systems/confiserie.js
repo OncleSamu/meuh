@@ -796,7 +796,7 @@ export function confOrderText(o) {
     const k = CONF_KINDS[o.kind]?.name.toLowerCase() || 'confiserie';
     const parts = [`${o.qty} × ${k}`];
     if (o.minStars >= 2) parts.push(`${o.minStars}★+`);
-    if (o.minQ > 0) parts.push(`qualité ${QUALITY[o.minQ].name}+`);
+    if (o.minQ > 0) parts.push(`qualité ${QUALITY[o.minQ].name}${o.minQ < 4 ? ' ou mieux' : ''}`);
     return parts.join(' · ');
 }
 

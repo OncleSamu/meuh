@@ -102,7 +102,7 @@ export const TCG_LOCATIONS = [
         id: 'cave_secrete',
         name: 'Cave Secrète',
         short: 'Carte seule : +5',
-        desc: 'Si tu n’as qu’une seule carte ici, elle gagne +5.',
+        desc: 'Si vous n’avez qu’une seule carte ici, elle gagne +5.',
         icon: ['item', 'emerald'],
         col: '#267d62',
         kind: 'soloLoc',
@@ -120,7 +120,7 @@ export const TCG_LOCATIONS = [
         id: 'terre_fertile',
         name: 'Terre Fertile',
         short: '+2 chaque tour',
-        desc: 'Toutes tes cartes ici gagnent +2 à chaque fin de tour.',
+        desc: 'Toutes vos cartes ici gagnent +2 à chaque fin de tour.',
         icon: ['item', 'sunflower'],
         col: '#4a9e38',
         kind: 'growTurn',
@@ -171,7 +171,7 @@ export const TCG_ABILITIES = {
         name: 'Élan',
         kind: 'Révélation',
         short: '+2 alliés ici',
-        desc: 'Révélation : donne +2 à chacune de tes autres cartes sur ce terrain.',
+        desc: 'Révélation : donne +2 à chacune de vos autres cartes sur ce terrain.',
         col: '#2e8b57',
     },
     sabotage: {
@@ -187,7 +187,7 @@ export const TCG_ABILITIES = {
         name: 'Solitaire',
         kind: 'Continu',
         short: '+4 si seule',
-        desc: 'Continu : +4 si c’est ta seule carte sur ce terrain.',
+        desc: 'Continu : +4 si c’est votre seule carte sur ce terrain.',
         col: '#3b73c9',
     },
     swarm: {
@@ -235,7 +235,7 @@ export const TCG_ABILITIES = {
         name: 'Festin',
         kind: 'Révélation',
         short: '+2 si combo (2+)',
-        desc: 'Révélation : gagne +2 si tu joues au moins 2 cartes pendant ce tour.',
+        desc: 'Révélation : gagne +2 si vous jouez au moins 2 cartes pendant ce tour.',
         col: '#d97218',
     },
     shield: {
@@ -259,7 +259,7 @@ export const TCG_ABILITIES = {
         name: 'Aura Chroma',
         kind: 'Révélation',
         short: '+2 tous terrains',
-        desc: 'Révélation : donne +2 de puissance à TES 3 terrains !',
+        desc: 'Révélation : donne +2 de puissance à VOS 3 terrains !',
         col: '#d63384',
     },
 };

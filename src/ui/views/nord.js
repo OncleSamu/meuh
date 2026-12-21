@@ -8,6 +8,7 @@ import { NORD, BARN, SLED } from '../../data/nord.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
+import { searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, costRow, timer } from '../kit.js';
@@ -179,7 +180,12 @@ defineSheet('sledLoad', {
         const chips = loaded
             .map(([id, n]) => `<button class="pick-chip on" data-act="sledDel" data-id="${id}">${ico(['item', id])}<span>${n * SLED.perLoad}</span></button>`)
             .join('');
-        const goods = G.sledGoods()
+        // 1.201 : une recherche (la grange de fin de partie a des centaines de produits), et les plus payés d'abord
+        const q = queryOf('sledLoad');
+        const all = G.sledGoods();
+        const goods = all
+            .filter(id => matchQ(q, ITEMS[id].name))
+           
             .map(id => [id, G.sellPrice(id)])
             .sort((a, b) => b[1] * G.sledMult(b[0]) - a[1] * G.sledMult(a[0]))
             .slice(0, 60);
@@ -187,14 +193,19 @@ defineSheet('sledLoad', {
         const on = loaded.length
             ? `<p class="card-sub center">Dans le traîneau : touchez pour décharger.</p><div class="chips-row wrap center">${chips}</div>`
             : '';
-        if (!goods.length)
+        if (!all.length)
             return `${head}${on}${loaded.length ? '' : `<p class="empty">Il faut au moins ${SLED.perLoad} produits d’une même sorte dans la grange.</p>`}`;
-        return `${head}${on}<div class="pick-grid trees">${goods
+        const grid = goods.length ? `<div class="pick-grid trees">${goods
             .map(
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="sledAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * SLED.perLoad * G.sledMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>`;
+            .join('')}</div>` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.sledLoad)} ».</p>`;
+        return [
+            ['head', head + on],
+            ['search', all.length > 12 ? searchBox('sledLoad', 'Chercher un produit') : ''],
+            ['grid', grid],
+        ];
     },
 });
 

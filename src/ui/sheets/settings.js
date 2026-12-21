@@ -58,7 +58,7 @@ function cloudSection(o) {
                 <code class="cloud-code" id="cloud-code">${esc(cs.token)}</code>
                 ${btn('Copier', { act: 'cloudCopyToken', size: 'sm', kind: 'gold' })}
             </div>
-            <p class="card-sub">Ouvre le lien magique ou entre ce code une seule fois sur ton autre appareil (PC ou téléphone) : ensuite, la sauvegarde se fait toute seule.</p>
+            <p class="card-sub">Ouvrez le lien magique ou entrez ce code une seule fois sur votre autre appareil (PC ou téléphone) : ensuite, la sauvegarde se fait toute seule.</p>
             <div class="row-btns">
                 ${btn(navigator.share ? 'Partager le lien' : 'Copier le lien', { act: 'cloudShareLink', kind: 'green', size: 'sm', icon: ['ui', 'share'] })}
                 ${btn('Synchroniser', { act: 'cloudSyncNow', size: 'sm', icon: ['ui', 'loop'], disabled: cs.busy })}
@@ -71,9 +71,9 @@ function cloudSection(o) {
         </div>`;
     }
     return `<div class="cloud-box">
-        <p class="card-sub">Retrouve automatiquement ta ferme sur PC et téléphone, sans compte ni mot de passe.</p>
+        <p class="card-sub">Retrouvez automatiquement votre ferme sur PC et téléphone, sans compte ni mot de passe.</p>
         ${btn(cs.busy ? 'Activation…' : 'Activer la synchro cloud', { act: 'cloudEnable', kind: 'gold', wide: true, icon: ['ui', 'share'], disabled: cs.busy })}
-        <div class="set-sub">Déjà activé sur un autre appareil ? Entre ton code de ferme :</div>
+        <div class="set-sub">Déjà activé sur un autre appareil ? Entrez votre code de ferme :</div>
         <div class="cloud-link-row">
             <input type="text" id="cloud-token-in" placeholder="MEUH-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
             ${btn('Lier', { act: 'cloudLink', kind: 'green', size: 'sm', disabled: cs.busy })}
@@ -429,7 +429,7 @@ export function setupSettings() {
         },
         cloudLink: () => {
             const i = document.getElementById('cloud-token-in');
-            if (!i || !i.value.trim()) return toast('Colle ton code de ferme (MEUH-XXXX-XXXX-XXXX).', ['ui', 'info']);
+            if (!i || !i.value.trim()) return toast('Collez votre code de ferme (MEUH-XXXX-XXXX-XXXX).', ['ui', 'info']);
             saveNow();
             G.cloudLinkToken(i.value.trim()).then(r => {
                 if (r && r.ok && o()) o().showCloudLink = false;
@@ -458,9 +458,9 @@ export function setupSettings() {
             }
             try {
                 await navigator.clipboard.writeText(url);
-                toast('Lien magique copié : ouvre-le sur ton autre appareil !', ['ui', 'check']);
+                toast('Lien magique copié : ouvrez-le sur votre autre appareil !', ['ui', 'check']);
             } catch {
-                toast('Copie le code ci-dessus sur ton autre appareil.', ['ui', 'info']);
+                toast('Copiez le code ci-dessus sur votre autre appareil.', ['ui', 'info']);
             }
         },
         cloudSyncNow: () => {

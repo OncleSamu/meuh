@@ -263,7 +263,7 @@ export function fromageAutoName(spec, classic = null) {
     const base = `${shapeNames[spec?.shape] || 'Tomme'} ${rindAdj[spec?.rind] || ''}`.trim();
     const ofMilk = milk.id === 'milk' ? '' : ` · ${milk.short}`;
     const withHeart = heart ? ` (${heart.short})` : '';
-    return `${base}${ofMilk}${withHeart}`.slice(0, 36);
+    return `${base}${ofMilk}${withHeart}`.slice(0, 48);
 }
 
 function estimateBaseQuality(costItems) {

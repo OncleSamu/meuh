@@ -131,7 +131,7 @@ export function syncEvent() {
         state.event.ended = true;
         if (view.started)
             toast(
-                done ? `${EVENTS[state.event.season].name} est terminée. Bravo !` : `${EVENTS[state.event.season].name} est terminée.`,
+                done ? `La fête est finie : ${EVENTS[state.event.season].name}. Bravo !` : `La fête est finie : ${EVENTS[state.event.season].name}.`,
                 eventIcon(state.event.season),
             );
         return true;

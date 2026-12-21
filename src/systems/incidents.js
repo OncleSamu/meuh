@@ -95,7 +95,7 @@ export function startIncident(force) {
     }
     state.stats.incidents = (state.stats.incidents || 0) + 1;
     // la première fois, c'est Mamie Odette qui explique ; ensuite un simple message
-    if (state.tips[type] || !state.tutorial.done) toast(`${I.name} ${I.text}`, ['ui', I.icon]);
+    if (state.tips[type] || !state.tutorial.done) toast(`${I.name}${I.name.endsWith('!') ? '' : ' :'} ${I.text}`, ['ui', I.icon]);
     tip(type);
     if (type !== 'crow') sfx('horn');
     buzz([20, 60, 20]);

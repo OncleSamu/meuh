@@ -193,7 +193,7 @@ export function autoPatName(d, classic = null) {
     const sh = PAT_SHAPE_BY_ID[d.shape] || PAT_SHAPES[0];
     const cr = PAT_CREAM_BY_ID[d.cream] || PAT_CREAMS[0];
     const ins1 = d.inserts && d.inserts[0] ? PAT_INSERT_BY_ID[d.inserts[0]] : null;
-    return `${sh.short} ${cr.short}${ins1 ? ` & ${ins1.short}` : ''}`.slice(0, 28);
+    return `${sh.short} ${cr.short}${ins1 ? ` & ${ins1.short}` : ''}`.slice(0, 40);
 }
 
 export function previewPat(rawDraft) {

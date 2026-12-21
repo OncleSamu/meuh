@@ -148,7 +148,7 @@ export const POND_UNLOCKS = [
     [13, 'Les mouches (pour les truites et les saumons)'],
     [14, 'La canne en carbone, deux nasses de plus'],
     [20, 'La canne de compétition'],
-    [22, 'Le Vivier d’élevage (jusqu’à 4 bassins pour multiplier tes poissons rares)'],
+    [22, 'Le Vivier d’élevage (jusqu’à 4 bassins pour multiplier vos poissons rares)'],
     [35, 'Treuil en bronze pour la pêche en mer (+3 prises)'],
     [45, 'Pêche en mer au Large (45 min) et Aérateur de vivier'],
     [50, 'Canne en frêne & titane et 2 nasses de plus (6)'],

@@ -187,7 +187,7 @@ function renderPackOpening(T) {
                 <span class="tcg-pack-brand">MEUH<span>CG</span></span>
                 <span class="tcg-pack-art">${art(s.icon[0], s.icon[1])}</span>
                 <span class="tcg-pack-label">${esc(s.short)}</span>
-                <span class="tcg-pack-cta">${ti(['ui', 'sparkle'], 'tcg-ico xs')} Glisse ou touche pour déchirer !</span>
+                <span class="tcg-pack-cta">${ti(['ui', 'sparkle'], 'tcg-ico xs')} Glissez ou touchez pour déchirer !</span>
                 <span class="tcg-pack-crimp bot"></span>
             </button>
             <div class="tcg-stage-actions">
@@ -257,7 +257,7 @@ function renderPackOpening(T) {
             centerHtml = `<div class="tc2-stack-focus">
                 <button type="button" class="tcg-back tc2-big-back back-${backId} glow-${nextRar}${nextVar !== 'std' ? ` var-glow-${nextVar}` : ''}" data-act="tcgReveal" data-i="${nextIdx}" aria-label="Retourner la carte ${nextIdx + 1}">
                     <span class="tcg-back-shine"></span>
-                    <span class="tcg-back-in"><b>MEUH<small>CG</small></b><i>1/5</i><small>Touche pour retourner</small>${nextVar !== 'std' ? `<span class="tcg-back-tag">${esc(TCG_VARIANTS[nextVar].short)}</span>` : ''}</span>
+                    <span class="tcg-back-in"><b>MEUH<small>CG</small></b><i>1/5</i><small>Touchez pour retourner</small>${nextVar !== 'std' ? `<span class="tcg-back-tag">${esc(TCG_VARIANTS[nextVar].short)}</span>` : ''}</span>
                 </button>
             </div>`;
         }
@@ -328,7 +328,7 @@ function renderWonderStage(T) {
     return `<div class="tcg-stage tcg-wonder-stage">
         <div class="tcg-wonder-host">
             <span class="tcg-opp-av">${art('villager', wp.hostArt)}</span>
-            <div><b>Pioche Miracle · Booster de ${esc(wp.hostName)}</b><small>${picked ? 'Ta carte a rejoint ton classeur ! Voici où se cachaient les 4 autres :' : 'Les 5 cartes ont été mélangées face cachée : choisis-en 1 !'}</small></div>
+            <div><b>Pioche Miracle · Booster de ${esc(wp.hostName)}</b><small>${picked ? 'Votre carte a rejoint votre classeur ! Voici où se cachaient les 4 autres :' : 'Les 5 cartes ont été mélangées face cachée : choisissez-en 1 !'}</small></div>
         </div>
         <div class="tcg-reveal-grid">${slotsHtml}</div>
         ${picked ? `<div class="tcg-stage-actions"><button type="button" class="btn green sm" data-act="tcgWonderClose">Retour aux boosters</button></div>` : ''}
@@ -345,8 +345,8 @@ function renderWonderSection() {
                     const c = TCG_CARD_BY_ID[x.id];
                     return `<span class="tcg-wmini r-${c.rarity}${x.isNew ? ' is-new' : ''}" title="${esc(c.name)} (${TCG_RARITIES[c.rarity].name})">
                         <span class="tcg-wmini-art">${artImg(c.spr[0], c.spr[1])}</span>
-                        <b class="tcg-wmini-r">${c.rarity}</b>
-                        ${x.isNew ? '<i class="tcg-wmini-new">NEW</i>' : ''}
+                        <b class="tcg-wmini-r">${TCG_RARITIES[c.rarity].short}</b>
+                        ${x.isNew ? '<i class="tcg-wmini-new">NEUF</i>' : ''}
                     </span>`;
                 })
                 .join('');
@@ -366,7 +366,7 @@ function renderWonderSection() {
     return `<div class="tcg-wonder-box">
         <div class="tcg-wonder-title">
             <b>${ti(['ui', 'sparkle'], 'tcg-ico xs')} Pioche Miracle du jour</b>
-            <small>${freeLeft ? '1re pioche gratuite aujourd’hui ! Choisis 1 carte au hasard parmi 5.' : 'Tables renouvelées chaque jour de jeu.'}</small>
+            <small>${freeLeft ? '1re pioche gratuite aujourd’hui ! Choisissez 1 carte au hasard parmi 5.' : 'Tables renouvelées chaque jour de jeu.'}</small>
         </div>
         <div class="tcg-wonder-list">${rows}</div>
     </div>`;
@@ -490,7 +490,7 @@ function renderDuelArena(T) {
             <div class="tcg-clash-head">Manche ${D.last.round}${D.last.pts === 2 ? ' <span class="tcg-dbl-mini">×2</span>' : ''}${D.last.inverted ? ' <span class="tcg-inv-mini">INVERSÉE</span>' : ''} · ${ti(D.last.stat.icon, 'tcg-ico xs')} ${D.last.stat.name} — <b>${txt}</b></div>
             <div class="tcg-clash-cards">
                 <div class="tcg-clash-side">
-                    <small>Toi · <b>${D.last.pVal}</b></small>
+                    <small>Vous · <b>${D.last.pVal}</b></small>
                     ${renderCardHtml(pC, { hiStat: D.last.stat.id, previewVal: D.last.pVal, hideQty: true, noDeckBadge: true, act: 'tcgNoop' })}
                     ${pTags ? `<div class="tcg-tags">${pTags}</div>` : ''}
                 </div>
@@ -520,7 +520,7 @@ function renderDuelArena(T) {
         } else if (D.tourneyNext != null) {
             rewLine = `Qualifié pour le match <b>${D.tourneyNext + 1}/3</b> ! <b>+${D.gainTokens} ${ICO_TOK()} jetons</b>`;
         } else if (D.tourneyOut) {
-            rewLine = `Éliminé du tournoi (+${D.gainTokens} ${ICO_TOK()}). Tu peux retenter ta chance immédiatement !`;
+            rewLine = `Éliminé du tournoi (+${D.gainTokens} ${ICO_TOK()}). Vous pouvez retenter votre chance immédiatement !`;
         } else {
             if (D.training) rewLine += ' <span class="tcg-train-note">(entraînement · déjà battu aujourd’hui)</span>';
             if (D.firstWinPack) rewLine += ` &amp; <b>+1 ${ICO_PACK()} Booster gratuit (1re victoire !)</b>`;
@@ -610,7 +610,7 @@ function renderDuelArena(T) {
         </div>
         ${activeBuffs.length ? `<div class="tcg-buffs">${activeBuffs.map(b => `<span>${ti(['ui', 'sparkle'], 'tcg-ico xs')} ${esc(b)}</span>`).join('')}</div>` : ''}
         ${clashHtml}
-        <div class="tcg-hand-label">${isInvertNow ? 'Orage Inversé : choisis ta PLUS PETITE valeur !' : 'Choisis ta carte (score réel + bonus détaillés)'}${synLabel}${duoLabel}</div>
+        <div class="tcg-hand-label">${isInvertNow ? 'Orage Inversé : choisissez votre PLUS PETITE valeur !' : 'Choisissez votre carte (score réel + bonus détaillés)'}${synLabel}${duoLabel}</div>
         <div class="tcg-hand">${handHtml}</div>
         <div class="tcg-stage-actions"><button type="button" class="btn sm" data-act="tcgEndDuel">Abandonner</button></div>
     </div>`;
@@ -697,7 +697,7 @@ function renderDuelsTab(T) {
                   const tf = TCG_FAMILIES[o.terrain] || TCG_FAMILIES.village;
                   const rewHtml = beatenToday
                       ? `<span class="tcg-train-tag">${ti(['ui', 'check'], 'tcg-ico xs')} Déjà battu aujourd’hui · Entraînement (+${isClash ? 10 : 5} ${ICO_TOK()})</span>`
-                      : `+${o.reward} ${ICO_TOK()}${isClash ? ' (×4 si Snap !)' : ''}${beaten ? ` · ${ti(['ui', 'check'], 'tcg-ico xs')} Vaincu ×${beaten}` : ` · +1 ${ICO_PACK()} 1re victoire`}`;
+                      : `+${o.reward} ${ICO_TOK()}${isClash ? ' (jusqu’à ×4)' : ''}${beaten ? ` · ${ti(['ui', 'check'], 'tcg-ico xs')} Vaincu ×${beaten}` : ` · +1 ${ICO_PACK()} 1re victoire`}`;
                   return `<div class="tcg-opp-card${beatenToday ? ' beaten-today' : ''}">
                       <span class="tcg-opp-av">${art('villager', o.art)}</span>
                       <div class="tcg-opp-info">
@@ -710,8 +710,8 @@ function renderDuelsTab(T) {
               })
               .join('')
         : `<div class="tcg-empty">
-              <b>Personne encore dans ta famille !</b>
-              <p>Dès que tu te maries ou que tu as des enfants à la ferme, ton conjoint et chacun de tes enfants apparaîtront ici avec leur vrai portrait pour faire des duels de MeuhCG !</p>
+              <b>Personne encore dans votre famille !</b>
+              <p>Dès que vous vous mariez ou que vous avez des enfants à la ferme, votre conjoint et chacun de vos enfants apparaîtront ici avec leur vrai portrait pour faire des duels de MeuhCG !</p>
           </div>`;
 
     if (isClash) {
@@ -723,19 +723,19 @@ function renderDuelsTab(T) {
                     <span class="tc2-clash-ico">${ti(['ui', 'tcgSnap'])}</span>
                     <div>
                         <b>Clash 3-Terrains · Haute Tension</b>
-                        <small>4 tours · Énergie 2 → 3 → 4 → 5 · Contrôle 2 terrains sur 3 ! Appuie sur <b>MEUH ! ×2</b> pour doubler les récompenses ou <b>Se coucher</b> si la main tourne mal.</small>
+                        <small>4 tours · Énergie 2 → 3 → 4 → 5 · Contrôlez 2 terrains sur 3 ! Touchez <b>MEUH ! ×2</b> pour doubler les récompenses ou <b>Se coucher</b> si la main tourne mal.</small>
                     </div>
                 </div>
             </div>
             <div class="tcg-quest-card${quest.ready ? ' ready' : quest.claimed ? ' done' : ''}">
                 <div class="tcg-quest-info">
                     <b>${ti(['ui', 'sparkle'], 'tcg-ico xs')} Défi du jour : battre ${quest.need} adversaires différents</b>
-                    <small>Récompense : +80 ${ICO_TOK()} &amp; +1 ${ICO_PACK()} · Tes cartes gagnent aussi de la Maîtrise visuelle !</small>
+                    <small>Récompense : +80 ${ICO_TOK()} &amp; +1 ${ICO_PACK()} · Vos cartes gagnent aussi de la Maîtrise visuelle !</small>
                     <div class="tcg-prog-row"><div class="tcg-prog"><i style="width:${questPct}%"></i></div><span>${Math.min(quest.have, quest.need)}/${quest.need}</span></div>
                 </div>
                 ${quest.claimed ? `<span class="tcg-done-tag">${ti(['ui', 'check'], 'tcg-ico xs')} Pris</span>` : quest.ready ? `<button type="button" class="btn green sm" data-act="tcgClaimDailyQuest">Prendre</button>` : `<span class="tcg-muted">${quest.have}/${quest.need}</span>`}
             </div>
-            ${!ownedOk ? `<div class="tcg-pity">${ICO_PACK()} Ouvre au moins 1 booster gratuit dans l’onglet <b>Boosters</b> pour obtenir tes 5 premières cartes !</div>` : ''}
+            ${!ownedOk ? `<div class="tcg-pity">${ICO_PACK()} Ouvrez au moins 1 booster gratuit dans l’onglet <b>Boosters</b> pour obtenir vos 5 premières cartes !</div>` : ''}
             <div class="tcg-pills">${catPills}</div>
             <div class="tcg-opp-list">${oppHtml}</div>
         `;
@@ -795,14 +795,14 @@ function renderDuelsTab(T) {
         <div class="tcg-deck-strip${overBudget ? ' over' : ''}">
             <div>
                 <b>Deck ${(T.deckIdx || 0) + 1} : ${T.deck.length}/5 · ${deckCost}/${TCG_DECK_BUDGET} ${ti(['ui', 'star'], 'tcg-ico xs')}</b>
-                ${overBudget ? `<small>Budget dépassé (max ${TCG_DECK_BUDGET} étoiles) : clique sur Auto ou ajuste ton deck.</small>` : syn.length || duos.length ? `<small>${syn.length ? `Synergies (+2) : ${syn.map(f => `${ti(TCG_FAMILIES[f].icon, 'tcg-ico xs')} ${TCG_FAMILIES[f].name}`).join(' · ')}` : ''}${syn.length && duos.length ? ' · ' : ''}${duos.length ? `Duos : ${duos.map(d => `${esc(d.name)} (+${d.bonus})`).join(', ')}` : ''}</small>` : '<small>2 cartes de la même famille donnent +2 · certaines paires activent un Duo secret !</small>'}
+                ${overBudget ? `<small>Budget dépassé (max ${TCG_DECK_BUDGET} étoiles) : touchez Auto ou ajustez votre deck.</small>` : syn.length || duos.length ? `<small>${syn.length ? `Synergies (+2) : ${syn.map(f => `${ti(TCG_FAMILIES[f].icon, 'tcg-ico xs')} ${TCG_FAMILIES[f].name}`).join(' · ')}` : ''}${syn.length && duos.length ? ' · ' : ''}${duos.length ? `Duos : ${duos.map(d => `${esc(d.name)} (+${d.bonus})`).join(', ')}` : ''}</small>` : '<small>2 cartes de la même famille donnent +2 · certaines paires activent un Duo secret !</small>'}
             </div>
             ${overBudget ? `<button type="button" class="btn green sm" data-act="tcgAutoDeck">${ti(['ui', 'bolt'])} Auto</button>` : `<span class="tcg-muted">${ti(['ui', 'trophy'], 'tcg-ico xs')} ${T.wins || 0} V · ${T.losses || 0} D</span>`}
         </div>
-        ${!overBudget && !deckOk ? `<div class="tcg-pity">${ICO_PACK()} Ouvre au moins 1 booster gratuit dans l’onglet <b>Boosters</b> pour obtenir tes 5 premières cartes !</div>` : ''}
+        ${!overBudget && !deckOk ? `<div class="tcg-pity">${ICO_PACK()} Ouvrez au moins 1 booster gratuit dans l’onglet <b>Boosters</b> pour obtenir vos 5 premières cartes !</div>` : ''}
         <div class="tcg-pills">${catPills}</div>
         <div class="tcg-opp-list">${oppHtml}</div>
-        <details class="tcg-rules"><summary>Pouvoirs des 6 familles &amp; règles de combat</summary><div class="tcg-rules-body">${powersGuide}<div class="tcg-pow-row">${ti(['ui', 'sparkle'], 'tcg-ico xs')} <b>Manche Double (×2)</b> : une manche parmi M2–M4 vaut 2 points !</div><div class="tcg-pow-row">${ti(['ui', 'heart'], 'tcg-ico xs')} <b>Duos secrets</b> : associe deux cartes emblématiques dans ton deck pour +1 ou +2 bonus.</div><button type="button" class="btn sm" data-act="open" data-sheet="guide" data-page="meuhcg">${ti(['ui', 'info'], 'tcg-ico xs')} Lire la notice complète du MeuhCG</button></div></details>
+        <details class="tcg-rules"><summary>Pouvoirs des 6 familles &amp; règles de combat</summary><div class="tcg-rules-body">${powersGuide}<div class="tcg-pow-row">${ti(['ui', 'sparkle'], 'tcg-ico xs')} <b>Manche Double (×2)</b> : une manche parmi M2–M4 vaut 2 points !</div><div class="tcg-pow-row">${ti(['ui', 'heart'], 'tcg-ico xs')} <b>Duos secrets</b> : associez deux cartes emblématiques dans votre deck pour +1 ou +2 bonus.</div><button type="button" class="btn sm" data-act="open" data-sheet="guide" data-page="meuhcg">${ti(['ui', 'info'], 'tcg-ico xs')} Lire la notice complète du MeuhCG</button></div></details>
     `;
 }
 
@@ -942,7 +942,7 @@ function renderDeckTab(T) {
                   return renderCardHtml(c, { act: 'tcgToggleDeck', data: `data-id="${c.id}"`, overBudget: cantFit });
               })
               .join('')
-        : `<div class="tcg-empty"><b>${allOwned.length ? 'Aucune carte dans ce filtre' : 'Aucune carte pour le moment'}</b><p>${allOwned.length ? 'Change de famille ou de coût pour voir tes autres cartes.' : 'Ouvre tes boosters gratuits dans l’onglet Boosters !'}</p></div>`;
+        : `<div class="tcg-empty"><b>${allOwned.length ? 'Aucune carte dans ce filtre' : 'Aucune carte pour le moment'}</b><p>${allOwned.length ? 'Changez de famille ou de coût pour voir vos autres cartes.' : 'Ouvrez vos boosters gratuits dans l’onglet Boosters !'}</p></div>`;
 
     const deckFamPills = [
         `<button type="button" class="tcg-pill sm${deckFam === 'all' ? ' on' : ''}" data-act="tcgDeckFam" data-f="all">Toutes</button>`,
@@ -977,7 +977,7 @@ function renderDeckTab(T) {
             <button type="button" class="btn green sm" data-act="tcgAutoDeck" ${allOwned.length ? '' : 'disabled'}>${ti(['ui', 'bolt'])} Auto</button>
         </div>
         <div class="tcg-deck-slots">${slotsHtml}</div>
-        <h4 class="tcg-h4">Tes cartes (touche pour ajouter / retirer du deck)</h4>
+        <h4 class="tcg-h4">Vos cartes (touchez pour ajouter / retirer du deck)</h4>
         <div class="tcg-subpills">${deckFamPills}</div>
         <div class="tcg-subpills">${deckCostPills}</div>
         <div class="tcg-grid">${poolHtml}</div>

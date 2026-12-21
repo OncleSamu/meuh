@@ -13,7 +13,7 @@ export const CONF_KINDS = {
         baseTime: 600, // 10 min + 3 min par ingrédient
         perIng: 180,
         miniName: 'Tempérage sur marbre',
-        miniDesc: 'Maintiens la courbe de température (50 °C → 28 °C → 31 °C) pour obtenir un brillant miroir !',
+        miniDesc: 'Maintenez la courbe de température (50 °C → 28 °C → 31 °C) pour obtenir un brillant miroir !',
         shapes: ['tablette', 'truffe', 'rocher'],
         col: '#5a311e',
     },
@@ -26,7 +26,7 @@ export const CONF_KINDS = {
         baseTime: 480, // 8 min + 2 min par ingrédient
         perIng: 120,
         miniName: 'L’Instant Ambré',
-        miniDesc: 'Glisse le beurre dans le chaudron pile quand le caramel atteint la teinte ambrée parfaite !',
+        miniDesc: 'Glissez le beurre dans le chaudron pile quand le caramel atteint la teinte ambrée parfaite !',
         shapes: ['papillote', 'pave', 'pot'],
         col: '#c4741a',
     },

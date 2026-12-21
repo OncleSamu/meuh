@@ -1,12 +1,13 @@
 // Ferme | L'île : plantations tropicales (jamais à arroser) et verger des îles.
 import { state } from '../../core/state.js';
-import { fmt } from '../../core/format.js';
+import { fmt, dec } from '../../core/format.js';
 import { on } from '../../core/bus.js';
 import { ITEMS } from '../../data/items.js';
 import { ISLAND, SCHOONER } from '../../data/island.js';
 import { PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc } from '../dom.js';
+import { searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, section, tip15, timer } from '../kit.js';
@@ -93,7 +94,7 @@ function schoonerCard() {
     return `<div class="card">
         <div class="card-head">${ico(['ui', 'schooner'], 'ico big')}<div class="card-main">
             <div class="card-title">Goélette des îles · ${loaded} / ${SCHOONER.cap}</div>
-            <div class="card-sub">Exporte vos produits tropicaux & poissons à ×${SCHOONER.mult} (min. ${SCHOONER.minLoad} unités) · 3 h · +épices rares & Renom</div>
+            <div class="card-sub">Exporte vos produits tropicaux & poissons à ×${dec(SCHOONER.mult)} (min. ${SCHOONER.minLoad} unités) · 3 h · +épices rares & Renom</div>
         </div></div>
         ${chips}
         <div class="actions wrap" style="margin-top:6px">
@@ -164,18 +165,25 @@ defineSheet('schoonerLoad', {
     render() {
         const room = SCHOONER.cap - G.schoonerLoads();
         if (room <= 0) return '<p class="card-sub center">La cale est pleine ! Vous pouvez expédier la goélette.</p>';
-        const goods = G.schoonerGoods().slice(0, 48);
-        if (!goods.length) return '<p class="card-sub center">Aucun produit disponible dans votre grange.</p>';
-        return `<p class="card-sub">Place restante : <b>${room} / ${SCHOONER.cap}</b>. Les produits tropicaux et poissons de mer valent ×${SCHOONER.mult}.</p>
-            <div class="rneeds">${goods
+        const q = queryOf('schoonerLoad');
+        const all = G.schoonerGoods();
+        const goods = all.filter(id => matchQ(q, ITEMS[id].name)).slice(0, 48);
+        if (!all.length) return '<p class="card-sub center">Aucun produit disponible dans votre grange.</p>';
+        const head = `<p class="card-sub">Place restante : <b>${room} / ${SCHOONER.cap}</b>. Les produits tropicaux et poissons de mer valent ×${dec(SCHOONER.mult)}.</p>`;
+        const list = goods.length ? `<div class="rneeds">${goods
                 .map(id => {
                     const have = state.inventory[id] || 0;
                     const mult = G.schoonerMult(id);
                     const unit = Math.round((ITEMS[id].sell || 0) * mult * G.priceMult());
                     const maxAdd = Math.min(room, have);
-                    return `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${ITEMS[id].name} <small>×${fmt(have)}</small></b><small>${fmt(unit)} p./u. (×${mult})</small></span><span class="cut-btns">${btn('+1', { act: 'schoonerAdd', data: { id, n: 1 }, size: 'sm' })}${maxAdd > 1 ? btn(`+${Math.min(5, maxAdd)}`, { act: 'schoonerAdd', data: { id, n: Math.min(5, maxAdd) }, kind: 'gold', size: 'sm' }) : ''}</span></div>`;
+                    return `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${ITEMS[id].name} <small>×${fmt(have)}</small></b><small>${fmt(unit)} p./u. (×${dec(mult)})</small></span><span class="cut-btns">${btn('+1', { act: 'schoonerAdd', data: { id, n: 1 }, size: 'sm' })}${maxAdd > 1 ? btn(`+${Math.min(5, maxAdd)}`, { act: 'schoonerAdd', data: { id, n: Math.min(5, maxAdd) }, kind: 'gold', size: 'sm' }) : ''}</span></div>`;
                 })
-                .join('')}</div>`;
+                .join('')}</div>` : `<p class="empty">Aucun produit ne correspond à « ${esc(ui.sel.q.schoonerLoad)} ».</p>`;
+        return [
+            ['head', head],
+            ['search', all.length > 12 ? searchBox('schoonerLoad', 'Chercher un produit') : ''],
+            ['list', list],
+        ];
     },
 });
 

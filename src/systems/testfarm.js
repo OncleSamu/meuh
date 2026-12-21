@@ -1,8 +1,10 @@
 // 1.200 : Générateur de ferme de test niveau 100 (déclenché uniquement via le raccourci ultra-secret).
 // Pure vis-à-vis de l'état courant : construit la ferme dans un état temporaire puis renvoie le JSON prêt pour replaceSave().
-import { state, newState, setState } from '../core/state.js';
+import { state, newState, setState, createEmptyPlot } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { ITEMS } from '../data/items.js';
+import { GRID } from '../data/farm.js';
+import { randomId } from '../art/habitants.js';
 import { PROJECTS } from '../data/village.js';
 import { MACHINES } from '../data/machines.js';
 import { DOMAINE, WORKS } from '../data/domaine.js';
@@ -55,8 +57,8 @@ export function buildTestFarm100() {
     s.prestige = { rubans: 50 };
     s.renown = 120;
     s.tutorial = { step: 0, done: true };
-    s.me = { ...(s.me || {}), name: 'Testeur', farm: 'Domaine Niveau 100', asked: true, done: true };
-    s.barn = { ...(s.barn || {}), lvl: 16, cap: 5000 };
+    s.me = { ...((prev && prev.me) || {}), look: (prev && prev.me && prev.me.look) || randomId(7), farm: 'Domaine Niveau 100' };
+    s.barn = { ...(s.barn || {}), lvl: 150 }; // assez de place pour les 30 exemplaires de chaque produit
     s.tips = {
         ...(s.tips || {}),
         house: true,
@@ -70,10 +72,8 @@ export function buildTestFarm100() {
         theme: true,
     };
 
-    // Débloquer 18 parcelles au champ
-    for (let i = 0; i < Math.min(18, s.grid.length); i++) {
-        if (s.grid[i]) s.grid[i].open = true;
-    }
+    // Tout le champ débloqué
+    s.grid = Array.from({ length: GRID.maxPlots }, (_, i) => ({ ...createEmptyPlot(i), isUnlocked: true }));
 
     // Tous les chantiers du village & contrées terminés
     for (const id of Object.keys(PROJECTS)) s.projects[id] = { done: true };

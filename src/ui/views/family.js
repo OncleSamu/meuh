@@ -165,7 +165,7 @@ function foyerTab() {
         return `<div class="card fm-room${l ? ' built' : ''}"><div class="card-head">${ico(r.icon, 'ico big')}<div class="card-main"><div class="card-title">${r.name}${r.lv.length > 1 ? ` <small>${l}/${r.lv.length}</small>` : ''}</div><div class="card-sub">${r.desc}</div><div class="card-sub"><b>${cur}</b></div></div></div>
             ${nx ? `<div class="fm-next"><small>${l ? 'Agrandir' : 'Construire'} : ${nx.fx}</small>${costRow(G.costParts(nx.cost))}${btn(l ? 'Agrandir' : 'Construire', { act: 'fmRoom', data: { id: r.id }, kind: 'green', size: 'sm', disabled: !G.roomCan(r.id) })}</div>` : '<p class="card-sub fm-done">Terminée</p>'}</div>`;
     }).join('')}
-    <p class="card-sub center">Déjà investi dans le foyer : ${fmt(G.foyerSpent())}${COIN()}</p>`;
+    <p class="card-sub center fair-foot">Déjà investi dans le foyer : ${fmt(G.foyerSpent())}${COIN()}</p>`;
 }
 
 // ---------------- 1.124 : les enfants ----------------

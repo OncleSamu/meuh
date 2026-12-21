@@ -131,6 +131,8 @@ function brightBg(value) {
     });
 }
 
+const VEIL = /^rgba\(\s*255\s*,\s*2[345]\d\s*,\s*2[0-5]\d\s*,\s*(0?\.[2-7]\d*)\s*\)$/;
+const SHINE_SEL = /tcg|tc2|holo|shine|glare|gloss|reflet|::?(before|after)|bubble|bulle/;
 export function darkCss(files) {
     const out = postcss.root();
     for (const [name, css] of files) {
@@ -151,6 +153,13 @@ export function darkCss(files) {
                 if (d.prop.startsWith('--') && /^--(b|bg)$/.test(d.prop) && brightBg(d.value)) bright = true;
                 if (!PROPS.test(d.prop) || d.prop.startsWith('--')) return;
                 if (d.prop === 'color' && !/var\(--ink(-soft)?\)/.test(d.value)) setsColor = true;
+                // 1.201 : un voile blanc uni (étiquettes, cases d'options) devient un voile crème très léger ;
+                // gardé tel quel, il donnait du texte crème sur du gris clair. Les reflets (cartes, brillances) ne bougent pas.
+                const veil = VEIL.exec(d.value.trim());
+                if (veil && /^background(-color)?$/.test(d.prop) && !SHINE_SEL.test(rule.selector)) {
+                    decls.push(postcss.decl({ prop: d.prop, value: `rgba(255, 240, 210, ${(+veil[1] * 0.16).toFixed(2)})`, important: d.important }));
+                    return;
+                }
                 const v = transformValue(d.prop, d.value);
                 // un fond vif (doré, vert, bleu) qui reste vif : le texte y reste foncé
                 const isBright = /^background/.test(d.prop) && !v && brightBg(d.value);

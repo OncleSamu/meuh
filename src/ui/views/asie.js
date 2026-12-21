@@ -9,6 +9,7 @@ import { ASIE, PAVILION, JUNK } from '../../data/asie.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
+import { searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, costRow, timer } from '../kit.js';
@@ -88,7 +89,7 @@ function cellHtml(k, nextLocked) {
     const depth = G.cascadeDepth(k);
     const dry = G.isDryAsieCell(k);
     const cls = `oa-cell as-cell${irr ? ' irrigated' : ''}${depth ? ` cascade-${depth}` : ''}${dry ? ' dry' : ''}`;
-    const cTag = depth ? `<span class="as-cascade-tag" title="Bonus de cascade">+${depth * 10}%</span>` : '';
+    const cTag = depth ? `<span class="as-cascade-tag" title="Bonus de cascade">+${depth * 10} %</span>` : '';
     const mark = `${irr ? `<i class="oa-shade" title="Terrasse irriguée">${ico(['ui', 'asEau'])}</i>` : ''}${dry ? `<i class="oa-thirst">${ico(['ui', 'asSec'])}</i>` : ''}`;
     const t = sl.tree;
     if (p.mud)
@@ -177,7 +178,12 @@ defineSheet('junkLoad', {
         const chips = loaded
             .map(([id, n]) => `<button class="pick-chip on" data-act="junkDel" data-id="${id}">${ico(['item', id])}<span>${n * JUNK.perLoad}</span></button>`)
             .join('');
-        const goods = G.junkGoods()
+        // 1.201 : une recherche (la grange de fin de partie a des centaines de produits), et les plus payés d'abord
+        const q = queryOf('junkLoad');
+        const all = G.junkGoods();
+        const goods = all
+            .filter(id => matchQ(q, ITEMS[id].name))
+           
             .map(id => [id, G.sellPrice(id)])
             .sort((a, b) => b[1] * G.junkMult(b[0]) - a[1] * G.junkMult(a[0]))
             .slice(0, 60);
@@ -185,14 +191,19 @@ defineSheet('junkLoad', {
         const on = loaded.length
             ? `<p class="card-sub center">Dans la cale : touchez pour décharger.</p><div class="chips-row wrap center">${chips}</div>`
             : '';
-        if (!goods.length)
+        if (!all.length)
             return `${head}${on}${loaded.length ? '' : `<p class="empty">Il faut au moins ${JUNK.perLoad} produits d’une même sorte dans la grange.</p>`}`;
-        return `${head}${on}<div class="pick-grid trees">${goods
+        const grid = goods.length ? `<div class="pick-grid trees">${goods
             .map(
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="junkAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * JUNK.perLoad * G.junkMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>`;
+            .join('')}</div>` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.junkLoad)} ».</p>`;
+        return [
+            ['head', head + on],
+            ['search', all.length > 12 ? searchBox('junkLoad', 'Chercher un produit') : ''],
+            ['grid', grid],
+        ];
     },
 });
 

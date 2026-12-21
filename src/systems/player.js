@@ -28,7 +28,8 @@ import { HARAS_LVL } from '../data/haras.js';
 import { COMP_LVL } from '../data/companions.js';
 import { INCIDENT_LVL, RARE_EVENT_LVL } from '../data/surprises.js';
 import { CONTRACT_LVL, CONTEST_LVL, LEAGUES, CARGO, ARMAND, NMARKET, VAULT } from '../data/commerce.js';
-import { DOMAINE_LVL, WORKS_LVL } from '../data/domaine.js';
+import { DOMAINE_LVL, WORKS_LVL, WORK_IDS } from '../data/domaine.js';
+import { MEAD } from '../data/abbey.js';
 import { FAMILY } from '../data/family.js';
 import { CAMPING } from '../data/camping.js';
 import { OASIS } from '../data/oasis.js';
@@ -370,7 +371,7 @@ export function unlocksAt(lvl) {
         );
         list.push({
             icon: ['ui', 'loop'],
-            name: 'Le Tableau d’intendance (Domaine) : 4 paliers pour enchaîner jusqu’à 8 plats ou bières maison dans un même plan de production (Village › Village, Domaine)',
+            name: 'Le Tableau d’intendance (Domaine) : 4 paliers pour enchaîner jusqu’à 8 plats ou bières maison dans un même plan de production (Village › Domaine)',
             go: 'sheet:domaine',
         });
     }
@@ -383,7 +384,7 @@ export function unlocksAt(lvl) {
         });
     if (lvl === VAULT.lvl) add(['ui', 'vault'], 'Le coffre-fort de la grange : gardez vos plus beaux produits et vos grands crus à l’abri (Grange)');
     if (lvl === NMARKET.lvl)
-        add(['ui', 'nmEtal'], 'Le marché des voisins : leurs étals et la demande d’achat, meilleurs avec l’amitié (Marché | Acheter, rayon Voisins)');
+        add(['ui', 'nmEtal'], 'Le marché des voisins : leurs étals et la demande d’achat, meilleurs avec l’amitié (Marché | Place)');
     if (lvl === COMP_LVL)
         add(
             ['ui', 'cpCarnet'],
@@ -407,18 +408,18 @@ export function unlocksAt(lvl) {
         add(['ui', 'cpCarnet'], 'Les associations au pré : certaines espèces s’entraident dans un même pré, d’autres se gênent (Animaux | Prés)');
     if (lvl === COMICE.lvl) add(['ui', 'ribbon'], 'Le Comice agricole : chaque semaine, présentez vos plus belles bêtes (Animaux | Comice)');
     if (lvl === FAIR.lvl) {
-        add(['ui', 'hEcusson'], 'La foire aux bestiaux : des acheteurs pour vos bêtes, la réputation de votre élevage (Marché | Vendre, Bêtes)');
-        add(['animal', 'cow'], 'Les bêtes de choix des voisins, avec un bon gène (Marché | Acheter, rayon Voisins)');
+        add(['ui', 'hEcusson'], 'La foire aux bestiaux : des acheteurs pour vos bêtes, la réputation de votre élevage (Marché | Foire)');
+        add(['animal', 'cow'], 'Les bêtes de choix des voisins, avec un bon gène (Marché | Place)');
     }
     if (lvl === BIRTHS.lvl)
         add(['ui', 'heart'], 'Les naissances au pré : allumez-les pré par pré, deux bêtes de la même espèce auront parfois un petit (Animaux | Prés)');
     if (lvl === BIRTHS.lvl) add(['ui', 'cpCarnet'], 'Le carnet des robes : chaque couleur et chaque motif de vos bêtes, espèce par espèce (Menu, Carnets)');
     if (lvl === NATURE.forest.lvl) add(['item', 'wood'], 'La forêt : coupez du bois (Ferme | Nature)');
     if (lvl === NATURE.mine.lvl) add(['item', 'stone'], 'La mine : cassez des rochers (Ferme | Nature)');
-    ORCHARD_UNLOCKS_2.forEach(([l, t]) => l === lvl && add(['item', 'apple'], `${t} (Ferme | Verger)`));
-    ORCHARD_UNLOCKS.forEach(([l, t]) => l === lvl && add(['item', 'apple'], `${t} (Ferme | Verger)`));
-    NATURE_UNLOCKS.forEach(([l, t]) => l === lvl && add(['ui', 'pickaxe'], `${t} (Ferme | Nature)`));
-    POND_UNLOCKS.forEach(([l, t]) => l === lvl && add(['ui', 'rod'], `${t} (Ferme | Pêche)`));
+    ORCHARD_UNLOCKS_2.forEach(([l, t]) => l === lvl && add(['item', 'apple'], t.includes('(Ferme') ? t : `${t} (Ferme | Verger)`));
+    ORCHARD_UNLOCKS.forEach(([l, t]) => l === lvl && add(['item', 'apple'], t.includes('(Ferme') ? t : `${t} (Ferme | Verger)`));
+    NATURE_UNLOCKS.forEach(([l, t]) => l === lvl && add(['ui', 'pickaxe'], t.includes('(Ferme') ? t : `${t} (Ferme | Nature)`));
+    POND_UNLOCKS.forEach(([l, t]) => l === lvl && add(['ui', 'rod'], t.includes('(Ferme') ? t : `${t} (Ferme | Pêche)`));
     if (lvl === GH.lvl) add(['ui', 'greenhouse'], 'Serre (à construire dans la ferme)');
     if (lvl === CONTRACT_LVL) add(['ui', 'calendar'], 'Contrats de saison : une grosse livraison par saison, avec un ruban (onglet Village, volet Commandes)');
     if (lvl === RARE_EVENT_LVL) add(['ui', 'fair'], 'Événements rares : foire aux bestiaux, critique gastronomique, nuée de papillons');
@@ -435,7 +436,7 @@ export function unlocksAt(lvl) {
     if (lvl === NIGHT.lvl)
         add(['ui', 'firefly'], 'La nuit : au printemps et en été, vos récoltes de nuit remplissent un bocal de lucioles ; étoiles filantes pour faire un vœu');
     if (lvl === ORCHARD.lvl) add(['ui', 'appleCart'], 'Le verger : plantez vos arbres, ils donnent des fruits longtemps (Ferme | Verger)');
-    if (lvl === NIGHT.marketLvl) add(['ui', 'lantern'], 'Le marché de nuit : les soirs d’été, des graines et des décorations rares (Marché | Acheter)');
+    if (lvl === NIGHT.marketLvl) add(['ui', 'lantern'], 'Le marché de nuit : les soirs d’été, des graines et des décorations rares (Marché | Place)');
     HOUSE.forEach((h, k) => h.lvl === lvl && add(['ui', 'house'], `Maison de la ferme, niveau ${k} : ${h.bonus.toLowerCase()}`));
     FARMHAND.forEach((h, k) => h && h.lvl === lvl && add(['villager', 'theo'], `Commis de ferme, niveau ${k} : ${h.plots} parcelles`));
     LEAGUES.forEach(g => {
@@ -458,7 +459,7 @@ export function unlocksAt(lvl) {
     if (lvl === 65) addGo('sheet:house', ['villager', 'camille'], 'L’Équipe du Domaine : Camille, intendante des contrées (Maison › Équipe)');
     if (lvl === 3) addGo('sheet:metier', ['ui', 'star'], 'Votre métier : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu, Métiers)');
     if (lvl === LANE2_LVL) addGo('machines/workshop', ['machine', 'mill'], 'Le deuxième poste : une machine fait deux lots à la fois (fiche de la machine)');
-    if (lvl === WORKS_LVL) addGo('village/village', ['ui', 'house'], 'Les dépendances du domaine : six bâtiments d’apparat, trois niveaux chacun (Village › Village, Domaine)');
+    if (lvl === WORKS_LVL) addGo('village/village', ['ui', 'house'], `Les dépendances du domaine : ${WORK_IDS.length} bâtiments d’apparat, trois niveaux chacun (Village › Domaine)`);
     Object.entries(APIARY).forEach(([k, a]) => a && a.lvl === lvl && a.name && addGo(`farm/island#${k === 'island' ? 'isle' : k}`, ['ui', a.icon], `${a.name} : des ruches qui ne butinent que leur contrée`));
     if (lvl === DOMWINE_LVL)
         bigGo(
@@ -491,9 +492,11 @@ export function unlocksAt(lvl) {
             'Grande étape : l’Atelier d’Épicerie fine (moutardes, huiles infusées, vinaigres balsamiques et condiments de terroir), Atelier › Créations',
         );
     if (lvl === CONF_LVL)
-        bigGo('machines/confiserie', ['ui', 'confiserie'], 'Grande étape : l’Atelier Confiserie (chocolats, caramels aux miels de fleurs, berlingots et 3 mini-jeux inédits), Atelier › Confiserie');
+        bigGo('machines/confiserie', ['ui', 'confiserie'], 'Grande étape : l’Atelier Confiserie (chocolats, caramels aux miels de fleurs, berlingots et 3 mini-jeux inédits), Atelier › Créations');
     if (lvl === PERFUME_LVL)
-        bigGo('machines/perfume', ['ui', 'perfume'], 'Grande étape : l’Atelier du Parfumeur (pyramide olfactive, macération active, flacons sur mesure et Salon), Atelier › Parfums');
+        bigGo('machines/perfume', ['ui', 'perfume'], 'Grande étape : l’Atelier du Parfumeur (pyramide olfactive, macération active, flacons sur mesure et Salon), Atelier › Créations');
+    if (lvl === MEAD.lvl)
+        addGo('machines/creations', ['ui', 'beer'], 'L’hydromel : du miel, de l’eau et du temps, dans les cuves de la brasserie (Atelier › Créations)');
     if (lvl === FAMILY.lvl) bigGo('village/family', ['ui', 'fmHome'], 'Grande étape : la famille (faire la cour, se marier, des enfants), Village › Famille');
     if (lvl === CAMPING.lvl) bigGo('village/camping', ['ui', 'tent'], 'Grande étape : le camping, la Maison de la ferme et la fête de la vallée (Village › Camping, Atelier › Maison)');
     if (lvl === OASIS.lvl) bigGo('farm/island#oasis', ['ui', 'oaVoyages'], 'Grande étape : l’oasis, après « La source d’Idris » (Ferme › Voyages)');

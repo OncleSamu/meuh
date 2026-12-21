@@ -162,7 +162,7 @@ export function go(path, opts = {}) {
         const cur = ui.sub.farm;
         sub = cur && cur !== 'field' && !subLocked('farm', cur) ? cur : wideFarmSub();
         if (!sub) {
-            emit('toast', { text: `Terres (Nature & Verger) : s’ouvre au niveau ${NATURE.forest.lvl} — ton champ est déjà à gauche !`, icon: ['ui', 'lock'] });
+            emit('toast', { text: `Terres (Nature & Verger) : s’ouvre au niveau ${NATURE.forest.lvl} — votre champ est déjà à gauche !`, icon: ['ui', 'lock'] });
             emit('sfx', 'error');
             return;
         }
@@ -223,7 +223,7 @@ function renderHud() {
     patch(
         byId('hud'),
         `<button class="lvl${state.legend ? ' legend' : ''}" data-act="open" data-sheet="levels" aria-label="Niveau ${state.level}${state.level >= MAX_LEVEL ? `, renommée ${state.renown || 0}, ${Math.floor(p * 100)} % vers l’étoile suivante` : ''}, voir les niveaux" title="${state.level >= MAX_LEVEL ? `Renommée : ${state.renown || 0} étoile(s), ${Math.floor(p * 100)} % vers la suivante` : ''}">
-            <span class="lvl-star">${ico(['ui', 'star'])}<b${state.level > 9 ? ' class="two"' : ''}>${state.level}</b></span>
+            <span class="lvl-star">${ico(['ui', 'star'])}<b${state.level > 99 ? ' class="two three"' : state.level > 9 ? ' class="two"' : ''}>${state.level}</b></span>
             <span class="xp-bar${state.level >= MAX_LEVEL ? ' renown' : ''}${full ? ' full' : ''}"><i style="width:${(p * 100).toFixed(1)}%"></i><small>${xpText}</small></span>
         </button>
         <span class="pill coins" id="coin-pill">${ico(['ui', 'coin'])}<b id="ui-money"></b></span>
@@ -508,7 +508,8 @@ function toast({ text, icon }) {
     t.querySelector('span').textContent = text;
     t.addEventListener('pointerdown', () => t.remove());
     box.appendChild(t);
-    setTimeout(() => t.remove(), 2600);
+    // 1.201 : un message long reste affiché assez longtemps pour être lu
+    setTimeout(() => t.remove(), 2600 + Math.max(0, text.length - 50) * 40);
 }
 
 // ---------------- annuler une vente ----------------
