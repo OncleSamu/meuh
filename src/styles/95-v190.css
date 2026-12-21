@@ -22,6 +22,12 @@
     padding: 0;
     transition: opacity 0.15s ease, transform 0.12s ease;
 }
+.mtile-fav::after {
+    /* 1.204 : zone sensible de 40 px, sans grossir l'étoile */
+    content: '';
+    position: absolute;
+    inset: -8px;
+}
 .mtile-fav .ico {
     width: 15px;
     height: 15px;
@@ -46,7 +52,7 @@
     border-radius: 999px;
     background: #d94b38;
     color: #fff;
-    font-size: 8.5px;
+    font-size: 0.68rem;
     font-weight: 800;
     line-height: 1.45;
     pointer-events: none;

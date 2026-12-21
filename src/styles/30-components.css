@@ -55,6 +55,12 @@
 .btn.red:not(:disabled) {
     --b: var(--red-l);
 }
+.btn.ghost:not(:disabled):not(.on):not(.armed) {
+    /* 1.204 : le bouton discret (vider, retirer, faire partir) : papier clair, trait et ombre adoucis */
+    --b: var(--paper-l);
+    border-color: rgba(58, 38, 24, 0.55);
+    box-shadow: 0 2px 0 rgba(58, 38, 24, 0.35);
+}
 .btn.on {
     --b: #ffe48a;
 }

@@ -127,7 +127,7 @@ export function campingCard() {
     const gs = G.campGuests();
     const till = G.tillAmount();
     const colN = G.campCollectCount();
-    const shop = till > 0 || G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'green' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
+    const shop = till > 0 || G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'gold' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
     const pitch = G.pitchCost() ? `<div class="od-foot">${btn(`Un emplacement de plus · ${fmt(G.pitchCost())}${COIN()}`, { act: 'campPitch', kind: G.canAddPitch() ? 'green' : '', size: 'sm', disabled: !G.canAddPitch() })}</div>` : '';
     const ups = Object.entries(CAMP_UPGRADES)
         .filter(([id]) => !G.campUp(id))

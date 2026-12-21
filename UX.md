@@ -1,6 +1,6 @@
 # L'UX de Meuh
 
-Ce guide décrit le jeu tel qu'il est en 1.203, d'après son code et ses écrans. Il sert de référence pour tout changement visible.
+Ce guide décrit le jeu tel qu'il est en 1.204, d'après son code et ses écrans. Il sert de référence pour tout changement visible.
 Si le jeu et ce guide se contredisent, vérifier à l'écran, puis corriger le guide.
 
 ## 1. L'esprit
@@ -80,6 +80,7 @@ Presque tout est dans `src/ui/kit.js`. Ne pas réécrire à la main ce qu'il fab
 | Bleu | l'eau | Arroser, Lancer la ligne |
 | Rouge | sans retour | Recommencer à zéro |
 | Neutre | tout le reste | Annuler, Épingler, Jeter |
+| Discret (`ghost`) | défaire ou écarter, sans importance pour la partie | Vider, Retirer, Faire partir |
 
 - L'action principale est à droite, ou sur toute la largeur. Annuler est à gauche et reste neutre.
 - Un verbe court, puis le nombre concerné : « Tout récolter (4) ».
@@ -154,14 +155,7 @@ Une ferme de test complète : `node tools/dev/fullsave.mjs sortie.json`, puis R�
 
 ## 10. Écarts connus, à ne pas recopier
 
-Relevés en 1.203. Retirer la ligne quand c'est corrigé.
+Relevés en 1.203, corrigés pour la plupart en 1.204. Retirer la ligne quand c'est corrigé.
 
-- `kind: 'ghost'` n'a aucun style : ces boutons ressemblent aux boutons neutres.
-- Vert au lieu d'or : « Encaisser » au camping, « Réclamer » au carnet du potager, « Meilleur accord » à la Table d'hôtes, « Récupérer » aux demandes d'achat de la Place et au concours du panier. Or au lieu de vert : « Récolter » au vivier.
-- « Toucher encore » (14 fois) et « Touchez encore » (5 fois) : garder « Touchez encore ».
-- Tutoiement resté dans deux mini-jeux de la confiserie et dans le Clash de MeuhCG.
-- Commandes, thème sombre : les quantités vertes sur fond vert se lisent mal (contraste de 2,5 environ).
-- Textes trop petits : « Demandé » sur les machines (8,5 px).
-- Cibles trop petites : l'étoile des machines et le cadenas de Vendre (24 px).
-- Pêche : « 25% » sans espace.
-- Notes de version 1.192 à 1.200 et quelques aides : tirets cadratins et ton publicitaire.
+- Notes de version 1.152 à 1.191 : tirets cadratins et ton publicitaire.
+- Textes entre 0.56 et 0.68 rem encore présents par endroits (volets de l'Atelier à 340 px, Créations, place du marché).

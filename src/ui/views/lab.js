@@ -722,7 +722,7 @@ export function setupLab() {
             if (v) openSheet('variety', { id: v.id });
         },
         dropLitter: (el, d) => {
-            if (!confirmTap('drop' + d.l, el, 'Toucher encore pour tout composter')) return QUIET;
+            if (!confirmTap('drop' + d.l, el, 'Touchez encore pour tout composter')) return QUIET;
             G.dropLitter(d.l);
         },
         aimGoal: (el, d) => {
@@ -734,7 +734,7 @@ export function setupLab() {
             if (p && p.a && G.startCross(p.a, p.b, el)) ui.sel.cross = {};
         },
         compostJunk: el => {
-            if (!confirmTap('compostJunk', el, 'Toucher encore pour composter')) return QUIET;
+            if (!confirmTap('compostJunk', el, 'Touchez encore pour composter')) return QUIET;
             G.compostJunk();
         },
         preferVar: (el, d) => G.setPrefer(d.id),
@@ -762,15 +762,15 @@ export function setupLab() {
             G.fixVariety(d.id, input ? input.value : '', el);
         },
         discardVariety: (el, d) => {
-            if (!confirmTap('discard' + d.id, el, 'Toucher encore pour la jeter')) return QUIET;
+            if (!confirmTap('discard' + d.id, el, 'Touchez encore pour la jeter')) return QUIET;
             if (G.discardVariety(d.id)) closeSheet('variety');
         },
         deleteVariety: (el, d) => {
-            if (!confirmTap('delVar' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            if (!confirmTap('delVar' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             if (G.deleteVariety(d.id)) closeSheet('variety');
         },
         deleteRace: (el, d) => {
-            if (!confirmTap('delRace' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            if (!confirmTap('delRace' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             G.deleteRace(d.id);
         },
         sowVariety: (el, d) => {

@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.204",
+  "title": "Tout au même ton",
+  "date": "21 décembre 2026",
+  "items": [
+   "Boutons : une couleur par geste, partout. Doré pour encaisser, réclamer et le meilleur accord, vert pour récolter. Les boutons secondaires (Vider, Retirer, Faire partir) sont plus discrets",
+   "Mode sombre : les quantités prêtes des commandes du village se lisent bien sur le vert",
+   "Atelier et Vendre : l’étoile des machines et le cadenas des produits sont plus faciles à toucher, et « Demandé » est écrit plus gros",
+   "Textes : les mini-jeux de la confiserie et le Clash vous vouvoient, et supprimer se confirme partout avec « Touchez encore »",
+   "Mises à jour : les notes des versions 1.192 à 1.200 sont réécrites, plus courtes et plus claires"
+  ]
+ },
+ {
   "v": "1.203",
   "title": "Les vignes et les étiquettes",
   "date": "21 décembre 2026",
@@ -45,61 +57,63 @@ export const CHANGELOG = [
  },
  {
   "v": "1.200",
-  "title": "Le Grand Domaine Viticole & La Haute Pâtisserie",
+  "title": "Le vignoble et la pâtisserie",
   "date": "6 décembre 2026",
   "items": [
-   "Le Grand Domaine Viticole (dès le niveau 25, dans Le Domaine & raccourci depuis Atelier › Cave) — cultivez jusqu’à 5 terroirs sur votre coteau (Calcaire, Argile, Galets, Altitude, Volcan), faites vieillir vos ceps jusqu’aux Vignes centenaires et choisissez votre stade de vendange (Précoce, Maturité, Tardive) selon la météo du millésime",
-   "Assemblages jusqu’à 3 cépages & Studio Bouteille HD — mariez vos raisins de terroir, le raisin du verger et vos cépages génétiques du Labo, choisissez vinification, contenant (Inox, Chêne, Acacia, Amphore, Foudre) et personnalisez intégralement votre bouteille SVG (6 formes dont Magnum ×2,25, 5 verres, 6 cires & coiffes, 4 étiquettes, 4 papiers, 7 blasons) avec le nom de votre cuvée et son année (An 14, 2026, chiffres romains XIV ou année libre) gravés en direct sur l’étiquette",
-   "2 nouvelles dépendances viticoles du Domaine (La Tonnellerie & L’Œnothèque), Œnothèque permanente (conservée au Prestige), Commandes de Sommelier, Carnet des 18 Grands Crus (+2 Rubans) et vieillissement direct de vos bouteilles personnalisées dans la Cave (avec édition d’étiquette en direct)",
-   "La Haute Pâtisserie (6e atelier d’Atelier › Créations, dès le niveau 42, grille 3×2) — studio ultra-personnalisable à 7 couches (3 architectures emblématiques ultra-soignées : Entremets Royal, Tarte Haute Couture et Pièce Montée 3 étages, 8 bases, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors, 6 présentoirs) avec chaque modification visible en direct sur le sprite et double vue instantanée « Vitrine » / « En coupe »",
-   "Geste gratuit « Glacer », boucle auto (direct & hors-ligne), Livre de recettes sauvegardées, Commandes de Cérémonie, Carnet illustré du Maître Pâtissier (18 Grands Classiques avec bouton Préparer + suivi des ingrédients travaillés, +2 Rubans) et passerelles complètes vers toute la vallée : Vitrine du Salon (3 gâteaux exposés boostant les Pauses gourmandes), Table d’hôtes (Accord Mets & Vins + Dessert Signature + Accord Dessert & Boisson +25 %), Camping (Souvenirs & Veillée Gourmande), Coffrets Prestige de la Maison et produits phares d’Armand"
+   "Le vignoble du Domaine (dès le niveau 25, aussi depuis Atelier › Cave) : jusqu’à 5 terroirs à planter, Calcaire, Argile, Galets, Altitude et Volcan. Les ceps vieillissent jusqu’aux vignes centenaires, et vous vendangez tôt, à maturité ou tard, selon la météo de l’année",
+   "Vos vins : mariez jusqu’à 3 cépages (raisins de terroir, raisin du verger, cépages du Labo), puis choisissez la vinification et le contenant : inox, chêne, acacia, amphore ou foudre",
+   "Vos bouteilles : 6 formes dont le magnum (×2,25), 5 verres, 6 cires et coiffes, 4 étiquettes, 4 papiers et 7 blasons. Le nom de la cuvée et l’année s’écrivent sur l’étiquette",
+   "Autour du vin : deux dépendances du Domaine (la tonnellerie et l’œnothèque), des commandes de sommelier et un carnet de 18 Grands Crus (+2 rubans). Vos bouteilles vieillissent aussi à la Cave. L’œnothèque est gardée au Prestige",
+   "La pâtisserie (Atelier › Créations, dès le niveau 42) : composez un entremets, une tarte ou une pièce montée avec 8 bases, 11 crèmes, jusqu’à 2 inserts, 5 glaçages en 9 teintes, 2 décors et 6 présentoirs. Le gâteau se regarde en vitrine ou en coupe",
+   "« Glacer » est un geste gratuit pendant la préparation. Vos recettes s’enregistrent et peuvent tourner en boucle, même jeu fermé. S’ajoutent des commandes de cérémonie et un carnet de 18 classiques (+2 rubans)",
+   "Les gâteaux servent partout : 3 en vitrine au Salon, en dessert à la Table d’hôtes (+25 % avec la bonne boisson), au camping, dans les coffrets de la Maison et chez Armand"
   ]
  },
  {
   "v": "1.195",
-  "title": "La Fromagerie d’Artisan : studio SVG sur mesure, claies d’affinage & 18 Grands Classiques",
+  "title": "La fromagerie",
   "date": "3 décembre 2026",
   "items": [
-   "5e atelier de création dans Atelier › Créations (dès le niveau 36) — façonnez vos fromages d’artisan sur mesure avec un studio vectoriel SVG en temps réel : 6 moules sculptés (Grande Meule, Tomme Fermière, Bûche Affineur, Pyramide du Val, Cœur de Vallée, Étoile d’Alpage), 5 supports de présentation (Planche de chêne avec couteau, Ardoise des monts, Feuille de châtaignier, Cloche en verre, Plateau d’or & ruban) et 5 sceaux héraldiques d’artisan",
-   "11 laits des 6 terroirs, 6 croûtes & 20 cœurs de terroir — mariez vos laits réels (vache, chèvre, brebis, bufflonne, alpage, ânesse, chamelle, zébu, renne, yack, sika), vos affinages (croûte fleurie, pâte pressée à yeux, bleu persillé, cendrée au charbon avec ligne de cendre, lavée au vin rouge ou à la bière ambrée) et 20 cœurs (truffe noire, noix, thym, lavande, miel, figue, Espelette, safran, pistache, airelles, yuzu, wasabi…) avec bonus Terroirs croisés (+20 %) et « Meilleur accord » en 1 clic",
-   "Claies d’affinage en bois & Affinage Maître — 2 à 4 claies actives avec mode Boucle automatique (même hors-ligne) et geste gratuit « Retourner » pendant l’affinage (−15 % de temps restant, mention Affinage Maître +25 % de valeur et +1 rang de qualité jusqu’à Diamant)",
-   "Carnet du Maître Fromager (18 Grands Classiques) — chaque classique illustré en SVG dans le Carnet accorde 3★, +30 % de valeur et 5 paliers récompensés (dont +1 Ruban de Prestige à 12/18 et 18/18), tous conservés au Prestige avec vos créations",
-   "Passerelles complètes dans la vallée — servez vos fromages d’artisan en Entrée à la Table d’hôtes (nouvel Accord Fromage & Cuvée +20 % avec un vin de la Cave ou une bière), composez des Coffrets Prestige à la Maison, livrez les commandes fromagères (×1,75 et +1 Renom) et offrez vos plateaux aux villageois"
+   "Un cinquième atelier dans Atelier › Créations (dès le niveau 36) : façonnez vos fromages avec 6 moules, 5 présentations et 5 sceaux",
+   "11 laits, 6 croûtes et 20 cœurs, de la truffe au wasabi. Mélanger les terroirs rapporte +20 %, et « Meilleur accord » compose pour vous avec votre stock",
+   "2 à 4 claies d’affinage, qui peuvent tourner en boucle, même jeu fermé. « Retourner » le fromage est gratuit : 15 % de temps en moins, +25 % de valeur et un rang de qualité de plus",
+   "Un carnet de 18 classiques : chacun vaut 3 étoiles et +30 %. Cinq paliers à réclamer, dont un ruban à 12 et un autre à 18. Le carnet et vos créations sont gardés au Prestige",
+   "Vos fromages se servent en entrée à la Table d’hôtes (+20 % avec un vin ou une bière), entrent dans les coffrets de la Maison, s’offrent aux villageois et ont leurs commandes (×1,75 et +1 renom)"
   ]
  },
  {
   "v": "1.194",
-  "title": "Passe d’Épuration, Finition & Confort",
+  "title": "Finitions et confort",
   "date": "3 décembre 2026",
   "items": [
-   "Correctifs visuels majeurs — réparation de l’affichage « Renom » coupé en deux dans la barre supérieure au niveau 100 (et lisibilité du chiffre sur l’étoile en mode sombre), réparation des noms de prés affichés « undefined » sur certaines sauvegardes dans Animaux › Prés",
-   "Barre Atelier sur une seule ligne & Pêche épurée — les 6 volets de l’Atelier (Production, Comptoir, Cave, Créations, Labo, Maison) tiennent désormais sur une seule rangée équilibrée sur mobile (+52 px libérés sur chaque écran d’atelier), et l’en-tête de la Pêche retire les doublons d’appâts pour ne plus rogner la pilule de canne à droite",
-   "Villageois : Tournée cadeaux en 1 clic — nouveau bouton « Tournée (N) » dans Village › Villageois pour offrir en un geste un cadeau aimé ou adoré à tous les habitants disponibles (priorité aux anniversaires ×3 et produits adorés, respect strict des produits cadenassés au marché), avec filtres regroupés",
-   "Lisibilité & finition globale — noms de bâtiments complets sur la carte du village (« La boutique », « La boulangerie »), contraste nettement renforcé des onglets actifs en mode sombre, associations de prés en bandeau compact sur 1 ligne, bulles de récolte animales mieux placées, badge « Demandé » affiné en Production et en-tête du Champ allégé"
+   "Corrigé : « Renom » ne s’affiche plus coupé en deux au niveau 100, le chiffre de l’étoile se lit en mode sombre, et des prés ne s’appellent plus « undefined »",
+   "Les 6 volets de l’Atelier tiennent sur une seule rangée sur téléphone. À la pêche, les appâts ne sont plus affichés deux fois",
+   "Village › Villageois : le bouton « Tournée » offre d’un geste un cadeau aimé ou adoré à tous les habitants disponibles, d’abord ceux dont c’est l’anniversaire. Il ne touche pas aux produits verrouillés",
+   "Plus lisible : les noms des bâtiments sont entiers sur la carte du village, l’onglet ouvert se voit mieux en mode sombre, et l’en-tête du Champ est plus court"
   ]
  },
  {
   "v": "1.193",
-  "title": "MeuhCG 2.0 : L’Âme d’un vrai TCG (Clash 3-Terrains, Arène Draft & Frame Break 3D)",
+  "title": "MeuhCG : le Clash et l’Arène",
   "date": "3 décembre 2026",
   "items": [
-   "Refonte visuelle des 370 cartes — chaque carte bénéficie désormais d’un vrai décor vectoriel illustré selon sa famille et sa série (Potager, Élevage, Terroir, Horizons, Ateliers, Village, Asie, Profondeurs, Légendes), d’un effet Frame Break 3D sur les Foil/Légendaires/Secrètes et cartes maîtrisées, et de statistiques colorées à lecture immédiate",
-   "Rituel d’ouverture de booster 2.0 — vitrine des 3 cartes phares « À chasser » sur chaque série de booster, révélation en pile 1-par-1 plein cadre avec tranche lumineuse qui teinte selon la rareté de la carte suivante (Saphir, Améthyste, Or, Chroma), bannière d’impact, secousse et arpège sonore dédié sur les Secrètes et God Packs",
-   "Nouveau mode Clash 3-Terrains (4 tours, Énergie 2 → 3 → 4 → 5) — affrontez villageois, campeurs et famille sur 3 terrains parmi 16 aux règles dramatiques (La Forge ×2, Orage Inversé, Grand Banquet, Le Verrou, Foire de la Vallée Révélations ×2…), avec 12 pouvoirs signatures (Élan, Sabotage, Solitaire, Rayonnement, Rempart, Aura Chroma…), ruban d’enchaînements façon combo et tension poker « MEUH ! ×2 » (double la mise jusqu’à ×8) ou « Se coucher » pour sauver sa mise",
-   "Arène Draft quotidienne — 1 ticket gratuit par jour (ou 60 jetons) pour composer un deck éphémère de 8 cartes parmi les 370 du jeu (Légendaires et Secrètes garanties !) et viser 5 victoires avant 2 défaites pour décrocher jusqu’au Coffre de Champion (+220 jetons, +150 poussière, +1 Booster Doré et +90 pts Ligue)",
-   "Maîtrise des cartes (conservée au Prestige) — chaque victoire avec une carte fait progresser sa Maîtrise en 4 paliers visuels et ludiques (Cadre 3D, Frame Break 3D, Holo Prismatique et Sceau d’Or +1 Puissance en Clash), consultables dans le zoom 3D"
+   "Les 370 cartes ont un décor dessiné selon leur famille et leur série. Sur les plus rares et les mieux maîtrisées, le dessin sort du cadre",
+   "Ouvrir un booster : 3 cartes à chasser sont montrées pour chaque série, puis les cartes se retournent une à une. La couleur de la tranche annonce la rareté de la suivante",
+   "Nouveau mode Clash : 4 tours sur 3 terrains, tirés parmi 16 avec chacun sa règle, et 12 pouvoirs de cartes. « MEUH ! » double la mise, jusqu’à ×8, et « Se coucher » permet de limiter la perte",
+   "Nouvelle Arène : une partie gratuite par jour (ou 60 jetons). Composez un paquet de 8 cartes parmi les 370 et visez 5 victoires avant 2 défaites, pour gagner jusqu’à 220 jetons, 150 poussières, un booster doré et 90 points de Ligue",
+   "La maîtrise : gagner avec une carte la fait progresser sur 4 paliers. Le dernier donne +1 de puissance en Clash. Elle est gardée au Prestige"
   ]
  },
  {
   "v": "1.192",
-  "title": "La Table d’hôtes : menus gastronomiques, accords & 5 Toques",
+  "title": "La Table d’hôtes",
   "date": "3 décembre 2026",
   "items": [
-   "Nouvel onglet « Table » dans Atelier › Comptoir (dès le niveau 38) — séparation claire entre Le Salon (boissons rapides au comptoir) et La Table d’hôtes (vrais repas gastronomiques complets servis à table aux villageois)",
-   "Composer un menu complet en 5 choix (1 unité consommée par plat) — Entrée, Plat principal, Dessert (pâtisseries, glaces ou boîte de Confiserie maison), Accord boisson optionnel (bouteille affinée de la Cave, cuvée de Brasserie ou boisson du Comptoir/terroir) et Touche d’Épicerie fine optionnelle, avec le bouton « Meilleur accord » en 1 clic",
-   "Note gastronomique de 1 à 5 Toques & Accords — cumulez 3 ateliers variés (+25 %), Accord Terroir (+30 %) ou Tour des Terroirs (+35 %), Accord Cave/Brasserie (+20 % à +67 %), Touche d’Épicerie (+20 % à +35 %), Thème gastronomique du jour (6 thèmes adaptés à vos contrées ouvertes, ×1,45 à ×1,55) et Souhait de l’Invité d’honneur (×1,35 à ×1,4 et +1 Renom)",
-   "Services en direct et hors-ligne — jusqu’à 3 services par jour (4 avec la dépendance du Domaine « La table d’hôtes » niv. 2+) pour des tablées de 3 à 7 convives : gros gains ajustés au standing, +4 à +10 amitié à toute la tablée et +1 à +3 Renom du domaine",
-   "Le Livre d’Or & les 5 Toques (conservés au Prestige) — 5 paliers permanents réclamables offrant +10 % à +50 % de gains permanents à la Table, pièces, Renom et +1 Ruban de Prestige à la 4e Toque, plus synergie directe avec la dépendance du Domaine « La table d’hôtes » (+15 % à +50 % paiement, −10 % à −30 % durée et +1 convive)"
+   "Un nouvel onglet « Table » dans Atelier › Comptoir (dès le niveau 38) : le Salon garde les boissons rapides, la Table sert de vrais repas aux villageois",
+   "Un menu se compose d’une entrée, d’un plat et d’un dessert. Vous pouvez y ajouter une boisson et une touche d’épicerie. « Meilleur accord » choisit pour vous",
+   "Chaque menu reçoit de 1 à 5 toques. Ce qui rapporte : varier les ateliers (+25 %), suivre un terroir (+30 %) ou les croiser (+35 %), bien choisir la boisson (+20 à +67 %) et l’épice (+20 à +35 %), respecter le thème du jour et le souhait de l’invité d’honneur",
+   "Jusqu’à 3 services par jour, pour 3 à 7 convives, même jeu fermé. Chaque service rapporte des pièces, 4 à 10 points d’amitié et 1 à 3 points de renom. La dépendance « La table d’hôtes » du Domaine ajoute un quatrième service, paie mieux et va plus vite",
+   "Le Livre d’or : 5 paliers à réclamer, de +10 à +50 % de gains à la Table, avec un ruban au quatrième. Il est gardé au Prestige"
   ]
  },
  {

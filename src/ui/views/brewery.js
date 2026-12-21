@@ -285,7 +285,7 @@ function brewGuideHtml(kind) {
             <div class="bg-sec"><b>${secTitle} (${nFound}/${list.length})</b><ul class="bg-cls">${list
                 .map(c => {
                     const ok = found(c);
-                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${cap(c.name)}</b> — <small>${ok ? c.text : CLASSIC_HINTS[c.id] || 'À découvrir en brassant'}</small></li>`;
+                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${cap(c.name)}</b> · <small>${ok ? c.text : CLASSIC_HINTS[c.id] || 'À découvrir en brassant'}</small></li>`;
                 })
                 .join('')}</ul></div>
         </div></details>`;
@@ -739,7 +739,7 @@ export function setupBrewery() {
         collectAllVats: el => state.brew.vats.forEach((v, i) => G.vatReady(v) && G.collectVat(i, el)),
         sellBeer: (el, d) => G.sellBeer(d.id, +d.n, el),
         delBeer: (el, d) => {
-            if (!confirmTap('delBeer' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            if (!confirmTap('delBeer' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             G.deleteBeer(d.id);
         },
         claimBeerBook: el => G.claimBeerBook(el),

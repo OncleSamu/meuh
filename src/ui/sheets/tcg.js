@@ -473,7 +473,7 @@ function renderDuelArena(T) {
         .join('');
 
     const tourneyBanner = D.tourney
-        ? `<div class="tcg-tourney-banner">${ti(['ui', 'trophy'], 'tcg-ico xs')} <b>Tournoi de la Vallée · Match ${(D.tourney.stage || 0) + 1}/3</b> — ${esc(D.tourney.ruleName)}</div>`
+        ? `<div class="tcg-tourney-banner">${ti(['ui', 'trophy'], 'tcg-ico xs')} <b>Tournoi de la Vallée · Match ${(D.tourney.stage || 0) + 1}/3</b> · ${esc(D.tourney.ruleName)}</div>`
         : '';
 
     let clashHtml = '';
@@ -487,7 +487,7 @@ function renderDuelArena(T) {
             ? `<div class="tcg-clash-notes">${D.last.notes.map(n => `<span>${ti(['ui', 'sparkle'], 'tcg-ico xs')} ${esc(n)}</span>`).join('')}</div>`
             : '';
         clashHtml = `<div class="tcg-clash ${D.last.outcome}">
-            <div class="tcg-clash-head">Manche ${D.last.round}${D.last.pts === 2 ? ' <span class="tcg-dbl-mini">×2</span>' : ''}${D.last.inverted ? ' <span class="tcg-inv-mini">INVERSÉE</span>' : ''} · ${ti(D.last.stat.icon, 'tcg-ico xs')} ${D.last.stat.name} — <b>${txt}</b></div>
+            <div class="tcg-clash-head">Manche ${D.last.round}${D.last.pts === 2 ? ' <span class="tcg-dbl-mini">×2</span>' : ''}${D.last.inverted ? ' <span class="tcg-inv-mini">INVERSÉE</span>' : ''} · ${ti(D.last.stat.icon, 'tcg-ico xs')} ${D.last.stat.name} · <b>${txt}</b></div>
             <div class="tcg-clash-cards">
                 <div class="tcg-clash-side">
                     <small>Vous · <b>${D.last.pVal}</b></small>
@@ -526,7 +526,7 @@ function renderDuelArena(T) {
             if (D.firstWinPack) rewLine += ` &amp; <b>+1 ${ICO_PACK()} Booster gratuit (1re victoire !)</b>`;
         }
         if (D.leagueGain > 0) {
-            rewLine += ` · <span class="tcg-lg-gain">+${D.leagueGain} pts Ligue${D.leagueUp ? ` — Promotion : ${esc(D.leagueUp)} !` : ''}</span>`;
+            rewLine += ` · <span class="tcg-lg-gain">+${D.leagueGain} pts Ligue${D.leagueUp ? ` · Promotion : ${esc(D.leagueUp)} !` : ''}</span>`;
         }
         const actionsHtml = D.tourneyChamp
             ? `<button type="button" class="btn gold sm" data-act="tcgEndDuel">${ti(['ui', 'trophy'])} Retour aux duels</button>`

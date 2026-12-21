@@ -111,7 +111,7 @@ function basketCard() {
     if (G.basketResultReady()) {
         const pz = G.basketPrize(last.rank);
         body = `<div class="card-sub">Résultat du dernier concours (${ITEMS[last.id].name.toLowerCase()}) : ${last.rank}${last.rank === 1 ? 'ère' : 'e'} place sur 5, ${last.score} points.</div>
-            <div class="row-btns">${btn(pz.coins ? `Récupérer ${fmt(pz.coins)}${ico(['ui', 'coin'])}${pz.rubans ? ` + ${pz.rubans} ruban${pz.rubans > 1 ? 's' : ''}` : ''}` : 'Récupérer', { act: 'claimBasket', kind: 'green', size: 'sm' })}</div>`;
+            <div class="row-btns">${btn(pz.coins ? `Récupérer ${fmt(pz.coins)}${ico(['ui', 'coin'])}${pz.rubans ? ` + ${pz.rubans} ruban${pz.rubans > 1 ? 's' : ''}` : ''}` : 'Récupérer', { act: 'claimBasket', kind: 'gold', size: 'sm' })}</div>`;
     } else if (c) {
         const rivals = G.basketRivals(c),
             rk = G.basketRank(c);

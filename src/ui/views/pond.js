@@ -140,7 +140,7 @@ function rodCard() {
     const zone = ph === 'reel' ? `left:${(G.zoneCenter() - f.width / 2) * 100}%;width:${f.width * 100}%` : '';
     return `<div class="card nature-card pond-card">
         <div class="nature-head">${ico(['ui', 'rod'])}<div class="card-main"><div class="card-title">${SPOTS[p.spot].name}</div><div class="card-sub pond-msg">${msg}</div></div>${ph === 'idle' ? btn('?', { act: 'open', data: { sheet: 'guide', page: 'pond' }, size: 'sm', kind: 'ghost', title: 'Comment on pêche ?' }) : ''}</div>
-        <div class="catch-row">${table.map(r => `<span class="catch${r.boosted ? ' boost' : ''}" title="${fname(r.id)}">${ico(['item', r.id])}<b>${r.pct}%</b></span>`).join('') || '<span class="card-sub">Rien ne mord ici en ce moment.</span>'}</div>
+        <div class="catch-row">${table.map(r => `<span class="catch${r.boosted ? ' boost' : ''}" title="${fname(r.id)}">${ico(['item', r.id])}<b>${r.pct}\u00a0%</b></span>`).join('') || '<span class="card-sub">Rien ne mord ici en ce moment.</span>'}</div>
         <div class="pond spot-${p.spot}" id="pond" data-phase="${ph}" data-anchor="pond"><div class="ripple r1"></div><div class="ripple r2"></div><div class="lily l1"></div><div class="lily l2"></div><div class="bobber"><span class="excl">!</span></div></div>
         ${ph === 'reel' ? fightBar(f) : ''}
         <div class="reel"${ph === 'reel' ? '' : ' hidden'}><div class="reel-zone" id="reel-zone" style="${zone}"></div><div class="reel-cursor" id="reel-cursor"></div></div>
@@ -225,7 +225,7 @@ function vivierCard() {
             if (!s || !s.id)
                 return `<div class="viv-slot empty">${ico(['ui', 'vivier'])}<div class="viv-main"><b>Bassin ${i + 1} · vide</b><small>Place un poisson de la grange pour l’élever.</small></div>${btn('Choisir', { act: 'vivierOpenPick', data: { i }, kind: 'blue', size: 'sm' })}</div>`;
             const isReady = G.vivierReady(s);
-            return `<div class="viv-slot${isReady ? ' ready' : ''}">${ico(['item', s.id])}<div class="viv-main"><b>${fname(s.id)}</b><small>${isReady ? 'Prêt à récolter !' : `Prochaine récolte dans ${timer(s.start + cycle)}`}</small></div><div class="viv-acts">${isReady ? btn('Récolter', { act: 'vivierHarvest', data: { i }, kind: 'gold', size: 'sm' }) : ''}${btn('Vider', { act: 'vivierRemove', data: { i }, size: 'sm', kind: 'ghost' })}</div></div>`;
+            return `<div class="viv-slot${isReady ? ' ready' : ''}">${ico(['item', s.id])}<div class="viv-main"><b>${fname(s.id)}</b><small>${isReady ? 'Prêt à récolter !' : `Prochaine récolte dans ${timer(s.start + cycle)}`}</small></div><div class="viv-acts">${isReady ? btn('Récolter', { act: 'vivierHarvest', data: { i }, kind: 'green', size: 'sm' }) : ''}${btn('Vider', { act: 'vivierRemove', data: { i }, size: 'sm', kind: 'ghost' })}</div></div>`;
         })
         .join('');
     const nextCost = v.slots.length < VIVIER.maxSlots ? VIVIER.slotCosts[v.slots.length] : null;
@@ -238,7 +238,7 @@ function vivierCard() {
         : `<div class="trap buy">${ico(['ui', 'vivier'])}<span><b>${A.name}</b>${state.level < A.lvl ? ` (niv. ${A.lvl})` : ''} · ${A.desc}</span>${btn(costChips(A.cost), { act: 'vivierBuyAerator', kind: state.level >= A.lvl && canPay(A.cost) ? 'green' : '', size: 'sm', disabled: state.level < A.lvl })}</div>`;
     return `<div class="card vivier-card"><div class="nature-head">${ico(['ui', 'vivier'])}<div class="card-main"><div class="card-title">Le Vivier d’élevage</div>
         <div class="card-sub">Dépose un poisson attrapé à la canne : il se multiplie toutes les ${v.aerator ? '3 h' : '4 h'} (même jeu fermé), avec chance de caviar sur l’esturgeon.</div></div>
-        ${ready > 1 ? btn('Tout récolter', { act: 'vivierHarvestAll', kind: 'gold', size: 'sm' }) : ''}</div>
+        ${ready > 1 ? btn('Tout récolter', { act: 'vivierHarvestAll', kind: 'green', size: 'sm' }) : ''}</div>
         <div class="viv-list">${slotsHtml}</div>${buySlotRow}${aeratorRow}</div>`;
 }
 

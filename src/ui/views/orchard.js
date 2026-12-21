@@ -295,7 +295,7 @@ export function setupOrchard() {
                 t = treeAt(z, +d.k);
             if (!t) return;
             // un arbre vivant ne s'abat qu'au second appui
-            if (G.treeStage(t) !== 'dead' && !confirmTap('fell' + z + d.k, el, 'Toucher encore pour confirmer')) return QUIET;
+            if (G.treeStage(t) !== 'dead' && !confirmTap('fell' + z + d.k, el, 'Touchez encore pour confirmer')) return QUIET;
             if (G.fellTree(+d.k, anchorEl(anchorOf(z, d.k)) || el, z)) closeSheet('tree');
         },
     });

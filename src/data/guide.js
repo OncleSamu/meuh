@@ -988,7 +988,7 @@ export const GUIDE_PAGES = [
             {
                 h: `Le Comice agricole 2.0 (niveau ${COMICE.lvl}, Animaux › Comice)`,
                 b: [
-                    'Concours express quotidiens : 3 épreuves par jour à jugement immédiat (Lignée d’élite, Concours d’élégance, Prix de complicité, Grand prix d’allure) pour gagner tout de suite pièces, réputation et Cocardes — une 1re place à ≥ 75/100 décerne même la plaque « Primée » !',
+                    'Concours express quotidiens : 3 épreuves par jour à jugement immédiat (Lignée d’élite, Concours d’élégance, Prix de complicité, Grand prix d’allure) pour gagner tout de suite pièces, réputation et cocardes : une 1re place à ≥ 75/100 décerne même la plaque « Primée » !',
                     `Grand Comice de la semaine : ${COMICE.cats} catégories (${COMICE.cats + 1} avec le grand hall) face aux 4 fermes voisines. Préparez vos bêtes avec le Brossage, la Parade du Jury (+10 pts bonus) et une Préparation tactique (+6 pts ciblés, amplifiés ×1,5 si c’est le critère préféré du jury).`,
                     'Pouvoirs permanents d’une bête Primée : +25 % vitesse de production, +18 % chances d’élever la qualité de ses produits (jusqu’à Diamant), Aura de championne (+10 % vitesse aux autres bêtes du même pré, jusqu’à +30 %), lignée d’élite sur ses petits (+1 trait garanti et +25 % chances de robe rare) et prix doublé à la foire.',
                     'Boutique des Cocardes : échangez vos Cocardes contre du Foin d’or (+35 % vitesse sur tous les prés 4 h), une Friandise royale (+1 cœur instantané), un Élixir de lignée (naissance sans régression + robe rare garantie), un Booster MeuhCG ou une bête de lignée championne.',
@@ -1512,7 +1512,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le saké artisanal',
                 b: [
-                    'Choisissez « Saké » dès l’ouverture de la brasserie (le riz se cultive dès le niveau 24) : quatre styles sans houblon — Junmai pur riz, Daiginjo poli, Nigori voilé et Koshu ambré — et jusqu’à 3 ingrédients libres.',
+                    'Choisissez « Saké » dès l’ouverture de la brasserie (le riz se cultive dès le niveau 24) : quatre styles sans houblon (Junmai pur riz, Daiginjo poli, Nigori voilé et Koshu ambré) et jusqu’à 3 ingrédients libres.',
                     'Les 5 grands classiques du maître saké donnent +1★ : Umeshu (prune ume ou quetsche), Yuzushu (yuzu ou agrumes), Saké de cerisier (cerise, pêche ou hibiscus), Saké zen (thé, gingembre ou menthe) et Saké impérial (lotus, nashi, longane ou litchi).',
                     'Servi en carafe tokkuri en céramique émaillée, il a ses propres commandes, participe au concours saisonnier et vieillit en fût à la cave.',
                 ],
@@ -2529,7 +2529,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'meuhcg'],
         lvl: 1,
         go: 'sheet:tcg',
-        intro: `${TCG_CARDS.length} cartes en ${TCG_SET_IDS.length} séries, Pioche Miracle, Météo de duel et Ligue — 100 % indépendant de l’économie de la ferme.`,
+        intro: `${TCG_CARDS.length} cartes en ${TCG_SET_IDS.length} séries, Pioche Miracle, Météo de duel et Ligue. Le jeu de cartes ne touche pas à l’économie de la ferme.`,
         facts: [
             { icon: ['ui', 'tcgPack'], v: `${TCG_CARDS.length} cartes`, l: '10 séries + Doré' },
             { icon: ['ui', 'star'], v: `${TCG_DECK_BUDGET} ★ max`, l: '5 cartes · 3 decks' },
@@ -2906,7 +2906,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Studio 7 couches & Vue En coupe',
                 b: [
-                    'Combinez 3 architectures emblématiques (Entremets Royal, Tarte Haute Couture et Pièce montée 3 étages au niv. 50), 8 bases biscuits, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors et 6 présentoirs — chaque modification est immédiatement visible sur le sprite.',
+                    'Combinez 3 architectures (Entremets Royal, Tarte Haute Couture et Pièce montée 3 étages au niv. 50), 8 bases biscuits, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors et 6 présentoirs. Chaque choix se voit aussitôt sur le gâteau.',
                     'Basculez entre « Vitrine » et « En coupe » pour admirer vos strates internes en temps réel et viser un équilibre parfait sur 4 textures (Croquant, Fondant, Fraîcheur, Intensité).',
                 ],
             },

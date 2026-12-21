@@ -167,11 +167,11 @@ export function renderClashArena(T, selectedHandIdx) {
                       </button>`;
                   })
                   .join('')
-            : '<div class="tc2-hand-empty">Plus aucune carte en main ce tour — valide la résolution !</div>';
+            : '<div class="tc2-hand-empty">Plus aucune carte en main ce tour : validez la résolution !</div>';
 
         const selHint = selCard
             ? `<div class="tc2-sel-hint">
-                  <b>${esc(selCard.name)}</b> (${selStats.energy} Énergie · ${selStats.power} Puissance) — <span>${esc(selStats.ability.desc)}</span>
+                  <b>${esc(selCard.name)}</b> (${selStats.energy} Énergie · ${selStats.power} Puissance) · <span>${esc(selStats.ability.desc)}</span>
                   ${canDropSelected ? '<em>Touchez un terrain illuminé pour poser !</em>' : '<em class="warn">Énergie insuffisante ce tour.</em>'}
                </div>`
             : `<div class="tc2-sel-hint muted">Touchez une carte de votre main puis choisissez un terrain (${C.staged.length} posée${C.staged.length > 1 ? 's' : ''} ce tour).</div>`;

@@ -316,7 +316,7 @@ export function fromagePreview(draftOverride = null) {
         stars = Math.min(3, stars + 1);
         reasons.push(`Garniture : ${heart.name}`);
     }
-    if (!reasons.length) reasons.push('Pur lait traditionnel — ajoutez un cœur ou une croûte lavée pour enrichir !');
+    if (!reasons.length) reasons.push('Pur lait traditionnel : ajoutez un cœur ou une croûte lavée pour enrichir !');
 
     let raw = 0;
     for (const [id, n] of Object.entries(cost)) {

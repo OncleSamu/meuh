@@ -39,7 +39,7 @@ export const CONF_KINDS = {
         baseTime: 420, // 7 min + 2 min par ingrédient
         perIng: 120,
         miniName: 'La Coupe au Ciseau',
-        miniDesc: 'Tranche le ruban de sucre coloré pile sur les 6 repères en losange pour des berlingots parfaits !',
+        miniDesc: 'Tranchez le ruban de sucre coloré pile sur les 6 repères en losange pour des berlingots parfaits !',
         shapes: ['berlingot', 'sucette', 'pastille'],
         col: '#d9486b',
     },
@@ -52,7 +52,7 @@ export const CONF_KINDS = {
         baseTime: 540, // 9 min + 2 min 30 par ingrédient
         perIng: 150,
         miniName: 'Le Montage en Neige',
-        miniDesc: 'Fouette en cadence pour monter les blancs en neige ferme pendant que le miel chaud coule !',
+        miniDesc: 'Fouettez en cadence pour monter les blancs en neige ferme pendant que le miel chaud coule !',
         shapes: ['nougat', 'calisson', 'bouchee'],
         col: '#d8b46c',
     },
