@@ -522,3 +522,11 @@
     color: #2f6b24;
 }
 
+
+/* 1.202 : les places libres sur une ligne */
+.brew-vat.free-line {
+    padding: 5px 10px;
+}
+.brew-vat.free-line:only-child {
+    grid-column: 1 / -1;
+}

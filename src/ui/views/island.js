@@ -131,7 +131,7 @@ export function renderIsland(el) {
                         plots.findIndex(x => !x.open),
                     ),
                 )
-                .join('')}</div></div>`,
+                .join('')}</div><div class="field-night"></div></div>`,
         ],
         ['h2', section('Le verger des îles', `<small class="o-count small">${G.treeCountText('island')}</small>`)],
         [

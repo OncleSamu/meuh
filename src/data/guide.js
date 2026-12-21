@@ -835,7 +835,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'firefly'],
         lvl: 11,
         go: 'farm/field',
-        intro: 'De 20 h à 6 h du jeu, le champ s’assombrit et la nuit réserve de petites surprises.',
+        intro: 'De 20 h à 6 h du jeu, la ferme s’assombrit et la nuit réserve de petites surprises.',
         secs: [
             { h: 'Durée', t: 'La nuit dure environ 2 minutes réelles.' },
             {

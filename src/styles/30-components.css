@@ -1096,3 +1096,9 @@ body {
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
+
+/* 1.202 : le repère invisible du haut d'une liste dont les pages sont en bas */
+.pg-mark {
+    position: absolute;
+    scroll-margin-top: 12px;
+}

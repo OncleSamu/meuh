@@ -649,9 +649,9 @@ export function renderPatisserie(el) {
 
     blocks(el, [
         ['tabs', T.html],
-        ['head', head],
         ['slots', t === 'make' ? slotsHtml() : ''],
         ['compose', t === 'make' ? composerHtml() : ''],
+        ['head', head],
         ['hint', t === 'make' ? hint('Astuce : pendant le dressage, touchez « Glacer » (gratuit) pour −15 % de temps, +25 % de valeur et +1 qualité ! Basculez sur « En coupe » pour admirer vos strates internes.') : ''],
         ['stockSearch', t === 'vitrine' && count > 4 ? listBar('patisseries', { search: 'Chercher une pâtisserie, une base ou une crème' }) : ''],
         ['vitrine', t === 'vitrine' ? vitrineHtml() : ''],
