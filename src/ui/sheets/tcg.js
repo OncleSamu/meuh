@@ -384,10 +384,10 @@ function renderBoostersTab(T) {
         const prog = s.allSeries ? { have: G.tcgOwnedCount(), total: TCG_CARDS.length } : G.tcgSeriesProgress(sid);
         const pct = Math.round((prog.have / prog.total) * 100);
         const btnLabel = freeGold
-            ? `${ICO_PACK()} Ouvrir (gratuit · ${T.freeGoldPacks})`
+            ? 'Ouvrir'
             : free
-              ? `${ICO_PACK()} Ouvrir (gratuit · ${T.freePacks})`
-              : `Ouvrir · ${s.cost} ${ICO_TOK()}`;
+              ? 'Ouvrir'
+              : `${s.cost} ${ICO_TOK()}`;
         const chases = tcgSeriesChaseCards(sid)
             .map(ch => {
                 const owned = (T.cards[ch.id] || 0) > 0;
@@ -398,20 +398,19 @@ function renderBoostersTab(T) {
                 </span>`;
             })
             .join('');
-        return `<div class="tcg-pack-card" style="--pc1:${s.col};--pc2:${s.col2}">
+        return `<div class="tcg-pack-card flat" title="${esc(s.desc)}" style="--pc1:${s.col};--pc2:${s.col2}">
             <div class="tcg-pack-mini">
                 <span class="tcg-pack-shine"></span>
                 ${art(s.icon[0], s.icon[1])}
             </div>
             <div class="tcg-pack-info">
                 <div class="tcg-pack-name">${esc(s.name)}</div>
-                <div class="tcg-pack-desc">${esc(s.desc)}</div>
-                <div class="tc2-chase-row"><small>À chasser :</small>${chases}</div>
                 <div class="tcg-prog-row"><div class="tcg-prog"><i style="width:${pct}%"></i></div><span>${prog.have}/${prog.total}</span></div>
-                <button type="button" class="btn sm ${free || freeGold ? 'green' : can ? 'gold' : ''}" data-act="tcgOpenPack" data-s="${sid}" ${can ? '' : 'disabled'}>
-                    ${btnLabel}
-                </button>
+                <div class="tc2-chase-row">${chases}</div>
             </div>
+            <button type="button" class="btn sm ${free || freeGold ? 'green' : can ? 'gold' : ''}" data-act="tcgOpenPack" data-s="${sid}" ${can ? '' : 'disabled'} title="${free || freeGold ? 'Ouvrir un booster gratuit' : 'Acheter et ouvrir un booster'}">
+                ${btnLabel}
+            </button>
         </div>`;
     }).join('');
 

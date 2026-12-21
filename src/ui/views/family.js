@@ -11,7 +11,8 @@ import { renameBtn } from '../sheets/rename.js';
 import * as G from '../../systems/index.js';
 import { actions, blocks, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, timer, hearts, costRow, section, hint, empty } from '../kit.js';
+import { btn, bar, timer, hearts, costRow, section, hint, empty, dot } from '../kit.js';
+import { foldCard } from '../fold.js';
 import { innerTabs } from '../innertabs.js';
 import { defineView, ui } from '../app.js';
 
@@ -157,14 +158,17 @@ function heartTab() {
 
 // ---------------- le foyer ----------------
 function foyerTab() {
+    const done = FOYER.filter(r => !G.roomNext(r.id));
     return `${hint('Le foyer s’agrandit pièce par pièce. Chaque pièce a son effet, et quelques-unes sont nécessaires : la chambre des époux avant la noce.')}
-    ${FOYER.map(r => {
-        const l = G.roomLvl(r.id);
-        const nx = G.roomNext(r.id);
-        const cur = l ? r.lv[l - 1].fx : 'Pas encore construite';
-        return `<div class="card fm-room${l ? ' built' : ''}"><div class="card-head">${ico(r.icon, 'ico big')}<div class="card-main"><div class="card-title">${r.name}${r.lv.length > 1 ? ` <small>${l}/${r.lv.length}</small>` : ''}</div><div class="card-sub">${r.desc}</div><div class="card-sub"><b>${cur}</b></div></div></div>
-            ${nx ? `<div class="fm-next"><small>${l ? 'Agrandir' : 'Construire'} : ${nx.fx}</small>${costRow(G.costParts(nx.cost))}${btn(l ? 'Agrandir' : 'Construire', { act: 'fmRoom', data: { id: r.id }, kind: 'green', size: 'sm', disabled: !G.roomCan(r.id) })}</div>` : '<p class="card-sub fm-done">Terminée</p>'}</div>`;
-    }).join('')}
+    ${FOYER.filter(r => G.roomNext(r.id))
+        .map(r => {
+            const l = G.roomLvl(r.id);
+            const nx = G.roomNext(r.id);
+            return `<div class="card fm-room${l ? ' built' : ''}"><div class="card-head">${ico(r.icon, 'ico big')}<div class="card-main"><div class="card-title">${r.name}${r.lv.length > 1 ? ` <small>${l}/${r.lv.length}</small>` : ''}</div><div class="card-sub">${r.desc}</div>${l ? `<div class="card-sub"><b>${r.lv[l - 1].fx}</b></div>` : ''}</div></div>
+            <div class="fm-next"><small>${l ? 'Ensuite' : 'Effet'} : ${nx.fx}</small>${costRow(G.costParts(nx.cost))}${btn(l ? 'Agrandir' : 'Construire', { act: 'fmRoom', data: { id: r.id }, kind: 'green', size: 'sm', disabled: !G.roomCan(r.id) })}</div></div>`;
+        })
+        .join('')}
+    ${done.length ? `${section(`Pièces terminées (${done.length})`)}<div class="card cl-list">${done.map(r => `<div class="cl-row"><span class="cl-art">${ico(r.icon, 'ico big')}</span><div class="cl-txt"><b>${r.name}</b><small>${r.lv[r.lv.length - 1].fx}</small></div>${ico(['ui', 'check'])}</div>`).join('')}</div>` : ''}
     <p class="card-sub center fair-foot">Déjà investi dans le foyer : ${fmt(G.foyerSpent())}${COIN()}</p>`;
 }
 
@@ -317,9 +321,26 @@ function legacyCard() {
     const left = G.legacyLeft();
     const heirs = G.heirs();
     const conf = ui.sel.fmLegate;
-    return `<div class="card fm-legacy"><div class="card-head">${ico(['ui', 'fmHome'], 'ico big')}<div class="card-main"><div class="card-title">La transmission · génération ${G.generation()}</div>
-        <div class="card-sub">Léguez la ferme à un enfant adulte qui a choisi son métier : vous devenez lui ou elle. Rien ne repart de zéro : la ferme, les pièces d’or et le niveau restent. Vous et votre conjoint prenez votre retraite au village, et les anciens donnent +${Math.round(G.LEGACY.xp * 100)} % d’expérience aux commandes, à chaque génération.</div></div></div>
-        ${left ? `<p class="card-sub center">Possible dans ${timer(Date.now() + left)}</p>` : heirs.length ? `<div class="fm-matches">${heirs.map(k => `<button class="fm-suitor${conf === k.id ? ' on' : ''}" data-act="fmLegate" data-id="${k.id}">${portrait(k.look)}<b>${esc(k.name)}</b><small>${conf === k.id ? 'Touchez encore pour confirmer' : METIERS[k.metier].name}</small></button>`).join('')}</div>` : '<p class="card-sub center">Un enfant adulte doit d’abord choisir son métier.</p>'}</div>`;
+    return foldCard(
+        'fmLegacy',
+        ['ui', 'fmHome'],
+        'La transmission',
+        `Génération ${G.generation()}`,
+        `<div class="card-sub">Léguez la ferme à un enfant adulte qui a choisi son métier : vous devenez lui ou elle. Rien ne repart de zéro : la ferme, les pièces d’or et le niveau restent. Vous et votre conjoint prenez votre retraite au village, et les anciens donnent +${Math.round(G.LEGACY.xp * 100)} % d’expérience aux commandes, à chaque génération.</div>
+        ${left ? `<p class="card-sub center">Possible dans ${timer(Date.now() + left)}</p>` : heirs.length ? `<div class="fm-matches">${heirs.map(k => `<button class="fm-suitor${conf === k.id ? ' on' : ''}" data-act="fmLegate" data-id="${k.id}">${portrait(k.look)}<b>${esc(k.name)}</b><small>${conf === k.id ? 'Touchez encore pour confirmer' : METIERS[k.metier].name}</small></button>`).join('')}</div>` : '<p class="card-sub center">Un enfant adulte doit d’abord choisir son métier.</p>'}`,
+    );
+}
+// 1.207 : un enfant à la fois ; les portraits du haut passent de l'un à l'autre, avec une pastille quand l'un attend quelque chose
+const kidCur = list => list.find(k => k.id === ui.sel.fmKid) || list.find(k => G.kidReady(k)) || list[0];
+function kidPick(list) {
+    if (list.length < 2) return '';
+    const cur = kidCur(list);
+    return `<div class="fm-picks n${list.length}" role="tablist">${list
+        .map(
+            k =>
+                `<button class="fm-pick${k === cur ? ' on' : ''}" role="tab" aria-selected="${k === cur}" data-act="fmPick" data-id="${k.id}">${portrait(kidPic(k), 'sm')}<span><b>${esc(k.name)}</b><small>${G.stageName(k)}</small></span>${dot(G.kidReady(k))}</button>`,
+        )
+        .join('')}</div>`;
 }
 function kidsTab() {
     const F = G.ensureFamily();
@@ -341,7 +362,7 @@ function kidsTab() {
             }</div></div>${btn('Un bébé', { act: 'fmExpect', kind: 'gold', size: 'sm', disabled: !G.canExpect() })}</div>`
           : '';
     const foot = `<div class="fm-acts">${btn(mClaim ? `Album de famille (${mClaim})` : 'Album de famille', { act: 'open', data: { sheet: 'famAlbum' }, kind: mClaim ? 'gold' : '', size: 'sm', icon: ['ui', 'book'] })}${F.kids.length || (F.elders || []).length ? btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, kind: 'gold', size: 'sm', icon: ['ui', 'fmHome'] }) : ''}</div>`;
-    return `${careBar}${head}${F.kids.map(kidCard).join('')}${legacyCard()}${foot}
+    return `${careBar}${head}${kidPick(F.kids)}${F.kids.length ? kidCard(kidCur(F.kids)) : ''}${legacyCard()}${foot}
         ${F.kids.length ? hint(`Le bonheur baisse chaque jour : au-dessous de ${KIDS.joy.keep} %, un enfant grandit deux fois moins vite et aide moitié moins. Chaque soin donne du bonheur et fait grandir un peu.`) : ''}`;
 }
 
@@ -379,6 +400,7 @@ export function setupFamily() {
         fmRoom: (el, d) => G.buildRoom(d.id, el),
         fmExpect: () => G.expect(),
         fmCare: (el, d) => G.careKid(d.id, d.c, el),
+        fmPick: (el, d) => (ui.sel.fmKid = d.id),
         fmFind: (el, d) => G.kidFind(d.id, el),
         fmTask: (el, d) => G.setTask(d.id, d.t),
         fmGift: (el, d) => G.giveKidGift(d.id, el),

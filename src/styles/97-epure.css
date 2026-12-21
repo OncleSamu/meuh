@@ -1,0 +1,192 @@
+/* 1.207 : écrans raccourcis. Une ligne par élément, un sujet à la fois. */
+
+/* le chantier de la ferme */
+.up-list {
+    padding: 2px 10px;
+}
+.up-line {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 56px;
+    padding: 7px 0;
+    border-top: 1.5px dashed rgba(138, 92, 36, 0.24);
+}
+.up-line:first-child {
+    border-top: 0;
+}
+.up-line > .ico.big {
+    width: 38px;
+    height: 38px;
+    flex: none;
+}
+.up-line .card-main b {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    font-size: 0.88rem;
+}
+.up-line .card-main small {
+    display: block;
+    font-size: 0.74rem;
+    line-height: 1.25;
+    color: var(--ink-soft);
+}
+.up-line .btn {
+    flex: none;
+    max-width: 45%;
+}
+.up-line .cost {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1px 6px;
+}
+.up-line .cost .ico {
+    width: 14px;
+    height: 14px;
+}
+
+/* les nasses regroupées */
+.trap > span > b,
+.trap > span > small {
+    display: block;
+}
+.trap > span > small {
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+}
+
+/* la famille : un enfant à la fois */
+.fm-picks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.fm-pick {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 52px;
+    padding: 5px 6px;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    background: var(--paper-l);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.fm-pick.on {
+    background: var(--gold);
+}
+.fm-pick .avatar {
+    flex: none;
+}
+.fm-pick > span:not(.dot):not(.avatar) {
+    min-width: 0;
+}
+.fm-pick b,
+.fm-pick small {
+    display: block;
+    line-height: 1.15;
+}
+.fm-pick b {
+    font-size: 0.84rem;
+}
+.fm-pick small {
+    font-size: 0.72rem;
+}
+.fm-pick .dot {
+    position: absolute;
+    top: -7px;
+    right: -5px;
+}
+.fm-kid .fm-tasks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.fm-kid .fm-tasks small {
+    font-size: 0.7rem;
+    line-height: 1.15;
+}
+html.dark .fm-pick.on,
+html.dark .fm-pick.on small {
+    color: #2a1a0c;
+}
+
+/* les coûts du chantier tiennent sur une ligne */
+.up-line .btn {
+    max-width: none;
+    padding-inline: 8px;
+    font-size: 0.76rem;
+}
+.up-line .cost {
+    flex-wrap: nowrap;
+    gap: 5px;
+}
+
+/* le carnet de pêche : trois poissons par rangée */
+.log-grid.fish {
+    grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+    gap: 6px;
+}
+
+/* MeuhCG : une série par ligne, le bouton à droite */
+.tcg-pack-card.flat {
+    align-items: center;
+}
+.tcg-pack-card.flat .tcg-pack-info {
+    flex: 1;
+    min-width: 0;
+}
+.tcg-pack-card.flat > .btn {
+    flex: none;
+    width: auto;
+    margin: 0;
+}
+.tcg-pack-card.flat .tcg-pack-mini {
+    width: 46px;
+    height: 60px;
+}
+.tcg-pack-card.flat .tc2-chase-row {
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+@media (max-width: 370px) {
+    .up-line .cost {
+        flex-wrap: wrap;
+        max-width: 84px;
+    }
+    .trap {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .trap > span {
+        flex: 1 0 60%;
+    }
+}
+html.dark .pips i:not(.on) {
+    border-color: #a58a66;
+}
+.tcg-pack-card.flat .tc2-chase-chip {
+    padding: 2px;
+}
+.tcg-pack-card.flat .tc2-chase-chip b {
+    display: none;
+}
+.tcg-pack-card.flat .tc2-chase-spr {
+    width: 22px;
+    height: 22px;
+}
+@media (max-width: 380px) {
+    .fm-pick {
+        flex-direction: column;
+        gap: 2px;
+        text-align: center;
+    }
+}

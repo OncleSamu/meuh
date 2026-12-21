@@ -1,6 +1,20 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.207",
+  "title": "Un sujet à la fois",
+  "date": "21 décembre 2026",
+  "items": [
+   "Pêche : la canne, les nasses, le vivier et la mer ont chacun leur onglet. Les nasses posées ensemble tiennent sur une ligne, avec « Tout poser » et « Relever »",
+   "Nature : la carrière a son onglet, à côté de la forêt, de la mine et des champis",
+   "Chantier de la ferme : une ligne par amélioration, les machines dans leur onglet avec une recherche. Celles que vous pouvez améliorer passent devant",
+   "Famille : on passe d’un enfant à l’autre avec leurs portraits, et les pièces terminées sont rangées en bas",
+   "Carnet de pêche : la canne et la mer séparées, trois poissons par rangée",
+   "Carnet du potager : les associations à trouver se comptent, au lieu de remplir quatre pages de points d’interrogation",
+   "MeuhCG : les séries prennent deux fois moins de place"
+  ]
+ },
+ {
   "v": "1.206",
   "title": "Les ateliers de création",
   "date": "21 décembre 2026",
