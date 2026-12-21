@@ -1168,7 +1168,7 @@ export const GUIDE_PAGES = [
         secs: [
             {
                 h: 'La carte du salon',
-                t: 'Dans le salon, « Composer » ouvre la carte : jusqu’à quatre boissons. Les clients y commandent sept fois sur dix, et elles se paient 10 % plus cher. Un cœur marque la boisson préférée d’un habitué que vous connaissez : quand elle est à la carte, il vient plus souvent. Pendant votre absence, trois clients au plus s’installent et vous attendent ; ils ne s’impatientent que lorsque vous êtes au salon.',
+                t: 'Au salon, dépliez « La carte du salon » sous les clients, puis touchez « Composer » : jusqu’à quatre boissons. Les clients y commandent sept fois sur dix, et elles se paient 10 % plus cher. Un cœur marque la boisson préférée d’un habitué que vous connaissez : quand elle est à la carte, il vient plus souvent. Pendant votre absence, trois clients au plus s’installent et vous attendent ; ils ne s’impatientent que lorsque vous êtes au salon.',
             },
             {
                 h: 'L’atelier de boissons',

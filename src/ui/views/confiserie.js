@@ -208,7 +208,7 @@ function composerHtml(kind) {
                         <div class="card-sub">${pv.batch} pièces · ~${fmt(pv.value)}${COIN()}/pièce · cuisson ${formatDuration(pv.time)}${pv.q ? ` · ${qStar(pv.q)} ${QUALITY[pv.q].name}` : ''}</div>
                     </div>
                 </div>`
-                : '<p class="hint">Choisissez au moins un ingrédient de votre ferme pour composer votre recette.</p>'
+                : '<p class="bc-tip">Choisissez au moins un ingrédient de votre ferme pour composer votre recette.</p>'
         }
         ${
             pv.can
@@ -217,11 +217,9 @@ function composerHtml(kind) {
                     ${btn(canKettle ? `Cuire au chaudron (${formatDuration(pv.time)})` : 'Chaudrons pleins', { act: 'confKettle', data: { k: kind }, kind: 'green', wide: true, size: 'lg', disabled: !canKettle })}
                 </div>
                 <p class="pf-hint cf-mini-tip">3★ au mini-jeu : Finition Miroir (+30 % valeur et +1 qualité). Au chaudron, « Lustrer » (gratuit) offre le Glaçage satiné (−15 % temps, +20 % valeur et +1 qualité).</p>`
-                : `<p class="state-line">${
-                      !d.ings.length
-                          ? 'Ajoutez au moins un ingrédient pour lancer une fournée.'
-                          : `Il manque : ${pv.miss.map(([id, n]) => `${Math.max(1, n - G.confIngHave(id))} ${esc(G.confIngName(id).toLowerCase())}`).join(', ')}.`
-                  }</p>`
+                : d.ings.length
+                  ? `<p class="state-line">Il manque : ${pv.miss.map(([id, n]) => `${Math.max(1, n - G.confIngHave(id))} ${esc(G.confIngName(id).toLowerCase())}`).join(', ')}.</p>`
+                  : ''
         }
     </div>${classicsGuideHtml(kind)}`;
 }
@@ -418,15 +416,10 @@ export function renderConfiserie(el) {
     const t = T.cur;
     const kind = currentKind();
     const confCount = C.creations ? Object.keys(C.creations).length : 0;
-    const head =
-        t === 'make'
-            ? `<div class="card"><div class="card-head">${ico(['ui', 'confiserie'], 'ico big')}<div class="card-main"><div class="card-title">L’Atelier Confiserie</div><div class="card-sub">${C.kettles.length} chaudron${C.kettles.length > 1 ? 's' : ''} · chocolats, caramels, berlingots et nougats &amp; calissons</div></div></div></div>`
-            : '';
     blocks(el, [
         ['tabs', T.html],
         ['kettles', t === 'make' ? kettlesHtml() : ''],
         ['compose', t === 'make' ? composerHtml(kind) : ''],
-        ['head', head],
         ['stockSearch', t === 'stock' && confCount > 4 ? listBar('confs', { search: 'Chercher une confiserie ou un ingrédient' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
         ['orders', t === 'orders' ? ordersHtml() : ''],

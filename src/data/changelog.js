@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.208",
+  "title": "Le marché et le comptoir, plus courts",
+  "date": "21 décembre 2026",
+  "items": [
+   "Magasin et grossiste : une ligne par produit, les deux boutons côte à côte. « Hors saison » ne s’affiche plus que lorsque c’est le cas",
+   "Place du marché : la bête du jour de chaque voisin se range à côté de ses autres offres",
+   "Salon du comptoir : les clients passent en premier, et chaque bouton porte son prix. Le service du jour, la carte, l’assaisonnement et la vitrine se déplient en dessous",
+   "Brasserie, Épicerie et Confiserie : les ingrédients à choisir tiennent sur une rangée, et les pages sont plus courtes",
+   "Production : des vignettes plus petites pour les machines à l’arrêt",
+   "Foire et Comice : les boutons d’une carte tiennent sur une ligne"
+  ]
+ },
+ {
   "v": "1.207",
   "title": "Un sujet à la fois",
   "date": "21 décembre 2026",

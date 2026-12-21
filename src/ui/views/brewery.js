@@ -191,7 +191,7 @@ function composerHtml() {
             ${noteBars(pv.profile)}
             <div class="cost">${cost}</div>
             <div class="card-sub">${ABBEY.bottles} bouteilles${pv.secret ? '' : ` à ${fmt(pv.value)}${COIN()}`} · ${formatDuration(pv.time)}</div>${pv.q ? `<div class="card-sub bp-q">${qStar(pv.q)} sortira en ${QUALITY[pv.q].name} (×${String(QUALITY[pv.q].mult).replace('.', ',')})</div>` : ''}</div></div>`
-        : `<p class="hint">${
+        : `<p class="bc-tip">${
               mead
                   ? 'Choisissez un ingrédient : la pomme, le raisin, les fruits rouges ou les herbes font les grands hydromels.'
                   : cider
@@ -229,7 +229,9 @@ function composerHtml() {
                       size: 'lg',
                       icon: mead ? ['item', 'mead'] : cider ? ['item', 'cider'] : sake ? ['ui', 'sake'] : ['ui', 'beer'],
                   })
-                : `<p class="state-line">${pv.freeVat < 0 ? 'Toutes les cuves sont pleines : mettez une boisson en bouteille.' : !pv.ings.length ? 'Choisissez au moins un ingrédient.' : `Il manque : ${pv.miss.map(([id, n]) => `${n - G.ingHave(id)} ${G.ingName(id).toLowerCase()}`).join(', ')}.`}</p>`
+                : !pv.ings.length && pv.freeVat >= 0
+                  ? ''
+                  : `<p class="state-line">${pv.freeVat < 0 ? 'Toutes les cuves sont pleines : mettez une boisson en bouteille.' : `Il manque : ${pv.miss.map(([id, n]) => `${n - G.ingHave(id)} ${G.ingName(id).toLowerCase()}`).join(', ')}.`}</p>`
         }</div>${brewGuideHtml(curKind)}`;
 }
 
@@ -510,12 +512,6 @@ export function renderBrew(el) {
         ['vats', t === 'make' ? vatsHtml() : ''],
         ['carnet', t === 'make' ? carnetHtml() : ''],
         ['compose', t === 'make' ? composerHtml() : ''],
-        [
-            'head',
-            t === 'make'
-                ? `<div class="card"><div class="card-head">${ico(['ui', 'beer'], 'ico big')}<div class="card-main"><div class="card-title">La brasserie de l’abbaye</div><div class="card-sub">${B.vats.length} cuve${B.vats.length > 1 ? 's' : ''} · bières, cidres &amp; sakés (${G.brewSlots()} ingr.)${G.meadOpen() ? `, hydromels (${G.brewSlots('mead:all')} ingr.)` : ''}</div></div></div></div>`
-                : '',
-        ],
         ['beersHead', t === 'mine' ? section(multi ? 'Mes boissons' : 'Mes bières', n ? `<small>${n}</small>` : '') : ''],
         ['beerSearch', t === 'mine' && n > 20 ? searchBox('beers', multi ? 'Boisson ou ingrédient' : 'Bière ou ingrédient') : ''],
         ['beers', t === 'mine' ? beersHtml() : ''],

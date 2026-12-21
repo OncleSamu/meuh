@@ -190,3 +190,153 @@ html.dark .pips i:not(.on) {
         text-align: center;
     }
 }
+.nm-bond .hearts {
+    flex: none;
+    width: auto;
+}
+.mtile:not(.working):not(.has-out) .mtile-main {
+    justify-content: center;
+}
+
+/* 1.208 : les ingrédients à choisir tiennent côte à côte, un ingrédient choisi prend sa ligne */
+.brew-slots {
+    flex-flow: row wrap;
+}
+.brew-slot {
+    flex: 1 1 100%;
+}
+.brew-slot.empty {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 5px;
+    font-size: 0.84rem;
+}
+.bc-tip {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--ink-soft);
+}
+
+/* le magasin et le grossiste : les deux boutons côte à côte, une ligne par produit */
+.srow-btns {
+    flex-direction: row;
+}
+.srow-btns .btn {
+    min-width: 60px;
+    padding: 5px 6px;
+}
+.srow-main > b {
+    white-space: normal;
+    line-height: 1.15;
+}
+.goods-n {
+    font-size: 0.78rem;
+}
+@media (max-width: 559px) {
+    .goods-grid .goods-btns {
+        flex-direction: row;
+    }
+    .goods-grid .goods-btns .btn {
+        min-width: 62px;
+        padding: 5px 6px;
+    }
+    .goods-grid .goods-name {
+        white-space: normal;
+    }
+    .goods-grid .goods-txt {
+        white-space: normal;
+        line-height: 1.15;
+    }
+}
+
+/* la place du marché : la bête du jour est une offre comme les autres */
+.nm-bond {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    margin-top: 2px;
+}
+.nm-bond .nm-loyal {
+    flex: 1 1 60px;
+    max-width: 150px;
+    gap: 5px;
+    margin-top: 0;
+}
+.nm-offer > .btn {
+    margin-top: auto;
+}
+.nm-offer.nb-beast small {
+    line-height: 1.2;
+}
+
+/* la foire : « Renvoyer » au bout de sa phrase */
+.fair-match.none {
+    flex-wrap: nowrap;
+}
+.fair-match.none small {
+    order: 0;
+    flex: 1;
+    white-space: normal;
+}
+
+/* le comice : les boutons d'une épreuve sur une seule ligne */
+.com2-exp-btns .btn {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+}
+@media (max-width: 420px) {
+    .com2-exp-btns {
+        gap: 5px;
+    }
+    .com2-exp-btns .btn {
+        font-size: 0.76rem;
+        padding-inline: 5px;
+    }
+    .com2-exp-btns .btn .ico {
+        display: none;
+    }
+}
+
+.shop-list .srow {
+    margin-top: 0;
+}
+.shop-list:has(> .srow) {
+    gap: 7px;
+}
+
+/* le salon : une ligne de boutons, chacun avec son prix */
+.cs-order small {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+}
+.cseat .cs-acts {
+    flex-wrap: nowrap;
+}
+.cs-acts .btn:not([data-act='seatAway']) {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 5px 4px;
+}
+.cs-lbl {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.74rem;
+    line-height: 1.2;
+}
+.cs-lbl b {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.86rem;
+}
+.nm-stall .offers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}

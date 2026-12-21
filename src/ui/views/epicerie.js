@@ -182,8 +182,7 @@ function composerHtml(kind) {
     const terroirBadges = pv.harmony.terroirs.map(terroirChip).join('');
 
     let blockMsg = '';
-    if (!d.ings.length) blockMsg = 'Ajoutez 1 à 3 aromates de vos régions pour composer votre création.';
-    else if (pv.lockedBase) blockMsg = `Cette base s’ouvre au niveau ${pv.baseDef.lvl}.`;
+    if (pv.lockedBase) blockMsg = `Cette base s’ouvre au niveau ${pv.baseDef.lvl}.`;
     else if (pv.missCoins) blockMsg = `Il faut ${fmt(pv.cost.coins)} pièces pour cette base.`;
     else if (pv.missItems.length)
         blockMsg = `Il manque : ${pv.missItems.map(([id, n]) => `${Math.max(1, n - G.epicerieIngHave(id))} ${esc(G.epicerieIngName(id).toLowerCase())}`).join(', ')}.`;
@@ -219,13 +218,15 @@ function composerHtml(kind) {
                         <div class="card-sub">${pv.batch} unités · ~${fmt(pv.value)}${COIN()}/unité · infusion ${formatDuration(pv.time)}${pv.q ? ` · ${qStar(pv.q)} ${QUALITY[pv.q].name}` : ''}</div>
                     </div>
                 </div>`
-                : '<p class="hint">Combinez des aromates de 2 ou 3 régions différentes pour décrocher le bonus Terroirs croisés (+15 % / +30 %).</p>'
+                : '<p class="bc-tip">Combinez des aromates de 2 ou 3 régions différentes pour décrocher le bonus Terroirs croisés (+15 % / +30 %).</p>'
         }
         ${
             canStart
                 ? btn(`Lancer l’infusion (${formatDuration(pv.time)})`, { act: 'epStart', data: { k: kind }, kind: 'green', wide: true, size: 'lg', icon: ['ui', 'epicerie'] }) +
                   '<p class="pf-hint cf-mini-tip">Pensez à toucher « Agiter » (gratuit) pendant l’infusion : −15 % temps, +25 % valeur et +1 qualité (Cuvée d’épicier).</p>'
-                : `<p class="state-line">${blockMsg}</p>`
+                : d.ings.length
+                  ? `<p class="state-line">${blockMsg}</p>`
+                  : ''
         }
     </div>${classicsGuideHtml(kind)}`;
 }
@@ -453,15 +454,10 @@ export function renderEpicerie(el) {
     const t = T.cur;
     const kind = currentKind();
     const count = E.creations ? Object.keys(E.creations).length : 0;
-    const head =
-        t === 'make'
-            ? `<div class="card"><div class="card-head">${ico(['ui', 'epicerie'], 'ico big')}<div class="card-main"><div class="card-title">L’Épicerie fine</div><div class="card-sub">${E.jars.length} bocaux d’infusion · épices, sels, vinaigres et huiles des 6 terroirs</div></div></div></div>`
-            : '';
     blocks(el, [
         ['tabs', T.html],
         ['jars', t === 'make' ? jarsHtml() : ''],
         ['compose', t === 'make' ? composerHtml(kind) : ''],
-        ['head', head],
         ['stockSearch', t === 'stock' && count > 4 ? listBar('epiceries', { search: 'Chercher une création ou un aromate' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
         ['orders', t === 'orders' ? ordersHtml() : ''],
