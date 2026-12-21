@@ -90,6 +90,10 @@ const shopBulk = () => (ui.sel.shopBulk === 50 ? 50 : 10);
 const bulkToggleHtml = () =>
     `<div class="shop-bulk"><span>Lot :</span><button class="pick-chip${shopBulk() === 10 ? ' on' : ''}" data-act="shopBulk" data-n="10">×10</button><button class="pick-chip${shopBulk() === 50 ? ' on' : ''}" data-act="shopBulk" data-n="50">×50</button></div>`;
 
+// 1.202 : pour les graines, un seul bouton au bout de la barre de recherche, qui passe de ×10 à ×50
+const bulkBtn = () =>
+    `<button class="bulk-btn" data-act="shopBulk" data-n="${shopBulk() === 50 ? 10 : 50}" aria-label="Acheter par lots de ${shopBulk()}, toucher pour passer à ${shopBulk() === 50 ? 10 : 50}"><small>Lot</small><b>×${shopBulk()}</b></button>`;
+
 // 1.185 : repère les cultures actuellement demandées (commandes, transports, Armand, plan)
 function neededSeedsSet() {
     const need = new Set();
@@ -161,7 +165,7 @@ function seeds() {
                 : tab === 'stock'
                   ? state.seeds[i.id] > 0
                   : i.type === tab;
-    const head = `<div class="chips-row seed-tabs">${tabs.map(([k, label, n]) => `<button class="pick-chip${k === tab ? ' on' : ''}" data-act="seedShop" data-f="${k}">${label} · ${n}</button>`).join('')}</div>${bulkToggleHtml()}`;
+    const head = `<div class="chips-row seed-tabs">${tabs.map(([k, label, n]) => `<button class="pick-chip${k === tab ? ' on' : ''}" data-act="seedShop" data-f="${k}">${label} · ${n}</button>`).join('')}</div>`;
     const cmp = seedCmp(sort, sm);
     const filtered = all
         .filter(i => (q ? keep(i) : lvOk(i) && G.storyOk(i) ? keep(i) : tab === 'crop' || tab === 'tree' ? i.type === tab : false))
@@ -222,7 +226,7 @@ function seeds() {
     });
     // 1.74 : 15 graines par page (une catégorie peut en compter 80)
     const open2 = rows.filter(r => !r.locked);
-    const pg = page('seeds:' + tab + ':' + sort, open2, 15);
+    const pg = page('seeds:' + tab + ':' + sort, open2, 15, { foot: true });
     return head + pg.top + tidy([...pg.items, ...(pg.cur >= pg.pages - 1 ? rows.filter(r => r.locked) : [])]) + pg.more;
 }
 
@@ -501,7 +505,7 @@ function renderShop(el) {
             'cats',
             `<div class="chips-row cats">${CATS.map(([id, label, icon]) => `<button class="pick-chip${id === cat ? ' on' : ''}" data-act="shopCat" data-c="${id}">${ico(icon)}${label}</button>`).join('')}</div>`,
         ],
-        ['search', cat === 'seeds' ? listBar('shopSeeds', { search: 'Chercher une graine', sorts: SEED_SORTS }) : ''],
+        ['search', cat === 'seeds' ? listBar('shopSeeds', { search: 'Chercher une graine', sorts: SEED_SORTS, extra: bulkBtn() }) : ''],
         ['list', `<div class="list shop-list">${c[3]()}</div>`],
     ]);
 }
@@ -552,7 +556,7 @@ function stallCard() {
     </div>`;
 }
 
-function banners() {
+function banners(hotOnTop) {
     const hot = state.market.hot;
     let html = '';
     if (G.challengeOn('noMarket'))
@@ -563,7 +567,8 @@ function banners() {
             cls: 'banner',
         });
     // 1.185 : bandeaux compacts (produit du jour, renom, fête d'été) pour garder la grille visible sur mobile
-    if (hot)
+    // 1.202 : quand il est déjà en tête de la liste avec son étiquette « +50 % », pas besoin de l'annoncer deux fois
+    if (hot && !hotOnTop)
         html += `<div class="hot-line">${ico(['item', hot])}<span>Produit du jour : <b>${ITEMS[hot].name}</b> · +50 %${state.inventory[hot] ? '' : ' (aucun en stock)'}</span></div>`;
     const rp = G.renomPts();
     if (rp)
@@ -619,7 +624,7 @@ function goodsGrid() {
         .sort((a, b) => (b === hot) - (a === hot) || cmp(a, b));
     if (!sorted.length && q) return `${sellChips(fams, f, all.length)}${empty(`Aucun produit ne correspond à « ${esc(ui.sel.q.sell)} ».`)}`;
     // 1.74.7 : par pages de 15, comme les graines
-    const pg = page('sell:' + f, sorted, GOODS_PAGE);
+    const pg = page('sell:' + f, sorted, GOODS_PAGE, { foot: true });
     const keys = pg.items;
     const chips = sellChips(fams, f, all.length);
     return `${chips}${pg.top}<div class="goods-grid">${keys
@@ -732,7 +737,7 @@ function renderSell(el) {
     blocks(el, [
         ['pin', pinBar()],
         ['stall', stallCard()],
-        ['banners', banners()],
+        ['banners', banners(f === 'all' && !queryOf('sell') && all.includes(state.market.hot))],
         [
             'whole',
             section(

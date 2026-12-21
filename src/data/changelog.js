@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.202",
+  "title": "La nuit tombe partout",
+  "date": "21 décembre 2026",
+  "items": [
+   "Vendre et Magasin : les produits et les graines arrivent plus haut dans l’écran. Les numéros de page sont sous la liste, et la taille des lots de graines (×10 ou ×50) se change au bout de la barre de recherche",
+   "Créations : les six ateliers tiennent sur une rangée, les places libres sur une ligne, et les réglages commencent juste en dessous",
+   "Nuit : le verger, les prés, l’île, l’oasis, le Grand Nord et l’Asie s’assombrissent en même temps que le champ. Le camping suit l’heure de la ferme au lieu de celle du téléphone",
+   "17 plats redessinés : les raviolis à la courgette, les raviolis au lotus, les lasagnes d’agneau, et 14 plats de lotte, d’espadon, d’omble, de morue, de flétan, de crabe royal et d’ayu, qui se ressemblaient trop"
+  ]
+ },
+ {
   "v": "1.201",
   "title": "Le grand ménage",
   "date": "21 décembre 2026",

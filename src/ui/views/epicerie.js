@@ -29,6 +29,7 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { btn, bar, timer, empty, hint } from '../kit.js';
+import { freeSlots } from './common.js';
 import { defineView, defineLive, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
@@ -79,7 +80,7 @@ function jarsHtml() {
     const allBtn = nReady > 1 ? btn(`Tout récolter (${nReady})`, { act: 'epCollectAll', kind: 'green', wide: true }) : '';
     return `${allBtn}<div class="ep-jars">${E.jars
         .map((j, i) => {
-            if (!j) return `<div class="brew-vat empty">${ico(['ui', 'epicerie'])}<span>Bocal libre</span></div>`;
+            if (!j) return '';
             const ready = G.epicerieJarReady(j);
             const canCare = G.epicerieJarCanCare(j);
             const p = j.pv;
@@ -99,7 +100,7 @@ function jarsHtml() {
                 }${btn(j.loop ? 'En boucle' : 'Boucle', { act: 'epLoop', data: { i }, kind: j.loop ? 'blue' : '', size: 'sm', icon: ['ui', 'loop'], title: 'Récolter et relancer cette recette automatiquement' })}</div>
             </div>`;
         })
-        .join('')}</div>`;
+        .join('')}${freeSlots(['ui', 'epicerie'], E.jars.filter(x => !x).length, '1 bocal libre', 'bocaux libres')}</div>`;
 }
 
 // ---------------- Compositeur (Épices / Sels / Vinaigres / Huiles) ----------------
@@ -449,9 +450,9 @@ export function renderEpicerie(el) {
             : '';
     blocks(el, [
         ['tabs', T.html],
-        ['head', head],
         ['jars', t === 'make' ? jarsHtml() : ''],
         ['compose', t === 'make' ? composerHtml(kind) : ''],
+        ['head', head],
         ['stockSearch', t === 'stock' && count > 4 ? listBar('epiceries', { search: 'Chercher une création ou un aromate' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
         ['orders', t === 'orders' ? ordersHtml() : ''],

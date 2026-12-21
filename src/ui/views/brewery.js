@@ -31,6 +31,7 @@ import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
 import { btn, bar, timer, section, empty, hint } from '../kit.js';
+import { freeSlots } from './common.js';
 import { defineView, defineLive, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
@@ -88,14 +89,14 @@ function vatsHtml() {
     const all = nReady > 1 ? btn(`Tout mettre en bouteille (${nReady})`, { act: 'collectAllVats', kind: 'green', wide: true }) : '';
     return `${all}<div class="brew-vats">${B.vats
         .map((v, i) => {
-            if (!v) return `<div class="brew-vat empty">${ico(['ui', 'vat'])}<span>Cuve libre</span></div>`;
+            if (!v) return '';
             const b = B.beers[v.bid];
             const ready = G.vatReady(v);
             return `<div class="brew-vat${ready ? ' ready' : ''}" data-anchor="vat:${i}">${bottle(b)}<div class="bv-main"><b>${esc(b.name)}</b>
                 ${ready ? `<small>${v.n} bouteilles prêtes</small>` : `${bar(0, 'thin', `vat:${i}`)}<small>${timer(v.until)}</small>`}</div>
                 <div class="bv-btns">${ready ? btn('Mettre en bouteille', { act: 'collectVat', data: { i }, kind: 'green', size: 'sm' }) : ''}${btn(v.loop ? 'En boucle' : 'Boucle', { act: 'vatLoop', data: { i }, kind: v.loop ? 'blue' : '', size: 'sm', icon: ['ui', 'loop'], title: 'Relancer la même boisson quand elle est prête' })}</div></div>`;
         })
-        .join('')}</div>`;
+        .join('')}${freeSlots(['ui', 'vat'], B.vats.filter(x => !x).length, '1 cuve libre', 'cuves libres')}</div>`;
 }
 
 // ---------------- composer ----------------
@@ -506,15 +507,15 @@ export function renderBrew(el) {
     const t = T.cur;
     blocks(el, [
         ['tabs', T.html],
+        ['vats', t === 'make' ? vatsHtml() : ''],
+        ['carnet', t === 'make' ? carnetHtml() : ''],
+        ['compose', t === 'make' ? composerHtml() : ''],
         [
             'head',
             t === 'make'
                 ? `<div class="card"><div class="card-head">${ico(['ui', 'beer'], 'ico big')}<div class="card-main"><div class="card-title">La brasserie de l’abbaye</div><div class="card-sub">${B.vats.length} cuve${B.vats.length > 1 ? 's' : ''} · bières, cidres &amp; sakés (${G.brewSlots()} ingr.)${G.meadOpen() ? `, hydromels (${G.brewSlots('mead:all')} ingr.)` : ''}</div></div></div></div>`
                 : '',
         ],
-        ['vats', t === 'make' ? vatsHtml() : ''],
-        ['carnet', t === 'make' ? carnetHtml() : ''],
-        ['compose', t === 'make' ? composerHtml() : ''],
         ['beersHead', t === 'mine' ? section(multi ? 'Mes boissons' : 'Mes bières', n ? `<small>${n}</small>` : '') : ''],
         ['beerSearch', t === 'mine' && n > 20 ? searchBox('beers', multi ? 'Boisson ou ingrédient' : 'Bière ou ingrédient') : ''],
         ['beers', t === 'mine' ? beersHtml() : ''],

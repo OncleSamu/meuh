@@ -37,8 +37,7 @@ function sceneHtml() {
     const pal = state.maison ? PALETTES[state.maison.palette] || PALETTES[0] : PALETTES[0];
     const out = [];
     const lights = [];
-    const hr = new Date(now()).getHours();
-    const night = hr >= 20 || hr < 7;
+    // 1.202 : la nuit du camping suit l'heure de la ferme, comme le ciel et le champ (html.night, posé par scene.js)
     // les arbres de la lisière
     [[4, 4], [96, 4], [3, 50], [97, 55], [4, 96], [96, 96], [3, 78]].forEach(([x, y], i) => out.push(spot(x, y, 12, SPRITES.tree(i % 2 ? '#3f9a58' : '#56b566'), { cls: 'deco' })));
     if (res.length <= 6) out.push(spot(50, 42, 17, SPRITES.sign(), { cls: 'static' }));
@@ -61,7 +60,7 @@ function sceneHtml() {
         const [x, y] = CABINS[i] || CABINS[0];
         const ready = G.resCanDeliver(r) || (G.resGiftReady(r) && r.likes.some(id => G.haveQ(id, 0) >= 1));
         const bub = G.resBasketReady(r) ? bubble(ico(['ui', 'basket']), 'ready') : r.order && G.resCanDeliver(r) ? bubble(ico(['item', r.order.item]), 'ready') : ready ? bubble('♥', 'ready') : '';
-        if (night) lights.push(`<span class="cm-glow win" style="left:${x}%;top:${y + 2}%"></span>`);
+        lights.push(`<span class="cm-glow win" style="left:${x}%;top:${y + 2}%"></span>`);
         out.push(spot(x, y, 15, SPRITES.cabin(CABIN_COLORS[hash(r.id) % CABIN_COLORS.length]) + avatar(r.look) + bub, { act: 'campOne', data: { kind: 'res', i }, cls: 'cabin', label: r.name }));
     });
     if (res.length + asks.length < 12 && G.campBuilt()) {
@@ -103,7 +102,7 @@ function sceneHtml() {
             label: 'Veillée au feu de camp',
         }),
     );
-    if (night) lights.push('<span class="cm-glow fire" style="left:50%;top:91%"></span>');
+    lights.push('<span class="cm-glow fire" style="left:50%;top:91%"></span>');
     const mReady = G.maisonReady();
     out.push(
         spot(13, 92, 17, SPRITES.stall(pal) + (G.maisonBuilt() ? (mReady ? bubble('!', 'ready') : '') : bubble('+', 'plus')), {
@@ -126,7 +125,7 @@ function sceneHtml() {
     const ev = G.campEvent();
     const ribbon = `<button class="cm-event" data-act="open" data-sheet="campevent">${ico(['ui', 'sparkle'])}Aujourd’hui · ${ev.name}</button>`;
     // 1.104.5 : la nuit assombrit le sol et les dessins, pas les bulles ni les visages
-    return `${ribbon}<div class="cm-scene${night ? ' night' : ''}">${sceneBg()}${night ? '<div class="cm-night"></div>' : ''}${out.join('')}${night ? lights.join('') : ''}</div>`;
+    return `${ribbon}<div class="cm-scene">${sceneBg()}<div class="cm-night"></div>${out.join('')}${lights.join('')}</div>`;
 }
 
 const BONUS_TXT = {
