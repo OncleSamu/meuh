@@ -373,65 +373,28 @@
 .domaine-card .dot {
     margin-left: auto;
 }
-.dom-subbar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
-    padding: 4px;
-    margin: 10px 0 10px;
-    border-radius: 13px;
-    background: rgba(110, 72, 42, 0.12);
-    border: 1px solid rgba(110, 72, 42, 0.18);
-}
-.dom-subbtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 6px 10px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--ink-soft);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-}
-.dom-subbtn.on {
-    background: linear-gradient(180deg, #fffdf7 0%, #f7ebd4 100%);
-    color: var(--ink);
-    border-color: rgba(110, 72, 42, 0.28);
-    box-shadow: 0 2px 0 rgba(90, 56, 28, 0.22);
-}
-.dom-subbtn.locked {
-    opacity: 0.5;
-    cursor: default;
-}
-.dom-sub-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 19px;
-    height: 19px;
-    padding: 0 5px;
-    border-radius: 99px;
-    background: #4e9a34;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1;
-}
 
 .dom-scene-frame {
-    border-radius: 15px;
+    border-radius: 16px;
     overflow: hidden;
-    border: 1.5px solid rgba(74, 46, 24, 0.34);
-    box-shadow: 0 3px 0 rgba(74, 46, 24, 0.18), 0 6px 14px rgba(58, 38, 24, 0.1);
-    margin-bottom: 10px;
-    background: #c7e8fa;
+    border: 2px solid var(--ink);
+    box-shadow: 0 3px 0 rgba(74, 46, 24, 0.3);
+    background: #93d162;
+}
+/* 1.205 : la nuit, un voile sur le plan, et les fenêtres s'allument par-dessus */
+.dom-night,
+.dom-glow {
+    opacity: 0;
+    transition: opacity 2s;
+}
+html.night .dom-night {
+    opacity: 0.46;
+}
+html.night .dom-glow {
+    opacity: 1;
+}
+html.night .dom-thumb {
+    filter: brightness(0.74) saturate(0.9);
 }
 .dom-scene {
     display: block;
@@ -456,7 +419,6 @@
     align-items: center;
     gap: 10px;
     padding: 9px 12px;
-    margin-bottom: 10px;
     border-radius: 12px;
     background: rgba(255, 250, 238, 0.72);
     border: 1px solid rgba(110, 72, 42, 0.22);
@@ -475,12 +437,12 @@
     gap: 8px;
 }
 .dom-summary-title {
-    font-size: 12px;
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--ink-soft);
 }
 .dom-summary-val {
-    font-size: 12px;
+    font-size: 0.78rem;
     font-weight: 800;
     color: var(--ink);
     white-space: nowrap;
@@ -508,7 +470,7 @@
     background: rgba(232, 178, 56, 0.2);
     border: 1px solid rgba(176, 122, 24, 0.34);
     color: var(--ink);
-    font-size: 12px;
+    font-size: 0.78rem;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -517,12 +479,6 @@
     height: 15px;
 }
 
-.dom-list {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    margin-top: 8px;
-}
 .branch-card.dom-card {
     margin: 0;
     padding: 11px 12px;
@@ -530,12 +486,6 @@
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
-    border-color: rgba(110, 72, 42, 0.28);
-    box-shadow: 0 2px 0 rgba(90, 56, 28, 0.16);
-}
-.dom-card.can-buy {
-    border-color: rgba(78, 154, 52, 0.58);
-    box-shadow: 0 2px 0 rgba(62, 124, 40, 0.22);
 }
 .dom-card.is-max {
     border-color: rgba(196, 142, 38, 0.44);
@@ -547,23 +497,13 @@
 }
 .dom-thumb-wrap {
     flex: none;
-    width: 76px;
-    height: 68px;
+    width: 96px;
+    height: 90px;
     border-radius: 11px;
     overflow: hidden;
     border: 1.5px solid rgba(74, 46, 24, 0.32);
     box-shadow: 0 2px 0 rgba(74, 46, 24, 0.14);
     background: #c7e8fa;
-}
-.dom-thumb-wrap.is-ico {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(180deg, #dff1fc 0%, #f5ebd2 100%);
-}
-.dom-thumb-wrap.is-ico .ico.big {
-    width: 42px;
-    height: 42px;
 }
 .dom-thumb {
     display: block;
@@ -584,14 +524,14 @@
     gap: 6px;
 }
 .dom-card-name {
-    font-size: 14.5px;
+    font-size: 1rem;
     font-weight: 800;
     line-height: 1.2;
     color: var(--ink);
 }
 .dom-lvl-pill {
     flex: none;
-    font-size: 10.5px;
+    font-size: 0.72rem;
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 99px;
@@ -605,7 +545,7 @@
     border: 1px solid rgba(154, 102, 16, 0.36);
 }
 .dom-card-desc {
-    font-size: 12px;
+    font-size: 0.78rem;
     line-height: 1.32;
     color: var(--ink-soft);
 }
@@ -636,13 +576,13 @@
     border-radius: 9px;
     background: rgba(88, 152, 54, 0.11);
     border: 1px solid rgba(88, 152, 54, 0.22);
-    font-size: 12px;
+    font-size: 0.78rem;
     line-height: 1.3;
     color: var(--ink);
 }
 .dom-active-tag {
     flex: none;
-    font-size: 10px;
+    font-size: 0.68rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -671,30 +611,17 @@
     gap: 4px;
 }
 .dom-next-lbl {
-    font-size: 11.5px;
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--ink);
     line-height: 1.25;
 }
 .dom-miss {
-    font-size: 11px;
+    font-size: 0.74rem;
     font-weight: 700;
     color: #b43228;
 }
 
-html.dark .dom-subbar {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 224, 178, 0.14);
-}
-html.dark .dom-subbtn {
-    color: rgba(242, 228, 206, 0.72);
-}
-html.dark .dom-subbtn.on {
-    background: linear-gradient(180deg, #4b3828 0%, #3a2b1f 100%);
-    color: #fff6e6;
-    border-color: rgba(242, 198, 108, 0.38);
-    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.36);
-}
 html.dark .dom-scene-frame,
 html.dark .dom-thumb-wrap,
 html.dark .dom-banner {
@@ -708,6 +635,12 @@ html.dark .dom-summary-track,
 html.dark .dom-steps > i {
     background: rgba(255, 255, 255, 0.11);
 }
+html.dark .dom-steps > i.on {
+    background: linear-gradient(180deg, #f3c44c 0%, #d89624 100%);
+}
+html.dark .dom-card.is-max .dom-steps > i.on {
+    background: linear-gradient(180deg, #82c852 0%, #559c34 100%);
+}
 html.dark .dom-spent-pill {
     background: rgba(242, 193, 78, 0.16);
     border-color: rgba(242, 193, 78, 0.34);
@@ -716,9 +649,6 @@ html.dark .dom-spent-pill {
 html.dark .branch-card.dom-card {
     border-color: rgba(255, 224, 178, 0.16);
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.34);
-}
-html.dark .dom-card.can-buy {
-    border-color: rgba(120, 198, 78, 0.56);
 }
 html.dark .dom-card.is-max {
     border-color: rgba(242, 193, 78, 0.34);
@@ -747,9 +677,6 @@ html.dark .dom-next-row {
 html.dark .dom-miss {
     color: #ff8c82;
 }
-html.dark .dom-thumb-wrap.is-ico {
-    background: linear-gradient(180deg, #2d3e4f 0%, #3a3126 100%);
-}
 
 .dom-view-wrap {
     display: flex;
@@ -763,12 +690,9 @@ html.dark .dom-thumb-wrap.is-ico {
 .dom-bldg-hit:hover {
     filter: brightness(1.08) drop-shadow(0 2px 4px rgba(58, 38, 24, 0.25));
 }
-.dom-card.is-focus {
-    border-color: #d4961a;
-    box-shadow: 0 0 0 2px rgba(212, 150, 26, 0.26);
-}
 .dom-tribute-card {
-    margin-bottom: 10px;
+    margin: 0;
+    padding: 8px 12px;
     border-color: rgba(201, 134, 20, 0.42);
     background: linear-gradient(180deg, #fffdf6 0%, #f9eed4 100%);
 }
@@ -776,13 +700,41 @@ html.dark .dom-thumb-wrap.is-ico {
     border-color: #d4961a;
     box-shadow: 0 2px 8px rgba(201, 134, 20, 0.18);
 }
-html.dark .dom-card.is-focus {
-    border-color: #e6a82e;
-    box-shadow: 0 0 0 2px rgba(230, 168, 46, 0.3);
-}
 html.dark .dom-tribute-card {
     background: linear-gradient(180deg, #332718 0%, #261d12 100%);
     border-color: rgba(230, 168, 46, 0.38);
+}
+
+/* 1.205 : la liste des bâtiments, une ligne chacun */
+.dom-rows {
+    margin: 0;
+}
+.dom-row-art {
+    flex: none;
+    width: 48px;
+    height: 45px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1.5px solid rgba(74, 46, 24, 0.5);
+}
+.dom-row .dw-row-txt > small {
+    display: block;
+    line-height: 1.3;
+}
+.dom-row-cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+}
+.dom-row-cost .ico {
+    width: 16px;
+    height: 16px;
+}
+.dom-row > .chip {
+    margin: 0;
 }
 
 /* l'Agenda replié : une ligne fine */

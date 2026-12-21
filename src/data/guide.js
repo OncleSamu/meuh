@@ -221,7 +221,7 @@ export const GUIDE_PAGES = [
                     'Avec planches, clous et peinture (matériaux rares) au Chantier de la ferme.',
                     'Avec la maison de la ferme (+40 puis +80 places).',
                     'Avec le ponton du village (+60 places).',
-                    'Avec le domaine, branche « Grange agrandie » : jusqu’à +850 places.',
+                    'Avec le domaine, branche « Grange agrandie » : jusqu’à +2 350 places.',
                 ],
             },
             {
@@ -2394,11 +2394,11 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'house'],
         lvl: 25,
         go: 'village/village',
-        intro: 'Le grand chantier du jeu, fait pour dépenser ses pièces jusqu’au bout : le Tableau d’intendance, neuf branches de huit paliers et six dépendances.',
+        intro: 'Le grand chantier du jeu, fait pour dépenser ses pièces jusqu’au bout : le Tableau d’intendance, onze branches de huit paliers et dix dépendances.',
         secs: [
             {
                 h: 'Où le trouver',
-                t: `Village › Domaine, volet Bâtiments (niveau ${DOMAINE_LVL}). Deux parties : Améliorations (le Tableau d’intendance et les ${DOMAINE_IDS.length} branches) et Dépendances (${WORK_IDS.length} bâtiments, niveau ${WORKS_LVL}).`,
+                t: `Village › Domaine, volet Bâtiments (niveau ${DOMAINE_LVL}). Deux parties : Améliorations (le Tableau d’intendance et les ${DOMAINE_IDS.length} branches) et Dépendances (${WORK_IDS.length} bâtiments, niveau ${WORKS_LVL}). Touchez un bâtiment sur le plan ou dans la liste pour ouvrir sa fiche ; un point doré signale ceux que vous pouvez construire.`,
             },
             {
                 h: 'Le Tableau d’intendance (4 paliers)',
@@ -2408,7 +2408,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Les neuf branches',
+                h: 'Les onze branches',
                 b: [
                     'Grange agrandie : de la place pour ranger (2 350 places en tout).',
                     'Cuisines et ateliers : +1 place dans la file de chaque machine à chaque palier, et des dame-jeannes supplémentaires à l’Atelier du Parfumeur (paliers 2 et 5).',
@@ -2419,6 +2419,8 @@ export const GUIDE_PAGES = [
                     'Piste du cargo : cinq soutes de plus, +40 % au bonus d’avion plein.',
                     'Quai agrandi : cinq lignes de plus au bateau, qui revient jusqu’à 45 % plus vite.',
                     'Réception : les visiteurs restent jusqu’à 160 % plus longtemps.',
+                    'Coteaux & treilles : les vignes du domaine poussent plus vite, avec plus de raisin par vendange.',
+                    'Galerie des artisans : vos créations et vos crus valent plus cher, avec des places en plus à la Pâtisserie et au Chai.',
                 ],
             },
             {
