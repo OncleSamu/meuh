@@ -3,17 +3,18 @@
 import * as G from '../../systems/index.js';
 import { fmt } from '../../core/format.js';
 import { wineBottle, LABEL_STYLES } from '../../art/items2.js';
-import { domWineSvg, formatWineYear } from '../../art/domwine.js';
-import { LABEL_SHAPES, LABEL_PAPERS, LABEL_CRESTS, BOTTLE_SEALS, YEAR_FORMATS } from '../../data/domwine.js';
+import { domWineSvg, domWineLabelSvg, formatWineYear } from '../../art/domwine.js';
+import { BOTTLE_SEALS } from '../../data/domwine.js';
 import { esc, actions } from '../dom.js';
 import { btn, empty } from '../kit.js';
 import { defineSheet } from '../sheets.js';
+import { labelPickers } from '../winepick.js';
 import { renameBtn } from './rename.js';
 
 export const bottleSvg = (l, size = 200) => {
     if (l.id === 'domWine') {
         const snap = l.dwSnap || G.domWineOf(l.dwId) || { name: l.name || 'Cuvée du Domaine', year: l.vy };
-        return domWineSvg(snap, 'xl', { className: G.className(l.cl) || '' });
+        return domWineSvg(snap, 'xl');
     }
     return `<svg class="bottle-big" viewBox="14 0 44 64" width="${size * 0.69}" height="${size}">${wineBottle(l.id, { year: l.vy, vq: l.vq, ls: l.ls, zoom: true })}</svg>`;
 };
@@ -29,7 +30,7 @@ function domWineEditor(l) {
             )
             .join('')}</div>`;
     return `<div class="dw-bottle-sheet">
-        <div class="dw-bottle-stage">${domWineSvg(snap, 'xl', { className: G.className(l.cl) || '' })}</div>
+        <div class="dw-bottle-stage">${domWineSvg(snap, 'xl')}${domWineLabelSvg(snap)}</div>
         <div class="dw-bottle-meta">
             <div class="bottle-year">${esc(yr)}</div>
             <div class="card-sub">${G.rankName(l)}${l.cl ? ` · ${G.className(l.cl)}` : ''}</div>
@@ -48,11 +49,8 @@ function domWineEditor(l) {
                     ${btn('Valider', { act: 'bottleDwText', data: { uid: l.uid }, size: 'sm' })}
                 </div>
             </label>
-            <div class="dw-field"><span>Format d’année</span>${chipRow('yearFmt', YEAR_FORMATS, snap.yearFmt || 'an')}</div>
-            <div class="dw-field"><span>Forme d’étiquette</span>${chipRow('labelShape', LABEL_SHAPES, snap.labelShape || 'classique')}</div>
-            <div class="dw-field"><span>Papier</span>${chipRow('paper', LABEL_PAPERS, snap.paper || 'creme')}</div>
-            <div class="dw-field"><span>Blason</span>${chipRow('crest', LABEL_CRESTS, snap.crest || 'grappe')}</div>
-            <div class="dw-field"><span>Cire & capsule</span>${chipRow('seal', BOTTLE_SEALS, snap.seal || 'capsule')}</div>
+            ${labelPickers(snap, { act: 'bottleDwPatch', data: { uid: l.uid } })}
+            <div class="dw-field"><span>Cire et capsule</span>${chipRow('seal', BOTTLE_SEALS, snap.seal || 'capsule')}</div>
         </div>
     </div>`;
 }
