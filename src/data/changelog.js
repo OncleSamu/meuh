@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.206",
+  "title": "Les ateliers de création",
+  "date": "21 décembre 2026",
+  "items": [
+   "Fromagerie, Pâtisserie et Parfums : on compose par étapes, comme au Chai, et la création reste sous les yeux. Les pages sont environ deux fois plus courtes",
+   "Les laits, les fruits et les crèmes se choisissent avec leur dessin au lieu d’un point de couleur",
+   "Carnets des cinq ateliers : les Grands Classiques tiennent chacun sur une ligne, et les ingrédients travaillés se déplient par famille",
+   "Vos fromages et vos pâtisseries : vendre et refaire d’abord, le reste derrière « Plus »",
+   "Fromagerie : l’astuce du bas de page s’affiche de nouveau en entier"
+  ]
+ },
+ {
   "v": "1.205",
   "title": "Les bâtiments du domaine",
   "date": "21 décembre 2026",

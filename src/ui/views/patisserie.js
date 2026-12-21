@@ -41,6 +41,7 @@ import { confirmTap } from '../confirm.js';
 import { listBar, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
+import { sec, chips, studioSteps, classicRow, tierRows, orgFold } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -196,7 +197,7 @@ function composerHtml() {
         const have = state.inventory[b.id] || 0;
         const ok = have >= needIng;
         return `<button class="fm-chip${d.base === b.id ? ' on' : ''}${ok ? '' : ' short'}" data-act="patSet" data-k="base" data-v="${b.id}" title="${esc(b.name)}">
-            <i class="fm-dot" style="background:${b.col};border-color:${b.colDark}"></i>
+            ${ico(['item', b.id])}
             <span>${esc(b.short)}</span>
             <small>${have}/${needIng}</small>
         </button>`;
@@ -207,7 +208,7 @@ function composerHtml() {
         const have = state.inventory[c.id] || 0;
         const ok = have >= needIng;
         return `<button class="fm-chip${d.cream === c.id ? ' on' : ''}${ok ? '' : ' short'}" data-act="patSet" data-k="cream" data-v="${c.id}" title="${esc(c.name)}">
-            <i class="fm-dot" style="background:${c.col};border-color:${c.colDark}"></i>
+            ${ico(['item', c.id])}
             <span>${esc(c.short)}</span>
             <small>${have}/${needIng}</small>
         </button>`;
@@ -219,7 +220,7 @@ function composerHtml() {
         const have = state.inventory[ins.id] || 0;
         const ok = have >= needIng;
         return `<button class="fm-chip${idx >= 0 ? ' on' : ''}${ok ? '' : ' short'}" data-act="patIns" data-v="${ins.id}" title="${esc(ins.name)}">
-            <i class="fm-dot" style="background:${ins.col};border-color:${ins.colDark}"></i>
+            ${ico(['item', ins.id])}
             <span>${esc(ins.short)}</span>
             <small>${idx >= 0 ? `#${idx + 1} · ` : ''}${have}/${needIng}</small>
         </button>`;
@@ -245,7 +246,7 @@ function composerHtml() {
         const have = dc.item ? state.inventory[dc.item] || 0 : 99;
         const ok = !dc.item || have >= 1;
         return `<button class="fm-chip${on ? ' on' : ''}${ok ? '' : ' short'}" data-act="patDec" data-v="${dc.id}" title="${esc(dc.name)}">
-            <i class="fm-dot" style="background:${dc.col};border-color:${dc.col2}"></i>
+            ${dc.item ? ico(['item', dc.item]) : `<i class="fm-dot" style="background:${dc.col};border-color:${dc.col2}"></i>`}
             <span>${esc(dc.short)}</span>
             ${dc.item ? `<small>${have}/1</small>` : ''}
         </button>`;
@@ -268,6 +269,24 @@ function composerHtml() {
               ? 'Ingrédients manquants'
               : `Dresser ×${pv.batch} (${formatDuration(pv.timeSec)})`;
 
+    const steps = studioSteps('patisserie', [
+        ['forme', 'Forme', () => sec('Forme', esc(shapeDef.sub), `<div class="fm-visual-grid n3">${shapesHtml}</div>`)],
+        ['biscuit', 'Biscuit', () => sec('Biscuit', `${esc(baseDef.name)} · ×${needIng}`, chips(basesHtml))],
+        [
+            'creme',
+            'Crème',
+            () =>
+                sec('Crème', `${esc(creamDef.name)} · ×${needIng}`, chips(creamsHtml)) +
+                sec(`Fruits (${d.inserts.length}/2)`, insNames.length ? esc(insNames.join(' + ')) : 'Facultatif, deux fruits : +12 %', chips(insertsHtml)),
+        ],
+        ['glacage', 'Glaçage', () => sec('Glaçage', esc(glzStDef.name), chips(glazeStylesHtml)) + sec('Teinte', esc(glzColDef.name), chips(glazeColsHtml))],
+        [
+            'decor',
+            'Décor',
+            () => sec(`Décors (${d.decors.length}/2)`, 'Deux au plus', chips(decorsHtml)) + sec('Présentoir', esc(standDef.name), `<div class="fm-visual-grid n6">${standsHtml}</div>`),
+        ],
+    ]);
+
     return `<div class="card fm-studio">
         <div class="fm-stage-top">
             <div>
@@ -277,7 +296,7 @@ function composerHtml() {
             ${btn('Meilleur accord', { act: 'patBest', kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] })}
         </div>
 
-        <div class="fm-pedestal${pv.classic ? ' classic' : ''}">
+        <div class="fm-pedestal side${pv.classic ? ' classic' : ''}">
             <div class="fm-pedestal-art pat-pedestal-art">
                 <div id="pat-live-stage">${heroSvg}</div>
                 <div class="pat-view-switch">
@@ -296,52 +315,18 @@ function composerHtml() {
             </div>
         </div>
 
+        ${steps}
+
         <div class="fm-cost-bar">
-            <span class="fm-cost-lbl">Recette :</span>
+            <span class="fm-cost-lbl">Il faut :</span>
             <div class="fm-cost-pills">${costParts.join('')}</div>
         </div>
 
-        <div class="fm-launch-row">
+        <div class="fm-launch-row dw-launch-row">
             <input id="pat-custom-name" class="fm-name-input" type="text" maxlength="28" value="${esc(d.name || '')}" placeholder="${esc(pv.name)}" aria-label="Nom personnalisé de la pâtisserie">
             ${btn(launchLabel, { act: 'patStart', kind: 'green', disabled: !canLaunch })}
             ${btn('', { act: 'patStartLoop', icon: ['ui', 'loop'], kind: 'blue', size: 'sm', disabled: !canLaunch, title: 'Dresser et relancer en boucle' })}
             ${btn('Sauver', { act: 'patSave', kind: 'ghost', size: 'sm', title: 'Enregistrer dans le Livre de recettes' })}
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>1. Architecture</b><small>${esc(shapeDef.sub)}</small></div>
-            <div class="fm-visual-grid n3">${shapesHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>2. Base &amp; Biscuit</b><small>${esc(baseDef.name)} · ×${needIng}</small></div>
-            <div class="fm-chips">${basesHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>3. Crème &amp; Mousse</b><small>${esc(creamDef.name)} · ×${needIng}</small></div>
-            <div class="fm-chips">${creamsHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>4. Inserts fruités (${d.inserts.length}/2)</b><small>${insNames.length ? esc(insNames.join(' + ')) : 'Optionnel · 2 strates = +12 %'}</small></div>
-            <div class="fm-chips">${insertsHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>5. Glaçage &amp; Teinte</b><small>${esc(glzStDef.name)} · ${esc(glzColDef.name)}</small></div>
-            <div class="fm-chips pat-glaze-styles">${glazeStylesHtml}</div>
-            <div class="fm-chips">${glazeColsHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>6. Décors du dessus (${d.decors.length}/2)</b><small>Combinables jusqu’à 2</small></div>
-            <div class="fm-chips">${decorsHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>7. Présentoir</b><small>${esc(standDef.name)}</small></div>
-            <div class="fm-visual-grid n6">${standsHtml}</div>
         </div>
     </div>`;
 }
@@ -438,14 +423,21 @@ function vitrineHtml() {
                             </div>
                         </div>
                         <div class="fm-item-acts">
-                            ${btn('Refaire', { act: 'patRestart', data: { id: c.id }, kind: 'green', size: 'sm', disabled: !canRemake })}
-                            ${btn('Vendre ×1', { act: 'patSell', data: { id: c.id, n: 1 }, kind: 'gold', size: 'sm', disabled: st < 1 })}
+                            ${st ? btn(st > 1 ? 'Vendre ×1' : 'Vendre', { act: 'patSell', data: { id: c.id, n: 1 }, kind: 'gold', size: 'sm' }) : ''}
                             ${st > 1 ? btn(`Tout (${st})`, { act: 'patSell', data: { id: c.id, n: st }, size: 'sm' }) : ''}
-                            ${!inShow && freeShow >= 0 && st >= 1 ? btn('Salon', { act: 'patSalonAdd', data: { slot: freeShow, id: c.id }, size: 'sm' }) : ''}
-                            ${btn('Offrir', { act: 'patGiftOpen', data: { id: c.id }, size: 'sm', disabled: st < 1 })}
-                            ${btn('Éditer', { act: 'patLoad', data: { id: c.id }, kind: 'ghost', size: 'sm' })}
-                            ${btn('', { act: 'patDel', data: { id: c.id }, icon: ['ui', 'cross'], kind: 'ghost', size: 'sm', title: 'Retirer cette création' })}
+                            ${btn('Refaire', { act: 'patRestart', data: { id: c.id }, kind: 'green', size: 'sm', disabled: !canRemake, title: canRemake ? 'Refaire cette pâtisserie' : 'Refaire : il manque un ingrédient ou une vitrine libre' })}
+                            ${btn(ui.sel.patMore === c.id ? 'Moins' : 'Plus', { act: 'patMore', data: { id: c.id }, kind: 'ghost', size: 'sm' })}
                         </div>
+                        ${
+                            ui.sel.patMore === c.id
+                                ? `<div class="fm-item-acts more">
+                            ${!inShow && freeShow >= 0 && st ? btn('Exposer', { act: 'patSalonAdd', data: { slot: freeShow, id: c.id }, size: 'sm' }) : ''}
+                            ${st ? btn('Offrir', { act: 'patGiftOpen', data: { id: c.id }, size: 'sm' }) : ''}
+                            ${btn('Modifier', { act: 'patLoad', data: { id: c.id }, size: 'sm' })}
+                            ${btn('Supprimer', { act: 'patDel', data: { id: c.id }, kind: 'ghost', size: 'sm' })}
+                        </div>`
+                                : ''
+                        }
                     </div>`;
                 })
                 .join('')}</div>`;
@@ -520,24 +512,20 @@ function carnetHtml() {
     const total = PAT_CLASSICS.length;
     const prog = G.patIngredientProgress();
 
-    const tiers = PAT_BOOK_TIERS.map(t => {
-        const done = !!(P.claimed && (P.claimed[t.n] || P.claimed[t.id]));
-        const can = !done && got >= t.n;
-        const rewardTxt = `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`;
-        return `<div class="fm-tier${done ? ' done' : can ? ' can' : ''}">
-            <div class="fm-tier-main">
-                <b>${esc(t.name)} <small>(${Math.min(got, t.n)}/${t.n})</small></b>
-                <small>${esc(rewardTxt)}</small>
-            </div>
-            <div>${
-                done
-                    ? '<span class="chip ok">Acquis</span>'
-                    : can
-                      ? btn('Réclamer', { act: 'patClaimTier', data: { n: t.n }, kind: 'gold', size: 'sm' })
-                      : `<span class="chip">${t.n} requis</span>`
-            }</div>
-        </div>`;
-    }).join('');
+    const tiers = tierRows(
+        PAT_BOOK_TIERS.map(t => {
+            const done = !!(P.claimed && (P.claimed[t.n] || P.claimed[t.id]));
+            return {
+                name: t.name,
+                have: Math.min(got, t.n),
+                need: t.n,
+                done,
+                can: !done && got >= t.n,
+                reward: `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`,
+                action: btn('Réclamer', { act: 'patClaimTier', data: { n: t.n }, kind: 'gold', size: 'sm' }),
+            };
+        }),
+    );
 
     const basesGrid = PAT_BASES.map(b => {
         const ok = !!P.usedBases[b.id];
@@ -559,64 +547,53 @@ function carnetHtml() {
         return `<span class="pf-org-cell${ok ? ' ok' : ''}" title="${esc(sh.name)}"><span>${esc(sh.name)}</span></span>`;
     }).join('');
 
-    const cards = PAT_CLASSICS.map(cl => {
+    const rows = PAT_CLASSICS.map(cl => {
         const found = !!P.book[cl.id];
-        const shName = PAT_SHAPE_BY_ID[cl.shape]?.short || cl.shape;
-        const bName = PAT_BASE_BY_ID[cl.base]?.short || cl.base;
-        const crName = PAT_CREAM_BY_ID[cl.cream]?.short || cl.cream;
-        const insName = cl.insert ? PAT_INSERT_BY_ID[cl.insert]?.short : '';
-        const recLine = [shName, bName, crName, insName].filter(Boolean).join(' · ');
-        const svg = patisserieSvg({ ...cl, inserts: cl.insert ? [cl.insert] : [], classic: found }, 'md');
         const locked = !G.patShapeUnlocked(cl.shape);
-        return `<div class="fm-cl-card${found ? ' found' : ''}">
-            <div class="fm-cl-art">${svg}</div>
-            <b>${esc(cl.name)}</b>
-            <small class="fm-cl-rec">${esc(recLine)}</small>
-            <small class="fm-cl-desc">${esc(cl.desc)}</small>
-            <div class="fm-cl-foot">
-                ${found ? '<span class="chip gold">Découvert</span>' : '<span class="chip">À découvrir</span>'}
-                ${btn(locked ? `Niv. ${PAT_SHAPE_BY_ID[cl.shape]?.lvl || 50}` : 'Préparer', {
-                    act: 'patLoadClassic',
-                    data: { id: cl.id },
-                    size: 'sm',
-                    kind: found ? '' : 'green',
-                    disabled: locked,
-                })}
-            </div>
-        </div>`;
+        return classicRow({
+            art: patisserieSvg({ ...cl, inserts: cl.insert ? [cl.insert] : [], classic: found }, 'sm'),
+            name: cl.name,
+            rec: [
+                PAT_SHAPE_BY_ID[cl.shape]?.short || cl.shape,
+                PAT_BASE_BY_ID[cl.base]?.short || cl.base,
+                PAT_CREAM_BY_ID[cl.cream]?.short || cl.cream,
+                cl.insert ? PAT_INSERT_BY_ID[cl.insert]?.short : '',
+            ]
+                .filter(Boolean)
+                .join(' · '),
+            desc: cl.desc,
+            found,
+            action: btn(locked ? `Niv. ${PAT_SHAPE_BY_ID[cl.shape]?.lvl || 50}` : 'Préparer', {
+                act: 'patLoadClassic',
+                data: { id: cl.id },
+                size: 'sm',
+                kind: found ? '' : 'green',
+                disabled: locked,
+            }),
+        });
     }).join('');
+    const grid = cells => `<div class="pf-org-grid">${cells}</div>`;
 
     return `<div class="card">
         <div class="card-head">
             ${ico(['ui', 'patisserie'], 'ico big')}
             <div class="card-main">
                 <div class="card-title">Carnet du Maître Pâtissier (${got}/${total})</div>
-                <div class="card-sub">Les 18 Grands Classiques (+30 % valeur, +2 Rubans) · ${prog.basesDone}/${prog.basesTotal} bases · ${prog.creamsDone}/${prog.creamsTotal} crèmes · ${prog.insertsDone}/${prog.insertsTotal} inserts travaillés.</div>
+                <div class="card-sub">Chaque Grand Classique découvert vaut +30 % et rapporte 2 rubans.</div>
             </div>
         </div>
         ${bar(got / Math.max(1, total), 'gold')}
-        <div class="fm-tiers">${tiers}</div>
+        ${tiers}
     </div>
-    <div class="card fm-ing-book">
-        <div class="card-title">Ingrédients &amp; Savoir-faire travaillés (${prog.totalDone}/${prog.totalAll})</div>
-        <div class="pf-org-sec">
-            <h4>Bases &amp; Biscuits (${prog.basesDone}/${prog.basesTotal})</h4>
-            <div class="pf-org-grid">${basesGrid}</div>
-        </div>
-        <div class="pf-org-sec">
-            <h4>Crèmes &amp; Mousses (${prog.creamsDone}/${prog.creamsTotal})</h4>
-            <div class="pf-org-grid">${creamsGrid}</div>
-        </div>
-        <div class="pf-org-sec">
-            <h4>Inserts fruités (${prog.insertsDone}/${prog.insertsTotal})</h4>
-            <div class="pf-org-grid">${insertsGrid}</div>
-        </div>
-        <div class="pf-org-sec">
-            <h4>Architectures maîtrisées (${prog.shapesDone}/${prog.shapesTotal})</h4>
-            <div class="pf-org-grid">${shapesGrid}</div>
-        </div>
-    </div>
-    <div class="fm-cl-grid">${cards}</div>`;
+    ${section('Grands Classiques')}
+    <div class="card cl-list">${rows}</div>
+    ${section(`Ingrédients travaillés (${prog.totalDone}/${prog.totalAll})`)}
+    <div class="card org-list">
+        ${orgFold('patBases', 'Biscuits', prog.basesDone, prog.basesTotal, grid(basesGrid))}
+        ${orgFold('patCreams', 'Crèmes', prog.creamsDone, prog.creamsTotal, grid(creamsGrid))}
+        ${orgFold('patInserts', 'Fruits', prog.insertsDone, prog.insertsTotal, grid(insertsGrid))}
+        ${orgFold('patShapes', 'Formes', prog.shapesDone, prog.shapesTotal, grid(shapesGrid))}
+    </div>`;
 }
 
 // ---------------- Rendu principal ----------------
@@ -642,16 +619,10 @@ export function renderPatisserie(el) {
     );
     const t = T.cur;
     const count = P.creations ? Object.keys(P.creations).length : 0;
-    const head =
-        t === 'make'
-            ? `<div class="card fm-banner"><div class="card-head">${ico(['ui', 'patisserie'], 'ico big')}<div class="card-main"><div class="card-title">La Haute Pâtisserie</div><div class="card-sub">${P.slots.length} vitrines de dressage · 3 architectures, 8 bases, 11 crèmes, 12 inserts · exposables au Salon et servies à la Table d’hôtes</div></div></div></div>`
-            : '';
-
     blocks(el, [
         ['tabs', T.html],
         ['slots', t === 'make' ? slotsHtml() : ''],
         ['compose', t === 'make' ? composerHtml() : ''],
-        ['head', head],
         ['hint', t === 'make' ? hint('Astuce : pendant le dressage, touchez « Glacer » (gratuit) pour −15 % de temps, +25 % de valeur et +1 qualité ! Basculez sur « En coupe » pour admirer vos strates internes.') : ''],
         ['stockSearch', t === 'vitrine' && count > 4 ? listBar('patisseries', { search: 'Chercher une pâtisserie, une base ou une crème' }) : ''],
         ['vitrine', t === 'vitrine' ? vitrineHtml() : ''],
@@ -725,6 +696,7 @@ export function setupPatisserie() {
         patCollectAll: el => G.collectAllPatSlots(el),
         patRestart: (el, d) => G.restartPatCreation(d.id, el),
         patSell: (el, d) => G.sellPat(d.id, +(d.n || 1), el),
+        patMore: (el, d) => (ui.sel.patMore = ui.sel.patMore === d.id ? null : d.id),
         patFav: (el, d) => G.togglePatFav(d.id),
         patLoad: (el, d) => {
             if (G.loadPatIntoDraft(d.id)) {
@@ -738,7 +710,7 @@ export function setupPatisserie() {
             }
         },
         patDel: (el, d) => {
-            if (!confirmTap('delPat' + d.id, el, 'Touchez encore pour retirer')) return QUIET;
+            if (!confirmTap('delPat' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             G.deletePat(d.id);
         },
         patGiftOpen: (el, d) => openSheet('patGift', { id: d.id }),

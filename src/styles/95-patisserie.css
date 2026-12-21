@@ -244,3 +244,135 @@ html.dark .pat-saved-card {
     background: #29221a;
     border-color: rgba(212, 168, 98, 0.24);
 }
+
+/* ---------------- 1.206 : le studio en étapes et les carnets en rangées (ui/studio.js) ---------------- */
+.fm-pedestal.side {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+.fm-pedestal.side .fm-stars-row,
+.fm-pedestal.side .fm-price-row {
+    justify-content: flex-start;
+}
+.fm-pedestal.side .fm-svg.lg,
+.fm-pedestal.side .pat-svg.lg {
+    width: 132px;
+    height: auto;
+}
+.fm-pedestal.side .pat-axes {
+    grid-template-columns: 1fr;
+}
+.dw-panel .fm-chip .ico {
+    width: 20px;
+    height: 20px;
+}
+.fm-item-acts.more {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1.5px dashed rgba(138, 92, 36, 0.24);
+}
+.cl-list,
+.org-list {
+    padding: 4px 10px;
+}
+.cl-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 0;
+    border-top: 1.5px dashed rgba(138, 92, 36, 0.24);
+}
+.cl-row:first-child,
+.org-fold:first-child {
+    border-top: 0;
+}
+.cl-art {
+    flex: none;
+    width: 52px;
+    display: grid;
+    place-items: center;
+}
+.cl-row.found .cl-art {
+    border-radius: 12px;
+    background: #fbe7ac;
+}
+.cl-txt {
+    flex: 1;
+    min-width: 0;
+}
+.cl-txt b,
+.cl-txt small {
+    display: block;
+    line-height: 1.25;
+}
+.cl-txt b {
+    font-size: 0.86rem;
+}
+.cl-txt small {
+    font-size: 0.72rem;
+    color: var(--ink-m, #6b543c);
+}
+.cl-txt .fm-cl-rec {
+    color: #8f5c10;
+}
+.org-fold {
+    border-top: 1.5px dashed rgba(138, 92, 36, 0.24);
+}
+.org-fold.open {
+    padding-bottom: 10px;
+}
+.org-fold-h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.org-fold-h b {
+    flex: 1;
+    font-size: 0.88rem;
+}
+html.dark .cl-row.found .cl-art {
+    background: #4a3816;
+}
+html.dark .cl-txt small {
+    color: #c9b597;
+}
+html.dark .cl-txt .fm-cl-rec {
+    color: #f0b956;
+}
+.pf-stage .fm-pedestal-art svg {
+    width: 118px;
+    height: 118px;
+}
+.pf-stage .brew-notes .bn {
+    grid-template-columns: 62px 1fr;
+}
+.pf-sum {
+    margin: 0 0 10px;
+}
+.dw-steps.n3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 370px) {
+    .fm-pedestal.side {
+        grid-template-columns: 112px minmax(0, 1fr);
+    }
+    .fm-pedestal.side .fm-svg.lg,
+    .fm-pedestal.side .pat-svg.lg {
+        width: 112px;
+    }
+    .fm-pedestal.side .chip {
+        white-space: normal;
+    }
+}

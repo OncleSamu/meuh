@@ -26,6 +26,7 @@ import { setupAsie } from './ui/views/asie.js';
 import { setupApiary } from './ui/views/apiary.js';
 import { setupVillagers } from './ui/views/villagers.js';
 import { setupInnerTabs } from './ui/innertabs.js';
+import { setupStudio } from './ui/studio.js';
 import { setupLab } from './ui/views/lab.js';
 import { setupHaras } from './ui/views/haras.js';
 import { setupShow } from './ui/views/show.js';
@@ -114,6 +115,7 @@ function start() {
     setupApiary();
     setupVillagers();
     setupInnerTabs();
+    setupStudio();
     setupLab();
     setupHaras();
     setupShow();
