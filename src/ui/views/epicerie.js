@@ -28,7 +28,7 @@ import { epicerieSvg } from '../../art/epicerie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint } from '../kit.js';
+import { btn, bar, timer, empty, hint, section } from '../kit.js';
 import { freeSlots } from './common.js';
 import { defineView, defineLive, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
@@ -37,6 +37,7 @@ import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '.
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
+import { orgFold } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -380,9 +381,12 @@ function carnetHtml() {
     const byKind = EPICERIE_KIND_IDS.map(k => {
         const list = EPICERIE_CLASSICS.filter(c => c.kind === k);
         const okN = list.filter(c => carnet[c.id]).length;
-        return `<div class="pf-org-sec">
-            <h4>${esc(EPICERIE_KINDS[k].name)} (${okN}/${list.length})</h4>
-            <div class="ep-classics-grid">${list
+        return orgFold(
+            'ep-cl-' + k,
+            esc(EPICERIE_KINDS[k].name),
+            okN,
+            list.length,
+            `<div class="ep-classics-grid">${list
                 .map(c => {
                     const ok = !!carnet[c.id];
                     const ingsTxt = c.need.map(id => G.epicerieIngName(id)).join(' · ');
@@ -391,35 +395,40 @@ function carnetHtml() {
                         <small>${esc(ingsTxt)}</small>
                     </div>`;
                 })
-                .join('')}</div>
-        </div>`;
+                .join('')}</div>`,
+        );
     }).join('');
 
     const usedCount = EPICERIE_ING_IDS.filter(id => used[id]).length;
     const byTerroir = EPICERIE_TERROIR_IDS.map(tid => {
         const ids = EPICERIE_ING_IDS.filter(id => EPICERIE_INGS[id].terroir === tid);
         const okN = ids.filter(id => used[id]).length;
-        return `<div class="pf-org-sec">
-            <h4>${terroirChip(tid)} <small>${okN}/${ids.length} aromates travaillés</small></h4>
-            <div class="pf-org-grid">${ids
+        return orgFold(
+            'ep-' + tid,
+            terroirChip(tid),
+            okN,
+            ids.length,
+            `<div class="pf-org-grid">${ids
                 .map(id => {
                     const ok = !!used[id];
                     return `<span class="pf-org-cell${ok ? ' ok' : ''}" title="${esc(G.epicerieIngName(id))}">${ingIco(id)}<span>${esc(G.epicerieIngName(id))}</span></span>`;
                 })
-                .join('')}</div>
-        </div>`;
+                .join('')}</div>`,
+        );
     }).join('');
 
     return `<div class="card">
         <div class="card-head">${ico(['ui', 'epicerie'], 'ico big')}<div class="card-main">
-            <div class="card-title">Carnet de l’Épicier · ${found} / ${tot} Grands Classiques</div>
-            <div class="card-sub">6 paliers de récompenses (+1 Ruban de prestige à ${EPICERIE_CARNET.ribbonAt}/${tot}) · ${usedCount}/${EPICERIE_ING_IDS.length} aromates régionaux essayés.</div>
+            <div class="card-title">Carnet de l’Épicier (${found}/${tot})</div>
+            <div class="card-sub">Six paliers de récompenses, dont un ruban à ${EPICERIE_CARNET.ribbonAt} classiques.</div>
         </div></div>
         ${bar(tot ? found / tot : 0)}
         <div class="ep-steps">${stepsRow}</div>
-        ${byKind}
-        ${byTerroir}
-    </div>`;
+    </div>
+    ${section('Grands Classiques')}
+    <div class="card org-list">${byKind}</div>
+    ${section(`Aromates travaillés (${usedCount}/${EPICERIE_ING_IDS.length})`)}
+    <div class="card org-list">${byTerroir}</div>`;
 }
 
 // ---------------- Vue principale ----------------

@@ -27,13 +27,14 @@ import { fromageSvg } from '../../art/fromagerie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint } from '../kit.js';
+import { btn, bar, timer, empty, hint, section } from '../kit.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
 import { listBar, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
+import { sec, chips, studioSteps, classicRow, tierRows, orgFold } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -175,7 +176,7 @@ function composerHtml() {
         const need = m.qty || 2;
         const ok = have >= need;
         return `<button class="fm-chip${d.milk === m.id ? ' on' : ''}${ok ? '' : ' short'}" data-act="fmMilk" data-v="${m.id}">
-            <i class="fm-dot" style="background:${m.paste};border-color:${m.pasteShade}"></i>
+            ${ico(['item', m.id])}
             <span>${esc(m.short)}</span>
             <small>${have}/${need}</small>
         </button>`;
@@ -202,7 +203,7 @@ function composerHtml() {
             const ok = have >= 1;
             const cross = h.region !== pv.milkDef.region;
             return `<button class="fm-chip${d.heart === h.id ? ' on' : ''}${ok ? '' : ' short'}" data-act="fmHeart" data-v="${h.id}" title="${esc(h.name)} (${REGION_LABEL[h.region] || ''})">
-                <i class="fm-dot" style="background:${h.col};border-color:${h.col2}"></i>
+                ${ico(['item', h.id])}
                 <span>${esc(h.short)}</span>
                 <small>${have}${cross ? ' · +' : ''}</small>
             </button>`;
@@ -237,6 +238,18 @@ function composerHtml() {
                 ? 'Ingrédients manquants'
                 : `Affiner ×${pv.batch} (${formatDuration(pv.time)})`;
 
+    const steps = studioSteps('fromagerie', [
+        ['moule', 'Moule', () => sec('Moule', esc(pv.shapeDef.sub), `<div class="fm-visual-grid n6">${shapesHtml}</div>`)],
+        ['lait', 'Lait', () => sec('Lait', `${REGION_LABEL[pv.milkDef.region] || ''} · ×${pv.milkDef.qty}`, chips(milksHtml))],
+        ['croute', 'Croûte', () => sec('Croûte', esc(pv.rindDef.desc), chips(rindsHtml))],
+        ['coeur', 'Cœur', () => sec('Cœur', '« + » : autre région que le lait, +20 %', chips(heartsHtml))],
+        [
+            'plateau',
+            'Plateau',
+            () => sec('Plateau', esc(pv.boardDef.name), `<div class="fm-visual-grid n5">${boardsHtml}</div>`) + sec('Sceau', esc(pv.sealDef.name), chips(sealsHtml)),
+        ],
+    ]);
+
     return `<div class="card fm-studio">
         <div class="fm-stage-top">
             <div>
@@ -246,7 +259,7 @@ function composerHtml() {
             ${btn('Meilleur accord', { act: 'fmBest', kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] })}
         </div>
 
-        <div class="fm-pedestal${pv.classic ? ' classic' : ''}">
+        <div class="fm-pedestal side${pv.classic ? ' classic' : ''}">
             <div class="fm-pedestal-art">${heroSvg}</div>
             <div class="fm-pedestal-meta">
                 <div class="fm-stars-row">${stars(pv.stars)} ${badges}</div>
@@ -258,45 +271,17 @@ function composerHtml() {
             </div>
         </div>
 
+        ${steps}
+
         <div class="fm-cost-bar">
-            <span class="fm-cost-lbl">Recette :</span>
+            <span class="fm-cost-lbl">Il faut :</span>
             <div class="fm-cost-pills">${costParts.join('')}</div>
         </div>
 
-        <div class="fm-launch-row">
+        <div class="fm-launch-row dw-launch-row">
             <input id="fm-custom-name" class="fm-name-input" type="text" maxlength="36" placeholder="${esc(pv.name)}" aria-label="Nom personnalisé du fromage">
             ${btn(launchLabel, { act: 'fmStart', kind: 'green', disabled: !canLaunch })}
             ${btn('', { act: 'fmStartLoop', icon: ['ui', 'loop'], kind: 'blue', size: 'sm', disabled: !canLaunch, title: 'Lancer et relancer en boucle' })}
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>1. Moule & Silhouette</b><small>${esc(pv.shapeDef.sub)}</small></div>
-            <div class="fm-visual-grid n6">${shapesHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>2. Lait de terroir</b><small>${REGION_LABEL[pv.milkDef.region] || ''} · ×${pv.milkDef.qty}</small></div>
-            <div class="fm-chips">${milksHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>3. Croûte & Affinage</b><small>${esc(pv.rindDef.desc)}</small></div>
-            <div class="fm-chips">${rindsHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>4. Cœur & Garniture</b><small>${pv.heartDef ? esc(pv.heartDef.name) : 'Pur lait nature'} · « + » = Terroirs croisés (+20 %)</small></div>
-            <div class="fm-chips hearts">${heartsHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>5. Plateau de présentation</b><small>${esc(pv.boardDef.name)}</small></div>
-            <div class="fm-visual-grid n5">${boardsHtml}</div>
-        </div>
-
-        <div class="fm-sec">
-            <div class="fm-sec-h"><b>6. Sceau du Maître Fromager</b><small>${esc(pv.sealDef.name)}</small></div>
-            <div class="fm-chips">${sealsHtml}</div>
         </div>
     </div>`;
 }
@@ -360,13 +345,20 @@ function stockHtml() {
                     </div>
                 </div>
                 <div class="fm-item-acts">
-                    ${btn('Refaire', { act: 'fmRestart', data: { id: c.id }, kind: 'green', size: 'sm', disabled: !canRemake })}
-                    ${btn('Vendre ×1', { act: 'fmSell', data: { id: c.id, n: 1 }, kind: 'gold', size: 'sm', disabled: st < 1 })}
+                    ${st ? btn(st > 1 ? 'Vendre ×1' : 'Vendre', { act: 'fmSell', data: { id: c.id, n: 1 }, kind: 'gold', size: 'sm' }) : ''}
                     ${st > 1 ? btn(`Tout (${st})`, { act: 'fmSell', data: { id: c.id, n: st }, size: 'sm' }) : ''}
-                    ${btn('Offrir', { act: 'fmGiftOpen', data: { id: c.id }, size: 'sm', disabled: st < 1 })}
-                    ${btn('Éditer', { act: 'fmEdit', data: { id: c.id }, kind: 'ghost', size: 'sm' })}
-                    ${btn('', { act: 'fmDel', data: { id: c.id }, icon: ['ui', 'cross'], kind: 'ghost', size: 'sm', title: 'Retirer ce fromage' })}
+                    ${btn('Refaire', { act: 'fmRestart', data: { id: c.id }, kind: 'green', size: 'sm', disabled: !canRemake, title: canRemake ? 'Refaire ce fromage' : 'Refaire : il manque un ingrédient ou une claie libre' })}
+                    ${btn(ui.sel.fmMore === c.id ? 'Moins' : 'Plus', { act: 'fmMore', data: { id: c.id }, kind: 'ghost', size: 'sm' })}
                 </div>
+                ${
+                    ui.sel.fmMore === c.id
+                        ? `<div class="fm-item-acts more">
+                    ${st ? btn('Offrir', { act: 'fmGiftOpen', data: { id: c.id }, size: 'sm' }) : ''}
+                    ${btn('Modifier', { act: 'fmEdit', data: { id: c.id }, size: 'sm' })}
+                    ${btn('Supprimer', { act: 'fmDel', data: { id: c.id }, kind: 'ghost', size: 'sm' })}
+                </div>`
+                        : ''
+                }
             </div>`;
         })
         .join('')}</div>`;
@@ -417,24 +409,17 @@ function carnetHtml() {
     const total = FROMAGE_CLASSICS.length;
     const prog = G.fromageIngredientProgress();
 
-    const tiers = FROMAGE_BOOK_TIERS.map(t => {
-        const done = !!F.claimed[t.id];
-        const can = !done && got >= t.need;
-        const rewardTxt = `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`;
-        return `<div class="fm-tier${done ? ' done' : can ? ' can' : ''}">
-            <div class="fm-tier-main">
-                <b>${esc(t.name)} <small>(${Math.min(got, t.need)}/${t.need})</small></b>
-                <small>${esc(rewardTxt)}</small>
-            </div>
-            <div>${
-                done
-                    ? '<span class="chip ok">Acquis</span>'
-                    : can
-                      ? btn('Réclamer', { act: 'fmClaim', data: { id: t.id }, kind: 'gold', size: 'sm' })
-                      : `<span class="chip">${t.need} requis</span>`
-            }</div>
-        </div>`;
-    }).join('');
+    const tiers = tierRows(
+        FROMAGE_BOOK_TIERS.map(t => ({
+            name: t.name,
+            have: Math.min(got, t.need),
+            need: t.need,
+            done: !!F.claimed[t.id],
+            can: !F.claimed[t.id] && got >= t.need,
+            reward: `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`,
+            action: btn('Réclamer', { act: 'fmClaim', data: { id: t.id }, kind: 'gold', size: 'sm' }),
+        })),
+    );
 
     const milksGrid = FROMAGE_MILKS.map(m => {
         const ok = !!F.usedMilks[m.id];
@@ -456,55 +441,40 @@ function carnetHtml() {
         return `<span class="pf-org-cell${ok ? ' ok' : ''}" title="${esc(sh.name)}"><span>${esc(sh.name)}</span></span>`;
     }).join('');
 
-    const cards = FROMAGE_CLASSICS.map(cl => {
+    const rows = FROMAGE_CLASSICS.map(cl => {
         const found = !!F.book[cl.id];
-        const milkName = FROMAGE_MILK_BY_ID[cl.milk]?.short || cl.milk;
-        const rindName = FROMAGE_RIND_BY_ID[cl.rind]?.short || cl.rind;
         const heartName = cl.heart ? FROMAGE_HEART_BY_ID[cl.heart]?.short : 'Pur lait';
-        const svg = fromageSvg({ ...cl, classic: found }, 'md');
-        return `<div class="fm-cl-card${found ? ' found' : ''}">
-            <div class="fm-cl-art">${svg}</div>
-            <b>${esc(cl.name)}</b>
-            <small class="fm-cl-rec">${esc(milkName)} · ${esc(rindName)} · ${esc(heartName)}</small>
-            <small class="fm-cl-desc">${esc(cl.desc)}</small>
-            <div class="fm-cl-foot">
-                ${found ? '<span class="chip gold">Découvert</span>' : '<span class="chip">À découvrir</span>'}
-                ${btn('Préparer', { act: 'fmLoadClassic', data: { id: cl.id }, size: 'sm', kind: found ? '' : 'green' })}
-            </div>
-        </div>`;
+        return classicRow({
+            art: fromageSvg({ ...cl, classic: found }, 'sm'),
+            name: cl.name,
+            rec: `${FROMAGE_MILK_BY_ID[cl.milk]?.short || cl.milk} · ${FROMAGE_RIND_BY_ID[cl.rind]?.short || cl.rind} · ${heartName}`,
+            desc: cl.desc,
+            found,
+            action: btn('Préparer', { act: 'fmLoadClassic', data: { id: cl.id }, size: 'sm', kind: found ? '' : 'green' }),
+        });
     }).join('');
+    const grid = cells => `<div class="pf-org-grid">${cells}</div>`;
 
     return `<div class="card">
         <div class="card-head">
             ${ico(['ui', 'fromagerie'], 'ico big')}
             <div class="card-main">
                 <div class="card-title">Carnet du Maître Fromager (${got}/${total})</div>
-                <div class="card-sub">Les 18 Grands Classiques (+30 % valeur, +2 Rubans) · ${prog.milksDone}/${prog.milksTotal} laits · ${prog.rindsDone}/${prog.rindsTotal} croûtes · ${prog.heartsDone}/${prog.heartsTotal} cœurs travaillés.</div>
+                <div class="card-sub">Chaque Grand Classique découvert vaut +30 % et rapporte 2 rubans.</div>
             </div>
         </div>
         ${bar(got / Math.max(1, total), 'gold')}
-        <div class="fm-tiers">${tiers}</div>
+        ${tiers}
     </div>
-    <div class="card fm-ing-book">
-        <div class="card-title">Ingrédients &amp; Savoir-faire travaillés (${prog.totalDone}/${prog.totalAll})</div>
-        <div class="pf-org-sec">
-            <h4>Laits de terroir (${prog.milksDone}/${prog.milksTotal})</h4>
-            <div class="pf-org-grid">${milksGrid}</div>
-        </div>
-        <div class="pf-org-sec">
-            <h4>Croûtes &amp; Affinages (${prog.rindsDone}/${prog.rindsTotal})</h4>
-            <div class="pf-org-grid">${rindsGrid}</div>
-        </div>
-        <div class="pf-org-sec">
-            <h4>Cœurs de terroir (${prog.heartsDone}/${prog.heartsTotal})</h4>
-            <div class="pf-org-grid">${heartsGrid}</div>
-        </div>
-        <div class="pf-org-sec">
-            <h4>Moules façonnés (${prog.shapesDone}/${prog.shapesTotal})</h4>
-            <div class="pf-org-grid">${shapesGrid}</div>
-        </div>
-    </div>
-    <div class="fm-cl-grid">${cards}</div>`;
+    ${section('Grands Classiques')}
+    <div class="card cl-list">${rows}</div>
+    ${section(`Ingrédients travaillés (${prog.totalDone}/${prog.totalAll})`)}
+    <div class="card org-list">
+        ${orgFold('fmMilks', 'Laits', prog.milksDone, prog.milksTotal, grid(milksGrid))}
+        ${orgFold('fmRinds', 'Croûtes', prog.rindsDone, prog.rindsTotal, grid(rindsGrid))}
+        ${orgFold('fmHearts', 'Cœurs', prog.heartsDone, prog.heartsTotal, grid(heartsGrid))}
+        ${orgFold('fmShapes', 'Moules', prog.shapesDone, prog.shapesTotal, grid(shapesGrid))}
+    </div>`;
 }
 
 // ---------------- Rendu principal ----------------
@@ -530,17 +500,11 @@ export function renderFromagerie(el) {
     );
     const t = T.cur;
     const count = F.creations ? Object.keys(F.creations).length : 0;
-    const head =
-        t === 'make'
-            ? `<div class="card fm-banner"><div class="card-head">${ico(['ui', 'fromagerie'], 'ico big')}<div class="card-main"><div class="card-title">La Fromagerie d’Artisan</div><div class="card-sub">${F.shelves.length} claies d’affinage · 11 laits, 6 croûtes, 20 cœurs · utilisables à la Table d’hôtes et aux Coffrets Prestige</div></div></div></div>`
-            : '';
-
     blocks(el, [
         ['tabs', T.html],
         ['shelves', t === 'make' ? shelvesHtml() : ''],
         ['compose', t === 'make' ? composerHtml() : ''],
-        ['head', head],
-        ['hint', t === 'make' ? hint('fromagerie', 'Astuce : pendant l’affinage, touchez « Retourner » (gratuit) pour gagner −15 % de temps, +25 % de valeur et +1 qualité ! Vos fromages s’accordent aussi avec les vins de la Cave à la Table d’hôtes (+20 %).') : ''],
+        ['hint', t === 'make' ? hint('Astuce : pendant l’affinage, touchez « Retourner » (gratuit) pour gagner −15 % de temps, +25 % de valeur et +1 qualité ! Vos fromages s’accordent aussi avec les vins de la Cave à la Table d’hôtes (+20 %).') : ''],
         ['stockSearch', t === 'stock' && count > 4 ? listBar('fromages', { search: 'Chercher un fromage, un lait ou un cœur' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
         ['orders', t === 'orders' ? ordersHtml() : ''],
@@ -605,6 +569,7 @@ export function setupFromagerie() {
         fmCollectAll: () => G.fromageCollectAll(),
         fmRestart: (el, d) => G.fromageRestart(d.id, false),
         fmSell: (el, d) => G.fromageSell(d.id, +d.n, el),
+        fmMore: (el, d) => (ui.sel.fmMore = ui.sel.fmMore === d.id ? null : d.id),
         fmFav: (el, d) => G.fromageToggleFav(d.id),
         fmEdit: (el, d) => {
             if (G.fromageLoadCreation(d.id)) {
@@ -618,7 +583,7 @@ export function setupFromagerie() {
             }
         },
         fmDel: (el, d) => {
-            if (!confirmTap('delFm' + d.id, el, 'Touchez encore pour retirer')) return QUIET;
+            if (!confirmTap('delFm' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             G.fromageDelete(d.id);
         },
         fmGiftOpen: (el, d) => openSheet('fromageGift', { id: d.id }),

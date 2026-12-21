@@ -33,6 +33,7 @@ import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '.
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
+import { orgFold } from '../studio.js';
 import { launchConfMini } from '../confmini.js';
 
 const COIN = () => ico(['ui', 'coin']);
@@ -391,11 +392,8 @@ function grimoireHtml() {
         ${bar(tot ? found / tot : 0)}
         ${claim ? btn(`Réclamer (${claim} palier${claim > 1 ? 's' : ''})`, { act: 'confGrimClaim', kind: 'gold', wide: true }) : ''}
         ${byKind}
-        <div class="pf-org-sec">
-            <h4>Ingrédients travaillés (${ingFound}/${G.CONF_ING_IDS.length})</h4>
-            <div class="pf-org-grid">${ingGrid}</div>
-        </div>
-    </div>`;
+    </div>
+    <div class="card org-list">${orgFold('confIngs', 'Ingrédients travaillés', ingFound, G.CONF_ING_IDS.length, `<div class="pf-org-grid">${ingGrid}</div>`)}</div>`;
 }
 
 // ---------------- Vue principale (4 onglets comme la Brasserie) ----------------

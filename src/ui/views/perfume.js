@@ -45,6 +45,7 @@ import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '.
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
+import { orgFold, studioSteps } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -189,32 +190,53 @@ function composerHtml() {
         .join('');
     const can = pv.ok3 && !pv.miss.length && pv.freeVat >= 0;
 
+    const row = (label, body) => `<div class="bc-row"><span class="bc-label">${label}</span>${body}</div>`;
+    const steps = studioSteps('perfume', [
+        ['notes', 'Notes', () => row('Pyramide olfactive', `<div class="pf-pyramid">${pyramid}</div>`)],
+        [
+            'extraction',
+            'Extraction',
+            () =>
+                row('Méthode', `<div class="seg n3">${methods}</div><small class="pf-hint">${METHODS[d.method].desc}</small>`) +
+                row('Concentration', `<div class="seg n3">${concs}</div><small class="pf-hint">${CONCENTRATIONS[d.conc].desc}</small>`),
+        ],
+        ['flacon', 'Flacon', () => row('Flacon', `<div class="chips-row wrap">${bottles}</div>`) + row('Bouchon', `<div class="chips-row wrap">${caps}</div>`)],
+    ]);
+
     return `<div class="card pf-compose">
-        <div class="bc-row"><span class="bc-label">Pyramide olfactive</span><div class="pf-pyramid">${pyramid}</div></div>
-        <div class="bc-row"><span class="bc-label">Méthode d’extraction</span><div class="seg n3">${methods}</div><small class="pf-hint">${METHODS[d.method].desc}</small></div>
-        <div class="bc-row"><span class="bc-label">Concentration</span><div class="seg n3">${concs}</div><small class="pf-hint">${CONCENTRATIONS[d.conc].desc}</small></div>
-        <div class="bc-row"><span class="bc-label">Flacon &amp; bouchon</span><div class="chips-row">${bottles}</div><div class="chips-row">${caps}</div></div>
-        <div class="center">${btn('Meilleur accord avec mon stock', { act: 'perfBest', size: 'sm', icon: ['ui', 'sparkle'] })}</div>
+        <div class="fm-stage-top">
+            <div>
+                <div class="fm-stage-kicker">Atelier du Parfumeur</div>
+                <div class="fm-stage-name">${pv.ok3 ? esc(pv.name) : 'Nouveau parfum'}</div>
+            </div>
+            ${btn('Meilleur accord', { act: 'perfBest', kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] })}
+        </div>
         ${
             pv.ok3
-                ? `<div class="brew-preview pf-preview"><div class="bp-art">${perfumeSvg(fake)}</div><div class="bp-main">
-                    <div class="bp-name">${esc(pv.name)} ${famBadge(pv.family)} ${pv.known ? '<span class="chip">déjà créée</span>' : '<span class="chip ok">nouvelle !</span>'}</div>
-                    ${
-                        pv.secret
-                            ? `<div class="bp-stars">Accord <b class="brew-secret">? ? ?</b> <small>à découvrir à la mise en flacon</small></div>`
-                            : `<div class="bp-stars">Accord ${stars(pv.harmony.stars)}${pv.harmony.classic ? ' <span class="chip ok">Grand classique</span>' : ''}</div>`
-                    }
-                    <ul class="bp-why">${pv.harmony.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-                    ${facetBars(pv.profile)}
-                    <div class="cost">${costHtml}</div>
-                    <div class="card-sub">${pv.bottles} flacons${pv.secret ? '' : ` dès ${fmt(pv.value)}${COIN()}`} · 3 étapes (${formatDuration(pv.totalSec)})${pv.q ? ` · ${qStar(pv.q)} ${QUALITY[pv.q].name}` : ''}</div>
-                </div></div>`
-                : '<p class="hint">Choisissez une note de tête, une note de cœur et une note de fond pour composer votre parfum.</p>'
+                ? `<div class="fm-pedestal side pf-stage${!pv.secret && pv.harmony.classic ? ' classic' : ''}">
+                    <div class="fm-pedestal-art">${perfumeSvg(fake)}</div>
+                    <div class="fm-pedestal-meta">
+                        <div class="fm-stars-row">${
+                            pv.secret ? '<b class="brew-secret">? ? ?</b><small>Accord à découvrir</small>' : `${stars(pv.harmony.stars)}${pv.harmony.classic ? ' <span class="chip ok">Grand classique</span>' : ''}`
+                        } ${famBadge(pv.family)} ${pv.known ? '<span class="chip">Déjà créé</span>' : ''}</div>
+                        ${pv.secret ? '' : `<div class="fm-price-row"><b>${COIN()}${fmt(pv.value)}</b><small>le flacon, au moins</small></div>`}
+                        ${facetBars(pv.profile)}
+                    </div>
+                    <div class="fm-reasons dw-badges">${pv.harmony.reasons.map(r => `<small>${esc(r)}</small>`).join('')}</div>
+                </div>`
+                : ''
+        }
+        ${steps}
+        ${
+            pv.ok3
+                ? `<div class="fm-cost-bar"><span class="fm-cost-lbl">Il faut :</span><div class="cost">${costHtml}</div></div>
+                   <div class="card-sub pf-sum">${pv.bottles} flacons · 3 étapes (${formatDuration(pv.totalSec)})${pv.q ? ` · ${qStar(pv.q)} ${QUALITY[pv.q].name}` : ''}</div>`
+                : ''
         }
         ${
             can
                 ? btn('Lancer la macération', { act: 'perfStart', kind: 'green', wide: true, size: 'lg', icon: ['ui', 'perfume'] })
-                : `<p class="state-line">${pv.freeVat < 0 ? 'Toutes les dame-jeannes sont occupées : attendez la fin d’une macération.' : !pv.ok3 ? 'Complétez les trois étages de la pyramide.' : `Il manque : ${pv.miss.map(([id, n]) => `${n - G.perfumeNoteHave(id)} ${esc(G.perfumeNoteName(id).toLowerCase())}`).join(', ')}.`}</p>`
+                : `<p class="state-line">${pv.freeVat < 0 ? 'Toutes les dames-jeannes sont occupées : attendez la fin d’une macération.' : !pv.ok3 ? 'Complétez les trois étages de la pyramide.' : `Il manque : ${pv.miss.map(([id, n]) => `${n - G.perfumeNoteHave(id)} ${esc(G.perfumeNoteName(id).toLowerCase())}`).join(', ')}.`}</p>`
         }
     </div>${guideHtml()}`;
 }
@@ -320,19 +342,27 @@ function organHtml() {
     const found = G.organCount(),
         tot = G.organTotal(),
         claim = G.organClaimable();
-    const tierRow = (title, ids) =>
-        `<div class="pf-org-sec"><h4>${title} (${ids.filter(id => P.organ[id]).length}/${ids.length})</h4><div class="pf-org-grid">${ids
-            .map(id => `<span class="pf-org-cell${P.organ[id] ? ' ok' : ''}" title="${esc(G.perfumeNoteName(id))}">${noteIco(id)}<span>${esc(G.perfumeNoteName(id))}</span></span>`)
-            .join('')}</div></div>`;
+    const tierRow = (id, title, ids) =>
+        orgFold(
+            id,
+            title,
+            ids.filter(x => P.organ[x]).length,
+            ids.length,
+            `<div class="pf-org-grid">${ids
+                .map(x => `<span class="pf-org-cell${P.organ[x] ? ' ok' : ''}" title="${esc(G.perfumeNoteName(x))}">${noteIco(x)}<span>${esc(G.perfumeNoteName(x))}</span></span>`)
+                .join('')}</div>`,
+        );
     return `<div class="card">
         <div class="card-head">${ico(['ui', 'perfume'], 'ico big')}<div class="card-main"><div class="card-title">L’Orgue du Parfumeur · ${found} / ${tot}</div><div class="card-sub">Une récompense toutes les ${PERFUME_ORGAN.step} découvertes (essences, familles et classiques) ; +1 ruban une fois complet.</div></div></div>
         ${bar(tot ? found / tot : 0)}
         ${claim ? btn(`Réclamer (${claim} palier${claim > 1 ? 's' : ''})`, { act: 'perfOrganClaim', kind: 'gold', wide: true }) : ''}
         <div class="pf-org-sec"><h4>Familles olfactives (${FAMILY_IDS.filter(f => P.organ['F:' + f]).length}/${FAMILY_IDS.length})</h4><div class="chips-row">${FAMILY_IDS.map(f => `<span class="pick-chip${P.organ['F:' + f] ? ' on' : ''}">${FAMILIES[f].name}</span>`).join('')}</div></div>
         <div class="pf-org-sec"><h4>Grands classiques (${PERFUME_CLASSICS.filter(c => P.organ['C:' + c.id]).length}/${PERFUME_CLASSICS.length})</h4><div class="chips-row">${PERFUME_CLASSICS.map(c => `<span class="pick-chip${P.organ['C:' + c.id] ? ' on' : ''}">${P.organ['C:' + c.id] ? '★ ' : ''}${c.name}</span>`).join('')}</div></div>
-        ${tierRow('Notes de tête', HEAD_NOTES)}
-        ${tierRow('Notes de cœur', HEART_NOTES)}
-        ${tierRow('Notes de fond', BASE_NOTES)}
+    </div>
+    <div class="card org-list">
+        ${tierRow('pfHead', 'Notes de tête', HEAD_NOTES)}
+        ${tierRow('pfHeart', 'Notes de cœur', HEART_NOTES)}
+        ${tierRow('pfBase', 'Notes de fond', BASE_NOTES)}
     </div>`;
 }
 
