@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.205",
+  "title": "Les bâtiments du domaine",
+  "date": "21 décembre 2026",
+  "items": [
+   "Domaine : les bâtiments et les dépendances sont redessinés. Un terrain vide montre déjà ce qu’on y bâtira, le premier palier a son échafaudage, et chaque palier ajoute un détail",
+   "Bâtiments : un plan plus court avec des noms lisibles, la fiche du bâtiment touché juste dessous, puis une ligne par bâtiment. Un point doré signale ceux que vous pouvez construire",
+   "Le Tableau d’intendance a sa place sur le plan : un panneau, puis le bureau de l’intendant",
+   "La nuit tombe aussi sur le domaine, et les fenêtres s’allument",
+   "Coteaux & treilles : la fiche indique enfin la vitesse gagnée par les vignes, au lieu de 0 %. Le bonus, lui, s’appliquait déjà"
+  ]
+ },
+ {
   "v": "1.204",
   "title": "Tout au même ton",
   "date": "21 décembre 2026",
