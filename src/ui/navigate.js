@@ -109,7 +109,7 @@ export function produce(id) {
         ]);
     }
     if (it.type === 'fish') return goFish(id);
-    if (it.type === 'gem' || it.type === 'ore' || ['wood', 'stone', 'hardwood', 'resin', 'birchSap'].includes(id)) return go('farm/nature');
+    if (it.type === 'gem' || it.type === 'ore' || ['wood', 'stone', 'hardwood', 'resin', 'birchSap'].includes(id)) return go(['wood', 'hardwood', 'resin', 'birchSap'].includes(id) ? 'farm/nature#surface' : 'farm/nature#quarry');
     const r = RECIPES[id];
     if (!r) return;
     const k = state.machines.findIndex(m => m.type === r.machine);

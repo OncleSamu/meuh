@@ -446,7 +446,7 @@ export function unlocksAt(lvl) {
     const addGo = (go, icon, name) => list.push({ icon, name, go });
     const bigGo = (go, icon, name) => list.splice(1, 0, { icon, name, big: true, go });
     if (lvl === NATURE.mine.lvl) {
-        addGo('farm/nature', ['ui', 'mineDeep'], 'La mine souterraine : 40 étages à explorer, géodes et reliques (Ferme › Nature)');
+        addGo('farm/nature#deep', ['ui', 'mineDeep'], 'La mine souterraine : 40 étages à explorer, géodes et reliques (Ferme › Nature)');
         addGo('sheet:museum', ['ui', 'museum'], 'Le Musée de la vallée : 32 pièces à exposer et 4 bonus permanents (Menu › Musée)');
     }
     if (lvl === CHAMPI_LVL)
@@ -454,7 +454,7 @@ export function unlocksAt(lvl) {
     if (lvl === 28) addGo('sheet:house', ['villager', 'lina'], 'L’Équipe du Domaine : Lina aux prés (Maison › Équipe)');
     if (lvl === 30) addGo('sheet:house', ['villager', 'milo'], 'L’Équipe du Domaine : Milo pour les nasses, le filet de mer, les ruches, le verger et la forêt (Maison › Équipe)');
     if (lvl === 32) addGo('sheet:house', ['villager', 'henri'], 'L’Équipe du Domaine : Henri à l’atelier pour maintenir vos stocks (Maison › Équipe)');
-    if (lvl === 60) addGo('farm/nature', ['ui', 'mineDeep'], 'Mine souterraine : les abysses d’obsidienne (étages 31 à 40)');
+    if (lvl === 60) addGo('farm/nature#deep', ['ui', 'mineDeep'], 'Mine souterraine : les abysses d’obsidienne (étages 31 à 40)');
     if (lvl === 62) addGo('machines/maison', ['ui', 'maison'], 'La Maison Prestige : composez des Coffrets Prestige multi-ateliers (Cave/Brasserie + Confiserie + Parfum)');
     if (lvl === 65) addGo('sheet:house', ['villager', 'camille'], 'L’Équipe du Domaine : Camille, intendante des contrées (Maison › Équipe)');
     if (lvl === 3) addGo('sheet:metier', ['ui', 'star'], 'Votre métier : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu, Métiers)');
@@ -551,8 +551,8 @@ const UNLOCK_GO = [
     ['chapitre', 'village/village#story'],
     ['imprévus', 'farm/field'],
     ['chien de ferme', 'market/shop#decos'],
-    ['La forêt', 'farm/nature'],
-    ['La mine', 'farm/nature'],
+    ['La forêt', 'farm/nature#surface'],
+    ['La mine', 'farm/nature#quarry'],
     ['(Ferme | Nature)', 'farm/nature'],
     ['(Ferme | Verger)', 'farm/orchard'],
     ['(Ferme | Pêche)', 'farm/pond'],

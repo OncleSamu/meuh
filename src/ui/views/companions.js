@@ -76,20 +76,25 @@ function assocTab() {
             ['todo', 'À découvrir', todo.length],
         ];
         const f = filterOf('assoc', opts);
-        const pg = page('assoc:' + f, f === 'good' ? good : f === 'bad' ? bad : todo, 15);
+        const known = f === 'good' ? good : f === 'bad' ? bad : [];
+        const pg = page('assoc:' + f, known, 15);
         const rows = pg.items
-            .map(a => {
-                const seen = !!c.seen[a.id],
-                    lv = G.assocLvl(a);
-                if (!seen)
-                    return `<div class="cp-row unseen"><span class="cp-pics">?</span><div class="cp-txt"><b>Association à découvrir</b><small>${state.level >= lv ? 'Possible dès maintenant' : `Niveau ${lv}`}</small></div></div>`;
-                return `<div class="cp-row${isBad(a) ? ' bad' : ''}"><span class="cp-pics">${pics(a)}</span><div class="cp-txt"><b>${esc(a.name)}</b><small>${FX_TEXT[a.fx]}${a.to === 'b' ? ' (pour la voisine)' : ''} · ${esc(a.why)}</small></div><i class="cp-fx">${art('ui', FX_ICON[a.fx])}</i></div>`;
-            })
+            .map(
+                a =>
+                    `<div class="cp-row${isBad(a) ? ' bad' : ''}"><span class="cp-pics">${pics(a)}</span><div class="cp-txt"><b>${esc(a.name)}</b><small>${FX_TEXT[a.fx]}${a.to === 'b' ? ' (pour la voisine)' : ''} · ${esc(a.why)}</small></div><i class="cp-fx">${art('ui', FX_ICON[a.fx])}</i></div>`,
+            )
             .join('');
+        // 1.207 : celles qui restent à trouver se comptent, au lieu d'une page de lignes « ? »
+        const free = todo.filter(a => state.level >= G.assocLvl(a)).length;
+        const later = todo.filter(a => state.level < G.assocLvl(a)).map(a => G.assocLvl(a));
+        const hidden = !todo.length
+            ? '<p class="empty">Toutes les associations sont trouvées.</p>'
+            : `<div class="cp-list">${free ? `<div class="cp-row unseen"><span class="cp-pics">?</span><div class="cp-txt"><b>${free} possible${free > 1 ? 's' : ''} dès maintenant</b><small>Plantez côte à côte des cultures différentes, puis récoltez.</small></div></div>` : ''}${later.length ? `<div class="cp-row unseen"><span class="cp-pics">${ico(['ui', 'lock'])}</span><div class="cp-txt"><b>${later.length} plus tard</b><small>La prochaine au niveau ${Math.min(...later)}.</small></div></div>` : ''}</div>`;
         return (
             head +
             filterChips('assoc', opts, f) +
-            `${pg.top}<div class="cp-list">${rows}</div>${pg.more}<p class="card-sub center">Légumineuses : petits pois, haricots, lentilles, soja. Céréales : blé, maïs, orge, riz, sarrasin. Alliacées : ail, oignon, poireau. Ouvert dès le niveau ${COMP_LVL}, dans le champ et dans la serre ; les bonus d’une parcelle sont plafonnés.</p>`
+            (f === 'todo' ? hidden : `${pg.top}<div class="cp-list">${rows}</div>${pg.more}`) +
+            `<p class="card-sub center">Légumineuses : petits pois, haricots, lentilles, soja. Céréales : blé, maïs, orge, riz, sarrasin. Alliacées : ail, oignon, poireau. Ouvert dès le niveau ${COMP_LVL}, dans le champ et dans la serre ; les bonus d’une parcelle sont plafonnés.</p>`
         );
     }
 }

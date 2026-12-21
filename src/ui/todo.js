@@ -301,11 +301,11 @@ export function todoList() {
     // 1.123 : la famille (un rendez-vous, la demande, la noce, le panier, un mot doux)
     const famN = G.familyReady();
     if (famN) push('village/family', ['ui', 'fmHome'], G.spouseOf() ? 'Votre famille vous attend' : 'Votre cœur vous attend', famN);
-    if (G.netReady()) push('farm/pond', ['ui', 'net'], 'Filet de pêche plein', 1);
+    if (G.netReady()) push('farm/pond#sea', ['ui', 'net'], 'Filet de pêche plein', 1);
     const traps = G.trapsReady();
-    if (traps) push('farm/pond', ['ui', 'trap'], `${traps} nasse${s(traps)} pleine${s(traps)}`, traps);
+    if (traps) push('farm/pond#traps', ['ui', 'trap'], `${traps} nasse${s(traps)} pleine${s(traps)}`, traps);
     const viv = G.vivierReadyCount();
-    if (viv) push('farm/pond', ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`, viv);
+    if (viv) push('farm/pond#vivier', ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`, viv);
     if (G.bldReady()) push('sheet:upgrades', ['ui', 'granary'], 'Un bâtiment peut être amélioré', 0);
     if (G.odileReady()) push('farm/orchard', ['villager', 'odile'], 'Défi d’Odile réussi', 1);
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
@@ -315,17 +315,17 @@ export function todoList() {
     if (G.basketResultReady()) push('farm/orchard', ['item', 'apple'], 'Résultats du concours du panier', 1);
     if (G.frostStatus() === 'warn' && !(state.orchard.frost && state.orchard.frost.lit))
         push('farm/orchard', ['item', 'pineTorch'], 'Gelée en vue : torches !', 1);
-    if (G.gaspardReady()) push('farm/nature', ['villager', 'gaspard'], 'Défi de Gaspard réussi', 1);
-    if (G.loadsReady('lumber')) push('farm/nature', ['ui', 'axe'], 'Le bûcheron a une charge', G.loadsReady('lumber'));
-    if (G.loadsReady('miner')) push('farm/nature', ['ui', 'pickaxe'], 'Le mineur a une charge', G.loadsReady('miner'));
-    if (G.kilnReady()) push('farm/nature', ['item', 'coal'], 'La charbonnière a fini', 1);
+    if (G.gaspardReady()) push('farm/nature#surface', ['villager', 'gaspard'], 'Défi de Gaspard réussi', 1);
+    if (G.loadsReady('lumber')) push('farm/nature#surface', ['ui', 'axe'], 'Le bûcheron a une charge', G.loadsReady('lumber'));
+    if (G.loadsReady('miner')) push('farm/nature#quarry', ['ui', 'pickaxe'], 'Le mineur a une charge', G.loadsReady('miner'));
+    if (G.kilnReady()) push('farm/nature#surface', ['item', 'coal'], 'La charbonnière a fini', 1);
     const chR = G.champiReadyCount();
     if (chR) push('farm/nature#champi', ['ui', 'champi'], `${chR} volée${s(chR)} prête${s(chR)} à la champignonnière`, chR);
     const chC = G.champiCarnetClaimable();
     if (chC) push('farm/nature#champi', ['ui', 'champi'], 'Récompense du Carnet du myciculteur', chC);
-    if (G.marcelReady()) push('farm/pond', ['villager', 'marcel'], 'Défi de Marcel réussi', 1);
-    if (G.runReady()) push('farm/pond', ['item', 'salmon'], 'Défi de la remontée réussi', 1);
-    if (G.contestResultReady()) push('farm/pond', ['ui', 'trophy'], 'Résultats du concours de pêche', 1);
+    if (G.marcelReady()) push('farm/pond#rod', ['villager', 'marcel'], 'Défi de Marcel réussi', 1);
+    if (G.runReady()) push('farm/pond#rod', ['item', 'salmon'], 'Défi de la remontée réussi', 1);
+    if (G.contestResultReady()) push('farm/pond#rod', ['ui', 'trophy'], 'Résultats du concours de pêche', 1);
     const fst = G.farmSeasonClaimable();
     if (fst) push('village/orders#event', ['ui', 'trophy'], `${fst} palier${s(fst)} de saison`, fst);
     if (G.contractReady()) push('village/orders#give', ['ui', 'calendar'], 'Contrat de saison prêt', 1);
@@ -341,7 +341,7 @@ export function todoList() {
     if (G.harasOpen() && G.expressLeft() > 0)
         push('animals/haras', ['ui', 'hCup2'], `Haras : ${G.expressLeft()} concours express`, 0, { cat: 'daily' });
     if (G.mineDeepOpen() && G.mineEnergy() >= G.mineMaxEnergy())
-        push('farm/nature', ['ui', 'lantern'], 'Lanterne de la mine pleine', 0, { cat: 'daily' });
+        push('farm/nature#deep', ['ui', 'lantern'], 'Lanterne de la mine pleine', 0, { cat: 'daily' });
     const tcgN = G.tcgBadge();
     if (tcgN) push('sheet:tcg', ['ui', 'meuhcg'], `MeuhCG : ${tcgN} nouveauté${s(tcgN)}`, 0, { cat: 'daily' });
 

@@ -1697,7 +1697,7 @@ export const GUIDE_PAGES = [
                 t: 'Quatre essences : chêne (bois dur) et pin (résine) dès le niveau 3, bouleau (sève, qui devient sirop) et châtaignier (bois dur) dès le niveau 12. Jusqu’à 9 arbres, qui repoussent. Dès le niveau 20, la cueillette de saison (fraises, myrtilles, champignons, noisettes, châtaignes, miel).',
             },
             {
-                h: 'La mine',
+                h: 'La carrière (Ferme › Nature › Carrière)',
                 b: [
                     'La carrière (niveau 8) : pierre, charbon, fossiles.',
                     'La galerie (niveau 18, il faut acheter une lampe et un wagonnet) : fer, cuivre, charbon, améthystes, quartz.',
@@ -1741,7 +1741,7 @@ export const GUIDE_PAGES = [
         ],
         secs: [
             {
-                h: 'La descente souterraine (Ferme › Nature)',
+                h: 'La descente souterraine (Ferme › Nature › Mine)',
                 b: [
                     'Quatre strates de 10 étages : Carrière ancienne (niv. 8), Galeries de cuivre (niv. 18, lampe et wagonnet), Cavernes de cristal (niv. 30) et Abysses d’obsidienne (niv. 55, pioche niv. 4+).',
                     'Chaque étage est une grille 5×5 à creuser avec la lanterne (recharge automatique même jeu fermé, ou casse-croûte au charbon 2×/jour).',
@@ -1846,7 +1846,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Les nasses',
-                t: '2 nasses dès le niveau 12, 4 au niveau 14, 6 au niveau 50 et 8 au niveau 75 (plus les bonus du domaine). Elles attrapent 2 à 4 poissons courants toutes les 2 heures (réduit par le talent netFast), même jeu fermé.',
+                t: 'Elles ont leur onglet dans Pêche : « Tout poser » et « Relever » les prennent ensemble. 2 nasses dès le niveau 12, 4 au niveau 14, 6 au niveau 50 et 8 au niveau 75 (plus les bonus du domaine). Elles attrapent 2 à 4 poissons courants toutes les 2 heures (moins avec le talent de pêche), même jeu fermé.',
             },
             {
                 h: 'Défis, concours & Carnet de pêche',
