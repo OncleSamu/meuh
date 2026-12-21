@@ -2872,16 +2872,16 @@ export const GUIDE_PAGES = [
                 h: 'Vignoble & Vendanges',
                 b: [
                     '5 terroirs à planter dans Le Grand Domaine : Calcaire (ouvert dès le niv. 25), Argile, Galets, Altitude et Volcan.',
-                    'Chaque vendange fait vieillir vos ceps : Jeunes vignes → Vignes matures → Vieilles vignes → Vignes centenaires (+42 % et bonus qualité).',
-                    '3 stades de vendange : Précoce (65 %, vif et tendu), Maturité optimale (100 %, équilibré) ou Vendanges tardives (150 %, concentré).',
+                    'Chaque vendange fait vieillir vos ceps : Jeunes vignes → Vignes matures → Vieilles vignes → Vignes centenaires (+42 % et bonus qualité). Arracher les ceps remet leur âge à zéro.',
+                    '3 stades de vendange : Précoce (72 %, vif et tendu), Maturité optimale (100 %, équilibré) ou Vendanges tardives (138 %, concentré).',
                 ],
             },
             {
                 h: 'Chai, Studio Bouteille & Œnothèque',
                 b: [
                     'Assemblez jusqu’à 3 sources (terroirs du Domaine, raisin du verger, cépages génétiques du Labo) avec pourcentages réglables.',
-                    'Personnalisez la bouteille SVG en direct : 6 formes (dont Magnum ×2,25), 5 verres, 6 cires, 4 étiquettes, 4 papiers, 7 blasons, nom libre et année (An X, 2026, romain ou libre).',
-                    'Vos cuvées vieillissent ensuite dans Atelier › Cave (et gardent leur bouteille SVG aux enchères et au Château de Margaux) ou rejoignent l’Œnothèque permanente.',
+                    'Composez la bouteille en cinq étapes (vin, raisins, élevage, flacon, étiquette) : 6 formes (dont Magnum ×2,25), 5 verres, 6 cires, 4 étiquettes, 4 papiers, 7 blasons, nom libre et année (An X, 2026, romain ou libre).',
+                    'Vos cuvées vieillissent ensuite dans Atelier › Cave (et gardent leur bouteille aux enchères et au Château de Margaux) ou rejoignent l’Œnothèque permanente.',
                 ],
             },
         ],

@@ -358,6 +358,32 @@ export const DOMWINE_CLASSICS = [
 ];
 export const DOMWINE_CLASSIC_BY_ID = Object.fromEntries(DOMWINE_CLASSICS.map(c => [c.id, c]));
 
+// 1.203 : l'habillage propre à chaque Grand Cru (verre, cire, étiquette, papier, blason). « Préparer » le pose sur la bouteille.
+const LOOKS = {
+    clos_calcaire: ['emeraude', 'capsule', 'classique', 'creme', 'colline'],
+    chablis_chene: ['antique', 'cireOr', 'ecusson', 'creme', 'chateau'],
+    bordeaux_galets: ['antique', 'cireRouge', 'classique', 'parchemin', 'chateau'],
+    argile_velours: ['antique', 'cireNoire', 'arche', 'velours', 'grappe'],
+    rose_saignee: ['clair', 'capsule', 'moderne', 'creme', 'soleil'],
+    rose_lavande: ['clair', 'cireVerte', 'arche', 'creme', 'colline'],
+    blanc_de_blancs: ['emeraude', 'muselet', 'ecusson', 'creme', 'etoile'],
+    bulles_altitude: ['noir', 'muselet', 'moderne', 'velours', 'etoile'],
+    vendange_tardive: ['clair', 'cireOr', 'classique', 'dore', 'grappe'],
+    vin_de_paille: ['clair', 'cireRouge', 'moderne', 'parchemin', 'soleil'],
+    miel_acacia: ['ambre', 'cireOr', 'arche', 'dore', 'soleil'],
+    cuvee_amphore: ['ambre', 'cireRouge', 'arche', 'parchemin', 'couronne'],
+    blanc_amphore: ['emeraude', 'cireVerte', 'moderne', 'parchemin', 'grappe'],
+    basalte_noir: ['noir', 'cireRouge', 'ecusson', 'velours', 'cerf'],
+    mute_cerise: ['noir', 'cireRouge', 'moderne', 'creme', 'grappe'],
+    or_safran: ['clair', 'cireOr', 'ecusson', 'dore', 'couronne'],
+    yuzu_bulles: ['clair', 'muselet', 'arche', 'dore', 'soleil'],
+    magnum_siecle: ['noir', 'cireOr', 'arche', 'velours', 'couronne'],
+};
+export function classicLook(id) {
+    const [glass, seal, labelShape, paper, crest] = LOOKS[id] || LOOKS.clos_calcaire;
+    return { glass, seal, labelShape, paper, crest };
+}
+
 // 5 paliers récompensés du Carnet des Grands Crus (conservés au Prestige)
 export const DOMWINE_BOOK_TIERS = [
     { n: 3, coins: 25000, renom: 1, title: 'Vigneron du coteau' },
