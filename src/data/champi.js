@@ -306,5 +306,5 @@ export const CHAMPI_STORIES = {
     lionManeSteak: 'Saisi au beurre avec des enokis et de l’ail comme un beau médaillon, la crinière de lion surprend tous les invités par sa texture fondante.',
     reishiElixir: 'L’élixir de reishi, miel et gingembre se boit par petites gorgées au coin du feu : un vrai remède de grand-mère pour traverser l’hiver.',
     reishiBroth: 'Le bouillon impérial marie le reishi vernissé, la crinière de lion et les enokis dans un fumet ambré : Papi Lucien disait qu’il rendait ses jambes de vingt ans.',
-    royalMushMix: 'Ce sachet séché réunit les trois trésors de la galerie — morille, crinière de lion et reishi. Une pincée dans une sauce et même le maire demande la recette.',
+    royalMushMix: 'Ce sachet séché réunit les trois trésors de la galerie : morille, crinière de lion et reishi. Une pincée dans une sauce et même le maire demande la recette.',
 };

@@ -55,7 +55,7 @@ function lockedCard() {
     return `<div class="card island-closed">
         <div class="ic-art">${ico(['ui', 'tableHotes'], 'ico huge')}</div>
         <div class="card-title">La Table d’hôtes</div>
-        <p class="card-sub">Au niveau ${TABLE_LVL}, dressez de vrais repas gastronomiques (Entrée, Plat, Dessert, accord Cave ou Brasserie et touche d’Épicerie fine) pour les tablées du village — à côté du Comptoir dédié aux boissons rapides.</p>
+        <p class="card-sub">Au niveau ${TABLE_LVL}, dressez de vrais repas gastronomiques (Entrée, Plat, Dessert, accord Cave ou Brasserie et touche d’Épicerie fine) pour les tablées du village. Le Salon, à côté, garde les boissons rapides.</p>
     </div>`;
 }
 
@@ -136,7 +136,7 @@ function composerCard(T) {
     <div class="card"><div class="card-main">
         <div class="cut-row">
             <div><div class="card-title">Composer le menu</div><div class="card-sub">Consomme 1 unité de chaque choix · durée ${durTxt}</div></div>
-            <div class="actions">${btn('Meilleur accord', { act: 'tableAuto', kind: 'green', size: 'sm', icon: ['ui', 'sparkle'] })}${hasAny ? btn('Vider', { act: 'tableClear', kind: 'ghost', size: 'sm' }) : ''}</div>
+            <div class="actions">${btn('Meilleur accord', { act: 'tableAuto', kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] })}${hasAny ? btn('Vider', { act: 'tableClear', kind: 'ghost', size: 'sm' }) : ''}</div>
         </div>
         <div class="th-slots">${slotsHtml}</div>
         ${previewBox}

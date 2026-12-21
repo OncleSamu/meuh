@@ -270,7 +270,7 @@ function runAmberMini(stage, pv, finish) {
 function runSnipMini(stage, pv, finish) {
     // 6 losanges défilent vers la ligne de coupe (x = 22 %)
     stage.innerHTML = `<div class="cfm-snip">
-        <div class="cfm-phase" id="cfm-sph">Tranche pile sur les 6 repères (0/6)</div>
+        <div class="cfm-phase" id="cfm-sph">Tranchez pile sur les 6 repères (0/6)</div>
         <div class="cfm-belt" id="cfm-belt" style="--c1:${pv.baseCol};--c2:${pv.accentCol}">
             <div class="cfm-cutline"></div>
             <div class="cfm-marks" id="cfm-marks"></div>
@@ -328,7 +328,7 @@ function runSnipMini(stage, pv, finish) {
         }
         nodes[bestIdx].classList.add(m.hit);
         doneCount++;
-        phEl.textContent = `Tranche pile sur les 6 repères (${doneCount}/6)`;
+        phEl.textContent = `Tranchez pile sur les 6 repères (${doneCount}/6)`;
     };
 
     cutBtn.addEventListener('pointerdown', e => {
@@ -350,7 +350,7 @@ function runSnipMini(stage, pv, finish) {
                 m.hit = 'miss';
                 nodes[i].classList.add('miss');
                 doneCount++;
-                phEl.textContent = `Tranche pile sur les 6 repères (${doneCount}/6)`;
+                phEl.textContent = `Tranchez pile sur les 6 repères (${doneCount}/6)`;
             }
             nodes[i].style.left = `${m.x.toFixed(1)}%`;
         }
@@ -382,7 +382,7 @@ function runWhipMini(stage, pv, finish) {
             <div class="cfm-wneedle" id="cfm-wneedle"></div>
         </div>
         <div class="cfm-meter"><span>Neige ferme</span><div class="cfm-mbar"><i id="cfm-wfill"></i></div><b id="cfm-wpct">0 %</b></div>
-        <button type="button" class="btn gold wide lg cfm-hold" id="cfm-beat">Fouetter ! (tapote en rythme)</button>
+        <button type="button" class="btn gold wide lg cfm-hold" id="cfm-beat">Fouetter ! (tapotez en rythme)</button>
     </div>`;
 
     const phEl = stage.querySelector('#cfm-wph');

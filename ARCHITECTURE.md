@@ -2,6 +2,8 @@
 
 Guide rapide pour s’orienter dans le code source de Meuh, ajouter du contenu ou équilibrer les niveaux sans se perdre.
 
+Pour tout ce qui se voit à l’écran (composants, couleurs, mots, dessins) : [UX.md](UX.md).
+
 ## Vue d’ensemble des dossiers
 
 ```

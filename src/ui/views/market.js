@@ -422,7 +422,7 @@ function neighborsList() {
         `<div class="card nm-ask${a.ready ? ' ready' : ''}"><span class="offer-art">${artImg('item', a.id)}</span><div class="card-main"><div class="card-title">${a.qty} × ${ITEMS[a.id].name}</div>
         <div class="card-sub">${RIVALS[a.k].owner} · ${fmt(a.price)}${COIN()} à la livraison${a.ready ? ' · prête !' : ` · ${timer(a.until)}`}</div></div>${
             a.ready
-                ? btn('Récupérer', { act: 'nmCollect', data: { n }, kind: 'green', size: 'sm' })
+                ? btn('Récupérer', { act: 'nmCollect', data: { n }, kind: 'gold', size: 'sm' })
                 : btn('Annuler', { act: 'nmCancel', data: { n }, kind: 'ghost', size: 'sm' })
         }</div>`;
     const readyAsks = m.asks

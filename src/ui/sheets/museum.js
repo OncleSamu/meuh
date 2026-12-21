@@ -83,7 +83,7 @@ function wingsTab() {
             <div class="card-main">
                 <div class="card-title">${known ? ex.name : 'Pièce non découverte'} <span class="chip" style="background:${rar.color};color:#fff">${rar.name}</span></div>
                 <div class="card-sub"><b>Où la trouver :</b> ${ex.source}</div>
-                <p class="card-sub">${known ? `« ${ex.note} » — Prof. Anatole` : 'Creusez la mine ou ouvrez des géodes pour la découvrir.'}</p>
+                <p class="card-sub">${known ? `« ${ex.note} », Prof. Anatole` : 'Creusez la mine ou ouvrez des géodes pour la découvrir.'}</p>
                 <div class="actions wrap ap-acts">
                     ${!donated && bag > 0 ? btn(`Donner au Musée (+${ex.xp} XP)`, { act: 'msDonate', data: { id: selId }, kind: 'green', size: 'sm', icon: ['ui', 'museum'] }) : ''}
                     ${donated ? `<span class="chip ok">Exposé · doublon vaut ${fmt(ex.sell)} p.</span>` : ''}
@@ -93,7 +93,7 @@ function wingsTab() {
     }
 
     const wingBonus = G.museumWingBonusPct(curWing);
-    const wingHead = `<p class="card-sub center"><b>${wDef.name}</b> — ${wDef.desc} Bonus : <b>+${wingBonus} %</b> ${wDef.bonusName.toLowerCase()} (palier à 4 : +${wDef.halfPct} %, complet à 8 : +${wDef.fullPct} %).</p>`;
+    const wingHead = `<p class="card-sub center"><b>${wDef.name}</b> · ${wDef.desc} Bonus : <b>+${wingBonus} %</b> ${wDef.bonusName.toLowerCase()} (palier à 4 : +${wDef.halfPct} %, complet à 8 : +${wDef.fullPct} %).</p>`;
     return wingBtns + wingHead + grid + detail;
 }
 

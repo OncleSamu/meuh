@@ -705,7 +705,7 @@ export function tableStart(at) {
     if (!tableOpen()) return false;
     if (T.active || T.ready) return false;
     if (tableDailyLeft() <= 0) {
-        if (view.started) toast('Tous les services du jour sont terminés — rendez-vous demain !', ['ui', 'tableHotes']);
+        if (view.started) toast('Tous les services du jour sont terminés : rendez-vous demain !', ['ui', 'tableHotes']);
         sfx('error');
         return false;
     }
@@ -743,7 +743,7 @@ export function tableStart(at) {
     T.draft = {};
     sfx('machine');
     if (at) float(at, ['Service lancé !'], '', -18);
-    if (view.started) toast(`Table dressée (${pv.toques} Toque${pv.toques > 1 ? 's' : ''}) — service en cours !`, ['ui', 'tableHotes']);
+    if (view.started) toast(`Table dressée (${pv.toques} Toque${pv.toques > 1 ? 's' : ''}) : service en cours !`, ['ui', 'tableHotes']);
     emit('changed', 'table');
     return true;
 }

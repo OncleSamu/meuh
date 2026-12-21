@@ -235,7 +235,7 @@ function guideHtml() {
             <div class="bg-sec"><b>Facettes qui se heurtent (−1 ★)</b><div class="bg-pairs">${badPairs.map(([a, b]) => `<span class="bg-pair bad">${pill(a)} × ${pill(b)}</span>`).join('')}</div></div>
             <div class="bg-sec"><b>Grands classiques (${nFound}/${PERFUME_CLASSICS.length})</b><ul class="bg-cls">${PERFUME_CLASSICS.map(c => {
                 const ok = !!organ['C:' + c.id];
-                return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(c.name)}</b> — <small>${esc(ok ? c.text : c.hint)}</small></li>`;
+                return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(c.name)}</b> · <small>${esc(ok ? c.text : c.hint)}</small></li>`;
             }).join('')}</ul></div>
         </div></details>`;
 }
@@ -429,7 +429,7 @@ export function setupPerfume() {
         bottleAllPerf: el => state.perfume.vats.forEach((v, i) => G.perfumeVatReady(v) && G.bottlePerfume(i, el)),
         sellPerf: (el, d) => G.sellPerfume(d.id, +d.n, el),
         delPerf: (el, d) => {
-            if (!confirmTap('delPerf' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            if (!confirmTap('delPerf' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             G.deletePerfume(d.id);
         },
         perfFav: (el, d) => G.togglePerfumeFav(d.id),

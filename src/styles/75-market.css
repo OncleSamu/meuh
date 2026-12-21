@@ -877,6 +877,7 @@ button.bgood {
     white-space: nowrap;
 }
 .goods-lk {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -889,6 +890,12 @@ button.bgood {
     background: transparent;
     opacity: 0.45;
     cursor: pointer;
+}
+.goods-lk::after {
+    /* 1.204 : zone sensible plus large, sans grossir le cadenas */
+    content: '';
+    position: absolute;
+    inset: -8px;
 }
 .goods-lk .ico {
     width: 14px;

@@ -153,7 +153,7 @@ function infoHtml() {
     const colN = G.campCollectCount();
     const fireHot = G.campfireReady() && CAMPFIRE_THEMES.some(t => G.campfireCan(t.id));
     const fireLeft = G.campfireLeft();
-    const shop = G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'green' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
+    const shop = G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'gold' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
     const pitch = G.pitchCost() ? `<div class="od-line"><span><b>Un emplacement de plus</b><small>${G.campPitches()} sur ${CAMPING.maxPitches}</small></span>${btn(`${fmt(G.pitchCost())}${ico(['ui', 'coin'])}`, { act: 'campPitch', kind: G.canAddPitch() ? 'green' : '', size: 'sm', disabled: !G.canAddPitch() })}</div>` : '';
     const ev = G.campEvent();
     const bonus = Object.entries(BONUS_TXT)

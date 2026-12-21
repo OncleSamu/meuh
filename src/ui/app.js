@@ -162,7 +162,7 @@ export function go(path, opts = {}) {
         const cur = ui.sub.farm;
         sub = cur && cur !== 'field' && !subLocked('farm', cur) ? cur : wideFarmSub();
         if (!sub) {
-            emit('toast', { text: `Terres (Nature & Verger) : s’ouvre au niveau ${NATURE.forest.lvl} — votre champ est déjà à gauche !`, icon: ['ui', 'lock'] });
+            emit('toast', { text: `Terres (Nature & Verger) : s’ouvre au niveau ${NATURE.forest.lvl}. Votre champ est déjà à gauche !`, icon: ['ui', 'lock'] });
             emit('sfx', 'error');
             return;
         }

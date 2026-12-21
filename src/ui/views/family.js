@@ -319,7 +319,7 @@ function legacyCard() {
     const conf = ui.sel.fmLegate;
     return `<div class="card fm-legacy"><div class="card-head">${ico(['ui', 'fmHome'], 'ico big')}<div class="card-main"><div class="card-title">La transmission · génération ${G.generation()}</div>
         <div class="card-sub">Léguez la ferme à un enfant adulte qui a choisi son métier : vous devenez lui ou elle. Rien ne repart de zéro : la ferme, les pièces d’or et le niveau restent. Vous et votre conjoint prenez votre retraite au village, et les anciens donnent +${Math.round(G.LEGACY.xp * 100)} % d’expérience aux commandes, à chaque génération.</div></div></div>
-        ${left ? `<p class="card-sub center">Possible dans ${timer(Date.now() + left)}</p>` : heirs.length ? `<div class="fm-matches">${heirs.map(k => `<button class="fm-suitor${conf === k.id ? ' on' : ''}" data-act="fmLegate" data-id="${k.id}">${portrait(k.look)}<b>${esc(k.name)}</b><small>${conf === k.id ? 'Toucher encore pour confirmer' : METIERS[k.metier].name}</small></button>`).join('')}</div>` : '<p class="card-sub center">Un enfant adulte doit d’abord choisir son métier.</p>'}</div>`;
+        ${left ? `<p class="card-sub center">Possible dans ${timer(Date.now() + left)}</p>` : heirs.length ? `<div class="fm-matches">${heirs.map(k => `<button class="fm-suitor${conf === k.id ? ' on' : ''}" data-act="fmLegate" data-id="${k.id}">${portrait(k.look)}<b>${esc(k.name)}</b><small>${conf === k.id ? 'Touchez encore pour confirmer' : METIERS[k.metier].name}</small></button>`).join('')}</div>` : '<p class="card-sub center">Un enfant adulte doit d’abord choisir son métier.</p>'}</div>`;
 }
 function kidsTab() {
     const F = G.ensureFamily();

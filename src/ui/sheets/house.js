@@ -138,7 +138,7 @@ function linaCard() {
         lvl: l,
         paused: G.linaPaused(),
         toggleAct: 'toggleLina',
-        desc: l ? def.desc : 'Nourrit vos bêtes et ramasse leurs productions au pré — et soigne les malades au dernier palier.',
+        desc: l ? def.desc : 'Nourrit vos bêtes et ramasse leurs productions au pré, et soigne les malades au dernier palier.',
         log: G.linaMessage(),
         settingHtml,
         upgradeHtml: upgradeFooter(n, 'upgradeLina', 'Recruter Lina', 'Former Lina', l, n ? n.desc : ''),

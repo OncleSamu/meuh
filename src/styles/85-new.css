@@ -734,8 +734,6 @@
         grid-area: name;
         font-size: 0.86rem;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
     .goods-grid .goods-meta {
         grid-area: meta;

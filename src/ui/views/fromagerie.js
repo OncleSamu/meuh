@@ -618,7 +618,7 @@ export function setupFromagerie() {
             }
         },
         fmDel: (el, d) => {
-            if (!confirmTap('delFm' + d.id, el, 'Toucher encore pour retirer')) return QUIET;
+            if (!confirmTap('delFm' + d.id, el, 'Touchez encore pour retirer')) return QUIET;
             G.fromageDelete(d.id);
         },
         fmGiftOpen: (el, d) => openSheet('fromageGift', { id: d.id }),

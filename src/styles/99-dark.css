@@ -211,3 +211,8 @@ html.dark .ranking li.me b,
 html.dark .ranking li.me:first-child b {
     color: #3a2618;
 }
+
+/* 1.204 : les quantités prêtes d'une commande, en vert clair sur le vert sombre */
+html.dark .t-items span.ok {
+    color: #a9e285;
+}

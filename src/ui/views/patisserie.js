@@ -738,7 +738,7 @@ export function setupPatisserie() {
             }
         },
         patDel: (el, d) => {
-            if (!confirmTap('delPat' + d.id, el, 'Toucher encore pour retirer')) return QUIET;
+            if (!confirmTap('delPat' + d.id, el, 'Touchez encore pour retirer')) return QUIET;
             G.deletePat(d.id);
         },
         patGiftOpen: (el, d) => openSheet('patGift', { id: d.id }),

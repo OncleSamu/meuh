@@ -56,7 +56,7 @@ function expressHtml() {
     if (!list.length || list.every(ev => !ev.type)) {
         return empty('Il vous faut au moins une bête adulte au pré pour participer aux concours cantonaux express.');
     }
-    return `${hint('3 concours cantonaux par jour, jugement immédiat ! Gagnez pièces, réputation et Cocardes — une 1re place à ≥ 75/100 décerne même la plaque « Primée » !')}<div class="list">${list
+    return `${hint('3 concours cantonaux par jour, jugement immédiat. Gagnez pièces, réputation et cocardes : une 1re place à ≥ 75/100 décerne même la plaque « Primée » !')}<div class="list">${list
         .map(ev => {
             if (!ev.type) return '';
             const cands = G.comiceExpressCandidates(ev.idx);

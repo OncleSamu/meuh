@@ -240,7 +240,7 @@ function classicsGuideHtml(kind) {
                 .map(c => {
                     const ok = !!carnet[c.id];
                     const recipe = c.need.map(id => G.epicerieIngName(id)).join(' + ');
-                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(c.name)}</b> — <small>${esc(recipe)}</small></li>`;
+                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(c.name)}</b> · <small>${esc(recipe)}</small></li>`;
                 })
                 .join('')}</ul>
         </div>
@@ -575,7 +575,7 @@ export function setupEpicerie() {
         },
         epCave: () => go('machines/cave'),
         delEp: (el, d) => {
-            if (!confirmTap('delEp' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            if (!confirmTap('delEp' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             G.deleteEpicerie(d.id);
         },
         epFav: (el, d) => G.toggleEpicerieFav(d.id),

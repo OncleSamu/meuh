@@ -115,7 +115,7 @@ function composerHtml(kind) {
         <div class="seg n4 cf-kind-seg">${CONF_KIND_IDS.map(
             id => `<button class="${id === kind ? 'on' : ''}" data-act="confKind" data-k="${id}">${esc(CONF_KINDS[id].name)}</button>`,
         ).join('')}</div>
-        <small class="pf-hint">${esc(kDef.title)} — ${esc(kDef.miniDesc)}</small>
+        <small class="pf-hint">${esc(kDef.title)} · ${esc(kDef.miniDesc)}</small>
     </div>`;
 
     const fixedBases = G.confBasesFor(kind).filter(bId => !G.isHoneyBase(bId));
@@ -181,7 +181,7 @@ function composerHtml(kind) {
         <div class="bc-row">
             <span class="bc-label">Base${kind === 'caramel' ? ' (beurre, crème ou miel de fleur)' : kind === 'nougat' ? ' (nougat, calisson ou miel de fleur)' : ''}</span>
             <div class="chips-row">${basesHtml}</div>
-            <small class="pf-hint">${esc(pv.baseDef.name)} — ${esc(pv.baseDef.text)}</small>
+            <small class="pf-hint">${esc(pv.baseDef.name)} · ${esc(pv.baseDef.text)}</small>
         </div>
         <div class="bc-row">
             <span class="bc-label">Forme &amp; moule</span>
@@ -235,7 +235,7 @@ function classicsGuideHtml(kind) {
             <ul class="bg-cls">${list
                 .map(c => {
                     const ok = !!gr['C:' + c.id];
-                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(c.name)}</b> — <small>${esc(ok ? c.text : c.hint)}</small></li>`;
+                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${esc(c.name)}</b> · <small>${esc(ok ? c.text : c.hint)}</small></li>`;
                 })
                 .join('')}</ul>
         </div>
@@ -598,7 +598,7 @@ export function setupConfiserie() {
         },
         sellConf: (el, d) => G.sellConf(d.id, +d.n),
         delConf: (el, d) => {
-            if (!confirmTap('delConf' + d.id, el, 'Toucher encore pour supprimer')) return QUIET;
+            if (!confirmTap('delConf' + d.id, el, 'Touchez encore pour supprimer')) return QUIET;
             G.deleteConf(d.id);
         },
         confFav: (el, d) => G.toggleConfFav(d.id),

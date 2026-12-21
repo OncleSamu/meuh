@@ -434,7 +434,7 @@ export function mineBomb(centerK, at = null) {
     sfx('rock');
     buzz(22);
     burst(at, 'sparkle', 14);
-    toast(`Boum ! ${targets.length} roches dégagées${foundStairs ? ' — escalier découvert !' : ''}`, ['ui', 'mineBomb']);
+    toast(`Boum ! ${targets.length} roches dégagées${foundStairs ? ', escalier découvert !' : ''}`, ['ui', 'mineBomb']);
     changed('mine');
     return targets.length;
 }
