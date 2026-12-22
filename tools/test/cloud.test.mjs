@@ -188,3 +188,28 @@ test('1.170 : anti-boucle au changement d’onglet (onlyIfDirty, keepalive pendi
     assert.equal(resSecond.action, 'conflict', 'le coupe-circuit empêche un 2e rechargement immédiat en boucle');
     assert.equal(reloaded, 1);
 });
+
+test('1.232 : l’appli fermée pendant un envoi ordinaire ne recharge pas sa propre ferme au lancement suivant', async () => {
+    const srv = fakeSupabaseServer();
+    let reloaded = 0;
+    G.cloudSetHooks({ onReload: () => reloaded++, onUpdate: () => {} });
+    G.cloudSetFetcher(srv.fetch);
+    const store = memStore();
+    setStore(store);
+    setState(newState());
+    assert.equal(await G.cloudEnable(), true);
+    const old = JSON.parse(store.getItem('meuh_cloud_v1'));
+    store.setItem('meuh_cloud_v1', JSON.stringify({ ...old, lastSyncAt: old.lastSyncAt - 60000, lastPushAt: old.lastPushAt - 60000, localModAt: old.lastSyncAt - 60000 }));
+
+    // le serveur reçoit la ferme, mais la réponse n'arrive jamais
+    G.cloudSetFetcher(async (...a) => {
+        await srv.fetch(...a);
+        throw new Error('appli fermée');
+    });
+    assert.equal(await G.cloudPush({ silent: true }), false);
+
+    G.cloudSetFetcher(srv.fetch);
+    const res = await G.cloudSync({ autoApply: true, silent: true });
+    assert.equal(res.action, 'noop');
+    assert.equal(reloaded, 0);
+});

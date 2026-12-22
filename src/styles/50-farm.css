@@ -351,9 +351,6 @@ html.season-hiver .plot.grass {
     height: 58px;
     z-index: 5;
     cursor: pointer;
-    transition:
-        left 1.6s ease-in-out,
-        top 1.6s ease-in-out;
     touch-action: none;
 }
 

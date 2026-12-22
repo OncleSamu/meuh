@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.232",
+  "title": "Un jeu plus fluide sur téléphone",
+  "date": "22 décembre 2026",
+  "items": [
+   "Les dessins ne disparaissent plus un instant quand on revient sur un écran.",
+   "Le décor, les bêtes et le chien bougent comme avant, en demandant bien moins d’efforts au téléphone.",
+   "Les listes de la grange et de Vendre se trient plus vite.",
+   "Avec la synchro, le jeu ne se recharge plus pour rien quand il a été fermé pendant un envoi."
+  ]
+ },
+ {
   "v": "1.231",
   "title": "Motifs et couleurs plus lisibles",
   "date": "22 décembre 2026",

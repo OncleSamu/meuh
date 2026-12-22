@@ -9,7 +9,7 @@ import { SOILS, GH, MAT } from '../../data/farm.js';
 import { HOUSE, FARMHAND, MAX_LEVEL } from '../../data/progress.js';
 import { EVENTS } from '../../data/world.js';
 import * as G from '../../systems/index.js';
-import { byId, blocks, actions, run, esc } from '../dom.js';
+import { byId, blocks, actions, run, esc, glide } from '../dom.js';
 import { ico, art, artImg, COIN } from '../icons.js';
 import { genWrap, genHasLook } from '../genlook.js';
 import { btn, bar, timer, tip15 } from '../kit.js';
@@ -391,13 +391,13 @@ function renderDog() {
 function placeDogAt(x, y, instant) {
     const el = byId('dog');
     if (!el) return;
-    if (instant) el.style.transition = 'none';
     const old = parseFloat(el.style.left) || 0;
     el.classList.toggle('flip', x < old);
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
-    if (instant) requestAnimationFrame(() => (el.style.transition = ''));
-    else {
+    if (instant) {
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+    } else {
+        glide([[el, x + 'px', y + 'px']], reduceMotion() ? 0 : 1600, 'ease-in-out');
         el.classList.add('walking');
         clearTimeout(el._stop);
         el._stop = setTimeout(() => el.classList.remove('walking'), 1600);
