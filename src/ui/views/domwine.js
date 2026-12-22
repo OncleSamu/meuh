@@ -93,7 +93,7 @@ function nextStageAt(tid, pl) {
     return next ? { stage: next, at: pl.plantedAt + G.vineGrowSec(tid) * next.pct * 1000 } : null;
 }
 const harvestBtn = (tid, stage, long) =>
-    btn(stage ? (long ? `Vendanger · ${HARVEST_STAGE_BY_ID[stage].short.toLowerCase()}` : 'Vendanger') : 'En pousse', {
+    btn(stage ? (long ? `Vendanger · ${G.vineYield(tid, stage)} raisins` : 'Vendanger') : 'En pousse', {
         act: 'dwHarvest',
         data: { id: tid },
         kind: stage === 'tardive' ? 'gold' : stage ? 'green' : '',
@@ -101,6 +101,21 @@ const harvestBtn = (tid, stage, long) =>
         disabled: !stage,
         wide: long,
     });
+
+// Ce que l'attente change : le vin gagne en valeur, la vendange tardive perd un raisin
+function waitTxt(tid, stage, next) {
+    if (!stage || !next) return '';
+    const up = Math.round((next.stage.mult / HARVEST_STAGE_BY_ID[stage].mult - 1) * 100);
+    const less = G.vineYield(tid, stage) - G.vineYield(tid, next.stage.id);
+    return `<br>Attendre : valeur +${up}\u00a0%${less > 0 ? `, ${less} raisin de moins` : ''}`;
+}
+// Le raisin au chai, trié par stade de vendange
+const GRAPE_IS = { precoce: 'précoce', maturite: 'mûr', tardive: 'tardif' };
+const lotsTxt = tid =>
+    HARVEST_STAGES.map(h => [G.vineGrapes(tid, h.id), GRAPE_IS[h.id]])
+        .filter(([n]) => n > 0)
+        .map(([n, name]) => `${n}\u00a0${name}${n > 1 ? 's' : ''}`)
+        .join(', ') || 'aucun raisin';
 
 // La fiche de la parcelle choisie : maturité, âge des ceps, gestes
 function plotFocusHtml(tr, D, stage, seasonId) {
@@ -126,10 +141,10 @@ function plotFocusHtml(tr, D, stage, seasonId) {
         h => `<span class="dw-step${stage === h.id ? ' on' : ''}${pct >= h.pct ? ' past' : ''}" style="left:${((h.pct / max) * 100).toFixed(1)}%"><i></i>${esc(h.short)}</span>`,
     ).join('');
     return `<div class="card dw-focus">${art}
-        ${head(`<span class="dw-age-chip">${esc(age.name)} ×${dec(age.mult)}</span><span class="dw-age-chip">${D.grapes[tr.id] || 0} au chai</span>`, esc(tr.desc))}
+        ${head(`<span class="dw-age-chip">${esc(age.name)} ×${dec(age.mult)}</span>`, esc(tr.desc))}
         <div class="dw-ripe"><div class="dw-ripe-bar"><i style="width:${Math.min(100, (pct / max) * 100).toFixed(1)}%;background:${tr.grapeCol}"></i></div>${steps}</div>
         ${harvestBtn(tr.id, stage, true)}
-        <div class="dw-focus-foot"><span>${next ? `${esc(next.stage.name)} dans ${timer(next.at)}` : 'Maturité maximale'}<br>${older ? `${esc(older.name)} dans ${older.min - pl.harvests} vendange${older.min - pl.harvests > 1 ? 's' : ''}` : `${pl.harvests} vendanges, l’âge d’or`}</span>
+        <div class="dw-focus-foot"><span>${next ? `${esc(next.stage.name)} dans ${timer(next.at)}${waitTxt(tr.id, stage, next)}` : 'Raisin concentré : le meilleur moment pour le vin'}<br>Au chai : ${lotsTxt(tr.id)}<br>${older ? `${esc(older.name)} dans ${older.min - pl.harvests} vendange${older.min - pl.harvests > 1 ? 's' : ''}` : `${pl.harvests} vendanges, l’âge d’or`}</span>
             ${btn('Arracher', { act: 'dwUproot', data: { id: tr.id }, kind: 'ghost', size: 'sm', title: 'Arracher les ceps : la parcelle passe en jachère et son âge repart de zéro' })}</div>
     </div>`;
 }
@@ -172,7 +187,7 @@ export function domWineVignobleHtml() {
     const seasonId = (G.season && G.season().id) || 'ete';
     const stages = {};
     for (const tr of VINE_TERROIRS) stages[tr.id] = G.vinePlotStage(tr.id);
-    const readyCount = VINE_TERROIRS.filter(tr => stages[tr.id]).length;
+    const readyCount = VINE_TERROIRS.filter(tr => G.vinePlotRipe(tr.id)).length;
     const selectedId = VINE_TERROIR_BY_ID[ui.sel.dwPlot] ? ui.sel.dwPlot : VINE_TERROIRS[0].id;
 
     const pcts = {};
@@ -192,7 +207,7 @@ export function domWineVignobleHtml() {
         <div class="card dw-rows">${VINE_TERROIRS.filter(tr => tr.id !== selectedId)
             .map(tr => plotRowHtml(tr, D, stages[tr.id]))
             .join('')}</div>
-        ${hint('Touchez une terrasse pour ouvrir sa fiche. Vendangez tôt ou à pleine maturité ; une vigne gagne de la valeur à chaque vendange, et l’arracher remet son âge à zéro.')}
+        ${hint('Touchez une terrasse pour ouvrir sa fiche. Le moment de la vendange décide du vin : attendre donne un raisin plus précieux. Une vigne gagne de la valeur à chaque vendange, et l’arracher remet son âge à zéro.')}
     </div>`;
 }
 
@@ -282,12 +297,12 @@ export function domWineChaiHtml() {
     const D = G.ensureDomWine();
     const d = D.draft;
     const pv = G.previewDomWine(d);
-    const sources = G.domWineSources();
+    // le raisin d'une parcelle se compte au stade de vendange choisi
+    const sources = G.domWineSources().map(s => (s.terroir ? { ...s, have: G.vineGrapes(s.terroir, d.harvest) } : s));
     const usesWood = ['oak', 'acacia', 'foudre'].includes(d.vessel);
     const zoomLabel = ui.sel.dwView === 'label';
 
     const famDef = WINE_FAMILY_BY_ID[d.family] || WINE_FAMILIES[0];
-    const harvDef = HARVEST_STAGE_BY_ID[d.harvest] || HARVEST_STAGES[1];
     const methDef = WINE_METHOD_BY_ID[d.method] || WINE_METHODS[0];
     const vesDef = WINE_VESSEL_BY_ID[d.vessel] || WINE_VESSELS[0];
     const toastDef = WINE_TOAST_BY_ID[d.toast] || WINE_TOASTS[1];
@@ -299,9 +314,9 @@ export function domWineChaiHtml() {
     const costPills = [];
     for (const [tid, n] of Object.entries(pv.cost.grapes || {})) {
         const tr = VINE_TERROIR_BY_ID[tid];
-        const have = D.grapes[tid] || 0;
+        const have = G.vineGrapes(tid, d.harvest);
         costPills.push(
-            `<span class="fm-cost-pill ${have >= n ? 'ok' : 'short'}" title="${esc(tr ? tr.grapeName : tid)}"><i class="fm-dot" style="background:${tr ? tr.grapeCol : '#7a2540'}"></i>${esc(tr ? tr.short : tid)} ${have}/${n}</span>`,
+            `<span class="fm-cost-pill ${have >= n ? 'ok' : 'short'}" title="${esc(tr ? tr.grapeName : tid)}"><i class="fm-dot" style="background:${tr ? tr.grapeCol : '#7a2540'}"></i>${esc(tr ? tr.short : tid)}${d.harvest === 'maturite' ? '' : ` ${GRAPE_IS[d.harvest]}`} ${have}/${n}</span>`,
         );
     }
     for (const [id, n] of Object.entries(pv.cost.items || {})) {
@@ -375,9 +390,13 @@ export function domWineChaiHtml() {
                   .join('')}</div>`
             : '';
 
+    const blendPlots = d.blend.filter(b => b.src.startsWith('t:')).map(b => b.src.slice(2));
     const harvestChips = HARVEST_STAGES.map(h => {
-        return `<button class="fm-chip${d.harvest === h.id ? ' on' : ''}" data-act="dwSet" data-k="harvest" data-v="${h.id}" title="${esc(h.desc)}">
+        const have = blendPlots.reduce((n, tid) => n + G.vineGrapes(tid, h.id), 0);
+        const locked = !blendPlots.length && h.id !== 'maturite';
+        return `<button class="fm-chip${d.harvest === h.id ? ' on' : ''}${blendPlots.length && !have ? ' short' : ''}" data-act="dwSet" data-k="harvest" data-v="${h.id}"${locked ? ' disabled' : ''} title="${esc(h.desc)}">
             <span>${esc(h.name)}</span>
+            ${blendPlots.length ? `<small>${have}</small>` : ''}
         </button>`;
     }).join('');
 
@@ -445,7 +464,7 @@ export function domWineChaiHtml() {
             sec('Robe', esc(famDef.name), chips(familiesHtml)) + sec('Touche aromatique', d.touch ? esc(WINE_TOUCH_BY_ID[d.touch]?.name || '') : 'Facultative, 2 unités par cuvée', chips(touchChips)),
         cepages: () =>
             sec(`Raisins (${d.blend.length}/3)`, d.blend.length > 1 ? 'Plusieurs terroirs : +18 %' : 'Mariez jusqu’à trois raisins', chips(sourcesChips) + blendSliders) +
-            sec('Vendange', esc(harvDef.name), chips(harvestChips)),
+            sec('Vendange', blendPlots.length ? 'Le stade des raisins cueillis' : 'Le verger et le labo donnent du raisin mûr', chips(harvestChips)),
         elevage: () =>
             sec('Vinification', esc(methDef.name), chips(methodsHtml)) + sec('Contenant', esc(vesDef.name), chips(vesselsHtml)) + (usesWood ? sec('Chauffe du bois', esc(toastDef.name), toastsHtml) : ''),
         flacon: () => sec('Forme', esc(botDef.name), `<div class="fm-visual-grid n3 dw-shapes">${bottlesHtml}</div>`) + sec('Verre', esc(glsDef.name), chips(glassesHtml)) + sec('Bouchage', esc(sealDef.name), chips(sealsHtml)),
@@ -1008,6 +1027,7 @@ export function setupDomWine() {
                 }
             }
             G.setDomWineDraft(patch);
+            if (!patch.harvest) G.fitDomWineHarvest();
             ui.sel.domTab = 'chai';
             toast('Critères du sommelier chargés dans le Chai !', ['ui', 'domWine']);
         },

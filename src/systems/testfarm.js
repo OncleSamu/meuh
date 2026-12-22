@@ -141,6 +141,7 @@ export function buildTestFarm100() {
         const D = ensureDomWine();
         for (const tr of VINE_TERROIRS) {
             D.grapes[tr.id] = 40;
+            D.lots[tr.id] = { precoce: 10, tardive: 12 };
             const growMs = tr.growSec * 1000;
             let plantedAt = T - Math.round(growMs * 0.45);
             let harvests = 10;

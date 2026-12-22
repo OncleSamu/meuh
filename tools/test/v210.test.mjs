@@ -14,5 +14,5 @@ test('1.210 : la parcelle choisie n’est pas répétée dans la liste des autre
     const src = read('views/domwine.js');
     assert.ok(src.includes('Les autres parcelles'));
     assert.ok(src.includes('VINE_TERROIRS.filter(tr => tr.id !== selectedId)'));
-    assert.ok(src.includes('au chai</span>'));
+    assert.ok(src.includes('Au chai : ${lotsTxt(tr.id)}'), 'la fiche garde le stock de la parcelle, trié par stade (1.213)');
 });
