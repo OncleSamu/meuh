@@ -518,54 +518,17 @@ const ROBES = {
   aubere: { name: 'Aubère', K: '#b8683f', M: '#8e3f1c', G: '#a24e1e', roan: true },
   louvet: { name: 'Louvet', K: '#cfaa70', M: '#3a2618', G: '#3a2618', dorsal: true },
 };
-const WHITE = '#fffdf6';
-const HMARKS = {
-  etoile: () => FE(69.4, 9.6, 1.9, 2.6, WHITE, 1, 40),
-  liste: () => F('M62 9 Q66 12 70 17 Q74 22 75 25 L72 25 Q69 21 65 16 Q62 13 60 10Z', WHITE),
-  balzanes: () => [[22,71],[31,72],[47,72],[55,71]].map(([x,y]) => L(`M${x} ${y-8} L${x} ${y}`, 2.6, WHITE)).join(''),
-  pie: () => P('M18 36 Q22 30 30 34 Q34 40 28 46 Q20 48 18 40Z M40 32 Q48 30 52 36 Q54 44 46 48 Q38 44 40 36Z', WHITE, 1.6) + P('M46 20 Q52 18 55 26 L50 32 Q46 28 46 20Z', WHITE, 1.4),
-  belleface: () => F('M60 8 Q66 5 70 9 L78 20 Q80 25 74 27 L68 25 L61 16Z', WHITE),
-  raie: () => L('M44 35 Q30 33 17 38', 2.4, '#4a2c18'),
-  lave: () => '',
-  appaloosa: () => P('M13 36 Q20 31 31 33 Q36 42 30 51 Q19 53 14 44Z', WHITE, 1.6) + [[18,38],[24,36],[28,42],[20,46],[26,48],[16,42]].map(([x,y]) => FC(x,y,1.7,INK)).join(''),
+// le dessin du jeu lui-même (src/art/animaux/cheval.js), embarqué à la génération : HORSE.horseOf, HORSE.foalOf
+__HORSE_JS__
+const HGEAR = {
+  dress: ['padDress', 'saddleDress', 'stirrup', 'bridle'],
+  jump: ['padJump', 'saddleJump', 'stirrup', 'bridle'],
+  race: ['padRace', 'saddleRace', 'bridle'],
+  cover: ['blanket'],
 };
-const hSpeck = pts => pts.map(([x,y]) => FC(x,y,1.1,WHITE)).join('');
-const hLeg = (d, c) => L(d, 5.4) + L(d, 2.4, c);
-const hBody = (r, marks) => SHADOW(36,75,26,3) + hLeg('M23 50 L22 71', r.G) + hLeg('M31 52 L31 72', r.G) + hLeg('M47 52 L47 72', r.G) + hLeg('M54 50 L55 71', r.G)
-  + [22,31,47,55].map(x => L(`M${x-1.6} 73 L${x+1.6} 73`, 4, INK)).join('')
-  + P('M15 34 Q1 38 3 66 Q8 52 16 44Z', r.M, 2)
-  + P('M13 37 Q13 30 21 30 L47 30 Q57 30 58 38 Q58 53 48 54 L24 54 Q13 53 13 37Z', r.K, 2.4)
-  + (r.dapple ? [[20,40],[28,36],[36,44],[44,38],[26,48],[50,44],[18,33]].map(([x,y]) => FE(x,y,3.6,2.2,'#aab1bb')).join('') : '')
-  + (r.roan ? hSpeck([[18,38],[24,34],[30,42],[36,36],[42,44],[48,38],[22,48],[34,50],[44,33],[52,46],[16,44],[28,33]]) : '')
-  + (r.dorsal ? HMARKS.raie() : '')
-  + marks.filter(m => ['balzanes','pie','appaloosa','raie'].includes(m)).map(m => HMARKS[m]()).join('')
-  + HL(24, 38, 8, 3, -10, 0.45);
-const hHead = (r, marks) => P('M45 36 L53 10 Q57 5 62 8 L66 20 L58 42Z', r.K, 2.4)
-  + P('M58 8 Q64 2 69 7 L77 19 Q79 25 74 26 L68 24 L61 17Z', r.K, 2.4)
-  + P('M60 7 L59 0 L64 5Z', r.K, 2)
-  + P('M53 9 Q44 20 46 38 L52 35 Q52 22 59 10Z', r.M, 2)
-  + (r.roan ? hSpeck([[56,14],[60,20],[52,24],[64,24],[49,30],[68,16]]) : '')
-  + marks.filter(m => ['etoile','liste','belleface'].includes(m)).map(m => HMARKS[m]()).join('')
-  + FC(66,11,1.9,INK) + FC(66.7,10.3,0.7,'#fff') + FE(75.5,22.5,1.3,1,INK,0.9);
 function horseSvg({ robe = 'bai', marks = [], stage = 2, shoes = 0, coat = 0, gearSet = '' }) {
-  const r0 = ROBES[robe] || ROBES.bai;
-  const r = marks.includes('lave') ? { ...r0, M: '#f0d9a0' } : r0;
-  let inner;
-  if (stage === 0) inner = `<g transform="translate(8 18) scale(0.74)">${hBody(r, marks)}</g><g transform="translate(-2.5 10.4) scale(0.95)">${hHead(r, marks)}</g>`;
-  else if (stage === 1) inner = `<g transform="translate(5 8) scale(0.88)">${hBody(r, marks)}${hHead(r, marks)}</g>`;
-  else {
-    const g = SPR.gear || {};
-    const gearMap = {
-      dress: [g.padDress, g.saddleDress, g.stirrup, g.bridle],
-      jump: [g.padJump, g.saddleJump, g.stirrup, g.bridle],
-      race: [g.padRace, g.saddleRace, g.bridle],
-      cover: [g.blanket],
-    };
-    const coatFx = coat === 1 ? P('M12 38 Q0 46 4 70 Q8 58 15 48Z', r.M, 2) + P('M58 12 Q46 22 46 44 L54 36 Q56 24 63 15Z', r.M, 2) : '';
-    const shoesFx = shoes ? [22,31,47,55].map(x => L(`M${x-2.8} 74.4 Q${x} 76.6 ${x+2.8} 74.4`, 3.4) + L(`M${x-2.8} 74.4 Q${x} 76.6 ${x+2.8} 74.4`, 1.6, shoes === 2 ? '#f4f6fb' : '#aab1bb')).join('') + (shoes === 2 ? [22,47].map(x => FC(x+2,74,0.8,'#fff')).join('') : '') : '';
-    inner = hBody(r, marks) + hHead(r, marks) + coatFx + (gearMap[gearSet] || []).join('') + shoesFx;
-  }
-  return svgWrap(inner, '0 0 80 80');
+  const r = ROBES[robe] || ROBES.bai;
+  return svgWrap(stage < 2 ? HORSE.foalOf(r, stage, marks, { coat }) : HORSE.horseOf(r, marks, { coat, shoes }, HGEAR[gearSet] || []), '0 0 80 80');
 }
 // Génétique mendélienne des robes (coat.js)
 const dom = p => !!(p[0] || p[1]);

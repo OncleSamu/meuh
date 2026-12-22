@@ -5,7 +5,7 @@ import { ITEMS } from '../../data/items.js';
 import { DISCIPLINES, STABLE_NAMES, FORM, RATION, RANDO, APT, HARAS_LVL, EQUIP } from '../../data/haras.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc } from '../dom.js';
-import { genWrap } from '../genlook.js';
+import { genWrap, animalKey } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, hint, section, hearts, costRow, timer, segmented } from '../kit.js';
 import { defineView, ui } from '../app.js';
@@ -21,7 +21,9 @@ const horseArt = (a, r) => {
     const eq = r.eq || {};
     const outfit = eq.couv ? 'horseScover' : SADDLE_OUTFIT[eq.selle] || (eq.selle ? 'horseS' : OUTFIT[r.spec] || 'horseS');
     const fl = eq.fers ? (eq.fers === 'shoeSilver' ? 'fa' : 'f') : '';
-    return `<span class="hb-horse">${genWrap(art('animal', a.g && a.g.coat ? `${outfit}~@${G.coatKey(a.g)}${fl ? '..' + fl : ''}` : outfit), a.g)}</span>`;
+    // la tenue remplace l'espèce dans la clé : le cheval équipé garde ses gènes, sa robe et ses marques
+    const key = animalKey('horse', a.g).replace(/^horse/, outfit);
+    return `<span class="hb-horse">${genWrap(art('animal', key + (fl && key.includes('@') ? '..' + fl : '')), a.g)}</span>`;
 };
 const EQ_FX = id => {
     const e = EQUIP.items[id],

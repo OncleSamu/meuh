@@ -1,5 +1,5 @@
 // 1.23 : Les grandes écuries (bâtiment à trois niveaux, box, cheval de sport équipé, icônes). Dessins validés le 21 octobre 2026.
-import { C, E, F, FC, FE, HL, L, P, R, SHADOW, svg, animals, ui } from '../kit.js';
+import { C, E, F, FC, FE, HL, L, P, R, SHADOW, svg, ui } from '../kit.js';
 
 const WALL = '#f6ecd2',
     WALL2 = '#e8d6aa',
@@ -163,72 +163,6 @@ export function boxTile(occupied) {
 }
 export const boxSvg = occ => svg(boxTile(occ), '0 0 120 80');
 
-// ---------- l'équipement, posé sur le cheval (repère de 80 × 80) ----------
-const KB = '#a8693a',
-    MN = '#3a2618';
-const slimLeg = (d, c) => L(d, 5.4) + L(d, 2.4, c);
-const eyeS = (x, y) => FC(x, y, 1.9, MN) + FC(x + 0.7, y - 0.7, 0.7, '#fff');
-export const slimHorse = (K = KB) =>
-    SHADOW(36, 75, 26, 3) +
-    slimLeg('M23 50 L22 71', '#8b5a2b') +
-    slimLeg('M31 52 L31 72', '#8b5a2b') +
-    slimLeg('M47 52 L47 72', '#8b5a2b') +
-    slimLeg('M54 50 L55 71', '#8b5a2b') +
-    [22, 31, 47, 55].map((x, i) => L(`M${x - 1.6} 73 L${x + 1.6} 73`, 4, MN)).join('') +
-    P('M15 34 Q1 38 3 66 Q8 52 16 44Z', MN, 2) +
-    P('M13 37 Q13 30 21 30 L47 30 Q57 30 58 38 Q58 53 48 54 L24 54 Q13 53 13 37Z', K, 2.4) +
-    P('M45 36 L53 10 Q57 5 62 8 L66 20 L58 42Z', K, 2.4) +
-    P('M58 8 Q64 2 69 7 L77 19 Q79 25 74 26 L68 24 L61 17Z', K, 2.4) +
-    P('M60 7 L59 0 L64 5Z', K, 2) +
-    P('M53 9 Q44 20 46 38 L52 35 Q52 22 59 10Z', MN, 2) +
-    eyeS(66, 11) +
-    FE(75.5, 22.5, 1.3, 1, MN, 0.9) +
-    HL(24, 38, 8, 3, -10, 0.45);
-export const gear = {
-    // 1.24.3 : selles redessinées (plus basses : un siège creusé, un quartier court, plus de « seau » sur le dos)
-    padDress: P('M23 31 Q35 28 47 31 L46 44 Q35 47 24 44Z', '#f6ecd2', 2.2) + L('M24 40.5 Q35 43.5 46 40.5', 2, '#c8453a'),
-    saddleDress:
-        P('M31 32.5 Q36.5 34 42 32.5 L41.6 41 Q36.5 42.6 31.4 41Z', '#7a3e1a', 2) +
-        P('M26 31 Q25.6 26.4 30 28 Q35 30.6 40 28.6 Q44.6 26 45.6 31 Q36 35 26 31Z', '#5a2c12', 2.2) +
-        HL(31, 29.4, 3.2, 1, -6, 0.5),
-    padJump: P('M23 31 Q35 28 47 31 L46 43 Q35 46 24 43Z', '#3f6fb5', 2.2) + L('M24 39.5 Q35 42.5 46 39.5', 2, '#fff'),
-    saddleJump:
-        P('M32 32.5 Q38 34 44 32.5 L45.4 40 Q39 42.4 33 40.4Z', '#c0793c', 2) +
-        E(43.6, 36.4, 1.6, 3, '#a8693a', -14, 1.3) +
-        P('M26 31 Q25.6 26.8 30 28.2 Q35 30.6 40 28.8 Q44.4 26.4 45.6 31 Q36 35 26 31Z', '#a8693a', 2.2) +
-        HL(31, 29.6, 3.2, 1, -6, 0.55),
-    padRace:
-        P('M25 30 Q35 27 46 30 L45 45 Q35 48 26 45Z', '#fff', 2.2) +
-        `<text x="35.5" y="42" font-size="11" font-weight="900" text-anchor="middle" fill="#c8453a" font-family="Nunito,sans-serif">7</text>`,
-    saddleRace: P('M29 26 Q35 22 42 26 L41 31 Q35 34 30 31Z', MN, 2.2) + HL(33, 27, 3.4, 1.4, -8, 0.5),
-    stirrup: L('M37 35 L37 47', 1.8, MN) + E(37, 49.4, 3, 2.2, '#c9ced6', 0, 1.7),
-    bridle:
-        L('M62 9 L69 19 M60 12 L64 20', 2, '#8e2f1f') +
-        E(73, 20.5, 4.2, 3.4, 'none', -22, 2.2) +
-        C(63, 11, 1.6, '#ffd23f', 1.1) +
-        L('M76 24 Q62 31 46 30', 1.7, '#8e2f1f'),
-    blanket:
-        P('M13 33 Q35 25 58 33 L57 54 Q35 59 14 54Z', '#4f7aa8', 2.4) +
-        L('M14 41 Q35 46 57 41 M14 48 Q35 53 57 48', 2, '#f6ecd2') +
-        L('M27 30 L27 57 M44 30 L44 57', 1.2, 'rgba(255,255,255,.3)') +
-        HL(24, 36, 6, 2, -10, 0.4),
-    shoes: [22, 31, 47, 55]
-        .map(
-            x =>
-                `<path d="M${x - 3.6} 71.5 Q${x} 78 ${x + 3.6} 71.5" fill="none" stroke="#3a2618" stroke-width="4.2" stroke-linecap="round"/><path d="M${x - 3.6} 71.5 Q${x} 78 ${x + 3.6} 71.5" fill="none" stroke="#dfe3ea" stroke-width="2.2" stroke-linecap="round"/>`,
-        )
-        .join(''),
-};
-const horseWith = (...pieces) => slimHorse() + pieces.join('');
-export const horses = {
-    nu: horseWith(),
-    dressage: horseWith(gear.padDress, gear.saddleDress, gear.stirrup, gear.bridle),
-    obstacle: horseWith(gear.padJump, gear.saddleJump, gear.stirrup, gear.bridle),
-    course: horseWith(gear.padRace, gear.saddleRace, gear.bridle),
-    couverture: horseWith(gear.blanket),
-    ferre: horseWith(gear.shoes),
-};
-
 // ---------- les icônes (64 × 64) ----------
 const raw = inner => inner;
 const icons = {
@@ -321,16 +255,6 @@ function stableInner() {
 }
 
 // ---------- branchement dans le jeu ----------
-// le cheval de sport (les écuries) : mêmes gènes d'apparence que le cheval du pré, un dessin plus fin
-const EQUIP = {
-    horseS: [],
-    horseSdress: [gear.padDress, gear.saddleDress, gear.stirrup, gear.bridle],
-    horseSjump: [gear.padJump, gear.saddleJump, gear.stirrup, gear.bridle],
-    horseSrace: [gear.padRace, gear.saddleRace, gear.bridle],
-    horseScover: [gear.blanket],
-    horseSshoes: [gear.shoes],
-};
-for (const [id, pieces] of Object.entries(EQUIP)) animals[id] = () => horseWith(...pieces);
 // pour être posés à la taille d'une icône (64 × 64) : bâtiment et icônes
 const fit = (inner, s, dx, dy) => `<g transform="translate(${dx} ${dy}) scale(${s})">${inner}</g>`;
 for (const lv of [0, 1, 2, 3]) ui['stable' + lv] = () => fit(stable(lv), 0.55, 0, 11);
