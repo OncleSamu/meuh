@@ -144,6 +144,25 @@ const memoSpr = (key, fn) => {
     return s;
 };
 
+// les bêtes au pelage foncé : leurs motifs de robe se dessinent en clair (gl-d dans styles/68-lab.css)
+const DARK = new Set([
+    'yak',
+    'yak!',
+    'ostrich',
+    'muskox',
+    'muskox!',
+    'peacock',
+    'turkey',
+    'guinea',
+    'duck',
+    'buffalo',
+    'buffalo!',
+    'horse',
+    'horse!',
+    'coconutCrab',
+]);
+const LIGHT_ROBES = ['isabelle', 'louvet', 'palomino', 'gris', 'creme'];
+
 export const SPR = {
     farmhouse(l, roof) {
         const cl = Math.max(0, Math.min(6, l));
@@ -174,7 +193,9 @@ export const SPR = {
             if (fl && fl.includes('f')) o.shoes = fl.includes('fa') ? 2 : 1; // 1.24.5 : fers en fer (f) ou en argent (fa)
         }
         // 1.122 + 1.154 : traits génétiques posés par-dessus (queue, crinière, plumage, essaim, charme Capybara, regard)
-        return svg(animals[id](o) + (NATIVE.has(id) ? '' : animalExtrasArt(id, o)), '0 0 80 80', 'animal-spr');
+        const kind = id.startsWith('horseS') ? 'horse' : id;
+        const dark = DARK.has(kind + (young ? '!' : '')) && !LIGHT_ROBES.includes(o.robe);
+        return svg(animals[id](o) + (NATIVE.has(id) ? '' : animalExtrasArt(id, o)), '0 0 80 80', `animal-spr${dark ? ' sombre' : ''}`);
     },
     machine(id) {
         return svg(machines[id]());
