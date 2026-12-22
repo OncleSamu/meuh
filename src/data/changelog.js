@@ -1,6 +1,14 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.227",
+  "title": "Haras : le choix du cheval lisible la nuit",
+  "date": "22 décembre 2026",
+  "items": [
+   "Dans les Concours du Haras, le choix du cheval pour les épreuves Express est posé sur sa carte : le texte se lit aussi la nuit."
+  ]
+ },
+ {
   "v": "1.226",
   "title": "Les bêtes des terres lointaines redessinées",
   "date": "22 décembre 2026",
