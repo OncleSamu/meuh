@@ -85,6 +85,7 @@ import './comptoir/boissons-nord.js';
 import './verger/fruits-sur-arbre.js';
 import './oasis/sorgho.js';
 import './verger/contrees.js';
+import { graftedTree } from './verger/greffes.js';
 
 // --- 4. Ajouts tardifs et retouches prioritaires (passent en dernier) ---
 import './retouches/fromages.js';
@@ -170,6 +171,8 @@ export const SPR = {
         return memoSpr(`fh:${cl}:${roof || ''}`, () => svg(farmhouseArt(cl, roof), '0 0 64 64', 'farmhouse'));
     },
     plant(id, stage) {
+        // 1.235 : « apple+pear+quince- » : un arbre et ses branches greffées
+        if (id.includes('+')) return svg(graftedTree(id, stage), '0 0 64 64', 'plant');
         const d = ITEMS[id];
         const inner = d.type === 'tree' ? tree(id, stage) : stage === 0 ? sprout() : stage === 1 ? youngPlant(id) : readyPlant(id);
         return svg(inner, '0 0 64 64', 'plant');

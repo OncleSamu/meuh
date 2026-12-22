@@ -289,7 +289,7 @@ export const canopy = 'M12 36 C6 28 11 14 23 15 C26 5 40 4 43 13 C54 12 59 26 52
 const CANOPY_WIDE = 'M8 36 C4 26 11 14 23 15 C27 7 38 7 42 15 C54 14 60 26 56 36 C56 44 43 45 32 42 C21 45 8 44 8 36Z';
 const CANOPY_TALL = 'M13 37 C8 29 12 16 22 15 C24 4 40 3 42 15 C52 16 56 29 51 37 C52 44 40 46 32 43 C24 46 12 44 13 37Z';
 
-const PALETTES = {
+export const PALETTES = {
     orchard: { mid: '#63b540', dark: '#3e8028', light: '#90d862', bark: '#8b5a2b', barkD: '#633c1b', barkL: '#b07842', shape: 'round' },
     citrus: { mid: '#3f9a3e', dark: '#286e28', light: '#66c058', bark: '#7f552d', barkD: '#58381b', barkL: '#a47242', shape: 'round', accent: 'white' },
     med: { mid: '#6c9c4e', dark: '#497034', light: '#94be72', bark: '#8a6c4e', barkD: '#614933', barkL: '#ad8e6e', shape: 'wide' },
@@ -300,7 +300,7 @@ const PALETTES = {
     kaki: { mid: '#6ea43c', dark: '#4b7424', light: '#b8c848', bark: '#7c502a', barkD: '#56351a', barkL: '#a06e42', shape: 'round', accent: 'autumn' },
 };
 
-const TREE_FAMILY = {
+export const TREE_FAMILY = {
     orange: 'citrus',
     lemon: 'citrus',
     lime: 'citrus',
@@ -427,7 +427,7 @@ let palmTree = () => '';
 export const setPalm = fn => (palmTree = fn);
 // des fruits à la forme particulière (1.3.1)
 export const fruitExtra = {};
-function fruitOf(id) {
+export function fruitOf(id) {
     if (fruitExtra[id]) return fruitExtra[id];
     const col = FRUIT_COL[id] || '#e2412f';
     if (id === 'cherry')

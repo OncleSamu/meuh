@@ -136,6 +136,7 @@ export const ORCHARD_UNLOCKS_2 = [
     [24, 'La floraison : les ruches du champ pollinisent le verger'],
     [26, 'La fête du cidre, chaque automne'],
     [28, 'La gelée de printemps : les torches de résine protègent le verger'],
+    [30, 'Les branches greffées : un arbre mûr porte jusqu’à trois fruits voisins'],
     [lv80(33), 'Les vendanges et la fête du vin, chaque automne'],
     [lv80(34), 'La grande cueillette d’automne et les arbres remarquables'],
 ];

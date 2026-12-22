@@ -9,6 +9,7 @@ import { defineSheet } from '../sheets.js';
 import { foldWrap } from '../fold.js';
 import { ico, art } from '../icons.js';
 import { btn, segmented } from '../kit.js';
+import { graftTab } from './branches.js';
 import { plantRobesTab } from '../sheets/herdbook.js';
 
 const SEASON_NAME = { printemps: 'printemps', ete: 'été', automne: 'automne', hiver: 'hiver' };
@@ -149,19 +150,22 @@ export function lifeCards() {
 const MEDALS = ['bronze', 'argent', 'or'];
 defineSheet('orchardLog', {
     title: 'Le carnet du verger',
-    // 1.47 : deux onglets : les fruits ramassés et les variétés du labo
+    // 1.47 : les fruits ramassés et les variétés du labo
     render(o) {
-        const tabs = G.plantLabOpen()
-            ? segmented(
-                  [
-                      ['fruits', 'Les fruits', ['item', 'apple']],
-                      ['vars', 'Variétés', ['ui', 'flowers']],
-                  ],
-                  o.tab === 'vars' ? 'vars' : 'fruits',
-                  'pbTab',
-              )
-            : '';
-        if (tabs && o.tab === 'vars') return tabs + plantRobesTab('tree', o);
+        // 1.235 : les greffes, voisins et mélanges
+        const lab = G.plantLabOpen(),
+            br = G.branchOpen();
+        // à trois onglets, les icônes ne tiennent plus sur un petit téléphone
+        const three = lab && br;
+        const list = [
+            ['fruits', 'Les fruits', three ? null : ['item', 'apple']],
+            ...(br ? [['graft', 'Greffes', three ? null : ['item', 'cutting']]] : []),
+            ...(lab ? [['vars', 'Variétés', three ? null : ['ui', 'flowers']]] : []),
+        ];
+        const cur = list.some(x => x[0] === o.tab) ? o.tab : 'fruits';
+        const tabs = list.length > 1 ? segmented(list, cur, 'pbTab') : '';
+        if (cur === 'graft') return tabs + graftTab();
+        if (cur === 'vars') return tabs + plantRobesTab('tree', o);
         return tabs + fruitsTab();
     },
 });

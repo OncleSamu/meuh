@@ -20,7 +20,7 @@ import { longPress } from '../longpress.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
 import { innerTabs } from '../innertabs.js';
-import { treeArt, anchorOf, spot } from './orchard.js';
+import { treeArt, anchorOf, fruitTag, spot } from './orchard.js';
 
 defineLive('ascell', k => {
     const p = G.asiePlots()[+k];
@@ -102,7 +102,7 @@ function cellHtml(k, nextLocked) {
             stg === 'dead'
                 ? `<span class="o-tag dead">${ico(['item', 'wood'])}</span>`
                 : t.ground
-                  ? `<span class="o-tag ready${full ? ' full' : ''}">${ico(['item', t.id])}×${t.ground}</span>`
+                  ? fruitTag(t, full)
                   : '';
         return `<button class="${cls} tree ${stg}" data-act="tree" data-z="asie" data-k="${k}" data-anchor="${anchorOf('asie', k)}">
             ${tag}${cTag}<span class="oa-art">${treeArt(t)}</span>${stg === 'dead' ? '' : bar(0, 'oa-pbar', `tree:asie-${k}`)}${mark}</button>`;

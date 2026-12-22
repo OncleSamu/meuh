@@ -409,3 +409,96 @@ html.dark .pips i:not(.on) {
 .char-line + .card-sub {
     margin-top: 8px;
 }
+
+/* 1.235 : les branches greffées */
+.o-tag .ico + .ico {
+    margin-left: -8px;
+}
+.br-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+}
+.br-card .cut-row {
+    flex-wrap: nowrap;
+}
+.br-card .cut-row > .ico {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+}
+.br-card .cut-row > .br-txt {
+    flex: 1;
+    min-width: 0;
+}
+.br-txt b,
+.br-txt small {
+    display: block;
+}
+.br-txt small,
+.br-cost small {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.br-cost {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 6px 0 10px;
+}
+.br-fx {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.br-fx .ico {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+.br-grid {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 8px;
+}
+.br-cell {
+    justify-content: flex-start;
+    padding: 6px 4px;
+    font-size: 0.82rem;
+}
+.br-cell .br-tree,
+.br-cell .br-tree svg {
+    display: block;
+    width: 68px;
+    height: 68px;
+}
+.br-cell .br-pics .ico {
+    width: 22px;
+    height: 22px;
+}
+.br-cell.unseen {
+    background: #e8dcc0;
+    color: var(--ink-soft);
+}
+.br-cell.unseen .br-tree {
+    filter: brightness(0) opacity(0.28);
+}
+.br-cell .ico .spr {
+    width: 100%;
+    height: 100%;
+}
+.br-cell .br-fx {
+    gap: 2px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+.br-cell .br-fx .ico {
+    width: 16px;
+    height: 16px;
+}
+.br-intro {
+    margin: 8px 0;
+}

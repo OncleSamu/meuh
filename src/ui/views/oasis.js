@@ -24,7 +24,7 @@ import { renderAsie } from './asie.js';
 import { ASIE } from '../../data/asie.js';
 import { apiaryHtml } from './apiary.js';
 import { innerTabs } from '../innertabs.js';
-import { treeArt, anchorOf, spot } from './orchard.js';
+import { treeArt, anchorOf, fruitTag, spot } from './orchard.js';
 import { svg } from '../../art/kit.js';
 import { chadouf } from '../../art/oasis/oasis.js';
 import { lv80 } from '../../data/lv80.js';
@@ -134,7 +134,7 @@ function cellHtml(k, nextLocked) {
             st === 'dead'
                 ? `<span class="o-tag dead">${ico(['item', 'wood'])}</span>`
                 : t.ground
-                  ? `<span class="o-tag ready${full ? ' full' : ''}">${ico(['item', t.id])}×${t.ground}</span>`
+                  ? fruitTag(t, full)
                   : '';
         return `<button class="${cls} tree ${st}" data-act="tree" data-z="oasis" data-k="${k}" data-anchor="${anchorOf('oasis', k)}">
             ${tag}<span class="oa-art">${treeArt(t)}</span>${st === 'dead' ? '' : bar(0, 'oa-pbar', `tree:oasis-${k}`)}${mark}</button>`;

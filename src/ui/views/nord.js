@@ -19,7 +19,7 @@ import { longPress } from '../longpress.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
 import { innerTabs } from '../innertabs.js';
-import { treeArt, anchorOf, spot } from './orchard.js';
+import { treeArt, anchorOf, fruitTag, spot } from './orchard.js';
 
 defineLive('nocell', k => {
     const p = G.nordPlots()[+k];
@@ -104,7 +104,7 @@ function cellHtml(k, nextLocked) {
             stg === 'dead'
                 ? `<span class="o-tag dead">${ico(['item', 'wood'])}</span>`
                 : t.ground
-                  ? `<span class="o-tag ready${full ? ' full' : ''}">${ico(['item', t.id])}×${t.ground}</span>`
+                  ? fruitTag(t, full)
                   : '';
         return `<button class="${cls} tree ${stg}" data-act="tree" data-z="nord" data-k="${k}" data-anchor="${anchorOf('nord', k)}">
             ${tag}<span class="oa-art">${treeArt(t)}</span>${stg === 'dead' ? '' : bar(0, 'oa-pbar', `tree:nord-${k}`)}${mark}</button>`;

@@ -425,7 +425,7 @@ export function harvestAllNord(at) {
     let xp = 0,
         n = 0;
     const add = (r, k) => {
-        totals[r.id] = (totals[r.id] || 0) + r.qty;
+        for (const id in r.got || { [r.id]: 1 }) totals[id] = (totals[id] || 0) + (r.got ? r.got[id] : r.qty);
         xp += r.xp;
         emit('nordFx', { k, delay: n * 50 });
         n++;

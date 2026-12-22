@@ -312,7 +312,7 @@ export function todoList() {
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
     if (G.vendReady()) push('farm/orchard', ['item', 'grape'], 'Les vendanges sont finies', 1);
     if (G.feteReady()) push('farm/orchard', ['item', 'cider'], 'La pressée est prête', 1);
-    if (G.logReady()) push('farm/orchard', ['ui', 'orchardBook'], 'Une médaille du carnet du verger', 1);
+    if (G.logReady()) push('farm/orchard', ['ui', 'orchardBook'], G.logIds().some(G.logCan) ? 'Une médaille du carnet du verger' : 'Une récompense du carnet du verger', 1);
     if (G.basketResultReady()) push('farm/orchard', ['item', 'apple'], 'Résultats du concours du panier', 1);
     if (G.frostStatus() === 'warn' && G.torchNeed() && !(state.orchard.frost && state.orchard.frost.lit))
         push('farm/orchard', ['item', 'pineTorch'], 'Gelée en vue : torches !', 1);
