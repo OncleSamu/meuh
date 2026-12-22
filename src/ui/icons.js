@@ -48,6 +48,23 @@ export function art(kind, id) {
 const IMG_CACHE_MAX = 4000;
 const imgCache = new Map();
 const imgUrls = new Map();
+// 1.232 : le navigateur oublie une image dès qu'elle quitte l'écran, puis la relit : à chaque changement d'écran,
+// les icônes disparaissaient un instant. Les dernières images vues restent chargées et s'affichent tout de suite.
+// 240 couvrent plusieurs écrans pour une cinquantaine de Mo au plus (0,2 Mo l'image).
+const KEPT_MAX = 240;
+const kept = new Map();
+function keepLoaded(key) {
+    const url = imgUrls.get(key);
+    if (!url || typeof Image === 'undefined') return;
+    let img = kept.get(key);
+    if (img) kept.delete(key);
+    else {
+        img = new Image();
+        img.src = url;
+        if (kept.size >= KEPT_MAX) kept.delete(kept.keys().next().value);
+    }
+    kept.set(key, img);
+}
 const canBlobUrl = () =>
     typeof Blob !== 'undefined' &&
     typeof URL !== 'undefined' &&
@@ -62,6 +79,7 @@ export function artImg(kind, id) {
         // LRU : rafraîchit la position dans la Map
         imgCache.delete(key);
         imgCache.set(key, s);
+        keepLoaded(key);
         return s;
     }
     const svg = art(kind, id);
@@ -71,6 +89,7 @@ export function artImg(kind, id) {
         // la même adresse si l'icône a déjà été dessinée puis oubliée par le cache
         const url = imgUrls.get(key) || URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
         imgUrls.set(key, url);
+        keepLoaded(key);
         s = `<img class="spr" src="${url}" alt="" draggable="false">`;
     } else {
         s = `<img class="spr" src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="" draggable="false">`;

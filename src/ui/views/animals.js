@@ -5,7 +5,7 @@ import { on } from '../../core/bus.js';
 import { ANIMALS, MAX_STACK } from '../../data/animals.js';
 import { ITEMS } from '../../data/items.js';
 import * as G from '../../systems/index.js';
-import { byId, blocks, esc, actions, QUIET } from '../dom.js';
+import { byId, blocks, esc, actions, glide, QUIET } from '../dom.js';
 import { confirmTap } from '../confirm.js';
 import { ico, art, artImg } from '../icons.js';
 import { btn, hearts, bar, timer, lines, segmented, tip15 } from '../kit.js';
@@ -77,10 +77,8 @@ function build(meadow, idx, hold) {
         meadow.appendChild(el);
         const [x, y] = freeSpot(el, placed, h);
         placed.push(el);
-        el.style.transition = 'none';
         el.style.left = x + '%';
         el.style.top = y + '%';
-        requestAnimationFrame(() => (el.style.transition = ''));
         hold.els[i] = el;
     });
 }
@@ -148,18 +146,19 @@ function walk(list, chance = 0.3) {
     const dur = state.settings.calm ? 4200 : 3200;
     const first = list.find(e => e && e.isConnected && e.parentElement);
     const h = first ? first.parentElement.offsetHeight || 340 : 340;
+    const moves = [];
     list.forEach(el => {
         if (!el) return;
         if (Math.random() > chance || !el.isConnected) return;
         const [x, y] = freeSpot(el, list, h);
         el.classList.toggle('flip', x < parseFloat(el.style.left));
         el.classList.add('walking');
-        el.style.left = x + '%';
-        el.style.top = y + '%';
+        moves.push([el, x + '%', y + '%']);
         el.style.zIndex = Math.round(y) + (el.querySelector('.bubble.show') ? 100 : 0);
         clearTimeout(el._stop);
         el._stop = setTimeout(() => el.classList.remove('walking'), dur);
     });
+    glide(moves, dur);
 }
 
 // ---------------- transhumance ----------------

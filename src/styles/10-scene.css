@@ -372,22 +372,14 @@ html.butterflies #weather .flutter {
         opacity 1.4s ease;
 }
 
-/* Pause batterie : aucune animation météo/saison ne tourne lorsqu'elle est invisible ou recouverte */
-#weather > div,
-#weather > div * {
+/* Pause batterie : la pluie ne tourne que quand il pleut (:not(#_) passe devant le raccourci « animation » plus haut,
+   qui la relançait). Les feuilles, pétales, papillons et flocons n'existent que pendant leur saison : voir scene.js */
+#weather > div:not(#_) {
     animation-play-state: paused;
 }
 
-html.w-rain #weather .rain,
-html.w-storm #weather .rain,
-html.w-snow #weather .snow,
-html.w-snow #weather .snow *,
-html.season-automne #weather .leaves,
-html.season-automne #weather .leaves *,
-html.season-printemps #weather .petals,
-html.season-printemps #weather .petals *,
-html.butterflies #weather .flutter,
-html.butterflies #weather .flutter * {
+html.w-rain #weather .rain:not(#_),
+html.w-storm #weather .rain:not(#_) {
     animation-play-state: running;
 }
 

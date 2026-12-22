@@ -29,6 +29,8 @@
 
 html.night #stars {
     animation: starTwinkle 5.5s ease-in-out infinite alternate;
+    /* 1.232 : un fondu sur la même opacité empêchait le scintillement de passer par la carte graphique (60 calculs par seconde) */
+    transition: none;
 }
 
 /* Nuages plus doux et volumineux */
@@ -820,11 +822,6 @@ html.calm *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-}
-html.calm .critter {
-    transition:
-        left 4.2s linear,
-        top 4.2s linear !important;
 }
 html.calm .critter-body {
     animation: idle 3.6s ease-in-out infinite !important;

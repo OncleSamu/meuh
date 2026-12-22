@@ -194,7 +194,9 @@ async function pushCore({ force = false, keepalive = false, silent = true, onlyI
     try {
         const ts = now();
         state.lastSaved = ts;
-        if (keepalive) writeCfg({ pendingPushTs: ts }, { notify: false });
+        // 1.232 : pour tout envoi, pas seulement à la fermeture. Si l'appli se fermait pendant un envoi ordinaire, le jeu prenait
+        // au lancement suivant sa propre ferme pour une plus récente, et se rechargeait
+        writeCfg({ pendingPushTs: ts }, { notify: false });
         const payload = await packSave(serializeState(state));
         const res = await rpc(
             'meuh_push',

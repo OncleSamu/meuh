@@ -228,12 +228,16 @@ const BARN_SORTS = [
     ['value', 'Valeur du stock'],
     ['name', 'Nom (A à Z)'],
 ];
-const barnCmp = sort => (a, b) =>
-    sort === 'qty'
-        ? state.inventory[b] - state.inventory[a]
-        : sort === 'name'
-          ? ITEMS[a].name.localeCompare(ITEMS[b].name, 'fr')
-          : G.unitPrice(b, 0) * state.inventory[b] - G.unitPrice(a, 0) * state.inventory[a];
+// 1.232 : le prix d'un produit se calcule une fois par tri, pas à chaque comparaison
+const barnCmp = sort => {
+    const values = new Map();
+    const value = k => {
+        if (!values.has(k)) values.set(k, G.unitPrice(k, 0) * state.inventory[k]);
+        return values.get(k);
+    };
+    return (a, b) =>
+        sort === 'qty' ? state.inventory[b] - state.inventory[a] : sort === 'name' ? ITEMS[a].name.localeCompare(ITEMS[b].name, 'fr') : value(b) - value(a);
+};
 defineSheet('barn', {
     title: `${ico(['ui', 'barn'])}Grange`,
     render(o) {

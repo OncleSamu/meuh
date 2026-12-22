@@ -146,6 +146,23 @@ export function setupActions() {
     );
 }
 
+// 1.232 : déplace des éléments posés en left / top, en glissant. Le glissement passe par transform : animer left et top
+// recalculait la page à chaque image. moves : [[élément, left, top], …]
+export function glide(moves, ms, easing = 'linear') {
+    const from = moves.map(([el]) => el.getBoundingClientRect());
+    for (const [el, left, top] of moves) {
+        if (el._glide) el._glide.cancel();
+        el.style.left = left;
+        el.style.top = top;
+    }
+    const to = moves.map(([el]) => el.getBoundingClientRect());
+    moves.forEach(([el], k) => {
+        const dx = from[k].left - to[k].left,
+            dy = from[k].top - to[k].top;
+        el._glide = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: ms, easing });
+    });
+}
+
 // centre d'un élément, ou d'un repère nommé (data-anchor)
 export function anchorEl(at) {
     if (!at) return null;

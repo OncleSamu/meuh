@@ -602,14 +602,22 @@ const GOODS_SORTS = [
     ['price', 'Prix à l’unité'],
     ['name', 'Nom (A à Z)'],
 ];
-const goodsCmp = sort => (a, b) =>
-    sort === 'qty'
-        ? state.inventory[b] - state.inventory[a]
-        : sort === 'price'
-          ? G.unitPrice(b, 0) - G.unitPrice(a, 0)
-          : sort === 'name'
-            ? ITEMS[a].name.localeCompare(ITEMS[b].name, 'fr')
-            : G.unitPrice(b, 0) * state.inventory[b] - G.unitPrice(a, 0) * state.inventory[a];
+// 1.232 : le prix d'un produit se calcule une fois par tri, pas à chaque comparaison
+const goodsCmp = sort => {
+    const prices = new Map();
+    const price = k => {
+        if (!prices.has(k)) prices.set(k, G.unitPrice(k, 0));
+        return prices.get(k);
+    };
+    return (a, b) =>
+        sort === 'qty'
+            ? state.inventory[b] - state.inventory[a]
+            : sort === 'price'
+              ? price(b) - price(a)
+              : sort === 'name'
+                ? ITEMS[a].name.localeCompare(ITEMS[b].name, 'fr')
+                : price(b) * state.inventory[b] - price(a) * state.inventory[a];
+};
 const activeSellFam = all => {
     const fams = FAMS.map(([id, label, ok]) => [id, label, all.filter(k => ok(ITEMS[k].type, ITEMS[k])).length]).filter(([id, , n]) => id === 'all' || n > 0);
     const f = fams.some(([id]) => id === ui.sel.sellF) ? ui.sel.sellF : 'all';
