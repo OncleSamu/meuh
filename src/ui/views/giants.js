@@ -3,7 +3,7 @@ import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { COLS } from '../../data/farm.js';
-import { GIANT, GIANT_CARES, GIANT_PRIZES, GIANT_RANK_NAMES, GIANT_SIGNS, GIANT_SIZES, GIANT_SPECIES, GIANT_TEMPERS } from '../../data/giants.js';
+import { GIANT, GIANT_CARES, GIANT_GROUPS, GIANT_PRIZES, GIANT_RANK_NAMES, GIANT_SIGNS, GIANT_SIZES, GIANT_SPECIES, GIANT_TEMPERS, giantGroup } from '../../data/giants.js';
 import { giantFlower, giantFlowers, giantSvg } from '../../art/geants.js';
 import * as G from '../../systems/index.js';
 import { actions, byId, esc } from '../dom.js';
@@ -18,6 +18,12 @@ const metres = n => `${n.toFixed(2).replace('.', ',')} m`;
 const pct = x => `${Math.round(x * 100)} %`;
 
 const isFem = sp => GIANT_SPECIES[sp].name.endsWith('e');
+
+// une liste d'espèces, rangée par groupe
+const byGroup = (list, html) =>
+    [...new Set(list.map(s => s.group))]
+        .map(k => `<div class="gt-group">${GIANT_GROUPS[k].name}</div>${html(list.filter(s => s.group === k))}`)
+        .join('');
 
 // ---------------- le dessin ----------------
 const growArt = g => giantSvg({ sp: g.sp, w: g.w, h: g.h, age: G.artAge(g), fill: Math.round(G.giantFill(g) * 12) / 12, sign: G.giantSign(g) || '', scar: g.scar, tool: G.giantSign(g) ? '' : g.tool || '' });
@@ -100,7 +106,7 @@ defineSheet('giantNew', {
             [
                 'sp',
                 list.length > 1
-                    ? `${section('Le légume')}<div class="pick-grid gt-cares">${list.map(s => `<button class="pick-cell${s.id === o.sp ? ' gt-on' : ''}" data-act="giantSpecies" data-v="${s.id}"><span class="pc-art">${art('item', s.id)}</span><b>${ITEMS[s.id].name}</b></button>`).join('')}</div>`
+                    ? `${section('Le légume')}${byGroup(list, l => `<div class="pick-grid gt-cares">${l.map(s => `<button class="pick-cell${s.id === o.sp ? ' gt-on' : ''}" data-act="giantSpecies" data-v="${s.id}"><span class="pc-art">${art('item', s.id)}</span><b>${ITEMS[s.id].name}</b></button>`).join('')}</div>`)}<p class="card-sub center gt-rule">${giantGroup(o.sp).rule}</p>`
                     : '',
             ],
             [
@@ -121,7 +127,7 @@ const lineName = id => {
 };
 
 // ---------------- celui qui pousse ----------------
-const AGE = { young: 'Il est en pleine croissance', prime: 'La force de l’âge : sa peau devient fragile', old: 'Le grand âge : il grossit peu et s’endort plus vite' };
+const AGE = { young: 'Il est en pleine croissance', prime: 'La force de l’âge', old: 'Le grand âge : il grossit peu et s’endort plus vite' };
 // une petite carte du champ : sa place, et les cases qu'il prendrait
 function spotMap(g, s) {
     const rows = shownRows(),
@@ -206,7 +212,7 @@ defineSheet('giant', {
                 'head',
                 `<div class="gt-head"><b class="gt-kg">${kg(g.kg)}</b><span class="card-sub">Jour ${days} · ${T.name} · ${g.w * g.h} case${g.w * g.h > 1 ? 's' : ''}</span></div>
                 ${bar(G.giantFill(g), G.giantFill(g) >= GIANT.full ? 'full' : '')}
-                <p class="card-sub center">${asleep ? 'Il dort : il attend un soin pour recommencer à grossir.' : `${AGE[G.giantAge(g)]}.`} Sa place lui permet ${kg(G.giantCap(g))}.</p>
+                <p class="card-sub center">${asleep ? 'Il dort : il attend un soin pour recommencer à grossir.' : `${AGE[G.giantAge(g)]}${G.giantAge(g) === 'prime' && giantGroup(g.sp).sign.vite !== 0 ? ' : sa peau devient fragile' : ''}.`} Sa place lui permet ${kg(G.giantCap(g))}.</p>
                 <div class="chips-row gt-chips">${chip(`Bons soins : ${g.total ? pct(G.giantCare(g)) : 'aucun encore'}`)}${rank ? chip(`Coupé maintenant : ${GIANT_RANK_NAMES[rank]}`) : ''}${g.scar ? chip('Une cicatrice') : ''}${g.gen ? chip(`${esc(lineName(g.line))}, génération ${g.gen + 1}`) : ''}</div>`,
             ],
             ['care', careHtml(g)],
@@ -229,7 +235,7 @@ defineSheet('giantCut', {
         const x = G.giantById(o.id);
         if (!x) return empty('Il n’en reste plus une part.');
         const whole = G.giantWhole(x),
-            S = GIANT_SPECIES[x.sp],
+            S = giantGroup(x.sp),
             L = G.giantBook().lines[x.line],
             shown = G.giantShown() === x,
             feastable = x.left >= GIANT.feast && !G.giantFeastDone();
@@ -247,7 +253,7 @@ defineSheet('giantCut', {
             ],
             [
                 'feast',
-                `${section('La grande tablée')}<div class="card"><span class="card-art">${art('item', 'soup')}</span><div class="card-main"><div class="card-title">${S.feast.name}</div><div class="card-sub">${S.feast.desc} Elle demande ${GIANT.feast} parts et fait plaisir à tous les habitants.</div></div>${btn('Servir', { act: 'giantFeast', data: { id: x.id }, kind: 'green', disabled: !feastable })}</div>${G.giantFeastDone() ? '<p class="state-line">Une tablée par semaine : la prochaine lundi.</p>' : ''}`,
+                `${section('La grande tablée')}<div class="card"><span class="card-art">${art('item', S.feast.icon)}</span><div class="card-main"><div class="card-title">${S.feast.name}</div><div class="card-sub">${S.feast.desc} La tablée demande ${GIANT.feast} parts et fait plaisir à tous les habitants.</div></div>${btn('Servir', { act: 'giantFeast', data: { id: x.id }, kind: 'green', disabled: !feastable })}</div>${G.giantFeastDone() ? '<p class="state-line">Une tablée par semaine : la prochaine lundi.</p>' : ''}`,
             ],
             [
                 'whole',
@@ -277,12 +283,12 @@ export function giantsTab() {
         g = G.giantGrow(),
         barn = G.giantBarn();
     if (!G.giantOpen()) return empty(`Les Géants s’ouvrent au niveau ${GIANT.lvl}.`);
-    const species = G.giantSpecies()
-        .map(s => {
+    const species = byGroup(G.giantSpecies(), l =>
+        l.map(s => {
             const b = B.best[s.id];
-            return `<div class="card gt-row"><span class="gt-thumb">${giantSvg({ sp: s.id, cut: true, age: 2, rank: b ? b.rank : 0 })}</span><div class="card-main"><div class="card-title">${s.name}</div><div class="card-sub">${b ? `Record : ${kg(b.kg)}${b.rank ? `, au mieux ${GIANT_RANK_NAMES[b.rank]}` : ''}. ${b.n} ${isFem(s.id) ? 'coupée' : 'coupé'}${b.n > 1 ? 's' : ''}.` : `Pas encore ${isFem(s.id) ? 'élevée' : 'élevé'}. Record visé : ${kg(s.goal)}.`}</div></div></div>`;
-        })
-        .join('');
+            return `<div class="card gt-row"><span class="gt-thumb">${giantSvg({ sp: s.id, cut: true, age: 2, rank: b ? b.rank : 0 })}</span><div class="card-main"><div class="card-title">${s.name}</div><div class="card-sub">${b ? `Record : ${kg(b.kg)}${b.rank ? `, au mieux ${GIANT_RANK_NAMES[b.rank]}` : ''}. ${b.n} ${isFem(s.id) ? 'coupée' : 'coupé'}${b.n > 1 ? 's' : ''}.` : `Pas encore ${isFem(s.id) ? 'élevée' : 'élevé'}. Record visé : ${kg(giantGroup(s.id).goal)}.`}</div></div></div>`;
+        }).join(''),
+    );
     const known = Object.entries(GIANT_SIGNS).filter(([k]) => B.signs[k]),
         left = Object.keys(GIANT_SIGNS).length - known.length;
     const seeds = B.seeds
@@ -329,7 +335,7 @@ defineSheet('giantFair', {
                 .join('');
             return [
                 ['weigh', `<div class="gt-scale${o.fresh ? ' gt-swing' : ''}">${art('ui', 'balance')}</div>`],
-                ['h', `<p class="card-sub center">${GIANT_PRIZES[res.prize].name}</p>`],
+                ['h', `<p class="card-sub center">${GIANT_PRIZES[res.prize].name}${res.prize === 'beau' ? '' : ', comparé au record visé de chaque légume'}</p>`],
                 ['rank', `<ol class="gt-ranking${o.fresh ? ' gt-show' : ''}">${rows}</ol>`],
                 ['pay', `<p class="state-line${o.fresh ? ' gt-late' : ''}">${res.place === 1 ? 'Premier prix' : `Vous êtes ${res.place}e`} : ${fmt(res.coins)}${COIN()}${res.place === 1 ? ` et un ruban ${ico(['ui', 'ribbon'])}` : ''}</p>`],
             ];

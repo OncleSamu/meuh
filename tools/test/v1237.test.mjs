@@ -6,7 +6,7 @@ import { state } from '../../src/core/state.js';
 import { setView } from '../../src/core/view.js';
 import { setClock } from '../../src/core/clock.js';
 import * as G from '../../src/systems/index.js';
-import { GIANT, GIANT_CARES, GIANT_SIGNS, GIANT_SIZES, GIANT_SHAPES, GIANT_SPECIES, GIANT_TEMPERS } from '../../src/data/giants.js';
+import { GIANT, GIANT_CARES, GIANT_SIGNS, GIANT_SIZES, GIANT_SHAPES, GIANT_SPECIES, GIANT_TEMPERS, giantGroup } from '../../src/data/giants.js';
 import { ITEMS } from '../../src/data/items.js';
 import { SPR } from '../../src/art/index.js';
 import { giantSvg } from '../../src/art/geants.js';
@@ -271,7 +271,7 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
     start(20);
     assert.deepEqual(
         G.giantSpecies().map(s => s.id),
-        ['pumpkin', 'potimarron'],
+        ['pumpkin', 'potimarron', 'lettuce'],
     );
     for (const sp of Object.keys(GIANT_SPECIES)) {
         start(80);
@@ -294,7 +294,32 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
 });
 test('pesée : les voisins ne viennent qu’avec des légumes déjà ouverts', () => {
     start(20);
-    assert.ok(G.giantRivals('lourd').every(r => ['pumpkin', 'potimarron'].includes(r.x.sp)));
+    assert.ok(G.giantRivals('lourd').every(r => ['pumpkin', 'potimarron', 'lettuce'].includes(r.x.sp)));
     start(80);
     assert.ok(new Set(G.giantRivals('lourd').map(r => r.x.sp)).size >= 4);
+});
+
+test('choux et feuilles : 9 cases au plus, jamais fendus, plus de limaces', () => {
+    for (const sp of Object.keys(GIANT_SPECIES).filter(k => GIANT_SPECIES[k].group === 'choux')) {
+        start(80);
+        assert.ok(G.sowGiant(sp, 14));
+        T += GIANT.flowerMs;
+        assert.ok(!G.giantGrow().flowers.includes('dur'));
+        assert.ok(G.pickGiantFlower(G.giantGrow().flowers[0]));
+        const seen = {};
+        for (let k = 0; k < 120; k++) {
+            const g = G.giantGrow();
+            seen[g.sign] = (seen[g.sign] || 0) + 1;
+            G.careGiant(GIANT_SIGNS[g.sign].good);
+            T += 12 * H;
+            G.growGiant(g);
+            if (G.giantBlock(g) === null) G.mergeGiant(0);
+        }
+        const g = G.giantGrow();
+        assert.equal(g.w * g.h, 9);
+        assert.equal(G.giantNext(g), null);
+        assert.equal(seen.vite, undefined);
+        assert.ok(seen.limaces > 12, `${seen.limaces}`);
+        assert.ok(g.kg > 250 && g.kg < giantGroup(sp).goal * 1.15, `${sp} ${g.kg}`);
+    }
 });

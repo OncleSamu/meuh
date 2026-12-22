@@ -20,6 +20,7 @@ import {
     GIANT_RANKS,
     GIANT_RANK_NAMES,
     GIANT_MIN_CARES,
+    giantGroup,
     GIANT_PRIZES,
 } from '../data/giants.js';
 import { barnBlocked, barnSpace } from './barn.js';
@@ -99,7 +100,9 @@ export function sowGiant(sp, i, seedId = null, at) {
     } else B.seeds = B.seeds.filter(s => s !== seed);
     const t = now();
     // une graine de lignée garde son tempérament parmi les trois fleurs
-    const pool = Object.keys(GIANT_TEMPERS).sort(() => Math.random() - 0.5);
+    const pool = Object.keys(GIANT_TEMPERS)
+        .filter(k => !(giantGroup(sp).no || []).includes(k))
+        .sort(() => Math.random() - 0.5);
     const flowers = (seed && seed.temper ? [seed.temper, ...pool.filter(k => k !== seed.temper)] : pool).slice(0, 3).sort(() => Math.random() - 0.5);
     F.grow = {
         sp,
@@ -158,7 +161,7 @@ export const giantCare = g => (g.total ? g.good / g.total : 1);
 export const giantForm = g => (g.recent.length ? g.recent.reduce((a, b) => a + b, 0) / g.recent.length : 1);
 const sizeOf = n => GIANT_SIZES.find(s => s.n === n);
 export const giantCap = (g, n = g.w * g.h) =>
-    sizeOf(n).kg * (GIANT_SPECIES[g.sp].goal / 950) * (0.4 + 0.6 * giantCare(g)) * (1 + (g.bonus || 0)) * (temperOf(g).cap || 1);
+    sizeOf(n).kg * giantGroup(g.sp).scale * (0.4 + 0.6 * giantCare(g)) * (1 + (g.bonus || 0)) * (temperOf(g).cap || 1);
 export const giantFill = g => clamp(g.kg / giantCap(g), 0, 1);
 const paceAt = (g, day) => {
     const T = temperOf(g);
@@ -195,9 +198,10 @@ function nextSign(g, t) {
         limaces: s === 'hiver' ? 0.4 : w === 'rain' ? 1.5 : 1,
         tiges: age === 'young' ? 1.2 : 0.6,
     };
+    const often = giantGroup(g.sp).sign;
     const list = Object.keys(base)
-        .filter(k => k !== g.sign)
-        .map(k => [k, base[k] * ((T.sign && T.sign[k]) || 1)]);
+        .filter(k => k !== g.sign && often[k] !== 0)
+        .map(k => [k, base[k] * (often[k] || 1) * ((T.sign && T.sign[k]) || 1)]);
     let x = Math.random() * list.reduce((a, [, n]) => a + n, 0);
     g.sign = (list.find(([, n]) => (x -= n) < 0) || list[0])[0];
     g.signAt = t;
@@ -252,7 +256,7 @@ export function careGiant(k, at) {
 }
 
 // ---------------- fusionner ----------------
-export const giantNext = g => GIANT_SIZES[GIANT_SIZES.findIndex(s => s.n === g.w * g.h) + 1] || null;
+export const giantNext = g => GIANT_SIZES.find(s => s.n > g.w * g.h && s.n <= giantGroup(g.sp).max) || null;
 // ce qui empêche de l'étendre, ou null
 export function giantBlock(g = giantGrow()) {
     const nx = g && giantNext(g);
@@ -361,7 +365,7 @@ export function renameGiantLine(line, name) {
     return true;
 }
 // l'âge du dessin : jeune, gros, géant
-export const artAge = g => (g.kg < 18 ? 0 : g.w * g.h >= 9 || giantDays(g, g.last) >= GIANT.prime ? 2 : 1);
+export const artAge = g => (g.kg < 18 * giantGroup(g.sp).scale ? 0 : g.w * g.h >= 9 || giantDays(g, g.last) >= GIANT.prime ? 2 : 1);
 
 // ---------------- dans la grange et en cuisine ----------------
 const dropGiant = x => (state.giants.barn = state.giants.barn.filter(y => y !== x));
@@ -411,7 +415,7 @@ export function feastGiant(id, at) {
     guests.forEach(v => addFriendship(v, GIANT.feastPts + 2 * x.rank));
     emit('hearts', { at, n: 6 });
     sfx('level');
-    toast(`${GIANT_SPECIES[x.sp].feast.name} : ${guests.length} habitants servis`, ['item', x.sp]);
+    toast(`${giantGroup(x.sp).feast.name} : ${guests.length} habitants servis`, ['item', x.sp]);
     changed('village');
     return guests.length;
 }
@@ -447,13 +451,13 @@ const seedRand = seed => {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 };
-const bestSize = () => GIANT_SIZES.filter(s => state.level >= s.lvl).pop() || GIANT_SIZES[0];
+const bestSize = sp => GIANT_SIZES.filter(s => state.level >= s.lvl && s.n <= giantGroup(sp).max).pop() || GIANT_SIZES[0];
 // ce que vaut un Géant pour un prix : comparé au record visé de son espèce
 export const giantNote = (x, prize) =>
     prize === 'lourd'
-        ? (x.kg / GIANT_SPECIES[x.sp].goal) * 100
+        ? (x.kg / giantGroup(x.sp).goal) * 100
         : prize === 'grand'
-          ? (giantWidth(x.sp, x.kg) / giantWidth(x.sp, GIANT_SPECIES[x.sp].goal)) * 100
+          ? (giantWidth(x.sp, x.kg) / giantWidth(x.sp, giantGroup(x.sp).goal)) * 100
           : clamp(35 + 13 * x.rank + 12 * x.care - (x.scar ? 15 : 0), 5, 100);
 export function giantRivals(prize) {
     const rnd = seedRand(Math.floor(weekStart().getTime() / 1000) + Object.keys(GIANT_PRIZES).indexOf(prize) * 977);
@@ -461,10 +465,11 @@ export function giantRivals(prize) {
     const list = giantSpecies(),
         week = Math.round(weekStart().getTime() / (7 * DAY));
     return RIVALS.map((r, k) => {
-        const kg = Math.round(bestSize().kg * (0.42 + 0.5 * rnd()));
+        const sp = (list[(week + k) % list.length] || GIANT_SPECIES.pumpkin).id;
+        const kg = Math.round(bestSize(sp).kg * giantGroup(sp).scale * (0.42 + 0.5 * rnd()));
         const rank = Math.floor(rnd() * 2.6),
             care = 0.45 + 0.5 * rnd();
-        const x = { sp: (list[(week + k) % list.length] || GIANT_SPECIES.pumpkin).id, kg, rank, care, scar: rnd() < 0.15 };
+        const x = { sp, kg, rank, care, scar: rnd() < 0.15 };
         return { name: r.name, owner: r.owner, x, note: giantNote(x, prize) };
     });
 }

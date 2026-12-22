@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.239",
+  "title": "Les choux et feuilles géants",
+  "date": "22 décembre 2026",
+  "items": [
+   "La salade (niveau 19), le chou (niveau 21), le brocoli (niveau 22) et le chou-fleur (niveau 24) peuvent devenir géants, jusqu’à 9 cases.",
+   "Ils ne se fendent jamais, mais ils attirent les limaces : regardez bien leurs feuilles.",
+   "Avec 100 parts, servez un grand gratin à tout le village."
+  ]
+ },
+ {
   "v": "1.238",
   "title": "Quatre nouveaux Géants",
   "date": "22 décembre 2026",
