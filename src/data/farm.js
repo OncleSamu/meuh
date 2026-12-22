@@ -472,6 +472,15 @@ export const DECOS = {
         charm: 50,
         rare: true,
     },
+    grandFlacon: {
+        id: 'grandFlacon',
+        name: 'Grand flacon',
+        desc: 'Grand défi en or : Le Grand Salon des Parfums. +50 de charme au concours',
+        cost: 0,
+        reqLvl: 1,
+        charm: 50,
+        rare: true,
+    },
     brewBarrel: {
         id: 'brewBarrel',
         name: 'Fût de la brasserie',
