@@ -1,235 +1,18 @@
 /* 1.193 : MeuhCG 2.0 — Décors de cartes, Frame Break 3D, Pile Booster, Clash 3-Terrains & Arène Draft */
 
 /* ==================== PILIER 1 : CARTES ILLUSTRÉES, FRAME BREAK & MAÎTRISE ==================== */
-.tcg-card .tcg-art,
-.tcg-card:not(.big) .tcg-art {
-    width: 100%;
-    height: 64px;
-    padding: 0;
-    overflow: hidden;
-    border-radius: 8px;
-    background: #efe6d4;
-}
-.tcg-card.big .tcg-art {
-    width: 100%;
-    height: 112px;
-    padding: 0;
-    border-radius: 12px;
-}
 
 /* VRAI FULL ART : l'illustration couvre 100 % de la carte de bord à bord, sans cadre rectangulaire */
-.tc2-fullart-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-.tc2-fullart-bg > svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-.tcg-card.is-fullart .tcg-art,
-.tcg-card.is-fullart:not(.big) .tcg-art {
-    width: 100%;
-    height: 76px;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    overflow: visible;
-}
-.tcg-card.is-fullart.big .tcg-art {
-    width: 100%;
-    height: 146px;
-    padding: 0;
-    margin: 2px 0 4px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    overflow: visible;
-}
-.tcg-card.is-fullart .tcg-art-spr {
-    width: 68px;
-    height: 68px;
-    filter: drop-shadow(0 5px 7px rgba(18, 10, 4, 0.44)) drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
-}
-.tcg-card.is-fullart.big .tcg-art-spr {
-    width: 132px;
-    height: 132px;
-    filter: drop-shadow(0 9px 12px rgba(16, 8, 4, 0.48)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.48));
-}
-.tcg-card.is-fullart .tcg-foot-glass {
-    background: rgba(255, 253, 246, 0.62);
-    backdrop-filter: blur(7px) saturate(1.2);
-    -webkit-backdrop-filter: blur(7px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, 0.72);
-    box-shadow: 0 3px 10px rgba(16, 10, 4, 0.2);
-}
-.tcg-card.is-fullart .tcg-stats {
-    background: rgba(255, 255, 255, 0.72);
-}
-.tcg-card.is-fullart .tcg-pow-box {
-    background: rgba(255, 255, 255, 0.68);
-}
-.tcg-card.is-fullart.var-gold .tcg-foot-glass {
-    background: rgba(20, 14, 8, 0.62);
-    border-color: rgba(255, 214, 96, 0.55);
-}
-.tcg-card.is-fullart.var-gold .tcg-stats,
-.tcg-card.is-fullart.var-gold .tcg-pow-box {
-    background: rgba(26, 18, 10, 0.68);
-    color: #fff3c4;
-}
-html.dark .tcg-card.is-fullart:not(.var-gold) .tcg-foot-glass {
-    background: rgba(24, 19, 16, 0.64);
-    border-color: rgba(255, 255, 255, 0.24);
-    color: #fff9ee;
-}
-html.dark .tcg-card.is-fullart:not(.var-gold) .tcg-stats,
-html.dark .tcg-card.is-fullart:not(.var-gold) .tcg-pow-box {
-    background: rgba(24, 19, 16, 0.72);
-    color: #fff9ee;
-}
 
 /* Badge NOUVEAU propre qui ne coupe plus les badges FULL / OR en haut à gauche */
-.tcg-card .tcg-new {
-    top: 26px;
-    left: 6px;
-    transform: none;
-    padding: 2px 7px;
-    border-radius: 99px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
-    z-index: 5;
-}
-.tcg-card.big .tcg-new {
-    top: 34px;
-    left: 10px;
-    font-size: 0.6rem;
-    padding: 2px 9px;
-}
-
-.tcg-art-bg {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    overflow: hidden;
-    z-index: 0;
-}
-.tcg-art-bg > svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-.tcg-art-spr {
-    position: relative;
-    z-index: 1;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    filter: drop-shadow(0 3px 4px rgba(24, 16, 10, 0.34));
-    transition: transform 0.2s ease;
-}
-.tcg-art-spr > img,
-.tcg-art-spr > svg,
-.tcg-art-spr > .gl {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-.tcg-card.big .tcg-art-spr {
-    width: 88px;
-    height: 88px;
-    filter: drop-shadow(0 6px 8px rgba(20, 12, 6, 0.42));
-}
 
 /* Frame Break 3D : le sprite jaillit hors du cadre d'illustration */
-.tcg-card.is-break:not(.is-fullart) .tcg-art {
-    overflow: visible;
-}
-.tcg-card.is-break:not(.is-fullart) .tcg-art-spr {
-    transform: translateY(-3px) scale(1.16);
-    z-index: 3;
-}
-.tcg-card.big.is-break:not(.is-fullart) .tcg-art-spr {
-    transform: translateY(-7px) scale(1.2);
-}
 
 /* Stats Balatro colorées */
-.tcg-st.st-0 b {
-    color: #1f7a38;
-}
-.tcg-st.st-1 b {
-    color: #c2640a;
-}
-.tcg-st.st-2 b {
-    color: #1d63b8;
-}
-html.dark .tcg-st.st-0 b {
-    color: #7ee397;
-}
-html.dark .tcg-st.st-1 b {
-    color: #ffbe6b;
-}
-html.dark .tcg-st.st-2 b {
-    color: #7ec0ff;
-}
 
 /* Maîtrise visuelle sur carte */
-.tc2-mast-pip {
-    font-style: normal;
-    font-size: 0.52rem;
-    font-weight: 900;
-    padding: 1px 4px;
-    border-radius: 99px;
-    background: linear-gradient(135deg, #c98808, #ffe169);
-    color: #3d2200;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-.tcg-card.mast-1 {
-    box-shadow:
-        0 3px 0 rgba(120, 78, 12, 0.35),
-        inset 0 0 0 1.5px rgba(255, 214, 92, 0.72);
-}
-.tcg-card.mast-3 .tcg-holo {
-    opacity: 0.65;
-}
-.tcg-card.mast-4 {
-    border-color: #f0a800;
-    box-shadow:
-        0 0 0 1.5px #ffe478,
-        0 0 14px rgba(240, 168, 0, 0.55);
-}
 
 /* Encart Pouvoir Clash sur grande carte */
-.tc2-clash-box {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    width: 100%;
-    margin-top: 4px;
-    padding: 4px 6px;
-    border-radius: 8px;
-    background: #231f33;
-    color: #f4f1ff;
-    font-size: 0.62rem;
-    line-height: 1.2;
-    text-align: left;
-    box-sizing: border-box;
-}
-.tc2-clash-box > span {
-    flex: 1;
-    min-width: 0;
-}
-.tc2-clash-box b {
-    color: #ffd966;
-}
 
 /* Panneau Maîtrise dans le Zoom 3D */
 .tc2-mast-panel {
@@ -366,12 +149,6 @@ html.dark .tc2-chase-chip {
     flex-direction: column;
     align-items: center;
     gap: 10px;
-}
-.tc2-big-back {
-    width: 188px;
-    height: 262px;
-    border-radius: 16px;
-    border-width: 3.5px;
 }
 .tc2-stack-card-wrap {
     display: flex;
