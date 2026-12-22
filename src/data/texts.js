@@ -97,6 +97,11 @@ export const TIPS = {
         title: 'Les cultures de l’île',
         text: 'Sur l’île, pas besoin d’arroser : les pluies tropicales s’en chargent, et tout est toujours de saison. « Replanter » remet sur chaque parcelle vide sa dernière culture.',
     },
+    branches: {
+        icon: ['item', 'cutting'],
+        title: 'Un arbre à plusieurs fruits',
+        text: 'La branche prend après dix fruits tombés. L’arbre donne ensuite chacun de ses fruits à tour de rôle, et vit plus longtemps. Deux branches voisines du tronc forment parfois un mélange : il s’inscrit au carnet du verger (Menu › Carnets).',
+    },
     orchard: {
         icon: ['item', 'apple'],
         title: 'Le verger',

@@ -15,6 +15,7 @@ import { season, dayInSeason, hour } from './world.js';
 import { clampQuality } from './farm.js';
 import { fishWeek, isWeekend, weekendEnd } from './fishing.js';
 import { slotsOf, treeStage, matOf, onTreePick, livingTrees } from './orchard.js';
+import { blendTierReady } from './branches.js';
 import { rollRareGraft } from './orchardplus.js';
 import { ecoLvl } from '../core/state.js';
 
@@ -176,7 +177,7 @@ export const logStep = id => {
     return l ? ORCHARD_LOG.steps.filter(s => l.n >= s).length : 0;
 };
 export const logCan = id => logStep(id) > ((orch().logClaimed && orch().logClaimed[id]) || 0);
-export const logReady = () => logOpen() && logIds().some(logCan);
+export const logReady = () => logOpen() && (logIds().some(logCan) || blendTierReady());
 export function claimLog(id, at) {
     if (!logCan(id)) return false;
     const o = orch();

@@ -12,6 +12,7 @@ import { addFriendship } from './village.js';
 import { season } from './world.js';
 import { qual } from './farm.js';
 import { slotsOf, treeList, matOf, treeStage, pickTree, onTreePick, onOrchardPicker } from './orchard.js';
+import { odileHint } from './branches.js';
 import { ecoLvl } from '../core/state.js';
 
 const seasonIdx = () => Math.floor((state.day - 1) / DAYS_PER_SEASON);
@@ -266,6 +267,8 @@ export function claimOdile(at) {
         state.inventory[GRAFTS[gid].item] = (state.inventory[GRAFTS[gid].item] || 0) + 1;
         toast(`Odile : « Une branche rare pour vous : le ${GRAFTS[gid].name.toLowerCase()}. »`, ['item', GRAFTS[gid].item]);
     } else toast('Odile : « Voilà qui est bien soigné ! »', ['villager', 'odile']);
+    const hint = odileHint();
+    if (hint) toast(`Odile : « ${hint} » C’est noté au carnet du verger.`, ['villager', 'odile']);
     state.stats.odileDone = (state.stats.odileDone || 0) + 1;
     sfx('level');
     buzz(20);

@@ -17,6 +17,7 @@ import { defineView, defineLive } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { burstAt } from '../fx.js';
 import { lifeCards, setupOrchard3 } from './orchard3.js';
+import { branchCard, setupBranches } from './branches.js';
 import { orchardCards, treeExtras, cuttingsHtml, setupOrchard2 } from './orchard2.js';
 
 const STAGE_ART = { young: 0, adult: 2, old: 3, dead: 4 };
@@ -26,7 +27,9 @@ const STAGE_NAME = { young: 'Jeune plant', adult: 'En pleine forme', old: 'Vieil
 export function treeArt(t) {
     const st = G.treeStage(t);
     const n = st === 'young' ? (G.treeGrowPct(t) < 0.5 ? 0 : 1) : STAGE_ART[st];
-    return art('plant', `${t.id}:${n}`);
+    // 1.235 : les branches greffées ; un tiret : la branche n'a pas encore pris
+    const br = (t.br || []).map(b => `+${b.id}${G.branchTaken(b) ? '' : '-'}`).join('');
+    return art('plant', `${t.id}${br}:${n}`);
 }
 
 // les fruits tombés, éparpillés au pied
@@ -38,10 +41,17 @@ const SPOTS = [
     [8, 74],
     [56, 95],
 ];
-const groundHtml = t =>
-    SPOTS.slice(0, t.ground)
-        .map(([x, y]) => `<i class="o-fruit" style="left:${x}%;top:${y}%">${art('item', t.id)}</i>`)
+const groundHtml = t => {
+    const l = G.groundList(t);
+    return SPOTS.slice(0, t.ground)
+        .map(([x, y], k) => `<i class="o-fruit" style="left:${x}%;top:${y}%">${art('item', l[k])}</i>`)
         .join('');
+};
+// les fruits prêts à ramasser : une icône par espèce, et le total
+export const fruitTag = (t, full) =>
+    `<span class="o-tag ready${full ? ' full' : ''}">${G.groundOf(t)
+        .map(([id]) => ico(['item', id]))
+        .join('')}×${t.ground}</span>`;
 
 // zone : 'farm' (le verger de la ferme) ou 'island' (le verger de l'île)
 export const anchorOf = (z, k) =>
@@ -77,7 +87,7 @@ export function spot(sl, k, nextLocked, z = 'farm') {
         st === 'dead'
             ? `<span class="o-tag dead">${ico(['item', 'wood'])}Bois</span>`
             : t.ground
-              ? `<span class="o-tag ready${full ? ' full' : ''}">${ico(['item', t.id])}×${t.ground}</span>`
+              ? fruitTag(t, full)
               : '';
     const tv = t.v ? G.variety(t.v) : null;
     return `<button class="o-spot ${st}${t.ground ? ' has-fruit' : ''}" data-act="tree" data-k="${k}" data-z="${z}" data-anchor="${anc}">
@@ -194,8 +204,8 @@ defineSheet('tree', {
         if (st === 'young') info.push([['ui', 'clock'], `Donnera ses premiers fruits dans ${formatDuration(G.treeLeft(t))}`]);
         else if (st !== 'dead') {
             info.push([
-                ['item', t.id],
-                `Un fruit environ toutes les ${formatDuration(G.fruitTime(t) / (G.treeRate(t) || 1))}${st === 'old' ? ' (il ralentit avec l’âge)' : ''}`,
+                ['item', G.turnId(t)],
+                `${t.br ? `Prochain fruit : ${ITEMS[G.turnId(t)].name.toLowerCase()}. ` : ''}Un fruit environ toutes les ${formatDuration(G.fruitTime(t) / (G.treeRate(t) || 1))}${st === 'old' ? ' (il ralentit avec l’âge)' : ''}`,
             ]);
             info.push([
                 ['ui', 'basket'],
@@ -224,17 +234,21 @@ defineSheet('tree', {
         } else if (d.island) info.push([['ui', 'w_sun'], 'Sous les tropiques : pas d’hiver, il produit toute l’année']);
         else if (G.season().id === 'hiver') info.push([['ui', 'w_snow'], 'L’hiver, il dort à moitié']);
         else if (G.season().id === 'automne') info.push([['ui', 'w_cloudy'], 'L’automne, il produit 20 % plus vite']);
+        // un arbre qui peut porter des branches les montre d'abord
+        const branches = branchCard(t, k, z);
         const fellWood = st === 'dead' ? treeWood(d) : st === 'young' ? 0 : Math.round(treeWood(d) * ORCHARD.felledWood * life);
         return `<div class="tree-card">
             <div class="tree-art ${st}">${treeArt(t)}${groundHtml(t)}</div>
             <div class="animal-kind">${STAGE_NAME[st]}</div>
             ${st === 'dead' ? '' : `<div class="life"><span>Vie</span>${bar(life, `life-bar${life < 1 - ORCHARD.oldAt ? ' low' : ''}`)}</div>`}
+            ${branches && (t.br || G.branchCan(t)) ? branches : ''}
             ${lines(info)}
             ${treeExtras(t, k, z)}
+            ${branches && !t.br && !G.branchCan(t) ? branches : ''}
             <div class="row-btns">${
                 st === 'dead'
                     ? btn(`Débiter en bois · +${fellWood}${ico(['item', 'wood'])}`, { act: 'fellTree', data: { k, z }, kind: 'gold', wide: true })
-                    : `${btn(t.ground ? `Ramasser ${t.ground}${ico(['item', t.id])}` : 'Rien à ramasser', { act: 'pickTree', data: { k, z }, kind: t.ground ? 'green' : '', disabled: !t.ground })}${btn(fellWood ? `Abattre · +${fellWood}${ico(['item', 'wood'])}` : 'Arracher', { act: 'fellTree', data: { k, z }, kind: 'red' })}`
+                    : `${btn(t.ground ? `Ramasser ${t.ground}${G.groundOf(t).map(([id]) => ico(['item', id])).join('')}` : 'Rien à ramasser', { act: 'pickTree', data: { k, z }, kind: t.ground ? 'green' : '', disabled: !t.ground })}${btn(fellWood ? `Abattre · +${fellWood}${ico(['item', 'wood'])}` : 'Arracher', { act: 'fellTree', data: { k, z }, kind: 'red' })}`
             }</div>
         </div>`;
     },
@@ -243,6 +257,7 @@ defineSheet('tree', {
 export function setupOrchard() {
     setupOrchard2();
     setupOrchard3();
+    setupBranches();
     actions({
         buyOrchardSlot: (el, d) => {
             const z = d.z || 'farm';

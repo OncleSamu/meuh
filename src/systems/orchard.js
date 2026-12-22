@@ -27,6 +27,7 @@ import { addQuality, ascend } from './farm.js';
 import { eventProgress } from './events.js';
 import { tip } from './tips.js';
 import { orchardLife, orchardRate, ladderBonus, basketBonus } from './buildings.js';
+import { turnId, varOf, blendFx, branchLife, groundOf, branchFell, returnBranches } from './branches.js';
 import { MATURE, GRAFTS, CARE, TREE_SEASON, SEASON_IN, SEASON_OUT, BLOOM, REMARK } from '../data/orchard.js';
 
 const COIN = ['ui', 'coin'];
@@ -104,17 +105,17 @@ export const isPruned = t => t.pr === seasonIdx();
 // la vitesse gagnée par les soins, le greffon et l'échelle réunis (jamais plus de MATURE.cap)
 export const careRate = t => {
     const g = graftOf(t);
-    return Math.min(MATURE.cap, (g && g.rate ? g.rate : 1) * (isPruned(t) ? CARE.prune.rate : 1) * (isManured(t) ? CARE.manure.rate : 1));
+    return Math.min(MATURE.cap, (g && g.rate ? g.rate : 1) * (isPruned(t) ? CARE.prune.rate : 1) * (isManured(t) ? CARE.manure.rate : 1) * ((blendFx(t) || {}).rate || 1));
 };
 const lifeOf = t => {
     const g = graftOf(t);
     if (g && g.eternal) return Infinity;
-    return orchardLife(ORCHARD.life) * (g && g.life ? g.life : 1);
+    return orchardLife(ORCHARD.life) * (g && g.life ? g.life : 1) + branchLife(t);
 };
 // 1.13 : la saison de l'espèce, la floraison et ses ruches
 export const treeSeasonOf = id => TREE_SEASON[id] || null;
 export const seasonMult = t => {
-    const sid = treeSeasonOf(t.id);
+    const sid = treeSeasonOf(turnId(t));
     if (!sid || isIslandTree(t.id)) return 1;
     return season().id === sid ? SEASON_IN : SEASON_OUT;
 };
@@ -140,14 +141,14 @@ export const treeLife = t => (lifeOf(t) === Infinity ? 1 : Math.max(0, 1 - t.dro
 // vitesse : saison (l'arbre dort à moitié en hiver), météo, compétences, thème, maîtrise, vieillesse
 // sur l'île, pas d'hiver : toujours la même douceur (seule la météo du jour joue un peu)
 export const treeRate = t =>
-    (isIslandTree(t.id) ? ISLAND.rate * (1 + rank('green') * 0.05) * Math.max(0.9, weather().crop) : cropRate(t.id)) *
-    masterySpeed(t.id) *
+    (isIslandTree(t.id) ? ISLAND.rate * (1 + rank('green') * 0.05) * Math.max(0.9, weather().crop) : cropRate(turnId(t))) *
+    masterySpeed(turnId(t)) *
     careRate(t) *
     seasonMult(t) *
     (treeStage(t) === 'old' ? ORCHARD.oldRate : 1);
 export const fruitTime = t =>
-    (ITEMS[t.id].time * ORCHARD.fruitRate * orchardRate() * (graftOf(t) && graftOf(t).slow ? graftOf(t).slow : 1)) /
-    (speedMult() * (t.v ? varGrowth(t.v) : 1) * kidFx('cave'));
+    (ITEMS[turnId(t)].time * ORCHARD.fruitRate * orchardRate() * (graftOf(t) && graftOf(t).slow ? graftOf(t).slow : 1)) /
+    (speedMult() * (varOf(t, turnId(t)) ? varGrowth(varOf(t, turnId(t))) : 1) * kidFx('cave'));
 export const treeGrowPct = t => Math.min(1, t.age / ITEMS[t.id].time);
 export const treeFruitPct = t => Math.min(1, t.prog / fruitTime(t));
 // secondes réelles avant le prochain événement (adulte, ou fruit suivant)
@@ -284,69 +285,77 @@ export function plantTree(k, id, at, z = 'farm', forcedVid = null) {
 
 // qualité d'un fruit tombé : saison, compétences, rubans
 function rollTreeQuality(id, t) {
-    const g = t && graftOf(t);
-    let x = 0.08 + 0.15 + (t ? MATURE.quality * maturity(t) : 0);
+    const g = graftOf(t);
+    let x = 0.08 + 0.15 + MATURE.quality * maturity(t) + ((blendFx(t) || {}).quality || 0);
     if (state.weather === 'sun' || state.weather === 'rain') x += 0.05;
     x += rank('expert') * 0.05;
     x += rank('goldFruit') * 0.12;
     x += Math.min(0.1, state.prestige.rubans * 0.01);
-    if (season().id === 'hiver' && !ITEMS[id].island) x -= 0.1;
+    if (season().id === 'hiver' && !isIslandTree(t.id)) x -= 0.1;
     if (g && g.gold && Math.random() < g.gold) return 2;
-    if (t && remOf(t) && remOf(t).gold && Math.random() < remOf(t).gold) return 2;
-    return varRank(t && t.v, x);
+    if (remOf(t) && remOf(t).gold && Math.random() < remOf(t).gold) return 2;
+    return varRank(varOf(t, id), x);
 }
 
-// ramasser les fruits au pied d'un arbre ; renvoie { id, qty } ou null
+// ramasser les fruits au pied d'un arbre ; renvoie { id, qty, xp, got } ou null (got : le détail par fruit)
 export function pickTree(k, at, quiet, z = 'farm') {
     const slot = slotsOf(z)[k],
         t = slot && slot.tree;
     if (!t || !t.ground) return null;
     if (barnBlocked(quiet)) return null;
-    const d = ITEMS[t.id];
-    // 1.62 : une variété d'arbre donne aussi ses fruits en plus (rendement, calibre)
-    const qty = t.ground + basketBonus(t.ground) + (t.v ? varExtra(t.v) : 0);
-    state.inventory[t.id] += qty;
-    state.stats.harvested += qty;
-    const sk =
-        z === 'island'
-            ? 'islandHarvest'
-            : z === 'oasis' || z === 'oasisV'
-              ? 'oasisHarvest'
-              : z === 'nord' || z === 'nordV'
-                ? 'nordHarvest'
-                : z === 'asie' || z === 'asieV'
-                  ? 'asieHarvest'
-                  : 'orchardFruits';
-    state.stats[sk] = (state.stats[sk] || 0) + qty;
-    addMastery(t.id, qty);
-    collect('o_' + t.id);
-    const got = [0, 0, 0, 0, 0];
-    for (let j = 0; j < qty; j++) got[ascend(t.id, rollTreeQuality(t.id, t))]++;
-    const silver = got[1],
-        gold = got[2] + got[3] + got[4];
-    if (z === 'farm' && silver + gold) state.stats.orchardQual = (state.stats.orchardQual || 0) + silver + gold;
-    for (let r = 1; r <= 4; r++) if (got[r]) addQuality(t.id, r, got[r]);
-    if (gold) {
-        state.stats.goldQ += gold;
-        collect('g_' + t.id);
-    }
-    if (t.v) harvestVariety(t.v, qty, got);
-    eventProgress('harvest', t.id, qty);
-    pickHooks.forEach(fn => fn(t, qty, silver, gold));
+    const got = {};
+    let qty = 0,
+        xp = 0,
+        best = 0;
+    groundOf(t).forEach(([id, n], j) => {
+        // le panier compte une fois par arbre, sur le premier fruit
+        const r = pickFruit(t, id, n + (j ? 0 : basketBonus(t.ground)), z);
+        got[id] = r.qty;
+        qty += r.qty;
+        xp += ITEMS[id].xp * r.qty;
+        best = Math.max(best, r.gold ? 2 : r.silver ? 1 : 0);
+    });
     t.ground = 0;
     t.gq = 0;
+    delete t.gl;
     rollRare(BALANCE.rareDrop, at);
     if (!quiet) {
         sfx('harvest');
         buzz(12);
         burst(at, 'sparkle', 7, -6);
         burst(at, 'leaf', 5);
-        float(at, [`+${qty}`, ['item', t.id], ['q', gold ? 2 : silver ? 1 : 0]], gold ? 'gold' : '', -18);
-        fly(at, t.id, Math.min(qty, 3));
-        addXp(d.xp * qty, at);
+        float(at, [...Object.keys(got).flatMap(id => [`+${got[id]}`, ['item', id]]), ['q', best]], best === 2 ? 'gold' : '', -18);
+        for (const id in got) fly(at, id, Math.min(got[id], 3));
+        addXp(xp, at);
     }
     changed('orchard');
-    return { id: t.id, qty, xp: d.xp * qty };
+    return { id: t.id, qty, xp, got };
+}
+const HARVEST_STAT = { farm: 'orchardFruits', island: 'islandHarvest', oasis: 'oasisHarvest', oasisV: 'oasisHarvest', nord: 'nordHarvest', nordV: 'nordHarvest', asie: 'asieHarvest', asieV: 'asieHarvest' };
+function pickFruit(t, id, n, z) {
+    // 1.62 : une variété d'arbre donne aussi ses fruits en plus (rendement, calibre)
+    const v = varOf(t, id),
+        qty = n + (v ? varExtra(v) : 0);
+    state.inventory[id] += qty;
+    state.stats.harvested += qty;
+    const sk = HARVEST_STAT[z];
+    state.stats[sk] = (state.stats[sk] || 0) + qty;
+    addMastery(id, qty);
+    collect('o_' + id);
+    const ranks = [0, 0, 0, 0, 0];
+    for (let j = 0; j < qty; j++) ranks[ascend(id, rollTreeQuality(id, t))]++;
+    const silver = ranks[1],
+        gold = ranks[2] + ranks[3] + ranks[4];
+    if (z === 'farm' && silver + gold) state.stats.orchardQual = (state.stats.orchardQual || 0) + silver + gold;
+    for (let r = 1; r <= 4; r++) if (ranks[r]) addQuality(id, r, ranks[r]);
+    if (gold) {
+        state.stats.goldQ += gold;
+        collect('g_' + id);
+    }
+    if (v) harvestVariety(v, qty, ranks);
+    eventProgress('harvest', id, qty);
+    pickHooks.forEach(fn => fn(id === t.id ? t : { ...t, id }, qty, silver, gold));
+    return { qty, silver, gold };
 }
 
 export function pickAllTrees(at, z = 'farm') {
@@ -357,7 +366,7 @@ export function pickAllTrees(at, z = 'farm') {
         if (!slot.tree || !slot.tree.ground) return;
         const r = pickTree(k, at, true, z);
         if (!r) return;
-        totals[r.id] = (totals[r.id] || 0) + r.qty;
+        for (const id in r.got) totals[id] = (totals[id] || 0) + r.got[id];
         xp += r.xp;
         emit('treeFx', { k, z, item: r.id, delay: n * 60 });
         n++;
@@ -450,6 +459,7 @@ export function fellTree(k, at, z = 'farm', quiet = false) {
     const d = ITEMS[t.id];
     const dead = treeStage(t) === 'dead';
     leaveCutting(t);
+    returnBranches(t);
     const wood = dead ? treeWood(d) : treeStage(t) === 'young' ? 0 : Math.round(treeWood(d) * ORCHARD.felledWood * treeLife(t));
     if (wood) state.inventory.wood += wood;
     // 1.14 : un arbre adulte laisse aussi du bois fruitier, qui parfume le fumoir
@@ -549,13 +559,16 @@ export function advanceTree(t, dt) {
         t.mat = matOf(t) + 1;
         if (!resting) t.drops++;
         const g = graftOf(t);
+        const was = t.ground,
+            id = turnId(t);
         t.ground = Math.min(
             groundMax(),
             t.ground +
                 rollYield('crop') +
                 ((g && g.double) || (remOf(t) && remOf(t).double) ? 1 : 0) +
-                (Math.random() < MATURE.extra * maturity(t) + pollination() ? 1 : 0),
+                (Math.random() < MATURE.extra * maturity(t) + pollination() + ((blendFx(t) || {}).extra || 0) ? 1 : 0),
         );
+        branchFell(t, id, t.ground - was);
         fell++;
     }
     return { fell, rot };

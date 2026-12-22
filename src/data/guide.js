@@ -2,6 +2,7 @@
 // Une page : { id, cat, name, icon, lvl, go, intro, secs: [{ h, t | b }], tips, see }
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
+import { BLENDS } from './branches.js';
 import { RENOM } from '../systems/renom.js';
 import { CHAMPI_LVL } from './champi.js';
 import { DOMWINE_LVL } from './domwine.js';
@@ -520,6 +521,18 @@ export const GUIDE_PAGES = [
             {
                 h: 'Greffons et boutures',
                 t: 'Un greffon par arbre : doré (un fruit sur quatre en or), double (deux fruits, plus lent), éternel (ne vieillit jamais), précoce (plus vite) et robuste (plus durable). Un arbre abattu après au moins 50 fruits laisse une bouture qui garde son greffon. Les boutures en trop se vendent depuis la carte « Mes boutures », sous le verger : la moitié du prix du jeune arbre, les trois quarts avec un greffon.',
+            },
+            {
+                h: 'Les branches greffées (niv. 30)',
+                b: [
+                    'Un arbre mûr (75 fruits donnés) peut porter deux branches d’autres fruits. Sur sa fiche, « Greffer une branche » demande une bouture et 2 résines.',
+                    'Une branche ne prend que sur un fruit voisin : la pomme et la poire, le citron et l’orange… Un mauvais essai rend la bouture, et le carnet le note.',
+                    'Elle prend après 10 fruits tombés. L’arbre donne ensuite ses fruits à tour de rôle, chacun avec sa durée et sa saison, et vit 50 fruits de plus par branche.',
+                    `${BLENDS.length} trios sont des mélanges, avec un effet sur l’arbre : pousse +10 %, qualité +8 ou récolte +10 %. Odile en souffle un après son défi du jour.`,
+                    'Le greffon de l’arbre reste en place. Retirer une branche, ou abattre l’arbre, rend sa bouture.',
+                    'Les boutures de l’île et des contrées se greffent aussi à la ferme : elles y suivent les règles du verger de la ferme.',
+                    'La page « Greffes » du carnet du verger garde les voisins et les mélanges, avec des récompenses à 5, 10, 16 et 24 mélanges.',
+                ],
             },
             { h: 'Soins', t: 'Tailler en hiver, fumer, rajeunir : voir la fiche de l’arbre. La vitesse totale est plafonnée.' },
             {

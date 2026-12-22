@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.235",
+  "title": "Un arbre à trois fruits",
+  "date": "22 décembre 2026",
+  "items": [
+   "Dès le niveau 30, un arbre mûr (75 fruits donnés) peut porter deux branches d’autres fruits, à greffer depuis sa fiche avec une bouture et 2 résines (Ferme › Verger).",
+   "Une branche ne prend que sur un fruit voisin. L’arbre donne ensuite ses fruits à tour de rôle, et vit 50 fruits de plus par branche.",
+   "24 trios sont des mélanges à trouver, avec un effet : pousse +10 %, qualité +8 ou récolte +10 %. Odile en souffle un après son défi du jour.",
+   "Le carnet du verger gagne une page « Greffes », avec les voisins, les mélanges et des récompenses à 5, 10, 16 et 24 mélanges.",
+   "Les boutures des îles et des contrées se greffent aussi à la ferme. Retirer une branche ou abattre l’arbre rend sa bouture."
+  ]
+ },
+ {
   "v": "1.234",
   "title": "Des machines à caractère",
   "date": "22 décembre 2026",
