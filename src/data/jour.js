@@ -6,7 +6,8 @@ import { ANIMALS } from './animals.js';
 
 export const JOUR = {
     lvl: 20,
-    version: 1, // à augmenter quand une liste ci-dessous ou une recette change : les anciens codes sont alors signalés
+    version: 2, // la 1.247 a allongé les listes, par la fin : les codes de la version 1 donnent toujours leur ferme
+    v1Events: 10, // la version 1 ne tirait que parmi les dix premiers événements
     minGrow: 12, // une culture ou une bête demande au moins 12 vraies secondes
     minLot: 6, // un lot, au moins 6
     yield: 2, // par parcelle et par bête
@@ -37,7 +38,7 @@ export const JOUR_DURATIONS = [
     { id: 'm10', name: '10 minutes', sec: 600, speed: 6, pause: true, slot: 'short' },
     { id: 'm20', name: '20 minutes', sec: 1200, speed: 4, pause: true, slot: 'short' },
     { id: 'm45', name: '45 minutes', sec: 2700, speed: 3, slot: 'short' },
-    { id: 'h2', name: '2 heures', sec: 7200, speed: 2, slot: 'short' },
+    { id: 'h2', name: '2 heures', sec: 7200, speed: 2, slot: 'short', events2: 2 },
     { id: 'h4', name: '4 heures', sec: 14400, speed: 2, slot: 'long', turns: 32, step: 2, slots: 8, room: 600, events: 2 },
     { id: 'h8', name: '8 heures', sec: 28800, speed: 1, slot: 'long', turns: 12, step: 4, slots: 12, room: 800, events: 2 },
     { id: 'h24', name: '24 heures', sec: 86400, speed: 1, slot: 'long', turns: 14, step: 10, slots: 12, room: 800, events: 3 },
@@ -46,6 +47,7 @@ export const JOUR_DURATIONS = [
 ];
 // les contraintes qui peuvent s'ajouter le temps d'une journée, sans rien casser de ce qui est en cours
 export const JOUR_DAILY = ['noSame', 'rest', 'crows', 'leak', 'greedy', 'oneLot', 'slow', 'noSell', 'tax', 'rise'];
+export const JOUR_DAILY2 = [...JOUR_DAILY, 'max3', 'soil', 'noFert', 'nap', 'shift', 'wear', 'byTen', 'swing'];
 
 // prod : le but porte sur un produit tiré au sort
 export const JOUR_GOALS = [
@@ -59,7 +61,45 @@ export const JOUR_GOALS = [
     { id: 'quality', name: 'Belle qualité', icon: ['q', 3], unit: 'point' },
     { id: 'chain', name: 'La chaîne', icon: ['ui', 'jChaine'], prod: true, unit: 'suite' },
     { id: 'bingo', name: 'Le bingo', icon: ['ui', 'jBingo'], unit: 'point' },
+    // 1.247. timed : on s'arrête au but, et le plus petit résultat gagne
+    { id: 'exact', name: 'Le compte juste', icon: ['ui', 'jJuste'], unit: '%' },
+    { id: 'happy', name: 'Clients contents', icon: ['ui', 'heart'], prod: true, unit: 'cœur' },
+    { id: 'zero', name: 'Zéro reste', icon: ['ui', 'jZero'], unit: 'pièce' },
+    { id: 'relay', name: 'Le relais', icon: ['ui', 'jRelais'], prod: true, unit: '' },
+    { id: 'menu', name: 'Le menu', icon: ['ui', 'toque'], unit: '', timed: 't' },
+    { id: 'rainbow', name: 'L’arc-en-ciel', icon: ['ui', 'w_rainbow'], unit: 'arc' },
+    { id: 'doubles', name: 'Le double', icon: ['ui', 'jDouble'], prod: true, unit: 'palier' },
+    { id: 'ripe', name: 'Tout mûr', icon: ['ui', 'jMurs'], unit: 'culture' },
+    { id: 'streak', name: 'Sans trou', icon: ['ui', 'jSuite'], unit: 'récolte' },
+    { id: 'flock', name: 'Le grand troupeau', icon: ['animal', 'sheep'], unit: 'bête' },
+    { id: 'deal', name: 'La bonne affaire', icon: ['ui', 'gavel'], unit: 'pièce' },
+    { id: 'taps', name: 'Peu de gestes', icon: ['ui', 'hand'], prod: true, unit: 'geste', timed: 'gest' },
+    { id: 'frugal', name: 'Rien de trop', icon: ['ui', 'jDose'], prod: true, unit: 'graine', timed: 'used' },
+    { id: 'secret', name: 'L’objectif secret', icon: ['ui', 'jSecret'], prod: true, unit: '' },
 ];
+// les cinq couleurs de l'arc-en-ciel
+export const JOUR_COLORS = {
+    rouge: ['tomato', 'strawberry', 'radish', 'pepper', 'watermelon', 'raspberry', 'espelette', 'rhubarb'],
+    orange: ['carrot', 'pumpkin', 'butternut', 'potimarron', 'lentil', 'melon'],
+    jaune: ['wheat', 'corn', 'sunflower', 'onion', 'mustard', 'barley', 'oat', 'chickpea', 'chamomile', 'soy'],
+    vert: [
+        'lettuce',
+        'cabbage',
+        'peas',
+        'zucchini',
+        'spinach',
+        'cucumber',
+        'leek',
+        'greenBean',
+        'broccoli',
+        'favaBean',
+        'asparagus',
+        'artichoke',
+        'basil',
+        'thyme',
+    ],
+    violet: ['eggplant', 'lavender', 'blueberry', 'blackberry', 'blackcurrant', 'beet', 'turnip'],
+};
 
 // plots : cases ; off : cases inutilisables ; wild : à dégager ; gh : sous verre ; trees : arbres adultes ; pen : un pré
 export const JOUR_TERRAINS = [
@@ -84,6 +124,34 @@ export const JOUR_STARTS = [
     { id: 'messy', name: 'Grange en vrac', icon: ['ui', 'basket'], desc: 'Vingt produits au hasard, à cuisiner ou à vendre.' },
     { id: 'ready', name: 'Atelier prêt', icon: ['machine', 'mill'], desc: 'Les machines sont là, les graines sont à acheter.' },
     { id: 'herd', name: 'Le troupeau', icon: ['animal', 'cow'], desc: 'Six bêtes déjà adultes, à nourrir.' },
+    { id: 'one', name: 'Une seule graine', icon: ['ui', 'jGraine'], desc: 'Une graine et dix pièces : tout part de là.' },
+    { id: 'trunk', name: 'La malle de voyage', icon: ['ui', 'jMalle'], desc: 'Douze produits des contrées, à vendre au bon moment.' },
+    { id: 'heir', name: 'L’héritage', icon: ['ui', 'gear'], desc: 'Trois machines tirées au hasard, en plus du nécessaire.' },
+    { id: 'oldMach', name: 'La vieille machine', icon: ['ui', 'jVieille'], desc: 'Votre machine est deux fois plus lente jusqu’à mi-temps.' },
+    { id: 'loan', name: 'Le prêt du voisin', icon: ['ui', 'jPret'], desc: 'Une machine est à rendre à mi-temps. Vous pourrez en racheter une.' },
+    { id: 'pair', name: 'Deux bêtes et du foin', icon: ['item', 'feed'], desc: 'Deux bêtes adultes de plus, et vingt rations offertes.' },
+    { id: 'mamie', name: 'La trousse de Mamie', icon: ['ui', 'jTrousse'], desc: 'Dix engrais et une lettre de conseils.' },
+    { id: 'helper', name: 'Le commis', icon: ['villager', 'theo'], desc: 'Théo récolte et arrose, une parcelle à la fois, pendant toute la partie.' },
+    { id: 'safe', name: 'Le coffre fermé', icon: ['ui', 'vault'], desc: 'Une belle somme, disponible après le premier quart.' },
+    { id: 'queue', name: 'Commandes en attente', icon: ['ui', 'scroll'], desc: 'Trois clients sont déjà là, et ils paient double.' },
+    {
+        id: 'running',
+        name: 'Ferme en marche',
+        icon: ['ui', 'cart'],
+        desc: 'Vous reprenez une ferme lancée, avec ses erreurs : semis de travers, terre sèche, grange en désordre.',
+    },
+    { id: 'choice', name: 'Le grand choix', icon: ['ui', 'jChoix'], desc: 'Trois lots à prendre parmi six avant de commencer.' },
+];
+// les lots du grand choix
+export const JOUR_LOTS = [
+    { id: 'coins', name: '200 pièces', icon: ['ui', 'coin'] },
+    { id: 'seeds', name: 'Cinq sachets de graines', icon: ['ui', 'cpGraines'] },
+    { id: 'mach', name: 'Une machine au hasard', icon: ['ui', 'gear'] },
+    { id: 'beasts', name: 'Deux bêtes adultes', icon: ['animal', 'chicken'] },
+    { id: 'plots', name: 'Quatre parcelles de plus', icon: ['ui', 'jParcelles'] },
+    { id: 'clerk', name: 'Un commis pour un quart du temps', icon: ['villager', 'theo'] },
+    { id: 'fert', name: 'Dix engrais', icon: ['item', 'fertilizer'] },
+    { id: 'mess', name: 'Douze produits en vrac', icon: ['ui', 'basket'] },
 ];
 
 export const JOUR_WEATHERS = [
@@ -134,6 +202,83 @@ export const JOUR_RULES = [
     { id: 'hundred', dom: 'pace', name: 'Cent gestes en tout', icon: ['ui', 'jCent'], desc: 'Chaque appui compte, un bouton « Tout » n’en compte qu’un.' },
     { id: 'noAll', dom: 'pace', name: 'Sans les boutons « Tout »', icon: ['ui', 'jSansTout'], desc: 'Chaque parcelle et chaque bête se touche une par une.' },
     { id: 'late', dom: 'pace', name: 'Rien ne compte avant la moitié', icon: ['ui', 'jMoitie'], desc: 'Le score commence à mi-temps.' },
+    // 1.247
+    { id: 'max3', dom: 'field', name: 'Trois parcelles par culture', icon: ['ui', 'jTrois'], desc: 'Une même culture occupe trois parcelles au plus.' },
+    {
+        id: 'oneCrop',
+        dom: 'field',
+        name: 'Une seule culture à la fois',
+        icon: ['ui', 'jUneCulture'],
+        desc: 'Le champ ne porte qu’une sorte de plante en même temps.',
+    },
+    { id: 'byRow', dom: 'field', name: 'Semer par rangée entière', icon: ['ui', 'jRangee'], desc: 'Une rangée se sème d’un coup, quand elle est vide.' },
+    { id: 'soil', dom: 'field', name: 'Le sol change', icon: ['ui', 'jSol'], desc: 'Une parcelle refuse la culture qu’elle vient de donner.' },
+    { id: 'noFert', dom: 'field', name: 'Sans engrais', icon: ['ui', 'jSansEngrais'], desc: 'Aucun engrais dans cette ferme.' },
+    { id: 'oneKind', dom: 'pen', name: 'Une seule espèce', icon: ['ui', 'jUneEspece'], desc: 'Toutes vos bêtes doivent être de la même espèce.' },
+    { id: 'nap', dom: 'pen', name: 'Bêtes dormeuses', icon: ['ui', 'jDort'], desc: 'Après chaque ramassage, une bête se repose avant de manger.' },
+    { id: 'quick', dom: 'pen', name: 'À ramasser dans la minute', icon: ['ui', 'jMinute'], desc: 'Un produit laissé plus d’une minute est perdu.' },
+    { id: 'oneMach', dom: 'shop', name: 'Une seule machine', icon: ['ui', 'jUneMachine'], desc: 'L’atelier n’a de place que pour une machine.' },
+    {
+        id: 'shift',
+        dom: 'shop',
+        name: 'Une machine ferme à tour de rôle',
+        icon: ['ui', 'jTourne'],
+        desc: 'Il y a toujours une machine à l’arrêt, jamais la même.',
+    },
+    {
+        id: 'noRepeat',
+        dom: 'shop',
+        name: 'Jamais deux fois la même recette',
+        icon: ['ui', 'jRepete'],
+        desc: 'Une machine refuse la recette qu’elle vient de recevoir.',
+    },
+    { id: 'threeRec', dom: 'shop', name: 'Trois recettes au plus', icon: ['ui', 'jTroisRec'], desc: 'Les trois premières recettes lancées seront les seules.' },
+    { id: 'wear', dom: 'shop', name: 'Les machines s’usent', icon: ['ui', 'jUse'], desc: 'Une machine tombe en panne tous les dix lots.' },
+    { id: 'twice', dom: 'shop', name: 'Ingrédients en double', icon: ['ui', 'jDoubleIng'], desc: 'Chaque recette demande deux fois plus d’ingrédients.' },
+    { id: 'oneQueue', dom: 'shop', name: 'Une seule file pour toutes', icon: ['ui', 'jFile'], desc: 'Toutes les machines se partagent la même file.' },
+    {
+        id: 'debt',
+        dom: 'money',
+        name: 'Une dette à rembourser',
+        icon: ['ui', 'jDette'],
+        desc: 'La moitié de chaque vente part au remboursement, jusqu’au bout.',
+    },
+    { id: 'byTen', dom: 'money', name: 'Ventes par dix seulement', icon: ['ui', 'jParDix'], desc: 'Le marché n’achète que par lots de dix.' },
+    { id: 'swing', dom: 'money', name: 'Des prix qui dansent', icon: ['ui', 'jYoyo'], desc: 'Le prix de chaque produit monte et descend sans cesse.' },
+    {
+        id: 'spoil',
+        dom: 'barn',
+        name: 'Les produits s’abîment',
+        icon: ['ui', 'jAbime'],
+        desc: 'La grange perd un dixième de chaque tas, vingt fois dans la partie.',
+    },
+    { id: 'kinds', dom: 'barn', name: 'Cinq sortes au plus', icon: ['ui', 'jCinqSortes'], desc: 'La grange n’accepte que cinq sortes de produits.' },
+    { id: 'flush', dom: 'barn', name: 'La grange se vide', icon: ['ui', 'jVide'], desc: 'À mi-temps, tout ce qui dort en grange disparaît.' },
+    {
+        id: 'rent',
+        dom: 'barn',
+        name: 'Chaque place se paie',
+        icon: ['ui', 'jLoyer'],
+        desc: 'Une pièce pour cinq produits en grange, vingt fois dans la partie.',
+    },
+    {
+        id: 'night',
+        dom: 'pace',
+        name: 'Rien ne pousse la nuit',
+        icon: ['ui', 'lune'],
+        desc: 'Quatre nuits tombent pendant la partie : le champ et le verger attendent.',
+    },
+    { id: 'lastQ', dom: 'pace', name: 'Seul le dernier quart compte', icon: ['ui', 'jQuart'], desc: 'Le score commence aux trois quarts de la partie.' },
+    {
+        id: 'toll',
+        dom: 'pace',
+        name: 'Trois livraisons imposées',
+        icon: ['ui', 'truckIcon'],
+        desc: 'À chaque quart, un lot est pris en grange. S’il manque, la partie raccourcit d’un dixième.',
+    },
+    { id: 'pause', dom: 'pace', name: 'Des pauses obligées', icon: ['ui', 'jPause'], desc: 'Sept fois dans la partie, on pose les outils un moment.' },
+    { id: 'wait', dom: 'pace', name: 'Un geste à la fois', icon: ['ui', 'jAttend'], desc: 'Deux secondes d’attente entre deux gestes.' },
+    { id: 'once', dom: 'pace', name: 'Un seul essai', icon: ['ui', 'jUnEssai'], desc: 'Cette ferme ne se joue qu’une fois.' },
 ];
 
 export const JOUR_BOOSTS = [
@@ -147,6 +292,32 @@ export const JOUR_BOOSTS = [
     { id: 'sale', name: 'Une vente au double', icon: ['ui', 'gavel'], desc: 'La prochaine vente rapporte le double.' },
     { id: 'time', name: 'Un peu plus de temps', icon: ['ui', 'clock'], desc: 'La partie dure un dixième de plus.' },
     { id: 'lift', name: 'Une contrainte levée', icon: ['ui', 'lock'], desc: 'La première contrainte s’efface pendant un quart de la partie.' },
+    // 1.247
+    { id: 'gold', name: 'Des récoltes en or', icon: ['ui', 'jOr'], desc: 'Les douze prochaines récoltes rapportent aussi leur prix, et brillent toutes.' },
+    { id: 'beast', name: 'Une bête adulte', icon: ['ui', 'jUneBete'], desc: 'Une bête de plus au pré.' },
+    { id: 'hay', name: 'Du foin d’or', icon: ['ui', 'jFoinOr'], desc: 'Les huit prochains ramassages au pré comptent double.' },
+    { id: 'goldBeast', name: 'Une bête qui donne de l’or', icon: ['ui', 'goldCow'], desc: 'Une de vos bêtes laisse 40 pièces à chaque ramassage.' },
+    { id: 'post', name: 'Un second poste', icon: ['ui', 'jSecond'], desc: 'Votre première machine en reçoit une jumelle.' },
+    { id: 'faster', name: 'Une machine plus rapide', icon: ['ui', 'speed'], desc: 'Votre première machine va une fois et demie plus vite.' },
+    { id: 'lend', name: 'Une machine prêtée', icon: ['ui', 'jPret'], desc: 'Une machine de plus, jusqu’à la fin.' },
+    { id: 'copy', name: 'Un ingrédient en double', icon: ['ui', 'jDoubleIng'], desc: 'Votre plus gros tas grandit de moitié.' },
+    {
+        id: 'less',
+        name: 'Un ingrédient en moins',
+        icon: ['ui', 'jMoinsUn'],
+        desc: 'Chaque recette demande un ingrédient de moins pendant un quart de la partie.',
+    },
+    { id: 'half', name: 'Un achat à moitié prix', icon: ['ui', 'jDemi'], desc: 'Le prochain achat coûte la moitié.' },
+    { id: 'debtOff', name: 'Une dette effacée', icon: ['ui', 'jDetteOff'], desc: 'Il ne reste rien à rembourser.' },
+    { id: 'client', name: 'Un client de plus', icon: ['ui', 'copperBell'], desc: 'Un client arrive, et il paie triple.' },
+    { id: 'room', name: 'Dix places de plus', icon: ['ui', 'shelf'], desc: 'La grange gagne dix places.' },
+    { id: 'swap', name: 'Une contrainte échangée', icon: ['ui', 'turn'], desc: 'La première contrainte laisse sa place à une autre.' },
+    { id: 'peek', name: 'Un œil sur la suite', icon: ['ui', 'search'], desc: 'Le prochain événement et son heure s’affichent.' },
+    { id: 'hint', name: 'Un indice sur le secret', icon: ['ui', 'riddle'], desc: 'Le bon objectif se montre tout de suite.' },
+    { id: 'leap', name: 'Un bond en avant', icon: ['ui', 'jBond'], desc: 'La ferme avance d’un douzième de la partie, sans que le temps passe.' },
+    { id: 'packs', name: 'Un sachet de chaque', icon: ['ui', 'cpGraines'], desc: 'Cinq sachets de graines différentes.' },
+    { id: 'clerk', name: 'Un commis', icon: ['villager', 'theo'], desc: 'Théo récolte et arrose pendant un quart de la partie.' },
+    { id: 'last', name: 'Les derniers points doublés', icon: ['ui', 'star'], desc: 'Dans le dernier dixième, tout compte double.' },
 ];
 
 // share : la part de la partie que dure l'événement (0 : immédiat)
@@ -161,6 +332,39 @@ export const JOUR_EVENTS = [
     { id: 'chest', name: 'Un trésor en labourant', icon: ['ui', 'chest'], share: 0, desc: 'Une belle somme était enterrée dans le champ.' },
     { id: 'star', name: 'Une étoile filante', icon: ['ui', 'wishStar'], share: 0, desc: 'Les six prochaines récoltes comptent double.' },
     { id: 'wings', name: 'Une nuée de papillons', icon: ['ui', 'butterfly'], share: 0.12, desc: 'Tout pousse une fois et demie plus vite.' },
+    // 1.247
+    { id: 'rainbow', name: 'Un arc-en-ciel', icon: ['ui', 'w_rainbow'], share: 0, desc: 'Les cinq prochaines récoltes rapportent aussi leur prix.' },
+    {
+        id: 'fog',
+        name: 'Du brouillard',
+        icon: ['ui', 'jBrume'],
+        share: 0.12,
+        desc: 'On ne voit plus ce qui pousse. Les parcelles mûres se récoltent quand même.',
+    },
+    { id: 'wind', name: 'Un coup de vent', icon: ['ui', 'jVent'], share: 0, desc: 'Il a déplacé toutes les pousses du champ.' },
+    { id: 'escape', name: 'Une bête s’échappe', icon: ['animal', 'goat'], share: 0.1, desc: 'Une de vos bêtes se promène, elle reviendra.' },
+    { id: 'birth', name: 'Une naissance', icon: ['ui', 'chick'], share: 0, desc: 'Votre pré compte une bête de plus.' },
+    { id: 'fox', name: 'Un renard', icon: ['ui', 'jRenard'], share: 0, desc: 'Il a emporté jusqu’à trois produits au pré.' },
+    { id: 'swarm', name: 'Un essaim', icon: ['ui', 'hive'], share: 0.06, desc: 'Tout pousse deux fois plus vite.' },
+    { id: 'buyer', name: 'Un acheteur pressé', icon: ['ui', 'express'], share: 0, desc: 'Il attend avec vos clients, et il paie triple.' },
+    { id: 'peddler', name: 'Le marchand ambulant', icon: ['ui', 'merchant'], share: 0.15, desc: 'Tout s’achète à moitié prix.' },
+    {
+        id: 'barter',
+        name: 'Un voisin échange',
+        icon: ['ui', 'loop'],
+        share: 0,
+        desc: 'Il a pris la moitié de votre plus gros tas, contre autant de ce qui vous sert.',
+    },
+    { id: 'fair', name: 'Une foire', icon: ['ui', 'fair'], share: 0.12, desc: 'Tout se vend une fois et demie plus cher.' },
+    { id: 'bulk', name: 'Un grossiste de passage', icon: ['ui', 'truckIcon'], share: 0.15, desc: 'Les tas de vingt et plus se vendent au double.' },
+    { id: 'granny', name: 'Mamie demande un plat', icon: ['ui', 'cake'], share: 0, desc: 'Elle attend avec vos clients, et elle paie quatre fois le prix.' },
+    { id: 'critic', name: 'Un critique goûte', icon: ['ui', 'critic'], share: 0.15, desc: 'Tout ce qui sort d’une machine se vend au double.' },
+    { id: 'school', name: 'La classe vient goûter', icon: ['ui', 'balloon'], share: 0.15, desc: 'Fruits, légumes et fleurs se vendent au double.' },
+    { id: 'contest', name: 'Un concours éclair', icon: ['ui', 'cupGold'], share: 0.12, desc: 'Sortez dix produits avant la fin pour gagner la prime.' },
+    { id: 'noWater', name: 'Une coupure d’eau', icon: ['ui', 'jSansEau'], share: 0.1, desc: 'L’arrosoir reste vide pour le moment.' },
+    { id: 'goldMach', name: 'Une machine en or', icon: ['ui', 'jMachOr'], share: 0.15, desc: 'Toutes les machines vont deux fois plus vite.' },
+    { id: 'bonus', name: 'Un but bonus', icon: ['ui', 'star'], share: 0.25, desc: 'à sortir avant la fin pour gagner la prime.' },
+    { id: 'parcel', name: 'Un colis', icon: ['ui', 'packet'], share: 0, desc: 'Dix produits au hasard arrivent en grange.' },
 ];
 
 export const JOUR_LEVELS = [
@@ -214,6 +418,10 @@ export function jourNeeds(id) {
     }
     return (needs[id] = n);
 }
+// les produits des contrées, pour la malle de voyage : on ne sait pas les faire ici, mais ils se vendent bien
+export const JOUR_FAR = Object.values(ITEMS)
+    .filter(x => (x.type === 'crop' || x.type === 'tree') && far(x) && !x.needProject && x.sell >= 100)
+    .map(x => x.id);
 // un produit garde le même rang dans la liste : le code le désigne par ce rang
 export const JOUR_PRODUCTS = Object.keys(JOUR_SOURCE)
     .filter(id => {
@@ -224,3 +432,31 @@ export const JOUR_PRODUCTS = Object.keys(JOUR_SOURCE)
 
 // le prix d'une machine ou d'une bête à la ferme d'un jour : bien plus doux que dans la vraie
 export const jourPrice = cost => Math.max(20, Math.round((Math.sqrt(cost) * 6) / 5) * 5);
+
+// la lettre de Mamie : un conseil selon le but
+export const JOUR_TIPS = {
+    most: 'Garde tes engrais pour ce qui manque le plus, pas pour ce qui pousse déjà vite.',
+    basket: 'Regarde le produit le plus en retard : c’est lui qui décide du nombre de paniers.',
+    two: 'Ne remplis pas un plateau avant l’autre, tu travaillerais pour rien.',
+    race: 'Sème tout, tout de suite. Une parcelle vide au début, c’est du temps qu’on ne rattrape pas.',
+    fortune: 'Achète tôt, vends tard. Les pièces qui dorment ne rapportent rien.',
+    orders: 'Garde toujours un peu de chaque produit demandé, tu serviras sans attendre.',
+    happy: 'Sers d’abord celui qui vient d’arriver : il a encore tous ses cœurs.',
+    variety: 'Une seule récolte de chaque suffit. Change de graine à chaque fois.',
+    quality: 'L’engrais fait briller. Mets-le sur les cultures longues et de saison.',
+    chain: 'Garde de quoi compter à chaque étape, ne passe pas tout dans la machine.',
+    bingo: 'Vise une ligne entière avant de courir après les coins.',
+    exact: 'Arrête-toi un peu avant la somme, puis finis à petites ventes.',
+    zero: 'Dans les dernières minutes, on ne sème plus : on vide la grange.',
+    relay: 'Prépare le produit suivant avant que le quart ne tourne.',
+    menu: 'Lance le plat le plus long en premier, le reste viendra pendant ce temps.',
+    rainbow: 'Regarde la couleur la plus en retard, et donne-lui tes parcelles.',
+    doubles: 'Chaque palier vaut tous les autres réunis. Ne ralentis pas à la fin.',
+    ripe: 'Sème d’abord ce qui est long. Et surtout, ne récolte pas trop tôt.',
+    streak: 'Ressème dès que tu récoltes, avec ce que tu as sous la main.',
+    flock: 'Commence par les bêtes les moins chères, elles paieront les autres.',
+    deal: 'Empile un seul produit, et attends un jour de foire.',
+    taps: 'Les boutons « Tout » ne comptent que pour un geste.',
+    frugal: 'Une récolte rend deux produits. Compte avant de semer.',
+    secret: 'Touche un peu aux trois, tu auras de l’avance quand il se montrera.',
+};

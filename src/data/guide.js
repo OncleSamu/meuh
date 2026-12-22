@@ -2656,8 +2656,8 @@ export const GUIDE_PAGES = [
         intro: 'Une petite partie à part, avec un but, un temps et des règles tirées au sort. Votre vraie ferme n’y risque rien.',
         facts: [
             { icon: ['ui', 'clock'], v: '5 min à 7 jours', l: 'dix durées' },
-            { icon: ['ui', 'jBingo'], v: '10 buts', l: 'du panier au bingo' },
-            { icon: ['ui', 'jSansMachine'], v: '20 contraintes', l: 'de 1 à 3 à la fois' },
+            { icon: ['ui', 'jBingo'], v: '24 buts', l: 'du panier à l’arc-en-ciel' },
+            { icon: ['ui', 'jSansMachine'], v: '48 contraintes', l: 'de 1 à 3 à la fois' },
             { icon: ['ui', 'medalG'], v: '3 médailles', l: 'bronze, argent, or' },
         ],
         secs: [
@@ -2681,10 +2681,20 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Des buts à part',
+                b: [
+                    'Le menu, peu de gestes et rien de trop : la partie s’arrête dès que le compte y est, et le plus petit résultat gagne.',
+                    'Le compte juste : tomber pile sur la somme arrête la partie et donne l’or. À 80 % c’est le bronze, à 95 % l’argent.',
+                    'Clients contents : chacun arrive avec cinq cœurs et en perd en attendant. Servez vite.',
+                    'L’objectif secret : trois buts sont possibles, le bon se montre à mi-temps.',
+                    'Le grand choix : prenez trois lots parmi six. Le temps ne part qu’au troisième.',
+                ],
+            },
+            {
                 h: 'Le coup de pouce et l’événement',
                 b: [
-                    'Le coup de pouce ne sert qu’une fois : gardez-le pour le bon moment.',
-                    'Un événement arrive en cours de route, et plusieurs à partir de 4 heures. Leur heure dépend du code : la même pour tous ceux qui jouent cette ferme.',
+                    'Trente coups de pouce existent, un seul par ferme. Il ne sert qu’une fois : gardez-le pour le bon moment.',
+                    'Un événement sur trente arrive en cours de route, et plusieurs à partir de 4 heures. Leur heure dépend du code : la même pour tous ceux qui jouent cette ferme.',
                 ],
             },
             {

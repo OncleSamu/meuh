@@ -4,7 +4,7 @@ import { now } from '../core/clock.js';
 import { RARE } from '../data/commerce.js';
 import { ITEMS } from '../data/items.js';
 import { JOUR, JOUR_DURATIONS } from '../data/jour.js';
-import { jourLeft, jourMedal, jourScore, jourStep, newJour } from './jour.js';
+import { jourExtra, jourGoalOf, jourLeft, jourMedal, jourResult, jourStep, jourTimed, newJour } from './jour.js';
 import { jourTitle, jourToday } from './jourgen.js';
 import { dailyExtra } from './player.js';
 
@@ -36,7 +36,10 @@ function load() {
         try {
             const raw = getStore() && getStore().getItem(KEYS[slot]);
             const p = raw && JSON.parse(raw);
-            if (p && p.R && p.R.cfg && Array.isArray(p.R.plots) && JOUR_DURATIONS.some(d => d.id === p.R.cfg.dur) && p.v === JOUR.version) plays[slot] = p;
+            if (p && p.R && p.R.cfg && Array.isArray(p.R.plots) && JOUR_DURATIONS.some(d => d.id === p.R.cfg.dur) && p.v <= JOUR.version) {
+                p.R = { ...jourExtra(), ...p.R };
+                plays[slot] = p;
+            }
         } catch {
             delete plays[slot]; // partie illisible : on en commence une autre
         }
@@ -63,6 +66,8 @@ export function jourWrite() {
         // plus de place : la partie continue tant que le jeu reste ouvert
     }
 }
+// un seul essai : cette ferme a déjà été jouée
+export const jourSpent = ({ cfg, code }) => cfg.rules.includes('once') && ensureJour().hist.some(h => h.code === code);
 // une partie de cette sorte tourne déjà : il faut la finir ou l'abandonner
 export const jourBusy = cfg => {
     const p = jourPlay(slotOf(cfg));
@@ -99,6 +104,8 @@ function syncOne(p, shown) {
     let sec = Math.floor((t - p.at) / 1000);
     if (sec < 0) p.at = t;
     if (sec < 1) return false;
+    // le grand choix : le temps ne part qu'une fois les lots pris
+    if (p.R.choose) return !(p.at = t);
     if (jourPaused(p.R)) {
         // les parties courtes s'arrêtent quand on ferme ; une seconde ou deux de retard se rattrapent
         if (!shown) sec = 0;
@@ -154,15 +161,15 @@ function record(p) {
     p.saved = true;
     const J = ensureJour(),
         medal = jourMedal(p.R, p.robot),
-        race = p.R.cfg.goal === 'race';
+        timed = !!jourTimed(p.R.cfg);
     const run = {
         code: p.code,
         title: jourTitle(p.R.cfg),
         dur: p.R.cfg.dur,
-        goal: p.R.cfg.goal,
+        goal: jourGoalOf(p.R.cfg),
         medal,
-        score: race ? p.R.doneAt : jourScore(p.R),
-        ok: !race || medal > 0,
+        score: jourResult(p.R),
+        ok: !timed || medal > 0,
         at: now(),
     };
     J.n++;
@@ -170,7 +177,7 @@ function record(p) {
     reward(p, medal);
     // une ligne par ferme : la meilleure partie reste
     const old = J.hist.find(h => h.code === run.code);
-    const better = !old || (race ? run.ok && (!old.ok || run.score < old.score) : run.score > old.score);
+    const better = !old || (timed ? run.ok && (!old.ok || run.score < old.score) : run.score > old.score);
     p.record = !!old && better;
     p.best = old && !better ? old.score : run.score;
     J.hist = [better ? run : { ...old, at: run.at }, ...J.hist.filter(h => h !== old)].slice(0, JOUR.keep);
@@ -180,7 +187,7 @@ function record(p) {
 export const jourLeftNow = (slot = cur) => {
     const p = jourPlay(slot);
     if (!p || p.R.done) return 0;
-    return Math.max(0, jourLeft(p.R) - (jourPaused(p.R) ? 0 : (now() - p.at) / 1000));
+    return Math.max(0, jourLeft(p.R) - (jourPaused(p.R) || p.R.choose ? 0 : (now() - p.at) / 1000));
 };
 // une partie finie dont le bilan n'a pas été lu
 export const jourEnded = () => (jourOpen() ? jourPlays().filter(k => !jourLeftNow(k) && !jourPlay(k).seen) : []);

@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.247",
+  "title": "Mille et une fermes d’un jour",
+  "date": "22 décembre 2026",
+  "items": [
+   "Ferme d’un jour : quatorze buts de plus, comme le compte juste, le relais, l’arc-en-ciel, le grand troupeau, les clients contents, peu de gestes ou l’objectif secret, qui se montre à mi-temps.",
+   "Douze départs de plus : une seule graine, la vieille machine, le prêt du voisin, le coffre fermé, Théo pour vous aider, ou trois lots à choisir parmi six.",
+   "Vingt-huit contraintes de plus : semer par rangée, bêtes dormeuses, machines qui s’usent, dette à rembourser, prix qui dansent, nuits, pauses, livraisons imposées.",
+   "Vingt coups de pouce et vingt événements de plus : récoltes en or, bond en avant, brouillard, renard, foire, critique, coupure d’eau, concours éclair.",
+   "Les codes et les parties commencées avant cette version marchent toujours."
+  ]
+ },
+ {
   "v": "1.246",
   "title": "Les fermes du jour",
   "date": "22 décembre 2026",
