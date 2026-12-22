@@ -6,6 +6,7 @@ import { RANK_SKIN, flower, glitter, halfAt, meridians, mix, n1, parasol, slug, 
 import { LEAFY, leafyArt } from './geants-choux.js';
 import { ROOTS, rootArt } from './geants-racines.js';
 import { LONGS, longArt } from './geants-longs.js';
+import { TALLS, tallArt } from './geants-hauts.js';
 
 // les âges : jeune (encore verte et jaune), gros, géant (orange profond, un peu affaissé)
 const SKIN = {
@@ -300,7 +301,7 @@ function roundArt({ sp = 'pumpkin', w = 1, h = 1, fill = 1, age = 1, sign = '', 
     return back + FE(n1(cx), n1(base), n1(rw * 1.02), n1(4 + big * 1.6), '#000', 0.24) + over + body + stemArt + front + shine;
 }
 
-export const giantArt = (o = {}) => (LEAFY[o.sp] ? leafyArt(o) : ROOTS[o.sp] ? rootArt(o) : LONGS[o.sp] ? longArt(o) : roundArt(o));
+export const giantArt = (o = {}) => (LEAFY[o.sp] ? leafyArt(o) : ROOTS[o.sp] ? rootArt(o) : LONGS[o.sp] ? longArt(o) : TALLS[o.sp] ? tallArt(o) : roundArt(o));
 
 export const giantSvg = o => {
     const { w = 1, h = 1 } = o;
@@ -345,6 +346,17 @@ export const giantIcons = {
         C(33, 31, 3.6, '#f2c14e', 1.8) +
         HL(49, 16, 1.6, 5, 38, 0.8),
     lune: () => P('M40 8 C22 10 13 25 17 40 C21 54 38 61 52 51 C36 51 27 36 31 23 C33 16 36 12 40 8Z', '#ffe9a0', 2.2) + F('M17 40 C21 54 38 61 52 51 C38 54 25 48 17 40Z', '#e0b440', 0.55) + star(48, 20, 7, '#fffbe8') + star(54, 35, 4, '#fffbe8'),
+    tuteur: () =>
+        FE(32, 56, 22, 3.2, '#000', 0.18) +
+        L('M17 55 L20 9 M47 55 L44 9', 8) +
+        L('M17 55 L20 9 M47 55 L44 9', 4.4, '#c99a5a') +
+        L('M32 55 Q30 34 33 15', 6.6) +
+        L('M32 55 Q30 34 33 15', 3.4, '#6cb84a') +
+        P('M32 35 Q22 34 21 24 Q31 24 32 35Z', '#5cae48', 1.8) +
+        P('M33 28 Q43 27 44 17 Q34 17 33 28Z', '#7cc85c', 1.8) +
+        L('M15 24 Q32 29 49 24 M14 42 Q32 47 50 42', 5) +
+        L('M15 24 Q32 29 49 24 M14 42 Q32 47 50 42', 2.4, '#f2dca4') +
+        P('M8 57 Q12 49 32 49 Q52 49 56 57 Q32 61 8 57Z', '#8a5a34', 2.1),
     couronne: () =>
         P('M10 48 L6 18 L20 30 L32 10 L44 30 L58 18 L54 48Z', '#ffd23f', 2.3) +
         F('M34 13 L44 30 L58 18 L54 48 L38 48Z', '#e0a010', 0.45) +

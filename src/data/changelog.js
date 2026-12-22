@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.242",
+  "title": "Les hauts géants",
+  "date": "22 décembre 2026",
+  "items": [
+   "Le tournesol, le maïs et la rhubarbe (niveau 19), l’asperge (niveau 26) et l’artichaut (niveau 30) peuvent devenir géants. Ils prennent 2 cases en hauteur, puis 4.",
+   "On mesure leur hauteur : jusqu’à 9 mètres.",
+   "Un nouveau signe et un nouveau geste : quand le vent fait pencher la tige, posez un tuteur avec 2 bois, sinon elle reste pliée.",
+   "Avec 50 parts, servez une grande salade du jardin à tout le village."
+  ]
+ },
+ {
   "v": "1.241",
   "title": "Les longs géants",
   "date": "22 décembre 2026",

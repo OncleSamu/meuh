@@ -86,6 +86,8 @@ export const GIANT_GROUPS = {
         length: 5, // en mètres, au poids du record visé
         scale: 0.32,
         straight: true,
+        dim: 'long',
+        scar: 'une courbure',
         sizes: [
             { n: 1, lvl: 19, kg: 40 },
             { n: 2, lvl: 19, kg: 120 },
@@ -95,6 +97,28 @@ export const GIANT_GROUPS = {
         sign: { vite: 0 },
         no: ['dur'],
         feast: { name: 'La grande ratatouille', desc: 'Une poêle immense, partagée au milieu de la place.', icon: 'ratatouille' },
+    },
+    hauts: {
+        name: 'Les hauts',
+        tab: 'Hauts',
+        rule: 'Jusqu’à 4 cases. On mesure leur hauteur, et le vent les couche s’ils n’ont pas de tuteur.',
+        max: 4,
+        goal: 85,
+        length: 9,
+        scale: 0.36,
+        tall: true,
+        dim: 'haut',
+        scar: 'une tige pliée',
+        sizes: [
+            { n: 1, lvl: 19, kg: 40 },
+            { n: 2, lvl: 19, kg: 120 },
+            { n: 4, lvl: 19, kg: 230 },
+        ],
+        shapes: { 1: [[1, 1]], 2: [[1, 2]], 4: [[2, 2]] },
+        sign: { vite: 0 },
+        no: ['dur'],
+        need: 50, // plus légers, ils demandent moins de parts pour une tablée
+        feast: { name: 'La grande salade du jardin', desc: 'Un saladier immense, posé au milieu de la place.', icon: 'nicoise' },
     },
 };
 // width : la largeur en mètres vaut ce nombre fois la racine cubique du poids
@@ -120,9 +144,14 @@ export const GIANT_SPECIES = {
     leek: { id: 'leek', group: 'longs', name: 'Poireau géant' },
     eggplant: { id: 'eggplant', group: 'longs', name: 'Aubergine géante' },
     zucchini: { id: 'zucchini', group: 'longs', name: 'Courgette géante' },
+    sunflower: { id: 'sunflower', group: 'hauts', name: 'Tournesol géant' },
+    corn: { id: 'corn', group: 'hauts', name: 'Maïs géant' },
+    asparagus: { id: 'asparagus', group: 'hauts', name: 'Asperge géante' },
+    artichoke: { id: 'artichoke', group: 'hauts', name: 'Artichaut géant' },
+    rhubarb: { id: 'rhubarb', group: 'hauts', name: 'Rhubarbe géante' },
 };
 export const giantGroup = sp => GIANT_GROUPS[GIANT_SPECIES[sp].group];
-// les places d'une espèce, de la plus petite à la plus grande, et leurs formes : un long s'étend toujours en ligne
+// les places d'une espèce, de la plus petite à la plus grande, et leurs formes : un long s'étend toujours en ligne, un haut d'abord en hauteur
 export const giantSizes = sp => giantGroup(sp).sizes || GIANT_SIZES.filter(s => s.n <= giantGroup(sp).max);
 export const giantShapes = (sp, n) =>
     giantGroup(sp).straight
@@ -130,7 +159,11 @@ export const giantShapes = (sp, n) =>
               [n, 1],
               [1, n],
           ]
-        : GIANT_SHAPES[n];
+        : (giantGroup(sp).shapes || GIANT_SHAPES)[n];
+// les parts d'une grande tablée
+export const giantFeastNeed = sp => giantGroup(sp).need || GIANT.feast;
+// les gestes possibles : le tuteur ne sert qu'aux hauts
+export const giantCares = sp => Object.keys(GIANT_CARES).filter(k => !GIANT_CARES[k].tall || giantGroup(sp).tall);
 
 // les signes : ce qu'on voit, ce qu'il a, le bon geste et celui qui aggrave les choses
 export const GIANT_SIGNS = {
@@ -142,6 +175,7 @@ export const GIANT_SIGNS = {
     limaces: { see: 'Feuilles trouées', has: 'Des limaces le mangent', good: 'main', bad: 'repos' },
     tiges: { see: 'Tiges emmêlées', has: 'Trop de feuilles', good: 'tailler', bad: 'repos' },
     courbe: { see: 'Légume qui s’arrondit (les longs)', has: 'Il se courbe', good: 'paille', bad: 'repos' },
+    vent: { see: 'Tige qui penche (les hauts)', has: 'Le vent le couche', good: 'tuteur', bad: 'repos' },
 };
 export const GIANT_CARES = {
     eau: { name: 'Arroser au pied', icon: ['ui', 'can'] },
@@ -151,6 +185,7 @@ export const GIANT_CARES = {
     main: { name: 'Ôter les limaces', icon: ['ui', 'limace'] },
     tailler: { name: 'Tailler deux tiges', icon: ['ui', 'secateur'] },
     repos: { name: 'Le laisser au repos', icon: ['ui', 'lune'] },
+    tuteur: { name: 'Poser un tuteur', icon: ['ui', 'tuteur'], cost: { wood: 2 }, tall: true },
 };
 
 export const GIANT_TEMPERS = {
