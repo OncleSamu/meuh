@@ -12,6 +12,7 @@ import { MEAD } from '../data/abbey.js';
 import { APIARY } from '../data/apiary.js';
 import { FISH } from '../data/meta.js';
 import { NATURE } from '../data/nature.js';
+import { SEASONS, DAYS_PER_SEASON } from '../data/world.js';
 const LAND_PROJECT = { island: 'ferry', oasis: 'oasisWell', nord: 'northStove', asie: 'asiaSluice' };
 
 // lu directement dans l'état (pas d'import des autres systèmes : goals.js est chargé par player.js)
@@ -38,12 +39,26 @@ const owns = type => state.machines.some(m => m.type === type);
 // 1.105 : on descend dans les ingrédients des ingrédients, et on écarte aussi ce qui ne pousse qu'en serre quand il n'y a pas de serre
 // (avant : « préparer une glace à la vanille » pouvait attendre une serre que rien n'annonçait)
 const hasGreenhouse = () => !!(state.greenhouse && state.greenhouse.plots && state.greenhouse.plots.length);
+const fishSeasons = k => (FISH[k] && FISH[k].when && FISH[k].when.seasons) || null;
+const seasonNow = () => (state.challenge === 'winter' ? 'hiver' : SEASONS[Math.floor((state.day - 1) / DAYS_PER_SEASON) % 4].id);
+// une recette qui attend un poisson hors saison, sans de quoi la faire en stock
+const outOfSeason = (id, n = 1, depth = 0) =>
+    !!RECIPES[id] &&
+    depth < 4 &&
+    Object.entries(RECIPES[id].ing).some(([k, q]) => {
+        const miss = q * n - (state.inventory[k] || 0);
+        if (miss <= 0) return false;
+        const s = fishSeasons(k);
+        return s ? !s.includes(seasonNow()) : outOfSeason(k, miss, depth + 1);
+    });
+const cooking = id => state.machines.some(m => m.queue.includes(id) || (m.out && m.out[id] > 0));
 function canGet(k, depth = 0) {
     const d = ITEMS[k];
     if (!d || d.type === 'gem') return false;
     // un poisson : seulement s'il se pêche couramment depuis la berge ou les roseaux (pas un esturgeon « très rare, au ponton, avec un vif »)
+    // 1.219 : ni un poisson qui ne mord qu'à certaines saisons (la truite des niveaux 13 et 14 pouvait faire attendre une heure)
     if (d.type === 'fish')
-        return state.level >= NATURE.pond.lvl && !!FISH[k] && FISH[k].odds >= 10 && (FISH[k].spots || []).some(sp => sp === 'bank' || sp === 'reeds');
+        return !fishSeasons(k) && state.level >= NATURE.pond.lvl && !!FISH[k] && FISH[k].odds >= 10 && (FISH[k].spots || []).some(sp => sp === 'bank' || sp === 'reeds');
     const r = RECIPES[k];
     if (r) return lvOk(r, r.lvl) && (depth >= 3 || Object.keys(r.ing).every(x => canGet(x, depth + 1)));
     return reachable(d) && (!d.ghOnly || hasGreenhouse());
@@ -159,6 +174,14 @@ export function levelGoals() {
     // niveau 100 : une partie d'avant la 1.214 (liste vide), ou une étoile de plus depuis la dernière récompense
     if (state.level >= MAX_LEVEL && (!L.list.length || (L.claimed !== undefined && (state.renown || 0) > L.claimed)))
         state.lvGoals = { lvl: state.level, list: makeGoals(state.level, L.list) };
+    // 1.219 : une partie d'avant, arrêtée sur un poisson hors saison : un autre objectif du niveau le remplace
+    if (state.level < MAX_LEVEL) {
+        const stuck = L.list.findIndex(g => g.kind === 'make' && !goalDone(g) && !cooking(g.id) && outOfSeason(g.id, g.n));
+        if (stuck >= 0) {
+            const other = makeGoals(state.level).find(g => !L.list.some(x => x.kind === g.kind && x.id === g.id));
+            L.list.splice(stuck, 1, ...(other ? [other] : L.list.length > 1 ? [] : setBases([{ kind: 'orders', n: 2 }])));
+        }
+    }
     return state.lvGoals.list;
 }
 // niveau 100 : la récompense est-elle prise (on attend l'étoile suivante), ou prête ?

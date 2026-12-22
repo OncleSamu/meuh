@@ -86,6 +86,15 @@ export const MASTERY_EXTRA_NAMES = ['platine', 'diamant'];
 export const MASTERY_EXTRA_REWARD = [300, 500]; // × le prix de vente
 export const MASTERY_EXTRA_FLOOR = [0.25, 0.4, 0.55]; // plancher de la demande, par rang
 
+// 1.219 : la fournée de nuit (Atelier | Production)
+export const NIGHT_BATCH = {
+    lvl: 10,
+    extraEvery: 4, // un lot offert tous les quatre
+    lengths: [
+        { hours: 4, lots: 6 },
+        { hours: 8, lots: 12 },
+    ],
+};
 export const HOUSE = [
     {
         name: 'La vieille maison',

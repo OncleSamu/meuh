@@ -26,7 +26,8 @@ import { ensureQuests, truckTick, balloonTick, checkQuestReady } from './orders.
 import { ensureStall, stallTick, neighborTick, neighborsReady } from './stall.js';
 import { scheduleFind, decoTool, eggTick, wellTick, honeyTick, crowTick, dogTick } from './farmlife.js';
 import { projectDone, storyOk, syncStory, chapterDone } from './story.js';
-import { newDay, weatherTick, season, weather } from './world.js';
+import { newDay, weatherTick, season, weather, rollWeather, seasonOfDay } from './world.js';
+import { nbReady } from './nightbatch.js';
 import { marketTick } from './market.js';
 import { syncEvent, eventActive, eventIcon } from './events.js';
 import { speedMult, checkLevel, getXpReq, checkNewAchievements, migrateLevels14, migrateLevels60, migrateLevels64, migrateLevels80, migrateLevels100 } from './player.js';
@@ -41,7 +42,7 @@ import { caveOpen, caveTick, auctionTick, caveCareCount, caveOrderTick, millTick
 import { ensureChateau, visitorTick } from './chateau.js';
 import { tip } from './tips.js';
 import { trimDayEarn, syncBook } from './book.js';
-import { ensureOrchard, orchardTick, orchardOffline } from './orchard.js';
+import { ensureOrchard, orchardTick, orchardOffline, restTrees } from './orchard.js';
 import { pickerTick, pickerAfterOffline } from './orchardplus.js';
 import { lifeTick, lifeAfterOffline } from './orchardlife.js';
 import { ensurePastures } from './pastures.js';
@@ -467,6 +468,7 @@ export function offlineProgress() {
     // les imprévus attendent votre retour
     if (state.incident && state.incident.until) state.incident.until += elapsed * 1000;
     crops += ghOffline(elapsed);
+    restTrees(true);
     const orch = orchardOffline(elapsed);
     pickerAfterOffline();
     lifeAfterOffline();
@@ -476,6 +478,7 @@ export function offlineProgress() {
     const oas = oasisOffline(elapsed);
     const nor = nordOffline(elapsed);
     const asi = asieOffline(elapsed);
+    restTrees(false);
     mineSyncEnergy();
     champiTick();
     // le commis et le puits travaillent pendant votre absence
@@ -523,6 +526,8 @@ export function offlineProgress() {
     // le calendrier avance de tous les jours écoulés ; seule la météo du dernier jour est tirée
     if (days > 0) {
         state.day += days - 1;
+        // 1.219 : le temps annoncé au départ ne vaut plus après plusieurs jours (il neigeait en été au retour)
+        if (days > 1) state.nextWeather = rollWeather(seasonOfDay(state.day + 1).id);
         newDay(true);
     }
     state.gameTimeMinutes = totalMin % 1440;
@@ -568,6 +573,7 @@ export function offlineProgress() {
     add(orch.dead, ['item', 'wood'], `${orch.dead} arbre${s(orch.dead)} mort${s(orch.dead)} de vieillesse au verger`);
     add(pasture.products, ['item', 'egg'], `${pasture.products} produit${s(pasture.products)} à ramasser au pâturage`);
     add(artisan, ['machine', 'bakery'], `${artisan} produit${s(artisan)} terminé${s(artisan)} à l’atelier`);
+    add(nbReady(), ['ui', 'lantern'], 'La fournée de nuit est prête');
     if (planBefore) {
         const pi = planInfo(planBefore);
         if (pi) {

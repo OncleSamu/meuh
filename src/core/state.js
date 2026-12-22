@@ -73,6 +73,7 @@ export function newState() {
         nmarket: null, // 1.26 : le marché des voisines (étals, demandes d'achat, fidélité)
         haras: null, // 1.23 : les grandes écuries (niveau, fiches des chevaux logés)
         machines: [],
+        nbatch: null, // 1.219 : la fournée de nuit (recette, lots, heure de fin)
         quests: [],
         upgrades: { speed: 0, price: 0, yield: 0, feeder: 0, seeder: 0, harvester: 0, plan: 0 },
         tools: { axe: 0, pick: 0 },

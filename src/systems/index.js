@@ -27,6 +27,7 @@ export * from './coat.js';
 export * from './stud.js';
 export * from './companions.js';
 export * from './nmarket.js';
+export * from './nightbatch.js';
 export * from './neighbordish.js';
 export * from './neighborspecial.js';
 export * from './home.js';

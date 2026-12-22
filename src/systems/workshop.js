@@ -128,6 +128,18 @@ const takeFor = (m, id) => {
     return vid ? { q: takeIngredients(id, { [cepFruit(id)]: vid }), vid } : { q: takeIngredients(id), vid: null };
 };
 
+// 1.219 : la fournée de nuit prend ses lots et les rend comme une machine
+export function takeLot(m, id) {
+    const t = takeFor(m, id);
+    clampAllQuality();
+    pushJob(m, id, t.q, t.vid);
+}
+export function finishLots(m, extra = 0) {
+    const id = m.queue[0];
+    while (m.queue.length) finishJob(m, 0);
+    m.out[id] += extra;
+}
+
 // Production en boucle : la machine relance sa dernière recette tant qu'il y a les ingrédients
 export function loopRefill(m) {
     if (!m.loop || !m.last || m.queue.length >= machineSlots(m.type)) return false;
@@ -413,8 +425,8 @@ export function cancelQueued(i, k) {
     return true;
 }
 
-export function collectMachine(i, at, quiet) {
-    const m = state.machines[i];
+export const collectMachine = (i, at, quiet) => collectFrom(state.machines[i], at, quiet);
+export function collectFrom(m, at, quiet) {
     if (!m || !outCount(m)) return 0;
     // la nourriture du moulin ne va pas dans la grange
     if (Object.keys(m.out).some(id => m.out[id] && inBarn(id)) && barnBlocked()) return 0;

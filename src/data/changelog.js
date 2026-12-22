@@ -1,6 +1,20 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.219",
+  "title": "La fournée de nuit",
+  "date": "22 décembre 2026",
+  "items": [
+   "Fournée de nuit, dès le niveau 10 : en haut de l’atelier, lancez jusqu’à 12 lots d’une recette pour 4 h ou 8 h. Elle cuit à part, même jeu fermé, et un lot est offert tous les 4 lots.",
+   "Verger : pendant votre absence, les arbres donnent leurs fruits sans vieillir. Une nuit loin de la ferme ne les fait plus mourir.",
+   "Cadeau du jour : plus de pièces quand le niveau monte, et une surprise chaque jour. Cartes MeuhCG, graines de saison, bulbes de safran, greffon rare et décoration.",
+   "Niveaux 13 et 14 : l’objectif ne demande plus de truite, qui ne mord qu’au printemps et en automne. Si vous étiez bloqué, il change tout seul.",
+   "« Y aller » ne fait plus quitter le jeu quand plusieurs fenêtres sont ouvertes.",
+   "Au retour d’une longue absence, la météo est celle de la saison : il ne neige plus en été.",
+   "L’atelier réagit plus vite à la première ouverture."
+  ]
+ },
+ {
   "v": "1.218",
   "title": "La main à la pâte",
   "date": "22 décembre 2026",

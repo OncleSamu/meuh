@@ -203,6 +203,7 @@ export const tcgSub = () => {
 };
 
 // ---- Booster gratuit quotidien & Défi du jour ----
+export const tcgGivePacks = n => (ensureTcg().freePacks += n);
 export function tcgClaimDaily() {
     const T = ensureTcg();
     if (!tcgDailyReady()) return false;
