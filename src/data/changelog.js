@@ -1,6 +1,14 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.233",
+  "title": "Des panneaux qui s’ouvrent d’un seul geste",
+  "date": "22 décembre 2026",
+  "items": [
+   "Les panneaux (ateliers, graines, arbres, menu) attendent que leurs dessins soient prêts avant de monter."
+  ]
+ },
+ {
   "v": "1.232",
   "title": "Un jeu plus fluide sur téléphone",
   "date": "22 décembre 2026",

@@ -49,9 +49,24 @@ export function openSheet(name, opts = {}) {
     if (def.open) def.open(opts);
     syncHistory();
     if (replace) el.classList.add('in', 'swap');
-    else requestAnimationFrame(() => el.classList.add('in'));
     render();
+    if (!replace) slideIn(el);
     emit('sfx', 'click');
+}
+
+// 1.233 : le tiroir monte une fois prêt. Il partait avant que ses dessins soient chargés et avant d'avoir été affiché
+// une première fois sous l'écran : sur téléphone, il pouvait apparaître, disparaître, puis monter.
+const READY_MAX = 150;
+function slideIn(el) {
+    const waiting = [...el.querySelectorAll('img')].filter(i => !i.complete).map(i => i.decode().catch(() => {}));
+    const go = () =>
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+                if (!el.classList.contains('out')) el.classList.add('in');
+            }),
+        );
+    if (!waiting.length) return go();
+    Promise.race([Promise.all(waiting), new Promise(r => setTimeout(r, READY_MAX))]).then(go);
 }
 
 function dismissSheetEntry(s) {

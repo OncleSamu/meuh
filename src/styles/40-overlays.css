@@ -38,6 +38,12 @@
     box-shadow: 0 -8px 30px rgba(30, 18, 8, 0.35);
     transform: translateY(105%);
     transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+    /* 1.233 : le tiroir garde son calque du début à la fin, sans être redessiné quand il s'arrête */
+    will-change: transform;
+}
+/* la carte agrandie couvre tout l'écran, pas seulement le tiroir */
+.sheet:has(.tcg-zoom-back) {
+    will-change: auto;
 }
 .sheet-wrap.in .sheet {
     transform: none;
