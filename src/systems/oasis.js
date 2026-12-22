@@ -32,6 +32,7 @@ import { sellPrice } from './market.js';
 import { isAdult } from './animals.js';
 import { lv80 } from '../data/lv80.js';
 import { ecoLvl } from '../core/state.js';
+import { ambOn } from './lantern.js';
 
 const COIN = ['ui', 'coin'];
 const DROP = ['ui', 'drop'];
@@ -561,7 +562,7 @@ export function caravanSend(at) {
         .slice(0, CARAVAN.camels)
         .map(a => a.uid);
     camels.forEach(uid => (state.animals.find(a => a.uid === uid).trip = true));
-    c.out = { load: c.load, value: caravanValue(), back: now() + CARAVAN.time, camels };
+    c.out = { load: c.load, value: caravanValue(), back: now() + CARAVAN.time * (ambOn('epices') ? 0.9 : 1), camels };
     c.load = {};
     sfx('buy');
     burst(at, 'sparkle', 10);

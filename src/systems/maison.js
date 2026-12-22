@@ -21,12 +21,14 @@ import { addRenom } from './renom.js';
 import { myBeers, beerStock, beerPrice, takeBeerForVault } from './brewery.js';
 import { lotValue } from './cave.js';
 import { myPerfumes, perfumeStock, perfumePrice, ensurePerfume } from './perfume.js';
+import { myCandles, candleStock, candlePrice, takeCandle } from './candles.js';
 import { myConfs, confStock, confPrice, ensureConf } from './confiserie.js';
 import { myEpiceries, epicerieStock, epiceriePrice, takeEpicerieUnitsForUse } from './epicerie.js';
 import { myFromages, fromageStock, fromagePrice, takeFromageUnitsForUse } from './fromagerie.js';
 import { myDomWines, domWineStock, domWinePrice, takeDomWineUnitsForUse } from './domwine.js';
 import { myPatisseries, patStock, patPrice, takePatUnitsForUse } from './patisserie.js';
 import { ecoLvl } from '../core/state.js';
+import { giftScent } from './lantern.js';
 
 const M = () => state.maison;
 export const maisonOpen = () => campBuilt();
@@ -340,7 +342,7 @@ export function giftPaquet(vid, uid, at) {
     const cof = M() && M().stock.find(x => x.uid === uid);
     const v = state.villagers[vid];
     if (!cof || !v || v.giftDay === state.day) return false;
-    const pts = pkGiftPts(vid, cof);
+    const pts = pkGiftPts(vid, cof) + giftScent();
     M().stock = M().stock.filter(x => x !== cof);
     v.giftDay = state.day;
     if (cof.items.includes(LOVES[vid])) v.love = true;
@@ -519,6 +521,22 @@ export function prestigePerfs() {
             });
         }
     }
+    // 1.236 : une bougie, seule dans la boîte de luxe
+    for (const c of myCandles()) {
+        if (candleStock(c.id) > 0) {
+            out.push({
+                ref: 'cdl:' + c.id,
+                id: c.id,
+                name: c.name,
+                sub: `Senteurs · ${candleStock(c.id)} en stock`,
+                val: candlePrice(c.id),
+                kind: 'candle',
+                family: c.layers[0].fam,
+                stars: c.stars || 1,
+                icon: ['ui', 'senteurs'],
+            });
+        }
+    }
     for (const c of myEpiceries()) {
         if (epicerieStock(c.id) > 0) {
             out.push({
@@ -611,6 +629,8 @@ export function craftPrestigeBox(at) {
         const P = ensurePerfume();
         if ((P.stock[pv.p.id] || 0) < 1) return null;
         P.stock[pv.p.id]--;
+    } else if (pv.p.ref.startsWith('cdl:')) {
+        if (!takeCandle(pv.p.id, 1)) return null;
     } else if (pv.p.ref.startsWith('ep:')) {
         if (!takeEpicerieUnitsForUse(pv.p.id, 1)) return null;
     } else if (pv.p.ref.startsWith('fm:')) {

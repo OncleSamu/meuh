@@ -10,6 +10,7 @@ import { NIGHT, WISHES } from '../data/night.js';
 import { isNight, hour, season } from './world.js';
 import { earn, addXp, spend } from './player.js';
 import { storyOk } from './story.js';
+import { ambOn } from './lantern.js';
 
 export function ensureNight() {
     const N = (state.night = state.night || {});
@@ -59,7 +60,7 @@ export function nightTick() {
     // les lucioles (printemps et été)
     const before = N.flies.length;
     N.flies = N.flies.filter(f => f.until > t);
-    if (fliesSeason() && state.settings.fireflies !== false && N.flies.length < NIGHT.flyMax && Math.random() < 1 / NIGHT.flyEvery)
+    if (fliesSeason() && state.settings.fireflies !== false && N.flies.length < NIGHT.flyMax * (ambOn('nuit') ? 2 : 1) && Math.random() < (ambOn('nuit') ? 2 : 1) / NIGHT.flyEvery)
         N.flies.push({ id: N.uid++, x: 6 + Math.random() * 82, y: 8 + Math.random() * 78, until: t + NIGHT.flyLife });
     if (N.flies.length !== before) changed = true;
     // l'étoile filante

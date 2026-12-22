@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.236",
+  "title": "Senteurs : des bougies et une lanterne au champ",
+  "date": "22 décembre 2026",
+  "items": [
+   "L’atelier des parfums s’appelle maintenant Senteurs (Atelier › Créations). En haut, choisissez « Parfum » ou « Bougie ».",
+   "Une bougie se compose en cinq étapes : le moule, les couches, leur parfum, la cire et la mèche. Versez chaque couche quand la précédente a pris.",
+   "Une lanterne est accrochée à la clôture du champ. La bougie que vous y allumez aide toute la ferme, même jeu fermé : chaque couche a son effet, selon sa famille.",
+   "12 ambiances sont à découvrir : trois familles dans le bon ordre, pour un effet de plus. Récompenses à 3, 7 et 12 ambiances.",
+   "Les bougies se vendent, s’offrent aux villageois, se livrent sur commande et se glissent dans les boîtes de luxe. Avec un parfum de la même famille, elles forment un coffret vendu 20 % plus cher."
+  ]
+ },
+ {
   "v": "1.235",
   "title": "Un arbre à trois fruits",
   "date": "22 décembre 2026",

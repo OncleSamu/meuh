@@ -157,12 +157,19 @@ export function todoList() {
     }
     if (G.perfumeOpen() && state.perfume) {
         const pr = G.perfumeReadyCount();
-        if (pr) push('machines/perfume#compose', ['ui', 'perfume'], `${pr} parfum${s(pr)} à mettre en flacon`, pr);
+        if (pr) push('machines/perfume#flacons', ['ui', 'perfume'], `${pr} parfum${s(pr)} à mettre en flacon`, pr);
         const pc = G.perfumeCareCount();
-        if (pc) push('machines/perfume#compose', ['ui', 'perfume'], `${pc} macération${s(pc)} à soigner`, pc);
+        if (pc) push('machines/perfume#flacons', ['ui', 'perfume'], `${pc} macération${s(pc)} à soigner`, pc);
         const po = G.perfumeOrdersReady();
         if (po) push('machines/perfume#salon', ['ui', 'perfume'], `${po} commande${s(po)} de parfum à livrer`, po);
         if (G.organClaimable()) push('machines/perfume#organ', ['ui', 'perfume'], 'Récompense de l’Orgue du Parfumeur', 1);
+        const cu = G.mouldsReady();
+        if (cu) push('machines/perfume#candles', ['ui', 'bougie'], `${cu} moule${s(cu)} à démouler`, cu);
+        const cp = G.mouldsToPour();
+        if (cp) push('machines/perfume#candles', ['ui', 'bougie'], `${cp} couche${s(cp)} de bougie à verser`, cp);
+        const co = G.candleOrdersReady();
+        if (co) push('machines/perfume#salon', ['ui', 'bougie'], `${co} commande${s(co)} de bougie à livrer`, co);
+        if (G.ambTierReady()) push('machines/perfume#organ', ['ui', 'bougie'], 'Récompense des ambiances', 1);
     }
     if (G.confOpen() && state.confiserie) {
         const cr = G.confReadyCount();

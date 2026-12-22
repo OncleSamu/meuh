@@ -165,7 +165,7 @@ function prestigeTab() {
         summary +
         slotBox('drink', '1. Cuvée (Brasserie ou Cave)', ['ui', 'beer'], pv.d, pv.drinks) +
         slotBox('conf', '2. Confiserie ou Douceur', ['ui', 'confiserie'], pv.c, pv.confs) +
-        slotBox('perf', '3. Parfum ou Épicerie fine', ['ui', 'perfume'], pv.p, pv.perfs) +
+        slotBox('perf', '3. Parfum, bougie ou Épicerie fine', ['ui', 'perfume'], pv.p, pv.perfs) +
         catalog
     );
 }

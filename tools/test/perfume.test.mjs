@@ -230,8 +230,8 @@ test('1.143 : gestes de soin au choix, valeur non cumulée, ruban unique, signat
     assert.ok(state.income.perfume > 0);
     const stats = G.statsData();
     assert.ok(
-        stats.sources.some(([label, val]) => label === 'Parfumerie' && val > 0),
-        'Parfumerie dans origine des pièces',
+        stats.sources.some(([label, val]) => label === 'Senteurs' && val > 0),
+        'Senteurs dans origine des pièces',
     );
     const pfPage = G.BOOK.find(p => p.id === 'perfumes');
     assert.ok(pfPage, 'page Parfums dans le Livre de la ferme');
@@ -374,7 +374,7 @@ test('UI et documentation en jeu (1.146) : actions, onglet, barre des niveaux, g
     }
     const creaSrc = readFileSync(new URL('../../src/ui/views/creations.js', import.meta.url), 'utf8');
     assert.ok(appSrc.includes("['creations', 'Créations'"), 'onglet Créations enregistré dans Atelier');
-    assert.ok(creaSrc.includes("id: 'perfume'") && creaSrc.includes("name: 'Parfums'"), 'Parfums enregistré dans Atelier › Créations');
+    assert.ok(creaSrc.includes("id: 'perfume'") && creaSrc.includes("name: 'Senteurs'"), 'Senteurs enregistré dans Atelier › Créations');
     assert.ok(appSrc.includes("'machines/perfume': 'perfume'"), 'aide contextuelle branchée');
 
     const ver = readFileSync(new URL('../../VERSION', import.meta.url), 'utf8').trim();
@@ -382,8 +382,8 @@ test('UI et documentation en jeu (1.146) : actions, onglet, barre des niveaux, g
     const { GUIDE_PAGES } = await import('../../src/data/guide.js');
     assert.equal(CHANGELOG[0].v, ver);
     assert.ok(
-        G.unlocksAt(PERFUME_LVL).some(u => /Atelier du Parfumeur/.test(u.name)),
-        'Atelier du Parfumeur dans la barre des niveaux (54)',
+        G.unlocksAt(PERFUME_LVL).some(u => /les Senteurs/.test(u.name)),
+        'Les Senteurs dans la barre des niveaux (54)',
     );
     assert.ok(GUIDE_PAGES.some(p => p.id === 'perfume'), 'page guide perfume présente');
     assert.equal(PERFUME_CLASSICS.length, 11);

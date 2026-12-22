@@ -40,6 +40,7 @@ import { addRenom } from './renom.js';
 import { domLvl, domStepSum, workFx } from './estate.js';
 import { presentVillagers } from './home.js';
 import { plainRanks, QK } from './genetics.js';
+import { ambOn } from './lantern.js';
 
 const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -665,7 +666,7 @@ export function patPrice(cid) {
     if (!c) return 0;
     const q = patQual(cid);
     const careMult = c.cared ? 1.25 : 1.0;
-    return Math.round(c.unitPrice * QUALITY[q].mult * careMult * patDemandMult(cid));
+    return Math.round(c.unitPrice * QUALITY[q].mult * careMult * patDemandMult(cid) * (ambOn('gouter') ? 1.05 : 1));
 }
 
 export function takePatUnitsForUse(cid, n = 1) {

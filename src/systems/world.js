@@ -6,6 +6,7 @@ import { SEASONS, DAYS_PER_SEASON, WEATHER, WEATHER_ODDS } from '../data/world.j
 import { rank } from './player.js';
 import { themeCropMult } from './port.js';
 import { hasRod, stormTick } from './farmlife.js';
+import { ambOn, ambShare } from './lantern.js';
 
 export const seasonOfDay = d => (state.challenge === 'winter' ? SEASONS[3] : SEASONS[Math.floor((d - 1) / DAYS_PER_SEASON) % 4]);
 export const season = () => seasonOfDay(state.day);
@@ -35,7 +36,7 @@ export function cropRate(id) {
     let f;
     if (d.type === 'tree')
         f = 1; // 1.13 : la saison de l'espèce joue (treeSeasonMult, systems/orchard.js)
-    else f = isInSeason(id) ? 1.3 : sid === 'hiver' ? 0.6 : 1;
+    else f = isInSeason(id) ? 1.3 : sid === 'hiver' ? 0.6 + 0.2 * ambShare('gel') : 1; // 1.236 : Premier gel
     return f * weather().crop * (1 + rank('green') * 0.05) * themeCropMult(id);
 }
 
@@ -80,7 +81,7 @@ export function weatherTick(visible = true) {
         });
     if (w.dries)
         state.grid.forEach(p => {
-            if (p.isUnlocked && p.itemId && !p.isReady && p.isWatered && ITEMS[p.itemId].type === 'crop' && Math.random() < 1 / 150) {
+            if (p.isUnlocked && p.itemId && !p.isReady && p.isWatered && ITEMS[p.itemId].type === 'crop' && Math.random() < (ambOn('pluie') ? 1 / 300 : 1 / 150)) {
                 p.isWatered = false;
                 changed = true;
             }

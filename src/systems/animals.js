@@ -40,6 +40,7 @@ import { kidFx } from './family.js';
 import { pastureHoney, addHoney } from './honey.js';
 import { comiceAnimalMult, comiceQualityBoost, withComiceCache } from './comice.js';
 import { showHorseAnimalMult, showHorseQualityBoost } from './showfx.js';
+import { scentMult, ambOn } from './lantern.js';
 
 export const maxFood = () => MAX_FOOD + rank('trough') * 2 + troughBonus();
 export const isAdult = a => a.adult !== false;
@@ -55,6 +56,7 @@ export const animalMult = a =>
     nordBeastMult(a) *
     asieBeastMult(a) *
     kidFx('animals') * // 1.124 : un enfant de la famille aide aux bêtes
+    scentMult('boreal') * // 1.236 : la bougie de la lanterne
     comiceAnimalMult(a) * // 1.179 : bête primée, aura de championne, Palmarès et Foin d'or
     showHorseAnimalMult(a); // 1.180 : cheval titré et Palmarès hippique
 export const animalTime = a => ANIMALS[a.type].time / (speedMult() * animalMult(a) * masterySpeed(ANIMALS[a.type].prodId));
@@ -299,7 +301,7 @@ export function petAnimal(i, at) {
     const a = state.animals[i];
     if (!a || a.petDay === state.day || a.love >= 5) return false;
     a.petDay = state.day;
-    a.love++;
+    a.love = Math.min(5, a.love + (ambOn('sieste') ? 2 : 1)); // 1.236 : Sieste au pré
     state.stats.pets++;
     sfx(a.type);
     sfx('pop');

@@ -9,6 +9,7 @@ import { hasCost, payCost } from './home.js';
 import { addXp, speedMult } from './player.js';
 import { collect } from './book.js';
 import { museumBonus, museumAddSpecimen } from './museum.js';
+import { scentFx, scentMult } from './lantern.js';
 
 // l'état de la nature (1.11) : profondeur de la mine, équipement, charbonnière, ouvriers, carnet, défi de Gaspard
 export function ensureNat() {
@@ -187,10 +188,10 @@ export function hitSlot(kind, k, at) {
     let xp = kind === 'forest' ? 4 : 6;
     if (kind === 'forest') {
         const sp = SPECIES[sl.sp] || SPECIES.oak;
-        const natBonus = Math.random() < museumBonus('nature') ? 1 : 0;
+        const natBonus = (Math.random() < museumBonus('nature') ? 1 : 0) + (Math.random() < scentFx('boise') / 100 ? 1 : 0);
         give('wood', stoneQty + (sp.wood || 0) + natBonus, at);
         const [id, p, a, b] = sp.extra;
-        if (Math.random() < p + (sl.big ? 0.2 : 0)) give(id, a + Math.floor(Math.random() * (b - a + 1)), at, '', -48, 150);
+        if (Math.random() < p * scentMult('boise') + (sl.big ? 0.2 : 0)) give(id, a + Math.floor(Math.random() * (b - a + 1)), at, '', -48, 150);
         state.nat.lastSpecies = sl.sp;
         // la cueillette de saison
         const list = FORAGE.by[season().id];
@@ -211,7 +212,7 @@ export function hitSlot(kind, k, at) {
     } else {
         const d = depthNow(),
             ore = sl.ore || 'stone';
-        const natBonus = Math.random() < museumBonus('nature') ? 1 : 0;
+        const natBonus = (Math.random() < museumBonus('nature') ? 1 : 0) + (Math.random() < scentFx('boise') / 100 ? 1 : 0);
         if (ore === 'stone') give('stone', stoneQty + natBonus, at);
         else {
             // un minerai se garde plus rare que la pierre
@@ -221,7 +222,7 @@ export function hitSlot(kind, k, at) {
             xp += 3;
         }
         // une pierre précieuse : une veine en donne toujours une
-        const gemBoost = 1 + museumBonus('mineDrop');
+        const gemBoost = (1 + museumBonus('mineDrop')) * scentMult('boise');
         if (sl.gem || Math.random() < ((sl.big ? 0.4 : 0.11) + 0.04 * skill('gemEye')) * gemBoost) {
             const g = pick(d.gems);
             give(g, 1 + (sl.gem ? skill('prospector') : 0), at, 'gold', -56, 250);

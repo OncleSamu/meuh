@@ -77,6 +77,8 @@ import { familyTick } from './family.js';
 import { herdbookTick } from './herdbook.js';
 import { planTick, planInfo } from './plan.js';
 import { perfumeTick, perfumeOffline } from './perfume.js';
+import { candleTick, candleOffline, lampTick } from './candles.js';
+import { lampSpan, lampSpanEnd } from './lantern.js';
 import { confTick, confOffline } from './confiserie.js';
 import { epicerieTick, epicerieOffline } from './epicerie.js';
 import { fromagerieTick, fromagerieOffline } from './fromagerie.js';
@@ -375,6 +377,7 @@ function tickDeliveries() {
     if (geneticsTick()) changed = true;
     if (brewTick()) changed = true;
     if (perfumeTick()) changed = true;
+    if (candleTick()) changed = true;
     if (confTick()) changed = true;
     if (epicerieTick()) changed = true;
     if (fromagerieTick()) changed = true;
@@ -459,6 +462,8 @@ export function offlineProgress() {
     if (elapsed < 60) return null;
     const sm = speedMult();
     let crops = 0;
+    // 1.236 : la bougie de la lanterne a brûlé pendant l'absence : ses effets comptent pour leur part du temps
+    lampSpan(now() - elapsed * 1000, now());
 
     honeyTick(elapsed);
     growTick(elapsed, true);
@@ -503,6 +508,7 @@ export function offlineProgress() {
     const brews = brewOffline();
     const brewReady = brewOfflineReady();
     const perfumes = perfumeOffline();
+    const candlesReady = candleOffline(elapsed);
     const confs = confOffline();
     const epiceries = epicerieOffline();
     const fromages = fromagerieOffline();
@@ -534,6 +540,8 @@ export function offlineProgress() {
     }
     state.gameTimeMinutes = totalMin % 1440;
     marketTick(elapsed);
+    lampSpanEnd();
+    lampTick();
 
     // ce qui attend au village (train, montgolfière, marchand, fête, commandes)
     truckTick();
@@ -586,6 +594,7 @@ export function offlineProgress() {
     add(brews, ['ui', 'beer'], `${brews} tournée${s(brews)} de brasserie mise${s(brews)} en bouteille`);
     add(brewReady, ['ui', 'vat'], `${brewReady} cuve${s(brewReady)} de brasserie prête${s(brewReady)} à mettre en bouteille`);
     add(perfumes, ['ui', 'perfume'], `${perfumes} macération${s(perfumes)} de parfum prête${s(perfumes)} à mettre en flacon`);
+    add(candlesReady, ['ui', 'senteurs'], `${candlesReady} moule${s(candlesReady)} de bougies à démouler`);
     add(confs, ['ui', 'confiserie'], `${confs} chaudron${s(confs)} de confiserie prêt${s(confs)} à récolter`);
     add(epiceries, ['ui', 'epicerie'], `${epiceries} ${epiceries > 1 ? 'bocaux' : 'bocal'} d’épicerie prêt${s(epiceries)} à récolter`);
     add(fromages, ['ui', 'fromagerie'], `${fromages} claie${s(fromages)} de fromagerie prête${s(fromages)} à récolter`);

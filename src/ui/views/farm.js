@@ -25,6 +25,7 @@ import { tabEl } from '../app.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { compCard } from './companions.js';
 import { METIERS } from '../../data/metiers.js';
+import { LANTERN, renderLantern, setupLantern } from './lantern.js';
 
 const plotEls = [],
     plotSig = [];
@@ -332,7 +333,7 @@ function eventBanner() {
     return `<button class="event-banner" data-act="go" data-path="village/orders#event">${ico(G.eventIcon(e.season))}<span>${EVENTS[e.season].name}</span><small>${timer(until)}</small>${ready ? `<span class="dot">${ready}</span>` : ''}</button>`;
 }
 
-const FIELD = `<div class="field"><div class="fence"></div>
+const FIELD = `<div class="field"><div class="fence"></div>${LANTERN}
     <div id="dog" class="dog" hidden data-anchor="dog"><div class="bubble"></div><div class="dog-body"></div><div class="dog-name"></div></div>
     <div id="plots" class="plots"></div><div class="field-night"></div><div id="flies" class="flies"></div></div>`;
 const GH_BOX = `<div class="glasshouse"><div id="gh-grid" class="plots gh"></div></div>`;
@@ -358,6 +359,7 @@ export function renderFarm(el) {
     renderPlots();
     renderGreenhouse();
     renderDog();
+    renderLantern();
 }
 defineView('farm/field', renderFarm);
 
@@ -458,6 +460,7 @@ function askPlot(i) {
 }
 
 export function setupFarm() {
+    setupLantern();
     actions({
         plot: (el, d) => G.doPlotAction(+d.i, d.a, el),
         waterAll: el => G.waterAll(el),

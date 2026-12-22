@@ -32,6 +32,7 @@ import { slotsOf, pickTree, treeStage, groundFull, advanceTree } from './orchard
 import { compSpeed, plotFx, compHarvest, NORD_BASE } from './companions.js';
 import { hasCost, payCost } from './home.js';
 import { ecoLvl } from '../core/state.js';
+import { ambOn } from './lantern.js';
 
 const COIN = ['ui', 'coin'];
 const FLAME = ['ui', 'noChaleur'];
@@ -565,7 +566,7 @@ export function sledSend(at) {
         .slice(0, SLED.reindeer)
         .map(a => a.uid);
     team.forEach(uid => (state.animals.find(a => a.uid === uid).trip = true));
-    c.out = { load: c.load, value: sledValue(), back: now() + SLED.time, team };
+    c.out = { load: c.load, value: sledValue(), back: now() + SLED.time * (ambOn('epices') ? 0.9 : 1), team };
     c.load = {};
     sfx('buy');
     burst(at, 'sparkle', 10);

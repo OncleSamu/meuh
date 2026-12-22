@@ -19,6 +19,7 @@ import { rollRare } from './barn.js';
 import { owlHere } from './night.js';
 import { NIGHT } from '../data/night.js';
 import { talentFx } from './friends.js';
+import { ambOn } from './lantern.js';
 
 export function scheduleIncident() {
     state.nextIncident = now() + INCIDENT_GAP[0] + Math.random() * (INCIDENT_GAP[1] - INCIDENT_GAP[0]);
@@ -53,11 +54,12 @@ export function startIncident(force) {
     const adults = state.animals.filter(a => isAdult(a) && !a.sick && !(animalRobust(a) && Math.random() < 0.7) && !animalPestGuard(a));
     // le corbeau ne vient que si vous êtes au champ (il faut le chasser en 15 secondes)
     const crowSpots = growing.filter(([p, i]) => !nearDeco(i, 'birdhouse') && !(p.v && varPestGuard(p.v)));
-    const scared = (state.grid.some(p => p.deco === 'scarecrow') && Math.random() < 0.75) || (owlHere() && Math.random() < NIGHT.owlScare);
+    const clean = ambOn('menage'); // 1.236 : Grand ménage, ni pucerons ni corbeaux
+    const scared = clean || (state.grid.some(p => p.deco === 'scarecrow') && Math.random() < 0.75) || (owlHere() && Math.random() < NIGHT.owlScare);
     const kinds = [];
     if (farmShown() && crowSpots.length && !scared) kinds.push('crow', 'crow');
     if (state.level >= INCIDENT_LVL) {
-        if (growing.length) kinds.push('aphids');
+        if (growing.length && !clean) kinds.push('aphids');
         if (adults.length) kinds.push('sick');
         if (questPool().length >= 2) kinds.push('express', 'express');
     }

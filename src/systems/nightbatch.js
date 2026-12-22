@@ -7,10 +7,12 @@ import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { NIGHT_BATCH } from '../data/progress.js';
 import { hasMachine, recipeUnlocked, baseRecipeTime, canCook, takeLot, finishLots, collectFrom } from './workshop.js';
+import { ambOn } from './lantern.js';
 
 export const nbOpen = () => state.level >= NIGHT_BATCH.lvl;
 export const nbReady = () => !!state.nbatch && now() >= state.nbatch.until;
-export const nbExtra = n => Math.floor(n / NIGHT_BATCH.extraEvery);
+// 1.236 : Veillée d'hiver, un lot offert de plus si la bougie brûle au lancement
+export const nbExtra = n => Math.floor(n / NIGHT_BATCH.extraEvery) + (state.nbatch ? state.nbatch.bonus || 0 : ambOn('veillee') ? 1 : 0);
 const NOT_HERE = new Set(['counter', 'emballerie']);
 export const nbRecipes = () =>
     Object.values(RECIPES).filter(r => !NOT_HERE.has(r.machine) && !r.fete && !r.holiday && hasMachine(r.machine) && recipeUnlocked(r.id));
@@ -32,9 +34,10 @@ export function nbStart(id, k) {
         sfx('error');
         return false;
     }
+    const bonus = ambOn('veillee') ? 1 : 0;
     const m = { type: r.machine, queue: [], out: {}, progress: 0 };
     for (let j = 0; j < n && canCook(id); j++) takeLot(m, id);
-    state.nbatch = { id, n, m, start: now(), until: now() + d.hours * 3600000 };
+    state.nbatch = { id, n, m, bonus, start: now(), until: now() + d.hours * 3600000 };
     sfx('machine');
     buzz(12);
     toast(`Fournée de nuit lancée : ${ITEMS[id].name}, ${n} lot${n > 1 ? 's' : ''}`, ['item', id]);

@@ -542,7 +542,7 @@ export function statsData() {
         ['Cave et enchères', inc.cave || 0],
         // 1.75.2
         ['Brasserie', inc.brew || 0],
-        ['Parfumerie', inc.perfume || 0],
+        ['Senteurs', inc.perfume || 0],
         ['Confiserie', inc.confiserie || 0],
         ['Comice agricole', inc.comice || 0],
         ['Comptoir', inc.counter || 0],
@@ -603,6 +603,8 @@ export function statsData() {
                 ['Commandes de bière', n('beerOrders'), ['ui', 'beer']],
                 ['Commandes de parfum', n('perfumeOrders'), ['ui', 'perfume']],
                 ['Parfums offerts', n('perfumeGifts'), ['ui', 'perfume']],
+                ['Bougies coulées', n('candles'), ['ui', 'bougie']],
+                ['Bougies allumées', n('candlesLit'), ['ui', 'bougie']],
                 ['Commandes gourmandes', n('confOrders'), ['ui', 'confiserie']],
                 ['Confiseries offertes', n('confGifts'), ['ui', 'confiserie']],
                 ['Boissons servies', n('drinks'), ['ui', 'beer']],

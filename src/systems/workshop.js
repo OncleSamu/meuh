@@ -29,6 +29,7 @@ import { cupHas } from './cup.js';
 import { talentSpeed } from './friends.js';
 import { kidFx } from './family.js';
 import { tip } from './tips.js';
+import { scentMult } from './lantern.js';
 
 // les machines de cuisine (le compteur « plats cuisinés »)
 export const COOKING = ['kitchen', 'stove', 'deli', 'fishmonger'];
@@ -65,7 +66,7 @@ export const baseRecipeTime = id =>
         (speedMult() * machineBoost(RECIPES[id].machine) * masterySpeed(id) * (1 + 0.05 * skill('quickHands')) * talentSpeed(RECIPES[id].machine) * kidFx('workshop'))) *
     mTimeMult(RECIPES[id].machine);
 // durée réelle sur la machine, avec son caractère
-export const recipeTime = id => baseRecipeTime(id) * charTimeMult(RECIPES[id].machine);
+export const recipeTime = id => (baseRecipeTime(id) * charTimeMult(RECIPES[id].machine)) / scentMult('hesperide');
 export const machinePct = m => (m.queue.length ? Math.min(1, m.progress / recipeTime(m.queue[0])) : 0);
 export const machinePct2 = m => (m.lane2 && m.queue.length > 1 ? Math.min(1, (m.progress2 || 0) / recipeTime(m.queue[1])) : 0);
 export const machineLeft = m => (m.queue.length ? Math.max(0, recipeTime(m.queue[0]) - m.progress) : 0);

@@ -31,12 +31,13 @@ import { metierPrice } from './metier.js';
 import { planReserve } from './plan.js';
 import { cargoHere } from './cargo.js';
 import { armandHere, armandSlots, armandOrder, armandDealt, armandOff, armandInfo } from './armand.js';
+import { ambShare } from './lantern.js';
 
 const COIN = ['ui', 'coin'];
 
 // ---------------- les prix ----------------
 // 1.106 : le renom du domaine (trains pleins, cave, brasserie) relève tous les prix du grossiste
-export const marketMult = () => Math.max(BALANCE.marketEnd, BALANCE.marketStart - BALANCE.marketSlope * (scaleLvl() - 1)) * renomMult() * kidFx('market'); // 1.124 : un enfant aide au marché
+export const marketMult = () => Math.max(BALANCE.marketEnd, BALANCE.marketStart - BALANCE.marketSlope * (scaleLvl() - 1)) * renomMult() * kidFx('market') * (1 + 0.03 * ambShare('marche')); // 1.124 : un enfant aide au marché
 // 1.61 : « Fait maison » : les produits de l'atelier se vendent plus cher
 // 1.70 : le talent de l'ami (les produits de sa machine se vendent plus cher)
 export const craftMult = id =>
