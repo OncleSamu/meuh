@@ -1,0 +1,884 @@
+/* 1.221 : MeuhCG, cartes et pochettes redessinées. Le cadre dit la rareté, le bandeau du nom dit la famille,
+   et les reflets restent derrière le dessin et les textes. */
+
+/* ==================== LA CARTE ==================== */
+.tcg-card {
+    --rim1: #d3a26d;
+    --rim2: #a87245;
+    --rim3: rgba(255, 244, 220, 0.5);
+    --shade: #6f4527;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 6px;
+    border: 2.5px solid #3a2618;
+    border-radius: 13px;
+    background: linear-gradient(165deg, var(--rim1), var(--rim2));
+    box-shadow:
+        0 3px 0 var(--shade),
+        inset 0 0 0 1.5px var(--rim3);
+    color: #3a2618;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 0.14s ease;
+}
+.tcg-card.rar-U {
+    --rim1: #a5d97f;
+    --rim2: #5fa548;
+    --shade: #356b2b;
+}
+.tcg-card.rar-R {
+    --rim1: #93c9f5;
+    --rim2: #4585cf;
+    --shade: #275188;
+}
+.tcg-card.rar-F {
+    --rim1: #cfaef5;
+    --rim2: #8a57cf;
+    --shade: #533085;
+}
+.tcg-card.rar-L {
+    --rim1: #ffe27a;
+    --rim2: #e39c1c;
+    --rim3: rgba(255, 252, 226, 0.85);
+    --shade: #93600f;
+}
+.tcg-card.rar-S {
+    --rim3: rgba(255, 255, 255, 0.8);
+    --shade: #8a3566;
+    background: linear-gradient(140deg, #ff9ecb, #ffdf7d 30%, #8fe3cb 54%, #93bdff 76%, #d3a2ff);
+}
+
+/* Reflets : sur le cadre et sur le décor, jamais par-dessus le dessin ou le texte */
+.tcg-holo,
+.tcg-art-foil,
+.tcg-glare,
+.tcg-sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+.tcg-holo,
+.tcg-art-foil,
+.tcg-glare {
+    display: none;
+}
+.tcg-card.rar-R .tcg-holo,
+.tcg-card.rar-F .tcg-holo,
+.tcg-card.rar-L .tcg-holo,
+.tcg-card.rar-S .tcg-holo,
+.tcg-card.var-reverse .tcg-holo,
+.tcg-card.var-gold .tcg-holo {
+    display: block;
+    background: linear-gradient(var(--ang, 118deg), transparent 30%, rgba(255, 255, 255, 0.6) 46%, rgba(255, 255, 255, 0.15) 54%, transparent 68%);
+}
+.tcg-card.rar-F .tcg-art-foil,
+.tcg-card.rar-L .tcg-art-foil {
+    display: block;
+    z-index: 1;
+    border-radius: inherit;
+    background: repeating-linear-gradient(var(--ang, 118deg), rgba(255, 255, 255, 0.42) 0 7px, rgba(190, 150, 255, 0.3) 7px 14px, rgba(140, 225, 255, 0.3) 14px 21px, transparent 21px 40px);
+}
+.tcg-card.rar-L .tcg-art-foil {
+    background: repeating-conic-gradient(from calc(var(--ang, 118deg) - 118deg) at 50% 60%, rgba(255, 236, 150, 0.5) 0 12deg, transparent 12deg 30deg);
+}
+.tcg-card.var-sketch .tcg-art-foil,
+.tcg-card.var-reverse .tcg-art-foil {
+    display: none;
+}
+.tcg-sparks > i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    background: #fff;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    opacity: 0.85;
+}
+.tcg-sparks.gold > i {
+    background: #fff3b8;
+}
+.tcg-card.big .tcg-sparks > i {
+    width: 16px;
+    height: 16px;
+    animation: tcg-star-twinkle 2.4s ease-in-out var(--d, 0s) infinite;
+}
+
+/* Ligne du haut : la famille à gauche, le coût et la gemme de rareté à droite */
+.tcg-top {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3px;
+}
+.tcg-top-l,
+.tcg-top-r {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+}
+.tcg-fam,
+.tcg-cost,
+.tcg-rar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 21px;
+    border: 1.5px solid #3a2618;
+    border-radius: 99px;
+    background: #fff6e2;
+    color: #3a2618;
+    font-size: 0.72rem;
+    font-weight: 900;
+    font-style: normal;
+    line-height: 1;
+    white-space: nowrap;
+}
+.tcg-fam {
+    width: 21px;
+    flex: none;
+    background: var(--fbg1, #fff6e2);
+}
+.tcg-fam .tcg-ico.xs {
+    width: 15px;
+    height: 15px;
+    vertical-align: 0;
+}
+.tcg-cost {
+    gap: 1px;
+    padding: 0 5px;
+}
+.tcg-cost .tcg-ico.xs {
+    width: 12px;
+    height: 12px;
+    vertical-align: 0;
+}
+.tcg-rar {
+    gap: 4px;
+    min-width: 21px;
+    padding: 0 2px;
+}
+.tcg-gem {
+    width: 15px;
+    height: 15px;
+    display: block;
+    flex: none;
+}
+
+/* La fenêtre : décor plein, dessin en grand */
+.tcg-art {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    width: 100%;
+    height: 86px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #3a2618;
+    border-radius: 9px;
+}
+.tcg-art-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 7px;
+    overflow: hidden;
+}
+.tcg-art-bg > svg,
+.tc2-fullart-bg > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.tcg-art-spr {
+    position: relative;
+    z-index: 2;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tcg-art-spr > img,
+.tcg-art-spr > svg,
+.tcg-art-spr > .gl {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+/* Holo, Légendaire et cartes très jouées : le dessin déborde un peu du cadre */
+.tcg-card.is-break .tcg-art-spr {
+    width: 76px;
+    height: 76px;
+}
+.tcg-var-pill,
+.tc2-mast-pip {
+    position: absolute;
+    bottom: 3px;
+    z-index: 3;
+    padding: 1px 6px;
+    border: 1.5px solid #3a2618;
+    border-radius: 99px;
+    background: #fff6e2;
+    color: #3a2618;
+    font-size: 0.68rem;
+    font-weight: 900;
+    font-style: normal;
+    line-height: 1.2;
+}
+.tcg-var-pill {
+    left: 3px;
+}
+.tcg-var-pill.v-reverse {
+    background: var(--fbg1, #fff6e2);
+}
+.tcg-var-pill.v-sketch {
+    background: #f3dfb8;
+}
+.tcg-var-pill.v-fullart {
+    background: #cdeef5;
+}
+.tcg-var-pill.v-gold {
+    background: #ffd95c;
+}
+.tc2-mast-pip {
+    right: 3px;
+    background: #ffd95c;
+}
+
+/* Le cartouche : le nom sur la couleur de la famille, les trois valeurs dessous */
+.tcg-foot-glass {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #3a2618;
+    border-radius: 9px;
+    background: #fffaf0;
+    overflow: hidden;
+}
+.tcg-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.3em;
+    padding: 2px 4px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #3a2618;
+}
+.tcg-foot-glass > .tcg-name {
+    background: var(--fbg1, #f6efe4);
+    border-bottom: 1.5px solid #3a2618;
+}
+.tcg-stats {
+    display: flex;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 3px;
+    font-size: 0.76rem;
+    font-weight: 900;
+}
+.tcg-st {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 3px;
+    border-radius: 6px;
+}
+.tcg-st .tcg-ico.xs {
+    width: 15px;
+    height: 15px;
+    vertical-align: 0;
+}
+.tcg-st.hi {
+    background: #ffe07a;
+    box-shadow: 0 0 0 1.5px #3a2618;
+}
+.tcg-foot-glass > .tcg-hand-tags,
+.tcg-foot-glass > .tcg-pow-mini {
+    margin: 0 4px 4px;
+}
+
+/* Étiquettes posées sur la carte */
+.tcg-new,
+.tcg-qty,
+.tcg-pin {
+    position: absolute;
+    z-index: 5;
+    top: 33px;
+    border: 1.5px solid #3a2618;
+    border-radius: 99px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    line-height: 1.25;
+}
+.tcg-new {
+    left: 10px;
+    padding: 1px 7px;
+    background: #e05252;
+    color: #fff;
+}
+.tcg-new.is-var {
+    background: #8a57cf;
+}
+.tcg-qty {
+    right: 10px;
+    padding: 1px 6px;
+    background: #3a2618;
+    color: #fff6e2;
+}
+.tcg-pin {
+    left: 10px;
+    width: 21px;
+    height: 21px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    background: #fff6e2;
+}
+.tcg-pin .tcg-ico.xs {
+    width: 14px;
+    height: 14px;
+    vertical-align: 0;
+}
+.tcg-card.mast-4 {
+    outline: 2px solid #ffd95c;
+    outline-offset: 1px;
+}
+
+/* Pleine image : le décor prend toute la carte */
+.tc2-fullart-bg {
+    position: absolute;
+    inset: 4px;
+    z-index: 0;
+    border: 2px solid #3a2618;
+    border-radius: 9px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.tcg-card.is-fullart .tcg-top {
+    padding: 4px 4px 0;
+    box-sizing: border-box;
+}
+.tcg-card.is-fullart .tcg-art {
+    height: 86px;
+    border-color: transparent;
+}
+.tcg-card.is-fullart .tcg-art-spr {
+    width: 84px;
+    height: 84px;
+}
+.tcg-card.is-fullart .tcg-foot-glass {
+    width: calc(100% - 8px);
+    margin-bottom: 4px;
+}
+.tcg-card.is-fullart .tcg-new,
+.tcg-card.is-fullart .tcg-qty,
+.tcg-card.is-fullart .tcg-pin {
+    top: 38px;
+}
+
+/* ==================== LES ÉDITIONS ==================== */
+/* Inversée : le corps prend la couleur de la famille, l'image reste mate */
+.tcg-card.var-reverse {
+    --shade: color-mix(in srgb, var(--fc) 70%, #3a2618);
+    background:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0 4px, transparent 4px 11px),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.24) 0 4px, transparent 4px 11px),
+        linear-gradient(150deg, var(--fbg1), var(--fbg2));
+}
+.tcg-card.var-reverse .tcg-stats {
+    background: color-mix(in srgb, var(--fbg1) 45%, #fffaf0);
+}
+/* Croquis : une page du carnet d'Odette */
+.tcg-card.var-sketch {
+    --shade: #8a6238;
+    --rim3: rgba(92, 58, 29, 0.45);
+    background:
+        repeating-linear-gradient(180deg, transparent 0 9px, rgba(112, 76, 40, 0.16) 9px 10.5px),
+        #ecd6ab;
+}
+.tcg-card.var-sketch .tcg-art,
+.tcg-card.var-sketch .tcg-foot-glass {
+    border-style: dashed;
+}
+.tcg-card.var-sketch .tcg-art-bg,
+.tcg-card.var-sketch .tc2-fullart-bg {
+    filter: sepia(0.92) saturate(0.95) contrast(0.85) brightness(1.02);
+    opacity: 0.72;
+}
+.tcg-card.var-sketch .tcg-art-spr {
+    filter: sepia(0.72) saturate(1.05);
+}
+.tcg-card.var-sketch .tcg-art,
+.tcg-card.var-sketch .tcg-foot-glass,
+.tcg-card.var-sketch .tcg-foot-glass > .tcg-name {
+    background: #f8e9c8;
+}
+.tcg-card.var-sketch .tcg-foot-glass > .tcg-name {
+    border-bottom-style: dashed;
+    font-style: italic;
+}
+/* Or gravé : bois noir, filets d'or */
+.tcg-card.var-gold {
+    --shade: #120b06;
+    --rim3: #f0bd3f;
+    background: linear-gradient(160deg, #4a3522, #20150d);
+}
+.tcg-card.var-gold .tcg-art,
+.tcg-card.var-gold .tcg-foot-glass {
+    border-color: #f0bd3f;
+}
+.tcg-card.var-gold .tcg-art-bg {
+    filter: sepia(1) saturate(1.9) hue-rotate(-14deg) brightness(0.66);
+}
+.tcg-card.var-gold .tcg-foot-glass {
+    background: #2b1d12;
+}
+.tcg-card.var-gold .tcg-foot-glass > .tcg-name {
+    background: linear-gradient(180deg, #ffe27a, #eeb233);
+    border-bottom-color: #f0bd3f;
+}
+.tcg-card.var-gold .tcg-stats,
+.tcg-card.var-gold .tcg-flavor,
+.tcg-card.var-gold .tcg-meta {
+    color: #ffeebd;
+}
+.tcg-card.var-gold .tcg-st.hi {
+    color: #3a2618;
+}
+
+/* ==================== CARTE À FORGER ==================== */
+.tcg-card.locked {
+    --rim3: transparent;
+    --shade: rgba(58, 38, 24, 0.22);
+    background: #eadbc0;
+    border-style: dashed;
+    border-color: #a98a66;
+    cursor: default;
+}
+.tcg-card.locked:active {
+    transform: none;
+}
+.tcg-card.locked .tcg-fam,
+.tcg-card.locked .tcg-cost,
+.tcg-card.locked .tcg-rar {
+    border-color: #a98a66;
+    background: #f6ecd8;
+}
+.tcg-card.locked .tcg-art {
+    height: 74px;
+    border: 0;
+    background: rgba(58, 38, 24, 0.08);
+}
+.tcg-card.locked .tcg-art-spr {
+    width: 60px;
+    height: 60px;
+    filter: brightness(0);
+    opacity: 0.24;
+}
+.tcg-lock-num {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #7b5f45;
+}
+.tcg-craft-btn {
+    width: 100%;
+    min-height: 30px;
+    padding: 3px 4px;
+    border: 2px solid #a98a66;
+    border-radius: 9px;
+    background: #f6ecd8;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #7b5f45;
+    cursor: not-allowed;
+}
+
+/* ==================== GRANDE CARTE ==================== */
+.tcg-card.big {
+    width: 246px;
+    padding: 9px;
+    gap: 7px;
+    border-width: 3px;
+    border-radius: 18px;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.12s ease-out;
+    box-shadow:
+        0 5px 0 var(--shade),
+        0 16px 30px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 2px var(--rim3);
+}
+.tcg-card.big .tcg-fam,
+.tcg-card.big .tcg-cost,
+.tcg-card.big .tcg-rar {
+    width: auto;
+    height: 25px;
+    gap: 3px;
+    padding: 0 7px;
+    font-size: 0.74rem;
+}
+.tcg-card.big .tcg-fam {
+    padding-left: 4px;
+}
+.tcg-card.big .tcg-fam .tcg-ico.xs {
+    width: 18px;
+    height: 18px;
+}
+.tcg-card.big .tcg-art {
+    height: 142px;
+    border-width: 2.5px;
+    border-radius: 12px;
+}
+.tcg-card.big .tcg-art-bg {
+    border-radius: 9px;
+}
+.tcg-card.big .tcg-art-spr {
+    width: 112px;
+    height: 112px;
+}
+.tcg-card.big.is-break .tcg-art-spr {
+    width: 126px;
+    height: 126px;
+}
+.tcg-card.big .tcg-var-pill,
+.tcg-card.big .tc2-mast-pip {
+    bottom: 5px;
+    padding: 2px 9px;
+    font-size: 0.72rem;
+}
+.tcg-card.big .tcg-var-pill {
+    left: 5px;
+}
+.tcg-card.big .tc2-mast-pip {
+    right: 5px;
+}
+.tcg-card.big .tcg-foot-glass {
+    border-width: 2.5px;
+    border-radius: 12px;
+}
+.tcg-card.big .tcg-name {
+    min-height: 0;
+    padding: 6px 8px;
+    font-size: 1.02rem;
+}
+.tcg-card.big .tcg-stats {
+    padding: 5px 4px;
+    font-size: 0.94rem;
+}
+.tcg-card.big .tcg-st .tcg-ico.xs {
+    width: 20px;
+    height: 20px;
+}
+.tcg-card.big .tcg-new {
+    top: 46px;
+    left: 16px;
+    padding: 2px 10px;
+    font-size: 0.72rem;
+}
+.tcg-card.big.is-fullart .tcg-art {
+    height: 150px;
+}
+.tcg-card.big.is-fullart .tcg-art-spr {
+    width: 140px;
+    height: 140px;
+}
+.tcg-card.big.is-fullart .tc2-fullart-bg {
+    inset: 6px;
+    border-radius: 13px;
+    border-width: 2.5px;
+}
+.tc2-clash-box,
+.tcg-card.big .tcg-pow-box {
+    display: block;
+    width: auto;
+    margin: 0 7px 5px;
+    padding: 5px 7px;
+    border: 1.5px solid rgba(58, 38, 24, 0.3);
+    border-radius: 8px;
+    background: rgba(58, 38, 24, 0.06);
+    color: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+}
+.tc2-clash-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.tc2-clash-box > span {
+    flex: 1;
+    min-width: 0;
+}
+.tcg-card.big .tcg-flavor {
+    padding: 1px 10px 3px;
+    font-size: 0.72rem;
+}
+.tcg-card.big .tcg-meta {
+    padding: 0 6px 6px;
+    font-size: 0.68rem;
+}
+.tcg-card.var-gold .tc2-clash-box,
+.tcg-card.var-gold .tcg-pow-box {
+    border-color: rgba(240, 189, 63, 0.5);
+    background: rgba(240, 189, 63, 0.1);
+    color: #ffeebd;
+}
+
+/* ==================== POCHETTES ==================== */
+.tcg-pouch {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 120 / 164;
+}
+.tcg-pouch > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.tcg-pouch-scene {
+    position: absolute;
+    left: 13%;
+    right: 13%;
+    top: 29.5%;
+    bottom: 24.5%;
+    box-sizing: border-box;
+    border: 2.5px solid #3a2618;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.tcg-pouch-scene > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.tcg-pouch-hero,
+.tcg-pouch-side {
+    position: absolute;
+}
+.tcg-pouch-hero {
+    left: 19%;
+    width: 62%;
+    top: 29.5%;
+}
+.tcg-pouch-side {
+    width: 30%;
+    top: 56%;
+}
+.tcg-pouch-side.s0 {
+    left: 7%;
+    transform: rotate(-10deg);
+}
+.tcg-pouch-side.s1 {
+    right: 7%;
+    transform: rotate(10deg);
+}
+.tcg-pouch-hero > img,
+.tcg-pouch-side > img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.tcg-pouch.mini .tcg-pouch-scene {
+    left: 14%;
+    right: 14%;
+    top: 21%;
+    bottom: 19%;
+    border-width: 1.5px;
+    border-radius: 6px;
+}
+.tcg-pouch.mini .tcg-pouch-hero {
+    left: 11%;
+    width: 78%;
+    top: 24%;
+}
+.tcg-pack-mini {
+    width: 62px;
+    flex: none;
+    margin: -3px 0;
+    transform: rotate(-3deg);
+}
+.tcg-foil-pack {
+    position: relative;
+    display: block;
+    width: 214px;
+    margin: 4px auto 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    filter: drop-shadow(0 6px 0 rgba(58, 38, 24, 0.2));
+    animation: tcg-float 2.2s ease-in-out infinite;
+}
+.tcg-foil-pack:active {
+    transform: scale(0.97);
+}
+.tcg-foil-pack.god-hint {
+    filter: drop-shadow(0 0 12px rgba(255, 201, 58, 0.9));
+}
+.tcg-pack-cta {
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+}
+.tcg-tear-strip {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 12.8%;
+    height: 0;
+    border-top: 2px dashed #fffaf0;
+    pointer-events: none;
+}
+.tcg-tear-prog {
+    position: absolute;
+    left: 0;
+    top: -4px;
+    width: var(--tear, 0%);
+    height: 5px;
+    border-radius: 99px;
+    background: #fffaf0;
+}
+.tcg-tear-knob {
+    position: absolute;
+    left: var(--tear, 0%);
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 2.5px solid #3a2618;
+    background: #ffd95c;
+    transform: translateX(-50%);
+}
+/* La première carte sort de la pochette ouverte */
+.tcg-unpack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.tcg-unpack-front {
+    position: relative;
+    z-index: 2;
+    width: 208px;
+    margin-top: -114px;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 0 rgba(58, 38, 24, 0.2));
+}
+
+/* ==================== DOS DE CARTES ==================== */
+.tcg-back {
+    position: relative;
+    aspect-ratio: 5 / 7;
+    padding: 0;
+    border: 2.5px solid #3a2618;
+    border-radius: 12px;
+    background: #a5673a;
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.14s ease;
+}
+.tcg-back-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.tcg-back.tc2-big-back {
+    width: 168px;
+    border-width: 3px;
+    border-radius: 15px;
+}
+.tcg-back-tag {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    padding: 2px 9px;
+    border: 1.5px solid #3a2618;
+    border-radius: 99px;
+    background: #ffd95c;
+    color: #3a2618;
+    font-size: 0.7rem;
+    font-weight: 900;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+.tcg-back-swatch {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 56px;
+    box-sizing: border-box;
+    border: 2px solid #3a2618;
+    border-radius: 7px;
+    overflow: hidden;
+}
+.tcg-back-chip small {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+}
+
+/* ==================== TAILLES ==================== */
+.tcg-grid > .tcg-card {
+    contain-intrinsic-size: 160px 190px;
+}
+@media (min-width: 421px) {
+    .tcg-grid .tcg-name,
+    .tcg-hand .tcg-name {
+        font-size: 0.72rem;
+    }
+}
+@media (max-width: 519px) {
+    .tcg-wonder-cards .tcg-card,
+    .tcg-reveal-grid .tcg-card {
+        padding: 5px;
+    }
+    .tcg-wonder-cards .tcg-stats,
+    .tcg-reveal-grid .tcg-stats {
+        padding: 3px 0;
+        font-size: 0.7rem;
+    }
+    .tcg-wonder-cards .tcg-st,
+    .tcg-reveal-grid .tcg-st {
+        padding: 0;
+        gap: 1px;
+    }
+}

@@ -149,10 +149,6 @@ html.dark .fm-pick.on small {
     width: auto;
     margin: 0;
 }
-.tcg-pack-card.flat .tcg-pack-mini {
-    width: 46px;
-    height: 60px;
-}
 .tcg-pack-card.flat .tc2-chase-row {
     flex-wrap: nowrap;
     gap: 4px;

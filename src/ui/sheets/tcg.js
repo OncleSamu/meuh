@@ -22,6 +22,7 @@ import {
 } from '../../data/tcg.js';
 import { TCG_CLASH_DECK_SIZE, TCG_MASTERY_TIERS, tcgCardClashStats, tcgSeriesChaseCards } from '../../data/tcg-clash.js';
 import { tcgCardBackdrop } from '../../art/tcg-bg.js';
+import { TCG_POUCH, tcgBackArt, tcgGem, tcgPouchScene, tcgPouchSvg } from '../../art/tcg-pack.js';
 import { actions, esc, QUIET } from '../dom.js';
 import { refresh, ui } from '../app.js';
 import { art, artImg, ico } from '../icons.js';
@@ -83,6 +84,17 @@ function cardSpriteHtml(c) {
     return genWrap(raw, g, 'tcg-gen');
 }
 
+/** La pochette d'une série : le papier, son décor, la vedette et ses deux compagnons. */
+function pouchHtml(sid, opts = {}) {
+    const s = TCG_SERIES[sid] || TCG_SERIES.vallee;
+    const side = opts.mini ? [] : (TCG_POUCH[sid] || TCG_POUCH.vallee).side;
+    return `<span class="tcg-pouch${opts.mini ? ' mini' : ''}">${tcgPouchSvg(s, opts)}
+        <span class="tcg-pouch-scene">${tcgPouchScene(sid)}</span>
+        ${side.map((x, i) => `<span class="tcg-pouch-side s${i}">${artImg(x[0], x[1])}</span>`).join('')}
+        <span class="tcg-pouch-hero">${artImg(s.icon[0], s.icon[1])}</span>
+    </span>`;
+}
+
 function renderCardHtml(c, opts = {}) {
     const r = TCG_RARITIES[c.rarity];
     const fam = TCG_FAMILIES[c.family];
@@ -136,18 +148,18 @@ function renderCardHtml(c, opts = {}) {
         ${sparks}
         <span class="tcg-top">
             <span class="tcg-top-l">
-                <i class="tcg-fam" title="${fam.name} · ${fam.power}">${ti(fam.icon, 'tcg-ico xs')}</i>
-                ${vInfo.short ? `<i class="tcg-var-pill v-${variant}" title="Édition ${vInfo.name}">${vInfo.short}</i>` : ''}
-                ${mastery.level > 0 ? `<i class="tc2-mast-pip" title="Maîtrise Niv.${mastery.level}">M${mastery.level}</i>` : ''}
+                <i class="tcg-fam" title="${fam.name} · ${fam.power}">${ti(fam.icon, 'tcg-ico xs')}${opts.big ? fam.name : ''}</i>
             </span>
             <span class="tcg-top-r">
                 <i class="tcg-cost" title="Coût de deck : ${r.cost} étoile${r.cost > 1 ? 's' : ''}">${r.cost}${ti(['ui', 'star'], 'tcg-ico xs')}</i>
-                <i class="tcg-rar">${r.short}</i>
+                <i class="tcg-rar" title="${r.name}">${tcgGem(c.rarity)}${opts.big ? r.name : ''}</i>
             </span>
         </span>
         <span class="tcg-art">
-            ${isFullArt ? '' : `<span class="tcg-art-bg">${tcgCardBackdrop(c)}</span>`}
+            ${isFullArt ? '' : `<span class="tcg-art-bg">${tcgCardBackdrop(c)}</span><span class="tcg-art-foil"></span>`}
             <span class="tcg-art-spr">${cardSpriteHtml(c)}</span>
+            ${vInfo.short ? `<i class="tcg-var-pill v-${variant}" title="Édition ${vInfo.name}">${opts.big ? vInfo.name : vInfo.short}</i>` : ''}
+            ${mastery.level > 0 ? `<i class="tc2-mast-pip" title="Maîtrise Niv.${mastery.level}">M${mastery.level}</i>` : ''}
         </span>
         <span class="tcg-foot-glass">
             <span class="tcg-name">${esc(c.name)}</span>
@@ -185,16 +197,11 @@ function renderPackOpening(T) {
     if (!p.torn) {
         return `<div class="tcg-stage${p.godPack ? ' is-god' : ''}">
             <div class="tcg-stage-title">${esc(s.name)}</div>
-            <button type="button" class="tcg-foil-pack${p.godPack ? ' god-hint' : ''}" data-act="tcgTear" style="--pc1:${s.col};--pc2:${s.col2}">
-                <span class="tcg-pack-crimp top"></span>
+            <button type="button" class="tcg-foil-pack${p.godPack ? ' god-hint' : ''}" data-act="tcgTear" aria-label="Déchirer la pochette ${esc(s.short)}">
+                ${pouchHtml(p.seriesId)}
                 <span class="tcg-tear-strip" aria-hidden="true"><i class="tcg-tear-prog"></i><em class="tcg-tear-knob"></em></span>
-                <span class="tcg-pack-shine"></span>
-                <span class="tcg-pack-brand">MEUH<span>CG</span></span>
-                <span class="tcg-pack-art">${art(s.icon[0], s.icon[1])}</span>
-                <span class="tcg-pack-label">${esc(s.short)}</span>
-                <span class="tcg-pack-cta">${ti(['ui', 'sparkle'], 'tcg-ico xs')} Glissez ou touchez pour déchirer</span>
-                <span class="tcg-pack-crimp bot"></span>
             </button>
+            <div class="tcg-pack-cta">Glissez ou touchez pour déchirer</div>
             <div class="tcg-stage-actions">
                 <button type="button" class="btn sm" data-act="tcgRevealAll">Tout révéler d’un coup</button>
             </div>
@@ -260,10 +267,14 @@ function renderPackOpening(T) {
             </div>`;
         } else {
             centerHtml = `<div class="tc2-stack-focus">
-                <button type="button" class="tcg-back tc2-big-back back-${backId} glow-${nextRar}${nextVar !== 'std' ? ` var-glow-${nextVar}` : ''}" data-act="tcgReveal" data-i="${nextIdx}" aria-label="Retourner la carte ${nextIdx + 1}">
-                    <span class="tcg-back-shine"></span>
-                    <span class="tcg-back-in"><b>MEUH<small>CG</small></b><i>1/5</i><small>Touchez pour retourner</small>${nextVar !== 'std' ? `<span class="tcg-back-tag">${esc(TCG_VARIANTS[nextVar].short)}</span>` : ''}</span>
-                </button>
+                <div class="tcg-unpack">
+                    <button type="button" class="tcg-back tc2-big-back back-${backId} glow-${nextRar}${nextVar !== 'std' ? ` var-glow-${nextVar}` : ''}" data-act="tcgReveal" data-i="${nextIdx}" aria-label="Retourner la carte ${nextIdx + 1}">
+                        ${tcgBackArt(backId)}<span class="tcg-back-shine"></span>
+                        ${nextVar !== 'std' ? `<span class="tcg-back-tag">${esc(TCG_VARIANTS[nextVar].name)}</span>` : ''}
+                    </button>
+                    <span class="tcg-unpack-front" aria-hidden="true">${pouchHtml(p.seriesId, { open: true })}</span>
+                </div>
+                <div class="tcg-pack-cta">Touchez la carte pour la retourner</div>
             </div>`;
         }
 
@@ -312,8 +323,7 @@ function renderWonderStage(T) {
             const c = TCG_CARD_BY_ID[raw.id];
             if (!picked) {
                 return `<button type="button" class="tcg-back back-${backId} tcg-wonder-shuffle" style="--si:${slotIdx}" data-act="tcgWonderPick" data-i="${slotIdx}" aria-label="Piocher la carte ${slotIdx + 1}">
-                    <span class="tcg-back-shine"></span>
-                    <span class="tcg-back-in"><b>MEUH<small>CG</small></b><i>?</i></span>
+                    ${tcgBackArt(backId)}<span class="tcg-back-shine"></span>
                 </button>`;
             }
             const isWin = slotIdx === wp.pickedIdx;
@@ -404,10 +414,7 @@ function renderBoostersTab(T) {
             })
             .join('');
         return `<div class="tcg-pack-card flat" title="${esc(s.desc)}" style="--pc1:${s.col};--pc2:${s.col2}">
-            <div class="tcg-pack-mini">
-                <span class="tcg-pack-shine"></span>
-                ${art(s.icon[0], s.icon[1])}
-            </div>
+            <div class="tcg-pack-mini">${pouchHtml(sid, { mini: true })}</div>
             <div class="tcg-pack-info">
                 <div class="tcg-pack-name">${esc(s.name)}</div>
                 <div class="tcg-prog-row"><div class="tcg-prog"><i style="width:${pct}%"></i></div><span>${prog.have}/${prog.total}</span></div>
@@ -425,7 +432,7 @@ function renderBoostersTab(T) {
         const ok = unlockedBacks.has(b.id);
         const on = activeBack === b.id;
         return `<button type="button" class="tcg-back-chip${on ? ' on' : ''}${ok ? '' : ' locked'}" data-act="tcgSetBack" data-b="${b.id}" ${ok ? '' : 'disabled'} title="${esc(b.desc)}">
-            <span class="tcg-back-swatch back-${b.id}"></span>
+            <span class="tcg-back-swatch">${tcgBackArt(b.id, true)}</span>
             <span><b>${esc(b.name)}</b><small>${on ? 'Actif' : ok ? 'Choisir' : b.needCups ? `${b.needCards} c. / ${b.needCups} coupes` : `${b.needCards} cartes`}</small></span>
         </button>`;
     }).join('');
@@ -830,8 +837,8 @@ function renderBinderList(T) {
                   const r = TCG_RARITIES[c.rarity];
                   const canCraft = T.dust >= r.craft;
                   return `<div class="tcg-card locked rar-${c.rarity}" style="--rc:${r.col}">
-                      <span class="tcg-top"><i class="tcg-fam">${ti(TCG_FAMILIES[c.family].icon, 'tcg-ico xs')}</i><span class="tcg-top-r"><i class="tcg-cost">${r.cost}${ti(['ui', 'star'], 'tcg-ico xs')}</i><i class="tcg-rar">${r.short}</i></span></span>
-                      <span class="tcg-lock-num">#${String(c.num).padStart(3, '0')}</span>
+                      <span class="tcg-top"><i class="tcg-fam">${ti(TCG_FAMILIES[c.family].icon, 'tcg-ico xs')}</i><span class="tcg-lock-num">n° ${c.num}</span><span class="tcg-top-r"><i class="tcg-cost">${r.cost}${ti(['ui', 'star'], 'tcg-ico xs')}</i><i class="tcg-rar" title="${r.name}">${tcgGem(c.rarity)}</i></span></span>
+                      <span class="tcg-art"><span class="tcg-art-spr">${artImg(c.spr[0], c.spr[1])}</span></span>
                       <span class="tcg-name">${esc(c.name)}</span>
                       <button type="button" class="tcg-craft-btn${canCraft ? ' ok' : ''}" data-act="tcgCraft" data-id="${c.id}" ${canCraft ? '' : 'disabled'}>Forger · ${r.craft} ${ICO_DUST()}</button>
                   </div>`;

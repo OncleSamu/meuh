@@ -99,28 +99,35 @@ html.dark.contrast {
 }
 
 /* 1.184 : Corrections majeures de contraste du thème sombre (MeuhCG, Cave, Haras, Confiserie, badges dorés) */
-html.dark .tcg-card {
-    background: linear-gradient(155deg, color-mix(in srgb, var(--fc, #8a6a44) 26%, #241b14), color-mix(in srgb, var(--rc, #7a5c3a) 22%, #18110c)) !important;
+/* 1.221 : les cartes gardent leurs couleurs de papier et de cadre, seul le cartouche s'assombrit */
+html.dark .tcg-foot-glass > .tcg-name,
+html.dark .tcg-card:not(.locked) .tcg-fam,
+html.dark .tcg-var-pill.v-reverse,
+html.dark .tcg-st.hi,
+html.dark .tc2-pwr {
+    color: #3a2618;
+}
+html.dark .tcg-card.var-sketch .tcg-foot-glass > .tcg-name {
     color: #f6ebd4;
 }
-html.dark .tcg-card.rar-L {
-    background: linear-gradient(155deg, #4b3614, #2a1d0b) !important;
-    color: #fff2cc;
+html.dark .tcg-card.var-sketch .tcg-art {
+    background: #f8e9c8;
 }
-html.dark .tcg-card .tcg-foot-glass {
-    background: rgba(24, 17, 12, 0.88);
-    color: #f6ebd4;
+html.dark .tcg-card.rar-S:not(.var-reverse, .var-sketch, .var-gold, .locked) {
+    background: linear-gradient(140deg, #ff9ecb, #ffdf7d 30%, #8fe3cb 54%, #93bdff 76%, #d3a2ff);
 }
-html.dark .tcg-card .tcg-name,
-html.dark .tcg-card .tcg-stats,
-html.dark .tcg-card .tcg-pow-box,
-html.dark .tcg-card .tcg-flavor,
-html.dark .tcg-card .tcg-meta {
-    color: #f6ebd4;
+html.dark .tcg-card.var-reverse .tcg-stats {
+    background: #2b2017;
 }
-html.dark .tcg-card .tcg-st {
-    background: rgba(255, 240, 210, 0.1);
-    color: #f6ebd4;
+html.dark .tcg-sparks > i {
+    background: #fff;
+}
+html.dark .tcg-sparks.gold > i {
+    background: #fff3b8;
+}
+html.dark .tcg-card.locked .tcg-art-spr {
+    filter: brightness(0) invert(1);
+    opacity: 0.2;
 }
 html.dark .tcg-gold-chip,
 html.dark .tcg-craft-btn.ok,

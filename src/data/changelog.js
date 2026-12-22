@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.221",
+  "title": "MeuhCG : cartes et boosters redessinés",
+  "date": "22 décembre 2026",
+  "items": [
+   "Les cartes ont un nouveau dessin. La couleur du cadre donne la rareté, celle du bandeau donne la famille, et une gemme remplace les lettres C, PC et R.",
+   "14 décors dessinés à la main : potager, verger, étang, Grand Nord, oasis, mine… Les reflets passent derrière le dessin et les textes.",
+   "Croquis et Or Gravé se lisent enfin bien, et une carte à forger montre sa silhouette.",
+   "Chaque série a sa pochette. La première carte en sort quand vous la déchirez.",
+   "Les 7 dos de cartes sont redessinés, chacun avec son emblème."
+  ]
+ },
+ {
   "v": "1.220",
   "title": "MeuhCG : la mise et le deck de 8 cartes",
   "date": "22 décembre 2026",

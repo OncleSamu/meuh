@@ -109,29 +109,6 @@
     border: 2px solid var(--wood-d);
     box-shadow: 0 3px 0 rgba(58, 38, 24, 0.14);
 }
-.tcg-pack-mini {
-    position: relative;
-    width: 58px;
-    height: 76px;
-    flex-shrink: 0;
-    border-radius: 9px;
-    background: linear-gradient(145deg, var(--pc1), var(--pc2));
-    border: 2px solid #3a2618;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    overflow: hidden;
-    isolation: isolate;
-    box-shadow: inset 0 5px 0 rgba(255, 255, 255, 0.3), inset 0 -5px 0 rgba(0, 0, 0, 0.18);
-}
-.tcg-pack-mini > svg {
-    width: 40px;
-    height: 40px;
-    position: relative;
-    z-index: 1;
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
-}
 .tcg-pack-info {
     flex: 1;
     min-width: 0;
@@ -179,114 +156,11 @@
     font-size: 0.94rem;
     margin-bottom: 12px;
 }
-.tcg-foil-pack {
-    position: relative;
-    width: 168px;
-    height: 232px;
-    margin: 4px auto 14px;
-    border-radius: 14px;
-    border: 3px solid #3a2618;
-    background: linear-gradient(155deg, var(--pc1), var(--pc2));
-    box-shadow: 0 10px 24px rgba(58, 38, 24, 0.28);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 12px;
-    cursor: pointer;
-    overflow: hidden;
-    color: #fff;
-    font: inherit;
-    animation: tcg-float 2.2s ease-in-out infinite;
-}
-.tcg-foil-pack:active {
-    transform: scale(0.95);
-}
-.tcg-pack-crimp {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 9px;
-    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.32) 0 4px, rgba(0, 0, 0, 0.14) 4px 8px);
-}
-.tcg-pack-crimp.top {
-    top: 0;
-}
-.tcg-pack-crimp.bot {
-    bottom: 0;
-}
-.tcg-pack-shine {
-    position: absolute;
-    inset: -20%;
-    background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.48) 48%, transparent 64%);
-    background-size: 220% 100%;
-    animation: shimmer 2.8s ease-in-out infinite;
-    pointer-events: none;
-}
-.tcg-pack-brand {
-    position: relative;
-    z-index: 1;
-    font-size: 1.2rem;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    text-shadow: 0 2px 0 #3a2618;
-}
-.tcg-pack-brand span {
-    color: #ffe169;
-}
-.tcg-pack-art {
-    position: relative;
-    z-index: 1;
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.24);
-    border: 2px solid rgba(255, 255, 255, 0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-}
-.tcg-pack-art > svg {
-    width: 100%;
-    height: 100%;
-}
-.tcg-pack-label {
-    position: relative;
-    z-index: 1;
-    font-size: 0.78rem;
-    font-weight: 800;
-    background: rgba(58, 38, 24, 0.55);
-    padding: 3px 10px;
-    border-radius: 99px;
-}
-.tcg-pack-cta {
-    position: relative;
-    z-index: 1;
-    font-size: 0.74rem;
-    font-weight: 800;
-    color: #fffbe0;
-}
 .tcg-reveal-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     gap: 8px;
     margin-bottom: 12px;
-}
-.tcg-back {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 0.72;
-    border-radius: 12px;
-    border: 2.5px solid #3a2618;
-    background: linear-gradient(145deg, #4b3220, #2c1c12);
-    padding: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: stretch;
-    justify-content: stretch;
-    font: inherit;
-    transition: transform 0.14s ease, box-shadow 0.2s ease;
 }
 .tcg-back:active {
     transform: scale(0.94);
@@ -296,31 +170,6 @@
     inset: -30%;
     pointer-events: none;
     opacity: 0;
-}
-.tcg-back-in {
-    position: relative;
-    z-index: 1;
-    flex: 1;
-    border-radius: 8px;
-    border: 1.5px dashed rgba(255, 215, 110, 0.65);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    color: #ffe169;
-}
-.tcg-back-in b {
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-}
-.tcg-back-in small {
-    color: #fff;
-}
-.tcg-back-in i {
-    font-style: normal;
-    font-size: 1.35rem;
-    font-weight: 900;
 }
 .tcg-back.glow-R {
     border-color: #5eb2ff;
@@ -391,27 +240,6 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
-.tcg-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    padding: 6px 5px 7px;
-    border-radius: 12px;
-    border: 2.5px solid var(--rc, #9e7b56);
-    background: linear-gradient(170deg, #fffdf7, var(--rbg, #f6efe4));
-    box-shadow:
-        0 3px 0 rgba(58, 38, 24, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    cursor: pointer;
-    font: inherit;
-    color: var(--ink);
-    overflow: hidden;
-    isolation: isolate;
-    text-align: center;
-    transition: transform 0.14s ease, box-shadow 0.2s ease;
-}
 .tcg-card:active {
     transform: scale(0.96);
 }
@@ -426,303 +254,7 @@
     animation: tcg-flip 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
-/* Peu commune : éclat émeraude subtil */
-.tcg-card.rar-U {
-    box-shadow:
-        0 3px 0 rgba(36, 98, 42, 0.32),
-        0 0 10px rgba(76, 175, 80, 0.22),
-        inset 0 0 10px rgba(155, 240, 150, 0.28);
-}
 
-/* Rare : aura saphir métallique + reflet bleu vif */
-.tcg-card.rar-R {
-    background: linear-gradient(160deg, #f4faff 0%, #dceeff 55%, #eef7ff 100%);
-    box-shadow:
-        0 3px 0 rgba(24, 78, 155, 0.36),
-        0 0 14px rgba(43, 125, 224, 0.42),
-        inset 0 0 12px rgba(125, 200, 255, 0.45);
-}
-
-/* Foil / Holo : aura améthyste irisée + vagues holographiques */
-.tcg-card.rar-F {
-    border-color: #9b51e0;
-    background: linear-gradient(155deg, #fbf4ff 0%, #ead8ff 48%, #e4f2ff 100%);
-    animation: tcg-foil-aura 3.2s ease-in-out infinite;
-}
-
-/* Légendaire : aura or en fusion, fond rayon de soleil & étoiles dorées */
-.tcg-card.rar-L {
-    border-color: #f5b301;
-    background:
-        radial-gradient(circle at 50% 34%, rgba(255, 255, 230, 0.95), rgba(255, 222, 102, 0.6) 52%, rgba(245, 166, 35, 0.35) 100%),
-        linear-gradient(155deg, #fffbe2 0%, #ffe078 55%, #fff3bd 100%);
-    animation: tcg-gold-aura 2.4s ease-in-out infinite;
-}
-
-/* Secrète Chromatique : aura arc-en-ciel prismatique vivante */
-.tcg-card.rar-S {
-    border-color: #ec4899;
-    background:
-        radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.95), rgba(255, 215, 245, 0.55) 48%, rgba(190, 238, 255, 0.6) 100%),
-        linear-gradient(140deg, #ffe2f4 0%, #dff7ff 48%, #fff4c8 100%);
-    animation: tcg-chroma-aura 3.4s linear infinite;
-}
-
-/* Calque holographique principal */
-.tcg-holo {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    z-index: 2;
-}
-.tcg-glare {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    z-index: 3;
-}
-.tcg-card.rar-U .tcg-holo {
-    opacity: 0.28;
-    background: linear-gradient(125deg, transparent 30%, rgba(195, 255, 200, 0.85) 50%, transparent 70%);
-}
-.tcg-card.rar-R .tcg-holo {
-    opacity: 0.5;
-    background: linear-gradient(118deg, transparent 24%, rgba(120, 205, 255, 0.5) 42%, rgba(255, 255, 255, 0.92) 50%, rgba(120, 205, 255, 0.45) 58%, transparent 76%);
-    background-size: 240% 100%;
-    animation: shimmer 4s ease-in-out infinite;
-}
-.tcg-card.rar-F .tcg-holo {
-    opacity: 0.62;
-    mix-blend-mode: screen;
-    background:
-        repeating-linear-gradient(
-            var(--ang, 122deg),
-            rgba(190, 110, 255, 0.45) 0 8%,
-            rgba(85, 225, 255, 0.45) 8% 16%,
-            rgba(255, 130, 215, 0.45) 16% 24%,
-            rgba(255, 255, 255, 0.7) 24% 30%,
-            transparent 30% 42%
-        );
-    background-size: 260% 260%;
-    animation: shimmer 3s ease-in-out infinite;
-}
-.tcg-card.rar-L .tcg-holo {
-    opacity: 0.72;
-    mix-blend-mode: screen;
-    background:
-        conic-gradient(from 0deg at 50% 36%, rgba(255, 232, 120, 0.35), transparent 15%, rgba(255, 255, 220, 0.5) 25%, transparent 40%, rgba(255, 200, 60, 0.35) 55%, transparent 75%, rgba(255, 245, 180, 0.45) 90%, rgba(255, 232, 120, 0.35)),
-        linear-gradient(var(--ang, 115deg), transparent 20%, rgba(255, 235, 125, 0.75) 45%, rgba(255, 255, 255, 0.95) 52%, transparent 78%);
-    background-size: 100% 100%, 240% 100%;
-    animation: shimmer 2.5s ease-in-out infinite;
-}
-.tcg-card.rar-S .tcg-holo {
-    opacity: 0.78;
-    mix-blend-mode: screen;
-    background:
-        linear-gradient(
-            var(--ang, 125deg),
-            rgba(255, 85, 175, 0.55) 0%,
-            rgba(255, 210, 70, 0.55) 22%,
-            rgba(70, 245, 200, 0.6) 44%,
-            rgba(95, 165, 255, 0.6) 66%,
-            rgba(200, 105, 255, 0.6) 84%,
-            rgba(255, 85, 175, 0.55) 100%
-        );
-    background-size: 260% 260%;
-    animation: shimmer 2.1s ease-in-out infinite;
-}
-
-/* Étoiles scintillantes sur les cartes Légendaires et Secrètes */
-.tcg-sparks {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 4;
-}
-.tcg-sparks > i {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: 11px;
-    height: 11px;
-    margin: -5.5px 0 0 -5.5px;
-    background: linear-gradient(135deg, #fff, #9ef7ff 45%, #ff9be2);
-    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-    filter: drop-shadow(0 0 3px #fff);
-    animation: tcg-star-twinkle 1.8s ease-in-out var(--d, 0s) infinite;
-}
-.tcg-sparks.gold > i {
-    background: linear-gradient(135deg, #fffef0, #ffe066 60%, #ffae00);
-    filter: drop-shadow(0 0 4px #ffd23f);
-}
-
-.tcg-top {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.62rem;
-    font-weight: 800;
-}
-.tcg-fam {
-    font-style: normal;
-}
-.tcg-rar {
-    font-style: normal;
-    padding: 1px 5px;
-    border-radius: 99px;
-    background: var(--rc);
-    color: #fff;
-    font-size: 0.56rem;
-    letter-spacing: 0.02em;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-}
-.tcg-card.rar-L .tcg-rar {
-    background: linear-gradient(135deg, #e09100, #ffc82e);
-    color: #3f2400;
-}
-.tcg-card.rar-S .tcg-rar {
-    background: linear-gradient(120deg, #e11d74, #7c3aed, #0ea5e9);
-}
-.tcg-art {
-    position: relative;
-    z-index: 1;
-    width: 52px;
-    height: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.68);
-    border: 1.5px solid rgba(58, 38, 24, 0.14);
-    padding: 3px;
-}
-.tcg-card.rar-R .tcg-art {
-    border-color: rgba(43, 125, 224, 0.45);
-    box-shadow: inset 0 0 10px rgba(96, 184, 255, 0.35);
-}
-.tcg-card.rar-F .tcg-art {
-    border-color: rgba(155, 81, 224, 0.55);
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(226, 198, 255, 0.65));
-    box-shadow:
-        0 0 10px rgba(155, 81, 224, 0.3),
-        inset 0 0 10px rgba(200, 145, 255, 0.45);
-}
-.tcg-card.rar-L .tcg-art {
-    border-color: rgba(224, 145, 0, 0.7);
-    background: radial-gradient(circle, #fffef5, rgba(255, 224, 110, 0.72));
-    box-shadow:
-        0 0 12px rgba(255, 195, 25, 0.55),
-        inset 0 0 12px rgba(255, 232, 120, 0.65);
-}
-.tcg-card.rar-S .tcg-art {
-    border-color: rgba(236, 72, 153, 0.75);
-    background: radial-gradient(circle, #ffffff 15%, rgba(255, 200, 240, 0.6) 60%, rgba(165, 240, 255, 0.65) 100%);
-    box-shadow:
-        0 0 14px rgba(236, 72, 153, 0.5),
-        inset 0 0 12px rgba(130, 240, 255, 0.55);
-}
-.tcg-art > svg,
-.tcg-art > .gl {
-    width: 100%;
-    height: 100%;
-}
-.tcg-name {
-    position: relative;
-    z-index: 1;
-    font-size: 0.66rem;
-    font-weight: 800;
-    line-height: 1.15;
-    min-height: 1.5em;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-.tcg-stats {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    display: flex;
-    justify-content: space-around;
-    gap: 2px;
-    font-size: 0.6rem;
-    background: rgba(255, 255, 255, 0.72);
-    border-radius: 6px;
-    padding: 2px 3px;
-}
-.tcg-st {
-    display: inline-flex;
-    align-items: center;
-    gap: 1px;
-}
-.tcg-st.hi {
-    color: #1c6b24;
-    background: #dff8d8;
-    border-radius: 4px;
-    padding: 0 3px;
-    font-weight: 900;
-}
-.tcg-new {
-    position: absolute;
-    top: 22px;
-    left: -18px;
-    transform: rotate(-32deg);
-    background: #e53935;
-    color: #fff;
-    font-size: 0.5rem;
-    font-weight: 900;
-    padding: 1px 20px;
-    z-index: 3;
-    letter-spacing: 0.04em;
-}
-.tcg-qty {
-    position: absolute;
-    right: 4px;
-    top: 22px;
-    z-index: 2;
-    font-size: 0.58rem;
-    font-weight: 900;
-    background: #3a2618;
-    color: #fff;
-    border-radius: 99px;
-    padding: 1px 5px;
-}
-.tcg-pin {
-    position: absolute;
-    left: 4px;
-    top: 22px;
-    z-index: 2;
-    font-size: 0.62rem;
-}
-.tcg-card.locked {
-    opacity: 0.84;
-    background: var(--paper-d, #ece1cd);
-    border-style: dashed;
-    cursor: default;
-}
-.tcg-lock-num {
-    font-size: 0.95rem;
-    font-weight: 900;
-    color: var(--ink-soft);
-    margin: 12px 0;
-}
-.tcg-craft-btn {
-    width: 100%;
-    padding: 3px 4px;
-    border-radius: 7px;
-    border: 1.5px solid var(--wood-d);
-    background: var(--paper);
-    font: inherit;
-    font-size: 0.6rem;
-    font-weight: 800;
-    color: var(--ink-soft);
-    cursor: not-allowed;
-}
 .tcg-craft-btn.ok {
     border-color: #c98808;
     background: linear-gradient(#fff4bf, #ffd866);
@@ -751,67 +283,6 @@
 }
 .tcg-tilt-wrap {
     perspective: 720px;
-}
-.tcg-card.big {
-    width: 234px;
-    padding: 12px 12px 14px;
-    border-width: 4px;
-    border-radius: 18px;
-    gap: 8px;
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 0.12s ease-out;
-    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.52);
-}
-.tcg-card.big .tcg-glare {
-    opacity: 0.72;
-    mix-blend-mode: overlay;
-    background: radial-gradient(circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.18) 38%, transparent 65%);
-}
-.tcg-card.big.rar-R {
-    box-shadow:
-        0 0 0 2px rgba(120, 200, 255, 0.75),
-        0 0 32px rgba(43, 125, 224, 0.72),
-        0 20px 42px rgba(0, 0, 0, 0.52);
-}
-.tcg-card.big.rar-F {
-    box-shadow:
-        0 0 0 2px rgba(210, 145, 255, 0.85),
-        0 0 38px rgba(147, 51, 234, 0.85),
-        0 0 60px rgba(56, 189, 248, 0.45),
-        0 20px 42px rgba(0, 0, 0, 0.55);
-}
-.tcg-card.big.rar-L {
-    box-shadow:
-        0 0 0 3px rgba(255, 235, 130, 0.95),
-        0 0 42px rgba(255, 195, 25, 0.92),
-        0 0 72px rgba(255, 135, 0, 0.55),
-        0 20px 42px rgba(0, 0, 0, 0.55);
-}
-.tcg-card.big.rar-S {
-    box-shadow:
-        0 0 0 3px rgba(255, 185, 235, 0.95),
-        0 0 44px rgba(236, 72, 153, 0.9),
-        0 0 76px rgba(56, 225, 248, 0.65),
-        0 20px 42px rgba(0, 0, 0, 0.55);
-}
-.tcg-card.big .tcg-sparks > i {
-    width: 16px;
-    height: 16px;
-    margin: -8px 0 0 -8px;
-}
-.tcg-card.big .tcg-art {
-    width: 118px;
-    height: 118px;
-    border-radius: 12px;
-    padding: 8px;
-}
-.tcg-card.big .tcg-name {
-    font-size: 0.98rem;
-    min-height: 0;
-}
-.tcg-card.big .tcg-stats {
-    font-size: 0.82rem;
-    padding: 5px 8px;
 }
 .tcg-flavor {
     position: relative;
@@ -1291,29 +762,6 @@
 }
 
 /* 1.157 : Budget de deck (16 étoiles), Défi du jour, mode entraînement & Boss +2 */
-.tcg-top-r {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-}
-.tcg-cost {
-    display: inline-flex;
-    align-items: center;
-    gap: 1px;
-    font-style: normal;
-    padding: 0 4px;
-    border-radius: 99px;
-    background: rgba(255, 245, 200, 0.92);
-    border: 1px solid #c98808;
-    color: #6b4200;
-    font-size: 0.54rem;
-    font-weight: 900;
-}
-.tcg-cost .tcg-ico.xs {
-    width: 10px;
-    height: 10px;
-    vertical-align: 0;
-}
 .tcg-card.over-budget {
     opacity: 0.54;
     filter: saturate(0.55);
@@ -1425,61 +873,8 @@
 }
 
 /* 1.159 : Éditions & Styles de cartes (Inversée, Croquis d’Odette, Full Art, Or Gravé) */
-.tcg-top-l {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    min-width: 0;
-}
-.tcg-foot-glass {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-}
-.tcg-var-pill {
-    font-style: normal;
-    padding: 0 4px;
-    border-radius: 99px;
-    font-size: 0.48rem;
-    font-weight: 900;
-    letter-spacing: 0.03em;
-    color: #fff;
-    background: #3a2618;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
-}
-.tcg-var-pill.v-reverse {
-    background: linear-gradient(120deg, #0ea5e9, #8b5cf6);
-}
-.tcg-var-pill.v-sketch {
-    background: #6b4726;
-    color: #fff3d6;
-}
-.tcg-var-pill.v-fullart {
-    background: linear-gradient(120deg, #16a34a, #0284c7);
-}
-.tcg-var-pill.v-gold {
-    background: linear-gradient(135deg, #b87700, #ffd84d);
-    color: #2e1a00;
-}
-.tcg-new.is-var {
-    background: linear-gradient(120deg, #7c3aed, #d97706);
-}
 
 /* Dos de carte spécial à l'ouverture de booster */
-.tcg-back-tag {
-    font-size: 0.56rem;
-    font-weight: 900;
-    letter-spacing: 0.05em;
-    padding: 1px 6px;
-    border-radius: 99px;
-    background: rgba(255, 225, 105, 0.22);
-    border: 1px solid rgba(255, 225, 105, 0.7);
-    color: #fff6cf;
-}
 .tcg-back.var-glow-reverse {
     border-color: #38bdf8;
     box-shadow:
@@ -1505,225 +900,12 @@
 }
 
 /* 1. INVERSÉE (Reverse Holo) : corps métallique holo de la famille, fenêtre d’illustration mate nette */
-.tcg-card.var-reverse {
-    border-color: var(--fc, #3b82f6);
-    background:
-        repeating-linear-gradient(
-            135deg,
-            rgba(255, 255, 255, 0.24) 0 4px,
-            transparent 4px 10px
-        ),
-        repeating-linear-gradient(
-            45deg,
-            rgba(255, 255, 255, 0.16) 0 4px,
-            transparent 4px 10px
-        ),
-        linear-gradient(150deg, var(--fbg1, #dceeff) 0%, var(--fbg2, #6ba8e5) 100%);
-    box-shadow:
-        0 3px 0 rgba(36, 46, 72, 0.35),
-        0 0 14px color-mix(in srgb, var(--fc, #3b82f6) 52%, transparent),
-        inset 0 0 12px rgba(255, 255, 255, 0.55);
-}
-.tcg-card.var-reverse .tcg-holo {
-    opacity: 0.68;
-    z-index: 1;
-    mix-blend-mode: screen;
-    background: linear-gradient(
-        var(--ang, 120deg),
-        transparent 18%,
-        rgba(255, 255, 255, 0.85) 42%,
-        rgba(145, 230, 255, 0.65) 50%,
-        rgba(255, 185, 240, 0.65) 58%,
-        transparent 82%
-    );
-    background-size: 240% 100%;
-    animation: shimmer 2.8s ease-in-out infinite;
-}
-.tcg-card.var-reverse .tcg-art {
-    z-index: 3;
-    background: #fffdf8;
-    border: 2px solid rgba(58, 38, 24, 0.45);
-    box-shadow: inset 0 2px 5px rgba(58, 38, 24, 0.14);
-}
-.tcg-card.var-reverse .tcg-top,
-.tcg-card.var-reverse .tcg-foot-glass {
-    z-index: 3;
-}
-.tcg-card.var-reverse .tcg-name {
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
-}
 
 /* 2. CROQUIS D'ODETTE (Vintage carnet sépia) */
-.tcg-card.var-sketch {
-    border-color: #5c3a1d;
-    outline: 1.5px solid rgba(92, 58, 29, 0.45);
-    outline-offset: -5px;
-    background:
-        repeating-linear-gradient(180deg, transparent 0 11px, rgba(112, 76, 40, 0.11) 11px 12px),
-        linear-gradient(165deg, #fbf1dc 0%, #ead5ad 60%, #e0c392 100%);
-    color: #3d2410;
-    box-shadow:
-        0 3px 0 rgba(70, 42, 18, 0.35),
-        inset 0 0 14px rgba(138, 92, 42, 0.25);
-    animation: none;
-}
-.tcg-card.var-sketch .tcg-holo {
-    opacity: 0;
-}
-.tcg-card.var-sketch .tcg-art {
-    background: rgba(255, 248, 232, 0.85);
-    border: 1.5px dashed #7a5230;
-    box-shadow: none;
-}
-.tcg-card.var-sketch .tcg-art > svg,
-.tcg-card.var-sketch .tcg-art > .gl {
-    filter: sepia(0.55) contrast(1.12) saturate(0.78);
-}
-.tcg-card.var-sketch .tcg-name {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-style: italic;
-    color: #3d2410;
-}
-.tcg-card.var-sketch .tcg-stats {
-    background: rgba(255, 248, 232, 0.78);
-    border: 1px solid rgba(92, 58, 29, 0.25);
-}
 
 /* 3. FULL ART (plein cadre scénique + bandeau givré — actif sur var-fullart et par défaut sur L & S) */
-.tcg-card.is-fullart {
-    padding: 5px 5px 5px;
-    justify-content: space-between;
-    background:
-        conic-gradient(
-            from 0deg at 50% 42%,
-            rgba(255, 255, 255, 0.34) 0 10%,
-            transparent 10% 22%,
-            rgba(255, 255, 255, 0.28) 22% 32%,
-            transparent 32% 46%,
-            rgba(255, 255, 255, 0.32) 46% 58%,
-            transparent 58% 74%,
-            rgba(255, 255, 255, 0.28) 74% 86%,
-            transparent 86% 100%
-        ),
-        radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.82), transparent 58%),
-        linear-gradient(168deg, var(--fbg1, #e0f2fe) 0%, var(--fbg2, #38bdf8) 100%);
-}
-.tcg-card.is-fullart.rar-L {
-    background:
-        conic-gradient(
-            from 12deg at 50% 40%,
-            rgba(255, 252, 220, 0.45) 0 12%,
-            transparent 12% 24%,
-            rgba(255, 240, 160, 0.35) 24% 38%,
-            transparent 38% 54%,
-            rgba(255, 252, 220, 0.42) 54% 68%,
-            transparent 68% 84%,
-            rgba(255, 225, 110, 0.35) 84% 100%
-        ),
-        radial-gradient(circle at 50% 38%, #fffef5, rgba(255, 215, 85, 0.65) 56%, rgba(217, 138, 0, 0.55) 100%),
-        linear-gradient(165deg, #fff8d0 0%, #f5b301 100%);
-}
-.tcg-card.is-fullart.rar-S {
-    background:
-        radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.92), rgba(255, 195, 240, 0.55) 45%, rgba(120, 225, 255, 0.65) 100%),
-        linear-gradient(135deg, #ff99d6 0%, #9ce8ff 46%, #ffe588 100%);
-}
-.tcg-card.is-fullart .tcg-art {
-    width: 72px;
-    height: 72px;
-    margin: -2px 0 -4px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    filter: drop-shadow(0 4px 6px rgba(30, 18, 8, 0.28));
-}
-.tcg-card.is-fullart.big .tcg-art {
-    width: 146px;
-    height: 146px;
-    margin: 2px 0;
-}
-.tcg-card.is-fullart .tcg-foot-glass {
-    background: rgba(255, 252, 245, 0.84);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.78);
-    border-radius: 8px;
-    padding: 3px 4px;
-    box-shadow: 0 2px 6px rgba(20, 12, 6, 0.16);
-}
-.tcg-card.is-fullart.big .tcg-foot-glass {
-    border-radius: 12px;
-    padding: 7px 8px;
-    gap: 5px;
-}
-.tcg-card.var-fullart .tcg-holo {
-    opacity: 0.45;
-    mix-blend-mode: screen;
-    background: linear-gradient(var(--ang, 125deg), transparent 22%, rgba(255, 255, 255, 0.72) 48%, rgba(165, 240, 255, 0.55) 56%, transparent 78%);
-    background-size: 240% 100%;
-    animation: shimmer 3.2s ease-in-out infinite;
-}
 
 /* 4. OR GRAVÉ (Ébène & Or 24 carats) */
-.tcg-card.var-gold {
-    border-color: #f5c542;
-    outline: 1px solid rgba(255, 224, 115, 0.6);
-    outline-offset: -5px;
-    background:
-        radial-gradient(circle at 50% 38%, rgba(255, 210, 75, 0.34), rgba(55, 36, 12, 0.4) 52%, transparent 80%),
-        linear-gradient(155deg, #2b1f14 0%, #150f0a 52%, #332312 100%);
-    color: #ffecaa;
-    animation: tcg-gold-aura 2.4s ease-in-out infinite;
-}
-.tcg-card.var-gold .tcg-holo {
-    opacity: 0.65;
-    mix-blend-mode: screen;
-    background: linear-gradient(
-        var(--ang, 118deg),
-        transparent 18%,
-        rgba(255, 210, 70, 0.55) 42%,
-        rgba(255, 250, 220, 0.92) 50%,
-        rgba(255, 195, 45, 0.55) 58%,
-        transparent 82%
-    );
-    background-size: 240% 100%;
-    animation: shimmer 2.4s ease-in-out infinite;
-}
-.tcg-card.var-gold .tcg-art {
-    background: radial-gradient(circle, rgba(255, 232, 130, 0.28), rgba(20, 14, 8, 0.85) 75%);
-    border: 1.5px solid rgba(245, 197, 66, 0.75);
-    box-shadow:
-        0 0 12px rgba(255, 200, 45, 0.45),
-        inset 0 0 10px rgba(255, 220, 90, 0.3);
-}
-.tcg-card.var-gold .tcg-name {
-    color: #ffecaa;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-}
-.tcg-card.var-gold .tcg-stats {
-    background: rgba(255, 215, 90, 0.14);
-    border: 1px solid rgba(245, 197, 66, 0.48);
-    color: #ffe899;
-}
-.tcg-card.var-gold .tcg-st.hi {
-    background: linear-gradient(135deg, #f5c542, #ffd866);
-    color: #2b1800;
-}
-.tcg-card.var-gold .tcg-pow-mini {
-    background: rgba(255, 215, 90, 0.18);
-    color: #ffe380;
-}
-.tcg-card.var-gold .tcg-pow-box {
-    background: rgba(255, 215, 90, 0.12);
-    border-color: rgba(245, 197, 66, 0.45);
-    color: #fff0bd;
-}
-.tcg-card.var-gold .tcg-flavor,
-.tcg-card.var-gold .tcg-meta {
-    color: #e6c678;
-}
 
 /* Sélecteur de finition dans le Zoom 3D */
 .tcg-var-bar {
@@ -1888,58 +1070,14 @@ html.calm .tcg-sparks > i {
 
 /* 1.160 : Performance — sprites <img> légers, content-visibility et halos statiques sur les grandes grilles */
 .tcg-ico > img,
-.tcg-art > img,
-.tcg-pack-art > img,
 .tcg-opp-av > img {
     width: 100%;
     height: 100%;
     display: block;
 }
-.tcg-pack-mini > img {
-    width: 40px;
-    height: 40px;
-    position: relative;
-    z-index: 1;
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
-}
-.tcg-card.var-sketch .tcg-art > img {
-    filter: sepia(0.55) contrast(1.12) saturate(0.78);
-}
 .tcg-grid > .tcg-card {
     content-visibility: auto;
     contain-intrinsic-size: 96px 148px;
-}
-.tcg-grid .tcg-card,
-.tcg-grid .tcg-holo,
-.tcg-grid .tcg-sparks > i {
-    animation: none;
-}
-.tcg-grid .tcg-sparks > i {
-    opacity: 0.85;
-}
-.tcg-grid .tcg-card.rar-F {
-    box-shadow:
-        0 3px 0 rgba(95, 36, 155, 0.42),
-        0 0 12px rgba(155, 81, 224, 0.55),
-        inset 0 0 10px rgba(215, 165, 255, 0.45);
-}
-.tcg-grid .tcg-card.rar-L,
-.tcg-grid .tcg-card.var-gold {
-    box-shadow:
-        0 3px 0 rgba(165, 102, 0, 0.48),
-        0 0 14px rgba(255, 198, 26, 0.72),
-        inset 0 0 12px rgba(255, 240, 165, 0.55);
-}
-.tcg-grid .tcg-card.rar-S {
-    box-shadow:
-        0 3px 0 rgba(155, 28, 95, 0.45),
-        0 0 14px rgba(244, 63, 142, 0.7),
-        inset 0 0 12px rgba(185, 250, 255, 0.55);
-}
-.tcg-grid .tcg-card.is-fullart .tcg-foot-glass {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgba(255, 252, 245, 0.92);
 }
 .tcg-more-row {
     display: flex;
@@ -2320,11 +1458,6 @@ html.calm .tcg-sparks > i {
     display: block;
     font-size: 0.72rem;
 }
-.tcg-back-chip small {
-    display: block;
-    font-size: 0.61rem;
-    color: var(--ink-soft);
-}
 .tcg-back-chip.on {
     border-color: #2e7d32;
     background: #ebfae4;
@@ -2334,61 +1467,8 @@ html.calm .tcg-sparks > i {
     opacity: 0.62;
     cursor: not-allowed;
 }
-.tcg-back-swatch {
-    width: 22px;
-    height: 30px;
-    flex-shrink: 0;
-    border-radius: 5px;
-    border: 2px solid #f4c64b;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
-}
-.tcg-back.back-vallee,
-.tcg-back-swatch.back-vallee {
-    background: linear-gradient(145deg, #5e3b1e, #36200e);
-    border-color: #f4c64b;
-}
-.tcg-back.back-foret,
-.tcg-back-swatch.back-foret {
-    background: linear-gradient(145deg, #1b6b45, #0e3d28);
-    border-color: #7ee8a2;
-}
-.tcg-back.back-nuit,
-.tcg-back-swatch.back-nuit {
-    background: linear-gradient(145deg, #272264, #100d33);
-    border-color: #a5b4fc;
-}
-.tcg-back.back-capy,
-.tcg-back-swatch.back-capy {
-    background: linear-gradient(145deg, #b8733b, #6b3f1d);
-    border-color: #fde68a;
-}
-.tcg-back.back-or24,
-.tcg-back-swatch.back-or24 {
-    background: linear-gradient(145deg, #f5b700, #8a5600);
-    border-color: #fff4b8;
-}
-.tcg-back.back-sakura,
-.tcg-back-swatch.back-sakura {
-    background: linear-gradient(145deg, #9e1f34, #4c0d1b);
-    border-color: #f8b4c4;
-}
 
 /* 1.163 : Mise en page mobile propre (petits téléphones) pour Mon Deck, Main de duel et Filtres */
-.tcg-card,
-.tcg-foot-glass {
-    box-sizing: border-box;
-    min-width: 0;
-    width: 100%;
-}
-.tcg-top {
-    gap: 2px;
-    min-width: 0;
-}
-.tcg-top-l,
-.tcg-top-r {
-    min-width: 0;
-    flex-shrink: 1;
-}
 .tcg-forge-bar > .btn,
 .tcg-deck-strip > .btn {
     flex-shrink: 0;
@@ -2422,42 +1502,6 @@ html.calm .tcg-sparks > i {
     }
 }
 @media (max-width: 420px) {
-    .tcg-card:not(.big) {
-        padding: 5px 4px 6px;
-        border-radius: 10px;
-        gap: 2px;
-    }
-    .tcg-card:not(.big) .tcg-art {
-        width: 46px;
-        height: 46px;
-    }
-    .tcg-card.is-fullart:not(.big) .tcg-art {
-        width: 58px;
-        height: 58px;
-    }
-    .tcg-card:not(.big) .tcg-top {
-        font-size: 0.64rem;
-    }
-    .tcg-card:not(.big) .tcg-var-pill {
-        padding: 1px 4px;
-        font-size: 0.6rem;
-    }
-    .tcg-card:not(.big) .tcg-cost {
-        padding: 1px 4px;
-        font-size: 0.62rem;
-    }
-    .tcg-card:not(.big) .tcg-rar {
-        padding: 1px 5px;
-        font-size: 0.62rem;
-    }
-    .tcg-card:not(.big) .tcg-name {
-        font-size: 0.72rem;
-    }
-    .tcg-card:not(.big) .tcg-stats {
-        font-size: 0.64rem;
-        padding: 2px 3px;
-        gap: 2px;
-    }
     .tcg-deck-tabs {
         gap: 4px;
     }
@@ -2493,55 +1537,6 @@ html.calm .tcg-sparks > i {
 }
 
 /* 1.177 : MeuhCG 3.0 — Dos Cristal, Déchirure au glissé, God Pack, Holo 3D tactile, Pioche Miracle, Météo & Ligue */
-.tcg-back.back-cristal,
-.tcg-back-swatch.back-cristal {
-    background: linear-gradient(145deg, #4b3d99, #1b1548);
-    border-color: #c2b8ff;
-}
-
-.tcg-foil-pack {
-    touch-action: none;
-    user-select: none;
-}
-.tcg-foil-pack.god-hint {
-    box-shadow:
-        0 6px 0 rgba(58, 38, 24, 0.32),
-        0 0 26px rgba(255, 210, 63, 0.85),
-        inset 0 0 18px rgba(255, 240, 160, 0.55);
-}
-.tcg-tear-strip {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    top: 20px;
-    height: 10px;
-    border-top: 2px dashed rgba(255, 255, 255, 0.8);
-    pointer-events: none;
-    z-index: 4;
-}
-.tcg-tear-prog {
-    position: absolute;
-    left: 0;
-    top: -3px;
-    height: 5px;
-    width: var(--tear, 0%);
-    border-radius: 99px;
-    background: linear-gradient(90deg, #ffe98a, #ffffff);
-    box-shadow: 0 0 8px rgba(255, 233, 138, 0.9);
-    transition: width 0.05s linear;
-}
-.tcg-tear-knob {
-    position: absolute;
-    left: var(--tear, 0%);
-    top: -7px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #fff8d6;
-    border: 2px solid #8a5600;
-    transform: translateX(-50%);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
-}
 
 .tcg-stage.is-god {
     background: radial-gradient(circle at 50% 0%, rgba(255, 224, 102, 0.32), transparent 68%);
@@ -2923,6 +1918,4 @@ html.calm .tcg-sparks > i {
     background: #fde047;
     color: #3b0764;
 }
-
-
 
