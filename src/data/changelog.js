@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.225",
+  "title": "Les chevaux redessinés",
+  "date": "22 décembre 2026",
+  "items": [
+   "Tous les chevaux ont un nouveau dessin, au pré comme au Haras, avec leurs robes et leurs marques.",
+   "Le poulain, le jeune cheval et l’adulte ont chacun leur allure.",
+   "Les gènes visibles se voient aussi sur un cheval équipé, et les selles, tapis, brides et couvertures suivent le nouveau dessin."
+  ]
+ },
+ {
   "v": "1.224",
   "title": "Toute la ferme redessinée",
   "date": "22 décembre 2026",
