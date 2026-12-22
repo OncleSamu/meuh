@@ -263,8 +263,12 @@ html.season-automne .meadow {
     box-shadow: 0 5px 0 var(--wood-d);
 }
 
-.animal-art.baby .spr {
-    transform: scale(0.8);
+/* une géante garde ses cornes dans la fiche */
+.animal-art > .gl {
+    transform: scale(calc(1 + (var(--gsx, 1) - 1) * 0.5), calc(1 + (var(--gsy, 1) - 1) * 0.5));
+}
+.animal-art.baby > * {
+    scale: 0.85;
 }
 
 html.calm .cloud,
@@ -389,8 +393,9 @@ html.season-automne .meadow-scroll {
     width: 100%;
     height: 100%;
 }
-.st-art.baby svg {
-    transform: scale(0.7);
+/* tout le petit rétrécit d'un bloc : dessin, motif et finition ensemble */
+.st-art.baby > * {
+    scale: 0.85;
     transform-origin: 50% 90%;
 }
 .st-tile b {

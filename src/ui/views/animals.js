@@ -46,14 +46,7 @@ function freeSpot(self, list = main.els, hOverride = 0) {
     return best || [30, 40];
 }
 
-const babySpec = a =>
-    a.type === 'chicken'
-        ? ['ui', 'chick']
-        : a.type === 'duck'
-          ? ['ui', 'duckling']
-          : a.type === 'horse'
-            ? ['animal', animalKey('horse', a.g, G.growPct(a) < STUD.stages[0] ? 0 : 1)]
-            : ['animal', a.type];
+const babySpec = a => ['animal', animalKey(a.type, a.g, a.type === 'horse' ? (G.growPct(a) < STUD.stages[0] ? 0 : 1) : 'baby')];
 // le dessin d'une bête, avec l'apparence de ses gènes (robe, taille, motif)
 const bodyOf = a => {
     const [kind, id] = G.isAdult(a) ? ['animal', animalKey(a.type, a.g)] : babySpec(a);

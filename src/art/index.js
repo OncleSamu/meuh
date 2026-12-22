@@ -126,6 +126,9 @@ import './retouches/artisan-phase5.js';
 import './retouches/artisan-phase6.js';
 import './retouches/lot-b.js';
 import './ile/crique.js';
+// les bêtes redessinées, adultes et petits, gènes compris
+import './animaux/ferme.js';
+import { NATIVE, YOUNG } from './animaux/outils.js';
 
 const sprCache = new Map();
 const memoSpr = (key, fn) => {
@@ -152,9 +155,11 @@ export const SPR = {
     },
     // « cow~201 » : la vache avec ses traits de gènes (cornes, oreilles, toison dans l'ordre de featuresOf)
     animal(key) {
-        const [id, rest] = String(key).split('~');
+        // « cow~201! » : le petit de cette vache, avec les mêmes gènes
+        const young = String(key).endsWith('!');
+        const [id, rest] = String(key).replace(/!$/, '').split('~');
         const [code, robe] = String(rest || '').split('@');
-        const o = {};
+        const o = young ? { baby: 1 } : {};
         if (code) featuresOf(id).forEach((k, j) => (o[k] = +code[j] || 0));
         // 1.24.2 : « horse~0@bai.etoile+balzanes.1 » : la robe, les marques et l'âge du cheval
         if (robe) {
@@ -165,7 +170,7 @@ export const SPR = {
             if (fl && fl.includes('f')) o.shoes = fl.includes('fa') ? 2 : 1; // 1.24.5 : fers en fer (f) ou en argent (fa)
         }
         // 1.122 + 1.154 : traits génétiques posés par-dessus (queue, crinière, plumage, essaim, charme Capybara, regard)
-        return svg(animals[id](o) + animalExtrasArt(id, o), '0 0 80 80', 'animal-spr');
+        return svg(animals[id](o) + (NATIVE.has(id) ? '' : animalExtrasArt(id, o)), '0 0 80 80', 'animal-spr');
     },
     machine(id) {
         return svg(machines[id]());
@@ -199,6 +204,8 @@ export const SPR = {
         return ITEMS[id].type === 'tree' ? svg(tree(id, 2)) : svg(items[id]());
     },
     has: { items, animals, machines, ui, people },
+    // l'espèce a un dessin propre pour son petit
+    hasYoung: id => YOUNG.has(id),
 };
 
 // un dessin par sorte : villager, item, animal, machine, seed, et ui par défaut
