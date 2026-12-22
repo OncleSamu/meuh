@@ -86,6 +86,18 @@ export const MASTERY_EXTRA_NAMES = ['platine', 'diamant'];
 export const MASTERY_EXTRA_REWARD = [300, 500]; // × le prix de vente
 export const MASTERY_EXTRA_FLOOR = [0.25, 0.4, 0.55]; // plancher de la demande, par rang
 
+// 1.234 : le caractère d'une machine, à choisir après beaucoup de lots (fiche de la machine)
+export const MACH_CHAR = {
+    lvl: 20,
+    lots: [300, 1500], // le choix, puis la plaque à son nom
+    nameMax: 18,
+    kinds: {
+        vive: { name: 'Vive', icon: 'plVive', v: [0.15, 0.2] }, // temps en moins
+        econome: { name: 'Économe', icon: 'plEconome', v: [8, 6] }, // un lot sur… rend ses ingrédients
+        soignee: { name: 'Soignée', icon: 'plSoignee', v: [6, 5] }, // un lot sur… gagne un rang
+    },
+};
+
 // 1.219 : la fournée de nuit (Atelier | Production)
 export const NIGHT_BATCH = {
     lvl: 10,

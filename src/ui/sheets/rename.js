@@ -23,6 +23,7 @@ const WHAT = {
     domwine: { title: 'Renommer la cuvée', max: 26, get: id => G.domWineOf(id), name: o => o.name, set: (id, n) => G.updateDomWineLabel(id, { name: n }) },
     stud: { title: 'Nom d’élevage', get: () => state.haras && state.haras.stud, name: o => o.name, set: (id, n) => G.setStudName(n) },
     plan: { title: 'Nommer le plan', get: id => G.planAt(+id), name: o => o.name, set: (id, n) => G.renamePlan(+id, n) },
+    machine: { title: 'Graver son nom', max: 18, get: id => state.machines[+id], name: o => G.machineName(o), set: (id, n) => G.renameMachine(+id, n) },
     maison: { title: 'Nommer la Maison', get: () => state.maison, name: o => o.name, set: (id, n) => G.renameBrand(id, n) },
     paquet: { title: 'Nommer le paquet', max: 30, get: () => sheetOpts('paquet'), name: o => o.name || '', set: (id, n) => ((sheetOpts('paquet').name = String(n).trim().slice(0, 30)), !!String(n).trim()) },
     recette: { title: 'Nommer le paquet', max: 30, get: id => G.recipeAt(+id), name: o => o.name, set: (id, n) => G.renameRecipe(id, n) },

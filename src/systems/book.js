@@ -1,4 +1,5 @@
 // Le livre de la ferme : collection, pages, et les chiffres des statistiques.
+import { charOf } from './machchar.js';
 import { state, scaleLvl } from '../core/state.js';
 import { view } from '../core/view.js';
 import { fmt, fmtTime } from '../core/format.js';
@@ -590,6 +591,7 @@ export function statsData() {
             'Atelier',
             [
                 ['Produits fabriqués', n('crafted'), ['ui', 'gear']],
+                ['Machines à caractère', state.machines.filter(charOf).length, ['ui', 'plVive']],
                 ['Plats cuisinés', n('cooked'), ['item', 'soup']],
                 ['Plans terminés', n('plans'), ['ui', 'loop']],
                 ['Boissons brassées', n('beers'), ['ui', 'beer']],

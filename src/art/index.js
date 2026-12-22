@@ -125,6 +125,7 @@ import './retouches/artisan-phase4.js';
 import './retouches/artisan-phase5.js';
 import './retouches/artisan-phase6.js';
 import './retouches/lot-b.js';
+import './plaques.js';
 import './ile/crique.js';
 // les bêtes redessinées, adultes et petits, gènes compris
 import './animaux/ferme.js';

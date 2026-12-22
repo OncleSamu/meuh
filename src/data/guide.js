@@ -1150,6 +1150,15 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Le caractère des machines (niv. 20)',
+                b: [
+                    'Après 300 lots, une machine prend un caractère, à choisir sur sa fiche. Le premier choix est offert, en changer coûte des pièces.',
+                    'Vive : ses recettes vont 15 % plus vite. Économe : environ 1 lot sur 8 rend ses ingrédients. Soignée : environ 1 lot sur 6 gagne un rang de qualité (platine et diamant demandent la maîtrise du produit).',
+                    'Après 1 500 lots, l’effet grandit (20 %, 1 lot sur 6, 1 lot sur 5) et vous pouvez graver son nom sur la plaque.',
+                    'La fournée de nuit cuit à part : elle ne compte pas dans les lots et ne profite pas du caractère.',
+                ],
+            },
+            {
                 h: 'La fournée de nuit (niv. 10)',
                 b: [
                     'En haut de l’atelier : choisissez 4 h ou 8 h et une recette. Elle cuit à part, même jeu fermé, et vos machines restent libres.',

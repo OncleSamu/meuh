@@ -24,6 +24,7 @@ import { takeIngredients, varName, vdef } from './genetics.js';
 import { isCepRecipe, cepVarOk, cepFruit, addCepage } from './cepage.js';
 import { qtyName } from '../core/format.js';
 import { mTimeMult, mExtraYield } from './buildings.js';
+import { charTimeMult, charBeforeFinish, charAfterFinish } from './machchar.js';
 import { cupHas } from './cup.js';
 import { talentSpeed } from './friends.js';
 import { kidFx } from './family.js';
@@ -54,15 +55,17 @@ export const missingFor = id =>
     Object.entries(RECIPES[id].ing)
         .filter(([k, n]) => state.inventory[k] < n)
         .map(([k, n]) => qtyName(n - state.inventory[k], ITEMS[k].name));
-export const newMachine = type => ({ type, queue: [], progress: 0, out: {}, last: null });
+export const newMachine = type => ({ type, queue: [], progress: 0, out: {}, last: null, lots: 0 });
 export const machineBusy = m => m.queue.length > 0;
 export const outCount = m => Object.values(m.out).reduce((a, b) => a + b, 0);
 export const machineOutput = m => Object.keys(m.out).find(k => m.out[k] > 0) || m.queue[0] || null;
-// durée réelle d'une recette : vitesse générale, moulin du hameau, maîtrise
-export const recipeTime = id =>
+// durée d'une recette hors caractère (la fournée de nuit) : vitesse générale, moulin du hameau, maîtrise
+export const baseRecipeTime = id =>
     (RECIPES[id].time /
         (speedMult() * machineBoost(RECIPES[id].machine) * masterySpeed(id) * (1 + 0.05 * skill('quickHands')) * talentSpeed(RECIPES[id].machine) * kidFx('workshop'))) *
     mTimeMult(RECIPES[id].machine);
+// durée réelle sur la machine, avec son caractère
+export const recipeTime = id => baseRecipeTime(id) * charTimeMult(RECIPES[id].machine);
 export const machinePct = m => (m.queue.length ? Math.min(1, m.progress / recipeTime(m.queue[0])) : 0);
 export const machinePct2 = m => (m.lane2 && m.queue.length > 1 ? Math.min(1, (m.progress2 || 0) / recipeTime(m.queue[1])) : 0);
 export const machineLeft = m => (m.queue.length ? Math.max(0, recipeTime(m.queue[0]) - m.progress) : 0);
@@ -310,6 +313,25 @@ function finishJob(m, k) {
     }
 }
 
+// un lot sort de la machine : son caractère peut rendre les ingrédients ou relever la qualité
+function endJob(m, k) {
+    const lot = { id: m.queue[k], q: (m.qq && m.qq[k]) || 0, vid: m.qv ? m.qv[k] : null, fw: !!(m.qfw && m.qfw[k]) };
+    const back = charBeforeFinish(m, k);
+    finishJob(m, k);
+    if (back) giveBack(lot);
+    charAfterFinish(m);
+}
+
+// rend les ingrédients d'un lot (annulé, ou épargné par une machine économe)
+function giveBack({ id, q, vid, fw }) {
+    // les fruits d'une variété lui sont rendus (en produits normaux)
+    if (vid && vdef(vid)) state.genetics.stock[vid] = (state.genetics.stock[vid] || 0) + (RECIPES[id].ing[cepFruit(id)] || 0);
+    Object.entries(RECIPES[id].ing).forEach(([key, n]) => {
+        state.inventory[key] += n;
+        if (!fw && q > 0) addQuality(key, q, n);
+    });
+}
+
 // Avance une machine de dt secondes ; renvoie le nombre de lots terminés
 export function advanceMachine(m, dt) {
     let done = 0;
@@ -325,13 +347,13 @@ export function advanceMachine(m, dt) {
         if (m.progress >= recipeTime(m.queue[0]) - 1e-9) {
             // le lot de tête est fini : celui du second poste passe en tête avec son avance
             const hadB = laneB(m);
-            finishJob(m, 0);
+            endJob(m, 0);
             m.progress = hadB ? m.progress2 || 0 : 0;
             m.progress2 = 0;
             done++;
             loopRefill(m);
         } else if (laneB(m) && m.progress2 >= recipeTime(m.queue[1]) - 1e-9) {
-            finishJob(m, 1);
+            endJob(m, 1);
             m.progress2 = 0;
             done++;
             loopRefill(m);
@@ -414,12 +436,7 @@ export function cancelQueued(i, k) {
     if (m.qfw && !m.qfw.some(Boolean)) delete m.qfw;
     if (k === 1) m.progress2 = 0;
     if (fw) state.inventory.fruitWood = (state.inventory.fruitWood || 0) + 1;
-    // les fruits d'une variété lui sont rendus (en produits normaux)
-    if (vid && vdef(vid)) state.genetics.stock[vid] = (state.genetics.stock[vid] || 0) + (RECIPES[id].ing[cepFruit(id)] || 0);
-    Object.entries(RECIPES[id].ing).forEach(([key, n]) => {
-        state.inventory[key] += n;
-        if (!fw && q > 0) addQuality(key, q, n);
-    });
+    giveBack({ id, q, vid, fw });
     sfx('click');
     toast(`${ITEMS[id].name} retiré de la file, ingrédients rendus`, ['item', id]);
     return true;
