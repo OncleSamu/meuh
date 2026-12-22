@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.213",
+  "title": "La vendange tardive",
+  "date": "22 décembre 2026",
+  "items": [
+   "Vigne : le moment de la vendange décide du vin. Attendre donne un raisin plus précieux, mais la vendange tardive en donne un de moins",
+   "Chai : les raisins sont triés par stade, et une cuvée tardive demande des raisins cueillis tard",
+   "Vos raisins déjà au chai gardent le stade de leur dernière vendange",
+   "« Tout vendanger » ne cueille que les vignes mûres ou tardives"
+  ]
+ },
+ {
   "v": "1.212",
   "title": "Pêche, trophées et objets redessinés",
   "date": "22 décembre 2026",

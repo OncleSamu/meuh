@@ -2875,7 +2875,8 @@ export const GUIDE_PAGES = [
                 b: [
                     '5 terroirs à planter dans Le Grand Domaine : Calcaire (ouvert dès le niv. 25), Argile, Galets, Altitude et Volcan.',
                     'Chaque vendange fait vieillir vos ceps : Jeunes vignes → Vignes matures → Vieilles vignes → Vignes centenaires (+42 % et bonus qualité). Arracher les ceps remet leur âge à zéro.',
-                    '3 stades de vendange : Précoce (72 %, vif et tendu), Maturité optimale (100 %, équilibré) ou Vendanges tardives (138 %, concentré).',
+                    'Le moment de la vendange décide du vin : Précoce (72 %, vif et tendu), Pleine maturité (100 %, équilibré, +8 % de valeur) ou Vendanges tardives (138 %, concentré, encore +14 %, mais un raisin de moins).',
+                    'Le chai garde les raisins triés par stade : une cuvée tardive demande des raisins cueillis tard. Le raisin du verger et du labo compte comme mûr.',
                 ],
             },
             {

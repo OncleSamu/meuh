@@ -131,7 +131,7 @@ export function ensureDomWine() {
         state.domWine = {
             plots: defaultPlots(),
             grapes: { calcaire: 6 },
-            harvestStages: { calcaire: 'maturite' },
+            lots: {},
             draft: defaultDraft(),
             vats: [],
             creations: {},
@@ -160,10 +160,10 @@ export function ensureDomWine() {
         }
     }
     D.grapes = D.grapes && typeof D.grapes === 'object' ? D.grapes : {};
-    D.harvestStages = D.harvestStages && typeof D.harvestStages === 'object' ? D.harvestStages : {};
     D.draft = D.draft && typeof D.draft === 'object' ? D.draft : defaultDraft();
     sanitizeDraft(D.draft);
     D.vats = Array.isArray(D.vats) ? D.vats : [];
+    ensureVineLots(D);
     const cap = domWineVatCap();
     while (D.vats.length < cap) D.vats.push(null);
     D.creations = D.creations && typeof D.creations === 'object' ? D.creations : {};
@@ -199,12 +199,48 @@ export function ensureDomWine() {
     return D;
 }
 
+// 1.213 : D.grapes compte tout le raisin d'une parcelle, D.lots ce qui a été cueilli tôt ou tard ; le reste est à pleine maturité.
+function ensureVineLots(D) {
+    if (!D.lots || typeof D.lots !== 'object') {
+        // ancienne partie : le raisin garde le stade de sa dernière vendange, ou celui de la cuvée qui tourne en boucle
+        const last = D.harvestStages || {};
+        D.lots = {};
+        for (const [tid, n] of Object.entries(D.grapes)) {
+            const loop = D.vats.find(v => v && v.loop && D.creations && D.creations[v.cid] && (D.creations[v.cid].blend || []).some(b => b.src === 't:' + tid));
+            const stage = loop ? D.creations[loop.cid].harvest : last[tid];
+            if (n > 0 && (stage === 'precoce' || stage === 'tardive')) D.lots[tid] = { [stage]: n };
+        }
+        delete D.harvestStages;
+    }
+    for (const [tid, lot] of Object.entries(D.lots)) {
+        lot.tardive = clamp(lot.tardive || 0, 0, D.grapes[tid] || 0);
+        lot.precoce = clamp(lot.precoce || 0, 0, (D.grapes[tid] || 0) - lot.tardive);
+    }
+}
+
+// Le raisin d'une parcelle cueilli à ce stade
+export function vineGrapes(tid, stage) {
+    const D = ensureDomWine();
+    const lot = D.lots[tid] || {};
+    if (stage === 'precoce' || stage === 'tardive') return lot[stage] || 0;
+    return (D.grapes[tid] || 0) - (lot.precoce || 0) - (lot.tardive || 0);
+}
+
+const blendTerroirs = blend => blend.filter(b => b.src.startsWith('t:'));
+
+// Le meilleur stade pour lequel l'assemblage a assez de raisin, sinon celui déjà choisi
+function bestHarvestFor(d) {
+    const ok = ['tardive', 'maturite', 'precoce'].filter(h => canCraftDomWine({ ...d, harvest: h }));
+    return ok[0] || d.harvest;
+}
+
 function sanitizeDraft(d) {
     if (!WINE_FAMILY_BY_ID[d.family]) d.family = 'red';
     if (!Array.isArray(d.blend) || !d.blend.length) d.blend = [{ src: 't:calcaire', pct: 100 }];
     d.blend = d.blend.slice(0, 3).map(b => ({ src: String(b.src || 't:calcaire'), pct: Math.max(10, Math.min(100, Math.round(+b.pct || 50))) }));
     normalizeBlend(d.blend);
-    if (!HARVEST_STAGE_BY_ID[d.harvest]) d.harvest = 'maturite';
+    // le stade vient des parcelles : le raisin du verger et du labo est toujours mûr
+    if (!HARVEST_STAGE_BY_ID[d.harvest] || !blendTerroirs(d.blend).length) d.harvest = 'maturite';
     if (d.touch && !WINE_TOUCH_BY_ID[d.touch]) d.touch = null;
     if (!WINE_METHOD_BY_ID[d.method]) d.method = 'direct';
     if (!WINE_VESSEL_BY_ID[d.vessel] || !domWineVesselUnlocked(d.vessel)) d.vessel = 'inox';
@@ -349,6 +385,11 @@ export function replantVinePlot(tid, at) {
     return true;
 }
 
+// Vendanges tardives = un raisin de moins, mais concentré ; Coteaux & treilles du Domaine = bonus de rendement
+export function vineYield(tid, stage) {
+    return Math.max(2, VINE_TERROIR_BY_ID[tid].yieldBase + domStepSum('treilles', 'yield') - (stage === 'tardive' ? 1 : 0));
+}
+
 export function harvestVinePlot(tid, at) {
     const D = ensureDomWine();
     const tr = VINE_TERROIR_BY_ID[tid];
@@ -356,10 +397,12 @@ export function harvestVinePlot(tid, at) {
     const stage = vinePlotStage(tid);
     if (!tr || !pl || !pl.unlocked || !stage) return 0;
     const age = vineAgeOf(pl.harvests || 0);
-    // Vendanges tardives = moins de volume (-1) mais raisin concentré ; Coteaux & treilles du Domaine = bonus de rendement
-    const qty = Math.max(2, tr.yieldBase + domStepSum('treilles', 'yield') - (stage === 'tardive' ? 1 : 0));
+    const qty = vineYield(tid, stage);
     D.grapes[tid] = (D.grapes[tid] || 0) + qty;
-    D.harvestStages[tid] = stage;
+    if (stage !== 'maturite') {
+        const lot = (D.lots[tid] = D.lots[tid] || {});
+        lot[stage] = (lot[stage] || 0) + qty;
+    }
     D.usedTerroirs[tid] = true;
     pl.harvests = (pl.harvests || 0) + 1;
     pl.plantedAt = now();
@@ -373,10 +416,13 @@ export function harvestVinePlot(tid, at) {
     return qty;
 }
 
+// Mûre ou tardive : une vendange précoce est un choix, parcelle par parcelle
+export const vinePlotRipe = tid => ['maturite', 'tardive'].includes(vinePlotStage(tid));
+
 export function harvestAllVinePlots(at) {
     let total = 0;
     for (const tr of VINE_TERROIRS) {
-        if (vinePlotStage(tr.id)) total += harvestVinePlot(tr.id, at);
+        if (vinePlotRipe(tr.id)) total += harvestVinePlot(tr.id, at);
     }
     return total;
 }
@@ -399,7 +445,6 @@ export function domWineSources() {
             col: tr.grapeCol,
             axes: tr.axes,
             mult: age.mult,
-            stage: D.harvestStages[tr.id] || 'maturite',
         });
     }
     // Raisin classique de la ferme
@@ -413,7 +458,6 @@ export function domWineSources() {
         col: '#6d2b68',
         axes: { body: 2, fruit: 3, fresh: 2, oak: 1 },
         mult: 1.0,
-        stage: 'maturite',
     });
     // Cépages génétiques du Labo (variétés de raisin)
     if (state.genetics && state.genetics.vars) {
@@ -431,7 +475,6 @@ export function domWineSources() {
                 col: '#8a2352',
                 axes: { body: 3, fruit: 4, fresh: 3, oak: 2 },
                 mult: 1.24,
-                stage: 'maturite',
             });
         }
     }
@@ -444,9 +487,9 @@ function sourceInfo(src) {
     if (hit) return hit;
     if (src.startsWith('t:')) {
         const tr = VINE_TERROIR_BY_ID[src.slice(2)];
-        if (tr) return { src, kind: 'terroir', terroir: tr.id, name: tr.grapeName, sub: tr.short, have: 0, col: tr.grapeCol, axes: tr.axes, mult: 1.0, stage: 'maturite' };
+        if (tr) return { src, kind: 'terroir', terroir: tr.id, name: tr.grapeName, sub: tr.short, have: 0, col: tr.grapeCol, axes: tr.axes, mult: 1.0 };
     }
-    return { src: 'g:grape', kind: 'item', itemId: 'grape', name: 'Raisin de la ferme', sub: 'Verger', have: state.inventory.grape || 0, col: '#6d2b68', axes: { body: 2, fruit: 3, fresh: 2, oak: 1 }, mult: 1.0, stage: 'maturite' };
+    return { src: 'g:grape', kind: 'item', itemId: 'grape', name: 'Raisin de la ferme', sub: 'Verger', have: state.inventory.grape || 0, col: '#6d2b68', axes: { body: 2, fruit: 3, fresh: 2, oak: 1 }, mult: 1.0 };
 }
 
 // Coût total d'une cuvée (6 raisins répartis selon l'assemblage + 1 touche éventuelle + 1 bouteille en plus si Magnum = 8 raisins)
@@ -478,8 +521,9 @@ export function canCraftDomWine(draft) {
     if (!domWineOpen()) return false;
     const D = ensureDomWine();
     const cost = domWineCost(draft || D.draft);
+    const stage = (draft || D.draft).harvest;
     for (const [tid, n] of Object.entries(cost.grapes)) {
-        if ((D.grapes[tid] || 0) < n) return false;
+        if (vineGrapes(tid, stage) < n) return false;
     }
     for (const [id, n] of Object.entries(cost.items)) {
         if ((state.inventory[id] || 0) < n) return false;
@@ -499,7 +543,7 @@ export function matchDomWineClassic(d) {
         if (cl.terroir && cl.terroir !== mainTerroir) continue;
         if (cl.vessel && cl.vessel !== d.vessel) continue;
         if (cl.method && cl.method !== d.method) continue;
-        if (cl.harvest && cl.harvest !== d.harvest) continue;
+        if (cl.harvest && (cl.harvest !== d.harvest || !mainTerroir)) continue;
         if (cl.touch && cl.touch !== d.touch) continue;
         if (cl.bottle && cl.bottle !== d.bottle) continue;
         return cl;
@@ -559,7 +603,11 @@ export function previewDomWine(rawDraft) {
         fresh += a.fresh || 0;
         oak += a.oak || 0;
     };
-    addA(harv.axes);
+    // le stade de vendange pèse selon la part de raisin du Domaine ; le reste est à pleine maturité
+    const own = blendTerroirs(d.blend).reduce((n, b) => n + b.pct, 0) / 100;
+    const ripe = HARVEST_STAGE_BY_ID.maturite;
+    const harvMult = harv.mult * own + ripe.mult * (1 - own);
+    addA(Object.fromEntries(Object.keys(ripe.axes).map(k => [k, harv.axes[k] * own + ripe.axes[k] * (1 - own)])));
     addA(meth.axes);
     addA(ves.axes);
     if (usesWood) addA(tst.axes);
@@ -599,7 +647,7 @@ export function previewDomWine(rawDraft) {
     const unitPrice = Math.round(
         fam.basePrice *
             (srcMult || 1) *
-            harv.mult *
+            harvMult *
             meth.mult *
             ves.mult *
             (usesWood ? tst.mult : 1) *
@@ -665,6 +713,13 @@ export function setDomWineDraft(patch) {
     return D.draft;
 }
 
+// Pose sur le brouillon le meilleur stade de vendange que le chai peut fournir
+export function fitDomWineHarvest() {
+    const D = ensureDomWine();
+    D.draft.harvest = bestHarvestFor(D.draft);
+    sanitizeDraft(D.draft);
+}
+
 export function addDomWineBlend(src) {
     const D = ensureDomWine();
     if (D.draft.blend.length >= 3) return false;
@@ -702,22 +757,26 @@ export function setDomWineBlendPct(idx, pct) {
 }
 
 export function bestDomWineDraft() {
-    ensureDomWine();
-    const sources = domWineSources().filter(s => s.have >= 2).sort((a, b) => b.mult - a.mult || b.have - a.have);
-    if (!sources.length) {
+    const D = ensureDomWine();
+    // les raisins disponibles à un stade donné, les plus précieux d'abord
+    const at = h =>
+        domWineSources()
+            .map(s => (s.terroir ? { ...s, have: vineGrapes(s.terroir, h) } : s))
+            .filter(s => s.have >= 2)
+            .sort((a, b) => b.mult - a.mult || b.have - a.have);
+    const stages = ['tardive', 'maturite', 'precoce'].filter(h => at(h).length);
+    if (!stages.length) {
         toast('Vendangez d’abord une parcelle du vignoble ou récoltez du raisin.', ['ui', 'domWine']);
         return false;
     }
     const wx = vintageWeather();
     const famId = wx.fav[0] || 'red';
     const fam = WINE_FAMILY_BY_ID[famId];
-    const blend = sources.length >= 2 ? [{ src: sources[0].src, pct: 65 }, { src: sources[1].src, pct: 35 }] : [{ src: sources[0].src, pct: 100 }];
+    const blendOf = l => (l.length >= 2 ? [{ src: l[0].src, pct: 65 }, { src: l[1].src, pct: 35 }] : [{ src: l[0].src, pct: 100 }]);
     const bestVessel = ['foudre', 'amphora', 'oak', 'acacia', 'inox'].find(domWineVesselUnlocked) || 'oak';
     const availTouch = WINE_TOUCHES.find(t => (state.inventory[t.id] || 0) >= 2);
-    setDomWineDraft({
+    const base = {
         family: famId,
-        blend,
-        harvest: sources[0].stage || 'maturite',
         touch: availTouch ? availTouch.id : null,
         method: famId === 'champagne' ? 'lattes' : famId === 'sweet' ? 'passerillage' : famId === 'red' ? 'maceration' : 'direct',
         vessel: bestVessel,
@@ -726,7 +785,10 @@ export function bestDomWineDraft() {
         glass: fam.defaultGlass,
         seal: fam.defaultSeal,
         name: '',
-    });
+    };
+    const tries = stages.map(h => ({ ...base, blend: blendOf(at(h)), harvest: h })).map(x => ({ x, pv: previewDomWine({ ...D.draft, ...x }) }));
+    tries.sort((a, b) => b.pv.canCraft - a.pv.canCraft || b.pv.unitPrice * b.pv.batch - a.pv.unitPrice * a.pv.batch);
+    setDomWineDraft(tries[0].x);
     sfx('pop');
     toast('Meilleur assemblage configuré selon le millésime et vos raisins !', ['ui', 'domWine']);
     return true;
@@ -740,6 +802,7 @@ function consumeForWine(d) {
         qCount = 0;
     for (const [tid, n] of Object.entries(cost.grapes)) {
         D.grapes[tid] = Math.max(0, (D.grapes[tid] || 0) - n);
+        if (d.harvest !== 'maturite' && D.lots[tid]) D.lots[tid][d.harvest] = Math.max(0, (D.lots[tid][d.harvest] || 0) - n);
         const age = vineAgeOf((D.plots[tid] && D.plots[tid].harvests) || 0);
         qSum += age.qBonus * n;
         qCount += n;
@@ -1109,8 +1172,13 @@ export function loadDomWineClassic(clId) {
     };
     if (cl.terroir) {
         patch.blend = [{ src: `t:${cl.terroir}`, pct: 100 }];
+    } else if (cl.harvest && !D.draft.blend[0].src.startsWith('t:')) {
+        // un stade de vendange demande du raisin du Domaine : la parcelle qui en a le plus
+        const top = VINE_TERROIRS.filter(tr => D.plots[tr.id].unlocked).sort((a, b) => vineGrapes(b.id, cl.harvest) - vineGrapes(a.id, cl.harvest))[0];
+        patch.blend = [{ src: `t:${top.id}`, pct: 100 }];
     }
     setDomWineDraft(patch);
+    if (!cl.harvest) fitDomWineHarvest();
     sfx('click');
     return true;
 }
@@ -1348,7 +1416,7 @@ export function domWineBadge() {
     const D = ensureDomWine();
     const t = now();
     const readyVats = D.vats.filter(v => v && !v.loop && t >= v.endAt).length;
-    const readyVines = VINE_TERROIRS.filter(tr => vinePlotStage(tr.id) === 'maturite' || vinePlotStage(tr.id) === 'tardive').length;
+    const readyVines = VINE_TERROIRS.filter(tr => vinePlotRipe(tr.id)).length;
     const readyOrders = D.orders.filter(o => myDomWines().some(c => domWineStock(c.id) >= o.qty && domWineMatchesOrder(c, o))).length;
     return readyVats + (readyVines > 0 ? 1 : 0) + readyOrders + domWineBookClaimable();
 }

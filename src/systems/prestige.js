@@ -73,6 +73,7 @@ export function doPrestige(challenge, theme) {
                   orders: [],
                   demand: {},
                   grapes: { calcaire: 6 },
+                  lots: {},
               }
             : null,
         // 1.200 : la Haute Pâtisserie garde ses créations, son Livre de recettes et son Carnet des 18 Grands Classiques
