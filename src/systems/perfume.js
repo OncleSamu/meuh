@@ -49,6 +49,7 @@ import { clampQuality, qual } from './farm.js';
 import { varName, clampVarieties, scoreTier, takeVarUnits, varRanks, plainRanks, QK, vdef, vdefMult } from './genetics.js';
 import { giveRare } from './barn.js';
 import { farmSeasonAdd } from './port.js';
+import { giftScent } from './lantern.js';
 
 export const perfumeOpen = () => state.level >= PERFUME_LVL;
 export const perfumeVatCount = () => {
@@ -94,7 +95,7 @@ export function perfumeNoteVec(id) {
     }
     return v;
 }
-function noteValue(id) {
+export function noteValue(id) {
     const base = perfumeNoteBase(id);
     const sell = (ITEMS[base] && ITEMS[base].sell) || 40;
     const v = VAR(id);
@@ -102,7 +103,7 @@ function noteValue(id) {
 }
 
 const bestOn = () => !!(state.genetics && state.genetics.bestFirst);
-function takeNote(id, n) {
+export function takeNote(id, n) {
     const v = VAR(id);
     const base = perfumeNoteBase(id);
     let points = 0;
@@ -829,7 +830,7 @@ export function giftPerfume(vid, pid, at) {
     const v = state.villagers && state.villagers[vid];
     const have = P.stock[pid] || 0;
     if (!p || !v || v.giftDay === state.day || have < 1) return false;
-    const pts = perfumeGiftPts(vid, pid);
+    const pts = perfumeGiftPts(vid, pid) + giftScent();
     // consomme un flacon ordinaire d'abord (ou le plus bas rang) pour préserver les flacons diamant
     const q = perfumeQual(pid);
     P.stock[pid] = have - 1;

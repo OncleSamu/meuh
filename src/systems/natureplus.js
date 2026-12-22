@@ -11,6 +11,7 @@ import { hasCost, payCost } from './home.js';
 import { addFriendship } from './village.js';
 import { ensureNat, depthOpen, onNatureHit, natGot } from './nature.js';
 import { ecoLvl } from '../core/state.js';
+import { ambOnce } from './lantern.js';
 
 // ---------------- la charbonnière ----------------
 export const kilnOpen = () => state.level >= KILN.lvl;
@@ -117,8 +118,9 @@ export function collectLoads(k, at) {
     const w = state.nat.workers[k],
         got = {};
     const load = loadOf(k);
+    const more = k === 'lumber' && ambOnce('cabane') ? 1 : 0; // 1.236 : Cabane au fond des bois, une fois par bougie
     for (const id in load) {
-        const q = load[id] * n;
+        const q = load[id] * (n + more);
         state.inventory[id] = (state.inventory[id] || 0) + q;
         natGot(id, q);
         got[id] = q;

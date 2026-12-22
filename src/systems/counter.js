@@ -45,6 +45,7 @@ import { domStepSum } from './estate.js';
 import { talentFx } from './friends.js';
 import { epicerieOpen, epicerieOf, epicerieStock, takeEpicerieUnitsForUse } from './epicerie.js';
 import { salonPatBonus } from './patisserie.js';
+import { scentMult } from './lantern.js';
 
 const DAY = 86400000;
 // le jour du téléphone (minuit à l'heure locale)
@@ -534,7 +535,7 @@ function serve(seat, id, tier, stars, at, { hand = false, withTreat = false } = 
     let tip = 0;
     if (stars === 3 && C.tips < salonTipMax()) {
         const lampMult = C.decor.lamp ? 1 + DECOR_FX.lamp.tipMult : 1;
-        tip = Math.max(1, Math.round(price * CLIENT.tipRate * streakMult() * lampMult * (hand ? 2 : 1)));
+        tip = Math.max(1, Math.round(price * CLIENT.tipRate * streakMult() * lampMult * scentMult('gourmand') * (hand ? 2 : 1)));
         C.tips++;
         earn(tip, at);
         state.income.counter += tip;

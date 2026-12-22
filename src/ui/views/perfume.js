@@ -1,4 +1,4 @@
-// 1.142 : Atelier | Parfums (L'Atelier du Parfumeur).
+// 1.142 : Atelier | Senteurs (L'Atelier du Parfumeur ; les bougies de la 1.236 sont dans candles.js).
 // Pyramide olfactive (Tête · Cœur · Fond), 3 méthodes d'extraction, 3 concentrations,
 // macération active en 3 étapes avec soins, flacons SVG sur mesure, Salon de commandes et Orgue à remplir.
 import { toast } from '../../core/bus.js';
@@ -46,6 +46,7 @@ import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
 import { orgFold, studioSteps, NO_BEST } from '../studio.js';
+import { kindSwitch, scentKind, mouldsHtml, candleComposer, candleStockHtml, candleOrdersHtml, ambiancesHtml, setupCandles } from './candles.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -66,8 +67,8 @@ const famBadge = f => {
 function closedCard() {
     return `<div class="card island-closed">
         <div class="ic-art">${perfumeSvg({ bottle: 'goutte', cap: 'or', color: '#c47dd9', stars: 3 })}</div>
-        <div class="card-title">L’Atelier du Parfumeur</div>
-        <p class="card-sub">Au niveau ${PERFUME_LVL}, composez vos propres parfums : pyramide olfactive (tête, cœur, fond), trois méthodes d’extraction, macération active et flacons sur mesure.</p>
+        <div class="card-title">Les Senteurs</div>
+        <p class="card-sub">Au niveau ${PERFUME_LVL}, composez vos parfums en flacon et vos bougies à plusieurs couches. Une bougie allumée dans la lanterne du champ parfume toute la ferme.</p>
     </div>`;
 }
 
@@ -322,7 +323,7 @@ function bottlesHtml() {
 // ---------------- Salon : commandes « Portrait olfactif » ----------------
 function salonHtml() {
     const P = state.perfume;
-    if (!P.orders.length) return empty('Aucun client au salon pour le moment : les amateurs de parfums arrivent régulièrement.');
+    if (!P.orders.length) return G.candleOrders().length ? '' : empty('Aucun client au salon pour le moment : les amateurs de parfums arrivent régulièrement.');
     return `${hint('Chaque client décrit un portrait olfactif. Livrez un flacon de votre stock qui correspond pour un prix majoré (+75 %), de l’amitié et de la renommée.')}<div class="list">${P.orders
         .map(o => {
             const matches = G.perfumeOrderMatches(o);
@@ -370,13 +371,22 @@ function organHtml() {
 export function renderPerfume(el) {
     if (!G.perfumeOpen()) return blocks(el, [['closed', closedCard()]]);
     G.ensurePerfume();
+    G.ensureCandles();
+    // un raccourci vers les bougies ou vers les flacons
+    const deep = { candles: 'candle', flacons: 'perfume' }[ui.sel['it:perfume']];
+    if (deep) {
+        ui.sel.scent = deep;
+        ui.sel['it:perfume'] = 'compose';
+    }
+    const candle = scentKind() === 'candle';
+    const pots = G.mouldsReady() + G.mouldsToPour();
     const ready = G.perfumeReadyCount() + G.perfumeCareCount();
-    const ord = G.perfumeOrdersReady();
-    const org = G.organClaimable();
+    const ord = G.perfumeOrdersReady() + G.candleOrdersReady();
+    const org = G.organClaimable() + G.ambTierReady();
     const T = innerTabs(
         'perfume',
         [
-            ['compose', 'Composer', null, ready],
+            ['compose', 'Composer', null, ready + pots],
             ['bottles', 'Stock', null, 0],
             ['salon', 'Commandes', null, ord],
             ['organ', 'Carnet', null, org],
@@ -387,12 +397,16 @@ export function renderPerfume(el) {
     const perfCount = state.perfume && state.perfume.creations ? Object.keys(state.perfume.creations).length : 0;
     blocks(el, [
         ['tabs', T.html],
-        ['sign', signatureHtml()],
-        ['vats', t === 'compose' ? vatsHtml() : ''],
-        ['compose', t === 'compose' ? composerHtml() : ''],
-        ['bottlesSearch', t === 'bottles' && perfCount > 5 ? listBar('perfumes', { search: 'Chercher un parfum ou une note' }) : ''],
-        ['bottles', t === 'bottles' ? bottlesHtml() : ''],
+        ['kind', t === 'compose' || t === 'bottles' ? kindSwitch(t === 'compose' ? ready : 0, t === 'compose' ? pots : 0) : ''],
+        ['sign', candle && t !== 'organ' ? '' : signatureHtml()],
+        ['vats', t === 'compose' ? (candle ? mouldsHtml() : vatsHtml()) : ''],
+        ['compose', t === 'compose' ? (candle ? candleComposer() : composerHtml()) : ''],
+        ['candles', t === 'bottles' && candle ? candleStockHtml() : ''],
+        ['bottlesSearch', t === 'bottles' && !candle && perfCount > 5 ? listBar('perfumes', { search: 'Chercher un parfum ou une note' }) : ''],
+        ['bottles', t === 'bottles' && !candle ? bottlesHtml() : ''],
+        ['moments', t === 'salon' ? candleOrdersHtml() : ''],
         ['salon', t === 'salon' ? salonHtml() : ''],
+        ['ambs', t === 'organ' ? ambiancesHtml() : ''],
         ['organ', t === 'organ' ? organHtml() : ''],
     ]);
 }
@@ -439,6 +453,7 @@ defineSheet('perfPick', {
 });
 
 export function setupPerfume() {
+    setupCandles();
     actions({
         perfPick: (el, d) => openSheet('perfPick', { tier: d.tier }),
         perfSet: (el, d) => {

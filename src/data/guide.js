@@ -177,7 +177,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Sur téléphone, tous les volets d’un onglet tiennent sur une ligne, l’icône au-dessus du nom (1.138). Les offres de Zéphyr et les familles du grossiste défilent dans leur bande (un fondu montre qu’il en reste).',
                     'Un point doré sur un onglet : il y a quelque chose à faire. Une pastille rouge chiffrée : ça presse (grange pleine, citerne vide, poêle éteint, anniversaire…).',
-                    'Les pages longues ont leurs onglets : Brasserie, Cave, Parfums, Comice, Labo et Village ; et dans le menu, la Coupe, la Maison, Progrès et Statistiques (toute la ferme en chiffres, rangée par coin : champ, bêtes, atelier, nature, village).',
+                    'Les pages longues ont leurs onglets : Brasserie, Cave, Senteurs, Comice, Labo et Village ; et dans le menu, la Coupe, la Maison, Progrès et Statistiques (toute la ferme en chiffres, rangée par coin : champ, bêtes, atelier, nature, village).',
                     'Les listes longues vont par pages : graines du marché et produits à vendre par 15, grange et choix de l’étal par 60, boissons et parfums par 10. Un grand verger montre quatre arbres par rangée. À l’étal, plus de 3 ventes finies se résument en une ligne à encaisser.',
                     'À la brasserie et aux parfums, une phrase dit ce qui bloque (cuves ou dame-jeannes pleines, il manque…) ; « Tout mettre en bouteille / en flacon » vide tout ce qui est prêt d’un coup.',
                     'Une astuce grise se ferme d’un « Compris » ; Réglages › Réafficher les astuces les fait revenir.',
@@ -1345,11 +1345,11 @@ export const GUIDE_PAGES = [
     {
         id: 'perfume',
         cat: 'craft',
-        name: 'L’Atelier du Parfumeur',
-        icon: ['ui', 'perfume'],
+        name: 'Senteurs : parfums et bougies',
+        icon: ['ui', 'senteurs'],
         lvl: 54,
         go: 'machines/perfume',
-        intro: 'Composez vos propres parfums : une pyramide à trois étages, trois méthodes d’extraction, une macération active et des flacons sur mesure.',
+        intro: 'Composez vos parfums en flacon et vos bougies à plusieurs couches. Une bougie allumée dans la lanterne du champ aide toute la ferme.',
         secs: [
             {
                 h: 'La pyramide olfactive',
@@ -1383,6 +1383,31 @@ export const GUIDE_PAGES = [
                     'Dans l’onglet Commandes, des clients décrivent un portrait olfactif et paient +75 % (plus la qualité et la signature) avec amitié et renom. Vous pouvez aussi offrir directement vos flacons en cadeau du jour aux villageois.',
                     'Dans toute la vallée : vos parfums maison sont aussi demandés dans des wagons du train et des soutes de l’avion-cargo (1,75× la valeur réelle), chez Mamie Odette (demande de la semaine), dans le grand défi « Le Grand Salon des Parfums » (et son défi éclair), et marquent des points pendant « La saison des parfums ».',
                     'L’Orgue du Parfumeur recense vos 69 essences, 7 familles olfactives et 8 grands classiques : une récompense tombe toutes les 6 découvertes, et 1 ruban une fois l’Orgue complet. Vos créations, votre Orgue et votre signature survivent au prestige.',
+                ],
+            },
+            {
+                h: 'Les bougies : cinq étapes',
+                b: [
+                    'En haut de Composer, choisissez « Bougie ». Une coulée donne 3 bougies et suit cinq étapes : le moule (6 formes), les couches (1 à 3), leur parfum (une essence, ou un de vos parfums), la cire et la mèche.',
+                    'La cire : abeille (simple), miel (dure 20 % de plus) ou résine (effet 10 % plus fort). La mèche : coton (4 h), lin (8 h, effet réduit de 40 %) ou chanvre (2 h, effet augmenté de 50 %).',
+                    'Les étoiles : un moule qui met en valeur la première couche, des couches qui s’accordent et une ambiance en ajoutent. Un parfum maison d’au moins 2★ suffit à porter une bougie d’une seule couche.',
+                    'Versez la couche suivante quand la précédente a pris (environ 5 minutes) : +6 % de valeur. Trop tôt, les couleurs se mêlent ; bien plus tard, un trait se voit. Vous avez 2 moules, et jusqu’à 4 avec la branche « Cuisines et ateliers » du domaine.',
+                ],
+            },
+            {
+                h: 'La lanterne du champ',
+                b: [
+                    'Elle est accrochée à la clôture, en haut à droite du champ. Touchez-la pour choisir une bougie, l’éteindre en gardant le reste, ou « Rallumer la même » tant qu’il y en a en stock. Une seule bougie brûle à la fois, aussi jeu fermé.',
+                    'La famille de la couche allumée décide de l’effet, multiplié par les étoiles. Par étoile : Hespéridé, machines 2 % plus rapides ; Aromatique, cultures du champ 2 % ; Boréal, bêtes 2 % ; Boisé, trouvailles au bois et à la mine +3,3 % ; Oriental, clients de l’étal 3,3 % plus rapides ; Gourmand, pourboires du comptoir +5 % ; Floral, +1 d’amitié à chaque cadeau du jour.',
+                    'Les 12 ambiances sont des suites de trois familles. Elles donnent un effet de plus pendant toute la bougie. Le Carnet en donne les indices, et des récompenses à 3, 7 et 12 ambiances (la dernière compte 1 ruban).',
+                    'Les bougies de la Savonnerie brûlent aussi dans la lanterne, pour le décor.',
+                ],
+            },
+            {
+                h: 'Vendre, offrir, livrer',
+                b: [
+                    'Les bougies se vendent dans l’onglet Stock. Un coffret réunit une bougie et un parfum de la même famille : +20 % sur les deux. Une bougie peut aussi être le cadeau du jour d’un villageois, ou entrer dans une boîte de luxe de la Maison.',
+                    'Dans Commandes, des villageois décrivent un moment, comme une soirée au coin du feu. Une même bougie doit porter les deux familles demandées ; elle est payée 75 % de plus, avec de l’amitié et du renom.',
                 ],
             },
         ],

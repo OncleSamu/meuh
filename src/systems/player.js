@@ -53,6 +53,7 @@ import { ensureQuests } from './orders.js';
 import { STALL_LEVELS } from './stall.js';
 import { lv80, oldLvl } from '../data/lv80.js';
 import { lv100, oldLvl80 } from '../data/lv100.js';
+import { ambShare } from './lantern.js';
 
 // ---------------- argent ----------------
 export function earn(amount, at) {
@@ -250,7 +251,7 @@ export function migrateLevels100() {
 
 export function addXp(amount, at) {
     if (!Number.isFinite(amount)) return;
-    amount = Math.floor(amount * (1 + msBonus('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0)));
+    amount = Math.floor(amount * (1 + msBonus('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0) + 0.03 * ambShare('fete')));
     if (!Number.isFinite(amount) || amount <= 0) return;
     state.xp += amount;
     if (at !== undefined) emit('float', { at, parts: [`+${fmt(amount)}`, ['ui', 'xp']], cls: 'xp', dy: 0, dx: 18 });
@@ -510,7 +511,7 @@ export function unlocksAt(lvl) {
     if (lvl === CONF_LVL)
         bigGo('machines/confiserie', ['ui', 'confiserie'], 'Grande étape : l’Atelier Confiserie (chocolats, caramels aux miels de fleurs, berlingots et 3 mini-jeux inédits), Atelier › Créations');
     if (lvl === PERFUME_LVL)
-        bigGo('machines/perfume', ['ui', 'perfume'], 'Grande étape : l’Atelier du Parfumeur (pyramide olfactive, macération active, flacons sur mesure et Salon), Atelier › Créations');
+        bigGo('machines/perfume', ['ui', 'senteurs'], 'Grande étape : les Senteurs (vos parfums en flacon, vos bougies et la lanterne du champ), Atelier › Créations');
     if (lvl === MEAD.lvl)
         addGo('machines/creations', ['ui', 'beer'], 'L’hydromel : du miel, de l’eau et du temps, dans les cuves de la brasserie (Atelier › Créations)');
     if (lvl === FAMILY.lvl) bigGo('village/family', ['ui', 'fmHome'], 'Grande étape : la famille (faire la cour, se marier, des enfants), Village › Famille');

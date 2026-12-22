@@ -40,6 +40,7 @@ import { setupCup } from './ui/views/cup.js';
 import { setupComice } from './ui/views/comice.js';
 import { setupHerdbook } from './ui/sheets/herdbook.js';
 import { setupBrewery } from './ui/views/brewery.js';
+import { renderLantern } from './ui/views/lantern.js';
 import { setupPerfume } from './ui/views/perfume.js';
 import { setupConfiserie } from './ui/views/confiserie.js';
 import { setupEpicerie } from './ui/views/epicerie.js';
@@ -240,6 +241,7 @@ function start() {
             if (changed || secTick % 2 === 0) {
                 updateScene();
                 updateNight();
+                renderLantern();
             }
             if (changed || secTick % 15 === 0) {
                 refresh(true);

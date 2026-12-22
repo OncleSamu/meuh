@@ -19,6 +19,7 @@ import { METIERS } from '../../data/metiers.js';
 import { KIDS } from '../../data/family.js';
 import { kidPic, gkPic } from './family.js';
 import { perfumeSvg } from '../../art/perfume.js';
+import { candleSvg } from '../../art/candles.js';
 
 const when = d => (d === 0 ? 'aujourd’hui' : d === 1 ? 'demain' : `dans ${d} jours`);
 const whenShort = d => (d === 0 ? 'aujourd’hui' : d === 1 ? 'demain' : `dans ${d} j`);
@@ -169,6 +170,18 @@ function perfumeGifts(vid) {
         .join('');
     return `<h4 class="vf-h">Un parfum de votre atelier</h4><div class="pick-grid">${cells}</div>${hint('Un parfum maison touche toujours le cœur (encore plus en extrait, 3★, classique, avec une note qu’il aime ou votre Parfum signature).')}`;
 }
+// 1.236 : une bougie de l'atelier comme cadeau du jour
+function candleGifts(vid) {
+    const list = G.candleGiftable(vid);
+    if (!list.length) return '';
+    return `<h4 class="vf-h">Une bougie de votre atelier</h4><div class="pick-grid">${list
+        .slice(0, 8)
+        .map(
+            c =>
+                `<button class="pick-cell" data-act="giftCandle" data-v="${vid}" data-id="${c.id}"><span class="pc-art">${candleSvg(c)}</span><b>${esc(c.name)}</b><small>×${G.candleStock(c.id)} · +${G.candleGiftPts(vid, c.id)} d’amitié</small></button>`,
+        )
+        .join('')}</div>`;
+}
 // 1.103.1 : sa commande d'un de vos paquets, s'il en a passé une à la Maison
 function pkAsk(vid) {
     const o = G.orders().find(x => x.vid === vid && !x.due);
@@ -192,7 +205,7 @@ function giftTabParts(vid) {
     const pg = page('vgift:' + vid, others, 12);
     return {
         top: `${G.isBirthday(vid) ? `<p class="vf-bday">${ico(['ui', 'cake'])}C’est son anniversaire : tout compte triple !</p>` : ''}
-        <h4 class="vf-h">Ce qu’il ou elle aime${love ? ' (et adore)' : ''}</h4>${topLiked}${pkGifts(vid)}${perfumeGifts(vid)}
+        <h4 class="vf-h">Ce qu’il ou elle aime${love ? ' (et adore)' : ''}</h4>${topLiked}${pkGifts(vid)}${perfumeGifts(vid)}${candleGifts(vid)}
         <h4 class="vf-h">Autre chose ?</h4><p class="card-sub">Peut-être son produit adoré… ou un « bof ». Les produits déjà essayés n’apparaissent plus.</p>`,
         search: allOthers.length > 12 || q ? searchBox('vgift', 'Chercher un produit') : '',
         list: `${pg.top}<div class="pick-grid">${pg.items.map(id => giftCell(vid, id)).join('')}</div>${pg.more}`,
@@ -306,6 +319,7 @@ export function setupVillagers() {
         giveDuo: (el, d) => G.giveDuoStory(d.k.split('-'), el),
         giveAllGifts: el => G.giveAllGifts(G.presentVillagers(), el),
         giftPk: (el, d) => G.giftPaquet(d.v, +d.uid, el),
+        giftCandle: (el, d) => G.giftCandle(d.v, d.id, el),
         giftPerf: (el, d) => G.giftPerfume(d.v, d.id, el),
         pkAskGo: () => {
             closeSheet('villager');

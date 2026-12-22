@@ -35,6 +35,7 @@ import { wishGold, fireflyHarvest } from './night.js';
 import { ghExtra, ghPaid, ghExtraPlots } from './buildings.js';
 import { kidFx } from './family.js';
 import { compSpeed, plotFx, compHarvest } from './companions.js';
+import { scentMult } from './lantern.js';
 
 const COIN = ['ui', 'coin'];
 
@@ -56,7 +57,8 @@ export const plotRate = (p, i) =>
           masterySpeed(p.itemId) *
           (p.v ? varGrowth(p.v) : 1) *
           compSpeed(i) * // 1.25 : les cultures compagnes
-          kidFx('field'); // 1.124 : un enfant de la famille aide au potager
+          kidFx('field') * // 1.124 : un enfant de la famille aide au potager
+          scentMult('aromatique'); // 1.236 : la bougie de la lanterne
 
 // secondes restantes avant la récolte
 export const plotLeft = (p, i) => Math.max(0, Math.ceil((ITEMS[p.itemId].time / speedMult() - p.growProgress) / plotRate(p, i)));

@@ -12,6 +12,7 @@ import { tip } from './tips.js';
 import { isInSeason } from './world.js';
 import { spend } from './player.js';
 import { stayOf } from './estate.js';
+import { ambOnce } from './lantern.js';
 
 export const merchantOpen = () => projectDone('fountain');
 
@@ -28,6 +29,13 @@ export function merchantTick() {
             tip('merchant');
             sfx('horn');
         }
+        return true;
+    }
+    // 1.236 : Souk du soir, une offre de plus, une fois par bougie
+    if (m.status === 'here' && t < m.expiresAt && m.stock.length && ambOnce('souk')) {
+        const o = merchantStock().find(x => x.kind === 'rare' && !m.stock.some(y => y.id === x.id)) || merchantStock()[0];
+        m.stock.push(o);
+        toast('L’odeur du souk plaît à Zéphyr : il sort une offre de plus', ['ui', 'merchant']);
         return true;
     }
     if (m.status === 'here' && t >= m.expiresAt) {

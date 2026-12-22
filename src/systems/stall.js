@@ -23,6 +23,7 @@ import { makeNeighborReq, reqReady, reqPay, noteServed } from './neighbordish.js
 import { tip } from './tips.js';
 import { lv80 } from '../data/lv80.js';
 import { metierPrice } from './metier.js';
+import { scentMult } from './lantern.js';
 
 // ---------------- l'étal ----------------
 // On y met jusqu'à 10 exemplaires (16 en fin de partie) d'un produit au prix choisi. Plus c'est cher, plus
@@ -92,7 +93,7 @@ export function listStall(k, id, qty, ratio, at, q = 0) {
     if (q > 0) qual(id)[QX.keys[q]] = Math.max(0, (qual(id)[QX.keys[q]] || 0) - qty);
     state.inventory[id] -= qty;
     clampQuality(id);
-    const wait = stallWait(ratio) * (0.7 + Math.random() * 0.6);
+    const wait = (stallWait(ratio) * (0.7 + Math.random() * 0.6)) / scentMult('oriental');
     state.stall.slots[k] = { id, qty, q, price, sellAt: now() + wait * 60000, sold: false };
     sfx('load');
     squish(at);
