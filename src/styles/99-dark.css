@@ -232,3 +232,21 @@ html.dark .ranking li.me:first-child b {
 html.dark .t-items span.ok {
     color: #a9e285;
 }
+
+/* 1.249 : duels MeuhCG, ce qui se lisait mal sur fond sombre */
+html.dark .tcg-playing .tc2-info em:not(.warn),
+html.dark .tcg-playing .tc2-slot {
+    color: #9bdc84;
+}
+html.dark .tcg-playing .tc2-pips i {
+    border-color: #5aa9ea;
+}
+html.dark .tcg-playing .tcg-round-pill.dbl,
+html.dark .tcg-playing .tcg-buffs span,
+html.dark .tcg-playing .tcg-tl-step.dbl {
+    background: #5b4313;
+    color: #fff2cc;
+}
+html.dark .tcg-playing .tcg-lg-gain {
+    color: #cdb4ff;
+}
