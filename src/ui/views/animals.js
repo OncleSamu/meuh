@@ -9,6 +9,7 @@ import { byId, blocks, esc, actions, QUIET } from '../dom.js';
 import { confirmTap } from '../confirm.js';
 import { ico, art, artImg } from '../icons.js';
 import { btn, hearts, bar, timer, lines, segmented, tip15 } from '../kit.js';
+import { foldCard } from '../fold.js';
 import { defineView, defineLive, ui, currentPath, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { STUD } from '../../data/haras.js';
@@ -179,8 +180,13 @@ function transCard() {
     }
     const pick = ui.sel.trans || [];
     const can = G.transCandidates();
-    return `<div class="card trans-card"><div class="card-head">${ico(['ui', 'mountain'], 'ico big')}<div class="card-main"><div class="card-title">Transhumance</div>
-        <div class="card-sub">Choisissez jusqu’à ${G.transMax()} vaches, chèvres, moutons ou bufflonnes. Partis ${formatDuration(G.transTime() / 1000)}, ils reviennent avec du lait d’alpage (de la laine pour les moutons) et produisent ensuite 20 % plus vite.</div></div></div>
+    // 1.210 : une ligne sous l'étable, dépliée au toucher
+    return foldCard(
+        'trans',
+        ['ui', 'mountain'],
+        'Transhumance',
+        can.length ? `${can.length} bête${can.length > 1 ? 's' : ''} peu${can.length > 1 ? 'vent' : 't'} monter` : 'Personne ne peut monter',
+        `<div class="card-sub">Choisissez jusqu’à ${G.transMax()} vaches, chèvres, moutons ou bufflonnes. Partis ${formatDuration(G.transTime() / 1000)}, ils reviennent avec du lait d’alpage (de la laine pour les moutons) et produisent ensuite 20 % plus vite.</div>
         <div class="chips-row">${
             can.length
                 ? can
@@ -191,7 +197,10 @@ function transCard() {
                       .join('')
                 : '<span class="card-sub">Aucun animal adulte qui puisse monter.</span>'
         }</div>
-        ${btn(`Monter aux estives (${pick.length}/${G.transMax()})`, { act: 'startTrans', kind: pick.length ? 'green' : '', wide: true, disabled: !pick.length })}</div>`;
+        ${btn(`Monter aux estives (${pick.length}/${G.transMax()})`, { act: 'startTrans', kind: pick.length ? 'green' : '', wide: true, disabled: !pick.length })}`,
+        false,
+        'trans-card',
+    );
 }
 
 // 1.161 : le pré défile dans son propre cadre afin que les options restent fixes en haut sans scroller toute la page

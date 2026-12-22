@@ -155,7 +155,6 @@ function infoHtml() {
     const fireLeft = G.campfireLeft();
     const shop = G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'gold' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
     const pitch = G.pitchCost() ? `<div class="od-line"><span><b>Un emplacement de plus</b><small>${G.campPitches()} sur ${CAMPING.maxPitches}</small></span>${btn(`${fmt(G.pitchCost())}${ico(['ui', 'coin'])}`, { act: 'campPitch', kind: G.canAddPitch() ? 'green' : '', size: 'sm', disabled: !G.canAddPitch() })}</div>` : '';
-    const ev = G.campEvent();
     const bonus = Object.entries(BONUS_TXT)
         .map(([k, f]) => [G.resBonus(k), f])
         .filter(([v]) => v > 0)
@@ -163,7 +162,7 @@ function infoHtml() {
     const fx = bonus.length ? `<div class="od-line">${ico(['ui', 'star'])}<span><b>Grâce aux résidents</b><small>${bonus.join(' · ')}</small></span></div>` : '';
     return `<div class="card camp-card"><div class="card-title">Le camping · ${G.campGuests().length}/${G.campPitches()} emplacements · ${G.campRes().length}/12 résidents</div>
         ${repHtml()}
-        <div class="od-line">${ico(['ui', 'sparkle'])}<span><b>Aujourd’hui : ${ev.name}</b><small>${ev.txt}</small></span></div>${fx}
+        ${fx}
         ${hint('Touchez un campeur pour lui vendre ce qu’il cherche, une cabane pour le résident, ou le feu de camp au centre pour lancer une veillée.')}
         ${shop}${pitch}
         <div class="od-foot">

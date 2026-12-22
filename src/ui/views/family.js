@@ -107,12 +107,12 @@ function spouseCard() {
                 : '<p class="card-sub">Venu du camping, il ou elle n’a pas de talent d’ami, mais ses paniers sont plus garnis (+30 %).</p>'.replace('il ou elle', G.ilElle(vid))
         }
         ${mealCard()}
-        ${outingsCard()}
         <div class="fm-acts">
             ${btn(mClaim ? `Album de famille (${mClaim})` : 'Album de famille', { act: 'open', data: { sheet: 'famAlbum' }, kind: mClaim ? 'gold' : '', size: 'sm', icon: ['ui', 'book'] })}
             ${btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, size: 'sm', icon: ['ui', 'fmHome'] })}
         </div>
-        ${hint(`La tendresse baisse un peu chaque jour. Au-dessus de ${FAMILY.aff.keep} %, le talent de votre ${G.isShe(vid) ? 'épouse' : 'époux'} monte d’un cran et ses paniers sont pleins. Un mot doux toutes les quatre heures suffit.`)}</div>`;
+        ${hint(`La tendresse baisse un peu chaque jour. Au-dessus de ${FAMILY.aff.keep} %, le talent de votre ${G.isShe(vid) ? 'épouse' : 'époux'} monte d’un cran et ses paniers sont pleins. Un mot doux toutes les quatre heures suffit.`)}</div>
+        ${outingsCard()}`;
 }
 // 1.127 : le repas de famille · 1.190 : Repas de fête avec La grande cuisine
 function mealCard() {
@@ -140,13 +140,18 @@ function mealCard() {
 function outingsCard() {
     const left = G.outingLeft();
     const list = G.outingsOpen();
-    return `${section('Sortie en famille', left ? `<small class="fm-wait">prochaine dans ${timer(Date.now() + left)}</small>` : '')}
-        <div class="fm-outings">${list
+    return foldCard(
+        'famOut',
+        ['ui', 'heart'],
+        'Sortie en famille',
+        left ? `prochaine dans ${timer(Date.now() + left)}` : `${list.length} idée${list.length > 1 ? 's' : ''}`,
+        `<div class="fm-outings">${list
             .map(
                 o =>
                     `<button class="fm-outing${G.outingCan(o.id) ? '' : ' off'}" data-act="fmOuting" data-id="${o.id}" ${G.outingCan(o.id) ? '' : 'disabled'}>${ico(o.icon, 'ico')}<span><b>${o.name}</b><small>${o.desc}</small></span><em>+${o.aff} ♥</em></button>`,
             )
-            .join('')}</div>`;
+            .join('')}</div>`,
+    );
 }
 function heartTab() {
     const F = G.ensureFamily();
