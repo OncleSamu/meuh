@@ -126,7 +126,7 @@ function plotFocusHtml(tr, D, stage, seasonId) {
         h => `<span class="dw-step${stage === h.id ? ' on' : ''}${pct >= h.pct ? ' past' : ''}" style="left:${((h.pct / max) * 100).toFixed(1)}%"><i></i>${esc(h.short)}</span>`,
     ).join('');
     return `<div class="card dw-focus">${art}
-        ${head(`<span class="dw-age-chip">${esc(age.name)} ×${dec(age.mult)}</span>`, esc(tr.desc))}
+        ${head(`<span class="dw-age-chip">${esc(age.name)} ×${dec(age.mult)}</span><span class="dw-age-chip">${D.grapes[tr.id] || 0} au chai</span>`, esc(tr.desc))}
         <div class="dw-ripe"><div class="dw-ripe-bar"><i style="width:${Math.min(100, (pct / max) * 100).toFixed(1)}%;background:${tr.grapeCol}"></i></div>${steps}</div>
         ${harvestBtn(tr.id, stage, true)}
         <div class="dw-focus-foot"><span>${next ? `${esc(next.stage.name)} dans ${timer(next.at)}` : 'Maturité maximale'}<br>${older ? `${esc(older.name)} dans ${older.min - pl.harvests} vendange${older.min - pl.harvests > 1 ? 's' : ''}` : `${pl.harvests} vendanges, l’âge d’or`}</span>
@@ -135,7 +135,7 @@ function plotFocusHtml(tr, D, stage, seasonId) {
 }
 
 // Une ligne par parcelle : où elle en est, ce qu'il y a au chai, un seul bouton
-function plotRowHtml(tr, D, stage, sel) {
+function plotRowHtml(tr, D, stage) {
     const pl = D.plots[tr.id] || { unlocked: false, harvests: 0 };
     const planted = G.vinePlotPlanted(tr.id);
     let sub, side;
@@ -150,7 +150,7 @@ function plotRowHtml(tr, D, stage, sel) {
         sub = `${stage ? `<b>${esc(HARVEST_STAGE_BY_ID[stage].short)}</b>` : 'En pousse'}${next ? ` · ${esc(next.stage.short.toLowerCase())} dans ${timer(next.at)}` : ''}`;
         side = stage ? harvestBtn(tr.id, stage, false) : '';
     }
-    return `<div class="dw-row${sel ? ' sel' : ''}${pl.unlocked ? '' : ' locked'}">
+    return `<div class="dw-row${pl.unlocked ? '' : ' locked'}">
         <button class="dw-row-main" data-act="dwSelectPlot" data-id="${tr.id}" aria-label="Ouvrir la fiche : ${esc(tr.name)}">
             <i class="dw-dot" style="background:${tr.grapeCol}"></i>
             <span class="dw-row-txt"><b>${esc(tr.name)}</b><small>${sub}</small></span>
@@ -188,8 +188,10 @@ export function domWineVignobleHtml() {
                 .map(f => `<span><i class="fm-dot" style="background:${f.wineCol}"></i>${esc(f.short)}</span>`)
                 .join('')}<b>×${dec(wx.mult)}</b></div>
         </div>
-        ${section('Parcelles', freeTxt)}
-        <div class="card dw-rows">${VINE_TERROIRS.map(tr => plotRowHtml(tr, D, stages[tr.id], tr.id === selectedId)).join('')}</div>
+        ${section('Les autres parcelles', freeTxt)}
+        <div class="card dw-rows">${VINE_TERROIRS.filter(tr => tr.id !== selectedId)
+            .map(tr => plotRowHtml(tr, D, stages[tr.id]))
+            .join('')}</div>
         ${hint('Touchez une terrasse pour ouvrir sa fiche. Vendangez tôt ou à pleine maturité ; une vigne gagne de la valeur à chaque vendange, et l’arracher remet son âge à zéro.')}
     </div>`;
 }

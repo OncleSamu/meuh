@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.210",
+  "title": "Camping, prés, domaine et famille",
+  "date": "22 décembre 2026",
+  "items": [
+   "Camping : la soirée du jour n’est plus écrite deux fois, son détail s’ouvre en touchant le ruban",
+   "Étable : la transhumance tient sur une ligne et se déplie",
+   "Vignoble : la parcelle choisie a sa fiche, avec son raisin au chai, et les autres sont listées en dessous",
+   "Famille : les sorties se déplient sous le foyer",
+   "Verger : l’alerte de gelée ne s’affiche plus quand il n’y a aucun arbre à protéger"
+  ]
+ },
+ {
   "v": "1.209",
   "title": "Les terres lointaines et les longues listes",
   "date": "21 décembre 2026",

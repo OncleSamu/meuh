@@ -313,7 +313,7 @@ export function todoList() {
     if (G.feteReady()) push('farm/orchard', ['item', 'cider'], 'La pressée est prête', 1);
     if (G.logReady()) push('farm/orchard', ['ui', 'orchardBook'], 'Une médaille du carnet du verger', 1);
     if (G.basketResultReady()) push('farm/orchard', ['item', 'apple'], 'Résultats du concours du panier', 1);
-    if (G.frostStatus() === 'warn' && !(state.orchard.frost && state.orchard.frost.lit))
+    if (G.frostStatus() === 'warn' && G.torchNeed() && !(state.orchard.frost && state.orchard.frost.lit))
         push('farm/orchard', ['item', 'pineTorch'], 'Gelée en vue : torches !', 1);
     if (G.gaspardReady()) push('farm/nature#surface', ['villager', 'gaspard'], 'Défi de Gaspard réussi', 1);
     if (G.loadsReady('lumber')) push('farm/nature#surface', ['ui', 'axe'], 'Le bûcheron a une charge', G.loadsReady('lumber'));

@@ -46,6 +46,7 @@ function frostCard() {
             ? `<div class="card frost-card"><div class="card-sub">Gelée de ce printemps : ${f.hit ? `${f.hit} arbres touchés` : 'aucun dégât'}.</div></div>`
             : '';
     const lit = f && f.lit;
+    if (!lit && !G.torchNeed()) return '';
     return `<div class="card frost-card on"><div class="nature-head">${ico(['ui', 'orchardTorch'], 'ico big')}<div class="card-main"><div class="card-title">Gelée en vue !</div>
         <div class="card-sub">${lit ? `Torches allumées : ${Math.min(lit, G.slotsOf('farm').filter(x => x.tree).length)} arbres protégés.` : `Allumez ${G.torchNeed()} torche${G.torchNeed() > 1 ? 's' : ''} de résine avant la fin du jour (elles protègent 2 arbres chacune). Vous en avez ${G.torchStock()}. Sinon, quelques fruits seront perdus (jamais l’arbre).`}</div></div>
         ${lit ? '' : btn('Allumer', { act: 'lightTorches', kind: G.torchStock() ? 'green' : '', size: 'sm' })}</div></div>`;
