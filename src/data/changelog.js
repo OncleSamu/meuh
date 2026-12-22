@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.243",
+  "title": "Les fruités géants",
+  "date": "22 décembre 2026",
+  "items": [
+   "La tomate, le poivron et la fraise (niveau 19), puis le piment d’Espelette (niveau 36) peuvent devenir géants, jusqu’à 4 cases.",
+   "Ils vieillissent une semaine plus tôt que les autres : ne tardez pas trop à les couper.",
+   "Un nouveau signe et un nouveau geste : quand un oiseau se pose dessus, plantez un épouvantail avec 3 blés et 1 bois, sinon il laisse des coups de bec.",
+   "Avec 30 parts, servez un grand gaspacho à tout le village."
+  ]
+ },
+ {
   "v": "1.242",
   "title": "Les hauts géants",
   "date": "22 décembre 2026",

@@ -153,10 +153,11 @@ export function pickGiantFlower(k, at) {
 }
 export const giantDays = (g = giantGrow(), t = now()) => (g && g.born ? (t - g.born) / DAY : 0);
 const temperOf = g => GIANT_TEMPERS[g.temper] || {};
-const oldAt = g => GIANT.old + (temperOf(g).later || 0);
+const oldAt = g => (giantGroup(g.sp).old || GIANT.old) + (temperOf(g).later || 0);
+const primeAt = g => (giantGroup(g.sp).prime || GIANT.prime) + (temperOf(g).later || 0);
 export const giantAge = (g = giantGrow(), t = now()) => {
     const d = giantDays(g, t);
-    return d >= oldAt(g) ? 'old' : d >= GIANT.prime + (temperOf(g).later || 0) ? 'prime' : 'young';
+    return d >= oldAt(g) ? 'old' : d >= primeAt(g) ? 'prime' : 'young';
 };
 // la moyenne des soins : elle décide du poids maximal ; les derniers soins décident de la vitesse
 export const giantCare = g => (g.total ? g.good / g.total : 1);
@@ -201,6 +202,7 @@ function nextSign(g, t) {
         tiges: age === 'young' ? 1.2 : 0.6,
         courbe: giantGroup(g.sp).straight ? 2.4 : 0,
         vent: giantGroup(g.sp).tall ? (w === 'storm' ? 5 : w === 'rain' ? 3 : 2.2) : 0,
+        oiseaux: giantGroup(g.sp).birds ? (s === 'hiver' ? 1.6 : w === 'rain' || w === 'storm' ? 1.4 : 2.6) : 0,
     };
     const often = giantGroup(g.sp).sign;
     const list = Object.keys(base)
@@ -232,14 +234,14 @@ export function careGiant(k, at) {
     g.good += pts;
     g.total++;
     g.recent = [...g.recent, pts].slice(-4);
-    g.tool = res === 'good' && ['paille', 'ombrelle', 'tuteur'].includes(k) ? k : null;
+    g.tool = res === 'good' && ['paille', 'ombrelle', 'tuteur', 'epouvantail'].includes(k) ? k : null;
     let cracked = false;
     if (sign === 'vite' && res === 'bad' && Math.random() < (temperOf(g).tough || 1)) {
         cracked = g.scar = true;
         g.kg *= 1 - GIANT.crack;
     }
-    // mal soutenu, un long garde sa courbure et un haut sa tige pliée
-    const bent = ['courbe', 'vent'].includes(sign) && res === 'bad' && !g.scar;
+    // mal soutenu, un long garde sa courbure et un haut sa tige pliée, un fruité ses coups de bec
+    const bent = ['courbe', 'vent', 'oiseaux'].includes(sign) && res === 'bad' && !g.scar;
     if (bent) g.scar = true;
     g.careAt = t;
     const learned = res === 'good' && !giantBook().signs[sign];
@@ -376,7 +378,7 @@ export function renameGiantLine(line, name) {
     return true;
 }
 // l'âge du dessin : jeune, gros, géant
-export const artAge = g => (g.kg < 18 * giantGroup(g.sp).scale ? 0 : g.w * g.h >= 9 || giantDays(g, g.last) >= GIANT.prime ? 2 : 1);
+export const artAge = g => (g.kg < 18 * giantGroup(g.sp).scale ? 0 : g.w * g.h >= 9 || giantDays(g, g.last) >= (giantGroup(g.sp).prime || GIANT.prime) ? 2 : 1);
 
 // ---------------- dans la grange et en cuisine ----------------
 const dropGiant = x => (state.giants.barn = state.giants.barn.filter(y => y !== x));

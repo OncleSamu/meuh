@@ -269,11 +269,11 @@ defineSheet('giantCut', {
             ['pic', `<div class="gt-pic cut" style="aspect-ratio:${frame(x).w}/${frame(x).h};--gw:${frame(x).w}">${cutArt(x)}</div>`],
             [
                 'head',
-                `<div class="gt-head"><b class="gt-kg">${esc(G.giantName(x))}${renameBtn('giant', x.line, 'Nommer la lignée')}</b><span class="card-sub">${x.rank ? qStar(x.rank) : ''}${kg(x.kg)} · ${metres(G.giantWidth(x.sp, x.kg))} de ${S.dim || 'large'}${x.scar ? ` · ${S.scar || 'une cicatrice'}` : ''}</span></div>${o.dug ? `<p class="state-line">Sorti de terre : ${kg(x.kg)}.</p>` : ''}`,
+                `<div class="gt-head"><b class="gt-kg">${esc(G.giantName(x))}${renameBtn('giant', x.line, 'Nommer la lignée')}</b><span class="card-sub">${x.rank ? qStar(x.rank) : ''}${kg(x.kg)} · ${metres(G.giantWidth(x.sp, x.kg))} de ${GIANT_SPECIES[x.sp].dim || S.dim || 'large'}${x.scar ? ` · ${S.scar || 'une cicatrice'}` : ''}</span></div>${o.dug ? `<p class="state-line">Sorti de terre : ${kg(x.kg)}.</p>` : ''}`,
             ],
             [
                 'cook',
-                `${section('En cuisine', `<small>${fmt(x.left)} part${x.left > 1 ? 's' : ''}</small>`)}<p class="card-sub">Une part remplace ${isFem(x.sp) ? 'une' : 'un'} ${ITEMS[x.sp].name.toLowerCase()}${x.rank ? ` ${GIANT_RANK_NAMES[x.rank]}` : ''} dans toutes les recettes. Rien n’est pris sans votre accord : seules les parts taillées vont dans la grange.</p>
+                `${section('En cuisine', `<small>${fmt(x.left)} part${x.left > 1 ? 's' : ''}</small>`)}<p class="card-sub">Une part remplace ${isFem(x.sp) ? 'une' : 'un'} ${ITEMS[x.sp].name.replace(/^./, c => c.toLowerCase())}${x.rank ? ` ${GIANT_RANK_NAMES[x.rank]}` : ''} dans toutes les recettes. Rien n’est pris sans votre accord : seules les parts taillées vont dans la grange.</p>
                 <div class="row-btns">${qty.map(n => btn(n === x.left ? `Tout tailler (${fmt(n)})` : `Tailler ${n}`, { act: 'giantSlice', data: { id: x.id, n }, kind: 'green' })).join('')}</div>`,
             ],
             [
