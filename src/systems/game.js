@@ -21,6 +21,7 @@ import { ensureAnimalData, animalsTick, growTick, animalsOffline } from './anima
 import { ensureNature } from './nature.js';
 import { migrateCounter, counterTick, counterOffline } from './counter.js';
 import { tableTick, tableOffline } from './table.js';
+import { ensureMachChar } from './machchar.js';
 import { ensureMachineData, ensureRecipeMoves, workshopTick, advanceMachine } from './workshop.js';
 import { ensureQuests, truckTick, balloonTick, checkQuestReady } from './orders.js';
 import { ensureStall, stallTick, neighborTick, neighborsReady } from './stall.js';
@@ -231,6 +232,7 @@ export function normalizeState() {
     ensureNature();
     ensureMachineData();
     ensureRecipeMoves();
+    ensureMachChar();
     ensureQuests();
     ensureStall();
     // 1.186 : les anciens champignons du champ rejoignent la Champignonnière (stock → parisMush, graines remboursées)

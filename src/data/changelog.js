@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.234",
+  "title": "Des machines à caractère",
+  "date": "22 décembre 2026",
+  "items": [
+   "Dès le niveau 20, une machine qui a fini 300 lots prend un caractère, à choisir sur sa fiche (Atelier › Production).",
+   "Vive : 15 % plus rapide. Économe : environ 1 lot sur 8 rend ses ingrédients. Soignée : environ 1 lot sur 6 gagne un rang de qualité.",
+   "Après 1 500 lots, l’effet grandit et vous gravez son nom sur la plaque.",
+   "Les lots déjà faits dans votre ferme sont comptés. Le filtre « Caractère à choisir » montre les machines prêtes."
+  ]
+ },
+ {
   "v": "1.233",
   "title": "Des panneaux qui s’ouvrent d’un seul geste",
   "date": "22 décembre 2026",

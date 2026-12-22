@@ -10,14 +10,21 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, byId, esc } from '../dom.js';
 import { ico, artImg, qStar } from '../icons.js';
 import { btn, bar, empty, toggle, tip15, card, timer } from '../kit.js';
-import { NIGHT_BATCH } from '../../data/progress.js';
+import { NIGHT_BATCH, MACH_CHAR } from '../../data/progress.js';
 import { defineView, defineLive, defineLiveText, ui, refresh } from '../app.js';
 import { longPress } from '../longpress.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { pinBar } from './common.js';
 import { now } from '../../core/clock.js';
 import { bldRow } from '../sheets/upgrades.js';
+import { renameBtn } from '../sheets/rename.js';
+import { askBuy } from '../sheets/askbuy.js';
 
+// 1.234 : la plaque de caractère, posée au pied de la machine
+const plaque = m => {
+    const k = G.charOf(m);
+    return k ? `<span class="m-plaque" title="${MACH_CHAR.kinds[k].name}">${ico(['ui', MACH_CHAR.kinds[k].icon])}</span>` : '';
+};
 const puffs = m => (G.machineBusy(m) ? '<i class="puff"></i><i class="puff p2"></i><i class="puff p3"></i>' : '');
 defineLive('mac', i => G.machinePct(state.machines[i] || { queue: [] }));
 defineLive('mac2', i => G.machinePct2(state.machines[i] || { queue: [] }));
@@ -30,7 +37,6 @@ function machineWantedCount(m, wanted) {
 }
 
 function tile(m, i, wanted) {
-    const d = MACHINES[m.type];
     const cur = m.queue[0];
     const ready = Object.entries(m.out).filter(([, n]) => n > 0);
     const needN = machineWantedCount(m, wanted);
@@ -43,8 +49,8 @@ function tile(m, i, wanted) {
         <button class="mtile-fav${m.fav ? ' on' : ''}" data-act="toggleMachineFav" data-i="${i}" aria-label="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}" title="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}">${ico(['ui', 'star'])}</button>
         ${needN ? `<span class="mtile-need" title="${needN} recette${needN > 1 ? 's' : ''} demandée${needN > 1 ? 's' : ''}">Demandé</span>` : ''}
         <button class="mtile-main" data-act="open" data-sheet="machine" data-i="${i}" data-from="workshop">
-            <span class="m-art">${artImg('machine', m.type)}${puffs(m)}</span>
-            <span class="m-name">${d.name}${m.loop ? ico(['ui', 'loop'], 'ico m-loop') : ''}</span>
+            <span class="m-art">${artImg('machine', m.type)}${puffs(m)}${plaque(m)}</span>
+            <span class="m-name">${esc(G.machineName(m))}${m.loop ? ico(['ui', 'loop'], 'ico m-loop') : ''}</span>
             ${status}
         </button>
         ${ready.length ? `<button class="m-collect" data-act="collectMachine" data-i="${i}">${ready.map(([id, n]) => `<span>${ico(['item', id])}×${n * (RECIPES[id].outQty || 1)}</span>`).join('')}<b>Récupérer</b></button>` : ''}
@@ -75,6 +81,7 @@ const MCAT_LABELS = [
 const MFILTERS = [
     ['all', 'Toutes'],
     ['fav', 'Favoris'],
+    ['char', 'Caractère à choisir'],
     ['wanted', 'Demandées'],
     ['ready', 'Prêtes'],
     ['busy', 'En marche'],
@@ -84,7 +91,7 @@ const MFILTERS = [
 function machineMatches(m, q) {
     if (!q) return true;
     const d = MACHINES[m.type];
-    if (d && matchQ(q, d.name)) return true;
+    if (d && matchQ(q, d.name, G.machineName(m))) return true;
     return G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && matchQ(q, ITEMS[r.id]?.name || ''));
 }
 function machineList(wanted) {
@@ -101,7 +108,8 @@ function machineList(wanted) {
             if (f === 'fav' && !m.fav) return false;
             else if (f === 'wanted' && !machineWantedCount(m, wanted)) return false;
             else if (f === 'loop' && !m.loop) return false;
-            else if (f !== 'all' && f !== 'fav' && f !== 'wanted' && f !== 'loop' && mState(m) !== f) return false;
+            else if (f === 'char' && !G.charReady(m)) return false;
+            else if (f !== 'all' && f !== 'fav' && f !== 'wanted' && f !== 'loop' && f !== 'char' && mState(m) !== f) return false;
             return machineMatches(m, q);
         })
         .sort(([a, i], [b, j]) => {
@@ -127,7 +135,9 @@ function machineFilter(wanted) {
                 ? prod.filter(m => machineWantedCount(m, wanted) > 0).length
                 : k === 'loop'
                   ? prod.filter(m => m.loop).length
-                  : prod.filter(m => mState(m) === k).length;
+                  : k === 'char'
+                    ? prod.filter(G.charReady).length
+                    : prod.filter(m => mState(m) === k).length;
     const statusChips = MFILTERS.filter(([k]) => k === 'all' || k === 'ready' || k === 'busy' || k === 'idle' || k === f || countOf(k) > 0)
         .map(([k, label]) => `<button class="pick-chip${f === k ? ' on' : ''}" data-act="mfilter" data-f="${k}">${label} · ${countOf(k)}</button>`)
         .join('');
@@ -246,6 +256,41 @@ function lane2Row(m, i) {
         ${btn(`${fmt(c)}${ico(['ui', 'coin'])}`, { act: 'buyLane2', data: { i }, kind: state.money >= c ? 'gold' : '', size: 'sm' })}</div>`;
 }
 
+// 1.234 : le caractère de la machine. Une ligne fine ; les trois choix se déplient quand il faut choisir ou changer.
+function charRow(m, i) {
+    if (!G.charOpen() || !G.charAllowed(m)) return '';
+    const n = G.charLots(m),
+        t = G.charTier(m),
+        cur = G.charOf(m),
+        [first, second] = MACH_CHAR.lots;
+    if (!t)
+        return card({
+            icon: ['ui', 'star'],
+            title: 'Caractère',
+            sub: `${fmt(n)} lot${n > 1 ? 's' : ''} sur ${first} avant de le choisir`,
+            body: bar(n / first),
+            cls: 'char-card',
+        });
+    const cost = G.charCost(m);
+    const choices = G.charKinds(m)
+        .filter(k => k !== cur)
+        .map(
+            k => `<div class="char-line">${ico(['ui', MACH_CHAR.kinds[k].icon], 'ico big')}<div class="card-main"><b>${MACH_CHAR.kinds[k].name}</b><small>${G.charText(k, t)}</small></div>
+            ${btn(cost ? `${fmt(cost)}${ico(['ui', 'coin'])}` : 'Choisir', { act: 'setChar', data: { i, k }, kind: state.money >= cost ? 'green' : '', size: 'sm', title: `Choisir ${MACH_CHAR.kinds[k].name}` })}</div>`,
+        )
+        .join('');
+    if (!cur)
+        return `<div class="card char-card pick"><div class="card-title">Son caractère</div>
+            <div class="card-sub">${fmt(n)} lots finis : elle a pris ses habitudes. Le premier choix est offert.</div>${choices}</div>`;
+    const gain = m.gain || 0;
+    const did = !gain ? '' : cur === 'econome' ? ` · ${fmt(gain)} lot${gain > 1 ? 's' : ''} épargné${gain > 1 ? 's' : ''}` : cur === 'soignee' ? ` · ${fmt(gain)} lot${gain > 1 ? 's' : ''} embelli${gain > 1 ? 's' : ''}` : '';
+    const open = ui.sel.charEdit === m.type;
+    return `<div class="card char-card"><div class="char-line">${ico(['ui', MACH_CHAR.kinds[cur].icon], 'ico big')}<div class="card-main"><b>${MACH_CHAR.kinds[cur].name}</b><small>${G.charText(cur, t)}${did}</small></div>
+        ${btn(open ? 'Fermer' : 'Changer', { act: 'charEdit', data: { t: m.type }, size: 'sm' })}</div>
+        ${open ? choices : ''}
+        ${open && t < 2 ? `<div class="card-sub">Encore ${fmt(second - n)} lots avant sa plaque et un effet renforcé</div>${bar(n / second)}` : ''}</div>`;
+}
+
 // 1.62 : choisir le cépage (une variété de raisin ou de pomme) pour les vins et les cidres de cette machine
 function cepRow(m, i) {
     const fruits = G.machineCepFruits(m.type);
@@ -269,7 +314,7 @@ defineSheet('machine', {
     cls: 'machine-sheet',
     title: o => {
         const m = state.machines[o.i];
-        return m ? `${ico(['machine', m.type])}${MACHINES[m.type].name}` : '';
+        return m ? `${ico(['machine', m.type])}${esc(G.machineName(m))}${G.charOf(m) && G.charTier(m) > 1 ? renameBtn('machine', o.i, 'Graver son nom') : ''}` : '';
     },
     render(o) {
         const i = +o.i,
@@ -329,7 +374,7 @@ defineSheet('machine', {
         return [
             [
                 'head',
-                `<div class="machine-head"><span class="m-art big">${artImg('machine', m.type)}${puffs(m)}</span><div class="card-main"><div class="card-sub">${MACHINES[m.type].desc}</div>
+                `<div class="machine-head"><span class="m-art big">${artImg('machine', m.type)}${puffs(m)}${plaque(m)}</span><div class="card-main"><div class="card-sub">${G.machineName(m) !== MACHINES[m.type].name ? `${MACHINES[m.type].name}. ` : ''}${MACHINES[m.type].desc}</div>
                 ${queueSlots(m, i)}<div class="card-sub">${full ? 'La file est pleine : attendez la fin du lot en cours.' : m.queue.length > 1 ? 'Touchez un lot en attente pour l’annuler (ingrédients rendus).' : 'Touchez une recette pour la lancer ou l’ajouter à la file.'}</div></div></div>`,
             ],
             [
@@ -341,6 +386,7 @@ defineSheet('machine', {
             ['cep', cepRow(m, i)],
             ['lane2', lane2Row(m, i)],
             ['up', bldRow('m', m.type)],
+            ['char', charRow(m, i)],
             [
                 'best',
                 state.genetics && G.geneticsOpen()
@@ -487,6 +533,20 @@ export function setupWorkshop() {
         presetRun: (el, d) => G.runPreset(+d.k, el),
         presetDrop: (el, d) => G.dropPreset(+d.k),
         buyLane2: (el, d) => G.buyLane2(+d.i, el),
+        charEdit: (el, d) => (ui.sel.charEdit = ui.sel.charEdit === d.t ? null : d.t),
+        setChar: (el, d) => {
+            const m = state.machines[+d.i];
+            if (!m) return false;
+            const cost = G.charCost(m);
+            const run = at => {
+                const ok = G.setChar(+d.i, d.k, at);
+                if (ok) ui.sel.charEdit = null;
+                refresh();
+                return ok;
+            };
+            if (!cost || state.money < cost) return run(el);
+            return askBuy({ title: 'Changer de caractère', icon: ['ui', MACH_CHAR.kinds[d.k].icon], text: `${esc(G.machineName(m))} : ${G.charText(d.k, G.charTier(m)).toLowerCase()}. Ses lots finis restent comptés.`, cost, run }, el);
+        },
         cancelQueued: (el, d) => G.cancelQueued(+d.i, +d.k),
         toggleLoop: (el, d) => G.toggleLoop(+d.i),
         toggleMachineFav: (el, d) => G.toggleMachineFav(+d.i),

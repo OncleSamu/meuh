@@ -40,7 +40,7 @@ import { CHAMPI_LVL } from '../data/champi.js';
 import { APIARY } from '../data/apiary.js';
 import { DAILY_REWARDS, HOLIDAY_LVL } from '../data/world.js';
 import { levelGate, starGoalsReady, STAR_GOALS_XP } from './goals.js';
-import { NIGHT_BATCH, LANE2_LVL, BALANCE, MAX_LEVEL, MAX_LEVEL_80, MAX_LEVEL_64, MAX_LEVEL_60, RENOWN_XP, ACH_REWARDS, MEDALS, CAP_REQ, MASTERY_LVL, HOUSE, FARMHAND, ALBUM_LEVELS } from '../data/progress.js';
+import { NIGHT_BATCH, MACH_CHAR, LANE2_LVL, BALANCE, MAX_LEVEL, MAX_LEVEL_80, MAX_LEVEL_64, MAX_LEVEL_60, RENOWN_XP, ACH_REWARDS, MEDALS, CAP_REQ, MASTERY_LVL, HOUSE, FARMHAND, ALBUM_LEVELS } from '../data/progress.js';
 import { ACHIEVEMENTS, SKILLS } from '../data/meta.js';
 import { trackDayEarn, record } from './book.js';
 import { renownStar } from './mastery.js';
@@ -473,6 +473,7 @@ export function unlocksAt(lvl) {
     if (lvl === 65) addGo('sheet:house', ['villager', 'camille'], 'L’Équipe du Domaine : Camille, intendante des contrées (Maison › Équipe)');
     if (lvl === 3) addGo('sheet:metier', ['ui', 'star'], 'Votre métier : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu, Métiers)');
     if (lvl === LANE2_LVL) addGo('machines/workshop', ['machine', 'mill'], 'Le deuxième poste : une machine fait deux lots à la fois (fiche de la machine)');
+    if (lvl === MACH_CHAR.lvl) addGo('machines/workshop', ['ui', 'plVive'], `Le caractère des machines : après ${MACH_CHAR.lots[0]} lots, une machine devient vive, économe ou soignée (fiche de la machine)`);
     if (lvl === NIGHT_BATCH.lvl) addGo('machines/workshop', ['ui', 'lantern'], 'La fournée de nuit : une recette en grande quantité, prête à votre retour (Atelier | Production)');
     if (lvl === WORKS_LVL) addGo('village/village', ['ui', 'house'], `Les dépendances du domaine : ${WORK_IDS.length} bâtiments d’apparat, trois niveaux chacun (Village › Domaine)`);
     Object.entries(APIARY).forEach(([k, a]) => a && a.lvl === lvl && a.name && addGo(`farm/island#${k === 'island' ? 'isle' : k}-grove`, ['ui', a.icon], `${a.name} : des ruches qui ne butinent que leur contrée`));

@@ -6,7 +6,7 @@ import { toast, sfx, buzz } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { NIGHT_BATCH } from '../data/progress.js';
-import { hasMachine, recipeUnlocked, recipeTime, canCook, takeLot, finishLots, collectFrom } from './workshop.js';
+import { hasMachine, recipeUnlocked, baseRecipeTime, canCook, takeLot, finishLots, collectFrom } from './workshop.js';
 
 export const nbOpen = () => state.level >= NIGHT_BATCH.lvl;
 export const nbReady = () => !!state.nbatch && now() >= state.nbatch.until;
@@ -19,7 +19,7 @@ export function nbMax(id, k) {
     const d = NIGHT_BATCH.lengths[k];
     if (!d || !RECIPES[id]) return 0;
     const stock = Math.min(...Object.entries(RECIPES[id].ing).map(([x, q]) => Math.floor((state.inventory[x] || 0) / q)));
-    return Math.max(0, Math.min(d.lots, stock, Math.max(1, Math.floor((d.hours * 3600) / recipeTime(id)))));
+    return Math.max(0, Math.min(d.lots, stock, Math.max(1, Math.floor((d.hours * 3600) / baseRecipeTime(id)))));
 }
 
 export function nbStart(id, k) {
