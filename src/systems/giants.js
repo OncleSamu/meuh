@@ -21,6 +21,8 @@ import {
     giantGroup,
     giantSizes,
     giantShapes,
+    giantFeastNeed,
+    giantCares,
     GIANT_PRIZES,
 } from '../data/giants.js';
 import { barnBlocked, barnSpace } from './barn.js';
@@ -198,6 +200,7 @@ function nextSign(g, t) {
         limaces: s === 'hiver' ? 0.4 : w === 'rain' ? 1.5 : 1,
         tiges: age === 'young' ? 1.2 : 0.6,
         courbe: giantGroup(g.sp).straight ? 2.4 : 0,
+        vent: giantGroup(g.sp).tall ? (w === 'storm' ? 5 : w === 'rain' ? 3 : 2.2) : 0,
     };
     const often = giantGroup(g.sp).sign;
     const list = Object.keys(base)
@@ -214,7 +217,7 @@ export const giantCareCan = k => Object.entries(GIANT_CARES[k].cost || {}).every
 export function careGiant(k, at) {
     const g = giantGrow(),
         t = now();
-    if (!GIANT_CARES[k] || !giantCareReady(g, t)) return null;
+    if (!giantCareReady(g, t) || !giantCares(g.sp).includes(k)) return null;
     if (!giantCareCan(k)) {
         toast(`Il manque : ${Object.keys(GIANT_CARES[k].cost).map(id => ITEMS[id].name.toLowerCase())}`, GIANT_CARES[k].icon);
         sfx('error');
@@ -229,14 +232,14 @@ export function careGiant(k, at) {
     g.good += pts;
     g.total++;
     g.recent = [...g.recent, pts].slice(-4);
-    g.tool = res === 'good' && ['paille', 'ombrelle'].includes(k) ? k : null;
+    g.tool = res === 'good' && ['paille', 'ombrelle', 'tuteur'].includes(k) ? k : null;
     let cracked = false;
     if (sign === 'vite' && res === 'bad' && Math.random() < (temperOf(g).tough || 1)) {
         cracked = g.scar = true;
         g.kg *= 1 - GIANT.crack;
     }
-    // mal soutenu, un long garde sa courbure
-    const bent = sign === 'courbe' && res === 'bad' && !g.scar;
+    // mal soutenu, un long garde sa courbure et un haut sa tige pliée
+    const bent = ['courbe', 'vent'].includes(sign) && res === 'bad' && !g.scar;
     if (bent) g.scar = true;
     g.careAt = t;
     const learned = res === 'good' && !giantBook().signs[sign];
@@ -250,7 +253,7 @@ export function careGiant(k, at) {
             cracked
                 ? 'Il s’est fendu : 15 % de poids en moins, et une cicatrice'
                 : bent
-                  ? 'Il gardera une courbure'
+                  ? `Il gardera ${giantGroup(g.sp).scar}`
                   : res === 'good'
                   ? `Bon geste. ${learned ? 'Ce signe est noté dans son carnet' : 'Il a l’air mieux'}`
                   : res === 'bad'
@@ -309,7 +312,7 @@ export function mergeGiant(k, at) {
 }
 
 // ---------------- couper ----------------
-// la largeur en mètres, ou la longueur pour un long
+// la largeur en mètres, la longueur pour un long, la hauteur pour un haut
 export const giantWidth = (sp, kg) => (giantGroup(sp).length ? giantGroup(sp).length * Math.pow(kg / giantGroup(sp).goal, 0.6) : GIANT_SPECIES[sp].width * Math.cbrt(kg));
 export function giantRank(g) {
     // une lignée d'au moins trois générations rattrape un soin manqué
@@ -412,8 +415,8 @@ export function sellGiant(id, at) {
 export const giantFeastDone = () => giantBook().feast === weekKey();
 export function feastGiant(id, at) {
     const x = giantById(id);
-    if (!x || x.left < GIANT.feast || giantFeastDone()) return false;
-    x.left -= GIANT.feast;
+    if (!x || x.left < giantFeastNeed(x.sp) || giantFeastDone()) return false;
+    x.left -= giantFeastNeed(x.sp);
     x.show = null;
     if (x.left < 1) dropGiant(x);
     const B = giantBook();

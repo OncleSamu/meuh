@@ -20,7 +20,7 @@ const start = (level = 80) => {
     Object.assign(state, { level, money: 1e6, giants: null, mastery: {} });
     state.barn.lvl = 25;
     delete state.stats.giants;
-    for (const id of ['fertilizer', 'linen', 'wheat']) state.inventory[id] = 500;
+    for (const id of ['fertilizer', 'linen', 'wheat', 'wood']) state.inventory[id] = 500;
     state.grid.forEach(p => Object.assign(p, { isUnlocked: p.id < 36, terrain: 'plowed', itemId: null, deco: null, pest: false, giant: undefined }));
 };
 // sème et garde une fleur sans défaut de vitesse
@@ -271,7 +271,7 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
     start(20);
     assert.deepEqual(
         G.giantSpecies().map(s => s.id),
-        ['pumpkin', 'potimarron', 'lettuce', 'radish', 'carrot', 'beet', 'onion', 'potato', 'turnip', 'parsnip', 'cucumber', 'leek', 'eggplant', 'zucchini'],
+        ['pumpkin', 'potimarron', 'lettuce', 'radish', 'carrot', 'beet', 'onion', 'potato', 'turnip', 'parsnip', 'cucumber', 'leek', 'eggplant', 'zucchini', 'sunflower', 'corn', 'rhubarb'],
     );
     for (const sp of Object.keys(GIANT_SPECIES)) {
         start(80);
@@ -302,7 +302,7 @@ test('pesée : les voisins ne viennent qu’avec des légumes déjà ouverts', (
 test('choux, feuilles et racines : la place de leur groupe, jamais fendus, leur signe favori', () => {
     for (const sp of Object.keys(GIANT_SPECIES).filter(k => GIANT_SPECIES[k].group !== 'ronds')) {
         const R = giantGroup(sp),
-            often = { choux: 'limaces', racines: 'humide', longs: 'courbe' }[GIANT_SPECIES[sp].group];
+            often = { choux: 'limaces', racines: 'humide', longs: 'courbe', hauts: 'vent' }[GIANT_SPECIES[sp].group];
         start(80);
         assert.ok(G.sowGiant(sp, 14));
         T += GIANT.flowerMs;
@@ -344,4 +344,36 @@ test('longs : en ligne seulement, mesurés en mètres, et courbés si on les lai
     assert.equal(G.giantWidth('zucchini', giantGroup('zucchini').goal), 5);
     // les autres groupes ne se courbent jamais
     assert.ok(!giantGroup('pumpkin').straight);
+});
+
+test('hauts : en hauteur d’abord, le tuteur contre le vent, et une tablée de 50 parts', () => {
+    start(80);
+    assert.ok(G.sowGiant('sunflower', 14));
+    T += GIANT.flowerMs;
+    G.pickGiantFlower(G.giantGrow().flowers[0]);
+    const g = G.giantGrow();
+    g.kg = 1e4;
+    assert.ok(G.giantSpots(g).length && G.giantSpots(g).every(s => s.w === 1 && s.h === 2));
+    assert.ok(G.mergeGiant(0));
+    g.kg = 1e4;
+    assert.ok(G.giantSpots(g).every(s => s.w === 2 && s.h === 2));
+    const wood = state.inventory.wood;
+    g.sign = 'vent';
+    assert.equal(G.careGiant('tuteur').res, 'good');
+    assert.equal(state.inventory.wood, wood - 2);
+    assert.equal(g.tool, 'tuteur');
+    T += GIANT.careMs;
+    g.sign = 'vent';
+    assert.equal(G.careGiant('repos').res, 'bad');
+    assert.ok(g.scar);
+    assert.equal(G.giantWidth('sunflower', giantGroup('sunflower').goal), 9);
+    T += 48 * H;
+    g.kg = 60;
+    const x = G.giantById(G.cutGiant().id);
+    x.left = 55;
+    assert.ok(G.feastGiant(x.id) > 0);
+    assert.equal(G.giantById(x.id).left, 5);
+    // le tuteur ne se propose pas aux autres
+    sow(14);
+    assert.equal(G.careGiant('tuteur'), null);
 });
