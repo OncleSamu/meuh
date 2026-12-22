@@ -4,6 +4,7 @@ import { state, lvOk } from '../../core/state.js';
 import { fmt, fmtTime, formatDuration } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { ANIMALS } from '../../data/animals.js';
+import { COVE, COVE_BEASTS } from '../../data/crique.js';
 import { MACHINES } from '../../data/machines.js';
 import { UPGRADES, DECOS, DOG, SOILS, QUALITY } from '../../data/farm.js';
 import { SEASONS } from '../../data/world.js';
@@ -230,9 +231,12 @@ function seeds() {
     return head + pg.top + tidy([...pg.items, ...(pg.cur >= pg.pages - 1 ? rows.filter(r => r.locked) : [])]) + pg.more;
 }
 
+// 1.217 : la crique de l'île se remplit à partir de sa première bête
+const COVE_LVL = ANIMALS[COVE_BEASTS[0][0]].reqLvl;
 const ANIMAL_REGIONS = [
     ['all', 'Tous', () => true],
-    ['farm', 'Ferme', a => !a.oasis && !a.nord && !a.asie],
+    ['farm', 'Ferme', a => !a.oasis && !a.nord && !a.asie && !a.isle],
+    ['isle', 'Île', a => !!a.isle],
     ['oasis', 'Oasis', a => !!a.oasis],
     ['nord', 'Grand Nord', a => !!a.nord],
     ['asie', 'Asie', a => !!a.asie],
@@ -241,6 +245,11 @@ function pastureSlotsSummary() {
     const farmUsed = state.pastures.reduce((s, _, k) => s + G.pastureLoad(k), 0);
     const farmCap = state.pastures.length * G.penCap();
     const parts = [`<span class="meta${farmUsed >= farmCap ? ' warn' : ''}">Prés : ${farmUsed}/${farmCap}</span>`];
+    if (G.coveOpen() && state.level >= COVE_LVL) {
+        const u = G.pastureLoad(COVE.key),
+            c = G.coveCap();
+        parts.push(`<span class="meta${u >= c ? ' warn' : ''}">Île : ${u}/${c}</span>`);
+    }
     if (G.enclosOpen()) {
         const u = G.pastureLoad(G.penKeyOf('camel')),
             c = G.enclosCap();

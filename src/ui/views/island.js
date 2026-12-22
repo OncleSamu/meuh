@@ -4,17 +4,20 @@ import { fmt, dec } from '../../core/format.js';
 import { on } from '../../core/bus.js';
 import { ITEMS } from '../../data/items.js';
 import { ISLAND, SCHOONER } from '../../data/island.js';
+import { COVE, COVE_BEASTS } from '../../data/crique.js';
+import { ANIMALS } from '../../data/animals.js';
 import { PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc } from '../dom.js';
 import { page, searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, section, tip15, timer } from '../kit.js';
+import { btn, bar, section, tip15, timer, costRow } from '../kit.js';
 import { defineLive, ui, go } from '../app.js';
 import { defineSheet, closeSheet } from '../sheets.js';
 import { burstAt } from '../fx.js';
 import { spot } from './orchard.js';
+import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
 import { innerTabs } from '../innertabs.js';
@@ -105,6 +108,21 @@ function schoonerCard() {
     </div>`;
 }
 
+// ---------------- la crique aux Alizés ----------------
+const COVE_LVL = ANIMALS[COVE_BEASTS[0][0]].reqLvl;
+function coveHtml() {
+    if (state.level < COVE_LVL && !G.coveBeasts().length)
+        return `<div class="card oa-pen-closed"><span class="oa-up-art">${art('ui', 'cove')}</span><div class="card-main"><div class="card-sub">Au niveau ${COVE_LVL}, un premier flamant rose cherche une crique tranquille. Crabes de cocotier et huîtres perlières le rejoindront ensuite.</div></div></div>`;
+    const big = state.island.coveBig
+        ? ''
+        : `<div class="line">${ico(['ui', 'cove'])}<div>Agrandir la crique : ${COVE.cap[1]} places. ${costRow(G.costParts(COVE.upCost))}</div>${btn('Agrandir', { act: 'coveUp', size: 'sm', kind: G.hasCost(COVE.upCost) ? 'green' : '', disabled: !G.hasCost(COVE.upCost) })}</div>`;
+    return `<div class="card oa-pen">
+        ${G.covePearls() ? `<div class="oa-flow"><span class="chip ok">${ico(['item', 'culturedPearl'])}Une huître porte chance au lagon</span></div>` : ''}
+        <div class="actions wrap">${btn('Nourrir', { act: 'feedAll', kind: 'gold', size: 'sm', icon: ['item', 'feed'] })}${btn('Ramasser', { act: 'collectAnimals', kind: 'green', size: 'sm', icon: ['ui', 'basket'] })}</div>
+        ${birthRow(COVE.key)}${assocRow(COVE.key)}${big}
+    </div>`;
+}
+
 export function renderIsland(el) {
     G.ensureIsland();
     if (!G.islandOpen()) {
@@ -121,18 +139,20 @@ export function renderIsland(el) {
         [
             ['field', 'Plantations', null, ready],
             ['grove', 'Verger', null, fruits ? 1 : 0],
+            ['beasts', 'Crique', null, 0],
             ['trade', 'Au large', null, (G.lagoonReady() ? 1 : 0) + (G.schoonerBack() ? 1 : 0)],
         ],
         'field',
     );
     const on1 = T.cur === 'field',
         on2 = T.cur === 'grove',
-        on3 = T.cur === 'trade';
+        on3 = T.cur === 'trade',
+        on4 = T.cur === 'beasts';
     blocks(el, [
         ['tabs', T.html],
         [
             'top',
-            on3
+            on3 || on4
                 ? ''
                 : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestIsland', kind: ready ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !ready })}${btn('Replanter', { act: 'replantIsland', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${btn('Ramasser', { act: 'pickAllTrees', data: { z: 'island' }, kind: fruits ? 'gold' : '', size: 'sm', icon: ['item', 'banana'], disabled: !fruits })}</div></div>`,
         ],
@@ -167,15 +187,22 @@ export function renderIsland(el) {
                 .join('')}</div>`,
         ],
         ['apiary', on2 ? apiaryHtml('island') : ''],
+        ['h3', on4 ? section(COVE.name, `<small class="o-count small">${G.coveBeasts().length}/${G.coveCap()}</small>`) : ''],
+        ['pmode', on4 ? penModeBar(COVE.key) : ''],
+        ['pasture', on4 && (state.level >= COVE_LVL || G.coveBeasts().length) ? penBodyHtml(COVE.key, 'cove') : ''],
+        ['cove', on4 ? coveHtml() : ''],
         ['lagoon', on3 ? lagoonCard() : ''],
         ['schooner', on3 ? schoonerCard() : ''],
         [
             'hint',
             tip15(
-                'Sur l’île, tout est de saison et les pluies tropicales arrosent pour vous. Plongez au lagon à marée basse et chargez la goélette pour exporter vos produits tropicaux à ×2,3 !',
+                on4
+                    ? 'Les bêtes de l’île ne vivent qu’à la crique. Leurs produits partent aussi avec la goélette, à ×2,3.'
+                    : 'Sur l’île, tout est de saison et les pluies tropicales arrosent pour vous. Plongez au lagon à marée basse et chargez la goélette pour exporter vos produits tropicaux à ×2,3 !',
             ),
         ],
     ]);
+    renderPenCritters();
 }
 
 // ---------------- charger la goélette ----------------
@@ -268,6 +295,7 @@ export function setupIsland() {
         harvestIsland: el => G.harvestAllIsland(el),
         replantIsland: el => G.replantIsland(el),
         harvestLagoon: el => G.harvestLagoon(el),
+        coveUp: el => G.upCove(el),
         schoonerAdd: (el, d) => G.schoonerAdd(d.id, +d.n || 1),
         schoonerRem: (el, d) => G.schoonerRemove(d.id),
         schoonerSend: el => G.schoonerSend(el),

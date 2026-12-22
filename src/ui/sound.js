@@ -275,6 +275,17 @@ export const SoundEngine = (() => {
                 tone(540, t, 0.24, { type: 'triangle', vol: 0.06, glide: 740 });
                 tone(680, t + 0.18, 0.18, { type: 'triangle', vol: 0.05, glide: 520 });
                 break;
+            case 'flamingo':
+                tone(420, t, 0.14, { type: 'sawtooth', vol: 0.045, glide: 340 });
+                tone(400, t + 0.18, 0.18, { type: 'sawtooth', vol: 0.045, glide: 300 });
+                break;
+            case 'coconutCrab':
+                [0, 0.09, 0.24].forEach(d => tone(1500, t + d, 0.03, { type: 'square', vol: 0.04, glide: 900 }));
+                break;
+            case 'pearlOyster':
+                tone(300, t, 0.07, { type: 'sine', vol: 0.09, glide: 620 });
+                tone(1250, t + 0.12, 0.2, { type: 'triangle', vol: 0.04, glide: 1500 });
+                break;
             case 'silkworm':
                 noise(t, 0.12, { vol: 0.08, freq: 3200, type: 'bandpass', q: 3 });
                 break;

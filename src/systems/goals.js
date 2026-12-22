@@ -138,7 +138,7 @@ export function makeGoals(L, prev) {
     );
     if (crop) push({ kind: 'make', id: crop.id, n: 5 });
     // une bête du niveau : en avoir une
-    const beast = Object.values(ANIMALS).find(a => a.reqLvl === L && !a.oasis && !a.nord && !a.asie && !a.needProject && a.id !== 'horse');
+    const beast = Object.values(ANIMALS).find(a => a.reqLvl === L && !a.oasis && !a.nord && !a.asie && !a.isle && !a.needProject && a.id !== 'horse');
     if (beast) push({ kind: 'animal', id: beast.id });
     // un arbre du niveau : le planter
     const tree = Object.values(ITEMS).find(d => d.type === 'tree' && d.reqLvl === L && reachable(d) && !d.island && !d.oasis && !d.nord && !d.asie);

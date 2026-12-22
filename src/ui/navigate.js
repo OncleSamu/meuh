@@ -93,7 +93,7 @@ export function produce(id) {
         const a = Object.values(ANIMALS).find(x => x.prodId === id) || extra;
         if (!a) return toast(`${it.name} : ${G.sourceOf(id) || 'introuvable pour l’instant'}`, ['item', id]);
         const owned = G.animalCount(a.id) > 0;
-        const home = a.oasis ? 'farm/island#oasis-beasts' : a.nord ? 'farm/island#nord-beasts' : a.asie ? 'farm/island#asie-beasts' : 'animals';
+        const home = a.oasis ? 'farm/island#oasis-beasts' : a.nord ? 'farm/island#nord-beasts' : a.asie ? 'farm/island#asie-beasts' : a.isle ? 'farm/island#isle-beasts' : 'animals';
         if (extra && extra === a) {
             go(owned ? home : 'market/shop');
             return toast(

@@ -395,6 +395,21 @@ export const TIPS = {
         title: 'Le ver à soie',
         text: 'Au frais dans le pavillon de bambou, le ver à soie tisse un fil d’une finesse rare, et parfois un fil de soie dorée. Il aime l’air humide des rizières : si le bassin est vide, il file deux fois moins vite.',
     },
+    flamingo: {
+        icon: ['animal', 'flamingo'],
+        title: 'Le flamant rose',
+        text: 'Il vit à la crique, sur l’île, et perd de longues plumes roses que l’atelier de couture attendait pour le carnaval. De temps en temps, il laisse aussi un gros œuf dans son nid de vase.',
+    },
+    coconutCrab: {
+        icon: ['animal', 'coconutCrab'],
+        title: 'Le crabe de cocotier',
+        text: 'Il grimpe aux cocotiers et épluche les noix avec ses pinces : vous récupérez la fibre de coco, et parfois du copra, la pulpe séchée. Il vit à la crique, sur l’île.',
+    },
+    pearlOyster: {
+        icon: ['animal', 'pearlOyster'],
+        title: 'L’huître perlière',
+        text: 'Elle tapisse sa coquille de nacre, et fait parfois une perle de culture. Une huître adulte à la crique vous porte chance au lagon : une plongée sur trois rapporte une perle de plus.',
+    },
     silkie: {
         icon: ['animal', 'silkie'],
         title: 'La poule soie',

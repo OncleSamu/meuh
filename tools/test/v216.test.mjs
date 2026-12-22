@@ -22,7 +22,7 @@ test('1.216 : le sable, la neige et le bambou passent devant les saisons', () =>
         const seasonal = selectors.filter(s => /^html\.season-\w+ /.test(s) && s.endsWith(' ' + end));
         assert.ok(seasonal.length, end);
         const max = Math.max(...seasonal.map(weight));
-        for (const theme of ['desert', 'snow', 'bamboo']) {
+        for (const theme of ['desert', 'snow', 'bamboo', 'cove']) {
             const own = selectors.find(s => s.includes(`.meadow.${theme}`) && s.endsWith(end === '.meadow' ? `.${theme}` : `.${theme} .pond`));
             assert.ok(own && weight(own) > max, `${theme} ${end}`);
         }

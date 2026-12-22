@@ -39,6 +39,14 @@ export const PASSERS = [
     { id: 'ecole', name: 'Une ferme pédagogique', icon: ['ui', 'heart'], types: null, likes: ['appetite', 'robust'], gentle: true },
     // 1.49 : les acheteurs de l'oasis
     { id: 'idris', name: 'Idris, pour ses caravanes', icon: ['villager', 'idris'], types: ['dromedary', 'zebu'], likes: ['robust', 'appetite'] },
+    // 1.217 : l'acheteuse de l'île
+    {
+        id: 'maeva',
+        name: 'Maëva, pour la crique de l’île',
+        icon: ['villager', 'maeva'],
+        types: ['flamingo', 'coconutCrab', 'pearlOyster'],
+        likes: ['yield', 'soft'],
+    },
     {
         id: 'tapis',
         name: 'Une coopérative de tapis',
@@ -222,6 +230,9 @@ export const COMICE_CAT = {
     sika: 'Les cerfs sika',
     silkworm: 'Les vers à soie',
     silkie: 'Les poules soie',
+    flamingo: 'Les flamants roses',
+    coconutCrab: 'Les crabes de cocotier',
+    pearlOyster: 'Les huîtres perlières',
 };
 
 // ---------------- 1.46 : le carnet des robes ----------------
@@ -446,5 +457,37 @@ export const PAIRS = [
         name: 'La poule soie lorgne les cocons',
         why: 'elle picore autour des claies de bambou et dérange les vers à soie : moins de soie',
         mamie: 'Même habillée en nuage, une poule reste une poule : tout ce qui bouge sous une feuille, elle veut voir si ça se mange. Il vaut mieux séparer les claies du poulailler.',
+    },
+    // 1.217 : les bêtes de la crique de l'île
+    {
+        id: 'flamingoOyster',
+        a: 'flamingo',
+        b: 'pearlOyster',
+        on: 'pearlOyster',
+        f: 0.08,
+        name: 'Le flamant brasse le lagon',
+        why: 'il remue la vase en marchant et l’huître filtre une eau bien garnie : plus de nacre',
+        mamie: 'Le flamant danse dans l’eau toute la journée, et l’huître attend la bouche ouverte. À la maison, c’était moi qui cuisinais et ton grand-père qui goûtait.',
+    },
+    {
+        id: 'crabFlamingo',
+        a: 'coconutCrab',
+        b: 'flamingo',
+        on: 'flamingo',
+        f: 0.08,
+        name: 'Le crabe fait le ménage',
+        why: 'il nettoie la plage la nuit : le flamant dort mieux et perd de plus belles plumes',
+        mamie: 'Le crabe de cocotier range tout ce qui traîne, et même ce qui ne traîne pas. Maëva cherche encore sa sandale gauche, mais la crique n’a jamais été aussi propre.',
+    },
+    {
+        id: 'crabOyster',
+        a: 'coconutCrab',
+        b: 'pearlOyster',
+        on: 'pearlOyster',
+        f: -0.08,
+        bad: true,
+        name: 'Le crabe toque aux coquilles',
+        why: 'il prend les huîtres pour des noix de coco : elles restent fermées et font moins de nacre',
+        mamie: 'Toc, toc, toc, toute la nuit. Moi aussi, si on me prenait pour une noix de coco, je n’ouvrirais plus à personne.',
     },
 ];
