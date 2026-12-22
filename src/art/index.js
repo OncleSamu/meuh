@@ -128,6 +128,8 @@ import './retouches/lot-b.js';
 import './ile/crique.js';
 // les bêtes redessinées, adultes et petits, gènes compris
 import './animaux/ferme.js';
+import './animaux/basse-cour.js';
+import './animaux/troupeau.js';
 import { NATIVE, YOUNG } from './animaux/outils.js';
 
 const sprCache = new Map();
