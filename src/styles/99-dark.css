@@ -129,6 +129,15 @@ html.dark .tcg-card.locked .tcg-art-spr {
     filter: brightness(0) invert(1);
     opacity: 0.2;
 }
+/* 1.222 : la piste des barres et les cartes restantes se voient sur le bois sombre */
+html.dark .tcg-prog,
+html.dark .tcg-budget-bar {
+    background: rgba(255, 240, 210, 0.2);
+}
+html.dark .tc2-sdot:not(.cur, .rev) {
+    background: rgba(255, 240, 210, 0.22);
+    border-color: rgba(255, 240, 210, 0.5);
+}
 html.dark .tcg-gold-chip,
 html.dark .tcg-craft-btn.ok,
 html.dark .tcg-tourney-banner,

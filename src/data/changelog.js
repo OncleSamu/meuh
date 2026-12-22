@@ -1,6 +1,14 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.222",
+  "title": "MeuhCG : plus lisible en thème sombre",
+  "date": "22 décembre 2026",
+  "items": [
+   "En thème sombre, on voit de nouveau ce qu’il reste à remplir dans les barres de collection, et les points des cartes encore à retourner dans un booster."
+  ]
+ },
+ {
   "v": "1.221",
   "title": "MeuhCG : cartes et boosters redessinés",
   "date": "22 décembre 2026",
