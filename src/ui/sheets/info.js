@@ -550,9 +550,9 @@ export function setupInfo() {
             const a = ANIMALS[d.id];
             closeAll();
             if (!a) return;
-            if (a.oasis) return go('farm/island#oasis');
-            if (a.nord) return go('farm/island#nord');
-            if (a.asie) return go('farm/island#asie');
+            if (a.oasis) return go('farm/island#oasis-beasts');
+            if (a.nord) return go('farm/island#nord-beasts');
+            if (a.asie) return go('farm/island#asie-beasts');
             const has = state.animals.some(x => x.type === a.id);
             go(has ? 'animals/pasture' : 'market/shop#animals');
         },

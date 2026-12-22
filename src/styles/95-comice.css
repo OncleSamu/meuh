@@ -135,12 +135,6 @@
     align-items: center;
 }
 
-.com2-powers .card-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
 .com2-plist {
     margin: 8px 0 0;
     padding-left: 18px;
@@ -165,17 +159,15 @@
     gap: 8px;
     padding: 8px 10px;
     border-radius: 10px;
-    border: 2px solid rgba(90, 56, 30, 0.2);
-    background: #fffcf5;
+    border: 2px solid var(--ink);
+    background: var(--paper-l);
 }
 
 .com2-tier.ready {
-    border-color: #c78b1e;
-    background: #fff6dc;
+    background: #ffe9a8;
 }
 
 .com2-tier.done {
-    border-color: #5ca446;
     background: #eef9e2;
 }
 

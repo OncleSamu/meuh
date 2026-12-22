@@ -1,6 +1,21 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.209",
+  "title": "Les terres lointaines et les longues listes",
+  "date": "21 décembre 2026",
+  "items": [
+   "Voyages : l’île, l’oasis, le Grand Nord et l’Asie ont leurs propres onglets, pour les cultures, le verger, les bêtes et le transport",
+   "Rappels et raccourcis : ils ouvrent directement le bon onglet de la bonne terre",
+   "Chargement de la goélette, de la caravane, du traîneau et de la jonque : tous vos produits sont là, par pages, au lieu de s’arrêter aux soixante premiers",
+   "Choix d’un ingrédient, plan de production, carte du salon et mise en cave : les listes se tournent page par page",
+   "Composer un paquet : les trois produits d’abord, puis la qualité et la boîte",
+   "Villageois : une seule liste pour les habitants, la famille et les résidents",
+   "Carnet de l’élevage : seules les robes trouvées sont dessinées, les autres se comptent",
+   "Palmarès du Comice et métier : les explications se déplient quand vous en avez besoin"
+  ]
+ },
+ {
   "v": "1.208",
   "title": "Le marché et le comptoir, plus courts",
   "date": "21 décembre 2026",

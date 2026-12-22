@@ -460,7 +460,7 @@ export function unlocksAt(lvl) {
     if (lvl === 3) addGo('sheet:metier', ['ui', 'star'], 'Votre métier : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu, Métiers)');
     if (lvl === LANE2_LVL) addGo('machines/workshop', ['machine', 'mill'], 'Le deuxième poste : une machine fait deux lots à la fois (fiche de la machine)');
     if (lvl === WORKS_LVL) addGo('village/village', ['ui', 'house'], `Les dépendances du domaine : ${WORK_IDS.length} bâtiments d’apparat, trois niveaux chacun (Village › Domaine)`);
-    Object.entries(APIARY).forEach(([k, a]) => a && a.lvl === lvl && a.name && addGo(`farm/island#${k === 'island' ? 'isle' : k}`, ['ui', a.icon], `${a.name} : des ruches qui ne butinent que leur contrée`));
+    Object.entries(APIARY).forEach(([k, a]) => a && a.lvl === lvl && a.name && addGo(`farm/island#${k === 'island' ? 'isle' : k}-grove`, ['ui', a.icon], `${a.name} : des ruches qui ne butinent que leur contrée`));
     if (lvl === DOMWINE_LVL)
         bigGo(
             'village/domaine#vignoble',

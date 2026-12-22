@@ -40,7 +40,7 @@ defineSheet('paquet', {
         const cur = filterOf('pk', opts);
         const q = queryOf('pk');
         const list = all.filter(id => (cur === 'all' || G.kindOf(id) === cur) && matchQ(q, ITEMS[id].name)).sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name, 'fr'));
-        const pg = page('pk', list, 24);
+        const pg = page('pk', list, 15, { foot: true });
         const cells = pg.items
             .map(id => `<button class="pick-cell${v.items.includes(id) ? ' on' : ''}" data-act="pkAdd" data-id="${id}"${left(o, id) < 1 || v.full ? ' disabled' : ''}>${ico(['item', id], 'ico big')}<b>${ITEMS[id].name}</b><small>×${left(o, id)}</small></button>`)
             .join('');
@@ -62,16 +62,15 @@ defineSheet('paquet', {
         return [
             ['pv', `<div class="card pk-card"><div class="pk-prev">${pkHtml({ pack: v.pack, items: v.items, q: v.q }, 'lg')}</div>
                 <div class="card-main"><div class="card-title">${esc(v.name)} ${renameBtn('paquet', 0, 'Nommer le paquet')}</div>
-                <div class="card-sub">${v.full ? `Vaut ${fmt(val)} pièces · ${QUALITY[v.q].name}` : 'Choisissez trois produits dans la grille.'}</div></div></div>`],
+                <div class="card-sub">${v.full ? `Vaut ${fmt(val)} pièces · ${QUALITY[v.q].name}` : 'Choisissez trois produits, puis la qualité et la boîte.'}</div></div></div>`],
             ['slots', `<div class="pk-slots">${slots}</div>`],
-            ['q', section('Qualité') + `<div class="chips-row wrap">${qchips}</div>${hint('Toutes les unités du paquet auront au moins ce rang.')}`],
-            ['packs', section('La boîte') + `<div class="pk-picks">${packs}</div><p class="card-sub">${P.blurb}</p>${hint('Les boîtes se fabriquent par trois à l’emballerie (Atelier › Production). La boîte de carton est toujours là. Une belle boîte rapporte plus, et sa valeur compte dans celle du paquet.')}`],
-            ['grid', section('Vos produits')],
-            ['search', all.length > 24 ? searchBox('pk', 'Chercher un produit') : ''],
-            ['chips', filterChips('pk', opts, cur)],
-            ['top', pg.top],
-            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : '<p class="empty">Aucun produit ne correspond.</p>'],
-            ['more', pg.more],
+            // 1.209 : d'abord les trois produits ; une fois choisis, leur grille laisse la place à la qualité et à la boîte
+            ['q', !v.full ? '' : section('Qualité') + `<div class="chips-row wrap">${qchips}</div>${hint('Toutes les unités du paquet auront au moins ce rang.')}`],
+            ['packs', !v.full ? '' : section('La boîte') + `<div class="pk-picks">${packs}</div><p class="card-sub">${P.blurb}</p>${hint('Les boîtes se fabriquent par trois à l’emballerie (Atelier › Production). La boîte de carton est toujours là. Une belle boîte rapporte plus, et sa valeur compte dans celle du paquet.')}`],
+            ['grid', v.full ? '' : section('Vos produits')],
+            ['search', !v.full && all.length > 15 ? searchBox('pk', 'Chercher un produit') : ''],
+            ['chips', v.full ? '' : filterChips('pk', opts, cur)],
+            ['cells', v.full ? '' : list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : '<p class="empty">Aucun produit ne correspond.</p>'],
         ];
     },
     foot: o => {

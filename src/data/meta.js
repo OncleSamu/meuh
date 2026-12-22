@@ -15,7 +15,7 @@ export const ACHIEVEMENTS = [
     { id: 'trucks', name: 'Routier', desc: 'Remplir {n} trains complets', icon: ['ui', 'trainIcon'], tiers: [3, 25, 150] },
     { id: 'wagons', name: 'Chef de gare', desc: 'Charger {n} wagons', icon: ['ui', 'trainIcon'], tiers: [10, 80, 400] },
     { id: 'projects', name: 'Bâtisseur', desc: 'Rénover {n} bâtiment{s} du village', icon: ['ui', 'village'], tiers: [5, 30, 68] },
-    { id: 'pests', name: 'Garde champêtre', desc: 'Chasser {n} invasions de pucerons', icon: ['ui', 'pest'], tiers: [1, 10, 50] },
+    { id: 'pests', name: 'Garde champêtre', desc: 'Invasions de pucerons chassées : {n}', icon: ['ui', 'pest'], tiers: [1, 10, 50] },
     { id: 'crows', name: 'Épouvanteur', desc: 'Chasser {n} corbeaux', icon: ['ui', 'crow'], tiers: [5, 40, 200] },
     { id: 'golden', name: 'Doigts d’or', desc: 'Faire {n} récolte{s} dorée{s}', icon: ['ui', 'star'], tiers: [1, 10, 50] },
     { id: 'maxLevel', name: 'Expérience', desc: 'Atteindre le niveau {n}', icon: ['ui', 'xp'], tiers: [20, 50, 80] },

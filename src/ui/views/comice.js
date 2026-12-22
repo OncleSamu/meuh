@@ -17,6 +17,8 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, timer, empty } from '../kit.js';
+import { foldCard } from '../fold.js';
+import { page } from '../pager.js';
 import { defineView, refresh, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { genWrap, animalKey } from '../genlook.js';
@@ -185,15 +187,18 @@ function palmHtml(c) {
     const nWins = G.comiceWinSpeciesCount();
     const totals = G.comicePalmTotals();
     const types = [...new Set([...G.comiceTypes(), ...Object.keys(c.wins || {})])].filter(t => COMICE_CAT[t]);
-    const powers = `<div class="card com2-powers">
-        <div class="card-title">${ico(['ui', 'medalG'])} Pouvoirs permanents des bêtes Primées</div>
-        <ul class="com2-plist">
+    const powers = foldCard(
+        'comicePowers',
+        ['ui', 'medalG'],
+        'Pouvoirs des primées',
+        'Vitesse, qualité, lignée',
+        `<ul class="com2-plist">
             <li><b>+25 % vitesse</b> et <b>+18 % qualité</b> (Or → Diamant) sur ses propres produits.</li>
             <li><b>Aura de championne</b> : +10 % vitesse aux autres bêtes du même pré (jusqu’à +30 %).</li>
             <li><b>Lignée d’élite</b> : ses petits héritent de +1 trait garanti et +25 % de chances de robe rare.</li>
             <li><b>Prix doublé</b> si vous choisissez de la vendre à la foire aux bestiaux.</li>
-        </ul>
-    </div>`;
+        </ul>`,
+    );
 
     const tiers = `<div class="card">
         <div class="card-title">Paliers permanents du Palmarès · ${nWins} espèce${nWins > 1 ? 's' : ''} primée${nWins > 1 ? 's' : ''}</div>
@@ -220,7 +225,7 @@ function palmHtml(c) {
             ? `<div class="card comice-last"><div class="card-title">Dernier Grand Comice</div>${c.last.lines.map(([i, t]) => `<p class="card-sub">${ico(i)} ${t}</p>`).join('')}</div>`
             : '';
 
-    return powers + tiers + grid + last;
+    return tiers + grid + powers + last;
 }
 
 // ---------------- Vue principale (4 onglets) ----------------
@@ -312,13 +317,13 @@ defineSheet('comiceTreat', {
     render() {
         const list = state.animals.filter(a => !a.box && (a.love || 0) < 5).sort((a, b) => (b.love || 0) - (a.love || 0));
         if (!list.length) return empty('Toutes vos bêtes ont déjà 5 cœurs !');
-        return `<div class="list">${list
-            .slice(0, 40)
+        const pg = page('comiceTreat', list, 15, { foot: true });
+        return `${pg.top}<div class="pick-grid">${pg.items
             .map(
                 a =>
-                    `<button class="row" data-act="comiceTreatDo" data-uid="${a.uid}"><span class="offer-art">${beastArt(a)}</span><span class="row-main"><span>${esc(a.name)}</span><small>${esc(ANIMALS[a.type]?.name || a.type)} · ${a.love || 0}/5 cœurs</small></span><span class="chip ok">+1 ${ico(['ui', 'heart'])}</span></button>`,
+                    `<button class="pick-cell" data-act="comiceTreatDo" data-uid="${a.uid}"><span class="pc-art">${beastArt(a)}</span><b>${esc(a.name)}</b><small>${esc(ANIMALS[a.type]?.name || a.type)} · ${a.love || 0}/5 ${ico(['ui', 'heart'])}</small></button>`,
             )
-            .join('')}</div>`;
+            .join('')}</div>${pg.more}`;
     },
 });
 

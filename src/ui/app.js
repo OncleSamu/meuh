@@ -152,7 +152,12 @@ export function go(path, opts = {}) {
     // « market/shop#neighbors » ou « machines/cave#sales » : ouvre le volet sur un rayon ou onglet interne
     const [path0, hash] = path.split('#');
     const [tab, sub0] = path0.split('/');
-    if (hash && sub0) {
+    // 1.209 : « farm/island#nord-trade » : la contrée, puis son onglet
+    const land = sub0 === 'island' && hash && hash.match(/^(isle|oasis|nord|asie)-(\w+)$/);
+    if (land) {
+        ui.sel.island = land[1];
+        ui.sel['it:v-' + land[1]] = land[2];
+    } else if (hash && sub0) {
         ui.sel[sub0] = hash;
         ui.sel['it:' + sub0] = hash;
     }

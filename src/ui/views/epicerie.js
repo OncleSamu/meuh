@@ -498,7 +498,8 @@ defineSheet('epiceriePick', {
         const list = src
             .filter(id => matchQ(q, G.epicerieIngName(id), EPICERIE_TERROIRS[G.epicerieIngMeta(id)?.terroir]?.name || '', EPICERIE_NOTES[G.epicerieIngMeta(id)?.note] || ''))
             .sort((a, b) => (sort === 'name' ? 0 : G.epicerieIngHave(b) - G.epicerieIngHave(a)) || G.epicerieIngName(a).localeCompare(G.epicerieIngName(b), 'fr'));
-        const cells = list
+        const pg = page('epIng', list, 15, { foot: true });
+        const cells = pg.items
             .map(id => {
                 const m = G.epicerieIngMeta(id);
                 const have = G.epicerieIngHave(id);
@@ -518,7 +519,7 @@ defineSheet('epiceriePick', {
         return [
             ['search', listBar('epIng', { search: 'Chercher un aromate, terroir ou note', sorts: ING_SORTS })],
             ['chips', filterChips('epIng', opts, f)],
-            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : empty('Aucun aromate ne correspond.')],
+            ['cells', list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : empty('Aucun aromate ne correspond.')],
         ];
     },
 });

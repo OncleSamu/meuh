@@ -9,7 +9,7 @@ import { ASIE, PAVILION, JUNK } from '../../data/asie.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
-import { searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, costRow, timer } from '../kit.js';
@@ -19,6 +19,7 @@ import { burstAt } from '../fx.js';
 import { longPress } from '../longpress.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
+import { innerTabs } from '../innertabs.js';
 import { treeArt, anchorOf, spot } from './orchard.js';
 
 defineLive('ascell', k => {
@@ -128,23 +129,41 @@ export function renderAsie(el) {
     const pick = G.asieToPick(),
         empty = plots.filter((p, k) => p.open && !p.id && p.last && !G.slotsOf('asie')[k].tree && !G.canalAt(k)).length;
     const dead = G.deadTrees('asie');
+    const trade = junkHtml();
+    const grove = groveSlots.filter(sl => sl.tree && sl.tree.ground).length;
+    const T = innerTabs(
+        'v-asie',
+        [
+            ['field', 'Rizières', null, pick - grove],
+            ['grove', 'Verger', null, grove],
+            ['beasts', 'Pavillon', null, 0],
+            ...(trade ? [['trade', 'Jonque', null, G.junkBack() ? 1 : 0]] : []),
+        ],
+        'field',
+    );
+    const on1 = T.cur === 'field',
+        on2 = T.cur === 'grove',
+        on3 = T.cur === 'beasts';
     blocks(el, [
-        ['water', waterCard()],
+        ['tabs', T.html],
+        ['water', on1 ? waterCard() : ''],
         [
             'top',
-            `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestAsie', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantAsie', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'asie' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
+            !on1 && !on2
+                ? ''
+                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestAsie', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantAsie', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'asie' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
         ],
-        ['h1', section('Les rizières en terrasses', `<small class="o-count small">${plots.filter(p => p.open).length} terrasses</small>`)],
-        ['grid', `<div class="oa-grid as-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>`],
-        ['hv', section('Le verger des Terres d’Asie', `<small class="o-count small">${G.treeCountText('asieV')}</small>`)],
-        ['verger', `<div class="orchard island">${groveSlots.map((sl, k) => spot(sl, k, groveNext, 'asieV')).join('')}</div>`],
-        ['hvt', hint('Les arbres du verger d’Asie poussent en pleine terre sans consommer le bassin. La floraison Hanami les accélère aussi ×1,5.')],
-        ['apiary', apiaryHtml('asie')],
-        ['h2', section(PAVILION.name, G.asiaPavilionOpen() ? `<small class="o-count small">${G.asieBeasts().length}/${G.asiaPavilionCap()}</small>` : '')],
-        ['pmode', G.asiaPavilionOpen() ? penModeBar(PAVILION.key) : ''],
-        ['pasture', G.asiaPavilionOpen() ? penBodyHtml(PAVILION.key, 'bamboo') : ''],
-        ['pavilion', pavilionHtml()],
-        ['junk', junkHtml()],
+        ['h1', on1 ? section('Les rizières en terrasses', `<small class="o-count small">${plots.filter(p => p.open).length} terrasses</small>`) : ''],
+        ['grid', on1 ? `<div class="oa-grid as-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>` : ''],
+        ['hv', on2 ? section('Le verger des Terres d’Asie', `<small class="o-count small">${G.treeCountText('asieV')}</small>`) : ''],
+        ['verger', on2 ? `<div class="orchard island">${groveSlots.map((sl, k) => spot(sl, k, groveNext, 'asieV')).join('')}</div>` : ''],
+        ['hvt', on2 ? hint('Les arbres du verger d’Asie poussent en pleine terre sans consommer le bassin. La floraison Hanami les accélère aussi ×1,5.') : ''],
+        ['apiary', on2 ? apiaryHtml('asie') : ''],
+        ['h2', on3 ? section(PAVILION.name, G.asiaPavilionOpen() ? `<small class="o-count small">${G.asieBeasts().length}/${G.asiaPavilionCap()}</small>` : '') : ''],
+        ['pmode', on3 && G.asiaPavilionOpen() ? penModeBar(PAVILION.key) : ''],
+        ['pasture', on3 && G.asiaPavilionOpen() ? penBodyHtml(PAVILION.key, 'bamboo') : ''],
+        ['pavilion', on3 ? pavilionHtml() : ''],
+        ['junk', T.cur === 'trade' ? trade : ''],
     ]);
     renderPenCritters();
 }
@@ -183,22 +202,21 @@ defineSheet('junkLoad', {
         const all = G.junkGoods();
         const goods = all
             .filter(id => matchQ(q, ITEMS[id].name))
-           
             .map(id => [id, G.sellPrice(id)])
-            .sort((a, b) => b[1] * G.junkMult(b[0]) - a[1] * G.junkMult(a[0]))
-            .slice(0, 60);
+            .sort((a, b) => b[1] * G.junkMult(b[0]) - a[1] * G.junkMult(a[0]));
+        const pg = page('junkLoad', goods, 15, { foot: true });
         const head = `<p class="card-sub center">${G.junkLoads()}/${JUNK.loads} charges. Touchez un produit pour en embarquer ${JUNK.perLoad}.</p>`;
         const on = loaded.length
             ? `<p class="card-sub center">Dans la cale : touchez pour décharger.</p><div class="chips-row wrap center">${chips}</div>`
             : '';
         if (!all.length)
             return `${head}${on}${loaded.length ? '' : `<p class="empty">Il faut au moins ${JUNK.perLoad} produits d’une même sorte dans la grange.</p>`}`;
-        const grid = goods.length ? `<div class="pick-grid trees">${goods
+        const grid = goods.length ? `${pg.top}<div class="pick-grid trees">${pg.items
             .map(
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="junkAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * JUNK.perLoad * G.junkMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.junkLoad)} ».</p>`;
+            .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.junkLoad)} ».</p>`;
         return [
             ['head', head + on],
             ['search', all.length > 12 ? searchBox('junkLoad', 'Chercher un produit') : ''],
