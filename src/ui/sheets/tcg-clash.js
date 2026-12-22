@@ -20,31 +20,75 @@ const ICO_PACK = () => ti(['ui', 'tcgPack']);
 const ICO_SNAP = () => ti(['ui', 'tcgSnap']);
 const ICO_ARENA = () => ti(['ui', 'tcgArena']);
 
-function renderMiniBoardCard(cardObj, locIdx, side, C) {
+// Une carte posée : on la touche pour relire son pouvoir. « fresh » : arrivée au dernier tour.
+function boardCard(cardObj, locIdx, side, i, C, info) {
     const c = TCG_CARD_BY_ID[cardObj.id];
     if (!c) return '';
-    const r = TCG_RARITIES[c.rarity];
     const pwr = G.tcgClashCardPower(cardObj, locIdx, side, C);
-    const base = cardObj.base;
-    const deltaCls = pwr > base ? ' up' : pwr < base ? ' dn' : '';
-    return `<div class="tc2-bcard rar-${c.rarity}" style="--rc:${r.col}" title="${esc(c.name)} (${pwr} puissance)">
+    const deltaCls = pwr > cardObj.base ? ' up' : pwr < cardObj.base ? ' dn' : '';
+    const fresh = cardObj.playedTurn === lastPlayed(C) ? ` fresh${justResolved(C) ? ' pop' : ''}` : '';
+    const on = info && info.side === side && info.l === locIdx && info.i === i ? ' on' : '';
+    return `<button type="button" class="tc2-bcard${fresh}${on}" style="--rc:${TCG_RARITIES[c.rarity].col}" data-act="tcgClashInfo" data-side="${side}" data-l="${locIdx}" data-i="${i}" aria-label="${esc(c.name)}, ${pwr} de puissance">
         <span class="tc2-bcard-bg">${tcgCardBackdrop(c)}</span>
         <span class="tc2-bcard-art">${artImg(c.spr[0], c.spr[1])}</span>
         <span class="tc2-bcard-pwr${deltaCls}">${pwr}</span>
-    </div>`;
+    </button>`;
+}
+
+// le dernier tour joué par les deux camps
+const lastPlayed = C => (C.done && C.result !== 'retreat' ? C.turn : C.turn - 1);
+
+// les cartes n'arrivent en rebondissant qu'à la fin du tour, pas à chaque toucher
+let resolved = { key: '', at: 0 };
+function justResolved(C) {
+    const key = `${C.oppId}|${C.turn}|${!!C.done}`;
+    if (resolved.key !== key) resolved = { key, at: Date.now() };
+    return Date.now() - resolved.at < 400;
 }
 
 function renderStagedCard(st, stagedIdx) {
     const c = TCG_CARD_BY_ID[st.cardId];
     if (!c) return '';
-    const r = TCG_RARITIES[c.rarity];
-    const cs = tcgCardClashStats(c);
-    return `<button type="button" class="tc2-bcard staged rar-${c.rarity}" style="--rc:${r.col}" data-act="tcgClashUnstage" data-i="${stagedIdx}" title="Retirer ${esc(c.name)}">
+    return `<button type="button" class="tc2-bcard staged" data-act="tcgClashUnstage" data-i="${stagedIdx}" aria-label="Reprendre ${esc(c.name)}">
         <span class="tc2-bcard-bg">${tcgCardBackdrop(c)}</span>
         <span class="tc2-bcard-art">${artImg(c.spr[0], c.spr[1])}</span>
-        <span class="tc2-bcard-pwr">${cs.power}</span>
+        <span class="tc2-bcard-pwr">${tcgCardClashStats(c).power}</span>
         <span class="tc2-bcard-rm">×</span>
     </button>`;
+}
+
+// Ce qui s'est passé au dernier tour : les cartes adverses, puis les pouvoirs de chaque camp
+function turnRecap(C) {
+    const t = lastPlayed(C);
+    if (t < 1) return '';
+    const put = C.locs.flatMap(l => l.oCards.filter(x => x.playedTurn === t).map(x => esc(TCG_CARD_BY_ID[x.id]?.name || '')));
+    const powers = who =>
+        (C.lastLog || [])
+            .filter(e => e.who === who)
+            .map(e => `${esc(e.label)} ${esc(e.delta.replace(' ×1', ''))}`)
+            .join(', ');
+    const mine = powers('p');
+    const theirs = powers('o');
+    return `<b>${esc(C.oppName)}</b> ${put.length ? `a posé ${put.join(', ')}` : 'n’a rien posé'}${theirs ? ` (${theirs})` : ''}.${mine ? ` <b>Vous</b> : ${mine}.` : ''}`;
+}
+
+// La ligne d'aide, toujours à la même place : la carte tenue, ce qu'on vient de toucher, ou le dernier tour
+function infoLine(C, sel, info) {
+    if (sel) {
+        const st = tcgCardClashStats(sel);
+        const ok = st.energy <= C.energyLeft;
+        return `<b>${esc(sel.name)}</b> · ${esc(st.ability.desc)} <em class="${ok ? '' : 'warn'}">${ok ? 'Touchez un terrain.' : `Il manque ${st.energy - C.energyLeft} énergie.`}</em>`;
+    }
+    if (info && info.side) {
+        const x = C.locs[info.l]?.[info.side === 'p' ? 'pCards' : 'oCards'][info.i];
+        const c = x && TCG_CARD_BY_ID[x.id];
+        if (c) return `<b>${esc(c.name)}</b> (${G.tcgClashCardPower(x, info.l, info.side, C)}, ${tcgCardClashStats(c).power} au départ) · ${esc(tcgCardClashStats(c).ability.desc)}`;
+    } else if (info) {
+        const loc = C.locs[info.l];
+        const def = TCG_LOCATION_BY_ID[loc.id];
+        return loc.revealed && def ? `<b>${esc(def.name)}</b> · ${esc(def.desc)}` : `<b>Terrain ${info.l + 1}</b> · Sa règle se découvre au tour ${info.l + 1}. Vous pouvez déjà y poser des cartes.`;
+    }
+    return turnRecap(C) || 'Touchez une carte de votre main, puis un terrain. Il faut tenir deux terrains sur trois à la fin.';
 }
 
 // La carte telle qu'on la tient en main : énergie, puissance, dessin, nom et pouvoir. Aussi dans « Mon Deck ».
@@ -59,73 +103,41 @@ export function clashHandCard(c, { act, data, cls = '' }) {
     </button>`;
 }
 
-export function renderClashArena(T, selectedHandIdx) {
+export function renderClashArena(T, selectedHandIdx, info) {
     const C = T.clash;
     if (!C) return '';
     const board = G.tcgClashEvalBoard(C);
     const S = G.tcgClashStakes(C);
     const sign = n => (n < 0 ? `−${-n}` : `+${n}`);
-    const selCardId = selectedHandIdx != null && C.pHand[selectedHandIdx] ? C.pHand[selectedHandIdx] : null;
-    const selCard = selCardId ? TCG_CARD_BY_ID[selCardId] : null;
-    const selStats = selCard ? tcgCardClashStats(selCard) : null;
-    const canDropSelected = !C.done && selStats && selStats.energy <= C.energyLeft;
+    const selId = !C.done && selectedHandIdx != null ? C.pHand[selectedHandIdx] : null;
+    const selCard = selId ? TCG_CARD_BY_ID[selId] : null;
+    const canDrop = !!selCard && tcgCardClashStats(selCard).energy <= C.energyLeft;
+    // avec les cartes posées ce tour, le plateau montre déjà le résultat prévu
+    const seen = C.staged.length ? G.tcgClashPreview(C) : board;
 
-    // Barre des 3 terrains côte à côte
     const locsHtml = C.locs
         .map((loc, li) => {
             const def = TCG_LOCATION_BY_ID[loc.id];
             const rev = !!loc.revealed;
             const locked = rev && def && def.kind === 'lockLast' && C.turn >= C.maxTurns;
-            const win = board.winners[li];
-            const stagedHere = C.staged
-                .map((s, idx) => ({ ...s, stagedIdx: idx }))
-                .filter(s => s.locIdx === li);
-            const full = loc.pCards.length + stagedHere.length >= TCG_CLASH_MAX_SLOTS;
-            const droppable = canDropSelected && !locked && !full;
-
-            const oCardsHtml = loc.oCards.map(x => renderMiniBoardCard(x, li, 'o', C)).join('');
-            const pCardsHtml =
-                loc.pCards.map(x => renderMiniBoardCard(x, li, 'p', C)).join('') +
-                stagedHere.map(x => renderStagedCard(x, x.stagedIdx)).join('');
-
-            return `<div class="tc2-loc${win === 'p' ? ' lead-p' : win === 'o' ? ' lead-o' : ''}${droppable ? ' droppable' : ''}${locked ? ' locked' : ''}" style="--loc-col:${rev && def ? def.col : '#5b5368'}">
-                <div class="tc2-loc-side opp">
-                    <div class="tc2-loc-cards">${oCardsHtml || '<span class="tc2-slot-dot"></span>'}</div>
-                    <span class="tc2-loc-score${win === 'o' ? ' win' : ''}">${board.oTotals[li]}</span>
-                </div>
-                <div class="tc2-loc-mid" title="${rev && def ? esc(def.desc) : `Terrain révélé au Tour ${li + 1}`}">
-                    ${
-                        rev && def
-                            ? `<span class="tc2-loc-ico">${ti(def.icon, 'tcg-ico xs')}</span>
-                               <b class="tc2-loc-name">${esc(def.name)}</b>
-                               <small class="tc2-loc-rule">${locked ? 'FERMÉ' : esc(def.short)}</small>`
-                            : `<span class="tc2-loc-ico">${ti(['ui', 'sparkle'], 'tcg-ico xs')}</span>
-                               <b class="tc2-loc-name">Terrain ${li + 1}</b>
-                               <small class="tc2-loc-rule">Tour ${li + 1}</small>`
-                    }
-                </div>
-                <div class="tc2-loc-side plr">
-                    <span class="tc2-loc-score${win === 'p' ? ' win' : ''}">${board.pTotals[li]}</span>
-                    <div class="tc2-loc-cards">${pCardsHtml || '<span class="tc2-slot-dot"></span>'}</div>
-                </div>
-                ${droppable ? `<button type="button" class="tc2-drop-btn" data-act="tcgClashDrop" data-l="${li}">Poser ici</button>` : ''}
+            const win = seen.winners[li];
+            const staged = C.staged.map((s, idx) => ({ ...s, idx })).filter(s => s.locIdx === li);
+            const count = loc.pCards.length + staged.length;
+            const droppable = canDrop && !locked && count < TCG_CLASH_MAX_SLOTS;
+            const next = droppable ? G.tcgClashPreview(C, { cardId: selId, locIdx: li }).pTotals[li] : null;
+            return `<div class="tc2-loc${win === 'p' ? ' lead-p' : win === 'o' ? ' lead-o' : ''}${droppable ? ' droppable' : ''}${locked && !C.done ? ' locked' : ''}" style="--loc-col:${rev && def ? def.col : '#5b5368'}">
+                <div class="tc2-loc-cards opp">${loc.oCards.map((x, i) => boardCard(x, li, 'o', i, C, info)).join('')}</div>
+                <span class="tc2-loc-score opp${win === 'o' ? ' win' : ''}">${seen.oTotals[li]}</span>
+                <button type="button" class="tc2-loc-mid${info && !info.side && info.l === li ? ' on' : ''}" data-act="tcgClashInfo" data-l="${li}">
+                    <b>${rev && def ? esc(def.name) : `Terrain ${li + 1}`}</b>
+                    <small>${rev && def ? (locked && !C.done ? 'Fermé' : esc(def.short)) : `Au tour ${li + 1}`}</small>
+                </button>
+                <span class="tc2-loc-score plr${win === 'p' ? ' win' : ''}${staged.length || next != null ? ' plan' : ''}">${next != null ? `${seen.pTotals[li]} › ${next}` : seen.pTotals[li]}</span>
+                <div class="tc2-loc-cards plr">${loc.pCards.map((x, i) => boardCard(x, li, 'p', i, C, info)).join('')}${staged.map(x => renderStagedCard(x, x.idx)).join('')}${droppable ? '<span class="tc2-slot">Poser</span>' : ''}</div>
+                ${droppable ? `<button type="button" class="tc2-drop" data-act="tcgClashDrop" data-l="${li}" aria-label="Poser sur ${rev && def ? esc(def.name) : `le terrain ${li + 1}`}"></button>` : ''}
             </div>`;
         })
         .join('');
-
-    // Ruban Balatro des combos du dernier tour
-    const logHtml =
-        C.lastLog && C.lastLog.length
-            ? `<div class="tc2-juice-bar${C.comboCount >= 2 ? ' hot' : ''}">
-                ${C.comboCount >= 2 ? `<span class="tc2-combo-tag">${ti(['ui', 'sparkle'], 'tcg-ico xs')} Enchaînement ×${C.comboCount}</span>` : ''}
-                ${C.lastLog
-                    .map(
-                        e =>
-                            `<span class="tc2-juice-chip ${e.who} k-${e.kind}"><b>${esc(e.label)}</b> <em>${esc(e.delta)}</em></span>`,
-                    )
-                    .join('')}
-            </div>`
-            : '';
 
     // Écran de fin de Clash
     let bottomHtml = '';
@@ -148,9 +160,10 @@ export function renderClashArena(T, selectedHandIdx) {
                 : '';
         const btns = C.arena
             ? `<button type="button" class="btn gold sm" data-act="tcgEndClash">${ICO_ARENA()} Retour à l’Arène</button>`
-            : `<button type="button" class="btn green sm" data-act="tcgStartClash" data-id="${esc(C.oppId)}">${ti(['ui', 'loop'])} Revanche Clash</button>
+            : `<button type="button" class="btn green sm" data-act="tcgStartClash" data-id="${esc(C.oppId)}">${ti(['ui', 'loop'])} Revanche</button>
                <button type="button" class="btn sm" data-act="tcgEndClash">Autres adversaires</button>`;
-        bottomHtml = `<div class="tcg-result ${C.result === 'retreat' ? 'draw' : C.result}">
+        const recap = info ? infoLine(C, null, info) : C.result === 'retreat' ? '' : turnRecap(C);
+        bottomHtml = `${recap ? `<p class="tc2-info">${recap}</p>` : ''}<div class="tcg-result ${C.result === 'retreat' ? 'draw' : C.result}">
             <h3>${title}</h3>
             <p>${summary}</p>
             ${masteryHtml}
@@ -166,53 +179,38 @@ export function renderClashArena(T, selectedHandIdx) {
                       return clashHandCard(c, { act: 'tcgClashSelect', data: `data-i="${idx}"`, cls });
                   })
                   .join('')
-            : '<div class="tc2-hand-empty">Plus de carte en main : terminez le tour.</div>';
+            : '<div class="tc2-hand-empty">Plus de carte en main : finissez le tour.</div>';
+        const pips = Array.from({ length: C.energyMax }, (_, i) => `<i class="${i < C.energyLeft ? 'on' : ''}"></i>`).join('');
 
-        const selHint = selCard
-            ? `<div class="tc2-sel-hint">
-                  <b>${esc(selCard.name)}</b> (${selStats.energy} Énergie · ${selStats.power} Puissance) · <span>${esc(selStats.ability.desc)}</span>
-                  ${canDropSelected ? '<em>Touchez un terrain vert pour poser.</em>' : '<em class="warn">Énergie insuffisante ce tour.</em>'}
-               </div>`
-            : `<div class="tc2-sel-hint muted">Touchez une carte de votre main puis choisissez un terrain (${C.staged.length} posée${C.staged.length > 1 ? 's' : ''} ce tour).</div>`;
-
-        bottomHtml = `
-            ${selHint}
-            <div class="tc2-bottom">
-            <div class="tc2-hand">${handHtml}</div>
+        bottomHtml = `<div class="tc2-bottom">
+            <p class="tc2-info" aria-live="polite">${infoLine(C, selCard, info)}</p>
+            <div class="tc2-hand${C.pHand.length > 5 ? ' many' : ''}" style="--n:${Math.max(4, C.pHand.length)}">${handHtml}</div>
             <div class="tc2-turn-bar">
-                ${C.staged.length ? `<button type="button" class="btn sm" data-act="tcgClashClear">Annuler (${C.staged.length})</button>` : ''}
-                <button type="button" class="btn gold sm tc2-end-btn" data-act="tcgClashEndTurn">${ti(['ui', 'bolt'])} ${C.turn >= C.maxTurns ? 'Finir la partie' : `Fin du tour ${C.turn}/${C.maxTurns}`}</button>
+                <span class="tc2-energy-box"><small>Énergie <b>${C.energyLeft}/${C.energyMax}</b></small><span class="tc2-pips">${pips}</span></span>
+                <button type="button" class="btn sm" data-act="tcgClashClear" ${C.staged.length ? '' : 'disabled'}>Annuler</button>
+                <button type="button" class="btn green sm tc2-end-btn" data-act="tcgClashEndTurn">${C.turn >= C.maxTurns ? 'Finir la partie' : 'Finir le tour'}</button>
             </div>
-            </div>
-        `;
+        </div>`;
     }
 
-    return `<div class="tc2-clash${C.stake >= 4 ? ' snapped' : ''}">
-        <div class="tc2-topbar">
-            <span class="tc2-turn-pill">Tour <b>${C.turn}/${C.maxTurns}</b></span>
-            <span class="tc2-energy-pill">${ti(['ui', 'bolt'], 'tcg-ico xs')} Énergie <b>${C.energyLeft}/${C.energyMax}</b></span>
-            <span class="tc2-stake-pill${C.stake >= 4 ? ' hot' : ''}">${ICO_SNAP()} Mise <b>×${C.stake / 2}</b></span>
-        </div>
+    return `<div class="tc2-clash">
         <div class="tcg-opp-bar tc2-opp-bar">
             <span class="tcg-opp-av">${art('villager', C.oppArt)}</span>
             <div class="tcg-opp-meta">
                 <b>${esc(C.oppName)}${C.arena ? ' · Arène' : ''}</b>
-                <small>${esc(C.oppRole)} · Terrains ${board.pWins}–${board.oWins}</small>
                 <p class="tcg-bubble">${esc(C.liveQuote)}</p>
             </div>
+            <div class="tc2-turn"><small>Tour</small><b>${C.turn}/${C.maxTurns}</b></div>
         </div>
         ${
             !C.done
-                ? `<div class="tc2-poker-bar">
-                    <button type="button" class="tc2-snap-btn${C.pSnapped ? ' done' : ''}" data-act="tcgClashSnap" ${C.pSnapped ? 'disabled' : ''}>
-                        ${ICO_SNAP()} ${C.pSnapped ? 'Mise doublée' : 'MEUH ! Doubler'}
-                    </button>
-                    <button type="button" class="tc2-retreat-btn" data-act="tcgClashRetreat">Se coucher${S.fold < 0 ? ` (${sign(S.fold)})` : ''}</button>
-                  </div>
-                  <p class="tc2-stakes">Victoire <b>+${S.win}</b> · Défaite <b class="${S.lose < 0 ? 'neg' : ''}">${S.lose ? sign(S.lose) : '0'}</b> ${ICO_TOK()}</p>`
+                ? `<div class="tc2-stake-bar${C.stake >= 4 ? ' hot' : ''}">
+                    <p class="tc2-stakes"><b>Mise ×${C.stake / 2}</b><span>Victoire <b class="pos">+${S.win}</b></span><span>Défaite <b class="${S.lose < 0 ? 'neg' : ''}">${S.lose ? sign(S.lose) : '0'}</b> ${ICO_TOK()}</span></p>
+                    <button type="button" class="btn sm" data-act="tcgClashRetreat">Se coucher${S.fold < 0 ? ` (${sign(S.fold)})` : ''}</button>
+                    <button type="button" class="btn gold sm" data-act="tcgClashSnap" ${C.pSnapped ? 'disabled' : ''}>${C.pSnapped ? 'Doublée' : 'MEUH ! ×2'}</button>
+                  </div>`
                 : ''
         }
-        ${logHtml}
         <div class="tc2-board">${locsHtml}</div>
         ${bottomHtml}
     </div>`;
@@ -342,7 +340,7 @@ export function renderArenaView() {
                 A.phase === 'done'
                     ? `<button type="button" class="btn gold sm" data-act="tcgArenaClaim">${ti(['ui', 'trophy'])} Ouvrir le coffre</button>`
                     : A.wins + A.losses > 0
-                      ? `<button type="button" class="btn sm" data-act="tcgArenaClaim">Encaisser</button>`
+                      ? `<button type="button" class="btn sm" data-act="tcgArenaStop">Arrêter là</button>`
                       : ''
             }
         </div>

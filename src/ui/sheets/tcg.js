@@ -30,6 +30,8 @@ import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
 import { defineSheet } from '../sheets.js';
 import { foldCard } from '../fold.js';
+import { page } from '../pager.js';
+import { confirmTap } from '../confirm.js';
 import { clashHandCard, renderArenaView, renderClashArena } from './tcg-clash.js';
 
 let binderSeries = 'all';
@@ -47,6 +49,7 @@ let deckEnergy = 0; // 0 = toutes, 1..4
 let duelCat = 'village';
 let duelMode = 'clash'; // 'clash' | 'arena' | 'classic'
 let clashSelHand = null;
+let clashInfo = null; // ce qu'on relit sur le plateau : { l, side, i } ou { l }
 let zoomCardId = null;
 
 const norm = s =>
@@ -458,6 +461,28 @@ function renderBoostersTab(T) {
 }
 
 // ---------------- ONGLET 2 : DUELS 3.0 ----------------
+// Une carte de la main au Classique : son score de la manche en grand, ses trois critères et ses bonus.
+function duelHandCard(D, cid, i, active) {
+    const c = TCG_CARD_BY_ID[cid];
+    const pv = G.tcgCardPreview(D, cid);
+    const stats = TCG_STATS.map((s, k) => `<i class="${k === active.id ? 'on' : ''}">${ti(s.icon, 'tcg-ico xs')}${c.stats[k]}</i>`).join('');
+    return `<button type="button" class="tc2-hcard duel" data-act="tcgPlayCard" data-i="${i}" style="--rc:${TCG_RARITIES[c.rarity].col}">
+        <span class="tc2-hcard-top">${ti(TCG_FAMILIES[c.family].icon, 'tcg-ico xs')}<i class="tc2-pwr">${ti(active.icon, 'tcg-ico xs')}${pv.total}</i></span>
+        <span class="tc2-hcard-art"><span class="tc2-bcard-bg">${tcgCardBackdrop(c)}</span>${artImg(c.spr[0], c.spr[1])}</span>
+        <span class="tc2-hcard-name">${esc(c.name)}</span>
+        <span class="tc2-hcard-stats">${stats}</span>
+        <span class="tc2-hcard-tags">${pv.tags.map(esc).join(' · ')}</span>
+    </button>`;
+}
+
+// La manche d'avant, sur deux lignes : elle garde sa place dès la première manche
+function lastRoundHtml(D, active, inverted) {
+    const L = D.last;
+    if (!L) return `<div class="tcg-last"><b>Première manche</b><small>Touchez une carte : la plus ${inverted ? 'faible' : 'forte'} en ${active.name} gagne.</small></div>`;
+    const txt = L.outcome === 'win' ? 'gagnée' : L.outcome === 'lose' ? 'perdue' : 'à égalité';
+    return `<div class="tcg-last ${L.outcome}"><b>Manche ${L.round} ${txt}${L.pts === 2 ? ' (×2)' : ''}</b><small>${esc(TCG_CARD_BY_ID[L.pId].name)} <b>${L.pVal}</b> contre ${esc(TCG_CARD_BY_ID[L.oId].name)} <b>${L.oVal}</b></small></div>`;
+}
+
 function renderDuelArena(T) {
     const D = T.duel;
     const activeStat = !D.done ? TCG_STATS[D.rounds[D.round]] : null;
@@ -486,7 +511,7 @@ function renderDuelArena(T) {
         : '';
 
     let clashHtml = '';
-    if (D.last) {
+    if (D.done && D.last) {
         const pC = TCG_CARD_BY_ID[D.last.pId];
         const oC = TCG_CARD_BY_ID[D.last.oId];
         const txt = D.last.outcome === 'win' ? 'Manche gagnée !' : D.last.outcome === 'lose' ? 'Manche perdue…' : 'Égalité !';
@@ -570,24 +595,7 @@ function renderDuelArena(T) {
 
     const activeDuos = (D.pDuos || []).map(id => TCG_DUOS.find(x => x.id === id)).filter(Boolean);
 
-    const handHtml = D.pHand
-        .map((cid, i) => {
-            const c = TCG_CARD_BY_ID[cid];
-            const pv = G.tcgCardPreview(D, cid);
-            return renderCardHtml(c, {
-                act: 'tcgPlayCard',
-                data: `data-i="${i}"`,
-                hiStat: activeStat.id,
-                previewVal: pv.total,
-                previewTags: pv.tags,
-                showPower: true,
-                armed: !!D.boostArmed,
-                hideQty: true,
-                noDeckBadge: true,
-                cls: 'playable',
-            });
-        })
-        .join('');
+    const handHtml = D.pHand.map((cid, i) => duelHandCard(D, cid, i, activeStat)).join('');
 
     const synLabel = D.pSyn.length
         ? ` · Synergies (+${D.synBonus || 2}) : ${D.pSyn.map(f => `${ti(TCG_FAMILIES[f].icon, 'tcg-ico xs')} ${TCG_FAMILIES[f].name}`).join(', ')}`
@@ -600,7 +608,7 @@ function renderDuelArena(T) {
         ${tourneyBanner}
         <div class="tcg-opp-bar">
             <span class="tcg-opp-av">${art('villager', D.oppArt)}</span>
-            <div class="tcg-opp-meta"><b>${esc(D.oppName)}</b><small>${esc(D.oppRole)} · ${esc(D.oppDiffLabel)}</small><p class="tcg-bubble">${esc(D.liveQuote || D.quote)}</p></div>
+            <div class="tcg-opp-meta"><b>${esc(D.oppName)}</b> <span class="tcg-diff d${D.oppDiff}">${esc(D.oppDiffLabel)}</span><p class="tcg-bubble">${esc(D.liveQuote || D.quote)}</p></div>
             <div class="tcg-score"><b>${D.pScore}</b><span>-</span><b>${D.oScore}</b></div>
         </div>
         <div class="tcg-terrain-bar">
@@ -618,10 +626,9 @@ function renderDuelArena(T) {
             <button type="button" class="btn sm${D.boostArmed ? ' gold' : D.usedBoost ? '' : ' green'}" data-act="tcgBoost" ${D.usedBoost ? 'disabled' : ''}>${ti(['ui', 'bolt'])} ${D.boostArmed ? 'Coup de Maître +3 armé !' : D.usedBoost ? 'Coup de Maître (utilisé)' : 'Coup de Maître +3 (1×)'}</button>
         </div>
         ${activeBuffs.length ? `<div class="tcg-buffs">${activeBuffs.map(b => `<span>${ti(['ui', 'sparkle'], 'tcg-ico xs')} ${esc(b)}</span>`).join('')}</div>` : ''}
-        ${clashHtml}
-        <div class="tcg-hand-label">${isInvertNow ? 'Orage Inversé : choisissez votre PLUS PETITE valeur !' : 'Choisissez votre carte (score réel + bonus détaillés)'}${synLabel}${duoLabel}</div>
-        <div class="tcg-hand">${handHtml}</div>
-        <div class="tcg-stage-actions"><button type="button" class="btn sm" data-act="tcgEndDuel">Abandonner</button></div>
+        ${lastRoundHtml(D, activeStat, isInvertNow)}
+        <div class="tc2-hand duel">${handHtml}</div>
+        <div class="tcg-duel-foot">${synLabel || duoLabel ? `<div class="tcg-hand-label">${(synLabel + duoLabel).replace(/^ · /, '')}</div>` : ''}<button type="button" class="btn sm" data-act="tcgQuitDuel">Abandonner</button></div>
     </div>`;
 }
 
@@ -652,7 +659,7 @@ function renderLeagueCard() {
 }
 
 function renderDuelsTab(T) {
-    if (T.clash) return renderClashArena(T, clashSelHand);
+    if (T.clash) return renderClashArena(T, clashSelHand, clashInfo);
     if (T.duel) return renderDuelArena(T);
 
     const arenaFree = G.tcgArenaFreeReady();
@@ -687,7 +694,13 @@ function renderDuelsTab(T) {
     const syn = [...G.tcgDeckSynergies(T.deck)];
     const duos = G.tcgDeckDuos(T.deck);
     const quest = G.tcgDailyQuestProgress();
-    const questPct = Math.min(100, Math.round((quest.have / quest.need) * 100));
+    const questHtml = `<div class="tcg-quest-card${quest.ready ? ' ready' : quest.claimed ? ' done' : ''}">
+        <div class="tcg-quest-info">
+            <b>${ti(['ui', 'sparkle'], 'tcg-ico xs')} Défi du jour : ${quest.need} adversaires différents</b>
+            <small>${Math.min(quest.have, quest.need)} sur ${quest.need} battus · +${TCG_QUEST.tokens} ${ICO_TOK()} et +${TCG_QUEST.packs} ${ICO_PACK()}</small>
+        </div>
+        ${quest.claimed ? `<span class="tcg-done-tag">${ti(['ui', 'check'], 'tcg-ico xs')} Reçu</span>` : quest.ready ? '<button type="button" class="btn gold sm" data-act="tcgClaimDailyQuest">Réclamer</button>' : ''}
+    </div>`;
 
     const catPills = [
         ['village', ['ui', 'village'], `Villageois (${byCat.village.length})`],
@@ -698,56 +711,52 @@ function renderDuelsTab(T) {
         .join('');
 
     const isClash = duelMode === 'clash';
+    // ceux qui rapportent encore aujourd'hui d'abord
+    const pg = page(`tcgOpp-${duelCat}`, [...list].sort((a, b) => G.tcgDailyBeaten(a.id) - G.tcgDailyBeaten(b.id)), 12, { foot: true });
     const oppHtml = list.length
-        ? list
+        ? pg.top + pg.items
               .map(o => {
                   const beaten = T.beaten[o.id] || 0;
                   const beatenToday = G.tcgDailyBeaten(o.id);
                   const tf = TCG_FAMILIES[o.terrain] || TCG_FAMILIES.village;
                   const rewHtml = beatenToday
-                      ? `<span class="tcg-train-tag">${ti(['ui', 'check'], 'tcg-ico xs')} Déjà battu aujourd’hui · Entraînement (+${isClash ? 10 : 5} ${ICO_TOK()})</span>`
-                      : `+${o.reward} ${ICO_TOK()}${isClash ? ' (jusqu’à ×4)' : ''}${beaten ? ` · ${ti(['ui', 'check'], 'tcg-ico xs')} Vaincu ×${beaten}` : ` · +1 ${ICO_PACK()} 1re victoire`}`;
+                      ? `<span class="tcg-train-tag">${ti(['ui', 'check'], 'tcg-ico xs')} Battu aujourd’hui · +${isClash ? 10 : 5} ${ICO_TOK()}</span>`
+                      : `+${o.reward} ${ICO_TOK()}${beaten ? ` · ${ti(['ui', 'check'], 'tcg-ico xs')} Vaincu ×${beaten}` : ` · +1 ${ICO_PACK()} 1re victoire`}`;
                   return `<div class="tcg-opp-card${beatenToday ? ' beaten-today' : ''}">
                       <span class="tcg-opp-av">${art('villager', o.art)}</span>
                       <div class="tcg-opp-info">
                           <div class="tcg-opp-top"><b>${esc(o.name)}</b><span class="tcg-diff d${o.diff}">${esc(o.diffLabel)}</span>${!isClash && o.diff >= 3 ? `<span class="tcg-boss-mini" title="Coup spécial +2 en duel">${ti(['ui', 'bolt'], 'tcg-ico xs')}+2</span>` : ''}</div>
-                          <small>${esc(o.role)} · ${ti(tf.icon, 'tcg-ico xs')} ${isClash ? '3 terrains surprises' : `+1 ${tf.name}`}</small>
+                          <small>${esc(o.role)}${isClash ? '' : ` · ${ti(tf.icon, 'tcg-ico xs')} +1 ${tf.name}`}</small>
                           <div class="tcg-opp-rew">${rewHtml}</div>
                       </div>
-                      <button type="button" class="btn ${beatenToday ? '' : isClash ? 'gold' : 'green'} sm" data-act="${isClash ? 'tcgStartClash' : 'tcgStartDuel'}" data-id="${esc(o.id)}" ${deckOk ? '' : 'disabled'}>${isClash ? 'Clash !' : beatenToday ? 'Rejouer' : 'Défier'}</button>
+                      <button type="button" class="btn ${beatenToday ? '' : 'green'} sm" data-act="${isClash ? 'tcgStartClash' : 'tcgStartDuel'}" data-id="${esc(o.id)}" ${deckOk ? '' : 'disabled'}>${beatenToday ? 'Rejouer' : 'Défier'}</button>
                   </div>`;
               })
-              .join('')
+              .join('') + pg.more
         : `<div class="tcg-empty">
               <b>Personne encore dans votre famille !</b>
               <p>Dès que vous vous mariez ou que vous avez des enfants à la ferme, votre conjoint et chacun de vos enfants apparaîtront ici avec leur vrai portrait pour faire des duels de MeuhCG !</p>
           </div>`;
 
     if (isClash) {
+        const deckN = G.tcgClashDeck().length;
+        const rules = `<div class="tcg-rules-body">
+            <div class="tcg-pow-row">Quatre tours, avec 2, 3, 4 puis 5 énergies. Tenez deux terrains sur trois à la fin.</div>
+            <div class="tcg-pow-row"><b>MEUH !</b> double la mise, jusqu’à ×4 si l’adversaire double aussi : la victoire rapporte plus, la défaite coûte des jetons.</div>
+            <div class="tcg-pow-row"><b>Se coucher</b> arrête la partie et limite la perte.</div>
+            <div class="tcg-pow-row">Une victoire fait aussi monter la Maîtrise des cartes jouées.</div>
+        </div>`;
+        const newcomer = !(T.wins || T.losses);
+        const rulesCard = foldCard('tcgClashRules', ['ui', 'tcgSnap'], 'Règles du Clash', '3 terrains, 4 tours', rules, newcomer);
         return `
             ${modeTabs}
+            ${newcomer ? rulesCard : ''}
             ${renderLeagueCard()}
-            <div class="tc2-clash-intro">
-                <div class="tc2-clash-intro-head">
-                    <span class="tc2-clash-ico">${ti(['ui', 'tcgSnap'])}</span>
-                    <div>
-                        <b>Clash : trois terrains</b>
-                        <small>4 tours · Énergie 2 → 3 → 4 → 5 · Tenez 2 terrains sur 3. <b>MEUH !</b> double la mise : la victoire rapporte plus, la défaite coûte des jetons. <b>Se coucher</b> limite la perte.</small>
-                    </div>
-                </div>
-            </div>
-            ${ownedOk ? `<div class="tcg-deck-strip"><div><b>Votre deck : ${G.tcgClashDeck().length}/${TCG_CLASH_DECK_SIZE} cartes</b><small>${G.tcgClashDeck().length < TCG_CLASH_DECK_SIZE ? 'Les places libres sont complétées avec vos meilleures cartes.' : 'Ce sont les cartes que vous piocherez en Clash.'}</small></div><button type="button" class="btn sm" data-act="tcgOpenClashDeck">Changer</button></div>` : ''}
-            <div class="tcg-quest-card${quest.ready ? ' ready' : quest.claimed ? ' done' : ''}">
-                <div class="tcg-quest-info">
-                    <b>${ti(['ui', 'sparkle'], 'tcg-ico xs')} Défi du jour : battre ${quest.need} adversaires différents</b>
-                    <small>Récompense : +${TCG_QUEST.tokens} ${ICO_TOK()} &amp; +${TCG_QUEST.packs} ${ICO_PACK()} · Vos cartes gagnent aussi de la Maîtrise.</small>
-                    <div class="tcg-prog-row"><div class="tcg-prog"><i style="width:${questPct}%"></i></div><span>${Math.min(quest.have, quest.need)}/${quest.need}</span></div>
-                </div>
-                ${quest.claimed ? `<span class="tcg-done-tag">${ti(['ui', 'check'], 'tcg-ico xs')} Pris</span>` : quest.ready ? `<button type="button" class="btn green sm" data-act="tcgClaimDailyQuest">Prendre</button>` : `<span class="tcg-muted">${quest.have}/${quest.need}</span>`}
-            </div>
-            ${!ownedOk ? `<div class="tcg-pity">${ICO_PACK()} Ouvrez au moins 1 booster gratuit dans l’onglet <b>Boosters</b> pour obtenir vos 5 premières cartes !</div>` : ''}
+            ${questHtml}
+            ${ownedOk ? `<div class="tcg-deck-strip"><div><b>Votre deck : ${deckN}/${TCG_CLASH_DECK_SIZE} cartes</b>${deckN < TCG_CLASH_DECK_SIZE ? '<small>Les places libres sont complétées avec vos meilleures cartes.</small>' : ''}</div><button type="button" class="btn sm" data-act="tcgOpenClashDeck">Changer</button></div>` : `<div class="tcg-pity">${ICO_PACK()} Ouvrez un booster gratuit dans l’onglet <b>Boosters</b> pour obtenir vos 5 premières cartes.</div>`}
             <div class="tcg-pills">${catPills}</div>
             <div class="tcg-opp-list">${oppHtml}</div>
+            ${newcomer ? '' : rulesCard}
         `;
     }
 
@@ -793,14 +802,7 @@ function renderDuelsTab(T) {
                 </div>
             </div>
         </div>
-        <div class="tcg-quest-card${quest.ready ? ' ready' : quest.claimed ? ' done' : ''}">
-            <div class="tcg-quest-info">
-                <b>${ti(['ui', 'sparkle'], 'tcg-ico xs')} Défi du jour : battre ${quest.need} adversaires différents</b>
-                <small>Récompense : +${TCG_QUEST.tokens} ${ICO_TOK()} &amp; +${TCG_QUEST.packs} ${ICO_PACK()} · 1re victoire du jour = récompense complète, revanche le même jour = 5 jetons.</small>
-                <div class="tcg-prog-row"><div class="tcg-prog"><i style="width:${questPct}%"></i></div><span>${Math.min(quest.have, quest.need)}/${quest.need}</span></div>
-            </div>
-            ${quest.claimed ? `<span class="tcg-done-tag">${ti(['ui', 'check'], 'tcg-ico xs')} Pris</span>` : quest.ready ? `<button type="button" class="btn green sm" data-act="tcgClaimDailyQuest">Prendre</button>` : `<span class="tcg-muted">${quest.have}/${quest.need}</span>`}
-        </div>
+        ${questHtml}
         ${renderDeckTabs(T)}
         <div class="tcg-deck-strip${overBudget ? ' over' : ''}">
             <div>
@@ -1093,7 +1095,7 @@ defineSheet('tcg', {
         G.ensureTcg();
         G.tcgCheckSeriesRewards();
         zoomCardId = null;
-        clashSelHand = null;
+        clashIdle();
         binderQuery = '';
         binderFam = 'all';
         binderCost = 0;
@@ -1163,6 +1165,17 @@ defineSheet('tcg', {
         `;
     },
 });
+
+const clashIdle = () => {
+    clashSelHand = null;
+    clashInfo = null;
+};
+// une partie qui commence ou finit se lit depuis le haut
+const toTop = () =>
+    requestAnimationFrame(() => {
+        const box = document.querySelector('.tcg-view')?.closest('.sheet-body');
+        if (box) box.scrollTop = 0;
+    });
 
 export function setupTcg() {
     actions({
@@ -1247,47 +1260,71 @@ export function setupTcg() {
         tcgDuelCat: (el, d) => (duelCat = d.c || 'village'),
         tcgDuelMode: (el, d) => {
             duelMode = d.m || 'clash';
-            clashSelHand = null;
+            clashIdle();
         },
-        tcgStartDuel: (el, d) => G.tcgStartDuel(d.id),
-        tcgStartTourney: () => G.tcgStartTourneyMatch(),
+        tcgStartDuel: (el, d) => {
+            G.tcgStartDuel(d.id);
+            toTop();
+        },
+        tcgStartTourney: () => {
+            G.tcgStartTourneyMatch();
+            toTop();
+        },
         tcgReroll: () => G.tcgDuelReroll(),
         tcgBoost: () => G.tcgDuelBoost(),
         tcgPlayCard: (el, d) => G.tcgPlayDuelCard(+d.i),
-        tcgEndDuel: () => G.tcgEndDuel(),
+        tcgEndDuel: () => {
+            G.tcgEndDuel();
+            toTop();
+        },
+        tcgQuitDuel: el => {
+            if (!confirmTap('tcgQuitDuel', el, 'Touchez encore pour abandonner')) return QUIET;
+            G.tcgEndDuel();
+            toTop();
+        },
         // 1.193 : Clash 3-Terrains & Arène Draft
         tcgStartClash: (el, d) => {
-            clashSelHand = null;
+            clashIdle();
             G.tcgStartClash(d.id);
+            toTop();
         },
         tcgClashSelect: (el, d) => {
             const idx = +d.i;
+            clashInfo = null;
             clashSelHand = clashSelHand === idx ? null : idx;
+        },
+        tcgClashInfo: (el, d) => {
+            const next = { l: +d.l, side: d.side || '', i: +d.i || 0 };
+            const same = clashInfo && clashInfo.l === next.l && clashInfo.side === next.side && clashInfo.i === next.i;
+            clashIdle();
+            if (!same) clashInfo = next;
         },
         tcgClashDrop: (el, d) => {
             if (clashSelHand == null) return;
-            if (G.tcgClashStage(clashSelHand, +d.l)) clashSelHand = null;
+            if (G.tcgClashStage(clashSelHand, +d.l)) clashIdle();
         },
         tcgClashUnstage: (el, d) => {
-            clashSelHand = null;
+            clashIdle();
             G.tcgClashUnstage(+d.i);
         },
         tcgClashClear: () => {
-            clashSelHand = null;
+            clashIdle();
             G.tcgClashClearStaged();
         },
         tcgClashSnap: () => G.tcgClashSnap(),
-        tcgClashRetreat: () => {
-            clashSelHand = null;
+        tcgClashRetreat: el => {
+            if (!confirmTap('tcgClashRetreat', el, 'Confirmer')) return QUIET;
+            clashIdle();
             G.tcgClashRetreat();
         },
         tcgClashEndTurn: () => {
-            clashSelHand = null;
+            clashIdle();
             G.tcgClashEndTurn();
         },
         tcgEndClash: () => {
-            clashSelHand = null;
+            clashIdle();
             G.tcgEndClash();
+            toTop();
         },
         tcgArenaStart: () => {
             duelMode = 'arena';
@@ -1295,10 +1332,16 @@ export function setupTcg() {
         },
         tcgArenaPick: (el, d) => G.tcgArenaPick(+d.i),
         tcgArenaNext: () => {
-            clashSelHand = null;
+            clashIdle();
             G.tcgArenaNextMatch();
+            toTop();
         },
         tcgArenaClaim: () => G.tcgArenaClaim(),
+        // s'arrêter avant la fin met un terme au parcours : on le confirme
+        tcgArenaStop: el => {
+            if (!confirmTap('tcgArenaStop', el, 'Finir le parcours ?')) return QUIET;
+            G.tcgArenaClaim();
+        },
         tcgZoom: (el, d) => (zoomCardId = d.id || null),
         tcgCloseZoom: () => (zoomCardId = null),
     });

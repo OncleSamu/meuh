@@ -317,17 +317,20 @@ export function tcgClashStage(handIdx, locIdx) {
     }
     C.pHand.splice(handIdx, 1);
     C.energyLeft -= st.energy;
-    C.staged.push({ cardId, locIdx, energy: st.energy });
+    C.staged.push({ cardId, locIdx, energy: st.energy, at: handIdx });
     sfx('pop');
     return true;
 }
+
+// 1.249 : la carte reprise retrouve sa place dans la main
+const backToHand = (C, item) => C.pHand.splice(Math.min(item.at ?? C.pHand.length, C.pHand.length), 0, item.cardId);
 
 export function tcgClashUnstage(stagedIdx) {
     const T = ensureTcg();
     const C = T.clash;
     if (!C || C.done || !C.staged[stagedIdx]) return false;
     const item = C.staged.splice(stagedIdx, 1)[0];
-    C.pHand.push(item.cardId);
+    backToHand(C, item);
     C.energyLeft += item.energy;
     sfx('click');
     return true;
@@ -339,7 +342,7 @@ export function tcgClashClearStaged() {
     if (!C || C.done || !C.staged.length) return false;
     while (C.staged.length) {
         const item = C.staged.pop();
-        C.pHand.push(item.cardId);
+        backToHand(C, item);
         C.energyLeft += item.energy;
     }
     sfx('click');
@@ -532,18 +535,8 @@ function resolvePlayedCard(C, T, side, play, sidePlayedCount, log) {
     return combos;
 }
 
-export function tcgClashEndTurn() {
-    const T = ensureTcg();
-    const C = T.clash;
-    if (!C || C.done) return false;
-
-    const pPlays = [...C.staged];
-    C.staged = [];
-    const oPlays = chooseAiPlays(C);
-
-    const log = [];
+function resolvePlays(C, T, pPlays, oPlays, log) {
     let combos = 0;
-
     // Résoudre terrain par terrain (0 -> 1 -> 2)
     for (let li = 0; li < 3; li++) {
         for (const p of pPlays.filter(x => x.locIdx === li)) {
@@ -565,6 +558,27 @@ export function tcgClashEndTurn() {
             }
         }
     }
+    return combos;
+}
+
+// 1.249 : le plateau qu'on aurait avec les cartes posées ce tour (et celle qu'on tient), sans compter ce que l'adversaire jouera
+export function tcgClashPreview(C, extra = null) {
+    const sim = JSON.parse(JSON.stringify(C));
+    resolvePlays(sim, ensureTcg(), extra ? [...sim.staged, extra] : sim.staged, [], []);
+    return tcgClashEvalBoard(sim);
+}
+
+export function tcgClashEndTurn() {
+    const T = ensureTcg();
+    const C = T.clash;
+    if (!C || C.done) return false;
+
+    const pPlays = [...C.staged];
+    C.staged = [];
+    const oPlays = chooseAiPlays(C);
+
+    const log = [];
+    const combos = resolvePlays(C, T, pPlays, oPlays, log);
 
     C.lastLog = log.slice(-6);
     C.comboCount = combos;

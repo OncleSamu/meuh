@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.249",
+  "title": "Des duels plus lisibles",
+  "date": "22 décembre 2026",
+  "items": [
+   "MeuhCG, Clash : les trois terrains, la main et le bouton de fin de tour tiennent ensemble à l’écran, et rien ne change de place d’un tour à l’autre.",
+   "Quand vous tenez une carte, chaque terrain montre le score qu’elle vous donnerait. Touchez le terrain pour la poser, touchez-la de nouveau pour la reprendre.",
+   "Touchez une carte posée ou le nom d’un terrain pour relire sa règle. À chaque tour, une ligne dit ce que l’adversaire a joué, et ses nouvelles cartes sont cerclées d’or.",
+   "Duel classique : les cinq cartes se voient avec le critère de la manche, sans défiler.",
+   "Se coucher, abandonner un duel ou arrêter un parcours d’Arène demande un second appui.",
+   "La liste des adversaires est plus courte et commence par ceux que vous n’avez pas encore battus aujourd’hui."
+  ]
+ },
+ {
   "v": "1.248",
   "title": "Composer ma ferme",
   "date": "22 décembre 2026",

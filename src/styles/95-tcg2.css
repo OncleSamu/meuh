@@ -330,221 +330,81 @@ html.dark .tc2-mtab.on {
     border-color: #ff6b7d;
 }
 
-.tc2-clash-intro {
-    padding: 9px 10px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #fff2e0, #ffe6ea);
-    border: 2px solid #d45b5b;
-    margin-bottom: 10px;
-}
-html.dark .tc2-clash-intro {
-    background: linear-gradient(135deg, #352126, #261f33);
-    border-color: #a84252;
-}
-.tc2-clash-intro-head {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-.tc2-clash-ico {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-.tc2-clash-ico .tcg-ico {
-    width: 30px;
-    height: 30px;
-}
-.tc2-clash-intro-head b {
-    display: block;
-    font-size: 0.82rem;
-}
-.tc2-clash-intro-head small {
-    display: block;
-    font-size: 0.7rem;
-    color: var(--ink-soft);
-    line-height: 1.28;
-}
-
-/* Plateau Clash 3-Terrains */
+/* 1.249 : la partie de Clash tient dans l'écran et rien n'y bouge d'un tour à l'autre */
 .tc2-clash {
+    --slot: clamp(29px, 5.3vh, 50px);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
-.tc2-clash.snapped {
-    border-radius: 14px;
-    padding: 6px;
-    background: linear-gradient(180deg, rgba(217, 45, 75, 0.08), transparent 45%);
-    box-shadow: inset 0 0 0 2px rgba(217, 45, 75, 0.35);
+.tc2-opp-bar {
+    min-height: 62px;
+    padding: 5px 10px;
 }
-.tc2-topbar {
+.tc2-opp-bar .tcg-bubble {
+    margin-top: 1px;
+    min-height: 2.5em;
+    line-height: 1.25;
+}
+.tc2-turn {
+    display: grid;
+    justify-items: center;
+    line-height: 1.1;
+}
+.tc2-turn small {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+}
+.tc2-turn b {
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+.tc2-stake-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 6px;
 }
-.tc2-turn-pill,
-.tc2-energy-pill,
-.tc2-stake-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border-radius: 99px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    border: 1.5px solid var(--wood-d);
-    background: var(--paper);
-}
-.tc2-energy-pill {
-    border-color: #2185d0;
-    background: #e6f4ff;
-    color: #0d4b82;
-}
-html.dark .tc2-energy-pill {
-    background: #172d44;
-    color: #8fd0ff;
-    border-color: #3694dc;
-}
-.tc2-stake-pill {
-    border-color: #c98808;
-    background: #fff5cc;
-    color: #6b3f00;
-}
-.tc2-stake-pill.hot {
-    border-color: #d92d4b;
-    background: linear-gradient(135deg, #d92d4b, #ff6b4a);
-    color: #fff;
-    box-shadow: 0 0 12px rgba(217, 45, 75, 0.55);
-}
-
-.tc2-opp-bar {
-    margin-bottom: 0;
-}
-
-.tc2-poker-bar {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 6px;
-}
-.tc2-snap-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    border: 2px solid #8c162b;
-    background: linear-gradient(135deg, #d92d4b, #f05a28);
-    color: #fff;
-    font: inherit;
-    font-size: 0.75rem;
-    font-weight: 900;
-    box-shadow: 0 3px 0 #8c162b;
-    cursor: pointer;
-}
-.tc2-snap-btn:active {
-    transform: translateY(1px);
-}
-.tc2-snap-btn.done,
-.tc2-snap-btn:disabled {
-    opacity: 0.78;
-    cursor: default;
-    background: linear-gradient(135deg, #9c2b3f, #b54e38);
-}
-.tc2-retreat-btn {
-    padding: 7px 8px;
-    border-radius: 10px;
-    border: 2px solid #6b7280;
-    background: #eef1f5;
-    color: #334155;
-    font: inherit;
-    font-size: 0.74rem;
-    font-weight: 800;
-    box-shadow: 0 3px 0 #6b7280;
-    cursor: pointer;
-}
-html.dark .tc2-retreat-btn {
-    background: #272e3a;
-    color: #cbd5e1;
-    border-color: #4b5563;
-}
-
-/* Ruban Combo Balatro */
-.tc2-juice-bar {
+.tc2-stakes {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    padding: 5px 7px;
-    border-radius: 10px;
-    background: #1f1b2e;
-    color: #f5f2ff;
-    font-size: 0.64rem;
+    gap: 0 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.3;
 }
-.tc2-juice-bar.hot {
-    box-shadow: 0 0 12px rgba(240, 168, 0, 0.42);
-    border: 1px solid #f0a800;
-}
-.tc2-combo-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 2px 6px;
-    border-radius: 99px;
-    background: linear-gradient(135deg, #f0a800, #ff6b4a);
-    color: #2b1400;
+.tc2-stakes > b {
+    flex-basis: 100%;
     font-weight: 900;
 }
-.tc2-juice-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 2px 6px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.12);
+.tc2-stake-bar.hot .tc2-stakes > b,
+.tc2-stakes .neg {
+    color: var(--red);
 }
-.tc2-juice-chip em {
-    font-style: normal;
-    font-weight: 900;
-    color: #7ee397;
+.tc2-stakes .pos {
+    color: #2e7d32;
 }
-.tc2-juice-chip.k-hit em {
-    color: #ff7b8a;
+.tc2-stake-bar .btn {
+    flex-shrink: 0;
 }
-.tc2-juice-chip.k-energy em {
-    color: #6fd1ff;
-}
-.tc2-juice-chip.k-loc em,
-.tc2-juice-chip.k-chroma em {
-    color: #ffd966;
-}
-
-/* Les 3 Terrains côte à côte (zéro overflow à 360px) */
 .tc2-board {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 5px;
 }
 .tc2-loc {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 5px 4px;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 18px 50px 18px auto;
+    justify-items: center;
+    gap: 3px;
+    padding: 4px;
     border-radius: 12px;
     border: 2px solid var(--wood-d);
-    background: var(--paper-d, #f1e6d2);
+    background: var(--paper);
     min-width: 0;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-html.dark .tc2-loc {
-    background: #231e1a;
-    border-color: #4f4135;
 }
 .tc2-loc.lead-p {
     border-color: #2e8b57;
@@ -553,97 +413,93 @@ html.dark .tc2-loc {
     border-color: #c93b4b;
 }
 .tc2-loc.droppable {
-    border-color: #22a048;
-    box-shadow: 0 0 0 2px rgba(34, 160, 72, 0.32);
+    border-color: var(--leaf);
+    box-shadow: 0 0 0 2px var(--leaf-l);
 }
 .tc2-loc.locked {
-    opacity: 0.8;
-}
-
-.tc2-loc-side {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
+    opacity: 0.7;
 }
 .tc2-loc-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: var(--slot);
     gap: 3px;
     width: 100%;
-    min-height: 40px;
-    align-items: center;
-    justify-items: center;
+    height: calc(var(--slot) * 2 + 3px);
 }
-.tc2-slot-dot {
-    grid-column: span 2;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(58, 38, 24, 0.24);
+.tc2-loc-cards.opp {
+    align-content: end;
+}
+.tc2-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--leaf);
+    border-radius: 7px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--leaf-d);
 }
 .tc2-loc-score {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 26px;
-    padding: 1px 6px;
+    min-width: 28px;
+    padding: 0 7px;
     border-radius: 99px;
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     font-weight: 900;
+    line-height: 18px;
+    white-space: nowrap;
     background: #3a2f2a;
     color: #fff;
 }
-.tc2-loc-side.plr .tc2-loc-score.win {
+.tc2-loc-score.plr.win {
     background: #228b42;
-    box-shadow: 0 0 8px rgba(34, 139, 66, 0.55);
 }
-.tc2-loc-side.opp .tc2-loc-score.win {
+.tc2-loc-score.opp.win {
     background: #c93b4b;
-    box-shadow: 0 0 8px rgba(201, 59, 75, 0.55);
 }
-
+.tc2-loc-score.plan {
+    box-shadow: 0 0 0 2px var(--gold);
+}
 .tc2-loc-mid {
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
-    padding: 5px 3px;
+    justify-content: center;
+    width: 100%;
+    padding: 0 2px;
+    border: 0;
     border-radius: 8px;
+    overflow: hidden;
     background: var(--loc-col, #5b5368);
     color: #fff;
-    gap: 1px;
-}
-.tc2-loc-ico {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.22);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-.tc2-loc-name {
-    font-size: 0.62rem;
-    line-height: 1.1;
-    word-break: break-word;
-}
-.tc2-loc-rule {
-    font-size: 0.55rem;
-    opacity: 0.92;
-    line-height: 1.1;
-}
-
-.tc2-drop-btn {
-    width: 100%;
-    padding: 4px 2px;
-    border-radius: 7px;
-    border: none;
-    background: linear-gradient(135deg, #279e4b, #1d7a38);
-    color: #fff;
     font: inherit;
-    font-size: 0.64rem;
+    font-size: 0.7rem;
+    line-height: 1.1;
+    text-align: center;
+    cursor: pointer;
+}
+.tc2-loc-mid b {
     font-weight: 900;
+}
+.tc2-loc-mid small {
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+.tc2-loc-mid.on,
+.tc2-bcard.on {
+    box-shadow: 0 0 0 2px var(--gold);
+}
+/* tout le terrain reçoit la carte tenue */
+.tc2-drop {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border: 0;
+    border-radius: 10px;
+    background: none;
     cursor: pointer;
 }
 
@@ -651,21 +507,26 @@ html.dark .tc2-loc {
 .tc2-bcard {
     position: relative;
     width: 100%;
-    aspect-ratio: 0.85;
-    border-radius: 6px;
-    border: 1.5px solid var(--rc, #9e7b56);
+    height: 100%;
+    border-radius: 7px;
+    border: 2px solid var(--rc, #9e7b56);
     background: #fff9eb;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+.tc2-bcard.fresh {
+    outline: 2px solid var(--gold);
+}
+html:not(.calm) .tc2-bcard.pop {
+    animation: tc2-pop 0.34s ease-out;
 }
 .tc2-bcard.staged {
-    border-style: dashed;
-    border-color: #f0a800;
-    box-shadow: 0 0 8px rgba(240, 168, 0, 0.55);
-    cursor: pointer;
+    border: 2px dashed var(--gold-d);
 }
 .tc2-bcard-bg {
     position: absolute;
@@ -680,8 +541,8 @@ html.dark .tc2-loc {
 .tc2-bcard-art {
     position: relative;
     z-index: 1;
-    width: 78%;
-    height: 78%;
+    width: 86%;
+    height: 86%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -703,7 +564,7 @@ html.dark .tc2-loc {
     border-radius: 99px;
     background: #2b1d12;
     color: #ffe169;
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 900;
     line-height: 1.25;
 }
@@ -727,38 +588,30 @@ html.dark .tc2-loc {
 }
 
 /* Main jouable en bas du Clash */
-.tc2-sel-hint {
-    padding: 6px 8px;
-    border-radius: 9px;
-    background: #fff6de;
-    border: 1.5px solid #d9a032;
-    font-size: 0.68rem;
+.tc2-info {
+    min-height: 3.75em;
+    font-size: 0.76rem;
+    font-weight: 700;
     line-height: 1.25;
 }
-html.dark .tc2-sel-hint {
-    background: #2a2319;
-    border-color: #8c6a2a;
-}
-.tc2-sel-hint.muted {
-    background: var(--paper-d, #f0e4ce);
-    border-color: var(--wood-d);
-    color: var(--ink-soft);
-}
-.tc2-sel-hint em {
-    display: block;
+.tc2-info em {
     font-style: normal;
-    font-weight: 800;
-    color: #1f7a38;
-    margin-top: 2px;
+    font-weight: 900;
+    color: var(--leaf-d);
 }
-.tc2-sel-hint em.warn {
-    color: #c93b4b;
+.tc2-info em.warn {
+    color: var(--red);
 }
-
 .tc2-hand {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
     gap: 5px;
+}
+.tc2-hand.many {
+    grid-template-columns: repeat(var(--n, 6), 66px);
+    overflow-x: auto;
+    padding-top: 5px;
+    margin-top: -5px;
 }
 .tc2-hcard {
     position: relative;
@@ -864,11 +717,33 @@ html.dark .tc2-sel-hint {
 
 .tc2-turn-bar {
     display: flex;
+    align-items: center;
     gap: 6px;
+}
+.tc2-energy-box {
+    flex: 0 0 84px;
+    display: grid;
+    gap: 3px;
+}
+.tc2-energy-box small {
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+.tc2-pips {
+    display: flex;
+    gap: 3px;
+}
+.tc2-pips i {
+    flex: 0 1 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #14539e;
+}
+.tc2-pips i.on {
+    background: #2b8be6;
 }
 .tc2-end-btn {
     flex: 1;
-    font-weight: 900;
 }
 .tc2-mastery-ups {
     display: flex;
@@ -1202,15 +1077,6 @@ html.dark .tc2-dcard {
 .tc2-mode-tabs.two {
     grid-template-columns: 1fr 1fr;
 }
-.tc2-stakes {
-    margin: -2px 0 0;
-    text-align: center;
-    font-size: 0.74rem;
-    font-weight: 700;
-}
-.tc2-stakes .neg {
-    color: var(--red);
-}
 .tc2-bottom {
     position: sticky;
     bottom: 0;
@@ -1224,17 +1090,11 @@ html.dark .tc2-dcard {
     border-radius: 14px;
     background: var(--paper);
 }
-.tc2-bottom .tc2-hand {
-    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
-}
 .tcg-playing .tcg-tactics {
     flex-wrap: wrap;
 }
 .tcg-playing .tcg-tactics .btn {
     white-space: normal;
-}
-.tcg-playing .tc2-loc-rule {
-    font-size: 0.62rem;
 }
 .tc2-hcard-name {
     font-size: 0.68rem;
@@ -1254,8 +1114,165 @@ html.dark .tc2-dcard {
 .tc2-deck8 .tcg-slot-empty {
     min-height: 108px;
 }
+/* la main garde sa hauteur quand elle se vide */
+.tc2-bottom .tc2-hand {
+    min-height: 122px;
+}
+.tc2-bottom .tc2-hand-empty {
+    align-self: center;
+}
+/* petit écran : la réplique et les dessins de la main laissent la place au plateau */
 @media (max-height: 760px) {
     .tcg-playing .tcg-bubble {
         display: none;
     }
+    .tc2-clash {
+        --slot: 31px;
+    }
+}
+@media (max-height: 690px) {
+    .tc2-clash {
+        --slot: 27px;
+        gap: 5px;
+    }
+    .tc2-opp-bar {
+        min-height: 0;
+        padding: 2px 10px;
+    }
+    .tc2-opp-bar .tcg-opp-av {
+        width: 32px;
+        height: 32px;
+    }
+    .tc2-stakes > b {
+        flex-basis: auto;
+    }
+    .tc2-info {
+        font-size: 0.72rem;
+    }
+    .tc2-bottom .tc2-hcard {
+        padding: 2px 3px 3px;
+    }
+    .tc2-bottom .tc2-hcard-art {
+        height: 22px;
+    }
+    .tc2-bottom .tc2-hcard-art > img,
+    .tc2-bottom .tc2-hcard-art > svg {
+        width: 24px;
+        height: 24px;
+    }
+    .tc2-bottom .tc2-hand {
+        min-height: 98px;
+    }
+    .tc2-hand.duel {
+        min-height: 0;
+    }
+    .tcg-playing .tcg-arena .tcg-opp-bar {
+        padding: 2px 10px;
+    }
+    .tc2-hcard.duel .tc2-hcard-art {
+        height: 24px;
+    }
+}
+
+/* 1.249 : le duel classique, les cinq cartes visibles avec le critère */
+.tcg-playing .tcg-arena {
+    gap: 6px;
+}
+.tcg-playing .tcg-weather-bar {
+    margin-bottom: 0;
+}
+.tcg-playing .tcg-timeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.tcg-playing .tcg-tl-step {
+    position: relative;
+    gap: 2px;
+}
+.tc2-hand.duel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tc2-hand.duel {
+    align-content: start;
+    min-height: 284px;
+}
+.tcg-duel-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.tcg-duel-foot > .tcg-hand-label {
+    flex: 1;
+}
+.tcg-duel-foot > .btn {
+    margin-left: auto;
+}
+.tcg-playing .tcg-clash-cards {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.tcg-playing .tcg-clash-side .tcg-stats {
+    padding: 3px 0;
+    font-size: 0.7rem;
+}
+.tcg-playing .tcg-clash-side .tcg-st {
+    padding: 0 2px;
+    gap: 1px;
+}
+.tcg-playing .tcg-clash-side .tcg-card {
+    max-width: 140px;
+}
+.tc2-hcard.duel .tc2-hcard-top > .tc2-pwr {
+    gap: 2px;
+    height: 21px;
+    padding: 0 7px;
+    font-size: 0.86rem;
+}
+.tc2-hcard-stats {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.tc2-hcard-stats i {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-style: normal;
+}
+.tc2-hcard-stats .on {
+    font-weight: 900;
+    color: var(--ink);
+}
+.tc2-hcard-tags {
+    min-height: 2.3em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    color: #2e7d32;
+}
+.tcg-last {
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--wood-d);
+    background: var(--paper);
+    font-size: 0.8rem;
+    line-height: 1.3;
+}
+.tcg-last small {
+    display: block;
+    font-size: 0.74rem;
+}
+.tcg-last.win {
+    border-color: #2e7d32;
+    background: #effae9;
+}
+.tcg-last.lose {
+    border-color: #c84343;
+    background: #fdeeee;
+}
+.tcg-result h3,
+.tc2-arena-head h3 {
+    font-weight: 900;
 }
