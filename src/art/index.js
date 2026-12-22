@@ -124,6 +124,7 @@ import './retouches/artisan-phase3.js';
 import './retouches/artisan-phase4.js';
 import './retouches/artisan-phase5.js';
 import './retouches/artisan-phase6.js';
+import './retouches/lot-b.js';
 
 const sprCache = new Map();
 const memoSpr = (key, fn) => {

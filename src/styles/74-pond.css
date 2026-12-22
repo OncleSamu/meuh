@@ -41,7 +41,7 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: 6px 4px 8px;
+    padding: 5px 5px 8px;
     border: 2.5px solid var(--ink);
     border-radius: var(--r-sm);
     background: var(--paper-l);
@@ -61,10 +61,12 @@
     opacity: 0.6;
     filter: grayscale(0.5);
 }
-.spot-art svg {
-    width: 52px;
-    height: 52px;
-    display: block;
+.spot-art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 360 / 170;
+    border-radius: 8px;
+    overflow: hidden;
 }
 .spot small {
     display: flex;
@@ -150,23 +152,6 @@
 }
 .catch.boost b::after {
     content: ' ★';
-}
-
-/* l'eau change selon le coin */
-.pond.spot-reeds {
-    background: radial-gradient(ellipse at 40% 35%, #a6dcc4, #4fa98a 60%, #2f7d6a);
-}
-.pond.spot-pier {
-    background: radial-gradient(ellipse at 40% 35%, #7fc0f0, #2f7fc0 60%, #1f5a96);
-}
-.pond.spot-lagoon {
-    background: radial-gradient(ellipse at 40% 35%, #9af0ea, #3ec4cc 58%, #1e8fa0);
-}
-.pond.spot-fjord {
-    background: radial-gradient(ellipse at 40% 35%, #cde8f8, #4b8ec2 58%, #204c78);
-}
-.pond.spot-bambooRiver {
-    background: radial-gradient(ellipse at 40% 35%, #9be2cb, #3d9e84 58%, #236858);
 }
 
 /* Marcel et le concours */
@@ -303,8 +288,16 @@
         flex: 3.2 1 0;
     }
 }
+/* 1.208 : chaque coin a son paysage, dans un cadre droit */
 .pond-card .pond {
-    height: 118px;
+    aspect-ratio: 360 / 170;
+    height: auto;
+    max-width: 520px;
+    margin: 4px auto 12px;
+    background: #6cc3f0;
+    border-width: 2.5px;
+    border-radius: var(--r-sm);
+    box-shadow: none;
 }
 /* le concours du week-end : le bouton passe sous le classement quand la place manque */
 .contest-card {

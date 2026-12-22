@@ -1,6 +1,7 @@
 // Ferme | Pêche (1.10 + 1.187) : 6 coins de pêche, appâts & amorces, canne et mini-jeu,
 // nasses, Vivier d'élevage, défis de Marcel, concours du week-end, carnet complet (canne + mer)
 // et pêche en mer à 3 profondeurs avec équipements.
+import { pondScene } from '../../art/peche/scenes.js';
 import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { toast } from '../../core/bus.js';
@@ -79,7 +80,7 @@ function spotsRow() {
     return `<div class="spot-row">${SPOT_IDS.map(id => {
         const open = G.spotOpen(id);
         return `<button class="spot${p.spot === id ? ' on' : ''}${open ? '' : ' locked'}" data-act="pondSpot" data-id="${id}">
-            <span class="spot-art">${art('ui', SPOTS[id].icon)}</span><b>${SPOTS[id].name}</b>${open ? '' : `<small>${ico(['ui', 'lock'])}${shortLock(id)}</small>`}</button>`;
+            <span class="spot-art">${pondScene(id)}</span><b>${SPOTS[id].name}</b>${open ? '' : `<small>${ico(['ui', 'lock'])}${shortLock(id)}</small>`}</button>`;
     }).join('')}</div>`;
 }
 
@@ -142,7 +143,7 @@ function rodCard() {
     return `<div class="card nature-card pond-card">
         <div class="nature-head">${ico(['ui', 'rod'])}<div class="card-main"><div class="card-title">${SPOTS[p.spot].name}</div><div class="card-sub pond-msg">${msg}</div></div>${ph === 'idle' ? btn('?', { act: 'open', data: { sheet: 'guide', page: 'pond' }, size: 'sm', kind: 'ghost', title: 'Comment on pêche ?' }) : ''}</div>
         <div class="catch-row">${table.map(r => `<span class="catch${r.boosted ? ' boost' : ''}" title="${fname(r.id)}">${ico(['item', r.id])}<b>${r.pct}\u00a0%</b></span>`).join('') || '<span class="card-sub">Rien ne mord ici en ce moment.</span>'}</div>
-        <div class="pond spot-${p.spot}" id="pond" data-phase="${ph}" data-anchor="pond"><div class="ripple r1"></div><div class="ripple r2"></div><div class="lily l1"></div><div class="lily l2"></div><div class="bobber"><span class="excl">!</span></div></div>
+        <div class="pond spot-${p.spot}" id="pond" data-phase="${ph}" data-anchor="pond">${pondScene(p.spot)}<div class="ripple r1"></div><div class="ripple r2"></div><div class="bobber"><span class="excl">!</span></div></div>
         ${ph === 'reel' ? fightBar(f) : ''}
         <div class="reel"${ph === 'reel' ? '' : ' hidden'}><div class="reel-zone" id="reel-zone" style="${zone}"></div><div class="reel-cursor" id="reel-cursor"></div></div>
         ${btn(PHASE_BTN[ph], { act: 'fish', kind: ph === 'idle' ? 'blue' : ph === 'wait' ? '' : 'gold', wide: true, size: 'lg', cls: `fish-btn${ph === 'wait' ? ' waiting' : ''}` })}

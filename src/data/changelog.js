@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.212",
+  "title": "Pêche, trophées et objets redessinés",
+  "date": "22 décembre 2026",
+  "items": [
+   "Pêche : chaque coin a son paysage, de l’étang au fjord glacé et à la rivière de bambou",
+   "Trophées : chaque défi gagné montre son propre monument, gris tant que l’or n’est pas atteint, avec sa coupe à côté",
+   "Machines : la sellerie, la brûlerie, le traiteur et l’atelier de couture ont un nouveau dessin",
+   "27 objets et icônes refaits : écharpes, plaids, corde, barbe à papa, comté, gravlax, pavillon d’Asie, pièces du musée…"
+  ]
+ },
+ {
   "v": "1.211",
   "title": "Des textes plus lisibles",
   "date": "22 décembre 2026",
