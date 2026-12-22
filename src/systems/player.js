@@ -1,4 +1,5 @@
 // Le joueur : argent, expérience et niveaux, équipement, compétences, succès et cadeau du jour.
+import { JOUR } from '../data/jour.js';
 import { GIANT, GIANT_SIZES, GIANT_SPECIES } from '../data/giants.js';
 import { state, lvOk } from '../core/state.js';
 import { today, now } from '../core/clock.js';
@@ -514,6 +515,7 @@ export function unlocksAt(lvl) {
     if (lvl === PERFUME_LVL)
         bigGo('machines/perfume', ['ui', 'senteurs'], 'Grande étape : les Senteurs (vos parfums en flacon, vos bougies et la lanterne du champ), Atelier › Créations');
     if (lvl === GIANT.lvl) bigGo('farm/field', ['ui', 'giant'], 'Grande étape : le Géant, un légume gardé des semaines au champ, à soigner et à peser (Ferme › Champ)');
+    if (lvl === JOUR.lvl) bigGo('sheet:jour', ['ui', 'jour'], 'Grande étape : la ferme d’un jour, une petite partie à part avec un but, un temps et des règles tirées au sort (Menu)');
     const size = GIANT_SIZES.find(z => z.lvl === lvl && z.lvl > GIANT.lvl);
     const giant = Object.values(GIANT_SPECIES).find(s => lvl > GIANT.lvl && ITEMS[s.id].reqLvl === lvl);
     if (giant && !giant.zone) addGo('farm/field', ['item', giant.id], `${ITEMS[giant.id].name} : ce légume peut aussi devenir géant (Ferme › Champ)`);

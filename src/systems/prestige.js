@@ -176,6 +176,7 @@ export function doPrestige(challenge, theme) {
         me: state.me,
         family: state.family,
         tcg: state.tcg,
+        jour: state.jour,
         museum: state.museum,
         mineDeep: state.mineDeep ? { ...state.mineDeep, floor: 1, grid: null, sonarUsed: false } : null,
         champi: state.champi

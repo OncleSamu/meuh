@@ -2646,6 +2646,49 @@ export const GUIDE_PAGES = [
         see: ['mastery', 'legend', 'decor'],
     },
     {
+        id: 'jour',
+        cat: 'grow',
+        name: 'La ferme d’un jour',
+        icon: ['ui', 'jour'],
+        lvl: 20,
+        go: 'sheet:jour',
+        intro: 'Une petite partie à part, avec un but, un temps et des règles tirées au sort. Votre vraie ferme n’y risque rien.',
+        facts: [
+            { icon: ['ui', 'clock'], v: '5 min à 2 h', l: 'cinq durées' },
+            { icon: ['ui', 'jBingo'], v: '10 buts', l: 'du panier au bingo' },
+            { icon: ['ui', 'jSansMachine'], v: '20 contraintes', l: 'de 1 à 3 à la fois' },
+            { icon: ['ui', 'medalG'], v: '3 médailles', l: 'bronze, argent, or' },
+        ],
+        secs: [
+            {
+                h: 'Une partie',
+                b: [
+                    'Accès : Menu › Collections › Ferme d’un jour. Choisissez une durée et une difficulté, puis « Une autre » jusqu’à trouver une ferme qui vous plaît.',
+                    'Tout y va plus vite que dans la vraie ferme : de 2 fois plus vite en 2 heures à 8 fois en 5 minutes.',
+                    'Une graine manque ? Le sachet s’achète tout seul quand vous semez. Une récolte ou un ramassage donne 2 produits, un arbre 3.',
+                    'Les parties de 5, 10 et 20 minutes s’arrêtent quand vous fermez leur écran. Celles de 45 minutes et de 2 heures continuent.',
+                ],
+            },
+            {
+                h: 'Le coup de pouce et l’événement',
+                b: [
+                    'Le coup de pouce ne sert qu’une fois : gardez-le pour le bon moment.',
+                    'Un événement arrive en cours de route. Son heure dépend du code : elle est la même pour tous ceux qui jouent cette ferme.',
+                ],
+            },
+            {
+                h: 'Les médailles et les codes',
+                b: [
+                    'Le jeu joue lui-même chaque ferme avant vous : 40 % de son score donne le bronze, 70 % l’argent, 100 % l’or.',
+                    'À la course, finir donne le bronze, et le temps décide du reste.',
+                    'Le code décrit toute la ferme. Collez celui d’un ami dans l’onglet Code pour jouer la même que lui.',
+                    'Compétences, rubans et améliorations n’y comptent pas : tout le monde joue à armes égales. On peut y cuisiner des recettes pas encore ouvertes.',
+                ],
+            },
+        ],
+        see: ['meuhcg'],
+    },
+    {
         id: 'meuhcg',
         cat: 'grow',
         name: 'MeuhCG : cartes et duels',
