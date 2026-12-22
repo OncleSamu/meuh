@@ -33,7 +33,11 @@ const plot = x => ({ id: null, prog: 0, wet: false, dry: 0, fert: false, ready: 
 export const jourSpeed = R => DUR[R.cfg.dur].speed;
 export const jourTerrain = R => TERRAIN[R.cfg.terrain];
 // une contrainte tient, sauf la première quand le coup de pouce la lève
-export const jourHas = (R, id) => R.cfg.rules.includes(id) && !(R.lift > R.t && R.cfg.rules[0] === id);
+export const jourHas = (R, id) => (R.cfg.rules.includes(id) && !(R.lift > R.t && R.cfg.rules[0] === id)) || jourDayRule(R) === id;
+// sur trois ou sept jours, une contrainte de plus change chaque jour
+const DAY = 86400;
+export const jourDay = R => Math.floor(R.t / DAY);
+export const jourDayRule = R => (R.cfg.daily ? R.cfg.daily[jourDay(R) % R.cfg.daily.length] : null);
 
 // cfg vient du code (systems/jourgen.js)
 export function newJour(cfg) {
@@ -65,7 +69,8 @@ export function newJour(cfg) {
         double: 0,
         sale: false,
         boost: false,
-        ev: { at: cfg.eventAt, id: cfg.event, until: 0, seen: false, item: null },
+        ev: newEvent({ id: cfg.event, at: cfg.eventAt }),
+        evN: 1,
         sel: null,
         log: [],
         done: false,
@@ -123,6 +128,7 @@ export function newJour(cfg) {
     if (cfg.goal === 'orders') for (let k = 0; k < 3; k++) R.orders.push(newOrder(R));
     return R;
 }
+const newEvent = e => ({ at: e.at, id: e.id, until: 0, seen: false, item: null });
 const newMach = type => ({ type, q: [], prog: 0, out: {}, broken: false });
 const newBeast = id => ({ id, fed: false, prog: 0, ready: false });
 const lotOut = (m, id) => add(m.out, id, RECIPES[id].outQty || 1);
@@ -131,7 +137,7 @@ const add = (o, id, n) => (o[id] = (o[id] || 0) + n);
 // ---------------- mesures ----------------
 export const jourLeft = R => Math.max(0, R.dur - R.t);
 export const jourStock = R => Object.values(R.stock).reduce((a, b) => a + b, 0);
-export const jourRoom = R => (jourHas(R, 'small') ? 30 : JOUR.room);
+export const jourRoom = R => (jourHas(R, 'small') ? 30 : DUR[R.cfg.dur].room || JOUR.room);
 const room = R => jourRoom(R) - jourStock(R);
 // le temps d'une culture, d'un arbre, d'une bête ou d'un lot, en secondes de la ferme
 const grow = (R, id) => Math.max(JOUR_SOURCE[id].time, JOUR.minGrow * jourSpeed(R));
@@ -160,22 +166,29 @@ const near = (R, i) => [i % COLS ? i - 1 : -1, i % COLS < COLS - 1 ? i + 1 : -1,
 const sameNear = (R, i, id) => jourHas(R, 'noSame') && near(R, i).some(p => p.id === id);
 
 // ---------------- la seconde de jeu ----------------
-// renvoie vrai si quelque chose a changé à l'écran
-export function jourStep(R) {
+// renvoie vrai si quelque chose a changé à l'écran. dt : les longues absences se rattrapent plusieurs secondes à la fois
+export function jourStep(R, dt = 1) {
     if (R.done) return false;
-    R.t++;
+    const from = R.t;
+    R.t = Math.min(R.dur, R.t + dt);
     const W = jourWeather(R),
         T = jourTerrain(R),
-        sp = jourSpeed(R);
+        sp = jourSpeed(R) * dt;
     let changed = false;
+    if (R.cfg.daily && jourDay(R) !== Math.floor(from / DAY)) changed = true;
+    const next = R.cfg.events && R.cfg.events[R.evN];
+    if (next && R.ev.seen && R.ev.until <= R.t && R.t >= next.at) {
+        R.ev = newEvent(next);
+        R.evN++;
+    }
     if (R.ev.id && !R.ev.seen && R.t >= R.ev.at) changed = startEvent(R) || changed;
-    if (R.ev.until && R.t === Math.ceil(R.ev.until)) changed = true;
+    if (R.ev.until > from && R.ev.until <= R.t) changed = true;
     const boost = (R.sun > R.t ? 2 : 1) * (evIs(R, 'wings') ? 1.5 : 1);
     const frozen = evIs(R, 'frost');
     const wet = T.gh || W.waters || R.rain > R.t;
     R.plots.forEach(p => {
         if (p.rest > 0) {
-            p.rest--;
+            p.rest = Math.max(0, p.rest - dt);
             if (!p.rest) changed = true;
             return;
         }
@@ -191,6 +204,7 @@ export function jourStep(R) {
         if (half && p.prog >= all / 2 && !wet && !p.dry && (W.dries || jourHas(R, 'leak'))) {
             p.dry = 1;
             p.wet = false;
+            if (dt > 1) p.prog = Math.min(p.prog, all * 0.6);
             changed = true;
         }
         if (p.prog >= all) {
@@ -212,16 +226,15 @@ export function jourStep(R) {
     R.machs.forEach(m => {
         if (m.broken || !m.q.length) return;
         m.prog += sp;
-        const all = jourLotTime(R, m.q[0]);
-        if (m.prog < all) return;
-        m.prog -= all;
-        lotOut(m, m.q.shift());
+        for (let all; m.q.length && m.prog >= (all = jourLotTime(R, m.q[0])); changed = true) {
+            m.prog -= all;
+            lotOut(m, m.q.shift());
+        }
         if (!m.q.length) m.prog = 0;
-        changed = true;
     });
     if (R.cfg.goal === 'orders' && R.orders.length < 3 && R.t >= R.orderAt) {
         R.orders.push(newOrder(R));
-        R.orderAt = R.t + Math.max(3, Math.round(R.dur / 100));
+        R.orderAt = R.t + orderGap(R);
         changed = true;
     }
     if (R.t >= R.dur) {
@@ -230,6 +243,8 @@ export function jourStep(R) {
     }
     return changed;
 }
+// un nouveau client : toutes les 3 secondes à toutes les demi-heures
+const orderGap = R => Math.min(1800, Math.max(3, Math.round(R.dur / 100)));
 function finish(R) {
     R.done = true;
     R.doneAt = R.t;
@@ -239,7 +254,7 @@ function startEvent(R) {
     const E = EVENT[R.ev.id],
         T = jourTerrain(R);
     R.ev.seen = true;
-    if (E.share) R.ev.until = R.t + Math.round(R.dur * E.share);
+    if (E.share) R.ev.until = R.t + Math.round(Math.min(R.dur, DAY) * E.share);
     if (E.id === 'shower') R.plots.forEach(p => p.id && (p.wet = true));
     if (E.id === 'dry' && !T.gh) R.plots.forEach(p => p.id && !p.ready && (p.wet = false));
     if (E.id === 'thieves') {
@@ -372,7 +387,7 @@ function buySeedsQuiet(R, id) {
 const clear = (R, p) => {
     const id = p.id;
     Object.assign(p, plot({}));
-    if (jourHas(R, 'rest')) p.rest = Math.max(8, Math.round(R.dur / 40));
+    if (jourHas(R, 'rest')) p.rest = Math.min(900, Math.max(8, Math.round(R.dur / 40)));
     return id;
 };
 function harvestQuiet(R, i) {
@@ -501,7 +516,7 @@ export const jourTakeAll = R => all(R, R.machs.length, takeQuiet);
 export const jourRepair = (R, k) => one(R, () => R.machs[k].broken && !(R.machs[k].broken = false));
 
 // ---------------- l'atelier ----------------
-export const jourSlots = R => (jourHas(R, 'oneLot') ? 1 : JOUR.slots);
+export const jourSlots = R => (jourHas(R, 'oneLot') ? 1 : DUR[R.cfg.dur].slots || JOUR.slots);
 export const jourCanCook = (R, id) => Object.entries(RECIPES[id].ing).every(([k, n]) => (R.stock[k] || 0) >= n);
 export const jourCook = (R, k, id) =>
     one(R, () => {
@@ -606,7 +621,7 @@ export const jourServe = (R, k) =>
         R.stock[o.id] -= o.n;
         R.money += o.pay;
         if (counts(R)) R.served++;
-        R.orderAt = R.t + Math.max(3, Math.round(R.dur / 100));
+        R.orderAt = R.t + orderGap(R);
         return true;
     });
 

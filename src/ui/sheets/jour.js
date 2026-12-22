@@ -27,7 +27,9 @@ import { confirmTap } from '../confirm.js';
 import { defineLive, defineLiveText, live, save, ui } from '../app.js';
 import { innerTabs } from '../innertabs.js';
 import { page } from '../pager.js';
+import { longPress } from '../longpress.js';
 
+const low = t => t.charAt(0).toLowerCase() + t.slice(1);
 const find = (list, id) => list.find(x => x.id === id);
 const R = () => G.jourPlay() && G.jourPlay().R;
 const dur = cfg => find(JOUR_DURATIONS, cfg.dur);
@@ -90,9 +92,86 @@ function farmCard(o) {
         <div class="jr-rules">${c.rules
             .map(id => find(JOUR_RULES, id))
             .map(r => para(r.icon, r.name, r.desc, 'Contrainte'))
-            .join('')}</div>
+            .join(
+                '',
+            )}${c.daily ? para(['ui', 'calendar'], 'Et une de plus chaque jour', c.daily.map((id, k) => (k ? low(find(JOUR_RULES, id).name) : find(JOUR_RULES, id).name)).join(', puis ') + '.', 'Contrainte') : ''}</div>
         <div class="card-sub jr-code-line">Code ${codeText(o.code)}</div></div>`;
 }
+// ce que la première médaille d'une ferme du jour rapporte
+const giftText = t => `${t.gift} matériaux rares${t.deco ? ' et une décoration' : ''}`;
+const levelOf = cfg => JOUR_LEVELS[cfg.rules.length - 1].name;
+const leftHtml = slot => `<span data-live-t="jourLeft:${slot}">${formatDuration(G.jourLeftNow(slot))}</span>`;
+const BUSY = {
+    short: 'Une ferme courte est déjà en cours : finissez-la ou abandonnez-la d’abord.',
+    long: 'Une ferme longue est déjà en cours : finissez-la ou abandonnez-la d’abord.',
+    week: 'Une grande ferme est déjà en cours : finissez-la ou abandonnez-la d’abord.',
+};
+const busyLine = o => (o && G.jourBusy(o.cfg) ? `<p class="state-line">${BUSY[G.jourSlot(o.cfg)]}</p>` : '');
+
+// ---------------- aujourd'hui ----------------
+function todayTab() {
+    const plays = G.jourPlays();
+    const running = slot => {
+        const p = G.jourPlay(slot),
+            c = p.R.cfg,
+            over = !G.jourLeftNow(slot);
+        return card({
+            icon: goalIcon(c),
+            title: G.jourTitle(c),
+            sub: over ? `${dur(c).name} · finie` : `${dur(c).name} · reste ${leftHtml(slot)}`,
+            side: btn(over ? 'Voir le bilan' : 'Reprendre', { act: 'jourOpen', data: { slot }, kind: over ? 'gold' : 'green', size: 'sm' }),
+            cls: 'jr-hist',
+        });
+    };
+    const offerCard = t => {
+        const x = G.jourToday(t.id),
+            c = x.cfg,
+            medal = G.jourDayMedal(x.day);
+        return card({
+            icon: goalIcon(c),
+            title: G.jourTitle(c),
+            sub: `${t.name} · ${dur(c).name} · ${levelOf(c).toLowerCase()}<br>${medal ? `${ico(['ui', MEDAL[medal]])}${MEDAL_NAMES[medal]}` : `${ico(['ui', 'yield'])}${giftText(t)}`}`,
+            side: btn('Voir', { act: 'open', data: { sheet: 'jourFarm', kind: t.id }, size: 'sm' }),
+            cls: 'jr-hist',
+        });
+    };
+    const list = JOUR.today.map(t => [t.id, offerCard(t)]);
+    return [
+        ['on', plays.length ? `${section('En cours')}${plays.map(running).join('')}` : ''],
+        [
+            'day',
+            `${section('Les fermes du jour')}${list
+                .slice(0, 3)
+                .map(x => x[1])
+                .join('')}`,
+        ],
+        ['week', `${section('Jusqu’à dimanche')}${list[3][1]}`],
+        [
+            'help',
+            '<p class="card-sub center">Les mêmes pour tout le monde. Le cadeau vient avec la première médaille, et on peut recommencer autant qu’on veut.</p>',
+        ],
+    ];
+}
+defineSheet('jourFarm', {
+    title: o => G.jourGift(o.kind).name,
+    cls: 'sheet-jour',
+    render(o) {
+        const x = G.jourToday(o.kind),
+            medal = G.jourDayMedal(x.day);
+        const t = G.jourGift(o.kind);
+        return [
+            [
+                'gift',
+                `<div class="jr-gift">${ico(medal ? ['ui', MEDAL[medal]] : ['ui', 'yield'], 'ico big')}<span><b>${dur(x.cfg).name}, ${levelOf(x.cfg).toLowerCase()}</b><small>${medal ? `${MEDAL_NAMES[medal]} déjà gagnée, le cadeau est donné` : `À la première médaille : ${giftText(t)}`}</small></span></div>`,
+            ],
+            ['farm', farmCard(x)],
+        ];
+    },
+    foot: o => {
+        const x = G.jourToday(o.kind);
+        return `${busyLine(x)}<div class="row-btns jr-go">${btn('Commencer', { act: 'jourStart', data: { from: o.kind }, kind: 'green', disabled: G.jourBusy(x.cfg) })}</div>`;
+    },
+});
 const codeText = c => `<b class="jr-code">${c}</b>`;
 
 function drawTab() {
@@ -103,7 +182,7 @@ function drawTab() {
         [
             'dur',
             `${section('Combien de temps ?')}<div class="chips-row wrap">${JOUR_DURATIONS.map(x => `<button class="pick-chip${x.id === o.dur ? ' on' : ''}" data-act="jourDur" data-v="${x.id}">${x.name}</button>`).join('')}</div>
-            <p class="card-sub jr-note">Tout y va ${d.speed} fois plus vite. ${d.pause ? 'Le temps s’arrête quand vous fermez.' : 'Le temps continue même quand vous fermez.'}</p>`,
+            <p class="card-sub jr-note">${d.speed > 1 ? `Tout y va ${d.speed} fois plus vite.` : 'Tout y va au rythme de votre ferme : quelques visites suffisent.'} ${d.pause ? 'Le temps s’arrête quand vous fermez.' : 'Le temps continue même quand vous fermez.'}</p>`,
         ],
         [
             'level',
@@ -139,7 +218,7 @@ function bookTab() {
     return [
         [
             'medals',
-            `<div class="jr-medals big">${[3, 2, 1].map(k => `<span>${ico(['ui', MEDAL[k]])}<b>${J.medals[k - 1]}</b></span>`).join('')}</div><p class="card-sub center">${J.n} partie${s(J.n)} finie${s(J.n)}</p>`,
+            `<div class="jr-medals big">${[3, 2, 1].map(k => `<span>${ico(['ui', MEDAL[k]])}<b>${J.medals[k - 1]}</b></span>`).join('')}</div><p class="card-sub center">${J.n} partie${s(J.n)} finie${s(J.n)}${J.gifts ? `, ${J.gifts} cadeau${J.gifts > 1 ? 'x' : ''} reçu${s(J.gifts)}` : ''}</p>`,
         ],
         [
             'list',
@@ -197,15 +276,18 @@ function newsHtml(r) {
         r.boost
             ? ''
             : `<button class="jr-boost" data-act="jourBoost" aria-label="${B.name}">${ico(B.icon)}<span><b>${B.name}</b><small>${B.desc}</small></span><em>Utiliser</em></button>`
-    }${fresh ? `<div class="jr-event">${ico(e.icon)}<span><b>${e.name}</b><small>${r.ev.id === 'craze' ? `${ITEMS[r.ev.item].name} ` : ''}${e.desc}</small></span></div>` : ''}<div class="jr-chips">${r.cfg.rules
+    }${fresh ? `<div class="jr-event">${ico(e.icon)}<span><b>${e.name}</b><small>${r.ev.id === 'craze' ? `${ITEMS[r.ev.item].name} ` : ''}${e.desc}</small></span></div>` : ''}<div class="jr-chips">${[
+        ...r.cfg.rules,
+        ...(r.cfg.daily ? [G.jourDayRule(r)] : []),
+    ]
         .map(id => find(JOUR_RULES, id))
         .map(
             x =>
-                `<button class="chip jr-rule${G.jourHas(r, x.id) ? '' : ' off'}" data-act="jourRule" data-id="${x.id}">${ico(x.icon)}${x.id === 'hundred' ? `${100 - r.gest} gestes` : x.id === 'tenBuys' ? `${10 - r.buys} achats` : x.name}</button>`,
+                `<button class="chip jr-rule${G.jourHas(r, x.id) ? '' : ' off'}" data-act="jourRule" data-id="${x.id}">${ico(x.icon)}${x.id === 'hundred' ? `${100 - r.gest} gestes` : x.id === 'tenBuys' ? `${10 - r.buys} achats` : x.name}${r.cfg.rules.includes(x.id) ? '' : ' <small>aujourd’hui</small>'}</button>`,
         )
         .join('')}</div></div>`;
 }
-defineLiveText('jourLeft', () => G.jourLeftNow());
+defineLiveText('jourLeft', slot => G.jourLeftNow(slot || undefined));
 defineLive('jrp', i => (R() && R().plots[i] && R().plots[i].id ? G.jourGrowPct(R(), R().plots[i]) : null));
 defineLive('jrt', i => (R() && R().trees[i] ? G.jourGrowPct(R(), R().trees[i]) : null));
 defineLive('jrb', i => (R() && R().beasts[i] ? G.jourBeastPct(R(), R().beasts[i]) : null));
@@ -441,6 +523,12 @@ function endView(p) {
             'top',
             `<div class="card jr-end"><span class="jr-end-medal m${medal}">${ico(['ui', MEDAL[medal]], 'ico big')}</span><div class="card-title">${MEDAL_NAMES[medal]}</div><div class="jr-end-score">${ok ? scoreText(c, n) : `${fmt(G.jourScore(r))} sur ${fmt(c.n)}`}</div><div class="card-sub">${G.jourTitle(c)} · ${dur(c).name}</div>${p.record ? '<div class="chip jr-rec">Votre meilleur score sur cette ferme</div>' : ''}</div>`,
         ],
+        [
+            'gift',
+            p.gift
+                ? `<div class="jr-gift">${ico(['ui', 'yield'], 'ico big')}<span><b>Votre cadeau</b><small>Rangé dans votre vraie ferme</small></span></div><div class="jr-list">${p.gift.map(g => chip(`${g.name} ×${g.n}`, g.icon)).join('')}</div>`
+                : '',
+        ],
         ['medals', medalLine({ cfg: c, robot: p.robot })],
         [
             'made',
@@ -457,22 +545,38 @@ function endView(p) {
 
 // ---------------- le tiroir ----------------
 // l'action reste sous le doigt, au pied du tiroir
+const at = () => (ui.sel.jourAt && ui.sel.jourAt !== 'home' && G.jourPlay(ui.sel.jourAt) ? ui.sel.jourAt : 'home');
+const HOME = [
+    ['today', 'Aujourd’hui', ['ui', 'calendar']],
+    ['draw', 'Nouvelle', ['ui', 'jour']],
+    ['code', 'Code', ['ui', 'share']],
+    ['book', 'Carnet', ['ui', 'medalG']],
+];
 function footHtml() {
-    const p = G.jourOpen() && G.jourPlay(),
-        tab = ui.sel['it:jour'] || 'draw';
-    if (!G.jourOpen() || (p && !p.R.done)) return '';
+    if (!G.jourOpen()) return '';
+    const p = at() !== 'home' && G.jourPlay(),
+        tab = ui.sel['it:jour'] || 'today';
+    if (p && !p.R.done) return '';
     const two = (a, b) => `<div class="row-btns jr-go">${a}${b}</div>`;
     if (p) return two(btn('Rejouer', { act: 'jourAgain', data: { code: p.code } }), btn('Une autre ferme', { act: 'jourDone', kind: 'green' }));
-    if (tab === 'draw')
-        return two(btn('Une autre', { act: 'jourRoll', icon: ['ui', 'turn'] }), btn('Commencer', { act: 'jourStart', kind: 'green', disabled: !offer }));
-    return tab === 'code' && foundFarm() ? two('', btn('Commencer', { act: 'jourStart', data: { from: 'code' }, kind: 'green' })) : '';
+    const start = (o, data = {}) => btn('Commencer', { act: 'jourStart', data, kind: 'green', disabled: !o || G.jourBusy(o.cfg) });
+    if (tab === 'draw') return busyLine(offer) + two(btn('Une autre', { act: 'jourRoll', icon: ['ui', 'turn'] }), start(offer));
+    const found = tab === 'code' && foundFarm();
+    return found ? busyLine(found) + two('', start(found, { from: 'code' })) : '';
 }
 defineSheet('jour', {
     foot: footHtml,
-    title: 'La ferme d’un jour',
+    title: () =>
+        at() === 'home'
+            ? 'La ferme d’un jour'
+            : `<button class="back" data-act="jourHome" aria-label="Toutes les fermes">${ico(['ui', 'back'])}</button>La ferme d’un jour`,
     cls: 'sheet-jour',
     open() {
         G.jourSync(false);
+        // une partie finie d'abord, puis la courte, puis la seule en cours
+        const on = G.jourPlays(),
+            slot = G.jourEnded()[0] || (on.includes('short') ? 'short' : on.length === 1 ? on[0] : 'home');
+        show(slot);
         beat(true);
     },
     close() {
@@ -481,16 +585,23 @@ defineSheet('jour', {
     render() {
         if (!G.jourOpen())
             return `<div class="card jr-farm"><div class="jr-farm-top"><span class="jr-big">${ico(['ui', 'jour'], 'ico big')}</span><div class="card-main"><div class="card-title">S’ouvre au niveau ${JOUR.lvl}</div><div class="card-sub">Une petite partie à part, avec un but, un temps et des règles différentes à chaque fois. Votre ferme n’y risque rien.</div></div></div></div>`;
-        const p = G.jourPlay();
-        if (p) return p.R.done ? endView(p) : playView(p);
-        const it = innerTabs('jour', [
-            ['draw', 'Nouvelle', ['ui', 'jour']],
-            ['code', 'Code', ['ui', 'share']],
-            ['book', 'Carnet', ['ui', 'medalG']],
-        ]);
-        return [['tabs', it.html], ...{ draw: drawTab, code: codeTab, book: bookTab }[it.cur]().map(([k, h]) => [`${it.cur}-${k}`, h])];
+        if (at() !== 'home') {
+            const p = G.jourPlay();
+            if (!p.R.done) return playView(p);
+            p.seen = true;
+            return endView(p);
+        }
+        const it = innerTabs('jour', HOME);
+        return [['tabs', it.html], ...{ today: todayTab, draw: drawTab, code: codeTab, book: bookTab }[it.cur]().map(([k, h]) => [`${it.cur}-${k}`, h])];
     },
 });
+// passer d'une partie à l'autre, ou revenir à l'accueil
+function show(slot) {
+    ui.sel.jourAt = slot;
+    if (slot !== 'home') G.jourGo(slot);
+    const body = document.querySelector('.sheet-jour .sheet-body');
+    if (body) body.scrollTop = 0;
+}
 
 defineSheet('jourSeeds', {
     title: 'Que semer ?',
@@ -559,22 +670,28 @@ let pulse = null,
     beats = 0,
     holding = false,
     late = false;
-const shown = () => !!sheetOpts('jour') && !document.hidden;
+const shown = () => !!sheetOpts('jour') && !document.hidden && at() !== 'home';
 function beat(on) {
     clearInterval(pulse);
     pulse = null;
     if (!on) {
-        G.jourSync(true);
+        G.jourSync(at() !== 'home');
         G.jourWrite();
         return;
     }
     pulse = setInterval(() => {
-        const p = G.jourPlay();
-        if (!p || p.R.done) return;
-        const changed = G.jourSync(shown());
-        if (p.R.done) return finish();
+        const open = shown(),
+            p = open && G.jourPlay(),
+            was = p && p.R.done,
+            ended = G.jourEnded().length;
+        const changed = G.jourSync(open);
+        if (p && p.R.done && !was) return finish();
         if (++beats % 5 === 0) G.jourWrite();
-        if (!shown()) return;
+        if (!open) {
+            if (!document.hidden && !holding && G.jourEnded().length !== ended) redraw();
+            return;
+        }
+        if (!p || p.R.done) return;
         // un doigt posé : on ne redessine pas sous lui, l'appui serait perdu
         if (changed) holding ? (late = true) : redraw();
         live();
@@ -608,8 +725,8 @@ const play = fn => (el, d) => {
 const begin = o => {
     G.jourStart(o);
     ui.sel['it:jourPlay'] = 'field';
-    const body = document.querySelector('.sheet-jour .sheet-body');
-    if (body) body.scrollTop = 0;
+    if (sheetOpts('jourFarm')) closeSheet('jourFarm');
+    show(G.jourCur());
     beat(true);
 };
 
@@ -630,22 +747,33 @@ export function setupJour() {
             if (got.code) o.code = got.code;
         },
         jourStart: (el, d) => {
-            const o = d.from === 'code' ? pick().found : offer;
-            if (o) begin(o);
+            const o = d.from === 'code' ? pick().found : d.from ? G.jourToday(d.from) : offer;
+            if (o && !G.jourBusy(o.cfg)) begin(o);
         },
         jourAgain: (el, d) => {
             const o = G.jourFromCode(d.code);
             if (o.why) return toast(o.why, ['ui', 'info']);
+            if (G.jourBusy(o.cfg)) return toast(BUSY[G.jourSlot(o.cfg)], ['ui', 'info']);
             begin(o);
         },
         jourDone: () => {
             G.jourQuit();
             offer = null;
-            ui.sel['it:jour'] = 'draw';
+            show('home');
+        },
+        jourHome: () => {
+            G.jourSync(true);
+            show('home');
+        },
+        jourOpen: (el, d) => {
+            G.jourSync(false);
+            show(d.slot);
+            ui.sel['it:jourPlay'] = 'field';
         },
         jourQuit: el => {
             if (!confirmTap('jourQuit', el, 'Touchez encore pour abandonner')) return;
             G.jourQuit();
+            show('home');
         },
         jourCopy: async () => {
             const p = G.jourPlay(),
@@ -690,6 +818,15 @@ export function setupJour() {
             return true;
         }),
     });
+    // rester appuyé sur une recette remplit la file, comme dans l'atelier
+    longPress(document.getElementById('sheets'), '.rtile.ok[data-act="jourCook"]', el => {
+        play((r, d) => {
+            let n = 0;
+            while (r.machs[d.k].q.length < G.jourSlots(r) && G.jourCanCook(r, d.id) && G.jourCook(r, +d.k, d.id)) n++;
+            return n;
+        })(el, el.dataset);
+        redraw();
+    });
     document.addEventListener('pointerdown', () => (holding = true), true);
     const up = () => {
         holding = false;
@@ -700,8 +837,8 @@ export function setupJour() {
     document.addEventListener('pointerup', up, true);
     document.addEventListener('pointercancel', up, true);
     document.addEventListener('visibilitychange', () => {
-        if (!G.jourPlay()) return;
-        G.jourSync(!document.hidden && !!sheetOpts('jour'));
+        if (!G.jourPlays().length) return;
+        G.jourSync(!document.hidden && !!sheetOpts('jour') && at() !== 'home');
         G.jourWrite();
     });
 }

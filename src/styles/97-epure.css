@@ -1082,11 +1082,12 @@ html.calm .gt-late {
 .jr-go > .btn {
     flex: 1;
 }
-.jr-enter {
+.card.jr-enter {
     display: grid;
     gap: 8px;
 }
 .jr-enter > .jr-code {
+    display: block;
     padding: 8px;
     border: 2px dashed rgba(58, 38, 24, 0.4);
     border-radius: 12px;
@@ -1110,6 +1111,9 @@ html.calm .gt-late {
 }
 .jr-hist .card-sub {
     font-size: 0.76rem;
+}
+.jr-hist .card-sub .ico {
+    margin-right: 4px;
 }
 
 /* la partie : le but reste en vue */
@@ -1349,8 +1353,30 @@ html.calm .gt-late {
 .jr-beast.hungry > .ico.big {
     opacity: 0.75;
 }
+.jr-gift {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    background: #ffe9a8;
+}
+.jr-gift > .ico {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+}
+.jr-gift span {
+    display: grid;
+    line-height: 1.25;
+}
+.jr-gift small {
+    font-size: 0.8rem;
+}
 .jr-slots {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 7px;
     margin-bottom: 8px;
@@ -1360,7 +1386,7 @@ html.calm .gt-late {
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 2.5px dashed rgba(58, 38, 24, 0.4);
+    border: 2.5px dashed var(--ink-soft);
     border-radius: 12px;
 }
 .jr-slot.on {

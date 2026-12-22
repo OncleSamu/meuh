@@ -2,6 +2,7 @@
 // Une page : { id, cat, name, icon, lvl, go, intro, secs: [{ h, t | b }], tips, see }
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
+import { JOUR } from './jour.js';
 import { BLENDS } from './branches.js';
 import { RENOM } from '../systems/renom.js';
 import { CHAMPI_LVL } from './champi.js';
@@ -2654,7 +2655,7 @@ export const GUIDE_PAGES = [
         go: 'sheet:jour',
         intro: 'Une petite partie à part, avec un but, un temps et des règles tirées au sort. Votre vraie ferme n’y risque rien.',
         facts: [
-            { icon: ['ui', 'clock'], v: '5 min à 2 h', l: 'cinq durées' },
+            { icon: ['ui', 'clock'], v: '5 min à 7 jours', l: 'dix durées' },
             { icon: ['ui', 'jBingo'], v: '10 buts', l: 'du panier au bingo' },
             { icon: ['ui', 'jSansMachine'], v: '20 contraintes', l: 'de 1 à 3 à la fois' },
             { icon: ['ui', 'medalG'], v: '3 médailles', l: 'bronze, argent, or' },
@@ -2664,16 +2665,26 @@ export const GUIDE_PAGES = [
                 h: 'Une partie',
                 b: [
                     'Accès : Menu › Collections › Ferme d’un jour. Choisissez une durée et une difficulté, puis « Une autre » jusqu’à trouver une ferme qui vous plaît.',
-                    'Tout y va plus vite que dans la vraie ferme : de 2 fois plus vite en 2 heures à 8 fois en 5 minutes.',
+                    'Les plus courtes vont plus vite que la vraie ferme, jusqu’à 8 fois en 5 minutes. À partir de 8 heures, le rythme est le même.',
                     'Une graine manque ? Le sachet s’achète tout seul quand vous semez. Une récolte ou un ramassage donne 2 produits, un arbre 3.',
-                    'Les parties de 5, 10 et 20 minutes s’arrêtent quand vous fermez leur écran. Celles de 45 minutes et de 2 heures continuent.',
+                    'Les parties de 5, 10 et 20 minutes s’arrêtent quand vous fermez leur écran. Toutes les autres continuent, même jeu fermé.',
+                    'Une courte (jusqu’à 2 heures), une longue (4 à 24 heures) et une grande (3 ou 7 jours) peuvent tourner en même temps.',
+                    'Sur 3 et 7 jours, une contrainte de plus change chaque jour. La liste est donnée avant de commencer.',
+                ],
+            },
+            {
+                h: 'Les fermes du jour',
+                b: [
+                    'Onglet Aujourd’hui : une courte, une moyenne et une longue chaque jour, une grande chaque semaine. Elles sont les mêmes pour tout le monde.',
+                    `La première médaille de chacune offre des matériaux rares à votre vraie ferme : ${JOUR.today.map(t => t.gift).join(', ').replace(/, (?=\d+$)/, ' ou ')}, plus une décoration pour la grande.`,
+                    'On peut recommencer autant qu’on veut. Une ferme commencée se finit même si le jour a changé.',
                 ],
             },
             {
                 h: 'Le coup de pouce et l’événement',
                 b: [
                     'Le coup de pouce ne sert qu’une fois : gardez-le pour le bon moment.',
-                    'Un événement arrive en cours de route. Son heure dépend du code : elle est la même pour tous ceux qui jouent cette ferme.',
+                    'Un événement arrive en cours de route, et plusieurs à partir de 4 heures. Leur heure dépend du code : la même pour tous ceux qui jouent cette ferme.',
                 ],
             },
             {

@@ -19,16 +19,33 @@ export const JOUR = {
     fert: { n: 5, cost: 25 },
     medals: [0.4, 0.7, 1], // bronze, argent, or : la part du score du robot
     keep: 12, // parties gardées dans le carnet
+    // les fermes du jour et de la semaine : leurs durées, et le nombre de matériaux offerts à la première médaille
+    today: [
+        { id: 'short', name: 'La courte', durs: ['m5', 'm10', 'm20'], gift: 2 },
+        { id: 'mid', name: 'La moyenne', durs: ['m45', 'h2', 'h4'], gift: 4 },
+        { id: 'long', name: 'La longue', durs: ['h8', 'h24'], gift: 6 },
+        { id: 'week', name: 'La grande', durs: ['d3', 'd7'], gift: 12, deco: true },
+    ],
 };
 
 // speed : la vitesse de la ferme ; pause : le temps s'arrête quand on ferme
+// slot : une courte, une longue et une grande peuvent tourner ensemble
+// les longues : turns, les visites du robot ; step, les secondes avancées d'un coup pour rattraper une absence ;
+// slots et room, des files et une grange plus grandes ; events, le nombre d'événements ; days, une contrainte de plus par jour
 export const JOUR_DURATIONS = [
-    { id: 'm5', name: '5 minutes', sec: 300, speed: 8, pause: true },
-    { id: 'm10', name: '10 minutes', sec: 600, speed: 6, pause: true },
-    { id: 'm20', name: '20 minutes', sec: 1200, speed: 4, pause: true },
-    { id: 'm45', name: '45 minutes', sec: 2700, speed: 3 },
-    { id: 'h2', name: '2 heures', sec: 7200, speed: 2 },
+    { id: 'm5', name: '5 minutes', sec: 300, speed: 8, pause: true, slot: 'short' },
+    { id: 'm10', name: '10 minutes', sec: 600, speed: 6, pause: true, slot: 'short' },
+    { id: 'm20', name: '20 minutes', sec: 1200, speed: 4, pause: true, slot: 'short' },
+    { id: 'm45', name: '45 minutes', sec: 2700, speed: 3, slot: 'short' },
+    { id: 'h2', name: '2 heures', sec: 7200, speed: 2, slot: 'short' },
+    { id: 'h4', name: '4 heures', sec: 14400, speed: 2, slot: 'long', turns: 32, step: 2, slots: 8, room: 600, events: 2 },
+    { id: 'h8', name: '8 heures', sec: 28800, speed: 1, slot: 'long', turns: 12, step: 4, slots: 12, room: 800, events: 2 },
+    { id: 'h24', name: '24 heures', sec: 86400, speed: 1, slot: 'long', turns: 14, step: 10, slots: 12, room: 800, events: 3 },
+    { id: 'd3', name: '3 jours', sec: 259200, speed: 1, slot: 'week', turns: 21, step: 30, slots: 12, room: 1500, events: 3, days: 3 },
+    { id: 'd7', name: '7 jours', sec: 604800, speed: 1, slot: 'week', turns: 42, step: 60, slots: 12, room: 1500, events: 7, days: 7 },
 ];
+// les contraintes qui peuvent s'ajouter le temps d'une journée, sans rien casser de ce qui est en cours
+export const JOUR_DAILY = ['noSame', 'rest', 'crows', 'leak', 'greedy', 'oneLot', 'slow', 'noSell', 'tax', 'rise'];
 
 // prod : le but porte sur un produit tiré au sort
 export const JOUR_GOALS = [
