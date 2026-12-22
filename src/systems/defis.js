@@ -41,6 +41,12 @@ const DAY = 24 * 3600 * 1000;
 export function ensureDefis() {
     if (!state.defis) state.defis = { cur: null, recent: [], trophies: {}, next: 0, history: [] };
     if (!state.defis.history) state.defis.history = []; // 1.93 : le journal des parties
+    // 1.215 : le Grand Salon a son propre monument, offert à qui l'avait déjà gagné en or (la fontaine reste acquise)
+    if (!state.defis.flacon) {
+        state.defis.flacon = true;
+        const t = state.defis.trophies && state.defis.trophies.salonParfums;
+        if (t && t.gold) state.decorInv.grandFlacon = (state.decorInv.grandFlacon || 0) + 1;
+    }
     return state.defis;
 }
 export const defiOpen = () => state.level >= DEFI.lvl;

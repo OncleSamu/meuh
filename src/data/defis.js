@@ -570,7 +570,7 @@ export const DEFIS = {
         name: 'Le Grand Salon des Parfums',
         who: 'margaux',
         icon: ['ui', 'perfume'],
-        deco: 'perfumeFountain',
+        deco: 'grandFlacon',
         open: 'perfume',
         intro: 'Les nez de toute la région se retrouvent ici ! Montrez-leur vos plus beaux flacons.',
         steps: [

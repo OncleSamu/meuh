@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.215",
+  "title": "Le grand flacon",
+  "date": "22 décembre 2026",
+  "items": [
+   "Trophées : Le Grand Salon des Parfums a son propre monument, un grand flacon à poire",
+   "Déjà gagné en or ? Le grand flacon vous attend dans vos décorations, et la fontaine parfumée reste à vous"
+  ]
+ },
+ {
   "v": "1.214",
   "title": "Les objectifs du niveau 100",
   "date": "22 décembre 2026",

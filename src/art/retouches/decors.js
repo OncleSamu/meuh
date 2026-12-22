@@ -458,6 +458,35 @@ Object.assign(ui, {
         FC(24, 45, 1.6, '#f68ca8') +
         FC(39, 46, 1.6, '#c48cf0'),
 
+    // 1.215 : le grand flacon du Salon : flacon géant à poire sur son socle de marbre, liqueur violette et bouchon taillé
+    grandFlacon: () =>
+        SHADOW(32, 60, 22, 3) +
+        // socle de marbre à deux marches, plaque dorée
+        R(11, 53, 42, 6.5, 1.6, '#d6d0c6', 2.1) +
+        R(16, 46, 32, 7.5, 1.4, '#efeae0', 2) +
+        R(26, 48, 12, 3.6, 0.8, '#f0b93a', 1.3) +
+        // tuyau et poire de velours, avec son gland
+        L('M36 17 Q47 13 51 20', 4.4) +
+        L('M36 17 Q47 13 51 20', 2, '#f0b93a') +
+        L('M53 31 L54 39', 4) +
+        L('M53 31 L54 39', 1.8, '#f0b93a') +
+        E(52.5, 25.5, 5.6, 7, '#d6457e', -12, 2) +
+        HL(50.4, 22.4, 1.8, 2.6, -12, 0.55) +
+        // flacon de verre à épaules rondes
+        P('M25 20 Q12 23 12 34 Q12 46 20 46 L44 46 Q50 46 48 34 Q46 23 38 20Z', '#e9dcfb', 2.4) +
+        F('M14 33 Q22 30 31 33 Q40 36 47 32 Q49 44.5 43.5 44.7 L20.5 44.7 Q13.5 44.5 14 33Z', '#9a6fd8') +
+        F('M40 34.6 Q44 34.5 47 32 Q49 44.5 43.5 44.7 L35 44.7 Q41 42 40 34.600Z', '#6f46ad', 0.55) +
+        P('M25 20 Q12 23 12 34 Q12 46 20 46 L44 46 Q50 46 48 34 Q46 23 38 20Z', 'none', 2.4) +
+        // médaillon à la fleur
+        C(30.5, 36, 6, '#fff3cf', 1.7) +
+        [0, 72, 144, 216, 288].map(d => FC(30.5 + 2.6 * Math.sin((d * Math.PI) / 180), 36 - 2.6 * Math.cos((d * Math.PI) / 180), 1.7, '#d6457e')).join('') +
+        FC(30.5, 36, 1.4, '#f0b93a') +
+        // col doré et bouchon de cristal
+        R(25, 15, 13, 6, 1.4, '#f0b93a', 2) +
+        P('M31.5 2.5 L38 8 L35.5 14.5 L27.5 14.5 L25 8Z', '#bfe6f7', 2) +
+        F('M31.5 4 L36.5 8.2 L34.5 13.5 L31.5 13.500Z', '#7fc3e2', 0.7) +
+        HL(17.5, 27.5, 1.7, 4, 25, 0.7),
+
     // 24. Poisson trophée : belle truite argentée-émeraude bondissante montée sur écusson en acajou
     fishTrophy: () =>
         SHADOW(32, 57, 24, 3) +
