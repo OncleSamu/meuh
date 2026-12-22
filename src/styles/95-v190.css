@@ -417,7 +417,7 @@
 }
 .sl-dhead > .chip {
     flex-shrink: 0;
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     padding: 1px 6px;
 }
 .drow.short .sl-dhead > b {
@@ -882,7 +882,7 @@ html.dark .th-ready {
     white-space: nowrap;
 }
 .o-spot > b {
-    font-size: 0.67rem;
+    font-size: 0.68rem;
     padding: 1px 5px;
 }
 .vl-tour-bar {
@@ -899,7 +899,7 @@ html.dark .th-ready {
 }
 .vl-tour-bar small {
     display: block;
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
 }
 html.dark .vl-tour-bar {

@@ -220,7 +220,7 @@ function exploits() {
         ['done', 'Terminés', full.length],
     ];
     const f = filterOf('achs', opts);
-    const pg = pager('achs:' + f, f === 'done' ? full : [...can0, ...todo], 12);
+    const pg = pager('achs:' + f, f === 'done' ? full : [...can0, ...todo], 8, { foot: true });
     const achs = pg.items
         .map(a => {
             const done = G.achClaimed(a),
@@ -238,7 +238,7 @@ function exploits() {
         .join('');
     // 1.74.7 : les succès d'abord, l'étagère des trophées de saison en bas
     return [
-        ['achs', `${filterChips('achs', opts, f)}${pg.top}<div class="list">${achs || empty('Rien ici pour le moment.')}</div>${pg.more}`],
+        ['achs', `${full.length ? filterChips('achs', opts, f) : ''}${pg.top}<div class="list">${achs || empty('Rien ici pour le moment.')}</div>${pg.more}`],
         ['shelf', `<div class="set-title">Trophées des fêtes</div>${shelf}`],
     ];
 }

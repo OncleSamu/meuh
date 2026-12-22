@@ -57,7 +57,7 @@
     flex: 0 0 49px;
 }
 .pat-axis b {
-    font-size: 0.67rem;
+    font-size: 0.68rem;
     color: var(--ink, #3a2618);
 }
 .pat-axis-bar {
@@ -177,7 +177,7 @@
     border: 2px solid var(--ink);
     border-radius: 12px;
     box-shadow: 0 2px 0 rgba(58, 38, 24, 0.3);
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--ink);
@@ -190,7 +190,7 @@
         gap: 3px;
     }
     .crea-tile {
-        font-size: 0.6rem;
+        font-size: 0.68rem;
         letter-spacing: -0.035em;
     }
 }

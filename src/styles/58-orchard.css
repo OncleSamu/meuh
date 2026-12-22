@@ -345,11 +345,11 @@ html.calm .o-spot.adult .o-tree > svg {
     }
     .orchard.dense .o-spot b {
         padding: 0 5px;
-        font-size: 0.64rem;
+        font-size: 0.68rem;
         border-width: 1.5px;
     }
     .orchard.dense .o-spot small {
-        font-size: 0.62rem;
+        font-size: 0.68rem;
         text-align: center;
         line-height: 1.15;
     }
