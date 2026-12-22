@@ -878,6 +878,9 @@ export const jourCook = (R, k, id) =>
         return true;
     });
 // ce que cette ferme permet de faire : ses cultures, ses arbres, ses bêtes, et tout ce qui s'en cuisine
+const COOKED = Object.entries(JOUR_SOURCE)
+    .filter(x => x[1].kind === 'recipe')
+    .map(([id, s]) => [id, Object.keys(s.ing)]);
 export function jourReach(R) {
     if (R.cfg.reach) return new Set(R.cfg.reach);
     const T = jourTerrain(R),
@@ -886,7 +889,7 @@ export function jourReach(R) {
     R.cfg.trees.forEach(id => T.trees && set.add(id));
     if (T.pen && !R.cfg.rules.includes('noBeast') && !(R.cfg.rules.includes('oneKind') && !R.cfg.need.beasts.length))
         JOUR_BEASTS.forEach(a => set.add(a.prodId));
-    for (const [id, s] of Object.entries(JOUR_SOURCE)) if (s.kind === 'recipe' && Object.keys(s.ing).every(k => set.has(k))) set.add(id);
+    for (const [id, ing] of COOKED) if (ing.every(k => set.has(k))) set.add(id);
     return set;
 }
 export const jourRecipes = (R, type) => {

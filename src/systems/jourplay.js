@@ -5,6 +5,7 @@ import { RARE } from '../data/commerce.js';
 import { ITEMS } from '../data/items.js';
 import { JOUR, JOUR_DURATIONS } from '../data/jour.js';
 import { jourExtra, jourGoalOf, jourLeft, jourMedal, jourResult, jourStep, jourTimed, newJour } from './jour.js';
+import { jourWinCards } from './jourcomp.js';
 import { jourTitle, jourToday } from './jourgen.js';
 import { dailyExtra } from './player.js';
 
@@ -134,6 +135,7 @@ export const jourDayMedal = day => ensureJour().days[day] || 0;
 function reward(p, medal) {
     const J = ensureJour();
     if (!p.day || !medal) return;
+    p.cards = jourWinCards(p.R.cfg);
     const first = !J.days[p.day];
     J.days[p.day] = Math.max(J.days[p.day] || 0, medal);
     // un mois de fermes du jour, pas plus

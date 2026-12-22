@@ -20,6 +20,8 @@ export const JOUR = {
     fert: { n: 5, cost: 25 },
     medals: [0.4, 0.7, 1], // bronze, argent, or : la part du score du robot
     keep: 12, // parties gardées dans le carnet
+    comp: 10, // fermes du jour réussies pour ouvrir le générateur
+    favs: 20, // fermes préférées
     // les fermes du jour et de la semaine : leurs durées, et le nombre de matériaux offerts à la première médaille
     today: [
         { id: 'short', name: 'La courte', durs: ['m5', 'm10', 'm20'], gift: 2 },
@@ -460,3 +462,51 @@ export const JOUR_TIPS = {
     frugal: 'Une récolte rend deux produits. Compte avant de semer.',
     secret: 'Touche un peu aux trois, tu auras de l’avance quand il se montrera.',
 };
+
+// le nom d'une ferme : une partie de chaque liste, tirée de son code
+export const JOUR_NAMES = [
+    [
+        'Le clos',
+        'La combe',
+        'Le mas',
+        'La borde',
+        'Le pré',
+        'La métairie',
+        'Le verger',
+        'La grange',
+        'Le moulin',
+        'La closerie',
+        'Le hameau',
+        'La lande',
+        'Le vallon',
+        'La source',
+        'Le coteau',
+        'La clairière',
+    ],
+    [
+        'des merles',
+        'du tilleul',
+        'aux mésanges',
+        'du renard',
+        'des noyers',
+        'de la mare',
+        'du vieux puits',
+        'des coquelicots',
+        'du chat gris',
+        'des genêts',
+        'aux abeilles',
+        'du grand chêne',
+        'des saules',
+        'de la lune',
+        'du ruisseau',
+        'des lavandes',
+        'du hérisson',
+        'des trois chemins',
+        'aux hirondelles',
+        'du bout du monde',
+        'des bleuets',
+        'de la chouette',
+        'du matin',
+        'des cerisiers',
+    ],
+];

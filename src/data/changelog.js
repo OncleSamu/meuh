@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.248",
+  "title": "Composer ma ferme",
+  "date": "22 décembre 2026",
+  "items": [
+   "Ferme d’un jour : le générateur s’ouvre quand vous avez une médaille dans dix fermes du jour. Choisissez la durée, le but, le terrain, le départ, le ciel, les contraintes, le coup de pouce et l’événement.",
+   "Ce que vous ne choisissez pas se tire au hasard, et le cadenas garde un réglage quand vous relancez. Les choix qui ne vont pas ensemble sont grisés, avec la raison.",
+   "162 cartes à gagner : la première médaille d’une ferme du jour donne celles de son but, de son terrain et de ses règles. Les vôtres sont dans le carnet.",
+   "Chaque ferme a maintenant un nom, le même pour tous ceux qui jouent son code. Touchez le cœur pour en garder jusqu’à vingt dans le carnet."
+  ]
+ },
+ {
   "v": "1.247",
   "title": "Mille et une fermes d’un jour",
   "date": "22 décembre 2026",

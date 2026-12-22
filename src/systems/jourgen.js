@@ -174,6 +174,12 @@ const fits = (id, T, D, k = 4) => {
 const NO_LIST = ['fortune', 'variety', 'quality', 'exact', 'zero', 'ripe', 'streak', 'flock', 'deal'];
 // les buts où trois autres produits, une dette ou une moitié de partie n'ont pas de sens
 const WHOLE = ['fortune', 'race', 'bingo', 'variety', 'exact', 'zero', 'menu', 'ripe', 'flock', 'deal', 'taps', 'frugal', 'secret', 'streak', 'relay'];
+// ce qui ne dépend que du terrain et de la durée se calcule une fois
+const fitting = {};
+export const jourFits = (T, D) => (fitting[`${T.id}:${D.id}`] = fitting[`${T.id}:${D.id}`] || JOUR_PRODUCTS.filter(id => fits(id, T, D, 5)));
+const COOK = Object.values(RECIPES).filter(r => JOUR_SOURCE[r.id] && Object.keys(r.ing).length <= 4),
+    COOK_CHEAP = COOK.filter(r => ITEMS[r.id].sell <= 900),
+    LEAVES = Object.keys(JOUR_SOURCE).filter(id => JOUR_SOURCE[id].kind !== 'recipe' && ITEMS[id].sell <= 60);
 export function jourCfg(f, code = jourEncode(f)) {
     const rnd = jourRng(f.seed),
         D = JOUR_DURATIONS[f.dur],
@@ -198,10 +204,9 @@ export function jourCfg(f, code = jourEncode(f)) {
           ]
         : mine;
     // les autres produits du but
-    const easy = JOUR_PRODUCTS.filter(id => {
+    const easy = jourFits(T, D).filter(id => {
         const n = jourNeeds(id);
         return (
-            fits(id, T, D, 5) &&
             n.trees.every(t => trees.includes(t)) &&
             !(has('noMach') && n.machines.length) &&
             !(has('noBeast') && n.beasts.length) &&
@@ -302,16 +307,9 @@ export function jourCfg(f, code = jourEncode(f)) {
         seed: f.seed,
         n: 0,
     };
-    const cook = Object.values(RECIPES).filter(r => JOUR_SOURCE[r.id] && Object.keys(r.ing).length <= 4);
-    const leaves = Object.keys(JOUR_SOURCE).filter(id => JOUR_SOURCE[id].kind !== 'recipe');
     const inGoal = need.steps.filter(id => JOUR_SOURCE[id].kind !== 'recipe' && !list.includes(id));
-    cfg.bulk = pick(rnd, inGoal.length ? inGoal : leaves.filter(id => ITEMS[id].sell <= 60));
-    for (const r of draw(
-        rnd,
-        cook.filter(r => ITEMS[r.id].sell <= 900),
-        20,
-    ))
-        cfg.mess.push(pick(rnd, Object.keys(r.ing)));
+    cfg.bulk = pick(rnd, inGoal.length ? inGoal : LEAVES);
+    for (const r of draw(rnd, COOK_CHEAP, 20)) cfg.mess.push(pick(rnd, Object.keys(r.ing)));
     const reach = jourReach({ cfg });
     cfg.extra = draw(
         rnd,
@@ -376,6 +374,14 @@ function chainOf(id) {
     }
     return out;
 }
+export const jourEventFits = (id, cfg) =>
+    eventFits(
+        id,
+        JOUR_TERRAINS.find(t => t.id === cfg.terrain),
+        cfg.rules,
+        cfg.need,
+        cfg.goal,
+    );
 const eventFits = (id, T, rules, need, goal) => {
     if (['shower', 'dry', 'frost'].includes(id)) return !!T.plots && !T.gh;
     if (['thieves', 'wings', 'chest'].includes(id)) return !!T.plots;
@@ -397,7 +403,6 @@ export function jourWhyNot(cfg) {
         D = JOUR_DURATIONS.find(d => d.id === cfg.dur),
         n = cfg.need,
         has = id => cfg.rules.includes(id);
-    if (cfg.daily && cfg.daily.length < 2) return 'pas assez de contraintes pour changer chaque jour';
     if (new Set(cfg.rules).size !== cfg.rules.length) return 'la même contrainte deux fois';
     if (cfg.list.some(id => !id || !fits(id, T, D))) return 'un produit impossible sur ce terrain';
     if (cfg.goal === 'chain' && cfg.list.length < 3) return 'une suite trop courte';
@@ -447,6 +452,7 @@ export function jourWhyNot(cfg) {
     // la neige ne tombe pas l'été, la canicule n'arrive pas l'hiver
     if (cfg.weather === 'snow' && cfg.season !== 'hiver') return 'pas de neige en cette saison';
     if (cfg.weather === 'heat' && cfg.season !== 'ete') return 'pas de canicule en cette saison';
+    if (cfg.daily && cfg.daily.length < 2) return 'pas assez de contraintes pour changer chaque jour';
     return null;
 }
 
