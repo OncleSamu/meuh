@@ -15,6 +15,7 @@ import { RECIPES_100 } from './ajouts/dernieres.js';
 import { BOXES, BOX_OUT } from './ajouts/emballerie.js';
 import { RECIPES_153 } from './ajouts/nord-cuisine.js';
 import { RECIPES_ASIE } from './ajouts/asie-cuisine.js';
+import { COVE, COVE_PRODUCTS, COVE_RECIPES } from './crique.js';
 import { FISH_ITEMS_133, RECIPES_133 } from './ajouts/poissons.js';
 import { RECIPES_134 } from './ajouts/cave.js';
 import { PRODUCTS_135, RECIPES_135 } from './ajouts/animaux.js';
@@ -3088,6 +3089,13 @@ for (const [id, name, , ing] of CHAMPI_RECIPES) {
 // ---------------- 1.187 : La Grande Pêche (10 poissons + 18 plats) ----------------
 for (const [id, name, type, sell, sea] of FISH_ITEMS_187) ITEMS[id] = sea ? { id, name, type, sell, sea: true } : { id, name, type, sell };
 for (const [id, name, , ing] of FISH_RECIPES_187) {
+    const cost = Object.entries(ing).reduce((a, [k, n]) => a + (ITEMS[k].sell || 0) * n, 0);
+    ITEMS[id] = { id, name, type: 'artisan', sell: Math.round((cost * 1.37) / 5) * 5 };
+}
+
+// ---------------- 1.217 : la crique de l'île (6 produits, 14 recettes) ----------------
+for (const [id, name, sell] of COVE_PRODUCTS) ITEMS[id] = { id, name, type: 'product', sell, needProject: COVE.project };
+for (const [id, name, , ing] of COVE_RECIPES) {
     const cost = Object.entries(ing).reduce((a, [k, n]) => a + (ITEMS[k].sell || 0) * n, 0);
     ITEMS[id] = { id, name, type: 'artisan', sell: Math.round((cost * 1.37) / 5) * 5 };
 }

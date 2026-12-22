@@ -18,6 +18,7 @@ import { OASIS, PEN, CARAVAN } from './oasis.js';
 import { NORD, SLED } from './nord.js';
 import { ASIE, JUNK } from './asie.js';
 import { ANIMALS, BIRTHS } from './animals.js';
+import { COVE } from './crique.js';
 import { FAIR, REPUTATION, REP_BONUS, COMICE, ROBEBOOK, ASSOC_LVL } from './elevage.js';
 import { ANIMAL_TRAITS } from './genetics.js';
 import { MACHINES, RECIPES } from './machines.js';
@@ -558,6 +559,15 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le rucher de l’île',
                 t: 'Sous le verger, posez jusqu’à 3 ruches. Elles butinent les parcelles en fleur et les arbres qui portent, toute l’année. Si le litchi, l’avocatier ou le tiaré fait la moitié de ce qui fleurit (avec 4 parcelles ou arbres au moins), le miel prend son nom.',
+            },
+            {
+                h: `La crique aux Alizés (dès le niveau ${lv('flamingo')})`,
+                b: [
+                    `Ouverte avec l’île, sans chantier : ${COVE.cap[0]} places, ${COVE.cap[1]} une fois agrandie. Seules les bêtes de l’île y vivent.`,
+                    `Le flamant rose (niv. ${lv('flamingo')}) perd des plumes, et parfois un œuf ; le crabe de cocotier (niv. ${lv('coconutCrab')}) épluche la fibre de coco, et parfois du copra ; l’huître perlière (niv. ${lv('pearlOyster')}) fait de la nacre, et parfois une perle de culture.`,
+                    'Une huître adulte à la crique porte chance au lagon : une plongée sur trois rapporte une perle de culture de plus.',
+                    'Leurs six produits se vendent ×2,3 avec la goélette et ouvrent quatorze recettes. Naissances, câlins, foire, Comice, carnet des robes et associations marchent comme au pré.',
+                ],
             },
             {
                 h: 'Les machines des îles',

@@ -189,12 +189,18 @@ export const LEVELS = {
         guinea: 37,
         // Niv. 41 — Chèvre angora
         mohairGoat: 41,
+        // Niv. 44 — Flamant rose
+        flamingo: 44,
         // Niv. 46 — Faisan
         pheasant: 46,
+        // Niv. 48 — Crabe de cocotier
+        coconutCrab: 48,
         // Niv. 49 — Ânesse
         donkey: 49,
         // Niv. 52 — Paon
         peacock: 52,
+        // Niv. 54 — Huître perlière
+        pearlOyster: 54,
         // Niv. 57 — Bufflonne
         buffalo: 57,
         // Niv. 65 — Autruche
@@ -456,33 +462,33 @@ export const LEVELS = {
         // Niv. 43
         quinceRatafia: 43, hazelnutSpread: 43, spreadCrepe: 43, snapperLime: 43, mohairYarn: 43, mohairPlush: 43, mohairScarf: 43, mohairSweater: 43, hornComb: 43,
         // Niv. 44
-        fruitPaste: 44, peachSorbet: 44, oliveOil: 44, pondRillettes: 44, calvadosCrepe: 44, whiteTea: 44, barleyCoffee: 44, hornCardigan: 44, hornKnife: 44,
+        carnivalHat: 44, flamingoCustard: 44, fruitPaste: 44, peachSorbet: 44, oliveOil: 44, pondRillettes: 44, calvadosCrepe: 44, whiteTea: 44, barleyCoffee: 44, hornCardigan: 44, hornKnife: 44,
         // Niv. 45
-        peachTart: 45, fruitSalad: 45, watermelonJuice: 45, peachNectar: 45, melonSorbet: 45, lavenderTea: 45, icedTea: 45, stirTofu: 45, mackerelRillettes: 45,
+        pinkBoa: 45, peachTart: 45, fruitSalad: 45, watermelonJuice: 45, peachNectar: 45, melonSorbet: 45, lavenderTea: 45, icedTea: 45, stirTofu: 45, mackerelRillettes: 45,
         // Niv. 46
-        cherryBeer: 46, rum: 46, arrangedRum: 46, hummus: 46, socca: 46, blackberryLiqueur: 46, plumBrandy: 46, mohairPlaid: 46, kidOlives: 46,
+        coveOmelette: 46, cherryBeer: 46, rum: 46, arrangedRum: 46, hummus: 46, socca: 46, blackberryLiqueur: 46, plumBrandy: 46, mohairPlaid: 46, kidOlives: 46,
         // Niv. 47
         cannedShrimp: 47, mead: 47, bouillabaisse: 47, figJam: 47, goldScalePendant: 47, truffleTagliatelle: 47, barleyLatte: 47, chicoryCoffee: 47, pheasantScramble: 47, pheasantApples: 47, smokedPheasant: 47, pizzaTurkeyEgg: 47, lemongrassIced: 47, lemongrassSoap: 47,
         // Niv. 48
-        magretFigs: 48, mackerelWine: 48, almondMilk: 48, galetteRois: 48, praline: 48, chocAlmonds: 48, matchaLatte: 48, pepperMagret: 48, pepperCheese: 48, pepperSaucisson: 48, mandarinJuice: 48, grapefruitJuice: 48, pheasantPate: 48,
+        cocoBrush: 48, copraBiscuit: 48, magretFigs: 48, mackerelWine: 48, almondMilk: 48, galetteRois: 48, praline: 48, chocAlmonds: 48, matchaLatte: 48, pepperMagret: 48, pepperCheese: 48, pepperSaucisson: 48, mandarinJuice: 48, grapefruitJuice: 48, pheasantPate: 48,
         // Niv. 49
-        cassoulet: 49, choucroute: 49, lobsterArmoricaine: 49, lobsterBisque: 49, blackcurrantJelly: 49, blackcurrantSorbet: 49, blackcurrantTart: 49, cassisCream: 49, cassisPastilles: 49, pizzaCrayfish: 49,
+        hammock: 49, cassoulet: 49, choucroute: 49, lobsterArmoricaine: 49, lobsterBisque: 49, blackcurrantJelly: 49, blackcurrantSorbet: 49, blackcurrantTart: 49, cassisCream: 49, cassisPastilles: 49, pizzaCrayfish: 49,
         // Niv. 50
-        lobsterDish: 50, grilledMackerel: 50, coconutOil: 50, paella: 50, pomegranateJuice: 50, grenadine: 50, magretPomegranate: 50, pomegranateSorbet: 50, cinnamonRoll: 50,
+        copraSoap: 50, lobsterDish: 50, grilledMackerel: 50, coconutOil: 50, paella: 50, pomegranateJuice: 50, grenadine: 50, magretPomegranate: 50, pomegranateSorbet: 50, cinnamonRoll: 50,
         // Niv. 51
-        endiveTart: 51, endiveSalad: 51, roastedPistachios: 51, pistachioOil: 51, pistachioIce: 51, pistachioNougat: 51, pistachioFinancier: 51, cinnamonRum: 51, cinnamonCocoa: 51,
+        alizeCake: 51, endiveTart: 51, endiveSalad: 51, roastedPistachios: 51, pistachioOil: 51, pistachioIce: 51, pistachioNougat: 51, pistachioFinancier: 51, cinnamonRum: 51, cinnamonCocoa: 51,
         // Niv. 52
         endiveHam: 52, skateBlackButter: 52, skateMustard: 52, skateSoup: 52, bakedBream: 52, herbBream: 52, breamCeviche: 52, grilledOctopus: 52, shoeIron: 52,
         // Niv. 53
         blueberryPie: 53, muffins: 53, blueberryJuice: 53, hempLead: 53, grilledTuna: 53, cannedTuna: 53, friedSquid: 53, stuffedSquid: 53, squidSalad: 53,
         // Niv. 54
-        octopusProvencale: 54, octopusSalad: 54, octopusOil: 54, grilledSpinyLobster: 54, vanillaSpinyLobster: 54, spinyBisque: 54, snapperCeviche: 54, mahiPineapple: 54, shoeSilver: 54,
+        nacreComb: 54, nacreBox: 54, octopusProvencale: 54, octopusSalad: 54, octopusOil: 54, grilledSpinyLobster: 54, vanillaSpinyLobster: 54, spinyBisque: 54, snapperCeviche: 54, mahiPineapple: 54, shoeSilver: 54,
         // Niv. 55
-        blueberryIce: 55, peeledTomatoes: 55, coffee: 55, seabassSalt: 55, walnutCake: 55, melonJam: 55, saucisson: 55, petitSale: 55, soySauce: 55, truffleOmelette: 55, espresso: 55, mahiPoke: 55,
+        pearlNecklace: 55, blueberryIce: 55, peeledTomatoes: 55, coffee: 55, seabassSalt: 55, walnutCake: 55, melonJam: 55, saucisson: 55, petitSale: 55, soySauce: 55, truffleOmelette: 55, espresso: 55, mahiPoke: 55,
         // Niv. 56
-        vase: 56, redDye: 56, yellowDye: 56, dyedWool: 56, blueDye: 56, paint: 18, colorSweater: 56, woolHat: 56, teaSet: 56, vanillaFlan: 56, nicoise: 56, chestnutCream: 56, walnutOil: 56, smokedMahi: 56, nutmegSauce: 56, nutmegCake: 56,
+        carnivalMask: 56, vase: 56, redDye: 56, yellowDye: 56, dyedWool: 56, blueDye: 56, paint: 18, colorSweater: 56, woolHat: 56, teaSet: 56, vanillaFlan: 56, nicoise: 56, chestnutCream: 56, walnutOil: 56, smokedMahi: 56, nutmegSauce: 56, nutmegCake: 56,
         // Niv. 57
-        garlicPasta: 57, garlicBread: 57, oliveSoap: 57, mozzarella: 57, hotChoc: 57, sweetPotatoCake: 57, passionSorbet: 57, pesto: 57, artichokeTart: 57, trailMix: 57, melonHam: 57, tiareTea: 57, dyedMohair: 57,
+        nacreChimes: 57, garlicPasta: 57, garlicBread: 57, oliveSoap: 57, mozzarella: 57, hotChoc: 57, sweetPotatoCake: 57, passionSorbet: 57, pesto: 57, artichokeTart: 57, trailMix: 57, melonHam: 57, tiareTea: 57, dyedMohair: 57,
         // Niv. 58
         cremeBrulee: 58, hamSandwich: 58, turkeyChestnut: 58, pissaladiere: 58, cremeAnglaise: 58, cappuccino: 58, blanquette: 58, ossobuco: 58, vitello: 58, camomileWater: 58, lilyPerfume: 58,
         // Niv. 59

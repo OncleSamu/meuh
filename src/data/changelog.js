@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.217",
+  "title": "La crique aux Alizés",
+  "date": "22 décembre 2026",
+  "items": [
+   "Trois animaux arrivent sur l’île, dans une crique qui leur est réservée, ouverte avec l’île et sans chantier : le flamant rose (niveau 44), le crabe de cocotier (niveau 48) et l’huître perlière (niveau 54). La crique a 12 places, puis 20 une fois agrandie.",
+   "Six nouveaux produits : la plume et l’œuf de flamant, la fibre de coco et le copra, la nacre et la perle de culture. La goélette les vend ×2,3.",
+   "Quatorze nouvelles recettes, de la coiffe de carnaval au collier de perles, en passant par le hamac des îles, le gâteau des Alizés et le carillon de nacre.",
+   "Une huître perlière adulte porte chance au lagon : une plongée sur trois rapporte une perle de culture de plus.",
+   "Naissances, câlins, foire, Comice, carnet des robes et associations marchent à la crique comme au pré. Maëva vient aussi acheter à la foire."
+  ]
+ },
+ {
   "v": "1.216",
   "title": "Le sable, la neige et les bambous",
   "date": "22 décembre 2026",

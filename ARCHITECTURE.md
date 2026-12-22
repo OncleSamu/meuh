@@ -15,7 +15,7 @@ src/
 │   ├── lv80.js / lv100.js← Convertisseurs mathématiques d’échelle 64 ↔ 80 ↔ 100 (utilisés par ecoLvl / scaleLvl)
 │   ├── items.js          ← Registre ITEMS (1 314 produits : cultures, arbres, élevage, artisanat, matériaux)
 │   ├── machines.js       ← Registres MACHINES (51 ateliers) et RECIPES (1 012 recettes)
-│   ├── animals.js        ← Registre ANIMALS (33 espèces) et constantes d’élevage
+│   ├── animals.js        ← Registre ANIMALS (36 espèces) et constantes d’élevage
 │   ├── farm.js           ← Parcelles, sols, qualité, DECOS, UPGRADES
 │   ├── ajouts/           ← Extensions thématiques (cultures, arbres, île, poissons, cave, château, pizzeria, oasis, Nord, Asie…)
 │   └── *.js              ← Modules dédiés : abbey.js, asie.js, cave.js, confiserie.js, domwine.js, epicerie.js, fromagerie.js, genetics.js, haras.js, honey.js, island.js, oasis.js, nord.js, patisserie.js, perfume.js, table.js, tcg.js, village.js…

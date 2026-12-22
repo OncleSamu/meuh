@@ -1681,6 +1681,35 @@ Object.assign(CARNET, {
         'Un thé vert fouetté longuement au bambou jusqu’à faire une mousse fine, allongé de lait de sika bien chaud. C’est le petit luxe quotidien de Mei, qui sourit dès qu’elle en sent l’odeur.',
     aniseChai:
         'Un thé corsé infusé à la badiane étoilée, adouci de lait de sika et de miel. Rapportée par la jonque de la soie, la badiane donne à cette tasse un parfum d’épice douce qui réchauffe jusqu’au bout des doigts.',
+    // 1.217 : la crique de l'île
+    carnivalHat:
+        'Une coiffe de carnaval tout en plumes roses, montée sur un bandeau doré. Je l’ai essayée devant la glace, juste pour voir. Le facteur est arrivé à ce moment-là, et depuis il m’appelle « Majesté ».',
+    flamingoCustard:
+        'Une crème renversée à l’œuf de flamant, avec son chapeau de caramel et de coco râpée. Il faut la retourner d’un coup sec, sans réfléchir. J’ai réfléchi : il a fallu nettoyer le plafond.',
+    pinkBoa:
+        'Un boa de plumes roses, long comme un bras et demi. Maëva le porte au carnaval, Tiago le lui emprunte le lendemain. Il dit que c’est pour la gorge.',
+    coveOmelette:
+        'Une omelette baveuse aux crevettes de la crique. Un seul œuf de flamant remplit déjà la moitié de la poêle : on invite toujours quelqu’un, sinon on en mange jusqu’à jeudi.',
+    cocoBrush:
+        'Une brosse en fibre de coco qui récure tout : les casseroles, le bac de Tiago et les bottes de ton grand-père. Les bottes ont changé de couleur, elles étaient donc marron clair.',
+    copraBiscuit:
+        'Des petits sablés au copra, dorés sur les bords. Ils font tellement de miettes que les poules m’attendent maintenant devant la porte de la cuisine, à quatre heures précises.',
+    hammock:
+        'Un hamac tressé en fibre de coco. Pour y monter, tout le monde a sa méthode. Pour en descendre, il n’y en a qu’une, et elle finit dans l’herbe.',
+    copraSoap:
+        'Un savon au copra parfumé à la fleur de tiaré. La peau est douce, la salle de bains sent les vacances, et le chat, qui n’avait rien demandé, sent les vacances aussi.',
+    alizeCake:
+        'Un gros gâteau moelleux, couvert de copra comme d’une neige qui ne fond pas. Tiago en a coupé une part « pour goûter ». On a eu juste le temps de sauver l’assiette.',
+    nacreComb:
+        'Un peigne taillé dans la nacre, avec une fleur de tiaré gravée dessus. Il change de couleur selon la lumière. Mes cheveux, eux, sont restés gris, mais très bien coiffés.',
+    nacreBox:
+        'Un petit coffret incrusté de nacre, avec une vraie serrure. J’y range mes lettres d’amour. Ton grand-père a demandé la clé : je lui ai dit que c’était lui qui les avait écrites.',
+    pearlNecklace:
+        'Un collier de perles de la crique. Chacune a demandé des mois de patience à une huître qui ne voulait rien, à part qu’on la laisse tranquille. Je le mets le dimanche, avec beaucoup de respect.',
+    carnivalMask:
+        'Un loup de carnaval en nacre, avec ses plumes roses sur le côté. Personne ne devait me reconnaître. Tout le village m’a dit bonjour par mon prénom.',
+    nacreChimes:
+        'Un carillon de nacre à pendre sous l’auvent. Il tinte au moindre souffle, et on sait tout de suite quand le vent tourne. Ou quand le voisin éternue.',
     paint: 'De l’huile de tournesol broyée avec des pigments de betterave et de carotte : la peinture à l’huile de la ferme ne s’écaille jamais, même sous les pluies d’automne.',
     ...CHAMPI_STORIES,
     ...FISH_CARNET_187,

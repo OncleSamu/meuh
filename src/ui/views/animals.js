@@ -346,7 +346,9 @@ export const penMeadowHtml = (k, theme) => {
             ? 'L’enclos est vide. Dromadaires, zébus et moutons barbarins vous attendent au marché.'
             : k === 97
               ? 'Le pavillon de bambou est vide. Cerfs sika, vers à soie et poules soie vous attendent au marché.'
-              : 'L’étable est vide. Rennes, bœufs musqués et lagopèdes vous attendent au marché.';
+              : k === 96
+                ? 'La crique est vide. Flamants roses, crabes de cocotier et huîtres perlières vous attendent au marché.'
+                : 'L’étable est vide. Rennes, bœufs musqués et lagopèdes vous attendent au marché.';
     return `<div class="meadow pen-meadow ${theme}" id="pasture-pen" data-pen="${k}" style="height:${Math.min(700, Math.max(260, 140 + n * 36))}px"><div class="pond"></div>${n ? '' : `<div class="empty">${emptyMsg}</div>`}</div>`;
 };
 // 1.58.4 : comme dans Animaux, on choisit le pré (les bêtes se promènent) ou l'étable (la liste)
@@ -396,7 +398,7 @@ function geneBlock(a) {
 }
 
 // ---------------- la fiche d'un animal ----------------
-const FEM_KIND = ['cow', 'goat', 'chicken', 'ewe', 'guinea', 'ostrich', 'mohairGoat', 'quail', 'silkie'];
+const FEM_KIND = ['cow', 'goat', 'chicken', 'ewe', 'guinea', 'ostrich', 'mohairGoat', 'quail', 'silkie', 'pearlOyster'];
 defineSheet('animal', {
     cls: 'animal-sheet',
     title: o => {
@@ -456,6 +458,11 @@ defineSheet('animal', {
                         : [['ui', 'asSec'], 'Bassin à sec : il file deux fois moins vite'],
                 );
         }
+        // 1.217 : une bête de l'île
+        if (ANIMALS[a.type].isle) {
+            info.push([['ui', 'cove'], 'Vit à la crique aux Alizés, sur l’île']);
+            if (adult && !a.sick && a.type === 'pearlOyster') info.push([['ui', 'lagoon'], 'Porte chance au lagon : parfois une perle de plus à la plongée']);
+        }
         // 1.45 : né au pré, de quels parents (au labo, la fiche des gènes le dit déjà)
         if (a.born === 'pre' && a.parents && !(state.genetics && G.geneticsOpen() && a.g))
             info.push([
@@ -473,7 +480,7 @@ defineSheet('animal', {
             ${a.type === 'bees' && adult ? `<div class="row-btns">${btn(a.rest ? 'Remettre au travail' : 'Au repos : pas de miel', { act: 'beeRest', data: { uid: a.uid }, kind: a.rest ? 'gold' : '', icon: ['item', 'honey'] })}</div>` : ''}
             ${a.type === 'zebu' && adult && G.noriaBuilt() ? `<div class="row-btns">${btn(a.noria ? 'Dételer de la noria' : 'Atteler à la noria', { act: 'noriaToggle', data: { uid: a.uid }, kind: a.noria ? '' : 'gold', icon: ['ui', 'oaNoria'] })}</div>` : ''}
             ${
-                state.pastures.length > 1 && !ANIMALS[a.type].oasis && !ANIMALS[a.type].nord && !ANIMALS[a.type].asie
+                state.pastures.length > 1 && !ANIMALS[a.type].oasis && !ANIMALS[a.type].nord && !ANIMALS[a.type].asie && !ANIMALS[a.type].isle
                     ? `<div class="set-sub">Son pré</div><div class="chips-row pas-move">${state.pastures
                           .map((p, k) => {
                               const here = (a.p || 0) === k,

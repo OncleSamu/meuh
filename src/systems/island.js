@@ -6,6 +6,7 @@ import { fmt, s } from '../core/format.js';
 import { emit, toast, sfx, buzz, burst, float, fly, squish, changed } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { ISLAND, SCHOONER, LAGOON } from '../data/island.js';
+import { COVE, COVE_GOODS } from '../data/crique.js';
 import { BALANCE } from '../data/progress.js';
 import { speedMult, priceMult, earn, addXp, spend, rank, rollYield } from './player.js';
 import { kidFx } from './family.js';
@@ -15,6 +16,8 @@ import { barnBlocked, rollRare } from './barn.js';
 import { projectDone, storyOk } from './story.js';
 import { collect, record } from './book.js';
 import { addQuality, ascend } from './farm.js';
+import { inPasture, coveOpen } from './pastures.js';
+import { hasCost, payCost } from './home.js';
 import { eventProgress } from './events.js';
 import { addRenom } from './renom.js';
 import { museumOpen } from './museum.js';
@@ -241,7 +244,7 @@ export const islandReady = () => islandPlots().filter(p => p.ready).length;
 export const isIslandGood = id => {
     const it = ITEMS[id];
     if (!it) return false;
-    return !!(it.island && !it.oasis && !it.nord && !it.asie) || it.type === 'fish';
+    return !!(it.island && !it.oasis && !it.nord && !it.asie) || it.type === 'fish' || COVE_GOODS.includes(id);
 };
 export const schoonerOpen = () => islandOpen();
 export const schoonerState = () => {
@@ -340,6 +343,11 @@ export function harvestLagoon(at) {
             got[id] = (got[id] || 0) + 1;
         }
     }
+    let pearl = false;
+    if (covePearls() && Math.random() < COVE.pearlChance) {
+        state.inventory.culturedPearl = (state.inventory.culturedPearl || 0) + 1;
+        pearl = true;
+    }
     let geode = false;
     if (museumOpen() && Math.random() < 0.35) {
         if (!state.mineDeep) state.mineDeep = { geodes: {} };
@@ -354,8 +362,24 @@ export function harvestLagoon(at) {
     buzz(14);
     burst(at, 'sparkle', 10);
     const names = Object.entries(got).map(([id, n]) => `${n} ${ITEMS[id].name.toLowerCase()}`);
+    if (pearl) names.push('1 perle de culture');
     if (geode) names.push('1 géode de cristal');
     toast(`Lagon aux perles : ${names.join(', ')} !`, ['ui', 'lagoon']);
     changed('island');
-    return { got, geode };
+    return { got, geode, pearl };
+}
+
+// ---------------- 1.217 : la crique aux Alizés (flamants, crabes de cocotier, huîtres perlières) ----------------
+export const coveBeasts = () => (coveOpen() ? inPasture(COVE.key) : []);
+// une huître perlière adulte et en bonne santé porte chance au lagon
+export const covePearls = () => coveBeasts().some(a => a.type === 'pearlOyster' && a.adult !== false && !a.sick);
+export function upCove(at) {
+    if (!coveOpen() || state.island.coveBig || !hasCost(COVE.upCost)) return false;
+    payCost(COVE.upCost);
+    state.island.coveBig = true;
+    sfx('level');
+    burst(at, 'sparkle', 12);
+    toast(`${COVE.name} s’agrandit : ${COVE.cap[1]} places`, ['ui', 'cove']);
+    changed('animals');
+    return true;
 }

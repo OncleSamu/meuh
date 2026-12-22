@@ -6,6 +6,7 @@ import { OASIS_CROPS, OASIS_TREES, OASIS_BEASTS } from './oasis.js';
 import { NORD_BEASTS } from './nord.js';
 import { NORD_CROPS, NORD_TREES } from './nord.js';
 import { ASIE_CROPS, ASIE_TREES, ASIE_BEASTS } from './asie.js';
+import { COVE_BEASTS } from './crique.js';
 import { ANIMALS_135 } from './ajouts/animaux.js';
 import { CROPS_152, TREES_152, ANIMALS_152 } from './ajouts/pack152.js';
 import { lv80 } from './lv80.js';
@@ -156,7 +157,7 @@ export const FEATURES = {
     plume: {
         name: 'Plumage',
         list: ['Naturel', 'Huppé', 'Frisé', 'Queue en éventail', 'Collerette'],
-        species: ['chicken', 'duck', 'goose', 'peacock', 'turkey', 'quail', 'pigeon', 'guinea', 'pheasant', 'ostrich', 'ptarmigan', 'silkie'],
+        species: ['chicken', 'duck', 'goose', 'peacock', 'turkey', 'quail', 'pigeon', 'guinea', 'pheasant', 'ostrich', 'ptarmigan', 'silkie', 'flamingo'],
     },
     swarm: { name: 'Essaim', list: ['Naturel', 'Nombreux', 'Fleuri', 'Royal'], species: ['bees'] },
     coat: {
@@ -365,6 +366,7 @@ const A = {
     ...Object.fromEntries(OASIS_BEASTS.map(a => [a[0], a[10]])),
     ...Object.fromEntries(NORD_BEASTS.map(a => [a[0], a[10]])),
     ...Object.fromEntries(ASIE_BEASTS.map(a => [a[0], a[10]])),
+    ...Object.fromEntries(COVE_BEASTS.map(a => [a[0], a[10]])),
 };
 export const ANIMAL_BASE = Object.fromEntries(Object.entries(A).map(([id, s]) => [id, [...s].map(Number)]));
 
