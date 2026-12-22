@@ -120,7 +120,7 @@ function expressSection(st, lod) {
     const activePrep = sel ? G.prepOf(sel.uid) : null;
 
     const horsePicker = lod.length
-        ? `<div class="sh-picker"><div class="card-sub">Cheval sélectionné pour les épreuves Express & l’échauffement :</div>
+        ? `<div class="card sh-picker"><div class="card-sub">Cheval sélectionné pour les épreuves Express & l’échauffement :</div>
             <div class="chips-row wrap">${lod
                 .map(a => {
                     const f = G.formOf(a);
