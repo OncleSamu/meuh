@@ -111,6 +111,7 @@ test('v1.193 : Clash 3-Terrains — pose, énergie, Snap ×2, révélation des 3
     assert.equal(C.energyLeft, eBefore);
 
     // Snap MEUH ! ×2
+    T.tokens = 1000;
     assert.equal(G.tcgClashSnap(), true);
     assert.equal(C.stake, 4);
     assert.equal(G.tcgClashSnap(), false, 'Un seul Snap joueur par partie');
@@ -130,7 +131,8 @@ test('v1.193 : Clash 3-Terrains — pose, énergie, Snap ×2, révélation des 3
 
     assert.equal(C.done, true);
     assert.ok(['win', 'lose', 'draw'].includes(C.result));
-    assert.ok(C.gainTokens >= 10);
+    if (C.result === 'win') assert.ok(C.gainTokens > 0);
+    if (C.result === 'lose') assert.ok(C.gainTokens < 0, 'mise doublée : la défaite coûte');
     assert.equal(G.tcgEndClash(), true);
     assert.equal(T.clash, null);
 });
@@ -143,7 +145,7 @@ test('v1.193 : Clash 3-Terrains — Retraite tactique (« Se coucher »)', () =>
     assert.equal(G.tcgClashRetreat(), true);
     assert.equal(C.done, true);
     assert.equal(C.result, 'retreat');
-    assert.equal(T.tokens, tokBefore + 10);
+    assert.equal(T.tokens, tokBefore, 'se coucher sans avoir doublé ne coûte ni ne rapporte rien');
 });
 
 test('v1.193 : Arène Draft — ticket gratuit quotidien, 8 choix, match Clash et coffre de récompense', () => {

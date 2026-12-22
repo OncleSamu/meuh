@@ -13,12 +13,15 @@ import {
     TCG_CLASH_ENERGY,
     TCG_CLASH_MAX_SLOTS,
     TCG_CLASH_TURNS,
+    TCG_CONSOLATION,
     TCG_LOCATION_BY_ID,
     TCG_LOCATIONS,
+    TCG_STAKE_ARENA,
+    TCG_STAKE_REPLAY,
     tcgCardClashStats,
     tcgMasteryInfo,
 } from '../data/tcg-clash.js';
-import { ensureTcg, tcgAwardLeaguePts, tcgDailyWinsBox, tcgOpponents } from './tcg.js';
+import { ensureTcg, tcgOwnedCount, tcgAwardLeaguePts, tcgDailyWinsBox, tcgDay, tcgOpponents } from './tcg.js';
 
 function shuffle(arr) {
     const out = [...arr];
@@ -35,44 +38,83 @@ export function tcgCardMastery(cardId) {
     return tcgMasteryInfo(wins);
 }
 
-// Construit un deck de 8 cartes pour le Clash à partir du deck actif + meilleures cartes possédées (courbe d'énergie équilibrée)
+// Les 8 cartes du Clash : celles du joueur, complétées par une courbe d'énergie équilibrée
+const clashOf = id => tcgCardClashStats(TCG_CARD_BY_ID[id]);
+const CLASH_CURVE = { 1: 3, 2: 3, 3: 1, 4: 1 };
+function fillClashDeck(T, start) {
+    const chosen = [...start];
+    const rest = TCG_CARDS.filter(c => (T.cards[c.id] || 0) > 0 && !chosen.includes(c.id)).sort((a, b) => clashOf(b.id).power - clashOf(a.id).power);
+    const count = e => chosen.filter(id => clashOf(id).energy === e).length;
+    for (const c of rest) {
+        const e = clashOf(c.id).energy;
+        if (chosen.length < TCG_CLASH_DECK_SIZE && count(e) < CLASH_CURVE[e]) chosen.push(c.id);
+    }
+    // pas assez de cartes d'une énergie : les moins chères d'abord
+    for (const c of rest.sort((a, b) => clashOf(a.id).energy - clashOf(b.id).energy)) {
+        if (chosen.length < TCG_CLASH_DECK_SIZE && !chosen.includes(c.id)) chosen.push(c.id);
+    }
+    return chosen;
+}
+
+// 1.220 : le deck du Clash se choisit (avant : le deck de 5 cartes et trois autres, sans le dire)
+export function tcgClashDeck() {
+    const T = ensureTcg();
+    if (!Array.isArray(T.clashDeck)) {
+        const start = (T.deck || []).slice(0, TCG_CLASH_DECK_SIZE);
+        if (tcgOwnedCount() < TCG_CLASH_DECK_SIZE) return fillClashDeck(T, start);
+        T.clashDeck = fillClashDeck(T, start);
+    }
+    return T.clashDeck;
+}
+
+export function tcgToggleClashDeck(id) {
+    const T = ensureTcg();
+    if (!TCG_CARD_BY_ID[id] || !(T.cards[id] > 0)) return false;
+    const deck = [...tcgClashDeck()];
+    const i = deck.indexOf(id);
+    if (i >= 0) deck.splice(i, 1);
+    else if (deck.length >= TCG_CLASH_DECK_SIZE) {
+        toast(`Votre deck de Clash contient déjà ${TCG_CLASH_DECK_SIZE} cartes : retirez-en une d’abord.`, ['ui', 'meuhcg']);
+        return false;
+    } else deck.push(id);
+    T.clashDeck = deck;
+    sfx(i >= 0 ? 'click' : 'pop');
+    return true;
+}
+
+export function tcgAutoClashDeck() {
+    const T = ensureTcg();
+    T.clashDeck = fillClashDeck(T, []);
+    sfx('level');
+    return true;
+}
+
 function buildPlayerClashDeck(T) {
     const owned = TCG_CARDS.filter(c => (T.cards[c.id] || 0) > 0);
     if (owned.length < 5) return null;
-    const chosen = [];
-    const seen = new Set();
-    const pushCard = id => {
-        if (seen.has(id) || !TCG_CARD_BY_ID[id]) return;
-        seen.add(id);
-        chosen.push(id);
+    const chosen = fillClashDeck(T, tcgClashDeck());
+    // moins de 8 cartes différentes : des copies complètent
+    for (let i = 0; chosen.length < TCG_CLASH_DECK_SIZE; i++) chosen.push(owned[i % owned.length].id);
+    return chosen;
+}
+
+// Ce que la partie rapporte ou coûte à la mise actuelle : { mult, win, lose, fold } (lose et fold : négatifs quand on perd)
+export function tcgClashStakes(C) {
+    const T = ensureTcg();
+    const box = tcgDailyWinsBox(T);
+    const base = C.arena ? TCG_STAKE_ARENA : box.ids.includes(C.oppId) ? TCG_STAKE_REPLAY : C.reward;
+    const mult = C.stake / 2;
+    const consolation = C.arena || !box.lost.includes(C.oppId) ? TCG_CONSOLATION : 0;
+    const cost = n => -Math.min(T.tokens, Math.round(n)) || 0;
+    return {
+        mult,
+        win: Math.round(base * mult),
+        lose: mult > 1 ? cost(base * (mult / 2)) : consolation,
+        // refuser une mise doublée par l'adversaire ne coûte rien
+        fold: C.pSnapped ? cost((base * mult) / 4) : 0,
+        // il faut pouvoir payer la défaite pour doubler
+        need: Math.round((base * Math.min(4, mult * 2)) / 2),
     };
-    (T.deck || []).forEach(id => {
-        if ((T.cards[id] || 0) > 0) pushCard(id);
-    });
-    // Garantir au moins 2 cartes peu coûteuses (1-2 énergie) pour des départs fluides
-    const rest = owned
-        .filter(c => !seen.has(c.id))
-        .sort((a, b) => {
-            const sa = tcgCardClashStats(a);
-            const sb = tcgCardClashStats(b);
-            return sb.power / sb.energy - sa.power / sa.energy;
-        });
-    const cheapCount = () => chosen.filter(id => tcgCardClashStats(TCG_CARD_BY_ID[id]).energy <= 2).length;
-    for (const c of rest) {
-        if (chosen.length >= TCG_CLASH_DECK_SIZE) break;
-        if (cheapCount() < 3 && tcgCardClashStats(c).energy <= 2) pushCard(c.id);
-    }
-    for (const c of rest) {
-        if (chosen.length >= TCG_CLASH_DECK_SIZE) break;
-        pushCard(c.id);
-    }
-    // Si le joueur a entre 5 et 7 cartes uniques seulement, compléter avec des copies de ses cartes possédées
-    let i = 0;
-    while (chosen.length < TCG_CLASH_DECK_SIZE && owned.length) {
-        chosen.push(owned[i % owned.length].id);
-        i++;
-    }
-    return chosen.slice(0, TCG_CLASH_DECK_SIZE);
 }
 
 function buildOppClashDeck(opp) {
@@ -186,7 +228,7 @@ export function tcgStartClash(oppId, opts = {}) {
     } else {
         const built = buildPlayerClashDeck(T);
         if (!built) {
-            toast('Il te faut au moins 5 cartes pour lancer un Clash 3-Terrains !', ['ui', 'meuhcg']);
+            toast('Il vous faut au moins 5 cartes pour lancer un Clash.', ['ui', 'meuhcg']);
             return null;
         }
         pDeck = shuffle(built);
@@ -308,14 +350,20 @@ export function tcgClashSnap() {
     const T = ensureTcg();
     const C = T.clash;
     if (!C || C.done || C.pSnapped) return false;
+    const { need } = tcgClashStakes(C);
+    if (T.tokens < need) {
+        toast(`Il faut ${need} jetons pour doubler la mise : c’est ce que coûterait une défaite.`, ['ui', 'tcgToken']);
+        sfx('error');
+        return false;
+    }
     C.pSnapped = true;
     C.stake = Math.min(8, C.stake * 2);
     C.liveQuote =
         C.stake >= 8
-            ? '« MISE ×8 ?! Tu oses tout miser sur ce plateau ?! »'
+            ? '« Mise ×4 ! Tu oses tout miser sur ce plateau ? »'
             : '« MEUH ! Tu doubles la mise ? Je relève le défi ! »';
     sfx('tcgSnap');
-    toast(`MEUH ! Mise doublée à ×${C.stake} !`, ['ui', 'tcgSnap']);
+    toast(`MEUH ! Mise doublée : ×${C.stake / 2}`, ['ui', 'tcgSnap']);
     return true;
 }
 
@@ -323,14 +371,13 @@ export function tcgClashRetreat() {
     const T = ensureTcg();
     const C = T.clash;
     if (!C || C.done) return false;
+    const { fold } = tcgClashStakes(C);
     C.done = true;
     C.result = 'retreat';
     C.staged = [];
-    const halfStake = Math.max(1, Math.floor(C.stake / 2));
-    C.gainTokens = 10;
-    T.tokens += C.gainTokens;
+    C.gainTokens = fold;
+    T.tokens += fold;
     C.leagueGain = 0;
-    C.retreatSaved = Math.max(1, C.stake - halfStake);
     C.liveQuote = '« Sage retraite ! Mieux vaut limiter la casse face à une mauvaise main. »';
     if (C.arena && T.arena && T.arena.phase === 'play') {
         T.arena.losses = (T.arena.losses || 0) + 1;
@@ -534,6 +581,7 @@ export function tcgClashEndTurn() {
         else if (board.oSum > board.pSum) result = 'lose';
         C.result = result;
 
+        const { lose } = tcgClashStakes(C);
         const stakeMult = C.stake / 2; // 1 pour ×2, 2 pour ×4, 4 pour ×8
         if (C.arena && T.arena && T.arena.phase === 'play') {
             if (result === 'win') {
@@ -553,7 +601,7 @@ export function tcgClashEndTurn() {
             } else {
                 T.losses++;
                 T.arena.losses = (T.arena.losses || 0) + 1;
-                C.gainTokens = 10;
+                C.gainTokens = lose;
                 T.tokens += C.gainTokens;
                 if (T.arena.losses >= TCG_ARENA_MAX_LOSSES) T.arena.phase = 'done';
                 sfx('error');
@@ -611,8 +659,9 @@ export function tcgClashEndTurn() {
             sfx('pop');
         } else {
             T.losses++;
-            C.gainTokens = 10;
+            C.gainTokens = lose;
             T.tokens += C.gainTokens;
+            if (!box.lost.includes(C.oppId)) box.lost.push(C.oppId);
             C.liveQuote = C.loseQuote;
             sfx('error');
         }
@@ -639,9 +688,9 @@ export function tcgClashEndTurn() {
     if (!C.oSnapped && C.turn >= 3 && board.oWins >= 2) {
         C.oSnapped = true;
         C.stake = Math.min(8, C.stake * 2);
-        C.liveQuote = `« MEUH ! Je contrôle ${board.oWins} terrains : je passe la mise à ×${C.stake} ! Tu suis ou tu te couches ? »`;
+        C.liveQuote = `« MEUH ! Je contrôle ${board.oWins} terrains : je passe la mise à ×${C.stake / 2} ! Tu suis ou tu te couches ? »`;
         sfx('tcgSnap');
-        toast(`${C.oppName} double la mise à ×${C.stake} !`, ['ui', 'tcgSnap']);
+        toast(`${C.oppName} double la mise : ×${C.stake / 2}`, ['ui', 'tcgSnap']);
     } else if (combos >= 2) {
         C.liveQuote = '« Ouah, quel enchaînement de combos sur le plateau ! »';
         sfx('tcgCombo');
@@ -664,7 +713,7 @@ export function tcgEndClash() {
 // ==================== ARÈNE DRAFT (8 CHOIX × 3 CARTES · 5 VICTOIRES / 2 DÉFAITES) ====================
 export function tcgArenaFreeReady() {
     const T = state.tcg;
-    const day = state.day || 1;
+    const day = tcgDay();
     if (!T) return true;
     return day > (T.arenaFreeDay || 0);
 }
@@ -740,10 +789,10 @@ export function tcgArenaStart() {
     if (T.arena) return false;
     const free = tcgArenaFreeReady();
     if (free) {
-        T.arenaFreeDay = state.day || 1;
+        T.arenaFreeDay = tcgDay();
     } else {
         if (T.tokens < TCG_ARENA_COST) {
-            toast(`Il faut ${TCG_ARENA_COST} jetons pour entrer dans l’Arène Draft.`, ['ui', 'tcgArena']);
+            toast(`Il faut ${TCG_ARENA_COST} jetons pour entrer dans l’Arène.`, ['ui', 'tcgArena']);
             sfx('error');
             return false;
         }

@@ -2,6 +2,7 @@
 // Boosters, classeur, forge anti-doublons, paliers et duels contre les villageois, campeurs et la famille.
 import { state } from '../core/state.js';
 import { toast, sfx } from '../core/bus.js';
+import { today } from '../core/clock.js';
 import { randomId } from '../art/habitants.js';
 import { VILLAGERS } from '../data/village.js';
 import { DECOS } from '../data/farm.js';
@@ -12,11 +13,13 @@ import {
     TCG_CARD_BACKS,
     TCG_CARD_BY_ID,
     TCG_CARDS,
+    TCG_DAILY,
     TCG_DECK_BUDGET,
     TCG_DUOS,
     TCG_FAMILIES,
     TCG_LEAGUES,
     TCG_MILESTONES,
+    TCG_QUEST,
     TCG_RARITIES,
     TCG_RARITY_ORDER,
     TCG_SERIES,
@@ -29,12 +32,18 @@ import {
     TCG_WONDER_COST,
 } from '../data/tcg.js';
 
-function cleanDeckIds(arr, cards) {
+// 1.220 : le jour du MeuhCG est le vrai jour, à l'heure du téléphone
+export const tcgDay = () => {
+    const d = today();
+    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+};
+
+function cleanDeckIds(arr, cards, max = 5) {
     if (!Array.isArray(arr)) return [];
     const seen = new Set();
     const out = [];
     for (const id of arr) {
-        if (out.length >= 5) break;
+        if (out.length >= max) break;
         if (!seen.has(id) && TCG_CARD_BY_ID[id] && (cards[id] || 0) > 0) {
             seen.add(id);
             out.push(id);
@@ -56,7 +65,8 @@ export function ensureTcg() {
             freePacks: 2,
             freeGoldPacks: 0,
             dailyDay: 0,
-            dailyWins: { day: state.day || 1, ids: [], claimed: false },
+            realDay: true, // 1.220 : les jours notés ici sont de vrais jours
+            dailyWins: { day: tcgDay(), ids: [], lost: [], claimed: false },
             cards: {}, // { cardId: count }
             variants: {}, // { cardId: { reverse: n, sketch: n, fullart: n, gold: n } }
             skin: {}, // { cardId: 'std' | 'reverse' | 'sketch' | 'fullart' | 'gold' }
@@ -82,6 +92,7 @@ export function ensureTcg() {
             lastPack: null, // { seriesId, cards: [{ id, isNew, variant, isNewVar }], torn, revealed: [bool...], godPack }
             duel: null,
             mastery: {}, // 1.193 : { cardId: victoires }
+            clashDeck: null, // 1.220 : les 8 cartes du Clash choisies par le joueur
             clash: null, // 1.193 : partie Clash 3-Terrains en cours
             arena: null, // 1.193 : run Arène Draft en cours
             arenaFreeDay: 0,
@@ -112,6 +123,17 @@ export function ensureTcg() {
     T.leagueClaimed = T.leagueClaimed || {};
     T.mastery = T.mastery && typeof T.mastery === 'object' ? T.mastery : {};
     if (!Number.isFinite(T.arenaFreeDay)) T.arenaFreeDay = 0;
+    if (Array.isArray(T.clashDeck)) T.clashDeck = cleanDeckIds(T.clashDeck, T.cards, 8);
+    if (!T.realDay) {
+        // les anciens repères comptaient en jours de ferme
+        T.realDay = true;
+        T.dailyDay = 0;
+        T.arenaFreeDay = 0;
+        T.dailyWins = null;
+        T.wonder = null;
+        T.trades = null;
+        T.tourney = null;
+    }
     dailyWinsBox(T);
     return T;
 }
@@ -121,11 +143,12 @@ export function tcgDailyWinsBox(T) {
 }
 
 function dailyWinsBox(T) {
-    const day = state.day || 1;
+    const day = tcgDay();
     if (!T.dailyWins || typeof T.dailyWins !== 'object' || T.dailyWins.day !== day) {
-        T.dailyWins = { day, ids: [], claimed: false };
+        T.dailyWins = { day, ids: [], lost: [], claimed: false };
     }
     if (!Array.isArray(T.dailyWins.ids)) T.dailyWins.ids = [];
+    if (!Array.isArray(T.dailyWins.lost)) T.dailyWins.lost = [];
     return T.dailyWins;
 }
 
@@ -145,20 +168,20 @@ export const tcgSeriesProgress = sid => {
 export const tcgDailyReady = () => {
     const T = state.tcg;
     if (!T) return true;
-    return (state.day || 1) > (T.dailyDay || 0);
+    return tcgDay() > (T.dailyDay || 0);
 };
 export const tcgDailyBeaten = oppId => {
     const T = state.tcg;
-    if (!T || !T.dailyWins || T.dailyWins.day !== (state.day || 1)) return false;
+    if (!T || !T.dailyWins || T.dailyWins.day !== tcgDay()) return false;
     return Array.isArray(T.dailyWins.ids) && T.dailyWins.ids.includes(oppId);
 };
 export const tcgDailyQuestProgress = () => {
     const T = state.tcg;
-    const day = state.day || 1;
+    const day = tcgDay();
     const box = T && T.dailyWins && T.dailyWins.day === day ? T.dailyWins : null;
     const have = box && Array.isArray(box.ids) ? box.ids.length : 0;
     const claimed = !!(box && box.claimed);
-    return { have, need: 3, claimed, ready: !claimed && have >= 3 };
+    return { have, need: TCG_QUEST.need, claimed, ready: !claimed && have >= TCG_QUEST.need };
 };
 export const tcgClaimableMilestones = () => {
     const T = state.tcg;
@@ -168,7 +191,7 @@ export const tcgClaimableMilestones = () => {
 };
 export const tcgWonderFreeReady = () => {
     const T = state.tcg;
-    const day = state.day || 1;
+    const day = tcgDay();
     if (!T || !T.wonder || T.wonder.day !== day) return true;
     return !T.wonder.freeUsed;
 };
@@ -207,23 +230,23 @@ export const tcgGivePacks = n => (ensureTcg().freePacks += n);
 export function tcgClaimDaily() {
     const T = ensureTcg();
     if (!tcgDailyReady()) return false;
-    T.dailyDay = state.day || 1;
-    T.freePacks++;
-    T.tokens += 30;
+    T.dailyDay = tcgDay();
+    T.freePacks += TCG_DAILY.packs;
+    T.tokens += TCG_DAILY.tokens;
     sfx('level');
-    toast('MeuhCG : +1 booster gratuit et +30 jetons offerts !', ['ui', 'meuhcg']);
+    toast(`MeuhCG : +${TCG_DAILY.packs} boosters gratuits et +${TCG_DAILY.tokens} jetons`, ['ui', 'meuhcg']);
     return true;
 }
 
 export function tcgClaimDailyQuest() {
     const T = ensureTcg();
     const box = dailyWinsBox(T);
-    if (box.claimed || box.ids.length < 3) return false;
+    if (box.claimed || box.ids.length < TCG_QUEST.need) return false;
     box.claimed = true;
-    T.tokens += 80;
-    T.freePacks++;
+    T.tokens += TCG_QUEST.tokens;
+    T.freePacks += TCG_QUEST.packs;
     sfx('level');
-    toast('Défi du jour MeuhCG : +80 jetons et +1 booster gratuit !', ['ui', 'tcgPack']);
+    toast(`Défi du jour MeuhCG : +${TCG_QUEST.tokens} jetons et +${TCG_QUEST.packs} boosters`, ['ui', 'tcgPack']);
     return true;
 }
 
@@ -397,7 +420,7 @@ export function tcgTearPack() {
     if (!T.lastPack || T.lastPack.torn) return false;
     T.lastPack.torn = true;
     sfx(T.lastPack.godPack ? 'tcgRare' : 'tcgTear');
-    if (T.lastPack.godPack) toast('GOD PACK ! 5 cartes Foil, Légendaires ou Secrètes !', ['ui', 'sparkle']);
+    if (T.lastPack.godPack) toast('Booster royal : 5 cartes Holo, Légendaires ou Secrètes !', ['ui', 'sparkle']);
     return true;
 }
 
@@ -445,7 +468,7 @@ export function tcgClosePack() {
 
 // ---- 1.177 : Pioche Miracle quotidienne (3 tables de villageois / campeurs, 1re gratuite/jour) ----
 function wonderBox(T) {
-    const day = state.day || 1;
+    const day = tcgDay();
     if (!T.wonder || T.wonder.day !== day || !Array.isArray(T.wonder.tables) || T.wonder.tables.length !== 3) {
         let seed = (day * 92821 + 1777) >>> 0;
         const rnd = () => {
@@ -559,10 +582,11 @@ export function tcgWonderPick(slotIdx) {
     }
     box.done[wp.tableIdx] = true;
     wp.pickedIdx = slotIdx;
+    tcgCheckSeriesRewards();
     wp.pickedEntry = { id: raw.id, variant: raw.variant || 'std', isNew, isNewVar };
     const rar = TCG_CARD_BY_ID[raw.id]?.rarity;
     sfx(rar === 'L' || rar === 'S' || raw.variant === 'gold' ? 'tcgRare' : rar === 'R' || rar === 'F' ? 'tcgWin' : 'tcgFlip');
-    toast(`Pioche Miracle : ${TCG_CARD_BY_ID[raw.id]?.name || raw.id}${isNew ? ' (NOUVELLE !)' : ''}`, ['ui', 'sparkle']);
+    toast(`Pioche Miracle : ${TCG_CARD_BY_ID[raw.id]?.name || raw.id}${isNew ? ', nouvelle carte' : ''}`, ['ui', 'sparkle']);
     return true;
 }
 
@@ -748,12 +772,12 @@ export function tcgToggleDeck(id) {
         return true;
     }
     if (T.deck.length >= 5) {
-        toast('Ton deck contient déjà 5 cartes : retire-en une d’abord.', ['ui', 'meuhcg']);
+        toast('Votre deck contient déjà 5 cartes : retirez-en une d’abord.', ['ui', 'meuhcg']);
         return false;
     }
     const nextCost = tcgDeckCost(T.deck) + tcgCardCost(id);
     if (nextCost > TCG_DECK_BUDGET) {
-        toast(`Budget du deck dépassé (${nextCost}/${TCG_DECK_BUDGET} étoiles max) : retire une carte coûteuse.`, ['ui', 'meuhcg']);
+        toast(`Budget du deck dépassé (${nextCost}/${TCG_DECK_BUDGET} étoiles max) : retirez une carte coûteuse.`, ['ui', 'meuhcg']);
         return false;
     }
     T.deck.push(id);
@@ -880,7 +904,7 @@ function nextRng(seed) {
 }
 
 function tradesBox(T) {
-    const day = state.day || 1;
+    const day = tcgDay();
     if (T.trades && typeof T.trades === 'object' && T.trades.day === day && Array.isArray(T.trades.offers) && T.trades.offers.length === 3) {
         return T.trades;
     }
@@ -965,6 +989,7 @@ export function tcgAcceptTrade(idx) {
         T.skin[offer.offerCardId] = offer.offerVariant;
     }
     offer.done = true;
+    tcgCheckSeriesRewards();
     if (T.deck.length < 5 && !T.deck.includes(c.id) && tcgDeckCost(T.deck) + tcgCardCost(c.id) <= TCG_DECK_BUDGET) {
         T.deck.push(c.id);
         syncActiveDeck(T);
@@ -1106,7 +1131,7 @@ export function tcgOpponents() {
                 id: 'fam_spouse',
                 cat: 'family',
                 name,
-                role: 'Ton conjoint',
+                role: 'Votre conjoint',
                 art: look,
                 diff: 3,
                 diffLabel: 'Difficile',
@@ -1166,7 +1191,7 @@ export function tcgOpponents() {
 
 // ---- Tournoi de la Vallée (3 matchs éliminatoires/jour + règles tournantes) ----
 function tourneyBox(T) {
-    const day = state.day || 1;
+    const day = tcgDay();
     if (
         T.tourney &&
         typeof T.tourney === 'object' &&
@@ -1357,7 +1382,7 @@ export function tcgStartDuel(oppId, tourneyOpt = null, extraOpt = null) {
     if (T.deck.length < 5) {
         tcgAutoDeck(budget);
         if (T.deck.length < 5) {
-            toast('Ouvre un booster pour obtenir 5 cartes avant de lancer un duel !', ['ui', 'meuhcg']);
+            toast('Ouvrez un booster pour obtenir 5 cartes avant de lancer un duel !', ['ui', 'meuhcg']);
             return false;
         }
     }
@@ -1756,7 +1781,7 @@ export function tcgCheckSeriesRewards() {
     Object.values(TCG_SERIES).forEach((s, idx) => {
         if (T.seriesDecos[s.id]) return;
         const p = tcgSeriesProgress(s.id);
-        if (p.total > 0 && p.owned >= p.total) {
+        if (p.total > 0 && p.have >= p.total) {
             const decoId = SERIES_DECOS[idx % SERIES_DECOS.length];
             T.seriesDecos[s.id] = decoId;
             if (DECOS[decoId]) {

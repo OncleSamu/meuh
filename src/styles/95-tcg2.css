@@ -1420,3 +1420,65 @@ html.dark .tc2-dcard {
     font-weight: 800;
     margin-bottom: 5px;
 }
+
+/* 1.220 : la partie seule à l'écran, la mise écrite, le deck de 8 cartes */
+.tc2-mode-tabs.two {
+    grid-template-columns: 1fr 1fr;
+}
+.tc2-stakes {
+    margin: -2px 0 0;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+.tc2-stakes .neg {
+    color: var(--red);
+}
+.tc2-bottom {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    margin: 0 -6px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+}
+.tc2-bottom .tc2-hand {
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+}
+.tcg-playing .tcg-tactics {
+    flex-wrap: wrap;
+}
+.tcg-playing .tcg-tactics .btn {
+    white-space: normal;
+}
+.tcg-playing .tc2-loc-rule {
+    font-size: 0.62rem;
+}
+.tc2-hcard-name {
+    font-size: 0.68rem;
+    text-align: center;
+}
+.tc2-hcard-ab {
+    font-size: 0.6rem;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+}
+.tc2-deck8 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+.tc2-deck8 .tcg-slot-empty {
+    min-height: 108px;
+}
+@media (max-height: 760px) {
+    .tcg-playing .tcg-bubble {
+        display: none;
+    }
+}

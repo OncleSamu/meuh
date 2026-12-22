@@ -7,6 +7,8 @@ import { state, newState, setState, fromSave } from '../../src/core/state.js';
 import { PRESTIGE_LVL } from '../../src/data/progress.js';
 import { TCG_CARDS, TCG_CARD_BY_ID, TCG_DECK_BUDGET, TCG_FAMILIES, TCG_RARITIES, TCG_SERIES, TCG_STATS, TCG_VILLAGER_DUELS } from '../../src/data/tcg.js';
 import { SPR } from '../../src/art/index.js';
+import { setClock } from '../../src/core/clock.js';
+import { TCG_DAILY, TCG_QUEST } from '../../src/data/tcg.js';
 import * as G from '../../src/systems/index.js';
 
 test('1.156 + 1.177 : les 370 cartes MeuhCG, les 18 villageois, les icônes SVG et la règle des 0 émoji', async () => {
@@ -58,7 +60,7 @@ test('1.155 : boosters, pity timer, recyclage, forge, paliers et isolation écon
     assert.equal(G.tcgDailyReady(), true);
     assert.equal(G.tcgClaimDaily(), true);
     assert.equal(G.tcgDailyReady(), false);
-    assert.equal(T.freePacks, 3);
+    assert.equal(T.freePacks, 2 + TCG_DAILY.packs);
 
     // Ouverture d'un booster gratuit + déchirement + révélation
     const pack = G.tcgOpenPack('vallee');
@@ -216,12 +218,12 @@ test('1.157 : équilibrage MeuhCG — budget 16 étoiles, anti-spam quotidien, D
     const tokBeforeQuest = T.tokens;
     const packsBeforeQuest = T.freePacks;
     assert.equal(G.tcgClaimDailyQuest(), true);
-    assert.equal(T.tokens, tokBeforeQuest + 80);
-    assert.equal(T.freePacks, packsBeforeQuest + 1);
+    assert.equal(T.tokens, tokBeforeQuest + TCG_QUEST.tokens);
+    assert.equal(T.freePacks, packsBeforeQuest + TCG_QUEST.packs);
     assert.equal(G.tcgClaimDailyQuest(), false, 'Défi du jour réclamable 1 seule fois par jour');
 
     // Jour suivant -> réinitialisation
-    state.day = (state.day || 1) + 1;
+    setClock(() => Date.now() + 86400e3);
     assert.equal(G.tcgDailyBeaten('v_theo'), false);
     assert.equal(G.tcgDailyQuestProgress().have, 0);
 
@@ -384,7 +386,8 @@ test('1.162 : 3 decks, Duos secrets, Manche ×2, Tournoi de la Vallée, Troc du 
     G.tcgEndDuel();
 
     // 3. Tournoi de la Vallée (3 victoires -> +120 jetons, +1 Coupe, +1 Booster Doré gratuit)
-    state.day = 2; // Jour 2 = règle 'light' (Coupe Poids Plume, budget 12★)
+    // la règle 'light' (Coupe Poids Plume, budget 12★) revient tous les 5 jours
+    for (let k = 0; k < 5 && G.tcgTourneyStatus().rule.id !== 'light'; k++) setClock(() => Date.now() + k * 86400e3);
     const stLight = G.tcgTourneyStatus();
     assert.equal(stLight.rule.id, 'light');
     assert.equal(stLight.rule.budget, 12);

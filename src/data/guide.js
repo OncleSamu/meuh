@@ -28,7 +28,7 @@ import { FAMILY } from './family.js';
 import { CAMPING } from './camping.js';
 import { MAX_LEVEL, HOUSE } from './progress.js';
 import { LEAGUES } from './commerce.js';
-import { TCG_CARDS, TCG_DECK_BUDGET, TCG_FAMILIES, TCG_RARITIES, TCG_SET_IDS, TCG_VILLAGER_DUELS } from './tcg.js';
+import { TCG_CARDS, TCG_DAILY, TCG_FAMILIES, TCG_QUEST, TCG_RARITIES, TCG_SET_IDS, TCG_VILLAGER_DUELS } from './tcg.js';
 
 // 1.36 : les niveaux cités dans les textes viennent des données (ils ne peuvent plus se démentir)
 const lv = id => (ITEMS[id] || ANIMALS[id] || MACHINES[id]).reqLvl;
@@ -2549,30 +2549,49 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'meuhcg'],
         lvl: 1,
         go: 'sheet:tcg',
-        intro: `${TCG_CARDS.length} cartes en ${TCG_SET_IDS.length} séries, Pioche Miracle, Météo de duel et Ligue. Le jeu de cartes ne touche pas à l’économie de la ferme.`,
+        intro: `${TCG_CARDS.length} cartes en ${TCG_SET_IDS.length} séries, trois façons de jouer et une Ligue. Le jeu de cartes ne touche pas à l’économie de la ferme.`,
         facts: [
             { icon: ['ui', 'tcgPack'], v: `${TCG_CARDS.length} cartes`, l: '10 séries + Doré' },
-            { icon: ['ui', 'star'], v: `${TCG_DECK_BUDGET} ★ max`, l: '5 cartes · 3 decks' },
-            { icon: ['ui', 'tcgDuel'], v: '5 manches', l: 'Météo & manche ×2' },
+            { icon: ['ui', 'tcgSnap'], v: 'Clash', l: '8 cartes · 3 terrains' },
+            { icon: ['ui', 'tcgDuel'], v: 'Classique', l: '5 cartes · 5 manches' },
             { icon: ['ui', 'trophy'], v: 'Ligue & Tournoi', l: '6 rangs · 3 matchs/j' },
         ],
         secs: [
             {
                 h: 'Bien débuter',
                 steps: [
-                    { icon: ['ui', 'tcgPack'], label: 'Boosters', sub: '1 gratuit / jour' },
-                    { icon: ['ui', 'meuhcg'], label: 'Deck', sub: '5 cartes ≤ 16★' },
-                    { icon: ['ui', 'tcgDuel'], label: 'Duels', sub: '5 manches' },
-                    { icon: ['ui', 'trophy'], label: 'Tournoi', sub: 'Booster Doré' },
+                    { icon: ['ui', 'tcgPack'], label: 'Boosters', sub: `${TCG_DAILY.packs} gratuits / jour` },
+                    { icon: ['ui', 'meuhcg'], label: 'Deck', sub: '8 cartes, ou Auto' },
+                    { icon: ['ui', 'tcgSnap'], label: 'Clash', sub: '4 tours' },
+                    { icon: ['ui', 'tcgArena'], label: 'Arène', sub: '1 entrée / jour' },
                 ],
                 b: [
                     'Accès : Menu › Collections › MeuhCG. Aucun lien avec vos pièces ou ressources de la ferme.',
-                    'Départ : 2 boosters gratuits + 120 jetons, puis 1 booster gratuit + 30 jetons chaque jour.',
+                    `Départ : 2 boosters gratuits et 120 jetons, puis ${TCG_DAILY.packs} boosters et ${TCG_DAILY.tokens} jetons chaque jour. Ici, un jour est un vrai jour : tout revient à minuit.`,
                     'Boosters : 5 cartes dont 1 Rare+ et 1 édition spéciale garanties ; Légendaire/Secrète garantie au plus tous les 10 boosters.',
+                    'Une série complète offre une décoration pour la ferme.',
                 ],
             },
             {
-                h: 'Les 6 pouvoirs de famille',
+                h: 'Le Clash',
+                b: [
+                    'Quatre tours et trois terrains. Il faut tenir deux terrains sur trois à la fin ; à égalité, la plus grande puissance totale gagne.',
+                    'Le rond bleu est l’énergie que coûte la carte, le rond orange sa puissance. Vous avez 2, 3, 4 puis 5 énergies.',
+                    'Chaque terrain a sa règle. Le premier se voit dès le début, les autres aux tours 2 et 3.',
+                    'Votre deck de 8 cartes se compose dans Mon Deck › Clash. Les places libres sont complétées avec vos meilleures cartes.',
+                    '« MEUH ! » double la mise : la victoire rapporte deux fois plus, mais la défaite coûte des jetons. Les montants sont écrits sous le bouton.',
+                    'Se coucher arrête la partie. C’est gratuit tant que vous n’avez pas doublé, sinon vous perdez la moitié de ce que coûterait la défaite. En Arène, cela compte comme une défaite.',
+                ],
+            },
+            {
+                h: 'L’Arène',
+                b: [
+                    'Une entrée offerte par jour. Vous choisissez 8 cartes, une par une, parmi trois proposées : votre collection ne compte pas.',
+                    'Chaque victoire améliore le coffre, jusqu’à cinq. Deux défaites arrêtent le parcours.',
+                ],
+            },
+            {
+                h: 'Duel classique : les 6 pouvoirs de famille',
                 tiles: Object.values(TCG_FAMILIES).map(f => ({
                     icon: f.icon,
                     title: f.name,
@@ -2582,15 +2601,15 @@ export const GUIDE_PAGES = [
                 t: 'Placer 2 cartes de la même famille dans votre deck active la synergie (+2). Certaines paires emblématiques déclenchent en plus un Duo secret (+1 ou +2).',
             },
             {
-                h: '3 Decks & budget de 16 étoiles',
+                h: 'Duel classique : 3 decks de 16 étoiles',
                 b: [
-                    '3 emplacements : préparez jusqu’à 3 decks (ex. classique 16★ et Poids Plume 12★) et basculez en 1 clic.',
+                    '3 emplacements : préparez jusqu’à 3 decks (par exemple un de 16★ et un de 12★ pour la Coupe Poids Plume).',
                     `Coût par rareté : Commune (${TCG_RARITIES.C.cost}★), Peu commune (${TCG_RARITIES.U.cost}★), Rare (${TCG_RARITIES.R.cost}★), Holo (${TCG_RARITIES.F.cost}★), Légendaire (${TCG_RARITIES.L.cost}★), Secrète (${TCG_RARITIES.S.cost}★).`,
                     'Bouton Auto : compose automatiquement le meilleur deck sous le budget en optimisant synergies et Duos.',
                 ],
             },
             {
-                h: 'Duels, Manche ×2 & coups tactiques',
+                h: 'Duel classique : les 5 manches',
                 b: [
                     `Adversaires : ${TCG_VILLAGER_DUELS.length} villageois, vos vrais campeurs/résidents, ainsi que votre conjoint et vos enfants.`,
                     'Manche Double (×2) : une manche parmi M2–M4 vaut 2 points (annoncée sur la frise dès le début).',
@@ -2603,16 +2622,16 @@ export const GUIDE_PAGES = [
                 b: [
                     'Tournoi de la Vallée : 3 matchs éliminatoires par jour sous 5 règles tournantes → +120 jetons, +1 Booster Doré gratuit et +1 Coupe.',
                     'Troc du jour (Classeur) : 3 villageois échangent chaque jour un doublon de même rareté contre une carte manquante ou une édition spéciale.',
-                    'Défi du jour : battre 3 adversaires différents = +80 jetons et +1 booster (1re victoire historique = +1 booster ; revanche même jour = 5 jetons).',
+                    `Défi du jour : battre 3 adversaires différents = +${TCG_QUEST.tokens} jetons et +${TCG_QUEST.packs} boosters. La toute première victoire contre quelqu’un donne aussi 1 booster ; le rejouer le même jour rapporte peu.`,
                     'Forge : recyclez vos doublons en poussière dorée pour forger vos cartes ou éditions spéciales manquantes.',
                 ],
             },
             {
-                h: 'Éditions spéciales & 5 Dos de cartes',
+                h: 'Éditions spéciales et dos de cartes',
                 b: [
-                    '4 éditions : Inversée (Reverse Holo), Croquis d’Odette (sépia), Full Art (plein cadre, par défaut sur Légendaires/Secrètes) et Or Gravé (24k).',
-                    'Zoom 3D : changez librement d’édition débloquée ou forgez-en une nouvelle.',
-                    'Dos de cartes : 5 dos exclusifs à débloquer via votre collection et vos coupes de tournoi (onglet Boosters).',
+                    '4 éditions : Inversée, Croquis, Pleine image (déjà celle des Légendaires et des Secrètes) et Or Gravé.',
+                    'Touchez une carte du Classeur pour changer d’édition ou en forger une.',
+                    'Dos de cartes : ils se débloquent avec votre collection et vos coupes de tournoi (onglet Boosters).',
                 ],
             },
         ],
