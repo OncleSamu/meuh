@@ -719,6 +719,9 @@ html.calm .giant-plot.fresh {
     border: 2.5px solid var(--ink);
     border-radius: 14px;
 }
+.gt-pic.wide {
+    width: 100%;
+}
 .gt-pic.cut {
     background: none;
     border: 0;

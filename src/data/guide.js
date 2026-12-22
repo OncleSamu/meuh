@@ -399,6 +399,7 @@ export const GUIDE_PAGES = [
                     'Sous le champ, touchez « Élever un Géant », puis choisissez le légume et une case labourée et vide. Laissez-lui de la place autour.',
                     'Les ronds : citrouille et potimarron au niveau 19, melon au 23, pastèque au 33 et butternut au 36. Les choux et feuilles : salade au niveau 19, chou au 21, brocoli au 22 et chou-fleur au 24.',
                     'Les racines : radis, carotte, betterave, oignon, pomme de terre, navet et panais au niveau 19, topinambour au 23. Elles poussent cachées : regardez leurs feuilles, leur poids se découvre à la coupe.',
+                    'Les longs : concombre, poireau, aubergine et courgette au niveau 19. Ils s’étendent en ligne, sur 2, 4 puis 6 cases, et on mesure leur longueur.',
                     'Le lendemain, trois fleurs s’ouvrent, avec chacune un tempérament. Gardez-en une : le Géant commence à grossir.',
                 ],
             },
@@ -407,15 +408,15 @@ export const GUIDE_PAGES = [
                 b: [
                     'Deux soins par jour suffisent, à huit heures d’écart au moins. Touchez le Géant et regardez son dessin : feuilles molles, feuilles jaunes, peau mate… Chaque signe a son bon geste, et un geste qui aggrave les choses.',
                     'Un signe compris se note dans le carnet du potager, page « Géants ». Ensuite, sa fiche vous dit ce qu’il a.',
-                    'La moyenne des soins décide du poids et du rang : argent à 70 % de bons soins, or à 85 %. Le platine demande 95 %, aucune cicatrice et le légume maîtrisé en or ; le diamant, tous les soins réussis et la maîtrise en platine.',
-                    'Nourrir un Géant rond qui grossit trop vite peut le fendre : il perd 15 % de son poids et garde une cicatrice. Les choux et feuilles ne se fendent jamais, mais les limaces viennent souvent. Sans soin pendant un jour, un Géant s’endort, mais il ne meurt jamais.',
+                    'La moyenne des soins décide du poids et du rang : argent à 70 % de bons soins, or à 85 %. Le platine demande 95 %, aucune cicatrice ni courbure et le légume maîtrisé en or ; le diamant, tous les soins réussis et la maîtrise en platine.',
+                    'Nourrir un Géant rond qui grossit trop vite peut le fendre : il perd 15 % de son poids et garde une cicatrice. Un long qui s’arrondit a besoin de paille : laissé au repos, il garde sa courbure. Les choux et feuilles ne se fendent jamais, mais les limaces viennent souvent. Sans soin pendant un jour, un Géant s’endort, mais il ne meurt jamais.',
                 ],
             },
             {
                 h: 'L’étendre',
                 b: [
                     'Quand il touche ses bords, choisissez de quel côté l’étendre. Les cases doivent être achetées, labourées, vides et sans décoration.',
-                    '4 cases dès le niveau 19, 6 au niveau 35, 9 au niveau 50 (sauf les racines) et, pour les ronds, 12 au niveau 70. Au-delà de 6 cases, il faut 70 % de bons soins.',
+                    '4 cases dès le niveau 19, 6 au niveau 35. Les ronds, les choux et les feuilles vont plus loin : 9 au niveau 50 et, pour les ronds, 12 au niveau 70. Au-delà de 6 cases, il faut 70 % de bons soins.',
                     'Le semoir, Théo, les plans et « Récolter » ne touchent jamais à ses cases.',
                 ],
             },
@@ -424,7 +425,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Il prend une seule place dans la grange. Touchez son légume au Marché pour le retrouver.',
                     'Un kilo donne une part, qui remplace un légume normal de son espèce dans toutes les recettes et garde son rang. Rien n’est pris sans votre accord : taillez le nombre de parts voulu.',
-                    'La grande tablée, une soupe, un gratin ou un pot-au-feu selon le légume, demande 100 parts et fait plaisir à tous les habitants, une fois par semaine. Entier, il peut aussi être vendu ou exposé devant la maison.',
+                    'La grande tablée, une soupe, un gratin, un pot-au-feu ou une ratatouille selon le légume, demande 100 parts et fait plaisir à tous les habitants, une fois par semaine. Entier, il peut aussi être vendu ou exposé devant la maison.',
                     'Il laisse une à trois graines : elles gardent son tempérament et pèsent parfois un peu plus, jusqu’à 10 %.',
                 ],
             },

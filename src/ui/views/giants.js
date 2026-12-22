@@ -15,6 +15,8 @@ import { renameBtn } from '../sheets/rename.js';
 
 const kg = n => `${fmt(Math.round(n))} kg`;
 const metres = n => `${n.toFixed(2).replace('.', ',')} m`;
+// un long se mesure, les autres se pèsent
+const size = x => (giantGroup(x.sp).straight ? metres(G.giantWidth(x.sp, x.kg)) : kg(x.kg));
 const pct = x => `${Math.round(x * 100)} %`;
 
 const isFem = sp => GIANT_SPECIES[sp].name.endsWith('e');
@@ -30,7 +32,9 @@ const byGroup = (list, html) =>
 
 // ---------------- le dessin ----------------
 const growArt = g => giantSvg({ sp: g.sp, w: g.w, h: g.h, age: G.artAge(g), fill: Math.round(G.giantFill(g) * 12) / 12, sign: G.giantSign(g) || '', scar: g.scar, tool: G.giantSign(g) ? '' : g.tool || '' });
-const cutArt = x => giantSvg({ sp: x.sp, w: x.w, h: x.h, age: x.age, scar: x.scar, rank: x.rank, cut: true, eaten: x.left < x.kg ? 1 - x.left / x.kg : 0 });
+// un long, une fois coupé, se pose en travers d'un carré
+const frame = x => (giantGroup(x.sp).straight ? { w: 2, h: 2, cells: x.w * x.h } : { w: x.w, h: x.h });
+const cutArt = x => giantSvg({ sp: x.sp, ...frame(x), age: x.age, scar: x.scar, rank: x.rank, cut: true, eaten: x.left < x.kg ? 1 - x.left / x.kg : 0 });
 const plantOf = g => (G.giantStage(g) === 'grow' ? growArt(g) : art('plant', `${g.sp}:${G.giantStage(g) === 'seed' ? 0 : 1}`) + (G.giantStage(g) === 'flowers' ? `<div class="gt-blooms">${giantFlowers(g.flowers)}</div>` : ''));
 
 // la place du Géant recouvre ses cases, d'un seul tenant
@@ -83,6 +87,12 @@ const roomFor4 = i => {
         [c - 1, r - 1],
     ].some(([x, y]) => x >= 0 && y >= 0 && x + 1 < COLS && [0, 1, COLS, COLS + 1].every(d => G.plotFree(y * COLS + x + d)));
 };
+// ou s'étendre en ligne sur quatre cases ?
+const roomInLine = i => {
+    const c = i % COLS,
+        r = Math.floor(i / COLS);
+    return [0, 1, 2, 3].some(d => (c - d >= 0 && c - d + 3 < COLS && [0, 1, 2, 3].every(k => G.plotFree(i - d + k))) || (r - d >= 0 && [0, 1, 2, 3].every(k => G.plotFree(i + (k - d) * COLS))));
+};
 defineSheet('giantNew', {
     title: 'Élever un Géant',
     render(o) {
@@ -98,7 +108,7 @@ defineSheet('giantNew', {
             .slice(0, shownRows() * COLS)
             .map((p, i) => {
                 const ok = G.plotFree(i),
-                    wide = ok && roomFor4(i);
+                    wide = ok && (giantGroup(o.sp).straight ? roomInLine(i) : roomFor4(i));
                 const inner = p.itemId ? ico(['item', p.itemId]) : p.deco ? ico(['ui', p.deco]) : '';
                 return ok
                     ? `<button class="gt-cell ok${wide ? ' wide' : ''}" data-act="giantSow" data-i="${i}" aria-label="Case ${i + 1}, ${wide ? 'avec de la place autour' : 'sans place autour'}"></button>`
@@ -191,7 +201,9 @@ defineSheet('giant', {
         if (!g) return `${empty('Aucun Géant sur le champ.')}${btn('En élever un', { act: 'open', data: { sheet: 'giantNew' }, wide: true, kind: 'green' })}`;
         G.growGiant(g);
         const stage = G.giantStage(g);
-        const pic = `<div class="gt-pic" style="aspect-ratio:${g.w}/${g.h};--gw:${g.w}">${stage === 'grow' ? growArt(g) : plantOf(g)}</div>`;
+        // un long se montre toujours couché : en colonne, il prendrait tout l'écran
+        const lie = giantGroup(g.sp).straight ? { ...g, w: Math.max(g.w, g.h), h: 1 } : g;
+        const pic = `<div class="gt-pic${lie.w > 3 ? ' wide' : ''}" style="aspect-ratio:${lie.w}/${lie.h};--gw:${lie.w}">${stage === 'grow' ? growArt(lie) : plantOf(g)}</div>`;
         if (stage === 'seed')
             return [
                 ['pic', pic],
@@ -220,10 +232,10 @@ defineSheet('giant', {
             ['pic', pic],
             [
                 'head',
-                `<div class="gt-head"><b class="gt-kg">${dug ? 'Sous terre' : kg(g.kg)}</b><span class="card-sub">Jour ${days} · ${T.name} · ${g.w * g.h} case${g.w * g.h > 1 ? 's' : ''}</span></div>
+                `<div class="gt-head"><b class="gt-kg">${dug ? 'Sous terre' : size(g)}</b><span class="card-sub">Jour ${days} · ${T.name} · ${g.w * g.h} case${g.w * g.h > 1 ? 's' : ''}</span></div>
                 ${dug ? '' : bar(G.giantFill(g), G.giantFill(g) >= GIANT.full ? 'full' : '')}
-                <p class="card-sub center">${asleep ? 'Il dort : il attend un soin pour recommencer à grossir.' : `${AGE[G.giantAge(g)]}${G.giantAge(g) === 'prime' && giantGroup(g.sp).sign.vite !== 0 ? ' : sa peau devient fragile' : ''}.`} ${dug ? `${leafSay(G.giantFill(g))} Son poids se découvre à la coupe.` : `Sa place lui permet ${kg(G.giantCap(g))}.`}</p>
-                <div class="chips-row gt-chips">${chip(`Bons soins : ${g.total ? pct(G.giantCare(g)) : 'aucun encore'}`)}${rank ? chip(`Coupé maintenant : ${GIANT_RANK_NAMES[rank]}`) : ''}${g.scar ? chip('Une cicatrice') : ''}${g.gen ? chip(`${esc(lineName(g.line))}, génération ${g.gen + 1}`) : ''}</div>`,
+                <p class="card-sub center">${asleep ? 'Il dort : il attend un soin pour recommencer à grossir.' : `${AGE[G.giantAge(g)]}${G.giantAge(g) === 'prime' && giantGroup(g.sp).sign.vite !== 0 ? ' : sa peau devient fragile' : ''}.`} ${dug ? `${leafSay(G.giantFill(g))} Son poids se découvre à la coupe.` : `Sa place lui permet ${size({ sp: g.sp, kg: G.giantCap(g) })}.`}</p>
+                <div class="chips-row gt-chips">${chip(`Bons soins : ${g.total ? pct(G.giantCare(g)) : 'aucun encore'}`)}${rank ? chip(`Coupé maintenant : ${GIANT_RANK_NAMES[rank]}`) : ''}${g.scar ? chip(giantGroup(g.sp).straight ? 'Une courbure' : 'Une cicatrice') : ''}${g.gen ? chip(`${esc(lineName(g.line))}, génération ${g.gen + 1}`) : ''}</div>`,
             ],
             ['care', careHtml(g)],
             ['merge', mergeHtml(g)],
@@ -253,10 +265,10 @@ defineSheet('giantCut', {
             feastable = x.left >= GIANT.feast && !G.giantFeastDone();
         const qty = [10, 50, x.left].filter((n, k, a) => n <= x.left && a.indexOf(n) === k);
         return [
-            ['pic', `<div class="gt-pic cut" style="aspect-ratio:${x.w}/${x.h};--gw:${x.w}">${cutArt(x)}</div>`],
+            ['pic', `<div class="gt-pic cut" style="aspect-ratio:${frame(x).w}/${frame(x).h};--gw:${frame(x).w}">${cutArt(x)}</div>`],
             [
                 'head',
-                `<div class="gt-head"><b class="gt-kg">${esc(G.giantName(x))}${renameBtn('giant', x.line, 'Nommer la lignée')}</b><span class="card-sub">${x.rank ? qStar(x.rank) : ''}${kg(x.kg)} · ${metres(G.giantWidth(x.sp, x.kg))} de large${x.scar ? ' · une cicatrice' : ''}</span></div>${o.dug ? `<p class="state-line">Sorti de terre : ${kg(x.kg)}.</p>` : ''}`,
+                `<div class="gt-head"><b class="gt-kg">${esc(G.giantName(x))}${renameBtn('giant', x.line, 'Nommer la lignée')}</b><span class="card-sub">${x.rank ? qStar(x.rank) : ''}${kg(x.kg)} · ${metres(G.giantWidth(x.sp, x.kg))} de ${giantGroup(x.sp).straight ? 'long' : 'large'}${x.scar ? (giantGroup(x.sp).straight ? ' · une courbure' : ' · une cicatrice') : ''}</span></div>${o.dug ? `<p class="state-line">Sorti de terre : ${kg(x.kg)}.</p>` : ''}`,
             ],
             [
                 'cook',
@@ -301,9 +313,9 @@ export function giantsTab() {
             `<div class="pick-grid gt-book">${l
                 .map(s => {
                     const b = B.best[s.id];
-                    return `<div class="pick-cell${b ? '' : ' gt-todo'}"><span class="gt-thumb">${giantSvg({ sp: s.id, cut: true, age: 2, rank: b ? b.rank : 0 })}</span><b>${ITEMS[s.id].name}</b><small>${b ? `${b.rank ? qStar(b.rank) : ''}${kg(b.kg)}` : 'À élever'}</small></div>`;
+                    return `<div class="pick-cell${b ? '' : ' gt-todo'}"><span class="gt-thumb">${giantSvg({ sp: s.id, cut: true, age: 2, rank: b ? b.rank : 0 })}</span><b>${ITEMS[s.id].name}</b><small>${b ? `${b.rank ? qStar(b.rank) : ''}${size({ sp: s.id, kg: b.kg })}` : 'À élever'}</small></div>`;
                 })
-                .join('')}</div><p class="card-sub center gt-rule">Record visé : ${kg(GIANT_GROUPS[k].goal)}.</p>`,
+                .join('')}</div><p class="card-sub center gt-rule">Record visé : ${size({ sp: l[0].id, kg: GIANT_GROUPS[k].goal })}.</p>`,
     );
     const known = Object.entries(GIANT_SIGNS).filter(([k]) => B.signs[k]),
         left = Object.keys(GIANT_SIGNS).length - known.length;
