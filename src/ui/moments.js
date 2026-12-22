@@ -142,11 +142,12 @@ const BUILD = {
         const grid = DAILY_REWARDS.map((r, k) => {
             const day = k + 1,
                 cls = day < d.streak ? 'done' : day === d.streak ? 'today' : '';
-            const extra = r.seeds ? `${r.seeds[1]}${ico(['seed', r.seeds[0]])}` : `${r.feed}${ico(['item', 'feed'])}`;
-            return `<div class="day ${cls}"><small>Jour ${day}</small><i class="day-gift">${art('ui', day < d.streak ? 'check' : 'yield')}</i><b>${fmt(G.dailyCoins(r))}${ico(['ui', 'coin'])}</b><b>+${extra}</b></div>`;
+            const x = G.dailyExtra(r, day - d.streak);
+            return `<div class="day ${cls}"><small>Jour ${day}</small><i class="day-gift">${art(...(day < d.streak ? ['ui', 'check'] : x.icon))}</i><b>${fmt(G.dailyCoins(r))}${ico(['ui', 'coin'])}</b><b>×${x.n}</b></div>`;
         }).join('');
+        const x = G.dailyExtra(DAILY_REWARDS[d.streak - 1]);
         return {
-            html: `${burst(['ui', 'yield'])}<h2>Cadeau du jour</h2><p>${d.streak > 1 ? `${d.streak} jours de suite, continuez demain pour un cadeau encore plus gros.` : 'Revenez chaque jour pour faire grimper les récompenses.'}</p><div class="daily">${grid}</div>`,
+            html: `${burst(['ui', 'yield'])}<h2>Cadeau du jour</h2><p>Aujourd’hui : ${fmt(G.dailyCoins(DAILY_REWARDS[d.streak - 1]))} pièces et ${x.name.toLowerCase().replace('meuhcg', 'MeuhCG')}${x.n > 1 ? ` ×${x.n}` : ''}. ${d.streak > 1 ? `${d.streak} jours de suite !` : 'Une autre surprise vous attend demain.'}</p><div class="daily">${grid}</div>`,
             ok: 'Récupérer',
             act: 'claimDaily',
         };

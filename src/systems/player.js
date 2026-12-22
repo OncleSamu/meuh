@@ -40,12 +40,14 @@ import { CHAMPI_LVL } from '../data/champi.js';
 import { APIARY } from '../data/apiary.js';
 import { DAILY_REWARDS, HOLIDAY_LVL } from '../data/world.js';
 import { levelGate, starGoalsReady, STAR_GOALS_XP } from './goals.js';
-import { LANE2_LVL, BALANCE, MAX_LEVEL, MAX_LEVEL_80, MAX_LEVEL_64, MAX_LEVEL_60, RENOWN_XP, ACH_REWARDS, MEDALS, CAP_REQ, MASTERY_LVL, HOUSE, FARMHAND, ALBUM_LEVELS } from '../data/progress.js';
+import { NIGHT_BATCH, LANE2_LVL, BALANCE, MAX_LEVEL, MAX_LEVEL_80, MAX_LEVEL_64, MAX_LEVEL_60, RENOWN_XP, ACH_REWARDS, MEDALS, CAP_REQ, MASTERY_LVL, HOUSE, FARMHAND, ALBUM_LEVELS } from '../data/progress.js';
 import { ACHIEVEMENTS, SKILLS } from '../data/meta.js';
 import { trackDayEarn, record } from './book.js';
 import { renownStar } from './mastery.js';
 import { addPhoto } from './style.js';
 import { tip } from './tips.js';
+import { isInSeason } from './world.js';
+import { tcgGivePacks } from './tcg.js';
 import { MAMIE_LVL } from './mamie.js';
 import { ensureQuests } from './orders.js';
 import { STALL_LEVELS } from './stall.js';
@@ -471,6 +473,7 @@ export function unlocksAt(lvl) {
     if (lvl === 65) addGo('sheet:house', ['villager', 'camille'], 'L’Équipe du Domaine : Camille, intendante des contrées (Maison › Équipe)');
     if (lvl === 3) addGo('sheet:metier', ['ui', 'star'], 'Votre métier : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu, Métiers)');
     if (lvl === LANE2_LVL) addGo('machines/workshop', ['machine', 'mill'], 'Le deuxième poste : une machine fait deux lots à la fois (fiche de la machine)');
+    if (lvl === NIGHT_BATCH.lvl) addGo('machines/workshop', ['ui', 'lantern'], 'La fournée de nuit : une recette en grande quantité, prête à votre retour (Atelier | Production)');
     if (lvl === WORKS_LVL) addGo('village/village', ['ui', 'house'], `Les dépendances du domaine : ${WORK_IDS.length} bâtiments d’apparat, trois niveaux chacun (Village › Domaine)`);
     Object.entries(APIARY).forEach(([k, a]) => a && a.lvl === lvl && a.name && addGo(`farm/island#${k === 'island' ? 'isle' : k}-grove`, ['ui', a.icon], `${a.name} : des ruches qui ne butinent que leur contrée`));
     if (lvl === DOMWINE_LVL)
@@ -651,7 +654,37 @@ export function buyUpgrade(id, at) {
 }
 
 // ---------------- cadeau du jour ----------------
-export const dailyCoins = r => Math.round((r.coins * (1 + state.level * 0.15)) / 10) * 10;
+// 1.219 : la somme suit mieux le niveau (au 16, 170 pièces ne valaient plus le détour)
+export const dailyCoins = r => Math.round((r.coins * (1 + state.level * 0.15 + (state.level - 1) ** 2 * 0.02)) / 10) * 10;
+// la surprise du jour, avec les pièces : { icon, n, name, give }
+export function dailyExtra(r, ahead = 0) {
+    const item = (id, n) => ({ icon: ['item', id], n, name: `${ITEMS[id].name}`, give: () => (state.inventory[id] = (state.inventory[id] || 0) + n) });
+    const seed = (id, n) => ({ icon: ['seed', id], n, name: ITEMS[id].seedName, give: () => (state.seeds[id] = (state.seeds[id] || 0) + n) });
+    const feed = item('feed', 5 + 5 * Math.min(5, Math.floor(state.level / 10)));
+    if (r.gift === 'season') {
+        // la plus belle culture du champ qui pousse en ce moment
+        const best = Object.values(ITEMS)
+            .filter(d => d.type === 'crop' && !d.exotic && !d.ghOnly && !d.island && !d.oasis && !d.nord && !d.asie && !d.needProject && lvOk(d))
+            .filter(d => isInSeason(d.id))
+            .sort((a, b) => b.reqLvl - a.reqLvl)[0];
+        return seed(best ? best.id : 'wheat', 8);
+    }
+    if (r.gift === 'rare') return seed('saffron', 5);
+    if (r.gift === 'cards') return { icon: ['ui', 'meuhcg'], n: r.n, name: r.n > 1 ? 'Paquets de cartes MeuhCG' : 'Paquet de cartes MeuhCG', give: () => tcgGivePacks(r.n) };
+    if (r.gift === 'graft' && state.level >= ORCHARD.lvl) {
+        const week = Math.floor((today().getTime() / 86400000 + ahead) / 7);
+        return item(['graftGold', 'graftDouble', 'graftGold', 'graftDouble', 'graftEternal'][week % 5], 1);
+    }
+    if (r.gift === 'deco') {
+        // une décoration du magasin, celle que la ferme a le moins
+        const n = id => state.grid.filter(p => p.deco === id).length + (state.decorInv[id] || 0);
+        const d = Object.values(DECOS)
+            .filter(x => x.cost > 0 && state.level >= x.reqLvl)
+            .sort((a, b) => n(a.id) - n(b.id) || b.reqLvl - a.reqLvl || b.cost - a.cost)[0];
+        return { icon: ['ui', d.id], n: 1, name: d.name, give: () => (state.decorInv[d.id] = (state.decorInv[d.id] || 0) + 1) };
+    }
+    return feed;
+}
 
 // le cadeau du jour s'il n'a pas encore été ouvert : { today, streak }
 export function dailyDue() {
@@ -669,8 +702,9 @@ export function claimDaily(at) {
     if (!d) return false;
     const r = DAILY_REWARDS[d.streak - 1];
     earn(dailyCoins(r), at);
-    if (r.feed) state.inventory.feed += r.feed;
-    if (r.seeds) state.seeds[r.seeds[0]] += r.seeds[1];
+    const x = dailyExtra(r);
+    x.give();
+    toast(`Cadeau du jour : ${x.name}${x.n > 1 ? ` ×${x.n}` : ''}`, x.icon);
     state.daily = { last: d.today, streak: d.streak };
     record('streak', d.streak);
     sfx('level');

@@ -135,6 +135,7 @@ export const GUIDE_PAGES = [
                     'Actif sans vous : cultures arrosées, bêtes nourries, machines, plan de production, cave, visiteurs et ouvriers.',
                     'En pause : seuls les imprévus (corbeaux, pucerons, bête malade) attendent votre retour.',
                     'Écran « Bon retour » : résume tout ce qui a avancé pendant votre absence.',
+                    'Verger : pendant votre absence, les arbres donnent leurs fruits sans vieillir.',
                 ],
             },
         ],
@@ -1146,6 +1147,13 @@ export const GUIDE_PAGES = [
                     'Appui long : remplit d’un coup toute la file d’attente d’une recette.',
                     '2e poste (niv. 15) : débloque 2 lots en parallèle sur une machine ; le bouton « Boucle » relance la dernière recette.',
                     'Programmes : en haut de l’atelier, mémorise 3 configurations de files à relancer en 1 geste.',
+                ],
+            },
+            {
+                h: 'La fournée de nuit (niv. 10)',
+                b: [
+                    'En haut de l’atelier : choisissez 4 h ou 8 h et une recette. Elle cuit à part, même jeu fermé, et vos machines restent libres.',
+                    'Jusqu’à 12 lots d’un coup, avec un lot offert tous les 4 lots. Les ingrédients sont pris au lancement.',
                 ],
             },
             {

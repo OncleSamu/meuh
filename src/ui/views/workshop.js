@@ -1,5 +1,5 @@
 // Atelier | Machines : chaque machine en vignette, et son tiroir de recettes.
-import { searchBox, queryOf, matchQ } from '../pager.js';
+import { searchBox, queryOf, matchQ, page } from '../pager.js';
 import { planCard } from '../sheets/plan.js';
 import { state } from '../../core/state.js';
 import { fmt, formatDuration } from '../../core/format.js';
@@ -9,10 +9,11 @@ import { QUALITY } from '../../data/farm.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, byId, esc } from '../dom.js';
 import { ico, artImg, qStar } from '../icons.js';
-import { btn, bar, empty, toggle, tip15 } from '../kit.js';
+import { btn, bar, empty, toggle, tip15, card, timer } from '../kit.js';
+import { NIGHT_BATCH } from '../../data/progress.js';
 import { defineView, defineLive, defineLiveText, ui, refresh } from '../app.js';
 import { longPress } from '../longpress.js';
-import { defineSheet, openSheet } from '../sheets.js';
+import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { pinBar } from './common.js';
 import { now } from '../../core/clock.js';
 import { bldRow } from '../sheets/upgrades.js';
@@ -139,12 +140,56 @@ function machineFilter(wanted) {
     return `<div class="chips-row mfilter">${statusChips}</div>${catChips}`;
 }
 
+// 1.219 : la fournée de nuit, une carte sous les outils
+function nightCard() {
+    if (!G.nbOpen() || !G.nbRecipes().length) return '';
+    const b = state.nbatch;
+    if (!b)
+        return card({
+            icon: ['ui', 'lantern'],
+            title: 'Fournée de nuit',
+            sub: 'Une grande quantité, prête à votre retour',
+            side: btn('Préparer', { act: 'open', data: { sheet: 'night' }, size: 'sm' }),
+        });
+    return card({
+        icon: ['item', b.id],
+        title: 'Fournée de nuit',
+        sub: `${ITEMS[b.id].name} · ${b.n + G.nbExtra(b.n)} lots${G.nbReady() ? '' : ` · ${timer(b.until)}`}`,
+        side: G.nbReady() ? btn('Récupérer', { act: 'nbCollect', kind: 'gold', size: 'sm' }) : '',
+    });
+}
+
+// 1.219 : la première ouverture montre d'abord les machines visibles, puis les autres juste après
+const FIRST_TILES = 12;
+let allShown = false;
+function showRest() {
+    if (allShown || showRest.t) return;
+    showRest.t = setTimeout(() => {
+        allShown = true;
+        refresh();
+    }, 80);
+}
+// les dessins des machines se préparent un par un quand le téléphone ne fait rien
+function warmMachines() {
+    if (typeof requestIdleCallback !== 'function') return;
+    const todo = [...new Set(state.machines.filter(isProdMachine).map(m => m.type))];
+    const step = () => {
+        const type = todo.shift();
+        if (!type) return;
+        artImg('machine', type);
+        requestIdleCallback(step);
+    };
+    setTimeout(() => requestIdleCallback(step), 1500);
+}
+
 function renderWorkshop(el) {
     const prod = state.machines.filter(isProdMachine);
     const any = prod.some(m => G.outCount(m) > 0);
     const restN = G.restartableCount();
     const wanted = G.wantedCounts();
     const list = machineList(wanted);
+    const tiles = allShown ? list : list.slice(0, FIRST_TILES);
+    if (tiles.length < list.length) showRest();
     blocks(el, [
         [
             'top',
@@ -159,12 +204,13 @@ function renderWorkshop(el) {
                   ? `<div class="ws-tools">${btn('Plan de production', { act: 'open', data: { sheet: 'plan' }, size: 'sm', icon: ['ui', 'loop'] })}${btn('Programmes', { act: 'open', data: { sheet: 'presets' }, size: 'sm' })}</div>`
                   : '',
         ],
+        ['night', nightCard()],
         ['pin', pinBar()],
         ['wsearch', prod.length >= 12 ? searchBox('workshop', 'Chercher un atelier ou une recette…') : ''],
         [
             'grid',
             prod.length
-                ? `${machineFilter(wanted)}${list.length ? `<div class="mgrid">${list.map(([m, i]) => tile(m, i, wanted)).join('')}</div>` : empty('Aucun atelier ne correspond à ce filtre.')}`
+                ? `${machineFilter(wanted)}${list.length ? `<div class="mgrid">${tiles.map(([m, i]) => tile(m, i, wanted)).join('')}</div>` : empty('Aucun atelier ne correspond à ce filtre.')}`
                 : empty('Aucune machine pour le moment. Le moulin s’achète au marché dès le niveau 3.'),
         ],
         ['hint', tip15('Touchez l’étoile d’une machine pour l’épingler en favori. Dans son tiroir, choisissez ×1, ×3 ou Max pour remplir la file d’un geste.')],
@@ -374,7 +420,48 @@ defineSheet('presets', {
     },
 });
 
+// 1.219 : choisir la durée, puis la recette ; un appui la lance
+defineSheet('night', {
+    title: `${ico(['ui', 'lantern'])}Fournée de nuit`,
+    render() {
+        if (state.nbatch) return '<p class="card-sub">Une fournée est déjà en cours. Vous la retrouverez en haut de l’atelier.</p>';
+        const k = ui.sel.nbLen === undefined ? 1 : +ui.sel.nbLen;
+        const L = NIGHT_BATCH.lengths;
+        const wanted = G.wantedCounts();
+        const q = queryOf('night');
+        const all = G.nbRecipes();
+        const list = all
+            .map(r => ({ r, n: G.nbMax(r.id, k) }))
+            .filter(x => x.n > 0 && matchQ(q, ITEMS[x.r.id].name))
+            .sort((a, b) => (wanted.has(b.r.id) ? 1 : 0) - (wanted.has(a.r.id) ? 1 : 0) || b.n - a.n || b.r.lvl - a.r.lvl);
+        const p = page('night', list, 12, { foot: true });
+        const rows = p.items
+            .map(({ r, n }) => {
+                const extra = G.nbExtra(n);
+                return card({
+                    icon: ['item', r.id],
+                    title: ITEMS[r.id].name,
+                    sub: `${n} lot${n > 1 ? 's' : ''}${extra ? `, plus ${extra} offert${extra > 1 ? 's' : ''}` : ''}${wanted.has(r.id) ? ' · demandé' : ''}<br>${Object.entries(r.ing)
+                        .map(([x, m]) => `${ico(['item', x])}${m * n}`)
+                        .join(' ')}`,
+                    side: btn('Lancer', { act: 'nbStart', data: { id: r.id, k }, kind: 'green', size: 'sm' }),
+                });
+            })
+            .join('');
+        return [
+            ['txt', `<p class="card-sub">Les ingrédients partent tout de suite et vos machines restent libres. Un lot est offert tous les ${NIGHT_BATCH.extraEvery} lots.</p>`],
+            [
+                'len',
+                `<div class="chips-row">${L.map((d, i) => `<button class="pick-chip${i === k ? ' on' : ''}" data-act="nbLen" data-k="${i}">${d.hours} h · ${d.lots} lots au plus</button>`).join('')}</div>`,
+            ],
+            ['search', all.length > 12 ? searchBox('night', 'Chercher une recette') : ''],
+            ['list', rows ? rows + p.more : empty(q ? 'Aucune recette faisable ne correspond.' : 'Il manque des ingrédients : récoltez ou ramassez d’abord de quoi remplir le four.')],
+        ];
+    },
+});
+
 export function setupWorkshop() {
+    warmMachines();
     // 1.136 : rester appuyé sur une recette remplit toute la file
     longPress(byId('sheets'), '.rtile.ok[data-act="queue"]', el => {
         if (G.fillQueue(+el.dataset.i, el.dataset.id, el)) refresh();
@@ -391,6 +478,11 @@ export function setupWorkshop() {
             if (G.recipeUnlocked(d.id) && !G.canCook(d.id)) return openSheet('needs', { id: d.id });
             return G.queueBatch(+d.i, d.id, +(ui.sel.mBatch || 1), el);
         },
+        nbLen: (el, d) => (ui.sel.nbLen = +d.k),
+        nbStart: (el, d) => {
+            if (G.nbStart(d.id, +d.k)) closeSheet('night');
+        },
+        nbCollect: el => G.nbCollect(el),
         presetSave: (el, d) => G.savePreset(+d.k),
         presetRun: (el, d) => G.runPreset(+d.k, el),
         presetDrop: (el, d) => G.dropPreset(+d.k),

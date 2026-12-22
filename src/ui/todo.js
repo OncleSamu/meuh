@@ -132,6 +132,7 @@ export function todoList() {
         `${done.length} machine${s(done.length)} prête${s(done.length)}`,
         done.length,
     );
+    if (G.nbReady()) add('machines/workshop', ['ui', 'lantern'], 'Fournée de nuit prête', 1);
     const idle = state.machines.filter(m => !G.machineBusy(m) && G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && G.canCook(r.id))).length;
     if (idle) push('machines/workshop', ['machine', 'mill'], `${idle} machine${s(idle)} à l’arrêt`, 0, { cat: 'craft' });
     // 1.43 : des clients attendent au comptoir

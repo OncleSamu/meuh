@@ -208,35 +208,15 @@ export const HOLIDAYS = {
     },
 };
 
+// 1.219 : des pièces et une surprise ; le contenu exact est choisi par dailyExtra() (player.js)
 export const DAILY_REWARDS = [
-    {
-        coins: 50,
-        feed: 5,
-    },
-    {
-        coins: 100,
-        feed: 5,
-    },
-    {
-        coins: 150,
-        seeds: ['carrot', 5],
-    },
-    {
-        coins: 250,
-        feed: 10,
-    },
-    {
-        coins: 400,
-        seeds: ['tomato', 5],
-    },
-    {
-        coins: 600,
-        feed: 15,
-    },
-    {
-        coins: 1000,
-        seeds: ['apple', 1],
-    },
+    { coins: 50, gift: 'feed' },
+    { coins: 100, gift: 'cards', n: 1 },
+    { coins: 150, gift: 'season' },
+    { coins: 250, gift: 'rare' },
+    { coins: 400, gift: 'cards', n: 2 },
+    { coins: 600, gift: 'graft' },
+    { coins: 1000, gift: 'deco' },
 ];
 
 export const WEEK_MS = 604800000;

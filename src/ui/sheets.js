@@ -47,8 +47,7 @@ export function openSheet(name, opts = {}) {
     const off = grip(el);
     stack.push({ name, opts, el, off });
     if (def.open) def.open(opts);
-    if (replace) history.replaceState({ sheet: name }, '');
-    else history.pushState({ sheet: name }, '');
+    syncHistory();
     if (replace) el.classList.add('in', 'swap');
     else requestAnimationFrame(() => el.classList.add('in'));
     render();
@@ -72,12 +71,22 @@ export function closeSheet(name) {
     const [s] = stack.splice(k, 1);
     dismissSheetEntry(s);
     if (stack.length) render();
-    if (history.state && history.state.sheet) {
-        skipPop++;
-        history.back();
+    syncHistory();
+}
+
+// ---------------- le bouton retour du téléphone ----------------
+// Une page d'historique par tiroir ouvert. history.go() répond plus tard : on compte nos pages au lieu de lire history.state,
+// et on attend sa réponse avant tout autre mouvement (1.219 : « Y aller » pouvait reculer une fois de trop et quitter le jeu).
+let depth = 0, // nos pages en place
+    moving = false;
+function syncHistory() {
+    if (moving) return;
+    while (depth < stack.length) history.pushState({ sheet: ++depth }, '');
+    if (depth > stack.length) {
+        moving = true;
+        history.go(stack.length - depth);
     }
 }
-let skipPop = 0;
 
 export const closeAll = () => {
     while (stack.length) closeSheet();
@@ -157,15 +166,16 @@ function grip(wrap) {
 
 export function setupSheets() {
     // le bouton retour du téléphone ferme le tiroir du dessus
-    window.addEventListener('popstate', () => {
-        if (skipPop) {
-            skipPop--;
-            return;
+    // après un rechargement, la page en cours redevient la base
+    if (history.state && history.state.sheet) history.replaceState(null, '');
+    window.addEventListener('popstate', e => {
+        depth = (e.state && e.state.sheet) || 0;
+        if (moving) {
+            moving = false;
+            return syncHistory();
         }
-        if (stack.length) {
-            const [s] = stack.splice(stack.length - 1, 1);
-            dismissSheetEntry(s);
-            if (stack.length) render();
-        }
+        while (stack.length > depth) dismissSheetEntry(stack.pop());
+        if (stack.length) render();
+        syncHistory();
     });
 }

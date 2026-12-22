@@ -503,6 +503,9 @@ export function fellDeadTrees(at, z = 'farm') {
 
 // ---------------- le temps qui passe ----------------
 // avance un arbre de dt secondes ; renvoie le nombre de fruits tombés (et de fruits pourris)
+// 1.219 : pendant l'absence du joueur, les arbres donnent leurs fruits sans vieillir (offlineProgress)
+let resting = false;
+export const restTrees = v => (resting = v);
 export function advanceTree(t, dt) {
     let fell = 0,
         rot = 0;
@@ -543,8 +546,8 @@ export function advanceTree(t, dt) {
         }
         dt -= need;
         t.prog = 0;
-        t.drops++;
         t.mat = matOf(t) + 1;
+        if (!resting) t.drops++;
         const g = graftOf(t);
         t.ground = Math.min(
             groundMax(),
