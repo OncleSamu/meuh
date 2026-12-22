@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.246",
+  "title": "Les fermes du jour",
+  "date": "22 décembre 2026",
+  "items": [
+   "Ferme d’un jour : un nouvel onglet Aujourd’hui propose chaque jour une courte, une moyenne et une longue, et chaque semaine une grande de 3 ou 7 jours. Tout le monde a les mêmes.",
+   "La première médaille de chacune donne un cadeau à votre vraie ferme : de 2 à 12 matériaux rares, et une décoration pour la grande.",
+   "Cinq durées de plus : 4, 8 et 24 heures, 3 et 7 jours. Elles avancent jeu fermé et se jouent en quelques visites, avec plusieurs événements.",
+   "Sur 3 et 7 jours, une contrainte de plus change chaque jour.",
+   "Une courte, une longue et une grande peuvent tourner en même temps. Celles qui se finissent sont annoncées dans À faire.",
+   "Restez appuyé sur une recette pour remplir toute la file."
+  ]
+ },
+ {
   "v": "1.245",
   "title": "La ferme d’un jour",
   "date": "22 décembre 2026",

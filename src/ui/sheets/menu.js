@@ -82,6 +82,7 @@ defineSheet('menu', {
         // 1.73 : une grille de tuiles en trois groupes, qui tient sur un écran
         const tile = (name, sheet, icon, n = 0, sub = '') =>
             `<button class="menu-tile${n ? ' hot' : ''}" data-act="open" data-sheet="${sheet}" aria-label="${name}">${ico(icon, 'ico big')}<b>${name}</b>${sub ? `<small>${sub}</small>` : ''}${n ? dot(n) : ''}</button>`;
+        const jourSub = G.jourSub();
         const group = (title, tiles) => {
             const t = tiles.filter(Boolean);
             return t.length ? `<h4 class="mgroup">${title}</h4><div class="menu-tiles">${t.join('')}</div>` : '';
@@ -102,7 +103,7 @@ defineSheet('menu', {
             ]) +
             group('Collections', [
                 tile('MeuhCG', 'tcg', ['ui', 'meuhcg'], G.tcgBadge(), G.tcgSub()),
-                tile('Ferme d’un jour', 'jour', ['ui', 'jour'], 0, G.jourSub() || `<span data-live-t="jourLeft">${formatDuration(G.jourLeftNow())}</span>`),
+                tile('Ferme d’un jour', 'jour', ['ui', 'jour'], G.jourEnded().length, jourSub.text || `<span data-live-t="jourLeft:${jourSub.slot}">${formatDuration(G.jourLeftNow(jourSub.slot))}</span>`),
                 tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
                 tile('Livre de la ferme', 'book', ['ui', 'book'], book),
                 carnetsOpen() ? tile('Carnets', 'carnets', ['ui', 'cpCarnet'], carnetsReady()) : '',

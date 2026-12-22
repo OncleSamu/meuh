@@ -1,12 +1,15 @@
 // La ferme d'un jour : le code, la ferme qu'il décrit, les mariages impossibles et le robot qui la joue avant vous.
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
-import { pluralFr } from '../core/format.js';
+import { dateKey, pluralFr } from '../core/format.js';
+import { today } from '../core/clock.js';
+import { weekKey } from './events.js';
 import {
     JOUR,
     JOUR_BEASTS,
     JOUR_BOOSTS,
     JOUR_CROPS,
+    JOUR_DAILY,
     JOUR_DURATIONS,
     JOUR_EVENTS,
     JOUR_GOALS,
@@ -274,6 +277,16 @@ export function jourCfg(f, code = jourEncode(f)) {
         ],
         3,
     );
+    // les longues durées tirent tout ceci à la fin : les codes des courtes ne changent pas
+    if (D.events) {
+        const part = D.sec / D.events;
+        cfg.events = draw(rnd, E, D.events).map((e, k) => ({ id: e.id, at: Math.round(part * (k + 0.2 + rnd() * 0.55)) }));
+        [cfg.event, cfg.eventAt] = [cfg.events[0].id, cfg.events[0].at];
+    }
+    if (D.days) {
+        const ok = JOUR_DAILY.filter(id => !rules.includes(id) && !jourWhyNot({ ...cfg, rules: [...rules, id] }));
+        cfg.daily = draw(rnd, ok, D.days);
+    }
     return cfg;
 }
 // blé, farine, pain : du produit fini à sa matière première, par l'ingrédient le plus travaillé
@@ -300,12 +313,14 @@ export function jourWhyNot(cfg) {
         D = JOUR_DURATIONS.find(d => d.id === cfg.dur),
         n = cfg.need,
         has = id => cfg.rules.includes(id);
+    if (cfg.daily && cfg.daily.length < 2) return 'pas assez de contraintes pour changer chaque jour';
     if (new Set(cfg.rules).size !== cfg.rules.length) return 'la même contrainte deux fois';
     if (cfg.list.some(id => !id || !fits(id, T, D))) return 'un produit impossible sur ce terrain';
     if (cfg.goal === 'chain' && cfg.list.length < 3) return 'une suite trop courte';
     if (['basket', 'two'].includes(cfg.goal) && cfg.list.length < { basket: 3, two: 2 }[cfg.goal]) return 'pas assez de produits';
     if (cfg.goal === 'orders' && cfg.list.length < 4) return 'pas assez de produits';
     if (cfg.goal === 'bingo' && new Set(cfg.list).size < 9) return 'pas assez de produits';
+    if (cfg.goal === 'bingo' && D.sec > 14400) return 'une grille trop vite remplie';
     if (cfg.goal === 'variety' && !T.plots) return 'un verger ne donne que quatre fruits';
     if (T.plots && cfg.crops.length < 4) return 'trop peu de cultures dans cette saison';
     // du temps pour en faire : la moitié des lots d'une machine au plus
@@ -352,11 +367,13 @@ export function jourRobot(cfg, wide = 2) {
     const R = newJour(cfg);
     R.wide = wide;
     const D = JOUR_DURATIONS.find(d => d.id === cfg.dur);
-    const turn = Math.max(3, Math.round(D.sec / 100));
+    // les longues durées se jouent en quelques visites : le robot ne reste pas devant l'écran
+    const step = D.step || 1,
+        turn = D.turns ? Math.round(D.sec / D.turns / step) * step : Math.max(3, Math.round(D.sec / 100));
     const reach = [...jourReach(R)];
     while (!R.done) {
         if (R.t % turn === 0) robotTurn(R, reach);
-        jourStep(R);
+        jourStep(R, step);
     }
     return { score: jourScore(R), at: R.doneAt, R };
 }
@@ -452,7 +469,8 @@ function robotTurn(R, reach) {
         const k = R.machs.findIndex(m => m.type === JOUR_SOURCE[id].machine);
         if (k < 0) continue;
         const enough = (w[id] ? 1e9 : ask[id] * 3) - (R.stock[id] || 0);
-        for (let n = 0; n < Math.min(4, enough) && cooks < 8 && R.machs[k].q.length < jourSlots(R) && jourCanCook(R, id); n++, cooks++)
+        const most = D(R).turns ? jourSlots(R) : 4;
+        for (let n = 0; n < Math.min(most, enough) && cooks < most * 2 && R.machs[k].q.length < jourSlots(R) && jourCanCook(R, id); n++, cooks++)
             if (!jourCook(R, k, id)) break;
     }
     // vendre le surplus
@@ -560,6 +578,20 @@ export function jourPrepare(cfg) {
     const score = Math.max(...ways.map(n => jourRobot(cfg, n).score));
     return score < LEAST[cfg.goal] ? 0 : score;
 }
+// ---------------- les fermes du jour et de la semaine ----------------
+// tirées de la date : les mêmes pour tout le monde
+const drawn = {};
+export const jourTodayKey = kind => `${kind}:${kind === 'week' ? weekKey() : dateKey(today())}`;
+export function jourToday(kind) {
+    const key = jourTodayKey(kind);
+    if (drawn[key]) return drawn[key];
+    let h = 5381;
+    for (const ch of key) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+    const rnd = jourRng(h),
+        dur = pick(rnd, JOUR.today.find(x => x.id === kind).durs);
+    const x = jourRandom(dur, 1 + Math.floor(rnd() * 3), rnd);
+    return (drawn[key] = { ...x, day: key });
+}
 export function jourFromCode(text) {
     const { f, why } = jourDecode(text);
     if (!f) return { why };
@@ -599,7 +631,7 @@ export function jourGoalText(cfg) {
         case 'most':
             return 'Chaque pièce sortie de votre ferme compte, même vendue ensuite.';
         case 'basket':
-            return `Un panier : ${cfg.list.map((id, k) => `${cfg.qty[k]} ${cfg.qty[k] > 1 ? counted(id) : low(ITEMS[id].name)}`).join(', ')}.`;
+            return `Un panier : ${cfg.list.map((id, k) => `${low(ITEMS[id].name)} ×${cfg.qty[k]}`).join(', ')}.`;
         case 'two':
             return 'Seul le plus petit des deux totaux compte : il faut équilibrer.';
         case 'race':

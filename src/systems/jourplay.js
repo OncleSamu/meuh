@@ -1,13 +1,19 @@
 // La ferme d'un jour : la partie en cours, gardée à part de la vraie sauvegarde, et le carnet des médailles.
 import { state, getStore } from '../core/state.js';
 import { now } from '../core/clock.js';
+import { RARE } from '../data/commerce.js';
+import { ITEMS } from '../data/items.js';
 import { JOUR, JOUR_DURATIONS } from '../data/jour.js';
 import { jourLeft, jourMedal, jourScore, jourStep, newJour } from './jour.js';
-import { jourTitle } from './jourgen.js';
+import { jourTitle, jourToday } from './jourgen.js';
+import { dailyExtra } from './player.js';
 
-const KEY = 'meuhJour';
-let play = null, // { R, robot, code, at, saved }
-    read = false;
+// une courte, une longue et une grande peuvent tourner ensemble, chacune sous sa clé
+const KEYS = { short: 'meuhJour', long: 'meuhJourL', week: 'meuhJourS' };
+export const JOUR_SLOTS = Object.keys(KEYS);
+let plays = {}, // par sorte : { R, robot, code, day, at, saved }
+    read = false,
+    cur = 'short'; // celle qu'on regarde
 
 export const jourOpen = () => state.level >= JOUR.lvl;
 export function ensureJour() {
@@ -15,51 +21,79 @@ export function ensureJour() {
     J.n = J.n || 0;
     J.medals = Array.isArray(J.medals) ? J.medals : [0, 0, 0];
     J.hist = Array.isArray(J.hist) ? J.hist : [];
+    // la meilleure médaille de chaque ferme du jour ou de la semaine ; la première a donné son cadeau
+    J.days = J.days && typeof J.days === 'object' ? J.days : {};
+    J.gifts = J.gifts || 0;
     return J;
 }
 
-// ---------------- la partie en cours ----------------
-export function jourPlay() {
-    if (!read) {
-        read = true;
+// ---------------- les parties en cours ----------------
+const slotOf = cfg => JOUR_DURATIONS.find(d => d.id === cfg.dur).slot;
+function load() {
+    if (read) return;
+    read = true;
+    for (const slot of JOUR_SLOTS)
         try {
-            const raw = getStore() && getStore().getItem(KEY);
+            const raw = getStore() && getStore().getItem(KEYS[slot]);
             const p = raw && JSON.parse(raw);
-            if (p && p.R && p.R.cfg && Array.isArray(p.R.plots) && JOUR_DURATIONS.some(d => d.id === p.R.cfg.dur) && p.v === JOUR.version) play = p;
+            if (p && p.R && p.R.cfg && Array.isArray(p.R.plots) && JOUR_DURATIONS.some(d => d.id === p.R.cfg.dur) && p.v === JOUR.version) plays[slot] = p;
         } catch {
-            play = null; // partie illisible : on en commence une autre
+            delete plays[slot]; // partie illisible : on en commence une autre
         }
-    }
-    return play;
 }
+export function jourPlay(slot = cur) {
+    load();
+    return plays[slot] || null;
+}
+export const jourCur = () => cur;
+export const jourGo = slot => (cur = slot);
+export const jourSlot = cfg => slotOf(cfg);
+export const jourPlays = () => JOUR_SLOTS.filter(k => jourPlay(k));
 // pour les tests : oublier ce qui est en mémoire, comme après un rechargement
-export const jourForget = () => ((play = null), (read = false));
+export const jourForget = () => ((plays = {}), (read = false), (cur = 'short'));
 export function jourWrite() {
     const s = getStore();
     if (!s) return;
+    load();
     try {
-        if (play) s.setItem(KEY, JSON.stringify(play));
-        else s.removeItem(KEY);
+        for (const slot of JOUR_SLOTS)
+            if (plays[slot]) s.setItem(KEYS[slot], JSON.stringify(plays[slot]));
+            else s.removeItem(KEYS[slot]);
     } catch {
         // plus de place : la partie continue tant que le jeu reste ouvert
     }
 }
-export function jourStart({ cfg, robot, code }) {
-    play = { v: JOUR.version, R: newJour(cfg), robot, code, at: now(), saved: false };
-    read = true;
+// une partie de cette sorte tourne déjà : il faut la finir ou l'abandonner
+export const jourBusy = cfg => {
+    const p = jourPlay(slotOf(cfg));
+    return !!p && !p.R.done;
+};
+export function jourStart({ cfg, robot, code, day }) {
+    load();
+    cur = slotOf(cfg);
+    plays[cur] = { v: JOUR.version, R: newJour(cfg), robot, code, day: day || dayOf(code), at: now(), saved: false };
     jourWrite();
-    return play;
+    return plays[cur];
 }
-export function jourQuit() {
-    play = null;
-    read = true;
+// un code rejoué peut être celui d'une ferme d'aujourd'hui
+const dayOf = code => {
+    const x = JOUR.today.map(t => jourToday(t.id)).find(t => t.code === code);
+    return x ? x.day : null;
+};
+export function jourQuit(slot = cur) {
+    load();
+    delete plays[slot];
     jourWrite();
 }
 export const jourPaused = R => !!JOUR_DURATIONS.find(d => d.id === R.cfg.dur).pause;
 
-// rattrape le temps passé. shown : l'écran de la ferme d'un jour est ouvert
+// rattrape le temps passé dans toutes les parties. shown : l'écran de la partie regardée est ouvert
 export function jourSync(shown) {
-    const p = jourPlay();
+    let changed = false;
+    for (const slot of JOUR_SLOTS) if (syncOne(jourPlay(slot), shown && slot === cur) && slot === cur) changed = true;
+    return changed;
+}
+function syncOne(p, shown) {
     if (!p || p.R.done) return false;
     const t = now();
     let sec = Math.floor((t - p.at) / 1000);
@@ -72,7 +106,13 @@ export function jourSync(shown) {
         p.at = t;
     } else p.at += sec * 1000;
     let changed = false;
-    for (let k = 0; k < sec && !p.R.done; k++) if (jourStep(p.R)) changed = true;
+    // une longue absence avance à grands pas, puis finit seconde par seconde
+    const big = JOUR_DURATIONS.find(d => d.id === p.R.cfg.dur).step || 1;
+    while (sec > 0 && !p.R.done) {
+        const dt = sec > 600 ? big : 1;
+        if (jourStep(p.R, dt)) changed = true;
+        sec -= dt;
+    }
     if (p.R.done) record(p);
     return changed;
 }
@@ -80,6 +120,34 @@ export function jourSync(shown) {
 export function jourSettle() {
     const p = jourPlay();
     if (p && p.R.done) record(p);
+}
+// le cadeau de la première médaille : des matériaux rares, et une décoration pour la grande
+export const jourGift = kind => JOUR.today.find(t => t.id === kind);
+export const jourDayMedal = day => ensureJour().days[day] || 0;
+function reward(p, medal) {
+    const J = ensureJour();
+    if (!p.day || !medal) return;
+    const first = !J.days[p.day];
+    J.days[p.day] = Math.max(J.days[p.day] || 0, medal);
+    // un mois de fermes du jour, pas plus
+    const keys = Object.keys(J.days);
+    for (const k of keys.slice(0, Math.max(0, keys.length - 100))) delete J.days[k];
+    if (!first) return;
+    const G = jourGift(p.day.split(':')[0]);
+    p.gift = [];
+    for (let k = 0; k < G.gift; k++) {
+        const id = RARE[(k + J.gifts) % RARE.length];
+        state.inventory[id] = (state.inventory[id] || 0) + 1;
+        const g = p.gift.find(x => x.icon[1] === id);
+        if (g) g.n++;
+        else p.gift.push({ icon: ['item', id], name: ITEMS[id].name, n: 1 });
+    }
+    if (G.deco) {
+        const d = dailyExtra({ gift: 'deco' });
+        d.give();
+        p.gift.push({ icon: d.icon, name: d.name, n: 1 });
+    }
+    J.gifts++;
 }
 function record(p) {
     if (p.saved) return;
@@ -99,6 +167,7 @@ function record(p) {
     };
     J.n++;
     if (medal) J.medals[medal - 1]++;
+    reward(p, medal);
     // une ligne par ferme : la meilleure partie reste
     const old = J.hist.find(h => h.code === run.code);
     const better = !old || (race ? run.ok && (!old.ok || run.score < old.score) : run.score > old.score);
@@ -107,14 +176,18 @@ function record(p) {
     J.hist = [better ? run : { ...old, at: run.at }, ...J.hist.filter(h => h !== old)].slice(0, JOUR.keep);
     jourWrite();
 }
-export function jourSub() {
-    if (!jourOpen()) return `Niveau ${JOUR.lvl}`;
-    const p = jourPlay();
-    if (!p) return 'Une partie à part';
-    return p.R.done ? 'Partie finie' : null; // en cours : le temps restant, posé par l'écran
-}
-export const jourLeftNow = () => {
-    const p = jourPlay();
+// le temps qui reste, à la seconde près même quand la partie n'a pas encore rattrapé son retard
+export const jourLeftNow = (slot = cur) => {
+    const p = jourPlay(slot);
     if (!p || p.R.done) return 0;
     return Math.max(0, jourLeft(p.R) - (jourPaused(p.R) ? 0 : (now() - p.at) / 1000));
 };
+// une partie finie dont le bilan n'a pas été lu
+export const jourEnded = () => (jourOpen() ? jourPlays().filter(k => !jourLeftNow(k) && !jourPlay(k).seen) : []);
+// sous la tuile du menu : la partie qui finit la première
+export function jourSub() {
+    if (!jourOpen()) return { text: `Niveau ${JOUR.lvl}` };
+    if (jourEnded().length) return { text: 'Partie finie' };
+    const on = jourPlays().filter(k => jourLeftNow(k) > 0);
+    return on.length ? { slot: on.sort((a, b) => jourLeftNow(a) - jourLeftNow(b))[0] } : { text: 'Une partie à part' };
+}

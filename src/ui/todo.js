@@ -351,6 +351,8 @@ export function todoList() {
         push('animals/haras', ['ui', 'hCup2'], `Haras : ${G.expressLeft()} concours express`, 0, { cat: 'daily' });
     if (G.mineDeepOpen() && G.mineEnergy() >= G.mineMaxEnergy())
         push('farm/nature#deep', ['ui', 'lantern'], 'Lanterne de la mine pleine', 0, { cat: 'daily' });
+    const jourN = G.jourEnded().length;
+    if (jourN) push('sheet:jour', ['ui', 'jour'], jourN > 1 ? `${jourN} fermes d’un jour finies` : 'Ferme d’un jour finie', jourN, { cat: 'daily' });
     const tcgN = G.tcgBadge();
     if (tcgN) push('sheet:tcg', ['ui', 'meuhcg'], `MeuhCG : ${tcgN} nouveauté${s(tcgN)}`, 0, { cat: 'daily' });
 
