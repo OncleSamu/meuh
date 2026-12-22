@@ -6,7 +6,7 @@ import { spiral } from './ferme.js';
 import { swarmArt } from '../genes.js';
 
 // des mèches qui tombent : [x, y du haut, y du bas, largeur]
-const locks = (list, c, w = 2.1) =>
+export const locks = (list, c, w = 2.1) =>
     M(
         list.map(
             ([x, a, b, l]) =>
@@ -15,17 +15,17 @@ const locks = (list, c, w = 2.1) =>
         c,
         w,
     );
-const row = (xs, a, b, l) => xs.map((x, i) => [x, a, b + (i % 2), l]);
-const spirals = (list, c) =>
+export const row = (xs, a, b, l) => xs.map((x, i) => [x, a, b + (i % 2), l]);
+export const spirals = (list, c) =>
     c
         ? list
               .map(([x, y, r]) => L(`M${x + r} ${y} a${r} ${r} 0 1 0 ${-r * 1.2} ${r * 0.95} a${r * 0.6} ${r * 0.6} 0 1 0 ${-r * 0.2} ${-r * 1.1}`, 1.5, c))
               .join('')
         : list.map(a => spiral(...a)).join('');
 // quatre pattes : [x arrière lointaine, x avant lointaine, x arrière, x avant], largeur, couleurs
-const farLegs = (a, b, top, w, c, h) => M([lg(a, top, 70, w), lg(b, top, 70, w * 0.95)], c, 2.1) + hoof(a, 71, w * 0.92, h) + hoof(b, 71, w * 0.92, h);
-const nearLegs = (a, b, top, w, c, h) => M([lg(a, top, 71, w), lg(b, top, 71, w * 0.95)], c, 2.1) + hoof(a, 72, w * 0.92, h) + hoof(b, 72, w * 0.92, h);
-const TOP = [
+export const farLegs = (a, b, top, w, c, h) => M([lg(a, top, 70, w), lg(b, top, 70, w * 0.95)], c, 2.1) + hoof(a, 71, w * 0.92, h) + hoof(b, 71, w * 0.92, h);
+export const nearLegs = (a, b, top, w, c, h) => M([lg(a, top, 71, w), lg(b, top, 71, w * 0.95)], c, 2.1) + hoof(a, 72, w * 0.92, h) + hoof(b, 72, w * 0.92, h);
+export const TOP = [
     [20, 40, 3.4],
     [29, 36, 3.6],
     [39, 37, 3.4],
@@ -33,13 +33,13 @@ const TOP = [
     [34, 46, 3.8],
     [44, 48, 3.4],
 ];
-const LOW = [
+export const LOW = [
     [24, 53, 3],
     [32, 51, 3.2],
     [28, 60, 3],
     [38, 59, 3],
 ];
-const FLEECE = [
+export const FLEECE = [
     [17, 43, 7],
     [23, 35, 7.4],
     [32, 32, 7.6],
@@ -52,7 +52,7 @@ const FLEECE = [
     [18, 50.6, 7],
     [35, 44, 15],
 ];
-const SMALL = [
+export const SMALL = [
     [20, 53, 5.6],
     [26, 47.6, 5.8],
     [34, 46.4, 6],

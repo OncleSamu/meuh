@@ -264,9 +264,9 @@ const loaded = (x, y, s) =>
     `</g>`;
 const iconCaravan = () =>
     P('M0 60 Q20 52 40 56 Q54 58 64 54 L64 64 L0 64Z', '#e8c690', 2) +
-    loaded(-4, 20, 0.36) +
-    loaded(16, 22, 0.38) +
-    loaded(36, 24, 0.4) +
+    loaded(-2.6, 20, 0.36) +
+    loaded(15.4, 22, 0.38) +
+    loaded(34.6, 24, 0.4) +
     L('M14 38 L22 40 M34 40 L42 42', 1.2, '#8b5a2b');
 // le souk : un étal sous un auvent, des sacs d'épices
 const sack = (x, y, c) =>
