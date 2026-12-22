@@ -7,7 +7,7 @@ export const CHANGELOG = [
   "items": [
    "Les plus petits textes du jeu sont un peu plus grands, surtout sur les cartes, les terres lointaines, la mine et les transports",
    "Exploits : huit par page, ceux à réclamer en premier",
-   "Petit téléphone : le nom des ateliers de Créations s’affiche en entier",
+   "Téléphone : le nom des ateliers de Créations s’affiche en entier",
    "MeuhCG : les paliers et les dos de cartes se déplient sous les paquets",
    "Mises à jour : les anciennes notes sont réécrites, plus courtes"
   ]
