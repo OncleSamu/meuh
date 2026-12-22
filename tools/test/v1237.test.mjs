@@ -8,6 +8,8 @@ import { setClock } from '../../src/core/clock.js';
 import * as G from '../../src/systems/index.js';
 import { GIANT, GIANT_CARES, GIANT_SIGNS, GIANT_SIZES, GIANT_SHAPES, GIANT_SPECIES, GIANT_TEMPERS, giantGroup } from '../../src/data/giants.js';
 import { ITEMS } from '../../src/data/items.js';
+import { ISLAND } from '../../src/data/island.js';
+import { ASIE } from '../../src/data/asie.js';
 import { SPR } from '../../src/art/index.js';
 import { giantSvg } from '../../src/art/geants.js';
 
@@ -23,6 +25,20 @@ const start = (level = 80) => {
     for (const id of ['fertilizer', 'linen', 'wheat', 'wood']) state.inventory[id] = 500;
     state.grid.forEach(p => Object.assign(p, { isUnlocked: p.id < 36, terrain: 'plowed', itemId: null, deco: null, pest: false, giant: undefined }));
 };
+// l'île et les Terres d'Asie ouvertes, toutes leurs parcelles libres
+const lands = () => {
+    state.level = 100;
+    for (const id of [ISLAND.project, ASIE.project]) state.projects[id] = { given: {}, done: true };
+    G.ensureIsland();
+    G.ensureAsie();
+    for (const z of [state.island, state.asie]) z.plots.forEach(p => Object.assign(p, { open: true, id: null, ready: false, mud: false, giant: undefined }));
+    G.ensureAsie();
+    state.asie.canals = {};
+    state.asie.orchard.forEach(s => (s.tree = null));
+    state.asie.water = 100;
+};
+// la case de départ : au milieu de sa contrée
+const cellOf = sp => (GIANT_SPECIES[sp].zone ? 5 : 14);
 // sème et garde une fleur sans défaut de vitesse
 const sow = (i = 14, temper = 'sobre') => {
     assert.ok(G.sowGiant('pumpkin', i));
@@ -275,7 +291,8 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
     );
     for (const sp of Object.keys(GIANT_SPECIES)) {
         start(80);
-        assert.ok(G.sowGiant(sp, 14), sp);
+        if (GIANT_SPECIES[sp].zone) lands();
+        assert.ok(G.sowGiant(sp, cellOf(sp)), sp);
         T += GIANT.flowerMs;
         assert.ok(G.pickGiantFlower(G.giantGrow().flowers[0]));
         raise(6);
@@ -304,7 +321,8 @@ test('choux, feuilles et racines : la place de leur groupe, jamais fendus, leur 
         const R = giantGroup(sp),
             often = { choux: 'limaces', racines: 'humide', longs: 'courbe', hauts: 'vent', fruites: 'oiseaux' }[GIANT_SPECIES[sp].group];
         start(80);
-        assert.ok(G.sowGiant(sp, 14));
+        if (GIANT_SPECIES[sp].zone) lands();
+        assert.ok(G.sowGiant(sp, cellOf(sp)));
         T += GIANT.flowerMs;
         assert.ok(!G.giantGrow().flowers.includes('dur'));
         assert.ok(G.pickGiantFlower(G.giantGrow().flowers[0]));
@@ -321,7 +339,7 @@ test('choux, feuilles et racines : la place de leur groupe, jamais fendus, leur 
         assert.equal(g.w * g.h, R.max);
         assert.equal(G.giantNext(g), null);
         assert.equal(seen.vite, undefined);
-        assert.ok(seen[often] > 8, `${sp} ${seen[often]}`);
+        assert.ok(!often || seen[often] > 8, `${sp} ${seen[often]}`);
         assert.ok(g.kg > R.goal * 0.83 && g.kg < R.goal * 1.15, `${sp} ${g.kg}`);
     }
 });
@@ -398,4 +416,63 @@ test('fruités : ils vieillissent plus tôt, et l’épouvantail chasse les oise
     assert.equal(G.giantAge(g, g.born + 10 * 24 * H), 'prime');
     assert.equal(G.giantAge(g, g.born + 15 * 24 * H), 'old');
     assert.equal(G.giantAge({ ...g, sp: 'pumpkin' }, g.born + 15 * 24 * H), 'prime');
+});
+
+test('voyageurs : dans leur contrée seulement, et leurs cases sont protégées', () => {
+    start(100);
+    assert.equal(G.giantSpecies('ile').length, 0);
+    assert.equal(G.sowGiant('pineapple', 5), false);
+    lands();
+    assert.deepEqual(G.giantSpecies('ile').map(s => s.id), ['pineapple', 'sweetPotato', 'cassava', 'taro', 'ginger']);
+    assert.deepEqual(G.giantSpecies('asie').map(s => s.id), ['lotus', 'bambooShoot', 'shiitake']);
+    assert.ok(G.giantSpecies('champ').every(s => !s.zone));
+    assert.ok(G.sowGiant('pineapple', 5));
+    assert.ok(state.island.plots[5].giant && !state.grid[5].giant);
+    T += GIANT.flowerMs;
+    G.pickGiantFlower(G.giantGrow().flowers[0]);
+    const g = G.giantGrow();
+    g.kg = 1e4;
+    assert.equal(G.giantSpots(g).length, 4);
+    assert.ok(G.mergeGiant(3));
+    assert.deepEqual(G.giantCells(), [5, 6, 9, 10]);
+    assert.equal(G.plantIsland(6, 'pineapple'), false);
+    state.island.plots[6].last = 'pineapple';
+    G.replantIsland();
+    assert.equal(state.island.plots[6].id, null);
+    // jamais soif sous les pluies tropicales
+    for (let k = 0; k < 80; k++) {
+        assert.notEqual(g.sign, 'soif');
+        G.careGiant(GIANT_SIGNS[g.sign].good);
+        T += 12 * H;
+    }
+    state.island.plots[0].giant = true;
+    delete state.island.plots[5].giant;
+    G.syncGiantCells();
+    assert.ok(state.island.plots[5].giant && !state.island.plots[0].giant);
+    assert.ok(G.cutGiant());
+    assert.ok(state.island.plots.every(p => !p.giant));
+});
+test('voyageurs d’Asie : ils boivent au bassin, et n’ont soif qu’au sec', () => {
+    const signs = cell => {
+        start(100);
+        lands();
+        assert.ok(G.sowGiant('lotus', cell));
+        T += GIANT.flowerMs;
+        G.pickGiantFlower(G.giantGrow().flowers[0]);
+        const g = G.giantGrow();
+        let dry = 0;
+        for (let k = 0; k < 80; k++) {
+            state.asie.water = 100;
+            dry += g.sign === 'soif';
+            G.careGiant(GIANT_SIGNS[g.sign].good);
+            T += 12 * H;
+        }
+        return dry;
+    };
+    state.asie.monsoonAt = 0;
+    assert.equal(signs(1), 0); // la rangée du haut boit au bassin
+    assert.ok(G.asieDrainLph() > 0);
+    assert.equal(G.plantAsie(1, 'lotus'), false);
+    assert.equal(G.buildCanal(1), false);
+    assert.ok(signs(13) > 8);
 });

@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.244",
+  "title": "Les voyageurs géants",
+  "date": "22 décembre 2026",
+  "items": [
+   "Sur l’île, l’ananas, la patate douce (niveau 40), le manioc (niveau 52), le gingembre (niveau 58) et le taro (niveau 65) peuvent devenir géants, jusqu’à 4 cases. Ils n’y ont jamais soif.",
+   "Aux Terres d’Asie, le lotus, le bambou et le shiitake (niveau 91) aussi : ils boivent au bassin, gardez leur terrasse irriguée.",
+   "Touchez « Élever un Géant » sous les parcelles de chaque contrée. On n’en élève toujours qu’un à la fois.",
+   "Avec 60 parts, servez un grand curry au coco à tout le village."
+  ]
+ },
+ {
   "v": "1.243",
   "title": "Les fruités géants",
   "date": "22 décembre 2026",

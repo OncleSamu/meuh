@@ -21,6 +21,7 @@ import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from '
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
 import { innerTabs } from '../innertabs.js';
+import { giantRow, giantTile } from './giants.js';
 
 defineLive('isle', k => G.islandPct(G.islandPlots()[+k] || {}));
 
@@ -34,6 +35,7 @@ function plotHtml(p, k, nextLocked) {
         return `<button class="plot locked next${state.money >= cost ? ' can' : ''}" data-act="buyIslandPlot" data-anchor="${anc}">
             <div class="lock-ico">${art('ui', 'lock')}</div><div class="price-chip">${ico(['ui', 'coin'])}${fmt(cost)}</div></button>`;
     }
+    if (p.giant) return giantTile(k, 'plot plowed watered');
     if (!p.id)
         return `<button class="plot plowed watered i-empty" data-act="open" data-sheet="plantIsland" data-k="${k}" data-anchor="${anc}">
             <span class="o-plus">${ico(['ui', 'plus'])}</span>${p.last ? `<small>${ITEMS[p.last].name}</small>` : ''}</button>`;
@@ -132,7 +134,7 @@ export function renderIsland(el) {
     const plots = G.islandPlots(),
         slots = G.slotsOf('island');
     const ready = G.islandReady(),
-        empty = plots.filter(p => p.open && !p.id && p.last).length,
+        empty = plots.filter(p => p.open && !p.id && !p.giant && p.last).length,
         fruits = G.fruitsOnGround('island');
     const T = innerTabs(
         'v-isle',
@@ -170,6 +172,7 @@ export function renderIsland(el) {
                 )
                 .join('')}</div><div class="field-night"></div></div>`,
         ],
+        ['giant', on1 ? giantRow('ile') || '' : ''],
         ['h2', on2 ? section('Le verger des îles', `<small class="o-count small">${G.treeCountText('island')}</small>`) : ''],
         [
             'orchard',

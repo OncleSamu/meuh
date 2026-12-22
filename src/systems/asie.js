@@ -96,7 +96,7 @@ export const terraceRow = k => Math.floor(k / ASIE.cols);
 
 const cellFree = k => {
     const p = asiePlots()[k];
-    return !!(p && p.open && !p.id && !(slotsOf('asie')[k] || {}).tree && !canalAt(k));
+    return !!(p && p.open && !p.id && !p.giant && !(slotsOf('asie')[k] || {}).tree && !canalAt(k));
 };
 export const canCanal = k => cellFree(k);
 
@@ -184,7 +184,8 @@ export function upgradeAsie(id, at) {
 function cellGrowing(k) {
     const p = asiePlots()[k];
     if (!p || !p.open || canalAt(k) || p.mud) return false;
-    if (p.id && !p.ready) return true;
+    // 1.244 : un Géant boit au bassin comme une culture
+    if (p.giant || (p.id && !p.ready)) return true;
     const t = (slotsOf('asie')[k] || {}).tree;
     if (!t) return false;
     const st = treeStage(t);
@@ -206,7 +207,7 @@ export function asieDrainLph() {
     let lph = 0;
     asiePlots().forEach((p, k) => {
         if (!cellGrowing(k) || reach[k] < 0) return;
-        lph += (p.id ? ASIE.drink.crop : ASIE.drink.tree) * stoneMult;
+        lph += (p.id || p.giant ? ASIE.drink.crop : ASIE.drink.tree) * stoneMult;
     });
     return lph;
 }
@@ -231,7 +232,7 @@ function step(dt) {
     let need = 0;
     A.plots.forEach((p, k) => {
         if (!cellGrowing(k)) return;
-        if (!mon && reach[k] >= 0) need += ((p.id ? ASIE.drink.crop : ASIE.drink.tree) * stoneMult * dt) / 3600;
+        if (!mon && reach[k] >= 0) need += ((p.id || p.giant ? ASIE.drink.crop : ASIE.drink.tree) * stoneMult * dt) / 3600;
     });
     const hadWater = mon || A.water > 0;
     if (!mon && need > 0) A.water = Math.max(0, A.water - need);
@@ -332,7 +333,7 @@ export function wheelDraw(scores, at) {
 export function plantAsie(k, id, at, quiet) {
     const p = asiePlots()[k],
         d = ITEMS[id];
-    if (!p || !p.open || p.id || canalAt(k) || slotsOf('asie')[k].tree || !d || !d.asie || d.type !== 'crop') return false;
+    if (!p || !p.open || p.id || p.giant || canalAt(k) || slotsOf('asie')[k].tree || !d || !d.asie || d.type !== 'crop') return false;
     if (!asieCropOk(d)) {
         if (!quiet) toast(`${d.seedName} : débloqué au niveau ${d.reqLvl}`, ['ui', 'lock']);
         return false;
@@ -362,7 +363,7 @@ export function plantAsie(k, id, at, quiet) {
 export function plantAsieVar(k, vid, at) {
     const p = asiePlots()[k];
     const v = state.genetics && state.genetics.vars[vid];
-    if (!p || !p.open || p.id || canalAt(k) || slotsOf('asie')[k].tree || !v || !ITEMS[v.base].asie || ITEMS[v.base].type !== 'crop') return false;
+    if (!p || !p.open || p.id || p.giant || canalAt(k) || slotsOf('asie')[k].tree || !v || !ITEMS[v.base].asie || ITEMS[v.base].type !== 'crop') return false;
     if (!takeVarSeed(vid)) {
         toast('Plus de graines de cette variété', ['ui', 'flowers']);
         return false;

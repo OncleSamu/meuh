@@ -678,6 +678,12 @@ html.calm .cd-flame {
     aspect-ratio: auto;
     z-index: 2;
 }
+.giant-tile {
+    position: relative;
+    aspect-ratio: auto;
+    height: 100%;
+    z-index: 2;
+}
 .giant-plot.fresh {
     animation: grow 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
 }

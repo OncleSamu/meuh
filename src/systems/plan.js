@@ -610,7 +610,7 @@ export function planSowInfo(id, need = 1) {
     if (d.asie) {
         if (!asieOpen() || !asieCropOk(d)) return { zone: 'asie', free: 0, count: 0 };
         const sl = orchardSlots('asie');
-        const free = asiePlots().filter((p, k) => p && p.open && !p.id && !canalAt(k) && !(sl[k] && sl[k].tree)).length;
+        const free = asiePlots().filter((p, k) => p && p.open && !p.id && !p.giant && !canalAt(k) && !(sl[k] && sl[k].tree)).length;
         return { zone: 'asie', free, count: Math.min(free, afford, want) };
     }
     if (d.nord) {
@@ -627,7 +627,7 @@ export function planSowInfo(id, need = 1) {
     }
     if (d.island) {
         if (!islandOpen() || !islandCropOk(d)) return { zone: 'island', free: 0, count: 0 };
-        const free = islandPlots().filter(p => p && p.open && !p.id).length;
+        const free = islandPlots().filter(p => p && p.open && !p.id && !p.giant).length;
         return { zone: 'island', free, count: Math.min(free, afford, want) };
     }
     if (!((lvOk(d) && storyOk(d)) || seeds > 0)) return { zone: 'farm', free: 0, count: 0 };
