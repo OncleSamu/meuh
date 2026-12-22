@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.216",
+  "title": "Le sable, la neige et les bambous",
+  "date": "22 décembre 2026",
+  "items": [
+   "L’enclos de l’oasis garde son sable, l’étable du Grand Nord sa neige et le pavillon des Terres d’Asie sa prairie de bambou toute l’année. En automne, en hiver et au printemps, ils prenaient l’herbe des prés de la ferme.",
+   "La mare de l’oasis ne gèle plus en hiver."
+  ]
+ },
+ {
   "v": "1.215",
   "title": "Le grand flacon",
   "date": "22 décembre 2026",

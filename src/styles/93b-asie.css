@@ -168,13 +168,13 @@ html.calm .as-cell.canal.flowing {
 }
 
 /* le pavillon de bambou : prairie de bambou et bassin de jade */
-html .meadow.bamboo {
+html .pen-meadow.meadow.bamboo {
     background-color: #cde6be;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M10 0 L10 44 M32 0 L32 44' stroke='%23b2d49e' stroke-width='2' opacity='.55'/%3E%3Cpath d='M8 14 L12 14 M30 28 L34 28' stroke='%238cb674' stroke-width='1.6'/%3E%3Cpath d='M12 12 Q18 8 22 12 Q17 15 12 12Z' fill='%23a6ce8e' opacity='.65'/%3E%3C/svg%3E");
     box-shadow:
         0 8px 0 #7ca664,
         0 8px 0 3px var(--ink);
 }
-.meadow.bamboo .pond {
+html .pen-meadow.meadow.bamboo .pond {
     background: radial-gradient(ellipse at 40% 35%, #ccf4ee, #68bfb0);
 }
