@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.229",
+  "title": "Le Codex à jour",
+  "date": "22 décembre 2026",
+  "items": [
+   "Le Codex gagne deux onglets : la Pâtisserie et le Vignoble, vendanges tardives comprises.",
+   "Les petits de toutes les espèces y sont, et chaque animal a sa fiche : niveau, prix, produits et lieu.",
+   "Confiseries, pots d’épicerie et cartes MeuhCG y ont le même dessin que dans le jeu."
+  ]
+ },
+ {
   "v": "1.228",
   "title": "Les chevaux redessinés en piste",
   "date": "22 décembre 2026",
