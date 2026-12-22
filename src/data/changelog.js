@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.241",
+  "title": "Les longs géants",
+  "date": "22 décembre 2026",
+  "items": [
+   "Le concombre, le poireau, l’aubergine et la courgette (niveau 19) peuvent devenir géants. Ils s’étendent en ligne, sur 2, 4 puis 6 cases, en largeur ou en hauteur.",
+   "On mesure leur longueur : jusqu’à 5 mètres.",
+   "Un nouveau signe à lire : un long qui s’arrondit a besoin de paille, sinon il garde sa courbure.",
+   "Avec 100 parts, servez une grande ratatouille à tout le village."
+  ]
+ },
+ {
   "v": "1.240",
   "title": "Les racines géantes",
   "date": "22 décembre 2026",

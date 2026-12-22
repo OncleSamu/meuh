@@ -77,6 +77,25 @@ export const GIANT_GROUPS = {
         no: ['dur'],
         feast: { name: 'Le grand pot-au-feu', desc: 'Une marmite fumante, posée au milieu de la place.', icon: 'potAuFeu' },
     },
+    longs: {
+        name: 'Les longs',
+        tab: 'Longs',
+        rule: 'Jusqu’à 6 cases en ligne. On mesure leur longueur, et ils se courbent si on ne les redresse pas.',
+        max: 6,
+        goal: 130,
+        length: 5, // en mètres, au poids du record visé
+        scale: 0.32,
+        straight: true,
+        sizes: [
+            { n: 1, lvl: 19, kg: 40 },
+            { n: 2, lvl: 19, kg: 120 },
+            { n: 4, lvl: 19, kg: 230 },
+            { n: 6, lvl: 35, kg: 390 },
+        ],
+        sign: { vite: 0 },
+        no: ['dur'],
+        feast: { name: 'La grande ratatouille', desc: 'Une poêle immense, partagée au milieu de la place.', icon: 'ratatouille' },
+    },
 };
 // width : la largeur en mètres vaut ce nombre fois la racine cubique du poids
 export const GIANT_SPECIES = {
@@ -97,8 +116,21 @@ export const GIANT_SPECIES = {
     turnip: { id: 'turnip', group: 'racines', name: 'Navet géant', width: 0.155 },
     parsnip: { id: 'parsnip', group: 'racines', name: 'Panais géant', width: 0.105 },
     topinambour: { id: 'topinambour', group: 'racines', name: 'Topinambour géant', width: 0.14 },
+    cucumber: { id: 'cucumber', group: 'longs', name: 'Concombre géant' },
+    leek: { id: 'leek', group: 'longs', name: 'Poireau géant' },
+    eggplant: { id: 'eggplant', group: 'longs', name: 'Aubergine géante' },
+    zucchini: { id: 'zucchini', group: 'longs', name: 'Courgette géante' },
 };
 export const giantGroup = sp => GIANT_GROUPS[GIANT_SPECIES[sp].group];
+// les places d'une espèce, de la plus petite à la plus grande, et leurs formes : un long s'étend toujours en ligne
+export const giantSizes = sp => giantGroup(sp).sizes || GIANT_SIZES.filter(s => s.n <= giantGroup(sp).max);
+export const giantShapes = (sp, n) =>
+    giantGroup(sp).straight
+        ? [
+              [n, 1],
+              [1, n],
+          ]
+        : GIANT_SHAPES[n];
 
 // les signes : ce qu'on voit, ce qu'il a, le bon geste et celui qui aggrave les choses
 export const GIANT_SIGNS = {
@@ -109,6 +141,7 @@ export const GIANT_SIGNS = {
     humide: { see: 'Dessous sombre', has: 'La terre est trop humide', good: 'paille', bad: 'eau' },
     limaces: { see: 'Feuilles trouées', has: 'Des limaces le mangent', good: 'main', bad: 'repos' },
     tiges: { see: 'Tiges emmêlées', has: 'Trop de feuilles', good: 'tailler', bad: 'repos' },
+    courbe: { see: 'Légume qui s’arrondit (les longs)', has: 'Il se courbe', good: 'paille', bad: 'repos' },
 };
 export const GIANT_CARES = {
     eau: { name: 'Arroser au pied', icon: ['ui', 'can'] },

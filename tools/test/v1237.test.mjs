@@ -271,7 +271,7 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
     start(20);
     assert.deepEqual(
         G.giantSpecies().map(s => s.id),
-        ['pumpkin', 'potimarron', 'lettuce', 'radish', 'carrot', 'beet', 'onion', 'potato', 'turnip', 'parsnip'],
+        ['pumpkin', 'potimarron', 'lettuce', 'radish', 'carrot', 'beet', 'onion', 'potato', 'turnip', 'parsnip', 'cucumber', 'leek', 'eggplant', 'zucchini'],
     );
     for (const sp of Object.keys(GIANT_SPECIES)) {
         start(80);
@@ -302,7 +302,7 @@ test('pesée : les voisins ne viennent qu’avec des légumes déjà ouverts', (
 test('choux, feuilles et racines : la place de leur groupe, jamais fendus, leur signe favori', () => {
     for (const sp of Object.keys(GIANT_SPECIES).filter(k => GIANT_SPECIES[k].group !== 'ronds')) {
         const R = giantGroup(sp),
-            often = GIANT_SPECIES[sp].group === 'choux' ? 'limaces' : 'humide';
+            often = { choux: 'limaces', racines: 'humide', longs: 'courbe' }[GIANT_SPECIES[sp].group];
         start(80);
         assert.ok(G.sowGiant(sp, 14));
         T += GIANT.flowerMs;
@@ -324,4 +324,24 @@ test('choux, feuilles et racines : la place de leur groupe, jamais fendus, leur 
         assert.ok(seen[often] > 8, `${sp} ${seen[often]}`);
         assert.ok(g.kg > R.goal * 0.83 && g.kg < R.goal * 1.15, `${sp} ${g.kg}`);
     }
+});
+
+test('longs : en ligne seulement, mesurés en mètres, et courbés si on les laisse', () => {
+    start(80);
+    assert.ok(G.sowGiant('zucchini', 0));
+    T += GIANT.flowerMs;
+    G.pickGiantFlower(G.giantGrow().flowers[0]);
+    const g = G.giantGrow();
+    g.kg = 1e4;
+    for (const s of G.giantSpots(g)) assert.ok((s.w === 2 && s.h === 1) || (s.w === 1 && s.h === 2));
+    assert.ok(G.mergeGiant(0));
+    g.kg = 1e4;
+    assert.ok(G.giantSpots(g).every(s => s.h === 1 && s.w === 4));
+    g.sign = 'courbe';
+    T += GIANT.careMs;
+    assert.equal(G.careGiant('repos').res, 'bad');
+    assert.ok(g.scar);
+    assert.equal(G.giantWidth('zucchini', giantGroup('zucchini').goal), 5);
+    // les autres groupes ne se courbent jamais
+    assert.ok(!giantGroup('pumpkin').straight);
 });

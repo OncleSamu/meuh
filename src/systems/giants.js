@@ -11,8 +11,6 @@ import { COLS } from '../data/farm.js';
 import { RIVALS } from '../data/village.js';
 import {
     GIANT,
-    GIANT_SIZES,
-    GIANT_SHAPES,
     GIANT_SPECIES,
     GIANT_SIGNS,
     GIANT_CARES,
@@ -21,6 +19,8 @@ import {
     GIANT_RANK_NAMES,
     GIANT_MIN_CARES,
     giantGroup,
+    giantSizes,
+    giantShapes,
     GIANT_PRIZES,
 } from '../data/giants.js';
 import { barnBlocked, barnSpace } from './barn.js';
@@ -159,9 +159,9 @@ export const giantAge = (g = giantGrow(), t = now()) => {
 // la moyenne des soins : elle décide du poids maximal ; les derniers soins décident de la vitesse
 export const giantCare = g => (g.total ? g.good / g.total : 1);
 export const giantForm = g => (g.recent.length ? g.recent.reduce((a, b) => a + b, 0) / g.recent.length : 1);
-const sizeOf = n => GIANT_SIZES.find(s => s.n === n);
+const sizeOf = (sp, n) => giantSizes(sp).find(s => s.n === n);
 export const giantCap = (g, n = g.w * g.h) =>
-    sizeOf(n).kg * giantGroup(g.sp).scale * (0.4 + 0.6 * giantCare(g)) * (1 + (g.bonus || 0)) * (temperOf(g).cap || 1);
+    sizeOf(g.sp, n).kg * giantGroup(g.sp).scale * (0.4 + 0.6 * giantCare(g)) * (1 + (g.bonus || 0)) * (temperOf(g).cap || 1);
 export const giantFill = g => clamp(g.kg / giantCap(g), 0, 1);
 const paceAt = (g, day) => {
     const T = temperOf(g);
@@ -197,11 +197,13 @@ function nextSign(g, t) {
         humide: w === 'rain' ? 1.8 : s === 'automne' ? 1.3 : 0.7,
         limaces: s === 'hiver' ? 0.4 : w === 'rain' ? 1.5 : 1,
         tiges: age === 'young' ? 1.2 : 0.6,
+        courbe: giantGroup(g.sp).straight ? 2.4 : 0,
     };
     const often = giantGroup(g.sp).sign;
     const list = Object.keys(base)
         .filter(k => k !== g.sign && often[k] !== 0)
-        .map(k => [k, base[k] * (often[k] || 1) * ((T.sign && T.sign[k]) || 1)]);
+        .map(k => [k, base[k] * (often[k] || 1) * ((T.sign && T.sign[k]) || 1)])
+        .filter(([, n]) => n > 0);
     let x = Math.random() * list.reduce((a, [, n]) => a + n, 0);
     g.sign = (list.find(([, n]) => (x -= n) < 0) || list[0])[0];
     g.signAt = t;
@@ -233,6 +235,9 @@ export function careGiant(k, at) {
         cracked = g.scar = true;
         g.kg *= 1 - GIANT.crack;
     }
+    // mal soutenu, un long garde sa courbure
+    const bent = sign === 'courbe' && res === 'bad' && !g.scar;
+    if (bent) g.scar = true;
     g.careAt = t;
     const learned = res === 'good' && !giantBook().signs[sign];
     if (learned) giantBook().signs[sign] = true;
@@ -244,7 +249,9 @@ export function careGiant(k, at) {
         toast(
             cracked
                 ? 'Il s’est fendu : 15 % de poids en moins, et une cicatrice'
-                : res === 'good'
+                : bent
+                  ? 'Il gardera une courbure'
+                  : res === 'good'
                   ? `Bon geste. ${learned ? 'Ce signe est noté dans son carnet' : 'Il a l’air mieux'}`
                   : res === 'bad'
                     ? 'Mauvais geste : son état empire'
@@ -256,7 +263,7 @@ export function careGiant(k, at) {
 }
 
 // ---------------- fusionner ----------------
-export const giantNext = g => GIANT_SIZES.find(s => s.n > g.w * g.h && s.n <= giantGroup(g.sp).max) || null;
+export const giantNext = g => giantSizes(g.sp).find(s => s.n > g.w * g.h) || null;
 // ce qui empêche de l'étendre, ou null
 export function giantBlock(g = giantGrow()) {
     const nx = g && giantNext(g);
@@ -274,7 +281,7 @@ export function giantSpots(g = giantGrow()) {
     const mine = new Set(giantCells(g)),
         rows = Math.ceil(state.grid.length / COLS),
         out = [];
-    for (const [w, h] of GIANT_SHAPES[nx.n]) {
+    for (const [w, h] of giantShapes(g.sp, nx.n)) {
         if (w < g.w || h < g.h) continue;
         for (let r = g.r + g.h - h; r <= g.r; r++)
             for (let c = g.c + g.w - w; c <= g.c; c++) {
@@ -302,7 +309,8 @@ export function mergeGiant(k, at) {
 }
 
 // ---------------- couper ----------------
-export const giantWidth = (sp, kg) => GIANT_SPECIES[sp].width * Math.cbrt(kg);
+// la largeur en mètres, ou la longueur pour un long
+export const giantWidth = (sp, kg) => (giantGroup(sp).length ? giantGroup(sp).length * Math.pow(kg / giantGroup(sp).goal, 0.6) : GIANT_SPECIES[sp].width * Math.cbrt(kg));
 export function giantRank(g) {
     // une lignée d'au moins trois générations rattrape un soin manqué
     const care = g.total < GIANT_MIN_CARES ? 0 : Math.min(1, (g.good + (g.gen >= 3 ? 1 : 0)) / g.total);
@@ -451,7 +459,9 @@ const seedRand = seed => {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 };
-const bestSize = sp => GIANT_SIZES.filter(s => state.level >= s.lvl && s.n <= giantGroup(sp).max).pop() || GIANT_SIZES[0];
+const bestSize = sp => giantSizes(sp)
+        .filter(s => state.level >= s.lvl)
+        .pop() || giantSizes(sp)[0];
 // ce que vaut un Géant pour un prix : comparé au record visé de son espèce
 export const giantNote = (x, prize) =>
     prize === 'lourd'
