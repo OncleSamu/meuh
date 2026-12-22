@@ -663,7 +663,7 @@ function goodsGrid() {
                 .join('');
             return `<div class="goods${k === hot ? ' hot' : ''}${locked ? ' is-locked' : ''}" data-anchor="goods:${k}" data-item="${k}">
                 ${k === hot ? '<span class="hot-tag">+50 %</span>' : ''}
-                <button class="goods-art" data-act="open" data-sheet="item" data-id="${k}" aria-label="Fiche : ${it.name}">${artImg('item', k)}</button>
+                <button class="goods-art" data-act="open" data-sheet="item" data-id="${k}" aria-label="Fiche : ${it.name}">${artImg('item', k)}${G.giantsOf(k).length ? `<i class="gt-crown">${artImg('ui', 'couronne')}</i>` : ''}</button>
                 <b class="goods-name"><span class="goods-txt">${it.name}</span><button class="goods-lk${locked ? ' on' : ''}" data-act="toggleLock" data-id="${k}" title="${locked ? 'Déverrouiller (autoriser la vente)' : 'Verrouiller (protéger de Tout vendre)'}" aria-label="${locked ? 'Déverrouiller' : 'Verrouiller'} ${it.name}">${ico(['ui', 'lock'])}</button></b>
                 <span class="goods-meta"><b class="goods-n">×${fmt(n)}</b>${qs ? `<span class="qrow">${qs}</span>` : ''}
                 ${locked ? `<span class="reserved">${ico(['ui', 'lock'])} verrouillé</span>` : keep ? `<span class="reserved">${keep} gardé${keep > 1 ? 's' : ''}</span>` : ''}

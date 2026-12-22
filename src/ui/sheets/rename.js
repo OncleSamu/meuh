@@ -17,6 +17,7 @@ const WHAT = {
     beer: { title: 'Renommer la bière', get: id => G.beerOf(id), name: o => o.name, set: (id, n) => G.renameBeer(id, n) },
     perfume: { title: 'Renommer le parfum', get: id => G.perfumeOf(id), name: o => o.name, set: (id, n) => G.renamePerfume(id, n) },
     candle: { title: 'Renommer la bougie', get: id => G.candleOf(id), name: o => o.name, set: (id, n) => G.renameCandle(id, n) },
+    giant: { title: 'Nommer la lignée', max: 24, get: id => G.giantBook().lines[id], name: o => o.name, set: (id, n) => G.renameGiantLine(id, n) },
     confiserie: { title: 'Renommer la confiserie', max: 36, get: id => G.confOf(id), name: o => o.name, set: (id, n) => G.renameConf(id, n) },
     epicerie: { title: 'Renommer la création', max: 36, get: id => G.epicerieOf(id), name: o => o.name, set: (id, n) => G.renameEpicerie(id, n) },
     fromagerie: { title: 'Renommer le fromage', max: 36, get: id => G.fromageOf(id), name: o => o.name, set: (id, n) => G.fromageRename(id, n) },

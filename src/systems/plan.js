@@ -631,7 +631,7 @@ export function planSowInfo(id, need = 1) {
         return { zone: 'island', free, count: Math.min(free, afford, want) };
     }
     if (!((lvOk(d) && storyOk(d)) || seeds > 0)) return { zone: 'farm', free: 0, count: 0 };
-    const free = allPlots().filter(([p, i]) => p.isUnlocked && !p.itemId && (!d.ghOnly || i >= 1000)).length;
+    const free = allPlots().filter(([p, i]) => p.isUnlocked && !p.itemId && !p.giant && (!d.ghOnly || i >= 1000)).length;
     return { zone: 'farm', free, count: Math.min(free, afford, want) };
 }
 export function planSow(id, need = 1, at = null) {
@@ -659,7 +659,7 @@ export function planSow(id, need = 1, at = null) {
     } else {
         for (const [p, i] of allPlots()) {
             if (n >= want) break;
-            if (!p.isUnlocked || p.itemId || (d.ghOnly && i < 1000)) continue;
+            if (!p.isUnlocked || p.itemId || p.giant || (d.ghOnly && i < 1000)) continue;
             if (p.terrain !== 'plowed') p.terrain = 'plowed';
             const res = plantSeed(p, id);
             if (!res) break;

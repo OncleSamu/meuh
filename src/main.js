@@ -32,6 +32,7 @@ import { setupHaras } from './ui/views/haras.js';
 import { setupShow } from './ui/views/show.js';
 import { setupStud } from './ui/views/stud.js';
 import { setupCompanions } from './ui/views/companions.js';
+import { setupGiants } from './ui/views/giants.js';
 import { setupAnimals, wanderAnimals } from './ui/views/animals.js';
 import { setupWorkshop } from './ui/views/workshop.js';
 import { setupCave } from './ui/views/cave.js';
@@ -122,6 +123,7 @@ function start() {
     setupShow();
     setupStud();
     setupCompanions();
+    setupGiants();
     setupAnimals();
     setupWorkshop();
     setupCave();

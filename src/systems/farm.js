@@ -72,6 +72,7 @@ export function allPlots() {
 // Ce que fait un appui sur la parcelle avec l'outil en main
 export function plotAction(p, tool, i) {
     if (!p.isUnlocked) return 'buy';
+    if (p.giant) return 'giant'; // 1.237 : la case fait partie du Géant
     if (state.crow && state.crow.plot === i) return 'crow';
     if (p.pest) return 'pest';
     if (eggAt(i)) return 'egg';
@@ -735,7 +736,7 @@ export function seedRow(i, id) {
     let n = 0;
     rowOf(i).forEach(j => {
         const p = state.grid[j];
-        if (j === i || !p.isUnlocked || p.itemId || p.terrain !== 'plowed') return;
+        if (j === i || !p.isUnlocked || p.itemId || p.giant || p.terrain !== 'plowed') return;
         if (plantSeed(p, id)) n++;
     });
     return n;

@@ -15,6 +15,7 @@ import { styleCharm, addPhoto } from './style.js';
 import { peacockCharm } from './surprises.js';
 import { wallCharm } from './wall.js';
 import { showCharm } from './show.js';
+import { giantCharm } from './giants.js';
 import { leagueOf, leagueName, leagueAfterContest } from './mastery.js';
 import { tip } from './tips.js';
 import { advanceRivals, rivalBase, rivalEventText, RIVAL_CFG } from './rivals.js';
@@ -35,7 +36,8 @@ export const charmScore = () =>
     styleCharm() +
     peacockCharm() +
     wallCharm() +
-    showCharm();
+    showCharm() +
+    giantCharm();
 
 export function contestSnapshot() {
     const o = {};

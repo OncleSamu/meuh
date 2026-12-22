@@ -10,6 +10,7 @@ import { btn, segmented } from '../kit.js';
 import { plantRobesTab } from '../sheets/herdbook.js';
 import { defineSheet } from '../sheets.js';
 import { page, filterOf, filterChips } from '../pager.js';
+import { giantsTab } from './giants.js';
 
 const FX_ICON = { p: 'cpPousse', q: 'cpQualite', r: 'cpRecolte', n: 'cpNuisibles', t: 'cpTrio', mp: 'cpMalus', mq: 'cpMalus', mn: 'cpMalus' };
 // les dessins d'une association : une culture (ou la première d'une famille) de chaque côté
@@ -36,14 +37,17 @@ defineSheet('companions', {
     render(o) {
         // 1.67 : un troisième onglet, les miels de fleurs récoltés
         const honey = G.honeyLog().length > 0;
+        const many = honey || G.giantOpen();
         const list = [
-            ['assoc', honey ? 'Voisines' : 'Associations', honey ? null : ['ui', 'cpCarnet']],
-            ...(G.plantLabOpen() ? [['vars', 'Variétés', honey ? null : ['ui', 'flowers']]] : []),
+            ['assoc', many ? 'Voisines' : 'Associations', many ? null : ['ui', 'cpCarnet']],
+            ...(G.plantLabOpen() ? [['vars', 'Variétés', many ? null : ['ui', 'flowers']]] : []),
             ...(honey ? [['honey', 'Miels', null]] : []),
+            ...(G.giantOpen() ? [['giants', 'Géants', null]] : []),
         ];
         const cur = list.some(t => t[0] === o.tab) ? o.tab : 'assoc';
         const tabs = list.length > 1 ? segmented(list, cur, 'pbTab') : '';
         if (cur === 'vars') return tabs + plantRobesTab('crop', o);
+        if (cur === 'giants') return tabs + giantsTab();
         if (cur === 'honey') return tabs + honeyTab();
         return tabs + assocTab();
     },

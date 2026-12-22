@@ -82,7 +82,7 @@ export function planPreview(k) {
             p = getPlot(i),
             d = ITEMS[id];
         r.total++;
-        if (!p || !p.isUnlocked || p.itemId) {
+        if (!p || !p.isUnlocked || p.itemId || p.giant) {
             r.busy++;
             continue;
         }
@@ -128,7 +128,7 @@ export function applyPlan(k, at) {
             id = pl.c[key],
             p = getPlot(i),
             d = ITEMS[id];
-        if (!p || !p.isUnlocked || p.itemId) {
+        if (!p || !p.isUnlocked || p.itemId || p.giant) {
             out.busy++;
             continue;
         }

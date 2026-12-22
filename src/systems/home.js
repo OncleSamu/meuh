@@ -117,7 +117,7 @@ export function handZone() {
     if (!l || handPaused()) return [];
     const out = [];
     const cap = FARMHAND[l].plots + domStepSum('field') + (skill('steward') ? 2 : 0);
-    for (let i = 0; i < state.grid.length && out.length < cap; i++) if (state.grid[i].isUnlocked) out.push(i);
+    for (let i = 0; i < state.grid.length && out.length < cap; i++) if (state.grid[i].isUnlocked && !state.grid[i].giant) out.push(i);
     return out;
 }
 

@@ -30,6 +30,7 @@ export function todoList() {
     add('farm/field', ready.length ? ['item', ready[0][0].itemId] : null, `${ready.length} à récolter`, ready.length);
     const dry = state.grid.filter(p => p.isUnlocked && p.itemId && !p.isReady && !p.isWatered).length;
     if (!G.weather().waters) add('farm/field', ['ui', 'drop'], `${dry} à arroser`, dry);
+    if (G.giantTodo()) add('sheet:giant', ['ui', 'giant'], G.giantTodo());
     if (state.egg) add('farm/field', ['item', 'paintedEgg'], 'Un œuf caché !');
     const honey = state.grid.reduce((a, p) => a + (p.deco === 'hive' ? Math.floor(p.honey || 0) : 0), 0);
     add('farm/field', ['item', 'honey'], `${honey} pot${s(honey)} de miel`, honey);

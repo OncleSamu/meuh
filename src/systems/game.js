@@ -77,6 +77,7 @@ import { familyTick } from './family.js';
 import { herdbookTick } from './herdbook.js';
 import { planTick, planInfo } from './plan.js';
 import { perfumeTick, perfumeOffline } from './perfume.js';
+import { giantTick, giantTodo, syncGiantCells } from './giants.js';
 import { candleTick, candleOffline, lampTick } from './candles.js';
 import { lampSpan, lampSpanEnd } from './lantern.js';
 import { confTick, confOffline } from './confiserie.js';
@@ -249,6 +250,7 @@ export function normalizeState() {
     // 1.149 : purge d'éventuelles parcelles contenant un produit disparu
     for (const p of [...state.grid, ...(state.greenhouse.plots || [])])
         if (p && p.itemId && !ITEMS[p.itemId]) Object.assign(p, { itemId: null, growProgress: 0, isReady: false, isWatered: false, fert: false, pest: false, varId: null });
+    syncGiantCells();
     // le corbeau ne survit pas à un rechargement de la page
     if (state.incident && state.incident.type === 'crow' && !state.crow) state.incident = null;
     state.grid.forEach(p => p.pest && (!state.incident || state.incident.type !== 'aphids') && (p.pest = false));
@@ -356,6 +358,7 @@ function tickFarm() {
     if (handTick()) changed = true;
     if (teamTick()) changed = true;
     if (dogTick()) changed = true;
+    if (giantTick()) changed = true;
     return changed;
 }
 
@@ -542,6 +545,7 @@ export function offlineProgress() {
     marketTick(elapsed);
     lampSpanEnd();
     lampTick();
+    giantTick();
 
     // ce qui attend au village (train, montgolfière, marchand, fête, commandes)
     truckTick();
@@ -593,6 +597,7 @@ export function offlineProgress() {
     }
     add(brews, ['ui', 'beer'], `${brews} tournée${s(brews)} de brasserie mise${s(brews)} en bouteille`);
     add(brewReady, ['ui', 'vat'], `${brewReady} cuve${s(brewReady)} de brasserie prête${s(brewReady)} à mettre en bouteille`);
+    add(!!giantTodo(), ['ui', 'giant'], giantTodo());
     add(perfumes, ['ui', 'perfume'], `${perfumes} macération${s(perfumes)} de parfum prête${s(perfumes)} à mettre en flacon`);
     add(candlesReady, ['ui', 'senteurs'], `${candlesReady} moule${s(candlesReady)} de bougies à démouler`);
     add(confs, ['ui', 'confiserie'], `${confs} chaudron${s(confs)} de confiserie prêt${s(confs)} à récolter`);

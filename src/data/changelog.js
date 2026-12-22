@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.237",
+  "title": "Le Géant",
+  "date": "22 décembre 2026",
+  "items": [
+   "Dès le niveau 19, élevez une citrouille géante au champ (bouton sous le champ). Elle grossit en vrais jours et s’étend sur 4 à 12 cases, selon votre niveau.",
+   "Deux soins par jour suffisent. Son dessin montre ce qu’elle a, et chaque signe compris se note dans le carnet du potager.",
+   "Une fois coupée, elle prend une seule place dans la grange. Un kilo donne une part, qui remplace une citrouille dans toutes les recettes et garde son rang.",
+   "Elle laisse des graines : nommez sa lignée et ressemez-la pour gagner du poids.",
+   "Le week-end, présentez-la à la pesée du dimanche (Village › Concours) face aux quatre fermes voisines."
+  ]
+ },
+ {
   "v": "1.236.1",
   "title": "Des fruits mieux dessinés dans les arbres",
   "date": "22 décembre 2026",

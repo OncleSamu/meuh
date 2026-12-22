@@ -1,7 +1,7 @@
 // Les Géants : un légume qui grandit sur plusieurs cases du champ.
 // Une case mesure 64 : le dessin d'un Géant de 3 cases sur 2 tient donc dans un cadre de 192 sur 128.
 // Le contour garde l'épaisseur des autres cultures, quelle que soit la taille.
-import { C, E, F, FC, FE, G, GD, GL, L, P, svg } from './kit.js';
+import { C, E, F, FC, FE, G, GD, GL, HL, L, P, svg } from './kit.js';
 
 const n1 = x => Math.round(x * 10) / 10;
 const mix = (a, b, t) =>
@@ -94,8 +94,8 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
     const cx = W / 2,
         cy = base - rh,
         top = cy - rh;
-    const leafCol = sign === 'faim' ? '#dcc24a' : G,
-        leafCol2 = sign === 'faim' ? '#e9d676' : GL;
+    const leafCol = sign === 'faim' ? '#dcc24a' : sign === 'soif' ? '#7f9a4c' : G,
+        leafCol2 = sign === 'faim' ? '#e9d676' : sign === 'soif' ? '#9db066' : GL;
     const opt = { droop: sign === 'soif' ? 1 : 0, holes: sign === 'limaces' ? 1 : 0 };
     const turn = a => (sign === 'soif' ? a * 1.55 : a);
     const ls = [0, 0.62, 1.06, 1.36][Math.min(3, big)];
@@ -223,6 +223,8 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
             [[-0.55, 0.2, -30], [0.5, 0.05, 24], [0.1, 0.5, 8], [-0.25, -0.28, -12], [0.78, 0.55, 40]].forEach(([x, y, a], i) => (front += vineLeaf(cx + rw * x, cy + rh * y, ls * 0.75, a, i % 2 ? leafCol : leafCol2, opt)));
         }
         if (sign === 'limaces') front += slug(cx - rw * 0.2, base - 1) + (big > 1 ? slug(cx + rw * 0.45, cy - rh * 0.2) : '');
+        if (sign === 'soif')
+            [[-0.66, -0.36, 152], [0.02, -0.5, 184], [0.68, -0.32, 208]].forEach(([x, y, a], i) => (front += vineLeaf(cx + rw * x, cy + rh * (y - 0.28), ls * 1.05, a, i % 2 ? leafCol2 : leafCol, { droop: -0.5 })));
         if (sign === 'soif') front += L(`M${n1(W * 0.08)} ${n1(base + 2)} l6 -3 l5 4 l7 -3 M${n1(W * 0.8)} ${n1(base + 3)} l6 -4 l5 3`, 1.6, '#4a2c14');
     }
     const under = tool === 'paille' ? straw(cx - 5, base + 1, rw * 1.9) + straw(cx - 2, base - 4, rw * 1.55) : '';
@@ -248,3 +250,72 @@ export const giantSvg = o => {
     const { w = 1, h = 1 } = o;
     return svg(giantPumpkin(o), `0 0 ${w * 64} ${h * 64}`, 'giant');
 };
+
+// ---------------- les icônes : gestes, page des Géants, pesée ----------------
+export const giantIcons = {
+    giant: () =>
+        `<g transform="translate(5 9) scale(.84)">${giantPumpkin({ cut: true, age: 2 })}</g>` + P('M22 19 L20 6 L27 12 L32 3 L37 12 L44 6 L42 19Z', '#ffd23f', 2) + FC(32, 13.5, 1.8, '#e8364b'),
+    ombrelle: () =>
+        L('M32 14 L32 52 Q32 58 38 57', 5.4) +
+        L('M32 14 L32 52 Q32 58 38 57', 2.6, '#c99a5a') +
+        P('M6 34 C8 16 20 8 32 8 C44 8 56 16 58 34 Q51 28 45 34 Q38 28 32 34 Q26 28 19 34 Q13 28 6 34Z', '#f6ecd2', 2.2) +
+        F('M32 8 C44 8 56 16 58 34 Q51 28 45 34 C44 22 40 13 32 8Z', '#d8c395', 0.6) +
+        L('M32 8 C24 14 20 24 19 34 M32 8 C40 14 44 24 45 34', 1.5) +
+        HL(17, 21, 2, 5, 32, 0.7),
+    paille: () =>
+        FE(32, 55, 24, 3.4, '#000', 0.18) +
+        P('M8 50 C7 36 18 24 32 24 C46 24 57 36 56 50 Q44 56 32 55 Q20 56 8 50Z', '#e8bf55', 2.2) +
+        F('M36 25 C48 28 56 38 55 50 Q48 54 40 54 C48 44 45 32 36 25Z', '#c08f2e', 0.5) +
+        L('M14 44 L25 33 M20 50 L36 36 M31 51 L46 38 M26 30 L42 46 M16 38 L28 48 M43 50 L52 42', 1.5, '#9a6c1c') +
+        L('M12 48 L4 52 M52 48 L60 51 M26 25 L21 17 M36 25 L42 17 M31 24 L32 15', 4) +
+        L('M12 48 L4 52 M52 48 L60 51 M26 25 L21 17 M36 25 L42 17 M31 24 L32 15', 1.9, '#f2d27a'),
+    limace: () =>
+        FE(32, 52, 24, 3.2, '#000', 0.18) +
+        L('M46 27 L43 14 M52 28 L55 15', 4) +
+        L('M46 27 L43 14 M52 28 L55 15', 1.8, '#d9a878') +
+        C(43, 13, 2.6, '#3a2618', 1) +
+        C(55, 14, 2.6, '#3a2618', 1) +
+        P('M5 50 Q11 40 24 38 Q34 37 38 30 Q42 23 50 25 Q59 28 57 38 Q55 49 44 51 Q24 54 5 50Z', '#c08a5c', 2.2) +
+        P('M17 41 Q22 31 32 33 Q40 36 37 43 Q28 47 17 41Z', '#a26f45', 1.7) +
+        HL(24, 37, 4.6, 1.6, -12, 0.45) +
+        L('M50 40 Q53 40 54 37', 1.6),
+    secateur: () =>
+        L('M26 31 Q12 40 10 56', 8) +
+        L('M26 31 Q12 40 10 56', 4.4, '#d8432f') +
+        L('M36 33 Q34 46 26 57', 8) +
+        L('M36 33 Q34 46 26 57', 4.4, '#d8432f') +
+        P('M27 33 L50 7 Q59 13 53 24 Q46 33 36 36Z', '#dfe7ec', 2.2) +
+        P('M36 34 Q26 32 26 22 Q27 11 37 7 Q34 18 40 26Z', '#b4c1ca', 2.2) +
+        C(33, 31, 3.6, '#f2c14e', 1.8) +
+        HL(49, 16, 1.6, 5, 38, 0.8),
+    lune: () => P('M40 8 C22 10 13 25 17 40 C21 54 38 61 52 51 C36 51 27 36 31 23 C33 16 36 12 40 8Z', '#ffe9a0', 2.2) + F('M17 40 C21 54 38 61 52 51 C38 54 25 48 17 40Z', '#e0b440', 0.55) + star(48, 20, 7, '#fffbe8') + star(54, 35, 4, '#fffbe8'),
+    couronne: () =>
+        P('M10 48 L6 18 L20 30 L32 10 L44 30 L58 18 L54 48Z', '#ffd23f', 2.3) +
+        F('M34 13 L44 30 L58 18 L54 48 L38 48Z', '#e0a010', 0.45) +
+        P('M10 48 L54 48 L53 56 L11 56Z', '#f2b01e', 2.2) +
+        C(32, 38, 4, '#e8364b', 1.7) +
+        C(19, 40, 2.6, '#4fb3f6', 1.5) +
+        C(45, 40, 2.6, '#4fb3f6', 1.5) +
+        HL(17, 34, 1.8, 5, -14, 0.6),
+    balance: () =>
+        FE(32, 58, 22, 3, '#000', 0.18) +
+        P('M8 22 Q32 30 56 22 Q52 34 32 34 Q12 34 8 22Z', '#cfd8de', 2.2) +
+        P('M27 33 L37 33 L38 40 L26 40Z', '#9fadb6', 2) +
+        P('M15 57 Q14 39 32 39 Q50 39 49 57Z', '#d8432f', 2.2) +
+        C(32, 50, 7.4, '#fffbe8', 2) +
+        L('M32 50 L36 45.5', 2) +
+        `<g transform="translate(18 0) scale(.44)">${giantPumpkin({ cut: true, age: 2 })}</g>` +
+        HL(20, 47, 1.6, 4, 24, 0.5),
+};
+
+// les trois fleurs du deuxième jour : la couleur annonce le tempérament
+const PETALS = { gourmand: '#ffb12e', dur: '#f6dc6a', sobre: '#fff0a8', calme: '#ffd98f', capricieux: '#ff9a4a' };
+const bloom = (x, y, s, k) =>
+    `<g transform="translate(${n1(x)} ${n1(y)}) scale(${s})">` +
+    vineLeaf(-13, 15, 0.9, -40, G) +
+    vineLeaf(13, 15, 0.9, 40, GL) +
+    [0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a})">${P('M0 0 C-9 -5 -9 -17 0 -23 C9 -17 9 -5 0 0Z', PETALS[k] || '#ffc93a', 2 / s)}${L('M0 -4 L0 -15', 1 / s, '#c9781a')}</g>`).join('') +
+    C(0, 0, 5, '#e87a1c', 1.8 / s) +
+    `</g>`;
+export const giantFlower = k => svg(bloom(32, 30, 1.05, k), '0 0 64 64', 'giant');
+export const giantFlowers = list => svg(list.map((k, i) => bloom([15, 49, 32][i], [30, 27, 45][i], 0.52, k)).join(''), '0 0 64 64', 'giant');

@@ -1,4 +1,5 @@
 // Le joueur : argent, expérience et niveaux, équipement, compétences, succès et cadeau du jour.
+import { GIANT, GIANT_SIZES } from '../data/giants.js';
 import { state, lvOk } from '../core/state.js';
 import { today, now } from '../core/clock.js';
 import { fmt, dateKey, fill } from '../core/format.js';
@@ -512,6 +513,9 @@ export function unlocksAt(lvl) {
         bigGo('machines/confiserie', ['ui', 'confiserie'], 'Grande étape : l’Atelier Confiserie (chocolats, caramels aux miels de fleurs, berlingots et 3 mini-jeux inédits), Atelier › Créations');
     if (lvl === PERFUME_LVL)
         bigGo('machines/perfume', ['ui', 'senteurs'], 'Grande étape : les Senteurs (vos parfums en flacon, vos bougies et la lanterne du champ), Atelier › Créations');
+    if (lvl === GIANT.lvl) bigGo('farm/field', ['ui', 'giant'], 'Grande étape : le Géant, un légume gardé des semaines au champ, à soigner et à peser (Ferme › Champ)');
+    const size = GIANT_SIZES.find(z => z.lvl === lvl && z.lvl > GIANT.lvl);
+    if (size) addGo('farm/field', ['ui', 'giant'], `Le Géant peut s’étendre sur ${size.n} cases (Ferme › Champ)`);
     if (lvl === MEAD.lvl)
         addGo('machines/creations', ['ui', 'beer'], 'L’hydromel : du miel, de l’eau et du temps, dans les cuves de la brasserie (Atelier › Créations)');
     if (lvl === FAMILY.lvl) bigGo('village/family', ['ui', 'fmHome'], 'Grande étape : la famille (faire la cour, se marier, des enfants), Village › Famille');
