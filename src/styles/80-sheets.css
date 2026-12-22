@@ -1290,7 +1290,7 @@ svg.chart .bar:hover path {
 }
 .gc-cnt {
     font-style: normal;
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 800;
     opacity: 0.68;
 }
@@ -1393,7 +1393,7 @@ svg.chart .bar:hover path {
     line-height: 1.15;
 }
 .guide-fact span {
-    font-size: 0.67rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
     line-height: 1.2;
 }
@@ -1541,7 +1541,7 @@ svg.chart .bar:hover path {
     color: #5c2e0e;
 }
 .guide-step small {
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
     line-height: 1.15;
 }

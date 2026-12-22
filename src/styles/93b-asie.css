@@ -100,7 +100,7 @@ html.calm .as-cell.canal.flowing {
     left: 4px;
     padding: 1px 5px;
     border-radius: 7px;
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 800;
     color: #fff;
     background: rgba(32, 122, 114, 0.88);
@@ -162,7 +162,7 @@ html.calm .as-cell.canal.flowing {
 .as-mud-txt {
     position: absolute;
     bottom: 6px;
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     font-weight: 800;
     color: #fff6e6;
 }

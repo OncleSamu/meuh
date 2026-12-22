@@ -1080,7 +1080,7 @@ html.ts-2 #hud .pill {
 /* ================= 1.201 : audit des ajouts ================= */
 /* le niveau 100 tient dans l'étoile */
 .lvl-star b.three {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     letter-spacing: -0.07em;
 }
 /* téléphone : les volets intérieurs partagent la place selon leur nom (« Grand Comice », « Confectionner » en entier) */
@@ -1112,7 +1112,7 @@ html.ts-2 #hud .pill {
         flex: 1 1 auto;
         min-width: 0;
         padding: 4px 2px 3px;
-        font-size: 0.62rem;
+        font-size: 0.66rem;
         letter-spacing: -0.03em;
     }
 }
@@ -1120,7 +1120,7 @@ html.ts-2 #hud .pill {
     .subnav-row.strip.stack > .seg.n6 > button {
         flex: 1 1 auto;
         padding: 4px 1px 3px;
-        font-size: 0.56rem;
+        font-size: 0.62rem;
         letter-spacing: -0.04em;
     }
 }

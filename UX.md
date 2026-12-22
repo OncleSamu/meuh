@@ -98,7 +98,17 @@ Presque tout est dans `src/ui/kit.js`. Ne pas réécrire à la main ce qu'il fab
 
 - Recherche dès qu'une liste dépasse une douzaine d'éléments. Elle ignore accents et majuscules, et se met dans son propre bloc, sinon le clavier se ferme.
 - Une ligne par élément : dessin à gauche, nom et détail au milieu, un ou deux boutons à droite.
-- Au-delà de quelques dizaines d'éléments, `page()`.
+- Au-delà d'une quinzaine d'éléments, `page(clé, liste, pas, { foot: true })` : 12 lignes ou 15 vignettes par page, les numéros sous la liste. Ne jamais couper une liste sans le dire (`slice`).
+- Ce qui reste à découvrir se compte (« Encore 12 à trouver »), au lieu de remplir des lignes de « ? ».
+
+### Pages longues
+
+- Un seul sujet par onglet interne. Les terres lointaines ont toutes les mêmes : cultures, verger, bêtes, transport (`v-isle`, `v-oasis`, `v-nord`, `v-asie`). Un raccourci vise la terre et l'onglet : `farm/island#nord-trade`.
+- Ce qu'on règle rarement (bonus, explications, seconde activité) se replie avec `foldCard()` : une ligne avec son résumé.
+- Les ateliers de création suivent `src/ui/studio.js` : la création reste en haut, les étapes en dessous, une à la fois.
+- Un choix à faire en plusieurs temps montre un temps à la fois (paquet : les produits, puis la qualité et la boîte).
+- Une information n'apparaît qu'une fois par écran. L'élément choisi a sa fiche, la liste montre les autres.
+- Les styles communs de cette mise au propre sont dans `src/styles/97-epure.css`.
 
 ## 5. Les gestes
 
@@ -155,7 +165,6 @@ Une ferme de test complète : `node tools/dev/fullsave.mjs sortie.json`, puis R�
 
 ## 10. Écarts connus, à ne pas recopier
 
-Relevés en 1.203, corrigés pour la plupart en 1.204. Retirer la ligne quand c'est corrigé.
+Relevés en 1.203, corrigés pour la plupart de 1.204 à 1.211. Retirer la ligne quand c'est corrigé.
 
-- Notes de version 1.152 à 1.191 : tirets cadratins et ton publicitaire.
-- Textes entre 0.56 et 0.68 rem encore présents par endroits (volets de l'Atelier à 340 px, Créations, place du marché).
+- Textes sous 0.68 rem : les cartes MeuhCG (miniatures), les volets de l'Atelier et de Créations sur petit téléphone.

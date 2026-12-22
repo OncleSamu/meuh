@@ -26,6 +26,7 @@ import { art, artImg, ico } from '../icons.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
 import { defineSheet } from '../sheets.js';
+import { foldCard } from '../fold.js';
 import { renderArenaView, renderClashArena } from './tcg-clash.js';
 
 let binderSeries = 'all';
@@ -440,10 +441,8 @@ function renderBoostersTab(T) {
         <div class="tcg-pity">${ti(['ui', 'sparkle'], 'tcg-ico xs')} 5 cartes par booster (1 Rare+ et 1 édition spéciale garanties, chance de <b>God Pack</b> !) · Légendaire/Secrète dans au plus <b>${pityLeft}</b> booster${pityLeft > 1 ? 's' : ''}.</div>
         ${renderWonderSection()}
         <div class="tcg-pack-list">${packsHtml}</div>
-        <h4 class="tcg-h4">${ti(['ui', 'sparkle'])} Dos de cartes (${unlockedBacks.size}/${TCG_CARD_BACKS.length})</h4>
-        <div class="tcg-backs-bar">${backsHtml}</div>
-        <h4 class="tcg-h4">${ti(['ui', 'trophy'])} Paliers de collection</h4>
-        <div class="tcg-miles">${milesHtml}</div>
+        ${foldCard('tcgMiles', ['ui', 'trophy'], 'Paliers de collection', `${n} carte${n > 1 ? 's' : ''}`, `<div class="tcg-miles">${milesHtml}</div>`, TCG_MILESTONES.some(m => !T.milestones[m.id] && n >= m.need))}
+        ${foldCard('tcgBacks', ['ui', 'sparkle'], 'Dos de cartes', `${unlockedBacks.size} sur ${TCG_CARD_BACKS.length}`, `<div class="tcg-backs-bar">${backsHtml}</div>`)}
     `;
 }
 

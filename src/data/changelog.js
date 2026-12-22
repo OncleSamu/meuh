@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.211",
+  "title": "Des textes plus lisibles",
+  "date": "22 décembre 2026",
+  "items": [
+   "Les plus petits textes du jeu sont un peu plus grands, surtout sur les cartes, les terres lointaines, la mine et les transports",
+   "Exploits : huit par page, ceux à réclamer en premier",
+   "Petit téléphone : le nom des ateliers de Créations s’affiche en entier",
+   "MeuhCG : les paliers et les dos de cartes se déplient sous les paquets",
+   "Mises à jour : les anciennes notes sont réécrites, plus courtes"
+  ]
+ },
+ {
   "v": "1.210",
   "title": "Camping, prés, domaine et famille",
   "date": "22 décembre 2026",
@@ -196,141 +208,139 @@ export const CHANGELOG = [
  },
  {
   "v": "1.191",
-  "title": "Le Salon 2.0 : Percolateur automatique, Pauses gourmandes & Carnet récompensé",
+  "title": "Le salon : percolateur, pauses gourmandes et carnet récompensé",
   "date": "3 décembre 2026",
   "items": [
-   "Percolateur automatique (Atelier › Comptoir › Recettes) — préparez vos thés, cafés, tisanes et boissons du monde en file automatique de 3 à 6 emplacements (en direct et hors-ligne), sans mini-jeu obligatoire, plus le bouton « Infuser la carte » pour lancer en 1 clic les boissons de votre carte du salon",
-   "Mini-jeu barista « À la main » en bonus rentable — le mini-jeu au doigt devient facultatif et récompense votre coup de main avec ×1,75 paiement, ×2 pourboires et une qualité garantie selon votre précision",
-   "Pauses gourmandes & Tout servir — 1 client sur 2 arrive avec une envie optionnelle d’accompagnement (pâtisserie, crêpe, glace ou boîte de Confiserie) pour une Formule + douceur payée ×2,4 (+3 amitié, +2 points de service) ; le bouton « Tout servir (N) » permet de servir en 1 clic tous les clients prêts",
-   "Économie de standing, Thèmes & Service du jour — paiements du salon rééquilibrés avec un multiplicateur de standing progressif selon le niveau du salon et du joueur, 4 Thèmes du jour (×1,75 sur les cafés, thés ou tisanes/laits, et ×2 sur les Saveurs des Contrées) et 3 paliers quotidiens « Service du jour » (pièces, aromates et Renom)",
-   "Décors actifs, Carte à 6 & Carnet des préférées récompensé — les 5 décors du salon accordent chacun un bonus concret (+12 % prix des thés & tisanes, +25 % pourboires, +1 amitié, +15 % clients Pause gourmande, +2 clients/jour et arrivées +15 %), la carte du salon passe à 6 boissons dès le niveau 3, le Carnet des préférées offre 5 paliers réclamables (dont +1 Ruban de Prestige à 20 préférées) et les quantités de boissons du Comptoir dans les commandes, la Montgolfière, le Train et l’Avion-cargo sont désormais plafonnées à de petits lots (1–3 ou 1–4)"
+   "Percolateur (Atelier › Comptoir › Recettes) : vos boissons se préparent en file, de 3 à 6 à la suite, même jeu fermé. « Infuser la carte » lance d’un coup celles de votre carte",
+   "Le service à la main devient facultatif : il paie ×1,75, double les pourboires et garantit la qualité selon votre précision",
+   "Pauses gourmandes : un client sur deux aimerait aussi une douceur. La formule paie ×2,4. « Tout servir » sert tous les clients prêts",
+   "Quatre thèmes du jour et trois paliers quotidiens de service, avec pièces, aromates et renom",
+   "Chaque décor du salon donne un bonus, la carte passe à 6 boissons au niveau 3, et le carnet des préférées a 5 paliers"
   ]
  },
  {
   "v": "1.190",
-  "title": "Production 2.0, Vie de Famille 2.0 & Camping 2.0",
+  "title": "Production, famille et camping",
   "date": "3 décembre 2026",
   "items": [
-   "L’Atelier › Production 2.0 — machines favorites épinglées (étoile), filtres « Favoris », « Demandées » et « En boucle », bandeau par famille de machines (Base, Cuisine, Douceurs, Artisanat, Contrées), compteur sur le bouton Relancer, sélecteur de lot ×1 / ×3 / Max dans le tiroir machine et badges Stock & Besoin (commandes, transports, Comptoir, Camping) sur chaque recette",
-   "Vie de Famille 2.0 — bouton « Tout choyer » en 1 clic (mot doux, panier, trouvailles et soins gratuits), 3 nouveaux coups de main pour ados/adultes (Aux créations, Cave & Verger, Contrées & Pêche), 2 nouvelles pièces du Foyer (La véranda et La grande cuisine avec Repas de fête +15 % à +25 % vitesse sur la ferme), Sorties en famille dans vos contrées ouvertes et Album de famille à 6 jalons récompensés",
-   "Camping 2.0 — bouton « Tout vendre » sur les fiches campeurs, « Tout ramasser » en 1 clic (caisse + paniers des résidents), Feu de camp interactif sur la carte avec 3 thèmes de Veillées (Contes & Cidre, Grillades & Épices, Douceurs & Lanternes + visite bonus de vos enfants mariés), envies bonus « Souvenir artisanal » reliées aux 4 ateliers de Créations, 2 nouvelles soirées (Brasserie & Épices, Veillée Gourmande) et 3 nouveaux aménagements (Chalets des Terroirs, Brasero & Guinguette, Comptoir des Terroirs)"
+   "Production : machines favorites, filtres « Favoris », « Demandées » et « En boucle », lots ×1, ×3 ou Max, stock et besoin affichés sur chaque recette",
+   "Famille : « Tout choyer » en un geste, trois nouveaux coups de main, la véranda et la grande cuisine, les sorties en famille et un album à 6 étapes",
+   "Camping : « Tout vendre » et « Tout ramasser », trois thèmes de veillée, deux nouvelles soirées et trois aménagements"
   ]
  },
  {
   "v": "1.189",
-  "title": "L’Âge d’Or des Ateliers : Brasserie, Épicerie fine & Confiserie unifiées",
+  "title": "Brasserie, épicerie fine et confiserie réunies",
   "date": "29 novembre 2026",
   "items": [
-   "Intégration complète de L’Épicerie fine dans la vallée — livraisons dans le Train, l’Avion-cargo et la Montgolfière, rangement et exposition au Coffre-fort, Plan de production (simple et multi-produits), 2 nouveaux Coffrets Prestige gastronomiques à la Maison (Table des Terroirs ×2,85 et Gastronome ×2,7) et 3 nouveaux succès (Maître épicier, Comptoir aux épices, Carnet de l’épicier)",
-   "Passerelles uniques de L’Épicerie fine — vieillissement des vinaigres maison en fût à la Cave façon balsamique (5 rangs jusqu’à Vénérable ×10, enchères, commandes de cave et trophées) et Assaisonnement au Comptoir (posez 1 pot pour 5 services parfumés : +25 % à +40 % paiement et +2 amitié par client)",
-   "Confort unifié sur les 3 ateliers — mode Boucle automatique (en direct et hors-ligne) ajouté sur les bocaux d’Épicerie fine et les chaudrons de Confiserie, plus le geste gratuit « Lustrer » en Confiserie (−15 % de temps restant, Glaçage satiné +20 % valeur et +1 qualité jusqu’à Diamant)",
-   "Brasserie enrichie — offrandes quotidiennes de vos bières, cidres, hydromels et sakés aux villageois (avec préférences dédiées et bonus d’amitié sur les cuvées vieillies) et Concours saisonnier étendu aux 4 familles de boissons (Fête du cidre & poiré, Gala de l’hydromel, Bière de garde et Coupe du maître saké avec bonus +2 pts à l’honneur)",
-   "Étiquettes illustrées & Codex complet — étiquettes crème illustrées aux ingrédients sur les 12 contenants d’Épicerie fine et compositeur interactif complet intégré au Codex",
-   "Atelier › Créations — Brasserie, Épicerie fine, Confiserie et Parfums sont désormais réunis dans un seul volet « Créations » avec sélecteur rapide, badges par atelier et guide contextuel (réduisant l’Atelier de 9 à 6 onglets)"
+   "L’épicerie fine voyage par le train, l’avion et la montgolfière, se garde au coffre-fort et entre dans le plan de production",
+   "Les vinaigres maison vieillissent en fût à la cave, et un pot d’épices parfume cinq services au comptoir",
+   "Bocaux et chaudrons tournent en boucle, même jeu fermé. En confiserie, « Lustrer » fait gagner du temps, de la valeur et un rang de qualité",
+   "Vos bières, cidres, hydromels et sakés s’offrent aux villageois, et le concours de saison accueille les quatre familles de boissons",
+   "Deux coffrets de plus à la Maison et trois exploits"
   ]
  },
  {
   "v": "1.188",
-  "title": "L’Épicerie fine : épices, sels, vinaigres & huiles des 6 terroirs + correctif Grange & suppression",
+  "title": "L’épicerie fine",
   "date": "29 novembre 2026",
   "items": [
-   "Nouvel atelier : L’Épicerie fine (Atelier › Épicerie, dès le niveau 46) — créez vos propres mélanges d’épices, sels aromatisés (fleur de sel, sel fumé, sel rose), vinaigres (cidre, vin rouge/blanc, riz) et huiles parfumées (olive, tournesol, noix, sésame) dans 12 contenants artisanaux sur mesure",
-   "60 aromates de tous les terroirs & Terroirs croisés — puisez dans la Ferme & Verger, la Champignonnière, l’Île, l’Oasis, le Grand Nord et les Terres d’Asie (ainsi que vos variétés du Laboratoire) ; marier 2 ou 3 régions différentes accorde +15 % ou +30 % de valeur",
-   "Bocaux d’infusion & Cuvée d’épicier — 2 à 4 bocaux (avec la Cuisine du domaine) avec geste gratuit « Agiter » en cours d’infusion (-15 % de temps restant, +25 % valeur et +1 rang de qualité jusqu’à Diamant), progression hors-ligne et conservation au Prestige",
-   "24 Grands Classiques, Comptoir & Carnet de l’Épicier — 6 recettes emblématiques par métier, commandes régulières du Comptoir (+75 % de paiement, +3 amitié, +1 Renom), offrandes aux villageois et Carnet à 6 paliers (+1 Ruban de prestige à 16/24)",
-   "Correctif Grange & Marché — les 12 champignons de la Champignonnière sont désormais rangés dans « Récoltes » et les poissons de mer dans « Pêche », au lieu d’apparaître dans « Bêtes » ; suppression sécurisée (double appui) ajoutée sur vos créations (variétés, races, bières, parfums, confiseries et épicerie fine)"
+   "Nouvel atelier au niveau 46 : mélanges d’épices, sels, vinaigres et huiles, dans 12 contenants",
+   "60 aromates de toutes les terres. Marier deux ou trois régions augmente la valeur de 15 ou 30 %",
+   "2 à 4 bocaux à infuser, avec le geste gratuit « Agiter »",
+   "24 Grands Classiques, des commandes au comptoir et un carnet à 6 paliers, gardé au Prestige",
+   "Grange : les champignons sont rangés dans « Récoltes » et les poissons de mer dans « Pêche ». Vos créations se suppriment avec une confirmation"
   ]
  },
  {
   "v": "1.187",
-  "title": "La Grande Pêche : Fjord glacé, Rivière de bambou, Vivier d’élevage & Pêche en mer à 3 profondeurs",
+  "title": "Le fjord, la rivière de bambou, le vivier et la mer",
   "date": "29 novembre 2026",
   "items": [
-   "Deux nouveaux coins de pêche liés aux contrées — Le fjord glacé du Grand Nord (omble chevalier, morue arctique, flétan, crabe royal) et la Rivière de bambou des Terres d’Asie (ayu, anguille unagi, carpe koï, fugu impérial), accompagnés de deux amorces artisanales à fabriquer à l’étang (amorce boréale et boulette au lotus)",
-   "Le Vivier d’élevage (dès le niveau 22) — 1 à 4 bassins d’aquaculture pour multiplier tes poissons rares (esturgeon avec chance de caviar, langouste, crabe royal, fugu, poisson doré…), améliorable avec l’Aérateur de bassin (-25 % de temps, +1 poisson) et récoltable automatiquement par Milo",
-   "Refonte de la Pêche en mer — 3 profondeurs au choix (La côte 20 min, Le large 45 min avec lotte de mer, Les abysses 90 min avec espadon et trésors engloutis) et 2 équipements de barque (Treuil en bronze +3 prises, Sondeur à écho pour rares & qualité Argent/Or)",
-   "Progression haut niveau & 30 nouvelles recettes — 2 nouvelles cannes (frêne & titane niv. 50, maître Marcel niv. 75), jusqu’à 8 nasses de base, récompenses des défis de Marcel et du concours du week-end rééquilibrées jusqu’au niveau 100, coffres engloutis repêchés et 30 nouveaux plats d’atelier (3 par nouveau poisson) avec les anecdotes de Mamie Odette",
-   "Confort & correctifs — bouton Carnet de pêche directement en tête de l’onglet Pêche (avec suivi complet des 11 espèces en mer en plus des 28 à la canne), correction du minuteur des nasses avec le talent netFast, correction de la dérive CSS de l’étable de rondins (.meadow.snow) et du filtre famille du Laboratoire génétique"
+   "Deux nouveaux coins de pêche, un dans le Grand Nord et un en Asie, avec leurs poissons et leurs amorces",
+   "Le vivier, au niveau 22 : 1 à 4 bassins pour élever vos poissons rares",
+   "La pêche en mer se choisit entre la côte, le large et les abysses, avec deux équipements pour la barque",
+   "Deux cannes de plus, aux niveaux 50 et 75, jusqu’à 8 nasses, et 30 nouvelles recettes",
+   "Le carnet de pêche s’ouvre depuis l’étang et suit aussi les espèces de mer"
   ]
  },
  {
   "v": "1.186",
-  "title": "La Champignonnière : 12 espèces nobles, 5 substrats, volées, brumisation & 18 recettes",
+  "title": "La champignonnière",
   "date": "28 novembre 2026",
   "items": [
-   "Nouvelle galerie souterraine (Ferme › Nature › Champignonnière, dès le niveau 24) — 4 à 12 bacs à aménager sous la carrière pour cultiver 12 espèces de champignons (champignon de Paris, pleurotes gris/doré/rose, girolle, trompette de la mort, pied-de-mouton, cèpe de Bordeaux, enoki doré, morille, crinière de lion et reishi impérial)",
-   "Mécanique de substrats & volées successives — choisissez parmi 5 substrats de la ferme (compost, paille, bois, cendre de charbon, chêne dur) ; associer le substrat favori d’une espèce offre +1 volée bonus (3 à 5 récoltes par semis), et chaque bac épuisé rend +1 engrais (compost)",
-   "Humidité, brumisation & aménagements — jauge d’humidité en temps réel avec bouton Brumiser gratuit, plus 3 équipements permanents (Brumisateur automatique niv. 28, Ventilation douce niv. 34, Lampe mycélium niv. 42) et prise en charge par Milo dès le niveau 2",
-   "Carnet du myciculteur & 18 recettes gastronomiques — 4 paliers de collection (dont +1 Ruban de prestige à 12/12 espèces, conservé au Prestige), 18 plats et préparations d’atelier avec les anecdotes de Mamie Odette, rappels dans le Journal du matin et progression hors-ligne",
-   "Retrait de l’ancienne culture « Champignons » des champs — ses 14 recettes historiques (omelette, risotto, pizza reine, carpe farcie, poulet à la crème, blanquette, pintade au vin, soupe des bois, etc.) sont réparties sur les 12 nouvelles espèces ; les anciens stocks sont convertis en champignons de Paris et les graines remboursées",
-   "Laboratoire génétique étendu aux arbres du verger (60 espèces) et aux 12 champignons — filtre par famille (Champs / Verger / Champis), variétés fruitières plantables directement au verger (vitesse, rendement, qualité, prix ×) et souches de mycélium sélectionnables en galerie (+vitesse, tolérance au sec, +1 volée avec Repousse, stock et Salon)"
+   "Nouvelle galerie dans Ferme › Nature, au niveau 24 : 4 à 12 bacs pour cultiver 12 espèces de champignons",
+   "Cinq substrats : le favori d’une espèce donne une récolte de plus, et un bac épuisé rend de l’engrais",
+   "L’humidité se règle en brumisant. Trois équipements aident, puis Milo",
+   "Un carnet à 4 paliers et 18 recettes",
+   "L’ancienne culture de champignons quitte les champs : ses recettes passent aux nouvelles espèces, les graines sont remboursées"
   ]
  },
  {
   "v": "1.185",
-  "title": "Refonte du Marché : 4 volets (Magasin, Vendre, Place, Foire) & confort d’achat/vente",
+  "title": "Le marché en quatre volets",
   "date": "28 novembre 2026",
   "items": [
-   "Architecture claire en 4 volets — Magasin (Graines, Animaux, Machines, Équipement, Décos), Vendre (Étal & Grossiste), Place (Zéphyr, Marché de nuit, Étals des voisins & Demandes d’achat) et Foire (Foire aux bestiaux) avec pastilles dédiées",
-   "Magasin amélioré — sélecteur de lot ×10 / ×50 sur graines et consommables, filtre « Commandes » et tri dans les Graines, revente du surplus de graines rétablie dès 50 unités, compteur de places d’enclos et filtre par contrée dans Animaux, Chien de ferme mis en avant",
-   "Vendre amélioré — bouton « Tout vendre » qui affiche la somme estimée et respecte la famille filtrée, cadenas rapide directement sur chaque produit du grossiste, bandeaux Renom / Produit du jour / Fête d’été compactés",
-   "Étal & Place du marché — l’Étal mémorise votre dernier pourcentage de prix, affiche le gain exact en % par rapport au grossiste et ajoute le tri ; sur la Place, Zéphyr et les livraisons prêtes des voisins apparaissent aussitôt en tête"
+   "Magasin, Vendre, Place et Foire, chacun avec sa pastille",
+   "Magasin : achats par 10 ou 50, filtre « Commandes », revente des graines en trop et places d’enclos affichées",
+   "Vendre : « Tout vendre » annonce la somme et respecte le filtre, et le cadenas se met sur chaque produit",
+   "Étal et place : le dernier prix est retenu, l’écart avec le grossiste s’affiche, et Zéphyr passe en tête"
   ]
  },
  {
   "v": "1.184",
-  "title": "L’Audit Ultime : Corrections globales, Mode Sombre, Équipe 2.0, Île 2.0, Coffrets Prestige & Prestige 2.0",
+  "title": "Corrections, mode sombre, équipe et coffrets",
   "date": "27 novembre 2026",
   "items": [
-   "Corrections critiques & sécurité : Rubans 100 % désormais réclamables (Brasserie, Parfumerie, Confiserie), arbre de compétences préservé après un Prestige, faille de coffre infini à la Mine étage 40 corrigée, Lina/Henri/Grand Prix/Bateau/Confiserie/Parfumerie fiabilisés, 9 failles XSS et tous les emojis résiduels éliminés, rattrapage hors-ligne complet (Brasserie, Labo, Camping, Maison)",
-   "Sprites SVG, Mode Sombre & Mobile 360 px : 29 cartes MeuhCG Série 10 réparées, 6 sprites relookés activés, 7 dessins rognés recadrés, 5 pousses différenciées, mode sombre lisible sur MeuhCG/Cave/Cloud Save/Confiserie, zoom mobile débloqué et barre Atelier scrollable sur une seule ligne",
-   "Économie, Confort & Guide : 7e métier « Artisan » (Maître artisan), Étal 2.0 avec sélecteur de qualité, Pot de peinture fabricable dès le niv. 18 (Marmite), bouton « Tout casser » aux géodes du Musée, Grange adoucie, Coffre-fort jusqu’à 50 places acceptant la Brasserie, Grands Défis dès le niv. 75, 14e saison Confiserie, 7 nouveaux succès, Journal du matin en 4 catégories repliables et Guide mis à jour",
-   "Équipe 2.0, Plan étendu & Île 2.0 : Milo relève aussi ruches, ruchers régionaux et filet de mer ; arrivée de Camille · Intendante des Contrées (niv. 65) ; Parfumerie et Confiserie intégrées au Plan de production ; Île aux Alizés enrichie de la Goélette des îles (×2,3 + épices rares + Renom) et du Lagon aux perles",
-   "La Maison 2.0, Expéditions & Prestige 2.0 : Coffrets Prestige Multi-Ateliers dès le niv. 62 (Cuvée + Confiserie + Parfum, 6 coffrets thématiques au catalogue) ; passerelles douces MeuhCG ↔ Vallée (+2 amitié sur 1er duel/jour, décos de série) ; Grande Aile des Expéditions du Musée (dès 16 dons) ; Prestige 2.0 conservant métier/domaine/Maison, rendement doux au-delà de 15 rubans et Boutique des Rubans"
+   "Corrections : rubans des ateliers, arbre de compétences après un Prestige, coffre de la mine, rattrapage hors ligne",
+   "Mode sombre lisible partout, dessins rognés recadrés, zoom débloqué sur téléphone",
+   "Un 7e métier, l’Artisan. L’étal choisit la qualité, et le coffre-fort va jusqu’à 50 places",
+   "Milo relève aussi les ruches et le filet de mer. Camille s’occupe des terres lointaines",
+   "L’île gagne la goélette et le lagon aux perles, la Maison ses coffrets de prestige"
   ]
  },
  {
   "v": "1.183",
-  "title": "Refonte des Transports & Commandes (Ports du cargo, Montgolfière Prestige, Commandes dorées & Ateliers)",
+  "title": "Transports et commandes",
   "date": "26 novembre 2026",
   "items": [
-   "Bateau de livraison — 3 ports de destination au choix (Port côtier rapide, Port de la Capitale équilibré, Routes lointaines +35 % / +70 % bonus / +2 Renom), chargement caisse par caisse payé aussitôt et mise à l’échelle jusqu’au niveau 100",
-   "Montgolfière express — nouvelle identité « Courrier de prestige » : petites quantités en qualité Argent/Or ou créations d’atelier (Parfumerie, Confiserie, Brasserie), forte prime et +2 Renom à chaque envol",
-   "Train & Avion-cargo — accueillent désormais les Confiseries (Chocolat, Caramel, Berlingots, Nougats) et les boissons de la Brasserie (Bière, Cidre, Hydromel, Saké) en plus des Paquets et Parfums ; bouton « Faire partir » avec confirmation sur Train, Bateau et Montgolfière",
-   "Tableau des commandes — commandes dorées (qualité Argent/Or exigée, +45 % pièces, +35 % XP, +1 amitié), série quotidienne (prime +15 %, 1 matériau rare et +1 Renom tous les 5 livraisons) et raccourci « Commandes d’ateliers » dans À livrer",
-   "Réserve automatique du marché — protège désormais aussi le Bateau de livraison, l’Avion-cargo et Armand contre la vente accidentelle"
+   "Bateau : trois ports au choix, et chaque caisse chargée est payée aussitôt",
+   "Montgolfière : de petites quantités en belle qualité ou des créations, pour une forte prime et du renom",
+   "Train et avion acceptent les confiseries et les boissons. « Faire partir » demande confirmation",
+   "Commandes dorées, série quotidienne et raccourci vers les commandes d’ateliers",
+   "La réserve du marché protège aussi ce qu’attendent le bateau, l’avion et Armand"
   ]
  },
  {
   "v": "1.182",
-  "title": "Saké artisanal à la Brasserie (Junmai, Daiginjo, Nigori & Koshu)",
+  "title": "Le saké",
   "date": "26 novembre 2026",
   "items": [
-   "Brasserie — 4e famille « Saké artisanal » : 4 styles de riz fermenté sans houblon (Junmai pur riz, Daiginjo poli, Nigori voilé, Koshu ambré) et jusqu’à 3 ingrédients libres",
-   "Carafe tokkuri en céramique émaillée (cordon rouge mizuhiki, bandeau de robe, étiquette verticale) et 5 Grands Classiques du maître saké (Umeshu, Yuzushu, Saké de cerisier, Saké zen, Saké impérial)",
-   "Intégration complète dans les cuves, les commandes de la brasserie, les filtres de Mes boissons, le concours saisonnier, le Livre des bières et le vieillissement en fût à la Cave"
+   "Quatre styles de saké à la brasserie, avec jusqu’à trois ingrédients libres",
+   "Une carafe en céramique et 5 Grands Classiques",
+   "Le saké passe par les cuves, les commandes, le concours, le livre des bières et la cave"
   ]
  },
  {
   "v": "1.181",
-  "title": "Nougats & Calissons (Confiserie) et Cidres & Poirés artisanaux (Brasserie)",
+  "title": "Nougats, calissons, cidres et poirés",
   "date": "26 novembre 2026",
   "items": [
-   "Atelier Confiserie — 4e métier « Nougats & Calissons » : bases Nougat Blanc Tendre, Nougat Noir Croquant, Calisson Fondant + accès aux 30 miels de fleurs du jeu, 3 formes SVG dédiées (Barre de nougat, Calissons glacés, Bouchées nougatine) et 6 nouveaux Grands Classiques (24 au total)",
-   "4e mini-jeu tactile inédit « Le Montage en Neige » : fouettez en rythme pour monter les blancs en neige ferme pendant que le miel chaud coule et décrochez la Finition Miroir (+30 % valeur, +1 cran de qualité jusqu’à Diamant)",
-   "Brasserie — 3e famille « Cidres & Poirés artisanaux » : 4 bases de verger sans houblon (Cidre doux, Cidre brut, Poiré pétillant, Cidre rosé), bouteilles champenoises dédiées à muselet doré et 5 Grands Classiques du cidrier (Cidre de glace, Cidre d’hiver, Cuvée fleurie, Cidre rubis, Cidre impérial)",
-   "Intégration complète des Cidres & Poirés dans les cuves, les commandes de la brasserie, le concours saisonnier, le Livre des bières et le vieillissement en fût à la Cave"
+   "Confiserie : un 4e métier, les nougats et calissons, avec trois formes et 6 Grands Classiques",
+   "Un nouveau jeu : monter les blancs en neige pendant que le miel coule",
+   "Brasserie : quatre bases de cidre et de poiré, sans houblon, et 5 Grands Classiques",
+   "Cidres et poirés passent par les cuves, les commandes, le concours, le livre des bières et la cave"
   ]
  },
  {
   "v": "1.180",
-  "title": "Concours hippiques 2.0 : Express quotidiens, Chevaux Titrés, Échauffement & Boutique",
+  "title": "Concours hippiques express et chevaux titrés",
   "date": "26 novembre 2026",
   "items": [
-   "Concours Express quotidiens : 3 épreuves hippiques par jour à jugement immédiat (mini-jeu complet ou Jules aux rênes) rapportant pièces, Éperons d’or, XP, rosettes de division et titres sans attendre lundi",
-   "Échauffement tactique avant le départ (Picotin d’avoine, Pansage de gala, Réglage des fers, Reconnaissance) : jusqu’à +8 pts sur la note et mini-jeu plus tolérant",
-   "Pouvoirs permanents des chevaux Titrés (badge aux Écuries : forme -20 % temps, crin +25 % vitesse & +15 % qualité, randonnées enrichies) et Aura d’écurie des Grands Champions (+12 % entraînement / -10 % temps de forme aux autres boxes, jusqu’à 3 champions, + hérédité aux poulains)",
-   "Boutique des Éperons d’or (Avoine dorée 4 h, Soin complet des boxes, Manuel de maître écuyer +6 pts, Élixir de galop, Pack Prestige & MeuhCG) et Palmarès Hippique à 5 paliers permanents conservés au Prestige"
+   "Trois concours express par jour, jugés tout de suite, à courir vous-même ou avec Jules",
+   "Un échauffement au choix avant le départ, jusqu’à 8 points de plus",
+   "Un cheval titré garde des pouvoirs permanents et aide les autres boxes",
+   "La boutique des éperons d’or et un palmarès à 5 paliers, gardé au Prestige"
   ]
  },
  {
@@ -344,13 +354,13 @@ export const CHANGELOG = [
  },
  {
   "v": "1.179",
-  "title": "Comice agricole 2.0 : Pouvoirs des bêtes Primées, Express quotidiens, Parade & Boutique",
+  "title": "Comice : bêtes primées, concours express et parade",
   "date": "25 novembre 2026",
   "items": [
-   "Vrais pouvoirs permanents pour les bêtes Primées au Comice (médaille visible au pré) : +25 % vitesse, +18 % qualité (Or → Diamant), Aura de championne (+10 % par championne aux autres bêtes du pré, jusqu’à +30 %) et lignée d’élite sur leurs petits (+1 trait garanti et +25 % robes rares)",
-   "Concours express quotidiens : 3 épreuves par jour à jugement immédiat (4 thèmes) rapportant pièces revalorisées, réputation, XP, Cocardes et plaque « Primée » dès 75/100 en 1re place",
-   "2e mini-jeu « La Parade du Jury » (rythme en 5 passages, jusqu’à +10 pts bonus) et Préparation tactique (+6 pts sur le critère ciblé, amplifié ×1,5 si le jury le préfère)",
-   "Boutique des Cocardes (Foin d’or +35 % 4 h, Friandise royale +1 cœur, Élixir de lignée, Booster MeuhCG, Bête championne d’élite) et Palmarès à 5 paliers permanents conservés au Prestige"
+   "Une bête primée produit plus vite et mieux, aide les bêtes de son pré et transmet ses qualités à ses petits",
+   "Trois concours express par jour, jugés tout de suite",
+   "La parade du jury, un second jeu, et une préparation au choix avant le concours",
+   "La boutique des cocardes et un palmarès à 5 paliers, gardé au Prestige"
   ]
  },
  {
@@ -388,24 +398,24 @@ export const CHANGELOG = [
  },
  {
   "v": "1.178",
-  "title": "L’Atelier Confiserie : Chocolat, Caramel, Berlingots & 3 mini-jeux inédits",
+  "title": "L’atelier de confiserie",
   "date": "25 novembre 2026",
   "items": [
-   "Nouvel onglet Atelier › Confiserie (débloqué au niveau 54) avec 3 métiers : Chocolat, Caramel (compatible avec les 26 miels de fleurs !) et Berlingots, 9 moules SVG sur mesure et tous les ingrédients de la ferme + variétés du Labo",
-   "3 mini-jeux tactiles inédits (instantanés) : Tempérage sur marbre (Chocolat), L’Instant Ambré (Caramel) et La Coupe au Ciseau (Berlingots) — réussir 3★ accorde la Finition Miroir (+30 % valeur et +1 cran de qualité, jusqu’à Diamant !)",
-   "Cuisson passive en parallèle dans 2 à 4 chaudrons (agrandis via le Domaine), 18 Grands Classiques (6 par métier), Grimoire du Confiseur (+1 ruban de Prestige une fois complet), Commandes gourmandes (+75 %) et cadeaux aux villageois",
-   "Intégration complète : page « Confiseries » dans le Livre de la ferme, rangement au Coffre-fort, 2 nouveaux exploits, statistiques & revenus dédiés, guide contextuel et conservation du Grimoire au Prestige"
+   "Nouvel atelier au niveau 54 : chocolat, caramel et berlingots, avec 9 moules et les ingrédients de la ferme",
+   "Trois jeux au doigt : le tempérage, le caramel et la coupe. Trois étoiles donnent une finition miroir",
+   "2 à 4 chaudrons cuisent en même temps, avec 18 Grands Classiques, un grimoire et des commandes",
+   "Les confiseries entrent dans le livre, le coffre-fort, les exploits et le guide"
   ]
  },
  {
   "v": "1.177",
-  "title": "MeuhCG 3.0 : Sensations, Pioche Miracle, Météo, Ligue & Série 10",
+  "title": "MeuhCG : pioche, météo, ligue et série 10",
   "date": "25 novembre 2026",
   "items": [
-   "Sensations d’ouverture : déchirure tactile au glissé du doigt sur les boosters, animations flash/secousse sur les Légendaires et Secrètes, God Packs ultra-rares (5 cartes Foil/Légendaire/Secrète), effet Holo 3D tactile fluide sur téléphone et 4 sons dédiés",
-   "Pioche Miracle quotidienne : chaque jour, 3 villageois exposent leur booster de 5 cartes (avec badge NEW sur tes manquantes) — 1re pioche gratuite chaque jour pour tenter de décrocher une carte rare à l’aveugle",
-   "Duels 3.0 : 5 Météos de duel dont « Orage Inversé » (manche 3 : la plus PETITE valeur l’emporte !), réactions vivantes de l’adversaire à chaque manche et Ligue MeuhCG à 6 rangs (Bois → Maître de la Vallée) avec récompenses",
-   "Série 10 « Mine, Musée & Équipe » : 35 nouvelles cartes (370 au total !) incluant géodes, fossiles, reliques, Lina, Henri, Milo et Professeur Anatole, 2 nouveaux duels (Lina & Anatole), 2 Duos secrets (Équipe & Musée) et le 7e dos de carte « Cristal des Profondeurs »"
+   "Les paquets se déchirent au doigt, avec des effets pour les cartes rares",
+   "La pioche du jour : trois villageois montrent leur paquet, la première pioche est gratuite",
+   "Duels : cinq météos et une ligue à 6 rangs",
+   "Série 10 « Mine, Musée et Équipe » : 35 cartes, 2 duels, 2 duos secrets et un dos de carte"
   ]
  },
  {
@@ -418,13 +428,13 @@ export const CHANGELOG = [
  },
  {
   "v": "1.176",
-  "title": "L’Asie partout : Parfumerie, Brasserie, MeuhCG Série 9 & Cave",
+  "title": "L’Asie à la parfumerie, à la brasserie et à la cave",
   "date": "25 novembre 2026",
   "items": [
-   "Parfumerie : 6 nouvelles essences des Terres d’Asie (yuzu, kumquat, lotus, prune ume, ginkgo et bambou — 81 essences au total, 27 par étage), un 11e Grand Classique « Jardins de Lotus » et Mei rejoint les clientes du Salon",
-   "Brasserie & Hydromel : ajout de la 6e grande bière classique « la bière au yuzu » (yuzu + lotus), des 2 bases d’hydromel d’Asie (miels de lotus et de yuzu) et du 5e grand classique d’hydromel « Hydromel impérial »",
-   "MeuhCG · Série 9 « Terres d’Asie » : 35 nouvelles cartes (335 au total) incluant les cultures, vergers, bêtes, ateliers, Mei, Kenji et 3 Secrètes chromas, 2 nouveaux duels villageois (Mei et Kenji), 2 Duos secrets (Terrasses et Soie), le palier Empereur (335) et le 6e dos de carte « Laque & Cerisier »",
-   "Cave d’affinage : le Caillé doux au lait de sika, le Poiré de nashi et la Liqueur d’ume peuvent désormais vieillir et s’affiner à la cave jusqu’au rang Légendaire"
+   "Parfumerie : 6 essences d’Asie, un Grand Classique, et Mei parmi les clientes",
+   "Brasserie : la bière au yuzu, deux bases d’hydromel et l’hydromel impérial",
+   "MeuhCG, série 9 : 35 cartes, 2 duels, 2 duos secrets et un dos de carte",
+   "Cave : le caillé au lait de sika, le poiré de nashi et la liqueur d’ume vieillissent aussi"
   ]
  },
  {
@@ -451,14 +461,14 @@ export const CHANGELOG = [
  },
  {
   "v": "1.173",
-  "title": "L’Équipe du Domaine : automatisation centralisée dans Maison › Équipe",
+  "title": "L’équipe du domaine",
   "date": "24 novembre 2026",
   "items": [
-   "L’onglet Commis de la Maison devient « Équipe » : un seul écran centralisé avec un bouton maître « Tout mettre en pause / Tout activer » (et la pastille rapide de Théo reste sur le bandeau de la Maison)",
-   "Théo · Champs & Serre : conserve ses 5 niveaux de parcelles et gagne deux options de fin de partie — « Inclure la Serre » (niv. 3 + serre bâtie) et « Suivre le Plan actif » (niv. 4)",
-   "Lina · Animaux (dès niv. 28) : nourrit et ramasse les productions de vos prés selon le mode choisi, et soigne automatiquement les bêtes malades au niveau 4",
-   "Henri · Atelier (dès niv. 32) : maintient 3 à 6 recettes au-dessus de votre seuil de stock (ex. Farine : 20, Beurre : 15) et relance tout seul uniquement quand le stock passe sous le seuil",
-   "Milo · Nature (dès niv. 30) : relève les nasses de l’étang, ramasse les fruits tombés du verger (ferme puis contrées) ainsi que les charges et cueillettes de la forêt"
+   "L’onglet Commis de la Maison devient « Équipe », avec un bouton pour tout mettre en pause",
+   "Théo peut aussi s’occuper de la serre et suivre le plan de production",
+   "Lina, au niveau 28, nourrit les bêtes, ramasse leurs produits et soigne les malades",
+   "Henri, au niveau 32, relance vos recettes quand leur stock passe sous le seuil choisi",
+   "Milo, au niveau 30, relève les nasses, ramasse les fruits tombés et les cueillettes de la forêt"
   ]
  },
  {
@@ -590,12 +600,12 @@ export const CHANGELOG = [
  },
  {
   "v": "1.159",
-  "title": "MeuhCG : Full Art, Inversées, Croquis & Or Gravé",
+  "title": "MeuhCG : quatre éditions spéciales",
   "date": "23 novembre 2026",
   "items": [
-   "4 éditions spéciales à collectionner sur les 300 cartes du MeuhCG : Inversée (Reverse Holo métallique aux couleurs de la famille et cadre d’illustration mat), Croquis d’Odette (carnet sépia vintage à l’encre), Full Art (illustration plein cadre sans bordure sur décor de famille et bandeau givré) et Or Gravé (ébène et or 24 carats)",
-   "Toutes les cartes Légendaires et Secrètes Chromatiques adoptent directement le format Full Art, et chaque booster garantit désormais au moins 1 carte en édition spéciale (2 dans le Booster Doré !)",
-   "Sélecteur de finition en direct dans le Zoom 3D (avec possibilité de forger une finition avec la poussière dorée) et filtre « Spéciales » dans le Classeur"
+   "Quatre finitions pour les 300 cartes : inversée, croquis d’Odette, pleine image et or gravé",
+   "Les légendaires et les secrètes passent en pleine image. Chaque paquet contient au moins une carte spéciale",
+   "La finition se choisit dans la vue de près, et le classeur a un filtre « Spéciales »"
   ]
  },
  {
@@ -663,13 +673,13 @@ export const CHANGELOG = [
  },
  {
   "v": "1.152",
-  "title": "Le Capybara & Nouvelles Récoltes",
+  "title": "Le capybara et de nouvelles récoltes",
   "date": "21 novembre 2026",
   "items": [
-   "Nouvel animal dans les Prés : le Capybara (niveau 34), tout en douceur près de la mare — il offre du Cresson d’eau et des Fleurs de nénuphar (6 recettes dédiées : velouté, beurre, salade, infusion, savon et parfum)",
-   "5 nouvelles plantes de la Ferme : Thym, Potimarron, Fenouil, Topinambour et Camomille, avec leurs 3 stades de pousse et 15 nouvelles recettes (veloutés, tarte, gnocchis, bar au fenouil, fenouil braisé, liqueur, chips, gratin, huile, fromage frais, tisanes, savon et eau florale)",
-   "Nouvelle plante rare en Serre : le Wasabi (sauce wasabi, tartare de thon au wasabi, noix de cajou au wasabi)",
-   "Nouveautés de l’Île tropicale : la Citronnelle (bouillon, infusion glacée, savon) et deux arbres aromatiques, le Cannelier (roulé à la cannelle, rhum arrangé, chocolat chaud) et le Muscadier (béchamel, pain d’épices, élixir muscade & vanille)"
+   "Le capybara, au niveau 34 : il donne du cresson et des fleurs de nénuphar, pour 6 recettes",
+   "Cinq plantes à la ferme : thym, potimarron, fenouil, topinambour et camomille, avec 15 recettes",
+   "En serre, le wasabi et ses trois recettes",
+   "Sur l’île : la citronnelle, le cannelier et le muscadier"
   ]
  },
  {
@@ -2828,7 +2838,6 @@ export const CHANGELOG = [
   "title": "Le château et ses vignes",
   "date": "",
   "items": [
-   "— *publiée le 25 octobre 2026*",
    "Cuvée du château classée, vente en primeur, boutique avec visiteurs et accords mets et vins",
    "12 recettes",
    "Réputation de 0 à 5 étoiles gardée au prestige"

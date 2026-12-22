@@ -79,7 +79,7 @@ html.dark .ch-bed.empty {
     border-radius: 999px;
     background: var(--sub-col, #6b4c32);
     color: #fffaf0;
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -188,7 +188,7 @@ html.dark .ch-bed.empty {
     line-height: 1.15;
 }
 .ch-book-tile small {
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
     font-weight: 700;
 }
@@ -250,7 +250,7 @@ html.dark .ch-bed.empty {
     flex-wrap: wrap;
     justify-content: center;
     gap: 2px;
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: var(--ink-soft);
 }
