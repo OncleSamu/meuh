@@ -77,7 +77,7 @@ export function eggTick() {
     if (!eventActive('printemps') || !farmShown() || view.hidden) return false;
     const g = state.event.goals.find(x => x.type === 'find');
     if (!g || g.prog >= g.target || Math.random() > 1 / 14) return false;
-    const cands = state.grid.map((p, i) => [p, i]).filter(([p, i]) => p.isUnlocked && !p.deco && !(state.crow && state.crow.plot === i));
+    const cands = state.grid.map((p, i) => [p, i]).filter(([p, i]) => p.isUnlocked && !p.deco && !p.giant && !(state.crow && state.crow.plot === i));
     if (!cands.length) return false;
     state.egg = { plot: cands[Math.floor(Math.random() * cands.length)][1], until: t + 12000 };
     sfx('pop');

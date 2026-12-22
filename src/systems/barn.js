@@ -31,7 +31,7 @@ export const barnUpCost = l => {
 let BARN_IDS = null;
 export function barnUsed() {
     if (!BARN_IDS) BARN_IDS = new Set(Object.keys(ITEMS).filter(inBarn));
-    let n = 0;
+    let n = state.giants && state.giants.barn ? state.giants.barn.length : 0; // 1.237 : un Géant coupé prend une place
     const inv = state.inventory;
     for (const id in inv) {
         const v = inv[id];

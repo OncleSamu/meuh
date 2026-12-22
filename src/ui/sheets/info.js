@@ -1,4 +1,5 @@
 // Statistiques, mes bonus, le guide du fermier, une photo de l'album et la carte postale.
+import { giantSvg } from '../../art/geants.js';
 import { searchBox } from '../pager.js';
 import { state, lvOk } from '../../core/state.js';
 import { fmt, qtyName } from '../../core/format.js';
@@ -462,8 +463,17 @@ function postcardSvg() {
         const ground = p.terrain === 'plowed' ? (p.isWatered ? '#5e3a1e' : '#8f5d34') : '#9bd96f';
         plots += `<rect x="${x}" y="${y}" width="${S}" height="${S}" rx="12" fill="${ground}" stroke="#3a2618" stroke-width="3"/>`;
         if (p.deco && SPR.has.ui[p.deco]) plots += place(SPR.ui(p.deco), x + 6, y + 4, S - 12, S - 12);
-        else if (p.itemId) plots += place(SPR.plant(p.itemId, G.plotStage(p)), x + 4, y - 14, S - 8, S);
+        else if (p.itemId && !p.giant) plots += place(SPR.plant(p.itemId, G.plotStage(p)), x + 4, y - 14, S - 8, S);
     });
+    // 1.237 : le Géant, d'un seul tenant sur ses cases
+    const g = G.giantGrow();
+    if (g && g.born) {
+        const x = x0 + g.c * (S + Gp),
+            y = y0 + g.r * (S + Gp),
+            w = g.w * (S + Gp) - Gp,
+            hh = g.h * (S + Gp) - Gp;
+        plots += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" fill="#5e3a1e" stroke="#3a2618" stroke-width="3"/>${place(giantSvg({ w: g.w, h: g.h, age: G.artAge(g), fill: G.giantFill(g), scar: g.scar }), x, y, w, hh)}`;
+    }
     const h = y0 + rows * (S + Gp) + 150;
     const sub = `Niveau ${state.level} · jour ${state.day} · ${G.season().name.toLowerCase()} · ${new Date(now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
     return {

@@ -11,6 +11,7 @@ import { btn } from '../kit.js';
 import { go, ui } from '../app.js';
 import { defineSheet, openSheet, sheetOpts, closeAll } from '../sheets.js';
 import { longPress } from '../longpress.js';
+import { giantRowsOf } from '../views/giants.js';
 import { itemSource, itemDemand } from './info.js';
 
 const USES_MAX = 18;
@@ -82,6 +83,7 @@ defineSheet('item', {
         return [
             ['back', back],
             ['head', head],
+            ['giants', giantRowsOf(id)],
             ['want', want],
             ['btns', btns],
             ['recipe', recipe],

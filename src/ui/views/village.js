@@ -22,6 +22,7 @@ import { ico, artImg } from '../icons.js';
 import { btn, bar, timer, hearts, card } from '../kit.js';
 import { defineView, go, ui } from '../app.js';
 import { itemLine, rewardHtml } from './common.js';
+import { giantFairCard } from './giants.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { defineSheet, closeSheet } from '../sheets.js';
 import { DOMAINE, DOMAINE_IDS, DOMAINE_LVL, PLAN_UPGRADE, WORKS, WORK_IDS, WORKS_LVL } from '../../data/domaine.js';
@@ -689,6 +690,7 @@ function renderVillage(el) {
         ['story', t === 'story' ? storyCard() : ''],
         ['domaine', t === 'story' ? domaineCard() : ''],
         ['contest', t === 'contest' ? contestCard() : ''],
+        ['giantfair', t === 'contest' ? giantFairCard() : ''],
         ['villagers', t === 'people' ? villagersCard(true) : ''],
     ]);
 }

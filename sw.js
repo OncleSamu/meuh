@@ -1,6 +1,6 @@
 // Service worker de Meuh : le jeu marche hors-ligne.
 // La version change à chaque mise en ligne (remplacée par build.py --pwa).
-const VERSION = '1.236.1-20261222174318';
+const VERSION = '1.238-20261222182438';
 const CACHE = 'meuh-' + VERSION;
 const FILES = [
     './index.html',

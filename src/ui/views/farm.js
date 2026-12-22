@@ -26,6 +26,8 @@ import { askBuy } from '../sheets/askbuy.js';
 import { compCard } from './companions.js';
 import { METIERS } from '../../data/metiers.js';
 import { LANTERN, renderLantern, setupLantern } from './lantern.js';
+import { renderGiant, giantRow, giantYard } from './giants.js';
+import { openSheet } from '../sheets.js';
 
 const plotEls = [],
     plotSig = [];
@@ -72,6 +74,8 @@ function buildPlots(box) {
         const el = document.createElement('div');
         el.dataset.i = i;
         el.dataset.anchor = 'plot:' + i;
+        // 1.237 : chaque case garde sa place, même sous un Géant
+        el.style.gridArea = `${Math.floor(i / 6) + 1} / ${(i % 6) + 1}`;
         box.appendChild(el);
         plotEls.push(el);
     });
@@ -97,12 +101,17 @@ function renderPlots() {
         let sig;
         if (!p.isUnlocked) sig = i >= visibleLimit ? 'H' : `L|${i === nextLocked ? cost : ''}`;
         else
-            sig = `${p.terrain}|${p.isWatered}|${p.itemId}|${p.itemId ? G.plotStage(p) : ''}|v:${p.v || ''}|${p.pest ? 'pest' : ''}|${state.crow && state.crow.plot === i ? 'crow' : ''}|${G.eggAt(i) ? 'egg' : ''}|${p.fert ? 'f' : ''}|d:${p.deco || ''}|h:${p.deco === 'hive' ? Math.floor(p.honey || 0) : ''}|${pins.has(p.itemId) ? 'pin' : ''}|${zone.has(i) ? 'z' : ''}|${(auras && G.hasAura(i)) || flash.has(i) ? 'a' : ''}|cp:${compCode(i, 6, state.grid.length, 0)}`;
+            sig = p.giant ? 'G' : `${p.terrain}|${p.isWatered}|${p.itemId}|${p.itemId ? G.plotStage(p) : ''}|v:${p.v || ''}|${p.pest ? 'pest' : ''}|${state.crow && state.crow.plot === i ? 'crow' : ''}|${G.eggAt(i) ? 'egg' : ''}|${p.fert ? 'f' : ''}|d:${p.deco || ''}|h:${p.deco === 'hive' ? Math.floor(p.honey || 0) : ''}|${pins.has(p.itemId) ? 'pin' : ''}|${zone.has(i) ? 'z' : ''}|${(auras && G.hasAura(i)) || flash.has(i) ? 'a' : ''}|cp:${compCode(i, 6, state.grid.length, 0)}`;
         if (plotSig[i] === sig) return;
         const prev = plotSig[i];
         plotSig[i] = sig;
         if (sig === 'H') {
             el.className = 'plot hidden';
+            el.innerHTML = '';
+            return;
+        }
+        if (sig === 'G') {
+            el.className = 'plot plowed under-giant';
             el.innerHTML = '';
             return;
         }
@@ -234,7 +243,7 @@ function farmyardHtml() {
         : '';
     return `<div class="farmyard card">
         <button type="button" class="farmyard-go" data-act="open" data-sheet="house" aria-label="Maison de la ferme">
-            <span class="yard-house">${houseArt(l)}${farmSign()}</span>
+            <span class="yard-house">${houseArt(l)}${farmSign()}${giantYard()}</span>
             <span class="card-main"><span class="card-title">${G.identitySet() ? esc(G.farmName()) : HOUSE[l].name}${state.legend ? ' ' + ico(['ui', 'goldCow']) : ''}</span><span class="card-sub">${sub}</span></span>
         </button>
         ${handBtn}${can ? '<span class="dot">!</span>' : ''}</div>`;
@@ -350,6 +359,7 @@ export function renderFarm(el) {
         ['field', FIELD],
         ['ghcard', greenhouseHtml()],
         ['gh', state.greenhouse.built ? GH_BOX : null],
+        ['giant', giantRow()],
         ['comp', compCard()],
         ['yard', farmyardHtml()],
         ['hint', tip15('Astuce : gardez le doigt appuyé et glissez sur les parcelles pour labourer, planter, arroser ou récolter d’un seul geste.')],
@@ -357,6 +367,7 @@ export function renderFarm(el) {
     const todoEl = el.querySelector('.todo');
     if (todoEl && todoEl !== todoPrevEl && todoPrev) todoEl.scrollLeft = todoPrev;
     renderPlots();
+    renderGiant();
     renderGreenhouse();
     renderDog();
     renderLantern();
@@ -411,7 +422,14 @@ export function wanderDog() {
     if (Math.random() > 0.55) return;
     const f = document.querySelector('.field');
     if (!f) return;
-    placeDogAt(10 + Math.random() * (f.clientWidth - 70), 10 + Math.random() * (f.clientHeight - 70));
+    const big = byId('giant-plot');
+    for (let k = 0; k < 8; k++) {
+        const x = 10 + Math.random() * (f.clientWidth - 70),
+            y = 10 + Math.random() * (f.clientHeight - 70);
+        // 1.237 : il ne grimpe pas sur le Géant
+        if (big && x + 52 > big.offsetLeft && x < big.offsetLeft + big.offsetWidth && y + 52 > big.offsetTop && y < big.offsetTop + big.offsetHeight) continue;
+        return placeDogAt(x, y);
+    }
 }
 // 1.9 : le chien se pousse vers le bord du champ (quand on touche une parcelle sous lui, ou après quelques caresses)
 let dogPets = 0;
@@ -439,13 +457,14 @@ function press(i) {
     const p = G.getPlot(i);
     const a = G.plotAction(p, state.selectedTool, i);
     // agrandir : on demande au relâché, pour que le doigt ne valide pas la fenêtre
-    if (a === 'buy') buyPress = i;
+    if (a === 'buy' || a === 'giant') buyPress = i;
     else run('plot', plotEl(i), { i, a });
     return a;
 }
 
 let buyPress = null;
 function askPlot(i) {
+    if (G.getPlot(i).giant) return openSheet('giant');
     const gh = i >= 1000;
     askBuy(
         {
