@@ -313,6 +313,10 @@ test('v1.200 Ticket #7 : Pâtisseries (pt) et Vins du Domaine (dw) intégrés da
     assert.equal(G.sendBalloon(), true, 'Montgolfière express pt + dw envoyée');
 
     // 5. Avion-cargo avec soutes spécialisées pt et dw
+    // l'avion reste 24 heures sur 48 : on se place à un moment où il est posé, quelle que soit l'heure du test
+    let wait = 0;
+    while (!G.cargoHere(Date.now() + wait) && wait < 48 * 3600_000) wait += 3600_000;
+    setClock(() => Date.now() + wait);
     s.cargo = {
         status: 'here',
         arrivesAt: 0,
@@ -328,6 +332,7 @@ test('v1.200 Ticket #7 : Pâtisseries (pt) et Vins du Domaine (dw) intégrés da
     };
     assert.equal(G.loadHold(0), true, 'Soute cargo Haute Pâtisserie chargée');
     assert.equal(G.loadHold(1), true, 'Soute cargo Grand Domaine chargée');
+    setClock(() => Date.now());
 
     // 6. Bateau de livraison avec caisses pt et dw
     const ptReq3 = { shape: null, minStars: 1 };
