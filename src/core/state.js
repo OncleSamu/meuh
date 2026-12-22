@@ -68,6 +68,7 @@ export function newState() {
         counter: null, // 1.17 : le comptoir (salon, décors, clients)
         show: null, // 1.24 : les concours du haras (division, rosettes, inscription, résultats)
         giants: null, // 1.237 : le Géant qui pousse et ceux de la grange
+        jour: null, // 1.245 : la ferme d'un jour (médailles, records, dernières parties)
         compan: null, // 1.25 : les cultures compagnes (carnet du potager, conseil de Mamie)
         plans: null, // 1.85 : les plans du champ (disposition des cultures à replanter d'un clic)
         mamie: null, // 1.83 : le plat de la semaine de Mamie (semaine, plat)

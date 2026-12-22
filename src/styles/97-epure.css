@@ -988,3 +988,474 @@ html.calm .gt-late {
         animation: none;
     }
 }
+
+/* ---------------- la ferme d'un jour (1.245) ---------------- */
+.sheet-jour .sheet {
+    height: calc(100dvh - 34px - var(--safe-t));
+}
+.jr-note {
+    margin: 8px 2px 0;
+}
+.jr-farm {
+    display: block;
+}
+.jr-farm-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.jr-big .ico.big {
+    width: 58px;
+    height: 58px;
+}
+.jr-medals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 10px 0;
+}
+.jr-medals span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 4px;
+    border: 2px solid rgba(58, 38, 24, 0.35);
+    border-radius: 12px;
+    background: var(--paper-l);
+    font-size: 0.82rem;
+    line-height: 1.1;
+    text-align: center;
+}
+.jr-medals .ico {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+}
+.jr-medals.big b {
+    font-size: 1.2rem;
+}
+.jr-medals.big .ico {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+}
+.jr-paras,
+.jr-rules {
+    display: grid;
+    gap: 7px;
+}
+.jr-rules {
+    margin: 9px 0;
+    padding: 8px 9px;
+    border: 2px solid var(--red);
+    border-radius: 13px;
+    background: #ffe6dc;
+}
+.jr-para {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.jr-para > .ico {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+}
+.jr-para > span {
+    display: grid;
+    line-height: 1.2;
+}
+.jr-para small {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+}
+.jr-para em {
+    font-style: normal;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+}
+.jr-code {
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+.jr-go > .btn {
+    flex: 1;
+}
+.jr-enter {
+    display: grid;
+    gap: 8px;
+}
+.jr-enter > .jr-code {
+    padding: 8px;
+    border: 2px dashed rgba(58, 38, 24, 0.4);
+    border-radius: 12px;
+    font-size: 1.15rem;
+    text-align: center;
+}
+.jr-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    background: #fffdf5;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-align: center;
+    text-transform: uppercase;
+}
+.jr-hist .card-sub {
+    font-size: 0.76rem;
+}
+
+/* la partie : le but reste en vue */
+.jr-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+}
+.jr-head {
+    padding: 8px 10px 10px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 4px 0 var(--wood-d);
+}
+.jr-goal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.jr-goal > .ico.big {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+}
+.jr-goal > div {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    line-height: 1.2;
+}
+.jr-score {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+.jr-score small {
+    white-space: nowrap;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+}
+.jr-score .ico {
+    width: 22px;
+    height: 22px;
+}
+.jr-time {
+    padding: 4px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper-l);
+    font-weight: 900;
+    white-space: nowrap;
+}
+.jr-list,
+.jr-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+.jr-bingo {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 8px;
+}
+.jr-goal > .jr-bingo.head {
+    flex: none;
+    grid-template-columns: repeat(3, 32px);
+    gap: 3px;
+    margin: 0;
+}
+.jr-bingo.head span {
+    height: 30px;
+}
+.jr-bingo.head .ico {
+    width: 24px;
+    height: 24px;
+}
+.jr-bingo.small {
+    grid-template-columns: repeat(3, 44px);
+    justify-content: center;
+}
+.jr-bingo span {
+    display: grid;
+    place-items: center;
+    height: 36px;
+    border: 2px solid rgba(58, 38, 24, 0.4);
+    border-radius: 9px;
+    background: var(--paper-l);
+}
+.jr-bingo span.on {
+    border-color: var(--ink);
+    background: #bfe89f;
+}
+.jr-bingo .ico {
+    width: 27px;
+    height: 27px;
+}
+.jr-orders {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+}
+.jr-order {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 4px;
+    padding: 4px 6px;
+    border: 2px solid rgba(58, 38, 24, 0.4);
+    border-radius: 12px;
+    background: var(--paper-l);
+    text-align: left;
+}
+.jr-order > .ico.big {
+    grid-row: span 2;
+    width: 34px;
+    height: 34px;
+}
+.jr-order span {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.86rem;
+}
+.jr-order .ico {
+    width: 20px;
+    height: 20px;
+}
+.jr-order small {
+    font-size: 0.72rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.jr-order small .ico {
+    width: 14px;
+    height: 14px;
+}
+.jr-order.ok {
+    border-color: var(--ink);
+    background: #bfe89f;
+}
+.jr-purse {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 0.84rem;
+    font-weight: 800;
+}
+.jr-purse .coins {
+    margin-right: 10px;
+    font-size: 1rem;
+}
+.jr-purse .ico {
+    width: 20px;
+    height: 20px;
+}
+.jr-acts > .btn {
+    flex: 1;
+}
+.jr-field {
+    margin: 22px 0 14px;
+}
+.jr-field .plot {
+    padding: 0;
+    font: inherit;
+}
+.jr-field .plot.ready .spr-wrap {
+    animation: none;
+}
+.jr-stone {
+    overflow: hidden;
+    background: #a9ada8;
+    cursor: default;
+}
+.jr-stone .spr {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.jr-shut {
+    opacity: 0.55;
+}
+.jr-wild {
+    position: absolute;
+    inset: 12%;
+}
+.jr-seeds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+    gap: 7px;
+}
+.jr-seeds .seed > svg {
+    width: 38px;
+    height: 38px;
+}
+.jr-seeds .season-tag {
+    top: 20px;
+    width: 18px;
+    height: 18px;
+}
+.jr-seeds .seed small {
+    font-size: 0.68rem;
+}
+.jr-trees,
+.jr-pen {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 10px;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    background: #97d66b;
+    box-shadow: 0 6px 0 #5c8f36;
+}
+.jr-tree,
+.jr-beast {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 0.92;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+.jr-tree .spr,
+.jr-beast > .ico.big {
+    width: 100%;
+    height: 100%;
+}
+.jr-beast.hungry > .ico.big {
+    opacity: 0.75;
+}
+.jr-slots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 8px;
+}
+.jr-slot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 2.5px dashed rgba(58, 38, 24, 0.4);
+    border-radius: 12px;
+}
+.jr-slot.on {
+    border: 2.5px solid var(--ink);
+    background: var(--paper-l);
+}
+.jr-slot .ico {
+    width: 32px;
+    height: 32px;
+}
+.jr-broken {
+    color: var(--red);
+    font-weight: 900;
+}
+.jr-row {
+    margin-bottom: 7px;
+    padding: 7px 10px;
+}
+.jr-row .card-side {
+    display: flex;
+    gap: 5px;
+}
+.jr-tools {
+    display: grid;
+    gap: 8px;
+}
+.jr-boost,
+.jr-event {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    background: #ffe9a8;
+    text-align: left;
+}
+.jr-event {
+    background: var(--blue-l);
+}
+.jr-boost > .ico,
+.jr-event > .ico {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+}
+.jr-boost > span,
+.jr-event > span {
+    flex: 1;
+    display: grid;
+    line-height: 1.2;
+}
+.jr-boost small,
+.jr-event small {
+    font-size: 0.78rem;
+}
+.jr-boost em {
+    padding: 5px 11px;
+    border: 2px solid var(--ink);
+    border-radius: 11px;
+    background: var(--gold);
+    font-style: normal;
+    font-weight: 800;
+    font-size: 0.84rem;
+}
+.jr-chips {
+    margin: 0;
+}
+.jr-rule.off {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+.jr-quit {
+    text-align: center;
+}
+.jr-end {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    text-align: center;
+}
+.jr-end-medal .ico.big {
+    width: 96px;
+    height: 96px;
+}
+.jr-end-score {
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+@media (max-width: 360px) {
+    .jr-order > .ico.big {
+        display: none;
+    }
+}
+.sheet-jour .sheet-foot:empty {
+    display: none;
+}

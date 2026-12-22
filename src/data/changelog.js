@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.245",
+  "title": "La ferme d’un jour",
+  "date": "22 décembre 2026",
+  "items": [
+   "Au niveau 20, le menu a une nouvelle tuile : la ferme d’un jour, une petite partie à part avec un but, un temps et des règles différentes à chaque fois.",
+   "Elle dure de 5 minutes à 2 heures. Dix buts, dix terrains, huit départs, vingt contraintes, un coup de pouce à garder pour le bon moment et un événement surprise.",
+   "Bronze, argent ou or selon votre score. Vos médailles et vos meilleurs scores sont gardés dans son carnet.",
+   "Chaque ferme a un code de 16 signes : envoyez-le à un ami, il jouera exactement la même.",
+   "Votre vraie ferme n’y risque rien : son stock, ses pièces et ses niveaux n’y entrent pas, et elle continue de tourner pendant ce temps."
+  ]
+ },
+ {
   "v": "1.244",
   "title": "Les voyageurs géants",
   "date": "22 décembre 2026",

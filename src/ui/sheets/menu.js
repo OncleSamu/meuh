@@ -1,6 +1,6 @@
 // Le menu (en haut à droite), les niveaux, l'almanach et la grange.
 import { state, lvOk } from '../../core/state.js';
-import { fmt } from '../../core/format.js';
+import { fmt, formatDuration } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { RECIPES } from '../../data/machines.js';
 import { DAYS_PER_SEASON, WEATHER } from '../../data/world.js';
@@ -102,6 +102,7 @@ defineSheet('menu', {
             ]) +
             group('Collections', [
                 tile('MeuhCG', 'tcg', ['ui', 'meuhcg'], G.tcgBadge(), G.tcgSub()),
+                tile('Ferme d’un jour', 'jour', ['ui', 'jour'], 0, G.jourSub() || `<span data-live-t="jourLeft">${formatDuration(G.jourLeftNow())}</span>`),
                 tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
                 tile('Livre de la ferme', 'book', ['ui', 'book'], book),
                 carnetsOpen() ? tile('Carnets', 'carnets', ['ui', 'cpCarnet'], carnetsReady()) : '',

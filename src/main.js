@@ -77,6 +77,7 @@ import { setupMetier } from './ui/sheets/metier.js';
 import { randomId } from './art/habitants.js';
 import { setupPlans } from './ui/sheets/plans.js';
 import { setupTcg } from './ui/sheets/tcg.js';
+import { setupJour } from './ui/sheets/jour.js';
 import { setupNight, updateNight } from './ui/night.js';
 import { setupAskBuy } from './ui/sheets/askbuy.js';
 import { setupNavigate } from './ui/navigate.js';
@@ -164,6 +165,7 @@ function start() {
     setupMetier();
     setupPlans();
     setupTcg();
+    setupJour();
     setupNight();
     setupAskBuy();
     setupNavigate();
