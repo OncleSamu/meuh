@@ -2,34 +2,35 @@
 import { ui, animals, C, E, F, FE, HL, L, O, P, R, SHADOW } from './kit.js';
 
 // une barre rouge en travers : ce qui est interdit
-const no = inner => `<g transform="translate(5 5) scale(.84)">${inner}</g>` + L('M12 52 L52 12', 8.5) + L('M12 52 L52 12', 4.5, '#e2574c');
-const put = (inner, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`;
+export const no = inner => `<g transform="translate(5 5) scale(.84)">${inner}</g>` + L('M12 52 L52 12', 8.5) + L('M12 52 L52 12', 4.5, '#e2574c');
+export const put = (inner, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`;
 // les chiffres, tracés au trait
 const DIGIT = {
     0: 'M5 1 Q10 1 10 8 Q10 15 5 15 Q0 15 0 8 Q0 1 5 1Z',
     1: 'M1 4 L6 1 V15',
+    2: 'M1 4 Q2 1 5.5 1 Q10 1 9.5 5 Q9 8 1 15 H10',
     3: 'M1 3 Q9 -1 9 5 Q9 8 4 8 Q10 8 10 11.5 Q9 17 0 13.5',
     5: 'M9 1 H2 L1 7 Q10 5 10 10.5 Q9 16 0 14',
 };
-const digits = (text, x, y, k = 1, c = '#fff8e6') =>
+export const digits = (text, x, y, k = 1, c = '#fff8e6') =>
     [...text].map((d, i) => `<g transform="translate(${x + i * 13.5 * k} ${y}) scale(${k})">${L(DIGIT[d], 7.5) + L(DIGIT[d], 3.6, c)}</g>`).join('');
-const badge = (text, c = '#c8453a') => {
+export const badge = (text, c = '#c8453a') => {
     const w = 13 + text.length * 9.4;
     return R(61 - w, 38, w, 22, 9, c, 2.5) + digits(text, 61 - w + 7.5, 43.6, 0.68);
 };
 // une parcelle labourée vue de face, avec sa pousse ou non
-const soil = (x, y, s, f = '#9a6638') =>
+export const soil = (x, y, s, f = '#9a6638') =>
     R(x, y, s, s, 4, f, 2.2) + L(`M${x + 4} ${y + s * 0.36} H${x + s - 4} M${x + 4} ${y + s * 0.68} H${x + s - 4}`, 1.6, '#6b4322');
-const sprig = (x, y, c = '#6cc04a') =>
+export const sprig = (x, y, c = '#6cc04a') =>
     L(`M${x} ${y} V${y - 8}`, 4.4) + L(`M${x} ${y} V${y - 8}`, 2, '#3f8f2e') + E(x - 4, y - 9, 4.6, 2.9, c, 28, 1.8) + E(x + 4, y - 10, 4.6, 2.9, c, -28, 1.8);
-const coin = (x, y, r) => C(x, y, r, '#f2c14e', 2.4) + C(x, y, r * 0.62, '#ffd977', 1.4) + HL(x - r * 0.35, y - r * 0.4, r * 0.28, r * 0.16);
-const gear = (x, y, r) => {
+export const coin = (x, y, r) => C(x, y, r, '#f2c14e', 2.4) + C(x, y, r * 0.62, '#ffd977', 1.4) + HL(x - r * 0.35, y - r * 0.4, r * 0.28, r * 0.16);
+export const gear = (x, y, r) => {
     const teeth = [0, 45, 90, 135, 180, 225, 270, 315]
         .map(a => `<g transform="translate(${x} ${y}) rotate(${a})">${R(-r * 0.2, -r * 1.28, r * 0.4, r * 0.5, 2, '#a9b3bd', 2.2)}</g>`)
         .join('');
     return teeth + C(x, y, r, '#c3ccd4', 2.4) + C(x, y, r * 0.38, '#6d7780', 2.2) + HL(x - r * 0.45, y - r * 0.5, r * 0.24, r * 0.14);
 };
-const cart = () =>
+export const cart = () =>
     SHADOW(33, 54, 20, 3.5) +
     L('M7 14 H14 L20 40 H48', 6.5) +
     L('M7 14 H14 L20 40 H48', 3, '#8a96a0') +
@@ -37,7 +38,7 @@ const cart = () =>
     L('M27 20 L29 35 M37 20 V35 M46 20 L43.5 35', 1.6, '#a8693a') +
     C(24, 48, 4.6, '#5a6570', 2.4) +
     C(44, 48, 4.6, '#5a6570', 2.4);
-const sandglass = (top, low) =>
+export const sandglass = (top, low) =>
     SHADOW(32, 58, 17, 3) +
     P('M18 11 H46 Q46 25 35.5 32 Q46 39 46 53 H18 Q18 39 28.5 32 Q18 25 18 11Z', '#e9f6fb', 2.5) +
     (top ? F(`M21 ${31 - top} H43 Q41 ${32 - top * 0.3} 32 31.5 Q23 ${32 - top * 0.3} 21 ${31 - top}Z`, '#f2c14e') : '') +

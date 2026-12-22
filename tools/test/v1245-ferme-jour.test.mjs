@@ -49,6 +49,13 @@ const play = over => {
     R.money = 1000;
     return R;
 };
+// une ferme tirée au hasard, sans grand choix au départ : le temps part tout de suite
+const calm = (dur, level, n) => {
+    for (;;) {
+        const x = G.jourRandom(dur, level, seeded(n++));
+        if (x.cfg.start !== 'choice') return x;
+    }
+};
 const run = (R, n) => {
     for (let k = 0; k < n; k++) G.jourStep(R);
 };
@@ -57,7 +64,7 @@ test('la version des codes suit la liste des produits', () => {
     // si ce nombre change, un ancien code donnerait une autre ferme : augmenter JOUR.version, puis ce test
     let h = 5381;
     for (const ch of JSON.stringify([J.JOUR_PRODUCTS, J.JOUR_SOURCE])) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
-    assert.equal(`${J.JOUR.version}:${h}`, '1:413930791');
+    assert.equal(`${J.JOUR.version}:${h}`, '2:413930791');
     assert.ok(J.JOUR_PRODUCTS.length <= 512);
     for (const [l, n] of [
         [J.JOUR_DURATIONS, 16],
@@ -76,7 +83,7 @@ test('chaque pictogramme existe', () => {
         for (const x of l)
             if (x.icon[0] !== 'q')
                 assert.ok(
-                    (SPR.has[{ item: 'items', animal: 'animals', machine: 'machines', ui: 'ui' }[x.icon[0]]] || {})[x.icon[1]],
+                    (SPR.has[{ item: 'items', animal: 'animals', machine: 'machines', ui: 'ui', villager: 'people' }[x.icon[0]]] || {})[x.icon[1]],
                     x.id + ' ' + x.icon.join(':'),
                 );
 });
@@ -109,25 +116,17 @@ test('un code mal recopié est refusé, avec la raison', () => {
     assert.ok(G.jourFromCode('').why);
 });
 
-test('trois cents fermes au hasard : toutes jouables, avec un titre et un but clairs', () => {
-    const rnd = seeded(77),
-        seen = { goal: new Set(), terrain: new Set(), start: new Set(), rules: new Set(), boost: new Set(), event: new Set() };
-    for (let k = 0; k < 300; k++) {
+test('deux cents fermes au hasard : toutes jouables, avec un titre et un but clairs', () => {
+    // que chaque règle puisse sortir se vérifie dans v1247-ferme-jour-listes.test.mjs
+    const rnd = seeded(77);
+    for (let k = 0; k < 200; k++) {
         const x = G.jourRandom(J.JOUR_DURATIONS[k % 5].id, 1 + (k % 3), rnd);
         assert.ok(x);
         assert.equal(G.jourWhyNot(x.cfg), null);
         assert.ok(x.robot > 0 && Number.isFinite(x.robot));
         assert.doesNotMatch(G.jourTitle(x.cfg) + G.jourGoalText(x.cfg), /undefined|NaN|null/);
-        for (const f of ['goal', 'terrain', 'start', 'boost', 'event']) seen[f].add(x.cfg[f]);
-        x.cfg.rules.forEach(r => seen.rules.add(r));
         if (x.cfg.goal === 'race') assert.ok(x.cfg.n >= 2);
     }
-    assert.equal(seen.goal.size, J.JOUR_GOALS.length);
-    assert.equal(seen.terrain.size, J.JOUR_TERRAINS.length);
-    assert.equal(seen.start.size, J.JOUR_STARTS.length);
-    assert.equal(seen.rules.size, J.JOUR_RULES.length);
-    assert.equal(seen.boost.size, J.JOUR_BOOSTS.length);
-    assert.equal(seen.event.size, J.JOUR_EVENTS.length);
 });
 
 test('le robot ne triche pas : rien de négatif, rien de cassé', () => {
@@ -271,12 +270,17 @@ test('chaque contrainte tient', () => {
 });
 
 test('chaque coup de pouce sert une fois', () => {
+    const need = { crops: ['wheat'], trees: [], beasts: ['chicken'], machines: ['bakery'], steps: ['bread', 'wheat', 'egg'], first: 80 };
     for (const b of J.JOUR_BOOSTS) {
-        const R = play({ boost: b.id, rules: ['tax'] });
+        const R = play({ boost: b.id, rules: ['debt'], terrain: 'yard', need, beasts: ['chicken'], extra: ['mill'], swap: 'tax', treasure: 100 });
+        R.stock.wheat = 20;
+        R.sel = 'wheat';
+        G.jourSowAll(R);
+        G.jourWaterAll(R);
+        G.jourCook(R, 0, 'bread');
         const before = JSON.stringify(R);
         assert.ok(G.jourBoost(R), b.id);
-        const after = { ...R, boost: false };
-        if (!['ripe', 'lot'].includes(b.id)) assert.notEqual(JSON.stringify(after), before, b.id);
+        assert.notEqual(JSON.stringify({ ...R, boost: false }), before, b.id);
         assert.equal(G.jourBoost(R), false);
     }
     const R = play({ boost: 'lift', rules: ['tax'] });
@@ -335,7 +339,7 @@ test('la vraie ferme n’est jamais touchée', () => {
     };
     const before = snap();
     G.jourForget();
-    G.jourStart(G.jourRandom('m5', 2, seeded(8)));
+    G.jourStart(calm('m5', 2, 8));
     for (let k = 0; k < 400; k++) {
         T += 1000;
         const R = G.jourPlay().R;
@@ -345,6 +349,7 @@ test('la vraie ferme n’est jamais touchée', () => {
         G.jourHarvestAll(R);
         G.jourSync(true);
     }
+    G.jourSettle();
     assert.ok(G.jourPlay().R.done);
     assert.deepEqual(snap(), before);
     assert.equal(state.jour.n, 1);
@@ -357,7 +362,7 @@ test('fermer : les courtes s’arrêtent, les longues continuent, et tout se ret
     const m = mem();
     G.loadGame();
     G.jourForget();
-    G.jourStart(G.jourRandom('m10', 1, seeded(9)));
+    G.jourStart(calm('m10', 1, 9));
     T += 3600e3;
     G.jourSync(false);
     assert.equal(G.jourPlay().R.t, 0);
@@ -369,7 +374,7 @@ test('fermer : les courtes s’arrêtent, les longues continuent, et tout se ret
     assert.equal(G.jourPlay().R.t, 1, 'relue après un rechargement');
     assert.ok(getStore().getItem('meuhJour'));
     assert.ok(!m.meuhSave || !m.meuhSave.includes('eventAt'), 'la partie n’est pas dans la vraie sauvegarde');
-    G.jourStart(G.jourRandom('m45', 1, seeded(10)));
+    G.jourStart(calm('m45', 1, 10));
     T += 600e3;
     G.jourSync(false);
     assert.equal(G.jourPlay().R.t, 600);
