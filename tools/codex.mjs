@@ -1,10 +1,13 @@
-// Génère le Codex interactif autonome de Meuh (sprites, produits par usine, génétique + haras, brasserie d'abbaye).
-// Node.js natif (ESM + zlib), et esbuild pour embarquer le dessin du cheval.
+// Génère le Codex interactif autonome de Meuh : dessins, produits, génétique, ateliers de création, vignoble, MeuhCG.
+// Node.js natif (ESM + zlib), et esbuild pour embarquer les dessins du jeu (tools/codex-art.js).
 // Usage : node tools/codex.mjs [--out chemin/vers/codex.html]
 import { buildSync } from 'esbuild';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
+import postcss from 'postcss';
+
+import { gameCss } from './css.mjs';
 
 import { SPR } from '../src/art/index.js';
 import { BLD } from '../src/art/kit.js';
@@ -58,6 +61,7 @@ import {
     CONF_CLASSICS,
     CONF_HARMONY,
     CONF_MINI_MULT,
+    CONF_MINI_SPEED,
 } from '../src/data/confiserie.js';
 import {
     PERFUME,
@@ -112,8 +116,8 @@ import {
     FROMAGE_BOOK_TIERS,
 } from '../src/data/fromagerie.js';
 import { TABLE_LVL, TABLE_CFG, TABLE_SLOTS, TABLE_THEMES, TABLE_WISHES, TABLE_TOQUES } from '../src/data/table.js';
-import { TCG_RARITIES, TCG_RARITY_ORDER, TCG_FAMILIES, TCG_SERIES, TCG_SET_IDS, TCG_CARDS } from '../src/data/tcg.js';
-import { TCG_LOCATIONS, TCG_ABILITIES, TCG_MASTERY_TIERS, TCG_ARENA_REWARDS, tcgCardAbility, tcgCardClashStats } from '../src/data/tcg-clash.js';
+import { TCG_STATS, TCG_RARITIES, TCG_RARITY_ORDER, TCG_FAMILIES, TCG_SERIES, TCG_SET_IDS, TCG_CARDS } from '../src/data/tcg.js';
+import { TCG_CONSOLATION, TCG_STAKE_ARENA, TCG_STAKE_REPLAY, TCG_LOCATIONS, TCG_ABILITIES, TCG_MASTERY_TIERS, TCG_ARENA_REWARDS, tcgCardAbility, tcgCardClashStats } from '../src/data/tcg-clash.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
@@ -141,10 +145,13 @@ for (const it of Object.values(ITEMS)) {
 
 // Toutes les combinaisons de traits morphologiques (cornes, oreilles, plumage, essaim, toison)
 const animVars = {};
+// Les petits, avec les mêmes traits que les adultes (clé « ! » dans le jeu)
+const youngs = {};
 const speciesFeatures = {};
 for (const a of Object.values(ANIMALS)) {
     const fsList = featuresOf(a.id);
     speciesFeatures[a.id] = fsList;
+    if (SPR.hasYoung(a.id)) youngs[a.id] = strip(SPR.animal(`${a.id}!`));
     if (!fsList.length) continue;
     const dims = fsList.map(f => FEATURES[f].list.length);
     const combos = [];
@@ -159,6 +166,7 @@ for (const a of Object.values(ANIMALS)) {
     for (const c of combos) {
         if (/^0*$/.test(c)) continue;
         animVars[`${a.id}~${c}`] = strip(SPR.animal(`${a.id}~${c}`));
+        if (youngs[a.id]) youngs[`${a.id}~${c}`] = strip(SPR.animal(`${a.id}~${c}!`));
     }
 }
 
@@ -168,6 +176,7 @@ const sprites = {
     ui: Object.fromEntries(Object.keys(SPR.has.ui).map(k => [k, strip(SPR.ui(k))])),
     animals: Object.fromEntries(Object.keys(SPR.has.animals).map(k => [k, strip(SPR.animal(k))])),
     animVars,
+    youngs,
     people,
     buildings: Object.fromEntries(Object.keys(BLD).map(k => [k, strip(SPR.building(k, false))])),
     farmhouses: [0, 1, 2, 3, 4, 5, 6].map(l => strip(SPR.farmhouse(l))),
@@ -250,6 +259,9 @@ const data = {
                 prodId: a.prodId,
                 ...(a.extra ? { extra: a.extra } : {}),
                 reqLvl: a.reqLvl || 1,
+                cost: a.cost,
+                time: a.time,
+                ...(a.isle ? { isle: true } : {}),
                 ...(a.oasis ? { oasis: true } : {}),
                 ...(a.nord ? { nord: true } : {}),
                 ...(a.asie ? { asie: true } : {}),
@@ -326,6 +338,7 @@ const data = {
         classics: CONF_CLASSICS,
         harmony: CONF_HARMONY,
         miniMult: CONF_MINI_MULT,
+        miniSpeed: CONF_MINI_SPEED,
         ingIds: [...BREWABLE, ...Object.keys(CONF_EXTRA).filter(id => ITEMS[id])],
     },
     perfume: {
@@ -416,6 +429,7 @@ const data = {
                 name: c.name,
                 spr: c.spr,
                 stats: c.stats,
+                ...(c.look ? { look: c.look } : {}),
                 flavor: c.flavor || '',
                 cost: st.energy,
                 power: st.power,
@@ -426,6 +440,8 @@ const data = {
         abilities: TCG_ABILITIES,
         masteryTiers: TCG_MASTERY_TIERS,
         arenaRewards: TCG_ARENA_REWARDS,
+        statNames: TCG_STATS,
+        stakes: { arena: TCG_STAKE_ARENA, replay: TCG_STAKE_REPLAY, consolation: TCG_CONSOLATION },
     },
     hab: {
         traits: TRAITS,
@@ -444,17 +460,34 @@ const gzB64 = zlib.gzipSync(raw, { level: 9 }).toString('base64');
 
 const tplPath = path.join(root, 'tools/codex.template.html');
 const tpl = fs.readFileSync(tplPath, 'utf8');
-// le cheval se dessine à la demande dans le codex (robe, marques, âge, tenue) : on y embarque le module du jeu
-const horseJs = buildSync({
-    entryPoints: [path.join(root, 'src/art/animaux/cheval.js')],
+// les dessins faits à la demande (cheval, confiseries, épicerie, pâtisserie, vins, décors de cartes) sont ceux du jeu lui-même
+const artJs = buildSync({
+    entryPoints: [path.join(root, 'tools/codex-art.js')],
     bundle: true,
     write: false,
     minify: true,
     treeShaking: true,
     format: 'iife',
-    globalName: 'HORSE',
+    globalName: 'ART',
 }).outputFiles[0].text;
-const html = tpl.replace('__HORSE_JS__', () => horseJs).replace('__VERSION__', () => version).replace('__DATA_GZ__', () => gzB64);
+
+// la carte MeuhCG prend les styles du jeu, clairs et sombres : seulement les règles dont toutes les classes servent ici
+const CARD_CLASS =
+    /^(tcg-(card|ico|holo|glare|sparks|top|top-l|top-r|fam|cost|rar|gem|art|art-bg|art-foil|art-spr|foot-glass|name|stats|st|flavor|meta|pow-box)|tc2-(fullart-bg|clash-box|energy|pwr)|rar-[A-Z]|is-(fullart|break)|big|xs|gold|gl|dark)$/;
+const cardSelector = sel =>
+    /\.t(cg|c2)-/.test(sel) && [...sel.replace(/:not\([^)]*\)/g, '').matchAll(/\.([\w-]+)/g)].every(m => CARD_CLASS.test(m[1]));
+const cardRules = [];
+postcss.parse(gameCss(root)).walkRules(rule => {
+    if (rule.parent.type !== 'root') return;
+    const sels = rule.selectors.filter(cardSelector);
+    if (sels.length) cardRules.push(rule.clone({ selectors: sels }).toString());
+});
+if (cardRules.length < 40) throw new Error('Styles des cartes MeuhCG introuvables dans src/styles');
+
+const html = tpl
+    .replace('__ART_JS__', () => artJs)
+    .replace('__CARD_CSS__', () => cardRules.join('\n'))
+    .replaceAll('__VERSION__', () => version).replace('__DATA_GZ__', () => gzB64);
 
 const outIdx = process.argv.indexOf('--out');
 const publish = process.argv.includes('--publish');

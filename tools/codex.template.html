@@ -67,6 +67,7 @@
   .grid { display: grid; }
   .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
   .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .relative { position: relative; }
   .absolute { position: absolute; }
@@ -229,6 +230,7 @@
     .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .sm\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .sm\:w-64 { width: 16rem; }
     .sm\:text-sm { font-size: 14px; }
     .sm\:text-base { font-size: 16px; }
@@ -259,7 +261,9 @@
     transform: scale(var(--gsx, 1), var(--gsy, 1));
     transform-origin: 50% 88%;
   }
-  .gl > svg { width: 100%; height: 100%; overflow: visible; }
+  .gl-in { position: absolute; inset: 0; display: block; }
+  :is(.gl, .gl-in) > svg { width: 100%; height: 100%; overflow: visible; }
+  :is(.gl, .gl-in) > .gl-net { position: absolute; inset: 0; pointer-events: none; }
   .gp {
     position: absolute;
     inset: 0;
@@ -372,6 +376,16 @@
     animation: spk-tw 1.6s ease-in-out infinite;
     pointer-events: none;
   }
+  .vine-plot svg { display: block; width: 100%; height: auto; }
+  .w-20 { width: 5rem; }
+  .h-20 { height: 5rem; }
+  .tcg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; align-items: start; }
+
+  /* ---- Cartes MeuhCG : les styles du jeu, repris à la génération ---- */
+  .tcg-cell { --ink-soft: var(--muted-foreground, #6f6253); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .tcg-cell .tcg-card { font-family: inherit; }
+__CARD_CSS__
+  @keyframes tcg-star-twinkle { 0%, 100% { opacity: 0; transform: scale(.25) rotate(0deg); } 50% { opacity: 1; transform: scale(1.18) rotate(45deg); } }
   @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
   @keyframes spk-tw { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1.2); } }
 </style>
@@ -398,13 +412,15 @@
               <button data-tab="fromagerie" class="tab-btn px-3 py-2 cursor-pointer">Fromagerie</button>
               <button data-tab="epicerie" class="tab-btn px-3 py-2 cursor-pointer">Épicerie fine</button>
               <button data-tab="confiserie" class="tab-btn px-3 py-2 cursor-pointer">Confiserie</button>
+              <button data-tab="patisserie" class="tab-btn px-3 py-2 cursor-pointer">Pâtisserie</button>
+              <button data-tab="vignoble" class="tab-btn px-3 py-2 cursor-pointer">Vignoble</button>
               <button data-tab="perfume" class="tab-btn px-3 py-2 cursor-pointer">Parfumerie</button>
               <button data-tab="maison" class="tab-btn px-3 py-2 cursor-pointer">La Maison</button>
               <button data-tab="table" class="tab-btn px-3 py-2 cursor-pointer">Table d’hôtes</button>
-              <button data-tab="tcg" class="tab-btn px-3 py-2 cursor-pointer">MeuhCG 2.0</button>
+              <button data-tab="tcg" class="tab-btn px-3 py-2 cursor-pointer">MeuhCG</button>
               <button data-tab="people" class="tab-btn px-3 py-2 cursor-pointer">Personnages</button>
             </nav>
-            <button id="theme-btn" class="btn-sec rounded-lg px-2.5 py-1 text-xs cursor-pointer" title="Changer le thème clair / sombre">🌙</button>
+            <button id="theme-btn" class="btn-sec rounded-lg px-2.5 py-1 text-xs cursor-pointer" title="Changer le thème clair / sombre">Sombre</button>
             <a href="../" class="btn-sec rounded-lg px-2.5 py-1 text-xs" style="text-decoration:none">← Jouer à Meuh</a>
           </div>
         </div>
@@ -416,7 +432,7 @@
   <!-- Modale d'inspection (sprite ou produit) -->
   <div id="modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="card rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl relative">
-      <button id="modal-close" class="btn-sec rounded-lg px-2.5 py-1 text-xs absolute top-3 right-3 cursor-pointer">Fermer ✕</button>
+      <button id="modal-close" class="btn-sec rounded-lg px-2.5 py-1 text-xs absolute top-3 right-3 cursor-pointer">Fermer ×</button>
       <div id="modal-body"></div>
     </div>
   </div>
@@ -476,6 +492,7 @@ const itemSvg = id => svgWrap(SPR.items[id] || SPR.ui.star || '');
 const machSvg = id => svgWrap(SPR.machines[id] || '');
 const uiSvg = id => svgWrap(SPR.ui[id] || '');
 const animSvg = key => svgWrap(SPR.animVars[key] || SPR.animals[key.split('~')[0]] || '', '0 0 80 80');
+const youngSvg = key => svgWrap(SPR.youngs[key] || SPR.youngs[key.split('~')[0]] || '', '0 0 80 80');
 const plantSvg = (id, stage) => {
   const it = DATA.items[id];
   const arr = SPR.plants[id];
@@ -518,8 +535,8 @@ const ROBES = {
   aubere: { name: 'Aubère', K: '#b8683f', M: '#8e3f1c', G: '#a24e1e', roan: true },
   louvet: { name: 'Louvet', K: '#cfaa70', M: '#3a2618', G: '#3a2618', dorsal: true },
 };
-// le dessin du jeu lui-même (src/art/animaux/cheval.js), embarqué à la génération : HORSE.horseOf, HORSE.foalOf
-__HORSE_JS__
+// les dessins et calculs du jeu lui-même (tools/codex-art.js), embarqués à la génération sous le nom ART
+__ART_JS__
 const HGEAR = {
   dress: ['padDress', 'saddleDress', 'stirrup', 'bridle'],
   jump: ['padJump', 'saddleJump', 'stirrup', 'bridle'],
@@ -528,7 +545,7 @@ const HGEAR = {
 };
 function horseSvg({ robe = 'bai', marks = [], stage = 2, shoes = 0, coat = 0, gearSet = '' }) {
   const r = ROBES[robe] || ROBES.bai;
-  return svgWrap(stage < 2 ? HORSE.foalOf(r, stage, marks, { coat }) : HORSE.horseOf(r, marks, { coat, shoes }, HGEAR[gearSet] || []), '0 0 80 80');
+  return svgWrap(stage < 2 ? ART.foalOf(r, stage, marks, { coat }) : ART.horseOf(r, marks, { coat, shoes }, HGEAR[gearSet] || []), '0 0 80 80');
 }
 // Génétique mendélienne des robes (coat.js)
 const dom = p => !!(p[0] || p[1]);
@@ -625,6 +642,13 @@ function maskOf(svgStr) {
   }
   return m;
 }
+// Filets et regard, repérés dans le dessin : les filets repassent sur les motifs, les yeux gardent leur couleur
+const NET = /<!--n-->[\s\S]*?<!--\/n-->/g;
+const EYES = /<!--e-->[\s\S]*?<!--\/e-->/g;
+function partsOf(svgStr, re) {
+  const parts = svgStr.match(re);
+  return parts ? svgStr.slice(0, svgStr.indexOf('>') + 1).replace('<svg', '<svg class="gl-net"') + parts.join('') + '</svg>' : '';
+}
 function genWrap(svgStr, l, isPlant = false) {
   const bigFruit = l.size === 6 && isPlant;
   const morph = isPlant ? (l.morph || 0) : 0;
@@ -638,6 +662,7 @@ function genWrap(svgStr, l, isPlant = false) {
   if (l.color >= 9) over += ov(`gp-c${l.color}`);
   if (l.pattern) over += ov(`gp-${l.pattern}`);
   if (l.finish && l.finish !== 3) over += ov(`gp-f${l.finish}`);
+  if (over) over += partsOf(svgStr, NET);
   if (l.finish === 3) over += G_SPARKS.map(([x,y],i) => `<b class="spk" style="left:${x}%;top:${y}%;animation-delay:${i*0.37}s"></b>`).join('');
   if (l.finish === 6) over += G_FFLY.map(([x,y],i) => `<b class="ffly" style="left:${x}%;top:${y}%;animation-delay:${i*0.55}s"></b>`).join('');
   if (l.finish === 13) over += G_SPARKS.slice(0,5).map(([x,y],i) => `<b class="spk sun" style="left:${x}%;top:${y}%;animation-delay:${i*0.42}s"></b>`).join('');
@@ -648,6 +673,8 @@ function genWrap(svgStr, l, isPlant = false) {
   const pre = morph === 2 ? `<div class="morph-twin">${svgStr}</div>` : '';
   const post = morph === 6 ? G_M_BONSAI : '';
   const big = bigFruit ? `<div class="bigpart">${svgStr}</div>` : '';
+  const gaze = l.color ? partsOf(svgStr, EYES) : '';
+  if (gaze) return `<span class="gl" style="--gsx:${sx};--gsy:${sy}"><span class="gl-in" style="${filter ? `filter:${filter}` : ''}">${svgStr}${over}</span>${gaze}</span>`;
   return `<span class="gl${morph === 6 ? ' gl-bonsai' : ''}" style="--gsx:${sx};--gsy:${sy};${filter ? `filter:${filter}` : ''}">${pre}${svgStr}${big}${over}${post}</span>`;
 }
 
@@ -883,6 +910,7 @@ const S = {
   genMorph: 0,
   genHalo: false,
   genFeat: {},
+  genYoung: false,
   genCompare: 'color',
   horseRobe: 'bai',
   horseMarks: [],
@@ -906,7 +934,7 @@ const S = {
   confBase: 'nhoney:lavender',
   confShape: 'nougat',
   confIngs: ['pistachio'],
-  confMirror: true,
+  confFinish: 'mini3',
   confQ: '',
   epKind: 'oils',
   epBase: 'oliveOil',
@@ -926,6 +954,13 @@ const S = {
   tcgSet: 'all',
   tcgRar: 'all',
   tcgQ: '',
+  pat: { shape: 'entremet', base: 'almond', cream: 'vanilla', inserts: ['strawberry'], glazeStyle: 'naked', glazeCol: 'ivoire', decors: ['fruits', 'feuilleOr'], stand: 'porcelaine' },
+  patGlazed: true,
+  patCut: false,
+  wine: { family: 'red', blend: [{ src: 't:galets', pct: 60 }, { src: 't:argile', pct: 40 }], age: 1, harvest: 'maturite', method: 'maceration', vessel: 'oak', toast: 'medium', touch: null, bottle: 'bordelaise', glass: 'antique', seal: 'cireRouge', labelShape: 'classique', paper: 'creme', crest: 'grappe', weather: 'equilibree' },
+  wineDrawn: true,
+  vineStage: 'maturite',
+  tcgLimit: 60,
   pfHead: 'lemon',
   pfHeart: 'lavender',
   pfBase: 'resin',
@@ -959,6 +994,12 @@ $('#modal-close').onclick = closeModal;
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+const SPR_CAT_LABEL = { items: 'Objet', plants: 'Plante', animals: 'Animal', youngs: 'Petit', machines: 'Machine', ui: 'Icône', people: 'Personnage', buildings: 'Bâtiment', vehicles: 'Véhicule' };
+const TYPE_LABEL = { crop: 'Culture', tree: 'Arbre', product: 'Récolte', fish: 'Poisson', junk: 'Trouvaille de pêche', gem: 'Gemme', material: 'Matériau', artisan: 'Produit d’atelier', misc: 'Divers', rare: 'Matériau', ore: 'Minerai', ingot: 'Matériau travaillé' };
+const animalPlace = a => a.isle ? 'La crique aux Alizés, sur l’île' : a.oasis ? 'L’oasis' : a.nord ? 'Le Grand Nord' : a.asie ? 'Les Terres d’Asie' : 'À la ferme';
+const makersOf = id => Object.values(DATA.animals).filter(a => a.prodId === id || a.extra === id);
+const typeLabel = it => TYPE_LABEL[it.type] && it.type === 'product' && makersOf(it.id).length ? 'Élevage' : it.type === 'product' && it.sea ? 'Pêche' : TYPE_LABEL[it.type] || it.type;
+
 function inspectSprite(cat, id) {
   let title = id, svgStr = '', extra = '';
   if (cat === 'items') {
@@ -966,7 +1007,7 @@ function inspectSprite(cat, id) {
     title = it ? it.name : id;
     svgStr = itemSvg(id);
     if (it) extra = `<div class="mt-3 flex flex-wrap gap-2 text-xs">
-      <span class="surf px-2 py-1 rounded">Type : ${esc(it.type)}</span>
+      <span class="surf px-2 py-1 rounded">${esc(typeLabel(it))}</span>
       ${it.reqLvl ? `<span class="surf px-2 py-1 rounded">Niveau ${it.reqLvl}</span>` : ''}
       ${it.sell ? `<span class="surf px-2 py-1 rounded">Vente : ${fmt(it.sell)} pièces</span>` : ''}
       <button class="btn-sec px-2.5 py-1 rounded cursor-pointer" onclick="inspectProduct('${esc(id)}')">Voir la fiche produit →</button>
@@ -980,14 +1021,24 @@ function inspectSprite(cat, id) {
       <div class="grid grid-cols-3 gap-2">${[0,1,2].map(st => `<div class="surf rounded-lg p-2 flex flex-col items-center">
         <div class="w-16 h-16 spr-box">${plantSvg(id, st)}</div><span class="text-xs muted mt-1">${stages[st]}</span>
       </div>`).join('')}</div></div>`;
-  } else if (cat === 'animals') {
+  } else if (cat === 'animals' || cat === 'youngs') {
     const a = DATA.animals[id];
-    title = a ? a.name : id;
-    svgStr = animSvg(id);
+    const other = cat === 'animals' ? 'youngs' : 'animals';
+    title = a ? a.name + (cat === 'youngs' ? ' (petit)' : '') : id;
+    svgStr = cat === 'youngs' ? youngSvg(id) : animSvg(id);
     const fs = DATA.genetics.speciesFeatures[id] || [];
-    if (fs.length) {
-      extra = `<div class="mt-3 text-xs muted">Traits morphologiques disponibles dans le Générateur Génétique : <b>${fs.map(f => DATA.genetics.features[f].name).join(', ')}</b>.</div>`;
-    }
+    const prods = a ? [a.prodId, a.extra].filter(p => DATA.items[p]) : [];
+    if (a) extra = `<div class="mt-3 flex flex-wrap gap-2 text-xs">
+      <span class="surf px-2 py-1 rounded">Niveau ${a.reqLvl}</span>
+      <span class="surf px-2 py-1 rounded">Achat : ${fmt(a.cost)} pièces</span>
+      <span class="surf px-2 py-1 rounded">${esc(animalPlace(a))}</span>
+      <span class="surf px-2 py-1 rounded">Produit toutes les ${fmtDur(a.time)}</span>
+    </div>
+    <div class="mt-3 text-xs"><div class="font-semibold mb-1">Produits</div><div class="flex flex-wrap gap-1.5">
+      ${prods.map(p => `<button onclick="inspectProduct('${esc(p)}')" class="surf hover:opacity-85 rounded-lg px-2 py-1 flex items-center gap-1.5 cursor-pointer"><span class="w-5 h-5 spr-box inline-block">${itemSvg(p)}</span>${esc(DATA.items[p].name)}${p === a.extra ? ' <span class="muted">(2e produit)</span>' : ''}</button>`).join('')}
+    </div></div>
+    ${SPR.youngs[id] ? `<button onclick="inspectSprite('${other}','${esc(id)}')" class="surf hover:opacity-85 mt-3 rounded-lg px-2 py-1 flex items-center gap-2 text-xs cursor-pointer"><span class="w-10 h-10 spr-box inline-block">${other === 'youngs' ? youngSvg(id) : animSvg(id)}</span>${other === 'youngs' ? 'Voir le petit' : 'Voir l’adulte'}</button>` : ''}
+    ${fs.length ? `<div class="mt-3 text-xs muted">Traits à choisir dans le Générateur Génétique : <b>${fs.map(f => DATA.genetics.features[f].name).join(', ')}</b>.</div>` : ''}`;
   } else if (cat === 'machines') {
     const m = DATA.machines[id];
     title = m ? m.name : id;
@@ -1017,7 +1068,7 @@ function inspectSprite(cat, id) {
     <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
       <div class="w-40 h-40 checker rounded-xl border border-[var(--border,#e2d8c5)] p-3 spr-box shrink-0">${svgStr}</div>
       <div class="flex-1 min-w-0">
-        <div class="text-xs uppercase tracking-wide muted">${esc(cat)} · <code>${esc(id)}</code></div>
+        <div class="text-xs uppercase tracking-wide muted">${SPR_CAT_LABEL[cat] || esc(cat)} · <code>${esc(id)}</code></div>
         <h2 class="text-lg font-bold mt-0.5">${esc(title)}</h2>
         ${extra}
         <div class="mt-4 flex flex-wrap gap-2">
@@ -1035,7 +1086,10 @@ function inspectProduct(id) {
   const rec = DATA.recipes[id];
   const used = USED_IN[id] || [];
   const caveFam = DATA.cave.items[id];
+  const animSrc = makersOf(id);
+  const farAnimal = animSrc.find(a => a.isle || a.oasis || a.nord || a.asie);
   const zoneBadges = [
+    !it.oasis && !it.nord && !it.asie && !it.island && farAnimal ? animalPlace(farAnimal) : '',
     it.ghOnly ? 'Serre' : '',
     it.oasis ? 'Oasis' : it.nord ? 'Grand Nord' : it.asie ? 'Terres d’Asie' : it.island ? 'Île' : '',
     it.sea ? 'Pêche en mer' : '',
@@ -1043,12 +1097,11 @@ function inspectProduct(id) {
     caveFam ? `Affinable en cave (${DATA.cave.families[caveFam] || caveFam})` : '',
   ].filter(Boolean);
   const SEAS = { printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver' };
-  const animSrc = Object.values(DATA.animals).filter(a => a.prodId === id || a.extra === id);
   openModal(`
     <div class="flex items-start gap-4">
       <div class="w-24 h-24 checker rounded-xl border border-[var(--border,#e2d8c5)] p-2 spr-box shrink-0">${itemSvg(id)}</div>
       <div class="flex-1 min-w-0">
-        <div class="text-xs muted"><code>${esc(id)}</code> · ${esc(it.type)}</div>
+        <div class="text-xs muted"><code>${esc(id)}</code> · ${esc(typeLabel(it))}</div>
         <h2 class="text-xl font-bold">${esc(it.name)}</h2>
         <div class="flex flex-wrap gap-1.5 mt-2 text-xs">
           ${rec ? `<span class="surf px-2 py-0.5 rounded font-medium">Atelier : ${esc(DATA.machines[rec.machine]?.name || rec.machine)} (niv. ${rec.lvl})</span>` : it.reqLvl ? `<span class="surf px-2 py-0.5 rounded">Niveau ${it.reqLvl}</span>` : ''}
@@ -1089,6 +1142,7 @@ function getSpriteEntries(cat) {
   if (cat === 'items') return Object.keys(SPR.items).map(id => ({ id, label: DATA.items[id]?.name || id, svg: () => itemSvg(id) }));
   if (cat === 'plants') return Object.keys(SPR.plants).map(id => ({ id, label: DATA.items[id]?.name || id, svg: () => plantSvg(id, 2) }));
   if (cat === 'animals') return Object.keys(SPR.animals).map(id => ({ id, label: DATA.animals[id]?.name || id, svg: () => animSvg(id) }));
+  if (cat === 'youngs') return Object.keys(SPR.youngs).filter(id => !id.includes('~')).map(id => ({ id, label: `${DATA.animals[id]?.name || id} (petit)`, svg: () => youngSvg(id) }));
   if (cat === 'machines') return Object.keys(SPR.machines).map(id => ({ id, label: DATA.machines[id]?.name || id, svg: () => machSvg(id) }));
   if (cat === 'ui') return Object.keys(SPR.ui).map(id => ({ id, label: id, svg: () => uiSvg(id) }));
   if (cat === 'people') return Object.keys(SPR.people).map(id => ({ id, label: DATA.villagers[id] || id, svg: () => svgWrap(SPR.people[id]) }));
@@ -1105,6 +1159,7 @@ function renderSprites() {
     ['items', 'Objets', Object.keys(SPR.items).length],
     ['plants', 'Plantes & Arbres', Object.keys(SPR.plants).length],
     ['animals', 'Animaux', Object.keys(SPR.animals).length],
+    ['youngs', 'Petits', Object.keys(SPR.youngs).filter(id => !id.includes('~')).length],
     ['machines', 'Machines', Object.keys(SPR.machines).length],
     ['ui', 'Icônes UI', Object.keys(SPR.ui).length],
     ['people', 'Personnages', Object.keys(SPR.people).length],
@@ -1240,7 +1295,7 @@ function renderProducts() {
               <div class="w-10 h-10 spr-box shrink-0">${itemSvg(i.id)}</div>
               <div class="min-w-0 text-xs">
                 <div class="font-semibold truncate">${esc(i.name)}</div>
-                <div class="muted">${i.reqLvl ? `Niv. ${i.reqLvl}` : i.champi ? 'Champi' : i.oasis ? 'Oasis' : i.nord ? 'Grand Nord' : i.asie ? 'Terres d’Asie' : i.sea ? 'Mer' : i.type}${i.sell ? ` · ${fmt(i.sell)} p.` : ''}</div>
+                <div class="muted">${i.reqLvl ? `Niv. ${i.reqLvl}` : i.champi ? 'Champi' : i.oasis ? 'Oasis' : i.nord ? 'Grand Nord' : i.asie ? 'Terres d’Asie' : i.sea ? 'Mer' : makersOf(i.id).map(a => a.name).join(', ') || typeLabel(i)}${i.sell ? ` · ${fmt(i.sell)} p.` : ''}</div>
               </div>
             </button>`).join('')}
           </div>
@@ -1343,7 +1398,7 @@ function currentBaseSvg() {
     const fs = DATA.genetics.speciesFeatures[S.genId] || [];
     const code = fs.map(f => S.genFeat[f] || 0).join('');
     const key = code && !/^0*$/.test(code) ? `${S.genId}~${code}` : S.genId;
-    return animSvg(key);
+    return S.genYoung && SPR.youngs[S.genId] ? youngSvg(key) : animSvg(key);
   }
   return horseSvg({ robe: S.horseRobe, marks: S.horseMarks, stage: S.horseStage, shoes: S.horseShoes, coat: S.horseCoat, gearSet: S.horseGear });
 }
@@ -1396,7 +1451,7 @@ function renderGenetics() {
           <button data-gm="horses" class="pill ${S.genMode === 'horses' ? 'active' : ''} text-xs px-3 py-1.5 rounded-full cursor-pointer">Haras — Robes de chevaux (11 robes × 8 marques)</button>
         </div>
         <div class="flex gap-2">
-          <button id="gen-rand" class="btn-pri text-xs px-3 py-1.5 rounded-lg cursor-pointer">🎲 Aléatoire</button>
+          <button id="gen-rand" class="btn-pri text-xs px-3 py-1.5 rounded-lg cursor-pointer">Aléatoire</button>
           <button id="gen-reset" class="btn-sec text-xs px-3 py-1.5 rounded-lg cursor-pointer">Réinitialiser</button>
         </div>
       </div>
@@ -1409,7 +1464,7 @@ function renderGenetics() {
           </div>
           <div class="mt-3 text-center">
             <div class="font-bold text-base">
-              ${S.genMode === 'plants' ? esc(DATA.items[S.genId]?.name) : S.genMode === 'animals' ? esc(DATA.animals[S.genId]?.name) : `Cheval · ${esc(DATA.haras.coat.robes[S.horseRobe])}`}
+              ${S.genMode === 'plants' ? esc(DATA.items[S.genId]?.name) : S.genMode === 'animals' ? esc(DATA.animals[S.genId]?.name) + (S.genYoung ? ' (petit)' : '') : `Cheval · ${esc(DATA.haras.coat.robes[S.horseRobe])}`}
             </div>
             <div class="text-xs muted mt-0.5">
               ${[LKS.size[S.genSize], LKS.color[S.genColor], LKS.pattern[S.genPattern], S.genFinish ? LKS.finish[S.genFinish] : '', S.genHalo ? 'Auréole dorée' : ''].filter(Boolean).join(' · ')}
@@ -1452,6 +1507,9 @@ function renderGenetics() {
           </div>` : ''}
 
           ${S.genMode === 'animals' ? `<div class="space-y-3">
+            <div class="flex flex-wrap gap-1 text-xs">
+              ${[['', 'Adulte'], ['1', 'Petit']].map(([v, l]) => `<button data-young="${v}" class="pill ${!!v === S.genYoung ? 'active' : ''} px-2.5 py-1 rounded-lg cursor-pointer">${l}</button>`).join('')}
+            </div>
             <label class="text-xs font-semibold block">Espèce animale
               <select id="gen-species" class="surf rounded-lg px-2.5 py-1.5 text-sm w-full mt-1 font-normal">
                 ${animList.map(a => `<option value="${a.id}" ${S.genId === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
@@ -1519,7 +1577,7 @@ function renderGenetics() {
                 <div class="flex flex-wrap gap-1">${LKS.size.map((l, i) => `<button data-gs="${i}" class="pill ${S.genSize === i ? 'active' : ''} px-2 py-1 rounded-lg cursor-pointer">${l}</button>`).join('')}</div>
               </div>
               <label class="flex items-center gap-2 font-semibold cursor-pointer mt-4">
-                <input id="gen-halo" type="checkbox" ${S.genHalo ? 'checked' : ''} class="w-4 h-4" /> ✨ Auréole dorée
+                <input id="gen-halo" type="checkbox" ${S.genHalo ? 'checked' : ''} class="w-4 h-4" /> Auréole dorée
               </label>
             </div>
           </div>
@@ -1566,6 +1624,7 @@ function renderGenetics() {
   const sp = $('#gen-species');
   if (sp) sp.onchange = e => { S.genId = e.target.value; S.genFeat = {}; renderGenetics(); };
   $$('[data-st]').forEach(b => b.onclick = () => { S.genStage = b.dataset.st; renderGenetics(); });
+  $$('[data-young]').forEach(b => b.onclick = () => { S.genYoung = !!b.dataset.young; renderGenetics(); });
   $$('[data-fk]').forEach(b => b.onclick = () => { S.genFeat[b.dataset.fk] = +b.dataset.fv; renderGenetics(); });
   $$('[data-gc]').forEach(b => b.onclick = () => { S.genColor = +b.dataset.gc; renderGenetics(); });
   $$('[data-gp]').forEach(b => b.onclick = () => { S.genPattern = +b.dataset.gp; renderGenetics(); });
@@ -1789,7 +1848,7 @@ function renderBrewery() {
                 <span class="w-6 h-6 spr-box inline-block">${itemSvg(id)}</span>
                 <span class="font-semibold">${esc(DATA.items[id]?.name || id)}</span>
                 <div class="flex gap-0.5">${[1,2,3].map(v => `<button data-dose="${idx}:${v}" class="pill ${d === v ? 'active' : ''} px-1.5 py-0.5 rounded text-[11px] cursor-pointer">×${v}</button>`).join('')}</div>
-                <button data-rm="${idx}" class="muted hover:text-red-500 font-bold px-1 cursor-pointer">✕</button>
+                <button data-rm="${idx}" class="muted hover:text-red-500 font-bold px-1 cursor-pointer">×</button>
               </div>`).join('')}
             </div>` : '<div class="muted">Cliquez sur les ingrédients ci-dessous pour composer votre recette.</div>'}
 
@@ -1871,103 +1930,6 @@ function renderBrewery() {
 }
 
 // ---- ONGLET CONFISERIE (Chocolat, Caramel, Berlingots, Nougats & Calissons) ----
-function renderConfSvg(c = {}) {
-  const shape = c.shape || 'tablette';
-  const col = c.baseCol || '#5a311e';
-  const col2 = c.baseCol2 || '#3a1b0e';
-  const acc = c.accentCol || '#f5c842';
-  let body = `<ellipse cx="32" cy="57" rx="20" ry="3.5" fill="${INK}" opacity=".16"/>`;
-  if (shape === 'tablette') {
-    body += `<rect x="14" y="10" width="36" height="44" rx="5" fill="${col}" stroke="${INK}" stroke-width="2.6"/>`
-      + `<rect x="18" y="14" width="12" height="11" rx="2" fill="${col2}" opacity=".45" stroke="${INK}" stroke-width="1.3"/>`
-      + `<rect x="34" y="14" width="12" height="11" rx="2" fill="${col2}" opacity=".45" stroke="${INK}" stroke-width="1.3"/>`
-      + `<rect x="18" y="28" width="12" height="11" rx="2" fill="${col2}" opacity=".45" stroke="${INK}" stroke-width="1.3"/>`
-      + `<rect x="34" y="28" width="12" height="11" rx="2" fill="${col2}" opacity=".45" stroke="${INK}" stroke-width="1.3"/>`
-      + `<rect x="18" y="42" width="28" height="8" rx="2" fill="${acc}" opacity=".9" stroke="${INK}" stroke-width="1.3"/>`
-      + `<circle cx="24" cy="19" r="2.2" fill="${acc}"/><circle cx="40" cy="33" r="2.2" fill="${acc}"/>`;
-  } else if (shape === 'truffe') {
-    body += `<circle cx="23" cy="40" r="13" fill="${col2}" stroke="${INK}" stroke-width="2.4"/>`
-      + `<circle cx="41" cy="40" r="13" fill="${col}" stroke="${INK}" stroke-width="2.4"/>`
-      + `<circle cx="32" cy="25" r="14" fill="${col}" stroke="${INK}" stroke-width="2.5"/>`
-      + `<path d="M23 23 Q32 16 41 23" fill="none" stroke="${acc}" stroke-width="3" stroke-linecap="round"/>`
-      + `<circle cx="27" cy="28" r="1.8" fill="${acc}"/><circle cx="36" cy="27" r="1.8" fill="${acc}"/><circle cx="32" cy="20" r="1.6" fill="#fff" opacity=".65"/>`;
-  } else if (shape === 'rocher') {
-    body += `<path d="M16 48 Q12 34 20 22 Q28 12 38 16 Q50 22 49 38 Q48 50 32 51 Q18 51 16 48Z" fill="${col}" stroke="${INK}" stroke-width="2.6"/>`
-      + `<polygon points="24,25 29,22 28,28" fill="${acc}" stroke="${INK}" stroke-width="1.1"/>`
-      + `<polygon points="36,24 42,27 37,31" fill="${acc}" stroke="${INK}" stroke-width="1.1"/>`
-      + `<polygon points="25,38 31,35 30,42" fill="${acc}" stroke="${INK}" stroke-width="1.1"/>`
-      + `<polygon points="37,39 43,36 42,43" fill="${acc}" stroke="${INK}" stroke-width="1.1"/>`
-      + `<circle cx="32" cy="31" r="2.6" fill="${acc}" stroke="${INK}" stroke-width="1"/>`;
-  } else if (shape === 'papillote') {
-    body += `<path d="M16 28 L6 19 L9 32 L6 45 L16 36Z" fill="${acc}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`
-      + `<path d="M48 28 L58 19 L55 32 L58 45 L48 36Z" fill="${acc}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`
-      + `<rect x="15" y="19" width="34" height="26" rx="9" fill="${col}" stroke="${INK}" stroke-width="2.6"/>`
-      + `<path d="M20 25 L44 25" stroke="#fff7e2" stroke-width="2.6" stroke-linecap="round" opacity=".65"/>`
-      + `<path d="M24 38 L40 38" stroke="${acc}" stroke-width="2.6" stroke-linecap="round"/>`;
-  } else if (shape === 'pave') {
-    body += `<polygon points="12,30 32,16 52,30 32,44" fill="${col}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`
-      + `<polygon points="12,30 32,44 32,54 12,40" fill="${col2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`
-      + `<polygon points="52,30 32,44 32,54 52,40" fill="${col}" opacity=".85" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`
-      + `<circle cx="28" cy="27" r="2.2" fill="#fffdf6"/><circle cx="36" cy="30" r="1.8" fill="#fffdf6"/><circle cx="32" cy="23" r="2" fill="${acc}"/>`;
-  } else if (shape === 'pot') {
-    body += `<rect x="16" y="20" width="32" height="33" rx="8" fill="${col}" stroke="${INK}" stroke-width="2.6"/>`
-      + `<rect x="19" y="12" width="26" height="8" rx="3" fill="${acc}" stroke="${INK}" stroke-width="2.4"/>`
-      + `<rect x="21" y="29" width="22" height="14" rx="4" fill="#fff8e6" stroke="${INK}" stroke-width="1.6"/>`
-      + `<circle cx="32" cy="36" r="4.2" fill="${acc}"/>`
-      + `<path d="M21 23 L21 48" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".35"/>`;
-  } else if (shape === 'sucette') {
-    body += `<path d="M32 39 L32 56" stroke="#f7eed9" stroke-width="4.5" stroke-linecap="round"/>`
-      + `<path d="M32 39 L32 56" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>`
-      + `<circle cx="32" cy="25" r="17" fill="${col}" stroke="${INK}" stroke-width="2.6"/>`
-      + `<path d="M32 25 C32 20 39 20 39 26 C39 33 25 34 24 25 C23 16 42 14 44 26" fill="none" stroke="${acc}" stroke-width="3.4" stroke-linecap="round"/>`
-      + `<path d="M22 17 Q27 13 33 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
-  } else if (shape === 'pastille') {
-    body += `<circle cx="23" cy="39" r="12" fill="${acc}" stroke="${INK}" stroke-width="2.3"/>`
-      + `<circle cx="41" cy="38" r="12" fill="${col2}" stroke="${INK}" stroke-width="2.3"/>`
-      + `<circle cx="32" cy="24" r="13" fill="${col}" stroke="${INK}" stroke-width="2.5"/>`
-      + `<circle cx="32" cy="24" r="7" fill="none" stroke="#fff8e8" stroke-width="2" stroke-dasharray="3 3"/>`
-      + `<circle cx="27" cy="19" r="2.2" fill="#fff" opacity=".7"/>`;
-  } else if (shape === 'nougat') {
-    body += `<polygon points="10,36 22,18 54,18 42,36" fill="${col}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`
-      + `<polygon points="10,36 42,36 42,50 10,50" fill="${col}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`
-      + `<polygon points="42,36 54,18 54,32 42,50" fill="${col2}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`
-      + `<line x1="11" y1="38" x2="41" y2="38" stroke="#fffdf7" stroke-width="2"/>`
-      + `<ellipse cx="20" cy="44" rx="4.2" ry="2.5" transform="rotate(-18 20 44)" fill="#f3e1ba" stroke="${INK}" stroke-width="1.2"/>`
-      + `<ellipse cx="33" cy="43" rx="3.8" ry="2.3" transform="rotate(14 33 43)" fill="${acc}" stroke="${INK}" stroke-width="1.2"/>`
-      + `<circle cx="27" cy="27" r="3" fill="${acc}" stroke="${INK}" stroke-width="1.1"/>`
-      + `<ellipse cx="39" cy="26" rx="3.8" ry="2.2" transform="rotate(-12 39 26)" fill="#f3e1ba" stroke="${INK}" stroke-width="1.1"/>`
-      + `<circle cx="48" cy="34" r="2.4" fill="${acc}" stroke="${INK}" stroke-width="1"/>`;
-  } else if (shape === 'calisson') {
-    body += `<path d="M12 42 Q26 28 42 42 Q26 56 12 42Z" fill="${col2}" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>`
-      + `<path d="M15 40 Q26 30 39 40 Q26 49 15 40Z" fill="#fffdf6" stroke="${INK}" stroke-width="1.6"/>`
-      + `<path d="M22 25 Q37 10 53 25 Q37 40 22 25Z" fill="${col}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`
-      + `<path d="M24 23 Q37 12 51 23 Q37 33 24 23Z" fill="#fffdf8" stroke="${INK}" stroke-width="1.7"/>`
-      + `<path d="M30 23 Q37 18 45 23" fill="none" stroke="${acc}" stroke-width="2.4" stroke-linecap="round"/>`
-      + `<circle cx="37" cy="23" r="2.1" fill="${acc}"/>`;
-  } else if (shape === 'bouchee') {
-    body += `<rect x="12" y="30" width="21" height="20" rx="5" fill="${col2}" stroke="${INK}" stroke-width="2.3"/>`
-      + `<rect x="31" y="29" width="21" height="21" rx="5" fill="${col}" stroke="${INK}" stroke-width="2.3"/>`
-      + `<rect x="21" y="14" width="22" height="20" rx="5" fill="${col}" stroke="${INK}" stroke-width="2.4"/>`
-      + `<path d="M23 22 L41 22" stroke="${acc}" stroke-width="3" stroke-linecap="round"/>`
-      + `<ellipse cx="28" cy="28" rx="3" ry="1.8" fill="#fff2cf" stroke="${INK}" stroke-width="1"/>`
-      + `<ellipse cx="37" cy="27" rx="2.6" ry="1.6" fill="#fff2cf" stroke="${INK}" stroke-width="1"/>`
-      + `<ellipse cx="41" cy="40" rx="3" ry="1.8" fill="${acc}" stroke="${INK}" stroke-width="1"/>`
-      + `<path d="M25 18 L35 18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>`;
-  } else {
-    body += `<path d="M32 10 L52 38 Q53 48 42 50 L22 50 Q11 48 12 38Z" fill="${col}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`
-      + `<path d="M22 25 L43 27 M17 34 L48 36 M15 43 L49 44" stroke="${acc}" stroke-width="3.6" stroke-linecap="round"/>`
-      + `<path d="M28 16 L36 16" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>`
-      + `<path d="M32 10 L52 38 Q53 48 42 50 L22 50 Q11 48 12 38Z" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
-  }
-  if (c.mirror) {
-    body += `<path d="M47 13 L49 17 L53 19 L49 21 L47 25 L45 21 L41 19 L45 17Z" fill="#fff7b8" stroke="${INK}" stroke-width="1.2"/><circle cx="16" cy="16" r="2.2" fill="#fff7b8"/>`;
-  }
-  if (c.classic) {
-    body += `<circle cx="50" cy="48" r="8" fill="#f5b700" stroke="${INK}" stroke-width="2"/><path d="M50 43.5 L51.4 46.6 L54.8 47 L52.2 49.2 L53 52.5 L50 50.8 L47 52.5 L47.8 49.2 L45.2 47 L48.6 46.6Z" fill="#fff9d6"/>`;
-  }
-  return svgWrap(body);
-}
-
 function confBaseObj(baseId) {
   const C = DATA.confiserie;
   if (baseId.startsWith('honey:') || baseId.startsWith('nhoney:')) {
@@ -1983,7 +1945,19 @@ function confBaseObj(baseId) {
   return C.bases[baseId] || C.bases.dark;
 }
 
-function evalConf(kind, baseId, ings, mirror) {
+// Finitions du chaudron : [libellé, multiplicateur, part de temps gagnée]
+const confFinishes = () => {
+  const C = DATA.confiserie;
+  const pct = x => `−${Math.round(x * 100)} % de temps`;
+  return [
+    { id: 'none', name: 'Sans geste', mult: 1, speed: 0, note: 'valeur simple' },
+    { id: 'satin', name: '« Lustrer »', mult: 1.2, speed: 0.15, note: '−15 % de temps · +20 % · +1 qualité' },
+    ...[1, 2, 3].map(n => ({ id: 'mini' + n, name: `Mini-jeu ${n}★${n === 3 ? ' (Miroir)' : ''}`, mult: C.miniMult[n], speed: C.miniSpeed[n], note: `${pct(C.miniSpeed[n])} · +${Math.round((C.miniMult[n] - 1) * 100)} %${n === 3 ? ' · +1 qualité' : ''}` })),
+  ];
+};
+
+function evalConf(kind, baseId, ings, finish = 'none') {
+  const fin = confFinishes().find(f => f.id === finish);
   const C = DATA.confiserie;
   const kDef = C.kinds[kind];
   const b = confBaseObj(baseId);
@@ -2016,14 +1990,16 @@ function evalConf(kind, baseId, ings, mirror) {
   const cost = { ...b.cost };
   for (const id of ings) cost[id] = (cost[id] || 0) + 2;
   const valOf = id => id in C.extra ? Math.round((DATA.items[id]?.sell || 0) * 0.35) : (DATA.items[id]?.sell || 0);
-  const rawVal = Object.entries(cost).reduce((s, [id, n]) => s + valOf(id) * n, 0);
+  // un miel de fleur vaut plus que le miel toutes fleurs
+  const honeyVal = Math.round(valOf('honey') * (b.honey && b.honey !== 'all' ? 1.45 : 1));
+  const rawVal = Object.entries(cost).reduce((s, [id, n]) => s + (id === 'honey' && b.honey ? honeyVal : valOf(id)) * n, 0);
   const baseVal = Math.max(45, Math.round(((rawVal * 1.48 * C.harmony[stars]) / kDef.batch) * 1.15));
-  const finalVal = Math.round(baseVal * C.miniMult[mirror ? 3 : 0]);
+  const finalVal = Math.round(baseVal * fin.mult);
   const accentCol = C.noteCol[ings.length ? topNote(fl(ings[0])) : 0] || '#f5c842';
   const main = ings.length ? (DATA.items[ings[0]]?.name || ings[0]).toLowerCase() : '';
   const name = classic ? classic.name : main ? `${kind === 'berlingot' ? 'Berlingots' : b.name} · ${main}` : (kind === 'berlingot' ? 'Berlingots' : b.name);
   const time = kDef.baseTime + kDef.perIng * ings.length;
-  return { kDef, b, stars, classic, reasons, cost, baseVal, finalVal, accentCol, name, time };
+  return { kDef, b, fin, stars, classic, reasons, cost, baseVal, finalVal, accentCol, name, time, finalTime: Math.round(time * (1 - fin.speed)) };
 }
 
 function renderConfiserie() {
@@ -2039,8 +2015,9 @@ function renderConfiserie() {
   if (!shapes.some(s => s.id === S.confShape)) S.confShape = shapes[0].id;
   if (S.confIngs.length > kDef.maxIngs) S.confIngs = S.confIngs.slice(0, kDef.maxIngs);
 
-  const ev = evalConf(kind, S.confBase, S.confIngs, S.confMirror);
-  const svgStr = renderConfSvg({ kind, shape: S.confShape, baseCol: ev.b.col, baseCol2: ev.b.col2, accentCol: ev.accentCol, mirror: S.confMirror, classic: !!ev.classic });
+  const ev = evalConf(kind, S.confBase, S.confIngs, S.confFinish);
+  const conf = { kind, ings: S.confIngs, bases: S.confIngs, baseCol: ev.b.col, baseCol2: ev.b.col2, accentCol: ev.accentCol };
+  const svgStr = ART.confSvg({ ...conf, shape: S.confShape, mirror: S.confFinish === 'mini3', classic: !!ev.classic });
   window.__lastConfSvg = svgStr;
 
   const classics = C.classics.filter(c => c.kind === kind);
@@ -2056,9 +2033,10 @@ function renderConfiserie() {
           ${C.kindIds.map(id => `<button data-ck="${id}" class="pill ${id === kind ? 'active' : ''} text-xs px-3 py-1.5 rounded-full cursor-pointer">${esc(C.kinds[id].name)} (${C.kinds[id].batch} pcs · max ${C.kinds[id].maxIngs} ingr.)</button>`).join('')}
         </div>
         <div class="flex items-center gap-2 text-xs">
-          <label class="flex items-center gap-1.5 cursor-pointer surf px-2.5 py-1.5 rounded-lg">
-            <input id="conf-mirror" type="checkbox" ${S.confMirror ? 'checked' : ''} />
-            <span>Finition Miroir (3★ mini-jeu)</span>
+          <label class="flex items-center gap-1.5 surf px-2.5 py-1.5 rounded-lg min-w-0"><span>Finition</span>
+            <select id="conf-finish" class="card rounded-lg px-2 py-1 min-w-0 w-full">
+              ${confFinishes().map(f => `<option value="${f.id}" ${S.confFinish === f.id ? 'selected' : ''}>${f.name} (${f.note})</option>`).join('')}
+            </select>
           </label>
           <button id="conf-clear" class="btn-sec px-3 py-1.5 rounded-lg cursor-pointer">Vider</button>
         </div>
@@ -2082,9 +2060,9 @@ function renderConfiserie() {
 
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="surf rounded-lg p-2.5">
-              <div class="muted">Valeur / pièce (${S.confMirror ? 'Miroir 3★' : 'Chaudron'})</div>
+              <div class="muted">Valeur / pièce (${ev.fin.name})</div>
               <div class="text-base font-bold mt-0.5">${fmt(ev.finalVal)} pièces</div>
-              <div class="text-[11px] muted">Fournée de ${kDef.batch} pièces · ${fmtDur(ev.time)}</div>
+              <div class="text-[11px] muted">Fournée de ${kDef.batch} pièces · ${fmtDur(ev.finalTime)}</div>
             </div>
             <div class="surf rounded-lg p-2.5">
               <div class="muted">Coût de base</div>
@@ -2120,7 +2098,7 @@ function renderConfiserie() {
             <div><div class="font-bold mb-1.5">2. Forme &amp; moule</div>
               <div class="grid grid-cols-3 gap-2">
                 ${shapes.map(sh => `<button data-csh="${sh.id}" class="pill ${S.confShape === sh.id ? 'active' : ''} rounded-lg p-2 flex flex-col items-center gap-1 cursor-pointer">
-                  <span class="w-10 h-10 spr-box">${renderConfSvg({ kind, shape: sh.id, baseCol: ev.b.col, baseCol2: ev.b.col2, accentCol: ev.accentCol })}</span>
+                  <span class="w-10 h-10 spr-box">${ART.confSvg({ ...conf, shape: sh.id })}</span>
                   <span class="font-semibold text-center">${esc(sh.name)}</span>
                 </button>`).join('')}
               </div>
@@ -2141,7 +2119,7 @@ function renderConfiserie() {
             ${S.confIngs.length ? `<div class="flex flex-wrap gap-2">${S.confIngs.map((id, idx) => `<div class="surf rounded-lg px-2.5 py-1.5 flex items-center gap-2">
               <span class="w-6 h-6 spr-box inline-block">${itemSvg(id)}</span>
               <span class="font-semibold">${esc(DATA.items[id]?.name || id)}</span>
-              <button data-crm="${idx}" class="muted hover:text-red-500 font-bold px-1 cursor-pointer">✕</button>
+              <button data-crm="${idx}" class="muted hover:text-red-500 font-bold px-1 cursor-pointer">×</button>
             </div>`).join('')}</div>` : '<div class="muted">Sélectionnez un ou plusieurs ingrédients ci-dessous.</div>'}
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5 max-h-60 overflow-y-auto pr-1">
               ${filteredIngs.map(id => {
@@ -2176,7 +2154,7 @@ function renderConfiserie() {
       renderConfiserie();
     }
   });
-  $('#conf-mirror').onchange = e => { S.confMirror = e.target.checked; renderConfiserie(); };
+  $('#conf-finish').onchange = e => { S.confFinish = e.target.value; renderConfiserie(); };
   $('#conf-clear').onclick = () => { S.confIngs = []; renderConfiserie(); };
   const cq = $('#conf-q');
   if (cq) cq.oninput = e => { S.confQ = e.target.value; renderConfiserie(); $('#conf-q').focus(); $('#conf-q').setSelectionRange(S.confQ.length, S.confQ.length); };
@@ -2258,7 +2236,10 @@ function evalPerfume(head, heart, base, method, conc) {
   const deepVal = Math.max(25, Math.round((value * 1.54) / 5) * 5);
   const color = pfMixHex(hd?.col, cd?.col, bd?.col);
   const stageSec = Math.round(c.stageSec * m.timeMult);
-  const name = classic ? classic.name : `${conc === 'extrait' ? 'Extrait' : conc === 'toilette' ? 'Parfum' : 'Eau'} ${(DATA.items[heart]?.name || heart).toLowerCase()} & ${(DATA.items[base]?.name || base).toLowerCase()}`;
+  const prefix = conc === 'extrait' ? 'Extrait' : conc === 'toilette' ? 'Parfum' : 'Eau';
+  const hn = (DATA.items[heart]?.name || heart).toLowerCase(), bn = (DATA.items[base]?.name || base).toLowerCase();
+  // « Eau de fleur d’oranger », pas « Eau eau de fleur d’oranger »
+  const name = classic ? classic.name : prefix === 'Eau' && hn.startsWith('eau') ? `E${hn.slice(1)} & ${bn}` : `${prefix} ${hn} & ${bn}`;
   return { profile, classic, family, stars, reasons, value, deepVal, color, stageSec, totalSec: stageSec * 3, bottles: c.bottles, qty: c.qty, name };
 }
 function renderPerfumery() {
@@ -2290,8 +2271,8 @@ function renderPerfumery() {
           </div>
 
           <div class="grid grid-cols-2 gap-2 mt-4 text-center">
-            <div class="surf rounded-lg p-2.5"><div class="text-[11px] muted">Valeur de base</div><div class="text-base font-bold">${fmt(ev.value)} 🪙</div></div>
-            <div class="surf rounded-lg p-2.5"><div class="text-[11px] muted">Grand Sillage (3 soins profonds)</div><div class="text-base font-bold text-purple-600 dark:text-purple-400">${fmt(ev.deepVal)} 🪙</div></div>
+            <div class="surf rounded-lg p-2.5"><div class="text-[11px] muted">Valeur de base</div><div class="text-base font-bold">${fmt(ev.value)} pièces</div></div>
+            <div class="surf rounded-lg p-2.5"><div class="text-[11px] muted">Grand Sillage (3 soins profonds)</div><div class="text-base font-bold text-purple-600 dark:text-purple-400">${fmt(ev.deepVal)} pièces</div></div>
           </div>
 
           <div class="mt-4">
@@ -2309,7 +2290,7 @@ function renderPerfumery() {
         </div>
 
         <div class="card rounded-xl p-4 space-y-2">
-          <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Les ${PF.classics.length} Grands Classiques (+2★)</h3><button id="pf-rand3" class="btn-pri text-xs px-2.5 py-1 rounded-lg cursor-pointer">🎲 Accord 3★</button></div>
+          <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Les ${PF.classics.length} Grands Classiques (+2★)</h3><button id="pf-rand3" class="btn-pri text-xs px-2.5 py-1 rounded-lg cursor-pointer">Accord 3★</button></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${PF.classics.map(cl => `
             <button data-pf-cls="${cl.id}" class="text-left surf hover:border-amber-500 border rounded-lg p-2.5 cursor-pointer">
               <div class="font-semibold text-xs">★ ${esc(cl.name)}</div>
@@ -2667,7 +2648,7 @@ function renderCharacters() {
   const totalParts = H.traits.reduce((a, t) => a + H.count[t], 0);
   const curTrait = S.charTrait;
   const curLabels = H.labels[curTrait] || [];
-  const seasons = [['', 'Toutes'], ['printemps', '🌸 Printemps'], ['ete', '☀️ Été'], ['automne', '🍂 Automne'], ['hiver', '❄️ Hiver']];
+  const seasons = [['', 'Toutes'], ['printemps', 'Printemps'], ['ete', 'Été'], ['automne', 'Automne'], ['hiver', 'Hiver']];
 
   $('#main').innerHTML = `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -2692,10 +2673,10 @@ function renderCharacters() {
           </div>
 
           <div class="mt-4 flex flex-wrap gap-1.5 justify-center">
-            <button data-hab-rand="any" class="btn-pri rounded-lg px-3 py-1.5 text-xs cursor-pointer">🎲 Aléatoire</button>
-            <button data-hab-rand="female" class="btn-sec rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">👩 Féminin</button>
-            <button data-hab-rand="male" class="btn-sec rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">👨 Masculin</button>
-            <button data-hab-rand="old" class="btn-sec rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">🧓 Âgé</button>
+            <button data-hab-rand="any" class="btn-pri rounded-lg px-3 py-1.5 text-xs cursor-pointer">Aléatoire</button>
+            <button data-hab-rand="female" class="btn-sec rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">Féminin</button>
+            <button data-hab-rand="male" class="btn-sec rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">Masculin</button>
+            <button data-hab-rand="old" class="btn-sec rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">Âgé</button>
           </div>
 
           <div class="mt-4 pt-3 border-t space-y-2">
@@ -2717,7 +2698,7 @@ function renderCharacters() {
               <h3 class="font-bold text-sm">Fournée du camping</h3>
               <p class="text-[11px] muted">Clique un campeur pour le charger dans l’éditeur</p>
             </div>
-            <button id="hab-campers-roll" class="btn-sec rounded-lg px-2.5 py-1 text-xs cursor-pointer">🎲 Nouveau tirage</button>
+            <button id="hab-campers-roll" class="btn-sec rounded-lg px-2.5 py-1 text-xs cursor-pointer">Nouveau tirage</button>
           </div>
           <div class="flex flex-wrap gap-1">
             ${seasons.map(([k, lbl]) => `<button data-hab-season="${k}" class="pill ${(S.charSeason || '') === k ? 'active' : ''} px-2 py-0.5 rounded-lg text-[11px] cursor-pointer">${lbl}</button>`).join('')}
@@ -3106,84 +3087,6 @@ function renderMaison() {
 }
 
 // ---- Onglet Épicerie fine (compositeur interactif fidèle au jeu) ----
-function epLabel(y, w, h, col, ribbon, ids) {
-  const x = 32 - w / 2;
-  const baseCard = R(x, y, w, h, 3, ribbon ? '#fff5d8' : '#fffaf0', 1.6)
-    + L(`M${x + 2.5} ${y + h - 2.6} L${x + w - 2.5} ${y + h - 2.6}`, 1.4, col);
-  const main = ids[0];
-  if (!main || !SPR.items[main]) {
-    return baseCard
-      + L(`M${x + 4} ${y + 5.5} L${x + w - 4} ${y + 5.5}`, 1.3, '#8a5a30')
-      + L(`M${x + 6} ${y + 9.5} L${x + w - 6} ${y + 9.5}`, 1.1, '#b88652');
-  }
-  const ms = Math.min(w - 5, h - 3.2);
-  const mx = 32 - ms / 2;
-  const my = y + (h - 2.2 - ms) / 2;
-  let extra = '';
-  const others = ids.slice(1, 3).filter(id => SPR.items[id]);
-  others.forEach((id, k) => {
-    const cx = k === 0 ? x + 2 : x + w - 2;
-    const cy = y + 1;
-    extra += C(cx, cy, 4.3, '#fffaf0', 1.2) + subItem(id, cx - 3.4, cy - 3.4, 6.8);
-  });
-  return baseCard + subItem(main, mx, my, ms) + extra;
-}
-
-const EP_VESSELS = {
-  spiceJar: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + R(23, 12, 18, 7, 2.5, '#b67c44', 1.8) + R(21, 18, 22, 4, 1.5, '#d8e4ea', 1.6)
-    + P('M18 22 Q16 24 16 32 L16 50 Q16 55 22 55 L42 55 Q48 55 48 50 L48 32 Q48 24 46 22Z', '#eaf4f8', 2)
-    + P('M18 30 L46 30 L46 50 Q46 53 42 53 L22 53 Q18 53 18 50Z', col, 0) + F('M18 30 Q26 27 34 30 Q40 32 46 30 L46 35 L18 35Z', sec, 0.75)
-    + HL(20, 27, 2.5, 7, 0, 0.45) + epLabel(32, 24, 17, col, r, ids),
-  spiceTin: (col, sec, r, ids) => SHADOW(32, 57, 18, 3) + R(16, 18, 32, 36, 4, col, 2) + R(14, 14, 36, 7, 2.5, '#d8c49a', 1.8)
-    + R(18, 23, 28, 26, 2, sec, 1.2) + HL(19, 25, 2, 10, 0, 0.35) + epLabel(28, 24, 17, col, r, ids),
-  spiceMill: (col, sec, r, ids) => SHADOW(32, 57, 15, 3) + C(32, 11, 3.2, '#f2c14e', 1.5) + P('M21 18 Q24 13 32 13 Q40 13 43 18Z', '#b87a42', 1.8)
-    + P('M22 18 L42 18 L39 28 L44 52 Q44 55 32 55 Q20 55 20 52 L25 28Z', '#9a6030', 2) + R(23, 32, 18, 17, 2, col, 1.4)
-    + F('M24 33 L40 33 L40 37 L24 37Z', sec, 0.7) + epLabel(34, 20, 15, col, r, ids),
-  saltPot: (col, sec, r, ids) => SHADOW(32, 57, 18, 3) + E(32, 16, 11, 3.5, '#b67c44', 0, 1.8)
-    + P('M19 20 Q15 30 16 44 Q18 55 32 55 Q46 55 48 44 Q49 30 45 20Z', '#e8dfd0', 2) + F('M18 32 Q32 28 46 32 Q46 48 32 53 Q18 48 18 32Z', col, 0.9)
-    + C(25, 26, 2, sec, 0) + C(32, 24, 2.2, sec, 0) + C(39, 26, 2, sec, 0) + epLabel(32, 24, 17, col, r, ids),
-  saltCrock: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + R(24, 13, 16, 6, 2, '#c89658', 1.6)
-    + P('M20 19 L44 19 L47 51 Q47 55 32 55 Q17 55 17 51Z', '#eef6fa', 2)
-    + P('M19 27 Q26 24 32 27 Q39 29 45 27 L46 51 Q46 53 32 53 Q18 53 18 51Z', col, 0) + C(25, 30, 1.8, sec, 0) + C(37, 30, 1.8, sec, 0)
-    + HL(20, 28, 2.2, 8, 0, 0.5) + epLabel(32, 22, 16, col, r, ids),
-  saltBox: (col, sec, r, ids) => SHADOW(32, 57, 20, 3) + R(13, 24, 38, 29, 3, '#c8985a', 2) + P('M13 24 L20 15 L44 15 L51 24Z', '#dcb276', 1.8)
-    + R(17, 27, 30, 22, 2, col, 1.4) + C(21, 30, 1.8, sec, 0) + C(43, 30, 1.8, sec, 0) + epLabel(30, 24, 17, col, r, ids),
-  vinFlask: (col, sec, r, ids) => SHADOW(32, 57, 16, 3) + R(28, 8, 8, 6, 1.5, '#b67c44', 1.6)
-    + P('M27 14 L37 14 L37 22 Q48 28 48 42 Q48 55 32 55 Q16 55 16 42 Q16 28 27 22Z', '#eaf4f6', 2)
-    + P('M18 33 Q32 29 46 33 Q47 53 32 53 Q17 53 18 33Z', col, 0) + C(21, 46, 2.4, sec, 1) + C(43, 45, 2.2, sec, 1)
-    + HL(21, 31, 2.5, 6, -10, 0.45) + epLabel(34, 22, 16, col, r, ids),
-  vinWax: (col, sec, r, ids) => SHADOW(32, 57, 14, 3) + P('M27 8 L37 8 L37 18 Q35 16 32 19 Q29 16 27 18Z', '#b82c2c', 1.6)
-    + P('M27 16 L37 16 L38 24 Q44 28 44 35 L44 52 Q44 55 32 55 Q20 55 20 52 L20 35 Q20 28 26 24Z', col, 2)
-    + F('M22 27 Q32 24 42 27 L42 32 L22 32Z', sec, 0.55) + HL(23, 30, 2, 8, 0, 0.4) + epLabel(33, 20, 16, col, r, ids),
-  vinCarafe: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + C(32, 10, 4.5, '#e8f4fa', 1.6)
-    + P('M27 14 L37 14 L36 24 L46 44 Q48 55 32 55 Q16 55 18 44 L28 24Z', '#eaf4f8', 2)
-    + P('M22 35 L42 35 L45 45 Q46 53 32 53 Q18 53 19 45Z', col, 0) + HL(22, 37, 2.2, 6, 10, 0.45) + epLabel(36, 22, 15, col, r, ids),
-  oilCruet: (col, sec, r, ids) => SHADOW(32, 57, 16, 3) + P('M27 10 L35 10 L39 7 L36 14 L27 14Z', '#b67c44', 1.6)
-    + P('M41 26 Q52 28 50 40 Q48 47 42 46', 'none', 2.4)
-    + P('M27 14 L36 14 L37 22 Q45 27 45 40 Q45 55 32 55 Q19 55 19 40 Q19 27 26 22Z', '#eaf2e2', 2)
-    + P('M21 30 Q32 27 43 30 Q44 53 32 53 Q20 53 21 30Z', col, 0) + HL(22, 30, 2.2, 7, -8, 0.45) + epLabel(33, 20, 16, col, r, ids),
-  oilAmphora: (col, sec, r, ids) => SHADOW(32, 57, 16, 3) + P('M24 22 Q13 24 15 36 Q17 42 22 40 M40 22 Q51 24 49 36 Q47 42 42 40', 'none', 2.4)
-    + R(27, 9, 10, 5, 1.5, '#c08448', 1.6) + P('M26 14 L38 14 L37 21 Q46 27 44 41 Q42 54 32 55 Q22 54 20 41 Q18 27 27 21Z', col, 2)
-    + F('M22 28 Q32 24 42 28 L42 32 L22 32Z', sec, 0.7) + HL(23, 29, 2, 7, -10, 0.35) + epLabel(33, 20, 16, col, r, ids),
-  oilJug: (col, sec, r, ids) => SHADOW(32, 57, 17, 3) + P('M43 24 Q53 26 51 39 Q49 46 43 45', 'none', 2.6)
-    + R(26, 10, 12, 5, 1.5, '#8c562c', 1.6) + P('M25 15 L39 15 L39 22 Q47 28 46 44 Q45 55 32 55 Q19 55 18 44 Q17 28 25 22Z', '#c87e42', 2)
-    + P('M20 30 Q32 26 44 30 Q45 45 43 51 Q32 54 21 51 Q19 45 20 30Z', col, 0) + C(27, 25, 2, sec, 0) + C(37, 25, 2, sec, 0)
-    + epLabel(34, 22, 16, col, r, ids),
-};
-
-function renderEpicerieSvg({ kind, base, vessel, ings = [], cuvee = false, classic = false, stars = 0 }) {
-  const E = DATA.epicerie;
-  const kDef = E.kinds[kind] || E.kinds.spices;
-  const bDef = kDef.bases.find(x => x.id === base) || kDef.bases[0];
-  const ids = ings.length ? ings : bDef.item ? [bDef.item] : [];
-  const col = (ids[0] && E.ings[ids[0]]?.col) || bDef.col || '#c88438';
-  const sec = (ids[1] && E.ings[ids[1]]?.col) || bDef.col || '#e8c47a';
-  const fn = EP_VESSELS[vessel] || EP_VESSELS[kDef.vessels[0]] || EP_VESSELS.spiceJar;
-  const badge = cuvee ? C(49, 15, 5.5, '#f2c14e', 1.4) + C(49, 15, 2, '#fff8d6', 0) : '';
-  const st = stars ? [0, 1, 2].map(k => (k < stars ? P(`M${26 + k * 6} 55 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3Z`, '#ffd23f', 0.8) : '')).join('') : '';
-  return svgWrap(fn(col, sec, !!(classic || cuvee), ids) + badge + st);
-}
-
 function evalEpicerie(kind, baseId, ings, cuvee) {
   const E = DATA.epicerie;
   const kDef = E.kinds[kind] || E.kinds.spices;
@@ -3235,7 +3138,7 @@ function renderEpicerie() {
   if (S.epIngs.length > kDef.maxIngs) S.epIngs = S.epIngs.slice(0, kDef.maxIngs);
 
   const ev = evalEpicerie(kind, S.epBase, S.epIngs, S.epCuvee);
-  const svgStr = renderEpicerieSvg({ kind, base: S.epBase, vessel: S.epVessel, ings: S.epIngs, cuvee: S.epCuvee, classic: !!ev.classic, stars: ev.stars });
+  const svgStr = ART.epicerieSvg({ kind, bases: S.epIngs, base: S.epBase, vessel: S.epVessel, ings: S.epIngs, cuvee: S.epCuvee, classic: !!ev.classic, stars: ev.stars });
   window.__lastEpSvg = svgStr;
 
   const classics = E.classics.filter(c => c.kind === kind);
@@ -3313,7 +3216,7 @@ function renderEpicerie() {
               <div class="font-bold mb-1.5">2. Contenant artisanal (étiquette illustrée en direct)</div>
               <div class="grid grid-cols-3 gap-2">
                 ${kDef.vessels.map(vId => `<button data-ev="${vId}" class="pill ${S.epVessel === vId ? 'active' : ''} rounded-lg p-2 flex flex-col items-center gap-1 cursor-pointer">
-                  <span class="w-12 h-12 spr-box">${renderEpicerieSvg({ kind, base: S.epBase, vessel: vId, ings: S.epIngs, cuvee: S.epCuvee, classic: !!ev.classic, stars: ev.stars })}</span>
+                  <span class="w-12 h-12 spr-box">${ART.epicerieSvg({ kind, bases: S.epIngs, base: S.epBase, vessel: vId, ings: S.epIngs, cuvee: S.epCuvee, classic: !!ev.classic, stars: ev.stars })}</span>
                   <span class="font-semibold text-center">${esc(E.vessels[vId].name)}</span>
                 </button>`).join('')}
               </div>
@@ -3336,7 +3239,7 @@ function renderEpicerie() {
               <span class="w-6 h-6 spr-box inline-block">${itemSvg(id)}</span>
               <span class="font-semibold">${esc(DATA.items[id]?.name || id)}</span>
               <span class="w-2 h-2 rounded-full" style="background:${E.terroirs[E.ings[id].terroir].col}"></span>
-              <button data-erm="${idx}" class="muted hover:text-red-500 font-bold px-1 cursor-pointer">✕</button>
+              <button data-erm="${idx}" class="muted hover:text-red-500 font-bold px-1 cursor-pointer">×</button>
             </div>`).join('')}</div>` : '<div class="muted">Sélectionnez 1 à 3 aromates ci-dessous (marier 2 ou 3 régions donne +15 % / +30 %).</div>'}
             <div class="flex flex-wrap gap-1.5" id="ep-terroirs">
               <button data-et="all" class="pill ${S.epTerroir === 'all' ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">Tous (${E.ingIds.length})</button>
@@ -3696,6 +3599,361 @@ function renderFromagerie() {
   });
 }
 
+// ==================== LA HAUTE PÂTISSERIE ====================
+// Le dessin et les calculs viennent du jeu (tools/codex-art.js).
+const sellOf = id => DATA.items[id]?.sell || 0;
+const mult = n => '×' + String(n).replace('.', ',');
+const stars3 = n => `<div class="text-xl tracking-widest mt-1">${[1,2,3].map(i => `<span style="color:${i <= n ? '#e5a417' : 'rgba(128,128,128,.3)'}">★</span>`).join('')}</div>`;
+const costChip = (id, n, name) => `<span class="card rounded px-1.5 py-0.5 inline-flex items-center gap-1"><span class="w-3.5 h-3.5 spr-box inline-block">${itemSvg(id)}</span>${n} ${esc((name || DATA.items[id]?.name || id).toLowerCase())}</span>`;
+const dotPill = (attr, id, active, col, label, extra = '') => `<button ${attr}="${id}" class="pill ${active ? 'active' : ''} rounded-full px-2.5 py-1 flex items-center gap-1.5 cursor-pointer">
+  <span class="w-3 h-3 rounded-full border border-black/25 shrink-0" style="background:${col}"></span><span>${esc(label)}</span>${extra ? `<span class="opacity-75">${extra}</span>` : ''}
+</button>`;
+const axisBars = (names, axes, target) => `<div class="space-y-1.5">${names.map(([k, label, col]) => `<div class="flex items-center gap-2 text-xs">
+  <span class="w-20 shrink-0 muted">${label}</span>
+  <div class="flex-1 h-2 surf rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${axes[k] * 20}%;background:${col}"></div></div>
+  <span class="text-right font-mono">${axes[k]} / 5${target ? ` <span class="muted">(idéal ${target[k]})</span>` : ''}</span>
+</div>`).join('')}</div>`;
+const tierRows = (tiers, total) => tiers.map(t => `<div class="flex items-center justify-between gap-2"><span><b>${esc(t.title)}</b> (${t.n}/${total})</span><span class="muted">${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · <b>+${t.rubans} Ruban</b>` : ''}</span></div>`).join('');
+
+function renderPatisserie() {
+  const P = ART.PAT;
+  const d = S.pat;
+  const ev = ART.evalPat(d, sellOf);
+  const glazed = S.patGlazed;
+  const value = glazed ? Math.round(ev.value * 1.25) : ev.value;
+  const time = glazed ? Math.round(ev.time * (1 - P.PAT_CARE_REDUCE)) : ev.time;
+  const draw = (over = {}, size = 'sm', opts = {}) => ART.patisserieSvg({ ...d, ...over }, size, opts);
+  const svgStr = draw({}, 'lg', { cut: S.patCut, classic: !!ev.classic });
+  window.__lastPatSvg = svgStr;
+  const plus = m => `+${Math.round((m - 1) * 100)} %`;
+  const several = (list, key, max) => `${list.length} choix, jusqu’à ${max}`;
+
+  $('#main').innerHTML = `
+    <div class="space-y-4">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 spr-box shrink-0">${uiSvg('patisserie')}</span>
+          <div>
+            <h2 class="text-base font-bold">La Haute Pâtisserie · Niveau ${P.PAT_LVL}</h2>
+            <p class="text-xs muted">${P.PAT_SHAPES.length} architectures · ${P.PAT_BASES.length} biscuits · ${P.PAT_CREAMS.length} crèmes · ${P.PAT_INSERTS.length} inserts · ${P.PAT_GLAZE_STYLES.length} glaçages en ${P.PAT_GLAZE_COLORS.length} teintes · ${P.PAT_DECORS.length} décors · ${P.PAT_STANDS.length} présentoirs · ${P.PAT_CLASSICS.length} Grands Classiques</p>
+          </div>
+        </div>
+        <label class="flex items-center gap-1.5 text-xs cursor-pointer surf px-3 py-1.5 rounded-lg">
+          <input id="pat-glazed" type="checkbox" ${glazed ? 'checked' : ''} />
+          <span>Geste « Glacer » (−15 % temps · +25 % valeur · +1 qualité)</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 card rounded-xl p-5 space-y-4">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-56 h-56 checker rounded-2xl border border-[var(--border,#e2d8c5)] p-3 spr-box">${svgStr}</div>
+            <div class="flex gap-1.5 mt-2 text-xs">
+              <button data-pat-cut="" class="pill ${S.patCut ? '' : 'active'} px-3 py-1 rounded-full cursor-pointer">En vitrine</button>
+              <button data-pat-cut="1" class="pill ${S.patCut ? 'active' : ''} px-3 py-1 rounded-full cursor-pointer">En coupe</button>
+            </div>
+            <h3 class="text-lg font-bold mt-3">${esc(ev.name)}</h3>
+            ${stars3(ev.stars)}
+            ${ev.classic ? `<div class="mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">Grand Classique +30 %</div>` : ''}
+            <button onclick="copyText(window.__lastPatSvg, 'SVG de la pâtisserie copié !')" class="btn-sec text-xs px-3 py-1 rounded-lg mt-2 cursor-pointer">Copier le SVG</button>
+          </div>
+
+          <div class="surf rounded-xl p-3 space-y-2 text-xs">
+            <div class="font-bold">Les 4 textures</div>
+            ${axisBars([['crisp', 'Croquant', '#c98a3c'], ['melt', 'Fondant', '#b8683f'], ['fresh', 'Fraîcheur', '#5aa35e'], ['rich', 'Richesse', '#7a4a86']], ev.axes)}
+            ${ev.reasons.map(r => `<div class="muted">• ${esc(r)}</div>`).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Valeur / pièce (${glazed ? 'glacée' : 'simple'})</div>
+              <div class="text-base font-bold mt-0.5">${fmt(value)} pièces</div>
+              <div class="text-[11px] muted">Fournée de ${ev.batch} · ${fmtDur(time)}</div>
+            </div>
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Ingrédients de la fournée</div>
+              <div class="mt-1 flex flex-wrap gap-1">${Object.entries(ev.cost).map(([id, n]) => costChip(id, n)).join('')}</div>
+            </div>
+          </div>
+
+          <div class="surf rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-bold">5 paliers du Carnet du Pâtissier</div>
+            ${tierRows(P.PAT_BOOK_TIERS, P.PAT_CLASSICS.length)}
+          </div>
+          <div class="surf rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-bold">${P.PAT_CEREMONIES.length} commandes de cérémonie</div>
+            ${P.PAT_CEREMONIES.map(c => `<div class="flex items-center justify-between gap-2"><span>${esc(c.name)}</span><span class="muted">${mult(c.mult)} · +${c.renom} Renom</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="card rounded-xl p-4 space-y-4 text-xs">
+            <div><div class="font-bold mb-1.5">1. Architecture</div>
+              <div class="grid grid-cols-3 gap-2">${P.PAT_SHAPES.map(x => `<button data-pat-k="shape" data-pat-v="${x.id}" class="pill ${d.shape === x.id ? 'active' : ''} rounded-lg p-2 flex flex-col items-center gap-1 cursor-pointer text-center">
+                <span class="w-14 h-14 spr-box">${draw({ shape: x.id })}</span><span class="font-semibold">${esc(x.name)}</span><span class="text-[10px] opacity-75">niv. ${x.lvl} · ×${x.batch}</span></button>`).join('')}</div></div>
+            <div><div class="font-bold mb-1.5">2. Biscuit (${P.PAT_BASES.length} choix)</div>
+              <div class="flex flex-wrap gap-1.5">${P.PAT_BASES.map(x => dotPill(`data-pat-k="base" data-pat-v`, x.id, d.base === x.id, x.col, x.name, mult(x.mult))).join('')}</div></div>
+            <div><div class="font-bold mb-1.5">3. Crème (${P.PAT_CREAMS.length} choix)</div>
+              <div class="flex flex-wrap gap-1.5">${P.PAT_CREAMS.map(x => dotPill(`data-pat-k="cream" data-pat-v`, x.id, d.cream === x.id, x.col, x.name, mult(x.mult))).join('')}</div></div>
+            <div><div class="font-bold mb-1.5">4. Inserts (${several(P.PAT_INSERTS, 'inserts', 2)} : deux inserts donnent +12 %)</div>
+              <div class="flex flex-wrap gap-1.5">${P.PAT_INSERTS.map(x => dotPill(`data-pat-many="inserts" data-pat-v`, x.id, d.inserts.includes(x.id), x.col, x.name, mult(x.mult))).join('')}</div></div>
+            <div><div class="font-bold mb-1.5">5. Glaçage</div>
+              <div class="grid grid-cols-5 gap-2">${P.PAT_GLAZE_STYLES.map(x => `<button data-pat-k="glazeStyle" data-pat-v="${x.id}" title="${esc(x.desc)}" class="pill ${d.glazeStyle === x.id ? 'active' : ''} rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer text-center">
+                <span class="w-11 h-11 spr-box">${draw({ glazeStyle: x.id })}</span><span class="font-semibold text-[11px]">${esc(x.short)}</span><span class="text-[10px] opacity-75">${plus(x.mult)}</span></button>`).join('')}</div>
+              <div class="flex flex-wrap gap-1.5 mt-2">${P.PAT_GLAZE_COLORS.map(x => dotPill(`data-pat-k="glazeCol" data-pat-v`, x.id, d.glazeCol === x.id, x.fill, x.name)).join('')}</div></div>
+            <div><div class="font-bold mb-1.5">6. Décors (${several(P.PAT_DECORS, 'decors', 2)})</div>
+              <div class="flex flex-wrap gap-1.5">${P.PAT_DECORS.map(x => dotPill(`data-pat-many="decors" data-pat-v`, x.id, d.decors.includes(x.id), x.col, x.name, plus(x.mult))).join('')}</div></div>
+            <div><div class="font-bold mb-1.5">7. Présentoir</div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${P.PAT_STANDS.map(x => `<button data-pat-k="stand" data-pat-v="${x.id}" class="pill ${d.stand === x.id ? 'active' : ''} rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer text-center">
+                <span class="w-11 h-11 spr-box">${draw({ stand: x.id })}</span><span class="font-semibold text-[11px]">${esc(x.short)}</span><span class="text-[10px] opacity-75">${plus(x.mult)}</span></button>`).join('')}</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-xl p-4 space-y-3">
+        <h3 class="text-sm font-bold">Les ${P.PAT_CLASSICS.length} Grands Classiques (cliquez pour en charger un dans l’atelier)</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-xs">
+          ${P.PAT_CLASSICS.map(c => `<button data-pat-classic="${c.id}" title="${esc(c.desc)}" class="surf hover:shadow rounded-xl p-2.5 flex flex-col items-center text-center gap-1 cursor-pointer">
+            <span class="w-20 h-20 spr-box">${ART.patisserieSvg({ ...c, inserts: c.insert ? [c.insert] : [] }, 'sm')}</span>
+            <span class="font-bold leading-tight">${esc(c.name)}</span>
+            <span class="text-[10px] muted">${esc([P.PAT_BASE_BY_ID[c.base].short, P.PAT_CREAM_BY_ID[c.cream].short, c.insert ? P.PAT_INSERT_BY_ID[c.insert].short : ''].filter(Boolean).join(' · '))}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  $('#pat-glazed').onchange = e => { S.patGlazed = e.target.checked; renderPatisserie(); };
+  $$('[data-pat-cut]').forEach(b => b.onclick = () => { S.patCut = !!b.dataset.patCut; renderPatisserie(); });
+  $$('[data-pat-k]').forEach(b => b.onclick = () => { d[b.dataset.patK] = b.dataset.patV; renderPatisserie(); });
+  $$('[data-pat-many]').forEach(b => b.onclick = () => {
+    const list = d[b.dataset.patMany], v = b.dataset.patV;
+    if (list.includes(v)) list.splice(list.indexOf(v), 1);
+    else if (list.length < 2) list.push(v);
+    else return showToast('Deux au maximum : retirez-en un d’abord.');
+    renderPatisserie();
+  });
+  $$('[data-pat-classic]').forEach(b => b.onclick = () => {
+    const c = P.PAT_CLASSICS.find(x => x.id === b.dataset.patClassic);
+    S.pat = { shape: c.shape, base: c.base, cream: c.cream, inserts: c.insert ? [c.insert] : [], glazeStyle: c.glazeStyle, glazeCol: c.glazeCol, decors: [...c.decors], stand: c.stand };
+    renderPatisserie();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+// ==================== LE VIGNOBLE ====================
+const REGION_LABEL = { ferme: 'Ferme', asie: 'Asie', oasis: 'Oasis', ile: 'Île' };
+const AXES_WINE = [['body', 'Corps', '#7b2848'], ['fruit', 'Fruit', '#d9486a'], ['fresh', 'Fraîcheur', '#5aa35e'], ['oak', 'Boisé', '#a9713a']];
+const wineSource = src => src.startsWith('t:')
+  ? (t => ({ name: t.grapeName, col: t.grapeCol }))(ART.DW.VINE_TERROIR_BY_ID[src.slice(2)])
+  : ART.OTHER_GRAPES[src];
+// Les parts d'un assemblage, comme dans le jeu : la première domine, le total fait 100
+const BLEND_SPLIT = { 1: [100], 2: [60, 40], 3: [50, 30, 20] };
+function splitBlend(srcs) { return srcs.map((src, i) => ({ src, pct: BLEND_SPLIT[srcs.length][i] })); }
+
+function renderVignoble() {
+  const W = ART.DW;
+  const d = S.wine;
+  if (!d.blend.some(b => b.src.startsWith('t:'))) d.harvest = 'maturite';
+  const ev = ART.evalWine(d);
+  const drawn = S.wineDrawn;
+  const value = drawn ? Math.round(ev.value * 1.25) : ev.value;
+  const time = drawn ? Math.round(ev.time * (1 - W.DOMWINE_CARE_REDUCE)) : ev.time;
+  const look = { ...d, name: ev.name, year: 1, terroir: d.blend[0].src.slice(2) };
+  const bottle = (over = {}, size = 'sm', opts = {}) => ART.domWineSvg({ ...look, ...over }, size, opts);
+  const svgStr = bottle({}, 'xl', { classic: !!ev.classic, cared: drawn });
+  window.__lastWineSvg = svgStr;
+  const wood = ['oak', 'acacia', 'foudre'].includes(d.vessel);
+  const fam = ev.fam;
+  const plain = (k, x, extra = '', title = '') => `<button data-dw-k="${k}" data-dw-v="${x.id}" ${title ? `title="${esc(title)}"` : ''} class="pill ${d[k] === x.id ? 'active' : ''} rounded-full px-2.5 py-1 flex items-center gap-1.5 cursor-pointer"><span>${esc(x.name)}</span>${extra ? `<span class="opacity-75">${extra}</span>` : ''}</button>`;
+  const sources = [...W.VINE_TERROIRS.map(t => 't:' + t.id), ...Object.keys(ART.OTHER_GRAPES)];
+  const matsText = t => t.cost ? `${fmt(t.cost)} pièces${t.mats ? ', ' + Object.entries(t.mats).map(([id, n]) => `${(DATA.items[id]?.name || id).toLowerCase()} ×${n}`).join(', ') : ''}` : 'Offert avec le Domaine';
+  const stageOf = S.vineStage;
+  const stage = W.HARVEST_STAGE_BY_ID[stageOf];
+
+  $('#main').innerHTML = `
+    <div class="space-y-4">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 spr-box shrink-0">${uiSvg('domWine')}</span>
+          <div>
+            <h2 class="text-base font-bold">Le Grand Domaine Viticole · Niveau ${W.DOMWINE_LVL}</h2>
+            <p class="text-xs muted">${W.VINE_TERROIRS.length} terroirs · ${W.HARVEST_STAGES.length} stades de vendange · ${W.WINE_FAMILIES.length} familles de vins · ${W.WINE_VESSELS.length} contenants d’élevage · ${W.DOMWINE_CLASSICS.length} Grands Crus</p>
+          </div>
+        </div>
+        <label class="flex items-center gap-1.5 text-xs cursor-pointer surf px-3 py-1.5 rounded-lg">
+          <input id="dw-drawn" type="checkbox" ${drawn ? 'checked' : ''} />
+          <span>Geste « Soutirer » (−15 % temps · +25 % valeur · +1 qualité)</span>
+        </label>
+      </div>
+
+      <section class="card rounded-xl p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">Les ${W.VINE_TERROIRS.length} terroirs du coteau</h3>
+          <div class="flex flex-wrap gap-1.5">${W.HARVEST_STAGES.map(h => `<button data-vine-stage="${h.id}" class="pill ${stageOf === h.id ? 'active' : ''} px-3 py-1 rounded-full cursor-pointer">${esc(h.name)}</button>`).join('')}</div>
+        </div>
+        <p class="muted">${esc(stage.desc)} Vin ${mult(stage.mult)}${stage.id === 'tardive' ? ', un raisin de moins par vendange' : ''}. Une cuvée de vendange précoce ou tardive demande du raisin cueilli à ce stade.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${W.VINE_TERROIRS.map(t => `<div class="surf rounded-xl overflow-hidden">
+            <div class="vine-plot">${ART.vinePlotSvg(t.id, { unlocked: true, plantedAt: 1, stage: stageOf, pct: stage.pct, harvests: 5 }, stageOf === 'tardive' ? 'automne' : 'ete')}</div>
+            <div class="p-2.5 space-y-1">
+              <div class="font-bold">${esc(t.name)} <span class="muted font-normal">niv. ${t.lvl}</span></div>
+              <div class="muted">${esc(t.desc)}</div>
+              <div>${matsText(t)}</div>
+              <div>Prêt en ${fmtDur(Math.round(t.growSec * stage.pct))} · ${t.yieldBase - (stage.id === 'tardive' ? 1 : 0)} raisins</div>
+              <div class="muted">Idéal : ${t.favFamilies.map(f => esc(W.WINE_FAMILY_BY_ID[f].short.toLowerCase())).join(', ')}</div>
+            </div>
+          </div>`).join('')}
+          <div class="surf rounded-xl p-2.5 space-y-1.5">
+            <div class="font-bold">L’âge des vignes</div>
+            <div class="muted">Chaque vendange fait vieillir la parcelle : ses raisins donnent un vin plus cher.</div>
+            ${W.VINE_AGES.map(a => `<div class="flex items-center justify-between gap-2"><span>${esc(a.name)}</span><span class="muted">${a.min ? `dès ${a.min} vendanges` : 'au départ'} · ${mult(a.mult)}</span></div>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 card rounded-xl p-5 space-y-4">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-56 h-56 checker rounded-2xl border border-[var(--border,#e2d8c5)] p-3 spr-box">${svgStr}</div>
+            <h3 class="text-lg font-bold mt-3">${esc(ev.name)}</h3>
+            ${stars3(ev.stars)}
+            ${ev.classic ? `<div class="mt-2 text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300">Grand Cru +30 %</div>` : ''}
+            <button onclick="copyText(window.__lastWineSvg, 'SVG de la bouteille copié !')" class="btn-sec text-xs px-3 py-1 rounded-lg mt-2 cursor-pointer">Copier le SVG</button>
+          </div>
+          <div class="surf rounded-xl p-3 space-y-2 text-xs">
+            <div class="font-bold">Les 4 notes du vin</div>
+            ${axisBars(AXES_WINE, ev.axes, fam.target)}
+            ${ev.reasons.map(r => `<div class="muted">• ${esc(r)}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Valeur / bouteille (${drawn ? 'soutirée' : 'simple'})</div>
+              <div class="text-base font-bold mt-0.5">${fmt(value)} pièces</div>
+              <div class="text-[11px] muted">Cuvée de ${ev.batch} bouteilles · ${fmtDur(time)}</div>
+            </div>
+            <div class="surf rounded-lg p-2.5">
+              <div class="muted">Raisins et touche</div>
+              <div class="mt-1 flex flex-wrap gap-1">
+                ${Object.entries(ev.grapes).map(([src, n]) => `<span class="card rounded px-1.5 py-0.5 inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:${wineSource(src).col}"></span>${n} ${esc(wineSource(src).name.toLowerCase())}</span>`).join('')}
+                ${d.touch ? costChip(d.touch, 2) : ''}
+              </div>
+            </div>
+          </div>
+          <div class="surf rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-bold">5 paliers du Carnet des Grands Crus</div>
+            ${tierRows(W.DOMWINE_BOOK_TIERS, W.DOMWINE_CLASSICS.length)}
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 card rounded-xl p-4 space-y-4 text-xs">
+          <div><div class="font-bold mb-1.5">1. Famille de vin</div>
+            <div class="flex flex-wrap gap-1.5">${W.WINE_FAMILIES.map(x => dotPill('data-dw-fam', x.id, d.family === x.id, x.wineCol, x.name)).join('')}</div></div>
+          <div><div class="font-bold mb-1.5">2. Assemblage (1 à 3 raisins, deux terroirs ou plus donnent +18 %)</div>
+            <div class="flex flex-wrap gap-1.5">${sources.map(src => { const b = d.blend.find(x => x.src === src); const s = wineSource(src); return dotPill('data-dw-src', src, !!b, s.col, s.name, b ? `${b.pct} %` : ''); }).join('')}</div>
+            ${d.blend.length > 1 ? `<div class="flex flex-wrap gap-2 mt-2">${d.blend.map((b, i) => `<span class="surf rounded-lg px-2 py-1 inline-flex items-center gap-1.5">
+              <button data-dw-pct="${i}" data-by="-10" class="btn-sec px-2 rounded cursor-pointer" aria-label="Moins de ${esc(wineSource(b.src).name.toLowerCase())}">−</button>
+              <span>${esc(wineSource(b.src).name)} <b>${b.pct} %</b></span>
+              <button data-dw-pct="${i}" data-by="10" class="btn-sec px-2 rounded cursor-pointer" aria-label="Plus de ${esc(wineSource(b.src).name.toLowerCase())}">+</button>
+            </span>`).join('')}</div>` : ''}</div>
+          <div><div class="font-bold mb-1.5">3. Âge des vignes du Domaine</div>
+            <div class="flex flex-wrap gap-1.5">${W.VINE_AGES.map((a, i) => `<button data-dw-age="${i}" class="pill ${d.age === i ? 'active' : ''} rounded-full px-2.5 py-1 cursor-pointer">${esc(a.name)} <span class="opacity-75">${mult(a.mult)}</span></button>`).join('')}</div></div>
+          <div><div class="font-bold mb-1.5">4. Stade de vendange</div>
+            <div class="flex flex-wrap gap-1.5">${W.HARVEST_STAGES.map(x => plain('harvest', x, mult(x.mult), x.desc)).join('')}</div>
+            ${ev.own === 0 ? '<div class="muted mt-1">Le raisin de la ferme et du labo est toujours cueilli mûr : ce choix ne compte que pour les raisins du Domaine.</div>' : ''}</div>
+          <div><div class="font-bold mb-1.5">5. Vinification</div>
+            <div class="flex flex-wrap gap-1.5">${W.WINE_METHODS.map(x => plain('method', x, mult(x.mult), x.desc)).join('')}</div></div>
+          <div><div class="font-bold mb-1.5">6. Élevage</div>
+            <div class="flex flex-wrap gap-1.5">${W.WINE_VESSELS.map(x => plain('vessel', x, mult(x.mult) + (x.needWork ? ` · Tonnellerie niv. ${x.needWork}` : ''), x.desc)).join('')}</div>
+            ${wood ? `<div class="flex flex-wrap gap-1.5 mt-2">${W.WINE_TOASTS.map(x => plain('toast', x, mult(x.mult))).join('')}</div>` : ''}</div>
+          <div><div class="font-bold mb-1.5">7. Touche de terroir (facultative)</div>
+            <div class="flex flex-wrap gap-1.5"><button data-dw-touch="" class="pill ${d.touch ? '' : 'active'} rounded-full px-2.5 py-1 cursor-pointer">Aucune</button>
+              ${W.WINE_TOUCHES.map(x => `<button data-dw-touch="${x.id}" class="pill ${d.touch === x.id ? 'active' : ''} rounded-full px-2.5 py-1 flex items-center gap-1.5 cursor-pointer"><span class="w-3.5 h-3.5 spr-box inline-block">${itemSvg(x.id)}</span><span>${esc(x.name)}</span><span class="opacity-75">${REGION_LABEL[x.region]} · ${mult(x.mult)}</span></button>`).join('')}</div></div>
+          <div><div class="font-bold mb-1.5">8. Bouteille</div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${W.BOTTLE_SHAPES.map(x => `<button data-dw-k="bottle" data-dw-v="${x.id}" title="${esc(x.sub)}" class="pill ${d.bottle === x.id ? 'active' : ''} rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer text-center">
+              <span class="w-11 h-14 spr-box">${bottle({ bottle: x.id })}</span><span class="font-semibold text-[11px]">${esc(x.name)}</span><span class="text-[10px] opacity-75">${mult(x.mult)}</span></button>`).join('')}</div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${W.BOTTLE_GLASSES.map(x => dotPill('data-dw-k="glass" data-dw-v', x.id, d.glass === x.id, x.fill, x.name)).join('')}</div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${W.BOTTLE_SEALS.map(x => dotPill('data-dw-k="seal" data-dw-v', x.id, d.seal === x.id, x.col, x.name)).join('')}</div></div>
+          <div><div class="font-bold mb-1.5">9. Étiquette</div>
+            <div class="flex flex-wrap gap-1.5">${W.LABEL_SHAPES.map(x => plain('labelShape', x)).join('')}</div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${W.LABEL_PAPERS.map(x => dotPill('data-dw-k="paper" data-dw-v', x.id, d.paper === x.id, x.bg, x.name)).join('')}</div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${W.LABEL_CRESTS.map(x => `<button data-dw-k="crest" data-dw-v="${x.id}" class="pill ${d.crest === x.id ? 'active' : ''} rounded-full px-2.5 py-1 flex items-center gap-1.5 cursor-pointer"><span class="w-5 h-5 spr-box inline-block">${ART.crestMiniSvg(x.id)}</span><span>${esc(x.name)}</span></button>`).join('')}</div></div>
+          <div><div class="font-bold mb-1.5">Le temps de l’année</div>
+            <div class="flex flex-wrap gap-1.5">${W.VINTAGE_WEATHERS.map(x => plain('weather', x, mult(x.mult), x.desc)).join('')}</div>
+            <div class="muted mt-1">${esc(W.VINTAGE_WEATHERS.find(x => x.id === d.weather).desc)} Dans le jeu, il change avec l’année et ne se choisit pas.</div></div>
+        </div>
+      </div>
+
+      <div class="card rounded-xl p-4 space-y-3">
+        <h3 class="text-sm font-bold">Les ${W.DOMWINE_CLASSICS.length} Grands Crus (cliquez pour en charger un dans l’atelier)</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-xs">
+          ${W.DOMWINE_CLASSICS.map(c => `<button data-dw-classic="${c.id}" title="${esc(c.desc)}" class="surf hover:shadow rounded-xl p-2.5 flex flex-col items-center text-center gap-1 cursor-pointer">
+            <span class="w-20 h-20 spr-box">${ART.domWineSvg({ ...wineOfClassic(c), name: c.name, year: 1 }, 'md')}</span>
+            <span class="font-bold leading-tight">${esc(c.name)}</span>
+            <span class="text-[10px] muted">${esc(wineRecipe(c))}</span>
+          </button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  const go = patch => { Object.assign(d, patch); renderVignoble(); };
+  $('#dw-drawn').onchange = e => { S.wineDrawn = e.target.checked; renderVignoble(); };
+  $$('[data-vine-stage]').forEach(b => b.onclick = () => { S.vineStage = b.dataset.vineStage; renderVignoble(); });
+  $$('[data-dw-k]').forEach(b => b.onclick = () => go({ [b.dataset.dwK]: b.dataset.dwV }));
+  $$('[data-dw-age]').forEach(b => b.onclick = () => go({ age: +b.dataset.dwAge }));
+  $$('[data-dw-touch]').forEach(b => b.onclick = () => go({ touch: b.dataset.dwTouch || null }));
+  $$('[data-dw-fam]').forEach(b => b.onclick = () => go(familyDefaults(b.dataset.dwFam)));
+  $$('[data-dw-src]').forEach(b => b.onclick = () => {
+    const src = b.dataset.dwSrc;
+    const srcs = d.blend.map(x => x.src);
+    if (srcs.includes(src)) {
+      if (srcs.length === 1) return showToast('Il faut au moins un raisin.');
+      srcs.splice(srcs.indexOf(src), 1);
+    } else if (srcs.length < 3) srcs.push(src);
+    else return showToast('Trois raisins au maximum : retirez-en un d’abord.');
+    go({ blend: splitBlend(srcs) });
+  });
+  $$('[data-dw-pct]').forEach(b => b.onclick = () => {
+    const by = +b.dataset.by, me = d.blend[+b.dataset.dwPct];
+    const other = d.blend.filter(x => x !== me).sort((x, y) => y.pct - x.pct)[0];
+    if (me.pct + by < 10 || other.pct - by < 10) return showToast('Chaque raisin compte pour 10 % au moins.');
+    me.pct += by;
+    other.pct -= by;
+    renderVignoble();
+  });
+  $$('[data-dw-classic]').forEach(b => b.onclick = () => {
+    S.wine = { ...wineOfClassic(W.DOMWINE_CLASSIC_BY_ID[b.dataset.dwClassic]), age: d.age, weather: d.weather };
+    renderVignoble();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+// Choisir une famille pose sa bouteille et sa vinification habituelles, comme dans le jeu
+function familyDefaults(id) {
+  const f = ART.DW.WINE_FAMILY_BY_ID[id];
+  const method = id === 'champagne' ? { method: 'lattes' } : id === 'sweet' ? { method: 'passerillage' } : {};
+  return { family: id, bottle: f.defaultBottle, glass: f.defaultGlass, seal: f.defaultSeal, ...method };
+}
+function wineOfClassic(c) {
+  const W = ART.DW;
+  const fam = c.family || 'red';
+  const terroir = c.terroir || W.VINE_TERROIRS.find(t => t.favFamilies.includes(fam)).id;
+  return {
+    toast: 'medium', method: 'direct', vessel: 'inox', touch: c.touch || null, harvest: c.harvest || 'maturite',
+    ...familyDefaults(fam),
+    ...(c.bottle ? { bottle: c.bottle } : {}), ...(c.vessel ? { vessel: c.vessel } : {}), ...(c.method ? { method: c.method } : {}),
+    ...W.classicLook(c.id),
+    blend: [{ src: 't:' + terroir, pct: 100 }],
+  };
+}
+// Ce qu'il faut pour obtenir un Grand Cru, en toutes lettres
+function wineRecipe(c) {
+  const W = ART.DW;
+  return [
+    c.family && W.WINE_FAMILY_BY_ID[c.family].short, c.terroir && W.VINE_TERROIR_BY_ID[c.terroir].short, c.harvest && W.HARVEST_STAGE_BY_ID[c.harvest].name,
+    c.method && W.WINE_METHOD_BY_ID[c.method].short, c.vessel && W.WINE_VESSEL_BY_ID[c.vessel].short, c.touch && W.WINE_TOUCH_BY_ID[c.touch].name,
+    c.bottle && W.BOTTLE_SHAPE_BY_ID[c.bottle].name,
+  ].filter(Boolean).join(' · ');
+}
+
 // ==================== 10. LA TABLE D'HÔTES (1.192 / 1.195) ====================
 function renderTable() {
   const T = DATA.table;
@@ -3725,6 +3983,7 @@ function renderTable() {
           <div class="flex flex-wrap gap-1 pt-1">
             ${sl.allowFromage ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Fromagerie</span>' : ''}
             ${sl.allowConf ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Confiserie</span>' : ''}
+            ${sl.id === 'dessert' ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Pâtisserie</span>' : ''}
             ${sl.allowCave ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Cave</span>' : ''}
             ${sl.allowBeer ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Brasserie</span>' : ''}
             ${sl.allowEpicerie ? '<span class="surf px-1.5 py-0.5 rounded text-[10px] font-semibold">Épicerie fine</span>' : ''}
@@ -3763,7 +4022,7 @@ function renderTable() {
   `;
 }
 
-// ==================== 11. MEUHCG 2.0 (1.193) ====================
+// ==================== MEUHCG ====================
 function tcgCardArt(spr) {
   if (!Array.isArray(spr)) return uiSvg('meuhcg');
   const [g, id] = spr;
@@ -3773,6 +4032,33 @@ function tcgCardArt(spr) {
   if (g === 'villager') return svgWrap(SPR.people[id] || '');
   if (g === 'building') return svgWrap(SPR.buildings[id] || '');
   return uiSvg(id);
+}
+
+// La carte telle que le jeu la dessine (renderCardHtml, src/ui/sheets/tcg.js), édition normale
+function tcgCardHtml(c, big = false) {
+  const G = DATA.tcg;
+  const r = G.rarities[c.rarity], fam = G.families[c.family], ab = G.abilities[c.ability];
+  const full = c.rarity === 'L' || c.rarity === 'S';
+  const ico = spr => `<i class="tcg-ico xs">${tcgCardArt(spr)}</i>`;
+  const cls = ['tcg-card', `rar-${c.rarity}`, full ? 'is-fullart' : '', full || c.rarity === 'F' ? 'is-break' : '', big ? 'big' : ''].filter(Boolean).join(' ');
+  const spark = pts => pts.map(([x, y, w]) => `<i style="--x:${x}%;--y:${y}%;--d:${w}s"></i>`).join('');
+  const sparks = c.rarity === 'S' ? `<span class="tcg-sparks">${spark([[12, 16, 0], [86, 14, 0.4], [14, 74, 0.8], [88, 68, 1.2], [50, 8, 0.6], [76, 42, 1.5]])}</span>`
+    : c.rarity === 'L' ? `<span class="tcg-sparks gold">${spark([[14, 18, 0], [85, 20, 0.5], [20, 72, 1], [82, 70, 1.4]])}</span>` : '';
+  const drawn = c.look ? genWrap(tcgCardArt(c.spr), { size: 1, color: 0, pattern: 0, finish: 0, morph: 0, halo: false, ...c.look }, c.spr[0] === 'item') : tcgCardArt(c.spr);
+  return `<button type="button" class="${cls}" ${big ? '' : `data-tcard="${c.id}"`} style="--rc:${r.col};--rbg:${r.bg};--fc:${fam.col};--fbg1:${fam.bg1};--fbg2:${fam.bg2}">
+    ${full ? `<span class="tc2-fullart-bg">${ART.tcgCardBackdrop(c, true)}</span>` : ''}
+    <span class="tcg-holo"></span><span class="tcg-glare"></span>${sparks}
+    <span class="tcg-top">
+      <span class="tcg-top-l"><i class="tcg-fam" title="${esc(fam.name)}">${ico(fam.icon)}${big ? esc(fam.name) : ''}</i></span>
+      <span class="tcg-top-r"><i class="tcg-cost" title="Coût dans le deck">${r.cost}${ico(['ui', 'star'])}</i><i class="tcg-rar" title="${esc(r.name)}">${ART.tcgGem(c.rarity)}${big ? esc(r.name) : ''}</i></span>
+    </span>
+    <span class="tcg-art">${full ? '' : `<span class="tcg-art-bg">${ART.tcgCardBackdrop(c)}</span><span class="tcg-art-foil"></span>`}<span class="tcg-art-spr">${drawn}</span></span>
+    <span class="tcg-foot-glass">
+      <span class="tcg-name">${esc(c.name)}</span>
+      <span class="tcg-stats">${G.statNames.map((st, i) => `<span class="tcg-st st-${i}" title="${st.name}">${ico(st.icon)}<b>${c.stats[i]}</b></span>`).join('')}</span>
+      ${big ? `<span class="tc2-clash-box"><i class="tc2-energy">${c.cost}</i><i class="tc2-pwr">${c.power}</i><span><b>${esc(ab.name)}</b> : ${esc(ab.desc)}</span></span><span class="tcg-pow-box"><b>Duel · ${esc(fam.power)}</b> : ${esc(fam.powerDesc)}</span><span class="tcg-flavor">${esc(c.flavor)}</span><span class="tcg-meta">#${String(c.num).padStart(3, '0')}/${G.cards.length} · ${esc(G.series[c.series].name)}</span>` : ''}
+    </span>
+  </button>`;
 }
 
 function renderTcg() {
@@ -3791,16 +4077,16 @@ function renderTcg() {
     <div class="space-y-4">
       <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <span class="w-10 h-10 spr-box">${uiSvg('meuhcg')}</span>
+          <span class="w-10 h-10 spr-box shrink-0">${uiSvg('meuhcg')}</span>
           <div>
-            <h2 class="text-base font-bold">MeuhCG 2.0 — ${G.cards.length} Cartes · ${G.locations.length} Terrains Clash · ${Object.keys(G.abilities).length} Pouvoirs</h2>
-            <p class="text-xs muted">Frame Break 3D · Full Art plein cadre · Clash 3-Terrains (4 tours, Énergie 2→5, MEUH ! ×2/×4/×8) · Arène Draft 8 cartes · Maîtrise conservée au Prestige</p>
+            <h2 class="text-base font-bold">MeuhCG : ${G.cards.length} cartes · ${G.locations.length} terrains · ${Object.keys(G.abilities).length} pouvoirs</h2>
+            <p class="text-xs muted">Hors cadre · Pleine image · Clash sur 3 terrains (4 tours, énergie de 2 à 5, « MEUH ! » double la mise : ×2 puis ×4) · Arène · Maîtrise conservée au Prestige</p>
           </div>
         </div>
         <div class="flex flex-wrap gap-1.5 text-xs" id="tcg-subs">
           <button data-tsub="cards" class="pill ${sub === 'cards' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">Cartes (${G.cards.length})</button>
-          <button data-tsub="locs" class="pill ${sub === 'locs' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">16 Terrains Clash</button>
-          <button data-tsub="powers" class="pill ${sub === 'powers' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">12 Pouvoirs, Maîtrise &amp; Arène</button>
+          <button data-tsub="locs" class="pill ${sub === 'locs' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">${G.locations.length} terrains du Clash</button>
+          <button data-tsub="powers" class="pill ${sub === 'powers' ? 'active' : ''} px-3 py-1.5 rounded-full cursor-pointer">Pouvoirs, mise &amp; Arène</button>
         </div>
       </div>
 
@@ -3817,28 +4103,16 @@ function renderTcg() {
             <button data-tset="all" class="pill ${S.tcgSet === 'all' ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">Toutes séries (${G.cards.length})</button>
             ${G.setIds.map(sid => `<button data-tset="${sid}" class="pill ${S.tcgSet === sid ? 'active' : ''} px-2.5 py-1 rounded-full cursor-pointer">${esc(G.series[sid]?.name || sid)} (${G.cards.filter(c => c.series === sid).length})</button>`).join('')}
           </div>
-          <div class="muted">${filtered.length} carte${filtered.length > 1 ? 's' : ''} affichée${filtered.length > 1 ? 's' : ''}</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
-            ${filtered.slice(0, 150).map(c => {
-              const rar = G.rarities[c.rarity] || { name: c.rarity, col: '#94a3b8' };
-              const ab = c.ability ? G.abilities[c.ability] : null;
-              const fam = G.families[c.family]?.name || c.family;
-              return `<div class="surf rounded-xl p-2.5 flex flex-col gap-1.5 border" style="border-color:${rar.col}66">
-                <div class="flex items-center justify-between gap-1 text-[10px]">
-                  <span class="font-bold px-1.5 py-0.5 rounded" style="background:${rar.col}26;color:${rar.col}">${esc(rar.name)}</span>
-                  <span class="font-bold">Én. ${c.cost} · Puis. ${c.power}</span>
-                </div>
-                <div class="w-16 h-16 mx-auto spr-box">${tcgCardArt(c.spr)}</div>
-                <div class="font-bold text-center leading-tight">${esc(c.name)}</div>
-                <div class="text-[10px] muted text-center">${esc(G.series[c.series]?.name || c.series)} · ${esc(fam)}</div>
-                ${ab ? `<div class="text-[10px] font-semibold text-center px-1.5 py-0.5 rounded" style="background:${ab.col}22;color:${ab.col}" title="${esc(ab.desc)}">${esc(ab.name)}</div>` : ''}
-                <div class="flex justify-center gap-2 text-[10px] muted mt-auto pt-1 border-t border-black/10 dark:border-white/10">
-                  <span>T:${c.stats[0]}</span><span>S:${c.stats[1]}</span><span>P:${c.stats[2]}</span>
-                </div>
+          <div class="muted">${filtered.length} carte${filtered.length > 1 ? 's' : ''} : touchez-en une pour la voir en grand</div>
+          <div class="tcg-grid">
+            ${filtered.slice(0, S.tcgLimit).map(c => {
+              const ab = G.abilities[c.ability];
+              return `<div class="tcg-cell">${tcgCardHtml(c)}
+                <div class="text-[11px] text-center leading-tight"><b>Énergie ${c.cost} · Puissance ${c.power}</b><div class="muted" title="${esc(ab.desc)}">${esc(ab.name)}</div></div>
               </div>`;
             }).join('')}
           </div>
-          ${filtered.length > 150 ? `<div class="text-center muted pt-2">Affichage limité aux 150 premières cartes — utilisez les filtres par série ou rareté pour affiner.</div>` : ''}
+          ${filtered.length > S.tcgLimit ? `<div class="text-center pt-2"><button id="tcg-more" class="btn-sec px-4 py-2 rounded-lg text-sm cursor-pointer">Afficher plus (${S.tcgLimit} / ${filtered.length})</button></div>` : ''}
         </div>
       ` : sub === 'locs' ? `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -3853,7 +4127,7 @@ function renderTcg() {
       ` : `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
           <div class="lg:col-span-7 card rounded-xl p-4 space-y-2.5">
-            <h3 class="text-sm font-bold">12 Pouvoirs Signatures en Clash</h3>
+            <h3 class="text-sm font-bold">${Object.keys(G.abilities).length} pouvoirs du Clash</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${Object.values(G.abilities).map(ab => `<div class="surf rounded-lg p-2.5 space-y-0.5" style="border-left:3px solid ${ab.col}">
                 <div class="font-bold flex items-center justify-between"><span>${esc(ab.name)}</span><span class="text-[10px] muted">${esc(ab.kind)}</span></div>
@@ -3863,13 +4137,23 @@ function renderTcg() {
           </div>
           <div class="lg:col-span-5 space-y-4">
             <div class="card rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-bold">La mise</h3>
+              ${[
+                ['« MEUH ! »', 'Double la mise : ×2, puis ×4 au maximum.'],
+                ['Victoire', 'La mise, multipliée d’autant.'],
+                ['Défaite', `Sans « MEUH ! », rien à payer : la première du jour contre un adversaire rapporte même ${G.stakes.consolation} jetons. Une fois la mise doublée, la défaite en coûte la moitié.`],
+                ['Se coucher', 'Un quart de la mise doublée. Refuser une mise doublée par l’adversaire ne coûte rien.'],
+                ['Montants', `${G.stakes.replay} jetons contre un adversaire déjà battu dans la journée, ${G.stakes.arena} dans l’Arène.`],
+              ].map(([t, x]) => `<div class="surf rounded-lg p-2.5"><b>${t}</b><div class="muted">${x}</div></div>`).join('')}
+            </div>
+            <div class="card rounded-xl p-4 space-y-2">
               <h3 class="text-sm font-bold">4 Paliers de Maîtrise (conservés au Prestige)</h3>
               ${G.masteryTiers.map(m => `<div class="surf rounded-lg p-2.5 flex items-center justify-between gap-2">
                 <div><b>${esc(m.name)}</b> <span class="muted">(${m.need} victoires)</span><div class="muted">${esc(m.desc)}</div></div>
               </div>`).join('')}
             </div>
             <div class="card rounded-xl p-4 space-y-2">
-              <h3 class="text-sm font-bold">Récompenses de l’Arène Draft (8 cartes · 5 victoires max)</h3>
+              <h3 class="text-sm font-bold">Récompenses de l’Arène (deck de 8 cartes · 5 victoires au plus)</h3>
               ${G.arenaRewards.map(ar => `<div class="surf rounded-lg p-2 flex items-center justify-between gap-2">
                 <span><b>${ar.wins} vic.</b> · ${esc(ar.title)}</span>
                 <span class="muted">${ar.tokens} jetons · ${ar.dust} pouss.${ar.goldPacks ? ` · <b>${ar.goldPacks} Doré</b>` : ar.packs ? ` · ${ar.packs} booster` : ''} · +${ar.leaguePts} Ligue</span>
@@ -3881,11 +4165,14 @@ function renderTcg() {
     </div>
   `;
 
+  $$('[data-tcard]').forEach(b => b.onclick = () => openModal(`<div class="tcg-cell" style="max-width:300px;margin:0 auto">${tcgCardHtml(G.cards.find(c => c.id === b.dataset.tcard), true)}</div>`));
+  const more = $('#tcg-more');
+  if (more) more.onclick = () => { S.tcgLimit += 60; renderTcg(); };
   $$('#tcg-subs button').forEach(b => b.onclick = () => { S.tcgSub = b.dataset.tsub; renderTcg(); });
-  $$('#tcg-rars button').forEach(b => b.onclick = () => { S.tcgRar = b.dataset.trar; renderTcg(); });
-  $$('#tcg-sets button').forEach(b => b.onclick = () => { S.tcgSet = b.dataset.tset; renderTcg(); });
+  $$('#tcg-rars button').forEach(b => b.onclick = () => { S.tcgRar = b.dataset.trar; S.tcgLimit = 60; renderTcg(); });
+  $$('#tcg-sets button').forEach(b => b.onclick = () => { S.tcgSet = b.dataset.tset; S.tcgLimit = 60; renderTcg(); });
   const tq = $('#tcg-q');
-  if (tq) tq.oninput = e => { S.tcgQ = e.target.value; renderTcg(); $('#tcg-q').focus(); $('#tcg-q').setSelectionRange(S.tcgQ.length, S.tcgQ.length); };
+  if (tq) tq.oninput = e => { S.tcgQ = e.target.value; S.tcgLimit = 60; renderTcg(); $('#tcg-q').focus(); $('#tcg-q').setSelectionRange(S.tcgQ.length, S.tcgQ.length); };
 }
 
 function renderActiveTab() {
@@ -3897,6 +4184,8 @@ function renderActiveTab() {
   else if (S.tab === 'perfume') renderPerfumery();
   else if (S.tab === 'epicerie') renderEpicerie();
   else if (S.tab === 'confiserie') renderConfiserie();
+  else if (S.tab === 'patisserie') renderPatisserie();
+  else if (S.tab === 'vignoble') renderVignoble();
   else if (S.tab === 'maison') renderMaison();
   else if (S.tab === 'table') renderTable();
   else if (S.tab === 'tcg') renderTcg();
@@ -3908,6 +4197,7 @@ function renderActiveTab() {
 loadPayload().then(payload => {
   SPR = payload.sprites;
   DATA = payload.data;
+  ART.useItems(SPR.items);
   USED_IN = {};
   for (const r of Object.values(DATA.recipes)) {
     for (const k of Object.keys(r.ing)) (USED_IN[k] ||= []).push(r.id);
@@ -3919,7 +4209,7 @@ loadPayload().then(payload => {
   $$('#tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderActiveTab(); });
   const applyTheme = dark => {
     document.documentElement.classList.toggle('dark', dark);
-    $('#theme-btn').textContent = dark ? '☀️' : '🌙';
+    $('#theme-btn').textContent = dark ? 'Clair' : 'Sombre';
   };
   const savedTheme = (() => { try { return localStorage.getItem('meuh-codex-theme'); } catch { return null; } })();
   applyTheme(savedTheme ? savedTheme === 'dark' : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
