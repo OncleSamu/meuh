@@ -6,7 +6,7 @@ import { fmt } from '../../core/format.js';
 import { on } from '../../core/bus.js';
 import { ITEMS } from '../../data/items.js';
 import { SOILS, GH, MAT } from '../../data/farm.js';
-import { HOUSE, FARMHAND } from '../../data/progress.js';
+import { HOUSE, FARMHAND, MAX_LEVEL } from '../../data/progress.js';
 import { EVENTS } from '../../data/world.js';
 import * as G from '../../systems/index.js';
 import { byId, blocks, actions, run, esc } from '../dom.js';
@@ -264,7 +264,10 @@ function nextGoal() {
     if (!state.tutorial.done) return null;
     // 1.61 : les objectifs du niveau d'abord
     const todo = G.levelGoals().find(g => !G.goalDone(g));
-    if (todo) {
+    if (G.starGoalsReady()) return { icon: ['ui', 'star'], text: `Objectifs du niveau ${state.level} faits : récompense prête`, go: 'sheet:goals', urgent: true };
+    // au niveau 100 ils ne bloquent rien : les chantiers passent avant
+    const top = state.level >= MAX_LEVEL;
+    if (todo && !top) {
         const ready = state.xp >= G.getXpReq(state.level);
         return {
             icon: G.lvGoalIcon(todo),
@@ -289,6 +292,7 @@ function nextGoal() {
     if (c && state.level < c.lvl)
         return { icon: ['ui', 'village'], text: `Chapitre ${G.chapterNum(c.n)} au niveau ${c.lvl} : « ${c.name} »`, go: 'sheet:levels' };
     if (G.houseCanUp()) return { icon: ['ui', 'house'], text: 'Agrandissez la maison de la ferme', go: 'sheet:house' };
+    if (todo && !G.starGoalsClaimed()) return { icon: G.lvGoalIcon(todo), text: `Objectif du niveau : ${G.lvGoalText(todo)}`, go: 'sheet:goals' };
     if (!state.legend) {
         const goals = G.legendGoals();
         const n = goals.filter(g => g.ok).length;

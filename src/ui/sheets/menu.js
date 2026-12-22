@@ -167,6 +167,13 @@ defineSheet('levels', {
             ],
             ['strip', `<div class="lv-strip">${strip}</div>`],
             ['miles', nextBar],
+            // 1.214 : les objectifs du niveau en cours, à portée de main
+            [
+                'goals',
+                L === state.level && G.levelGoals().length
+                    ? `<div class="lines"><button class="line lv-go" data-act="lvGo" data-to="sheet:goals">${ico(['ui', 'star'])}<div>Objectifs du niveau : ${G.levelGoals().filter(G.goalDone).length} sur ${G.levelGoals().length} ${G.starGoalsReady() ? '(récompense prête)' : 'faits'}</div><b class="lv-arrow">›</b></button></div>`
+                    : '',
+            ],
             [
                 'list',
                 `<div class="lines${L <= state.level ? ' got' : ''}">${G.unlocksAt(L)
