@@ -1,15 +1,11 @@
 // 1.23.2 : dessins des mini-jeux du haras (galop et saut) : cheval en mouvement, jockey, obstacles, repères. Validés le 21 octobre 2026.
-import { C, E, F, FC, FE, HL, L, P, R, SHADOW, svg } from '../kit.js';
+import { C, E, F, FC, HL, L, P, R, SHADOW, svg } from '../kit.js';
+import { rideOf } from '../animaux/cheval.js';
 
 const MN = '#3a2618',
     KB = '#a8693a',
     WOOD = '#7a4a2a',
     RED = '#c8453a';
-const eyeS = (x, y) => FC(x, y, 1.9, MN) + FC(x + 0.7, y - 0.7, 0.7, '#fff');
-const leg = (pts, c = '#8b5a2b') => {
-    const d = `M${pts[0]} ${pts[1]} L${pts[2]} ${pts[3]} L${pts[4]} ${pts[5]}`;
-    return L(d, 5.4) + L(d, 2.4, c) + FC(pts[4], pts[5], 2.2, MN);
-};
 // jambes : [arrière loin, arrière près, avant loin, avant près] ; chacune = hanche → genou → sabot
 export const POSES = {
     stand: [
@@ -19,10 +15,10 @@ export const POSES = {
         [54, 50, 55, 62, 55, 71],
     ],
     galA: [
-        [22, 50, 12, 58, 3, 62],
+        [22, 50, 13, 58, 6, 63],
         [30, 52, 20, 61, 11, 68],
         [47, 52, 58, 59, 66, 64],
-        [54, 50, 64, 56, 72, 58],
+        [54, 50, 64, 55, 71, 58],
     ],
     galB: [
         [22, 50, 28, 60, 22, 66],
@@ -43,7 +39,7 @@ export const POSES = {
         [54, 50, 60, 56, 60, 62],
     ],
     jumpUp: [
-        [22, 50, 12, 54, 6, 50],
+        [22, 50, 13, 55, 7, 51],
         [30, 52, 20, 58, 12, 56],
         [47, 52, 58, 50, 54, 58],
         [54, 50, 64, 47, 60, 55],
@@ -55,37 +51,21 @@ export const POSES = {
         [54, 50, 62, 60, 64, 69],
     ],
 };
-// 1.24.3 : K (robe), M (crins) et G (jambes) suivent la robe du cheval
-export const horsePose = (pose, { K = KB, M = MN, G = '#8b5a2b', rider = null, tailUp = 0 } = {}) => {
-    const lg = POSES[pose];
-    const tail = P(`M15 34 Q${1 - tailUp} ${37 - tailUp} ${3 - tailUp} ${64 - tailUp * 3} Q${8} 52 16 44Z`, M, 2);
-    return (
-        SHADOW(36, 75, 26, 3) +
-        leg(lg[0], G) +
-        leg(lg[1], G) +
-        tail +
-        P('M13 37 Q13 30 21 30 L47 30 Q57 30 58 38 Q58 53 48 54 L24 54 Q13 53 13 37Z', K, 2.4) +
-        leg(lg[2], G) +
-        leg(lg[3], G) +
-        P('M45 36 L53 10 Q57 5 62 8 L66 20 L58 42Z', K, 2.4) +
-        P('M58 8 Q64 2 69 7 L77 19 Q79 25 74 26 L68 24 L61 17Z', K, 2.4) +
-        P('M60 7 L59 0 L64 5Z', K, 2) +
-        P('M53 9 Q42 18 43 36 L52 35 Q52 22 59 10Z', M, 2) +
-        eyeS(66, 11) +
-        FE(75.5, 22.5, 1.3, 1, MN, 0.9) +
-        HL(24, 38, 8, 3, -10, 0.45) +
-        // tapis et selle
-        P('M24 30 Q35 27 46 30 L45 46 Q35 49 25 46Z', '#fff', 2.2) +
-        `<text x="35" y="42" font-size="11" font-weight="900" text-anchor="middle" fill="#c8453a" font-family="Nunito,sans-serif">7</text>` +
-        P('M29 26 Q35 22 42 26 L41 31 Q35 34 30 31Z', MN, 2.2) +
-        // bride
-        L('M62 9 L69 19 M60 12 L64 20', 2, '#8e2f1f') +
-        E(73, 20.5, 4.2, 3.4, 'none', -22, 2.2) +
-        C(63, 11, 1.6, '#ffd23f', 1.1) +
-        L('M76 24 Q64 30 52 26', 1.7, '#8e2f1f') +
-        (rider ? jockey(rider) : '')
+// K (robe), M (crins), G (jambes), marques et gènes de crins suivent le cheval
+export const horsePose = (pose, { K = KB, M = MN, G = '#8b5a2b', rider = null, ...robe } = {}) =>
+    rideOf(
+        POSES[pose],
+        { K, M, G, ...robe },
+        {
+            fast: pose !== 'stand',
+            // tapis au dossard et petite selle de course
+            pack:
+                P('M19.4 32 Q31 35 42 31 L41.6 45.4 Q31 49 20 46Z', '#fff', 2.2) +
+                `<text x="26" y="44.4" font-size="11" font-weight="900" text-anchor="middle" fill="#c8453a" font-family="Nunito,sans-serif">7</text>` +
+                P('M23.6 28.6 Q30 25 37 28 L36 32.6 Q30 35.4 24.6 33Z', MN, 2.2),
+            rider: rider ? `<g transform="translate(-6 0)">${jockey(rider)}</g>` : '',
+        },
     );
-};
 // la jockey : penchée en avant, casque de couleur, bras vers les rênes
 export const jockey = col =>
     // la jambe : culotte blanche puis botte noire, pied court dans l'étrier

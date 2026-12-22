@@ -77,7 +77,7 @@ const decoGirouette = () =>
     L('M32 60 L32 24', 1.6, '#c9ced6') +
     L('M18 40 L46 40 M32 40 L32 40', 2.8) +
     C(32, 24, 3, '#ffd23f', 2) +
-    at(`<g transform="scale(0.5)">${horsePose('galB')}</g>`, 12, -6, 1.0).replace('scale(1)', 'scale(1)') +
+    at(`<g transform="scale(0.5)">${horsePose('galB')}</g>`, 12, 0) +
     P('M10 44 L18 40 L18 48Z', '#c8453a', 1.8) +
     P('M54 44 L46 40 L46 48Z', '#3f6fb5', 1.8);
 const decoPodium = () =>

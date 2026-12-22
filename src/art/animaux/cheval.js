@@ -344,3 +344,80 @@ export const foalOf = (r0, stage, marks = [], o = {}) => {
         L('M49 11.4 Q48 15 49.4 18.6', 1.2, d)
     );
 };
+
+// ---------------- le cheval en mouvement, pour les mini-jeux du haras ----------------
+// jambes d'une pose : [arrière loin, arrière près, avant loin, avant près], chacune hanche, genou, sabot
+const pair = p => [`M${p[0]} ${p[1] - 3} L${p[2]} ${p[3]}`, `M${p[2]} ${p[3]} L${p[4]} ${p[5]}`];
+const UP = 7.6,
+    DOWN = 4.6;
+const legInk = p => L(pair(p)[0], UP + 4.4) + L(pair(p)[1], DOWN + 4.4);
+const legFill = (p, K, G, sock) => {
+    const [a, b] = pair(p);
+    const at = t => [p[2] + (p[4] - p[2]) * t, p[3] + (p[5] - p[3]) * t].map(v => v.toFixed(1)).join(' ');
+    const turn = (Math.atan2(p[4] - p[2], p[5] - p[3]) * -180) / Math.PI;
+    return (
+        L(a, UP, K) +
+        L(b, DOWN, K) +
+        L(`M${at(0.4)} L${at(0.96)}`, DOWN, G) +
+        (sock ? L(`M${at(0.62)} L${at(0.96)}`, DOWN, WHITE) : '') +
+        `<g transform="translate(${p[4]} ${p[5]}) rotate(${turn.toFixed(0)})">${P('M-2.7 -1.8 L2.7 -1.8 L3.8 2.2 L-3.8 2.2Z', HOOF, 1.8)}</g>`
+    );
+};
+const RUN =
+    'M12 42 C11 34 17 30.4 25 31.4 C33 32.4 40 31.4 45.4 26 C50 21 52.6 15.6 56 11 L69 21 C66.6 29 64.4 35 61 41.4 C58 49.4 51 53 43 53.4 C34 55 25 54.6 19 53 C13.6 51.4 12 47 12 42Z';
+const poll = (s, t = 'translate(61.4 9.4) rotate(-24) scale(.8) translate(-58 -12)') => `<g transform="${t}">${s}</g>`;
+// legs : la pose ; fast : crins au vent ; pack : ce qui se pose sur le dos ; rider : le cavalier, dessiné par-dessus
+export const rideOf = (
+    legs,
+    { K, M: hair, G, marks = [], genes: o = {}, dapple, roan, dorsal },
+    { fast = 0, pack = '', rider = '', rein = '#a83a28' } = {},
+) => {
+    const r = { K, M: hair, G, dapple, roan, dorsal };
+    const d = strand(r.M);
+    const farK = tone(K, -0.18),
+        farG = tone(G, -0.14),
+        sock = marks.includes('balzanes');
+    const far = [legs[1], legs[3]],
+        near = [legs[0], legs[2]];
+    return (
+        SHADOW(36, 75, 26, 3) +
+        far.map(p => legInk(p) + legFill(p, farK, farG, sock)).join('') +
+        tail(
+            o,
+            14,
+            36,
+            r.M,
+            d,
+            fast
+                ? P('M16 33 C9 29 4 32 1.6 38 C4.6 38 5 40 2.6 45 C7 45.6 10 44.6 12 42.6 L16.6 40Z', r.M, 2.2) + L('M12 35.6 Q7 36 5.4 40', 1.3, d)
+                : P('M15.4 34 C8.6 33 5.6 40 6.4 48 C6.8 54 5.6 57 7 61 C11 59.6 13 54 12.6 49.6 C12.6 45 15 42 17 39Z', r.M, 2.2) +
+                      L('M10.6 39 Q8.6 44 9.6 51', 1.3, d),
+            1,
+        ) +
+        near.map(legInk).join('') +
+        P(RUN, K, 4.6) +
+        F(RUN, K) +
+        near.map(p => legFill(p, K, G, sock)).join('') +
+        F('M17.6 51 Q31 55.4 49 49.6 Q43 53 35 53.4 Q25 53.8 17.6 51Z', tone(K, -0.25), 0.5) +
+        `<g transform="translate(1 -2.4)">${bodyMarks(r, marks)}</g>` +
+        HL(22, 35, 5.4, 1.7, -4, 0.4) +
+        pack +
+        // les crins, couchés par la vitesse
+        (o.mane === 2
+            ? P('M58 8.6 C49 7 45 10.6 45.6 14 C39.6 15 40 20 42.6 22.6 C37.6 25 39.6 31 44.6 34 C50 33 53 29 53 25 L59 17Z', r.M, 2.2) +
+              L('M53 12 Q48 14 50 18 Q44.6 21 47.6 25 Q44.6 28 46.6 31', 1.4, d)
+            : P('M58 8.4 C50 7 44.6 11.4 42.6 17 C41 21.6 40.6 26 42.4 29.6 C47.6 28.6 52 25.6 54 21Z', r.M, 2.2) + L('M52.6 12.4 Q47.4 16 46 23', 1.4, d)) +
+        (o.mane === 1 ? mane(o, 57, 37, r.M, d, 0.86) : '') +
+        poll(
+            ear(52, 12.6, -14, 0.9, K) +
+                ear(64, 12.6, 14, 0.9, K) +
+                head({}, r, marks) +
+                P('M52.6 12.6 C52.6 7.6 56 5.6 59 6.4 C62.4 7.4 63.6 10.4 62.6 14 C61.6 16.6 60 17.4 58.4 20.4 C57 17.6 53.4 16.4 52.6 12.6Z', r.M, 2) +
+                [4, 2].map((w, i) => L('M50.4 30 L51.4 34 M65.8 30 L64.6 34 M51.4 34 Q58 36.8 64.6 34', w, i ? rein : undefined)).join('') +
+                C(51.4, 34.6, 1.7, '#ffd23f', 1.2) +
+                C(64.6, 34.6, 1.7, '#ffd23f', 1.2),
+        ) +
+        L('M64.6 28.6 Q57 32 50.6 25.6', 1.8, rein) +
+        rider
+    );
+};
