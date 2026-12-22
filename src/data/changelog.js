@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.224",
+  "title": "Toute la ferme redessinée",
+  "date": "22 décembre 2026",
+  "items": [
+   "Caille, pigeon, pintade, faisan, paon, autruche, chèvre angora, yack, alpaga, bufflonne, ânesse, capybara et ruche ont un nouveau dessin.",
+   "Leurs petits ont eux aussi leur dessin, avec les gènes de leurs parents visibles dès la naissance. Une jeune ruche est une ruche de paille.",
+   "Le paon tient enfin tout entier dans son cadre, et le gène « queue en éventail » ouvre sa roue sur deux rangs."
+  ]
+ },
+ {
   "v": "1.223",
   "title": "Les bêtes de la ferme redessinées",
   "date": "22 décembre 2026",

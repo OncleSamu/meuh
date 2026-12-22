@@ -1,14 +1,7 @@
 // Les bêtes de la ferme redessinées, adultes et petits : poule, canard, oie, dinde, lapin, mouton, brebis, vache, chèvre, cochon.
 // Chaque dessin porte ses gènes lui-même (cornes, oreilles, toison, plumage, queue, crinière, regard), le petit comme l'adulte.
-import { C, E, F, FC, FE, HL, L, P, SHADOW, animals } from '../kit.js';
-import { M, N, NATIVE, YOUNG, cheek, eyes, feet, hoof, horn, lg, mane, plumeBack, plumeFront, tail, wool } from './outils.js';
-
-const old = (id, young) => {
-    NATIVE.add(id);
-    YOUNG.add(id);
-    const [adult, baby] = young;
-    animals[id] = (o = {}) => (o.baby ? baby(o) : adult(o));
-};
+import { C, E, F, FC, FE, HL, L, P, SHADOW } from '../kit.js';
+import { M, N, bete, cheek, eyes, feet, hoof, horn, lg, mane, plumeBack, plumeFront, tail, wool } from './outils.js';
 
 // ---------------- la vache ----------------
 const COW = '#ffffff',
@@ -108,7 +101,7 @@ const calf = o =>
         3.1,
     ) +
     cheek(60.6, 34.4, 2.6);
-old('cow', [cow, calf]);
+bete('cow', [cow, calf]);
 
 // ---------------- la chèvre ----------------
 const GOAT = '#f7eedb',
@@ -209,7 +202,7 @@ const kid = o =>
     ) +
     cheek(41.4, 34, 2.2) +
     cheek(58.6, 34, 2.2);
-old('goat', [goat, kid]);
+bete('goat', [goat, kid]);
 
 // ---------------- le cochon ----------------
 const PIG = '#f8b0c2',
@@ -277,7 +270,7 @@ const piglet = o =>
         ],
         3,
     );
-old('pig', [pig, piglet]);
+bete('pig', [pig, piglet]);
 
 // ---------------- le lapin ----------------
 const RAB = '#b4bbc5',
@@ -350,7 +343,7 @@ const bunny = o =>
         ],
         3.3,
     );
-old('rabbit', [rabbit, bunny]);
+bete('rabbit', [rabbit, bunny]);
 
 // ---------------- le mouton et la brebis laitière ----------------
 const WOOL = '#fbf6ea',
@@ -368,7 +361,8 @@ const FLEECE = [
     [18, 50.6, 7],
     [35, 44, 15],
 ];
-const spiral = (x, y, r) => L(`M${x + r} ${y} a${r} ${r} 0 1 0 ${-r * 1.2} ${r * 0.95} a${r * 0.6} ${r * 0.6} 0 1 0 ${-r * 0.2} ${-r * 1.1}`, 1.4, '#c9b896');
+export const spiral = (x, y, r) =>
+    L(`M${x + r} ${y} a${r} ${r} 0 1 0 ${-r * 1.2} ${r * 0.95} a${r * 0.6} ${r * 0.6} 0 1 0 ${-r * 0.2} ${-r * 1.1}`, 1.4, '#c9b896');
 const sheepHorns = (o, xa, xb, y, s) => {
     if (!(o.horns >= 2)) return '';
     const one = (x, dir) =>
@@ -529,8 +523,8 @@ const lambOf = (skin, legs, ewe) => o => {
         cheek(56.4, 38, 2.2, '#ff9a90', 0.45)
     );
 };
-old('sheep', [sheepOf('#56453e', '#3b2e29'), lambOf('#56453e', '#3b2e29')]);
-old('ewe', [sheepOf('#b8773f', '#8a5429', true), lambOf('#b8773f', '#8a5429', true)]);
+bete('sheep', [sheepOf('#56453e', '#3b2e29'), lambOf('#56453e', '#3b2e29')]);
+bete('ewe', [sheepOf('#b8773f', '#8a5429', true), lambOf('#b8773f', '#8a5429', true)]);
 
 // ---------------- la poule ----------------
 const HEN = '#fffaf0',
@@ -591,7 +585,7 @@ const hen = o =>
     eyes({}, [[53.4, 25]], 2.4);
 const CHK = '#ffd94f',
     CHKD = '#eab52a';
-const chickP = (c, d) => ({
+export const chickP = (c, d) => ({
     c,
     d,
     head: [44, 17, -6, 0.85],
@@ -640,7 +634,7 @@ const chick = o => {
         eyes({}, [[47, 32]], 3.2)
     );
 };
-old('chicken', [hen, chick]);
+bete('chicken', [hen, chick]);
 
 // ---------------- le canard colvert ----------------
 const DUCKP = {
@@ -735,7 +729,7 @@ const ducklingOf = (c, d, mark) => {
         cheek(43.6, 41, 2.8, '#ff8a5c') +
         eyes({}, [[49, 31]], 3.1);
 };
-old('duck', [duck, ducklingOf(DKL, '#e0b23a', '#a5803a')]);
+bete('duck', [duck, ducklingOf(DKL, '#e0b23a', '#a5803a')]);
 
 // ---------------- l'oie ----------------
 const GOO = '#c3cad2',
@@ -788,7 +782,7 @@ const goose = o =>
     duckBill(63.6, 14.4, 0.82, '#f08a24') +
     eyes({}, [[59.4, 13.6]], 2.2);
 const gosling = o => ducklingOf('#efe08c', '#b9a24a', '#9b9560')(o);
-old('goose', [goose, gosling]);
+bete('goose', [goose, gosling]);
 
 // ---------------- la dinde ----------------
 const TUR = '#6e4529',
@@ -905,4 +899,4 @@ const poult = o => {
         eyes({}, [[50.4, 28.4]], 3)
     );
 };
-old('turkey', [turkey, poult]);
+bete('turkey', [turkey, poult]);

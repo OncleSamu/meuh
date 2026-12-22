@@ -1,11 +1,17 @@
 // Les outils communs des bêtes redessinées : membres galbés, contours fondus, regard, queues, crinières et plumage selon les gènes.
 // Cadre de 80 × 80, sol vers y = 72, tout le dessin entre 2 et 78 (gènes compris).
-import { C, E, F, FC, FE, L, O, P } from '../kit.js';
+import { C, E, F, FC, FE, L, O, P, animals } from '../kit.js';
 
 // les espèces qui dessinent elles-mêmes tous leurs traits de gènes (genes.js ne pose plus rien par-dessus)
 export const NATIVE = new Set();
 // les espèces dont le petit a son propre dessin
 export const YOUNG = new Set();
+// une espèce redessinée : l'adulte et son petit, chacun avec ses gènes
+export const bete = (id, [adult, baby]) => {
+    NATIVE.add(id);
+    YOUNG.add(id);
+    animals[id] = (o = {}) => (o.baby ? baby(o) : adult(o));
+};
 
 // ce qui reste net sous un motif de robe : yeux, museau, bec, sabots, cornes (voir genWrap dans ui/genlook.js)
 export const N = s => (s ? `<!--n-->${s}<!--/n-->` : '');
