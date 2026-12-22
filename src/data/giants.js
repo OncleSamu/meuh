@@ -41,21 +41,42 @@ export const GIANT_SHAPES = {
         [3, 4],
     ],
 };
-// une grande tablée par groupe ; les ronds partagent la leur
-const ROUND_FEAST = { name: 'La soupe du village', desc: 'Une soupe servie dans son écorce, au milieu de la place.' };
-export const GIANT_SPECIES = {
-    pumpkin: {
-        id: 'pumpkin',
-        name: 'Citrouille géante',
-        goal: 950, // le record visé, en kilos
-        width: 0.176, // largeur en mètres : ce nombre fois la racine cubique du poids
-        feast: ROUND_FEAST,
+// Les groupes : la place au plus, le record visé en kilos, ce que pèse une case par rapport à une citrouille, les signes
+// plus ou moins fréquents, les tempéraments sans intérêt pour eux et la grande tablée
+export const GIANT_GROUPS = {
+    ronds: {
+        name: 'Les ronds',
+        rule: 'Jusqu’à 12 cases. Ils se fendent s’ils grossissent trop vite.',
+        max: 12,
+        goal: 950,
+        scale: 1,
+        sign: {},
+        feast: { name: 'La soupe du village', desc: 'Une soupe servie dans son écorce, au milieu de la place.', icon: 'soup' },
     },
-    potimarron: { id: 'potimarron', name: 'Potimarron géant', goal: 950, width: 0.168, feast: ROUND_FEAST },
-    melon: { id: 'melon', name: 'Melon géant', goal: 950, width: 0.164, feast: ROUND_FEAST },
-    watermelon: { id: 'watermelon', name: 'Pastèque géante', goal: 950, width: 0.182, feast: ROUND_FEAST },
-    butternut: { id: 'butternut', name: 'Butternut géant', goal: 950, width: 0.142, feast: ROUND_FEAST },
+    choux: {
+        name: 'Les choux et feuilles',
+        rule: 'Jusqu’à 9 cases. Ils ne se fendent jamais, mais attirent les limaces.',
+        max: 9,
+        goal: 300,
+        scale: 0.45,
+        sign: { vite: 0, limaces: 2.5 },
+        no: ['dur'],
+        feast: { name: 'Le grand gratin', desc: 'Un gratin doré, servi à la grande cuillère au milieu de la place.', icon: 'cauliflowerGratin' },
+    },
 };
+// width : la largeur en mètres vaut ce nombre fois la racine cubique du poids
+export const GIANT_SPECIES = {
+    pumpkin: { id: 'pumpkin', group: 'ronds', name: 'Citrouille géante', width: 0.176 },
+    potimarron: { id: 'potimarron', group: 'ronds', name: 'Potimarron géant', width: 0.168 },
+    melon: { id: 'melon', group: 'ronds', name: 'Melon géant', width: 0.164 },
+    watermelon: { id: 'watermelon', group: 'ronds', name: 'Pastèque géante', width: 0.182 },
+    butternut: { id: 'butternut', group: 'ronds', name: 'Butternut géant', width: 0.142 },
+    lettuce: { id: 'lettuce', group: 'choux', name: 'Salade géante', width: 0.31 },
+    cabbage: { id: 'cabbage', group: 'choux', name: 'Chou géant', width: 0.27 },
+    broccoli: { id: 'broccoli', group: 'choux', name: 'Brocoli géant', width: 0.25 },
+    cauliflower: { id: 'cauliflower', group: 'choux', name: 'Chou-fleur géant', width: 0.26 },
+};
+export const giantGroup = sp => GIANT_GROUPS[GIANT_SPECIES[sp].group];
 
 // les signes : ce qu'on voit, ce qu'il a, le bon geste et celui qui aggrave les choses
 export const GIANT_SIGNS = {

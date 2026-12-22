@@ -787,6 +787,15 @@ html.calm .giant-plot.fresh {
 .gt-cares small.short {
     color: var(--red);
 }
+.gt-rule {
+    margin-top: 10px;
+}
+.gt-group {
+    margin: 10px 2px 6px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    opacity: 0.75;
+}
 .gt-new {
     display: flex;
     align-items: center;
