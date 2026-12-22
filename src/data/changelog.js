@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.226",
+  "title": "Les bêtes des terres lointaines redessinées",
+  "date": "22 décembre 2026",
+  "items": [
+   "Dromadaire, zébu, mouton barbarin, renne, bœuf musqué, lagopède, cerf sika, ver à soie, poule soie et flamant rose ont un nouveau dessin.",
+   "Leurs petits ont chacun le leur, comme ceux du crabe de cocotier et de l’huître perlière, et montrent dès la naissance les gènes visibles de leurs parents.",
+   "Le lagopède reste blanc l’hiver et brun l’été, selon la vraie saison."
+  ]
+ },
+ {
   "v": "1.225",
   "title": "Les chevaux redessinés",
   "date": "22 décembre 2026",

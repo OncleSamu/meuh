@@ -19,11 +19,11 @@ const SWIRLS = [
     [28, 47],
     [34, 54],
 ];
-const plume = (c, d, a, head, neck, tail) => ({ c, d, a, head, neck, tail, curls: CURLS, swirls: SWIRLS });
-const beak = (x, y, c, s = 1) => N(`<g transform="translate(${x} ${y}) scale(${s})">${P('M0 -3.4 L9.4 0.6 Q5 4 -0.4 3.4Z', c, 2 / s)}</g>`);
+export const plume = (c, d, a, head, neck, tail) => ({ c, d, a, head, neck, tail, curls: CURLS, swirls: SWIRLS });
+export const beak = (x, y, c, s = 1) => N(`<g transform="translate(${x} ${y}) scale(${s})">${P('M0 -3.4 L9.4 0.6 Q5 4 -0.4 3.4Z', c, 2 / s)}</g>`);
 
 // un oisillon rond et duveteux ; k : ses couleurs, son bec, ses marques
-const chickOf = k => {
+export const chickOf = k => {
     const p = { ...chickP(k.c, k.d), a: k.a };
     return o =>
         SHADOW(38, 73, 17, 3) +
