@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.240",
+  "title": "Les racines géantes",
+  "date": "22 décembre 2026",
+  "items": [
+   "Radis, carotte, betterave, oignon, pomme de terre, navet et panais (niveau 19), puis topinambour (niveau 23) peuvent devenir géants, jusqu’à 6 cases.",
+   "Elles poussent cachées : seules leurs feuilles disent si elles ont bien grossi. Leur poids se découvre quand vous les sortez de terre.",
+   "Avec 100 parts, servez un grand pot-au-feu à tout le village.",
+   "Le choix du légume et les records du carnet sont rangés par groupe."
+  ]
+ },
+ {
   "v": "1.239",
   "title": "Les choux et feuilles géants",
   "date": "22 décembre 2026",

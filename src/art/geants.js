@@ -2,8 +2,9 @@
 // Une case mesure 64 : le dessin d'un Géant de 3 cases sur 2 tient donc dans un cadre de 192 sur 128.
 // Le contour garde l'épaisseur des autres cultures, quelle que soit la taille.
 import { C, E, F, FC, FE, G, GD, GL, HL, L, P, svg } from './kit.js';
-import { RANK_SKIN, glitter, mix, n1, parasol, slug, smooth, star, straw } from './geants-kit.js';
+import { RANK_SKIN, glitter, halfAt, meridians, mix, n1, parasol, slug, star, straw } from './geants-kit.js';
 import { LEAFY, leafyArt } from './geants-choux.js';
+import { ROOTS, rootArt } from './geants-racines.js';
 
 // les âges : jeune (encore verte et jaune), gros, géant (orange profond, un peu affaissé)
 const SKIN = {
@@ -68,14 +69,6 @@ const OUTLINE = {
         [0, 1],
     ],
 };
-const halfAt = (o, y) => {
-    const k = Math.max(
-        1,
-        o.findIndex(p => p[1] >= y),
-    );
-    const [a, b] = [o[k - 1], o[k]];
-    return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1);
-};
 
 // Une côte : arrondie en haut, plus ventrue en bas
 const lobe = (x, y, rx, ry, sag, col) => {
@@ -110,13 +103,7 @@ const flower = (x, y, s) =>
  */
 function smoothBody(sp, { cx, cy, rw, rh, sag, hi, lo, line, mark, age }) {
     const pts = OUTLINE[sp].map(([x, y]) => [x, y + sag * 0.16 * (1 - y * y)]);
-    const side = (s, from = -1, to = 1, jag = 0) =>
-        pts.filter(p => p[1] >= from && p[1] <= to).map(([x, y], i) => [cx + rw * Math.max(-1, Math.min(1, s + (x > 0.3 ? (i % 2 ? jag : -jag) : 0))) * x, cy + rh * y]);
-    const open = q => `M${n1(q[0][0])} ${n1(q[0][1])} ${smooth(q)}`;
-    const band = (a, b, o = {}) => {
-        const q = side(b, o.from, o.to, o.jag).reverse();
-        return `${open(side(a, o.from, o.to, o.jag))} L${n1(q[0][0])} ${n1(q[0][1])} ${smooth(q)}Z`;
-    };
+    const { side, open, band } = meridians(pts, cx, cy, rw, rh);
     const skin = band(-1, 1);
     let b = P(skin, hi, 0);
     if (sp === 'watermelon') {
@@ -326,7 +313,7 @@ function roundArt({ sp = 'pumpkin', w = 1, h = 1, fill = 1, age = 1, sign = '', 
     return back + FE(n1(cx), n1(base), n1(rw * 1.02), n1(4 + big * 1.6), '#000', 0.24) + over + body + stemArt + front + shine;
 }
 
-export const giantArt = (o = {}) => (LEAFY[o.sp] ? leafyArt(o) : roundArt(o));
+export const giantArt = (o = {}) => (LEAFY[o.sp] ? leafyArt(o) : ROOTS[o.sp] ? rootArt(o) : roundArt(o));
 
 export const giantSvg = o => {
     const { w = 1, h = 1 } = o;
