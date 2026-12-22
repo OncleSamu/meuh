@@ -141,6 +141,8 @@ export const LOOK_WEIGHT = {
     morph: { 0: 4, 1: 2, 2: 2, 3: 1.5, 4: 1.5, 5: 1.5, 6: 1 },
 };
 export const FINISH_CHANCE = 0.25; // part des mutations d'apparence qui donnent une finition
+export const FINISH_CHANCE_ANIMAL = 0.15; // chez les bêtes, une finition reste plus rare qu'une robe
+export const HALO_CHANCE = { plant: 0.1, animal: 0.02 }; // part des mutations qui donnent l'auréole : la plus rare de toutes
 // finitions favorisées par la saison (×3) : hiver givrée/cristalline, printemps fleurie/rosée, été étincelles/solaire, automne moussue/automnale
 export const FINISH_SEASON = { hiver: [1, 7], printemps: [5, 9], ete: [3, 13], automne: [2, 12] };
 
@@ -174,7 +176,23 @@ export const FEATURES = {
     tail: {
         name: 'Queue',
         list: ['Naturelle', 'En panache', 'Bouclée'],
-        species: ['cow', 'pig', 'rabbit', 'horse', 'donkey', 'alpaca', 'buffalo', 'zebu', 'yak', 'dromedary', 'reindeer', 'muskox', 'ewe', 'mohairGoat', 'sika'],
+        species: [
+            'cow',
+            'pig',
+            'rabbit',
+            'horse',
+            'donkey',
+            'alpaca',
+            'buffalo',
+            'zebu',
+            'yak',
+            'dromedary',
+            'reindeer',
+            'muskox',
+            'ewe',
+            'mohairGoat',
+            'sika',
+        ],
     },
     mane: {
         name: 'Crinière',
@@ -388,6 +406,12 @@ export const GENETICS = {
     seedsPerCross: 6,
     mutation: 0.05, // chance qu'un gène mute à chaque croisement
     mutationHive: 0.09,
+    // 1.230 : l'étable de sélection. Plus de surprises qu'au jardin, et un but que l'on choisit avant la naissance
+    breedMutation: 0.15,
+    breedMutationHive: 0.25,
+    goalBest: 0.85, // chance que chaque parent transmette sa meilleure version du caractère visé
+    goalUp: 0.15, // chance que le petit gagne un point de plus sur ce caractère
+    goalRobe: 0.15, // chance d'une couleur ou d'un motif nouveau quand on vise la robe
     sterileSame: 0.05, // graines stériles (même espèce)
     sterileCross: 0.3, // graines stériles (deux espèces)
     maxVarieties: 30, // variétés en cours (non fixées)

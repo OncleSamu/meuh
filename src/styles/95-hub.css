@@ -131,6 +131,17 @@
     .inner-tabs:not(.strip) .seg.n6 > button {
         flex: 1 1 calc(33.3% - 4px);
     }
+    /* 1.230 : les cinq onglets du Labo tiennent sur une ligne */
+    .inner-tabs[data-key='lab'] .seg.n5 {
+        flex-wrap: nowrap;
+        gap: 2px;
+    }
+    .inner-tabs[data-key='lab'] .seg.n5 > button {
+        flex: 1 1 auto;
+        padding: 6px 2px;
+        font-size: 0.7rem;
+        letter-spacing: 0;
+    }
 }
 
 /* 1.73 : une graine du marché sur une ligne */

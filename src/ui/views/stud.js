@@ -7,6 +7,7 @@ import { ico } from '../icons.js';
 import { btn, section } from '../kit.js';
 import { animalArt, lineageHtml } from '../genlook.js';
 import { renameBtn } from '../sheets/rename.js';
+import { go, ui } from '../app.js';
 import { emit } from '../../core/bus.js';
 import { closeMoment } from '../moments.js';
 import { horseR, ROBES } from '../../art/haras/robes.js';
@@ -105,10 +106,15 @@ function renderStud(el) {
         ...(cands.length ? [['cs', section('Champions')], ...cands.map(a => ['c' + a.uid, candidateCard(a)])] : []),
         ['cos', section('Collection de robes')],
         ['col', collection()],
-        ['fs', section('Poulains et descendants')],
+        ['fs', section('Poulains et descendants', G.breedOpen() ? btn('Croiser deux chevaux', { act: 'stBreed', size: 'sm', icon: ['ui', 'heart'] }) : '')],
         ...(foals.length
             ? foals.map(a => ['f' + a.uid, foalCard(a)])
-            : [['fn', '<div class="card"><small>Croisez deux chevaux à l’étable de sélection (Atelier, volet Labo) pour avoir des poulains.</small></div>']]),
+            : [
+                  [
+                      'fn',
+                      `<div class="card"><small>${G.breedOpen() ? 'Croisez deux chevaux au labo pour avoir des poulains.' : 'Les poulains naissent à l’étable de sélection : c’est un chantier de la station, au village.'}</small></div>`,
+                  ],
+              ]),
     ]);
 }
 export { renderStud }; // 1.44.2 : dans le volet Haras (voir haras.js)
@@ -120,6 +126,11 @@ export function setupStud() {
             const input = document.getElementById('foal-name');
             if (input) G.nameHorse(d.uid, input.value);
             closeMoment();
+        },
+        stBreed: () => {
+            ui.sel.breed = {};
+            (ui.sel.filt = ui.sel.filt || {}).ppA = 'horse';
+            go('machines/lab#breed');
         },
         stPick: (el, d) => {
             sel = sel === d.uid ? null : d.uid;

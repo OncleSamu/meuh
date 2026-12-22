@@ -119,7 +119,7 @@ export function armandInfo(ref) {
         const baseName = ITEMS[v.base].name;
         const name = v.kind === 'race' ? `${baseName} · ${varName(v)}` : varName(v);
         const tag = v.kind === 'race' ? 'Race fixée' : v.kind === 'honey' ? 'Miel floral' : v.fixed ? 'Variété fixée' : 'Variété';
-        const goPath = v.kind === 'race' ? 'machines/lab#races' : v.kind === 'honey' ? 'farm/apiary' : 'machines/lab#vars';
+        const goPath = v.kind === 'race' ? 'machines/lab#breed' : v.kind === 'honey' ? 'farm/apiary' : 'machines/lab#vars';
         return { ref, kind: 'var', group: 'gen', id, v, base: v.base, name, sell, tag, goPath };
     }
     const meta = CREATORS[kind];
