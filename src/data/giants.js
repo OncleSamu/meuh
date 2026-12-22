@@ -41,11 +41,12 @@ export const GIANT_SHAPES = {
         [3, 4],
     ],
 };
-// Les groupes : la place au plus, le record visé en kilos, ce que pèse une case par rapport à une citrouille, les signes
+// Les groupes (hidden : le poids ne se découvre qu'à la coupe) : la place au plus, le record visé en kilos, ce que pèse une case par rapport à une citrouille, les signes
 // plus ou moins fréquents, les tempéraments sans intérêt pour eux et la grande tablée
 export const GIANT_GROUPS = {
     ronds: {
         name: 'Les ronds',
+        tab: 'Ronds',
         rule: 'Jusqu’à 12 cases. Ils se fendent s’ils grossissent trop vite.',
         max: 12,
         goal: 950,
@@ -55,6 +56,7 @@ export const GIANT_GROUPS = {
     },
     choux: {
         name: 'Les choux et feuilles',
+        tab: 'Choux et feuilles',
         rule: 'Jusqu’à 9 cases. Ils ne se fendent jamais, mais attirent les limaces.',
         max: 9,
         goal: 300,
@@ -62,6 +64,18 @@ export const GIANT_GROUPS = {
         sign: { vite: 0, limaces: 2.5 },
         no: ['dur'],
         feast: { name: 'Le grand gratin', desc: 'Un gratin doré, servi à la grande cuillère au milieu de la place.', icon: 'cauliflowerGratin' },
+    },
+    racines: {
+        name: 'Les racines',
+        tab: 'Racines',
+        rule: 'Jusqu’à 6 cases. Elles poussent cachées : seules leurs feuilles disent si elles ont bien grossi.',
+        max: 6,
+        goal: 150,
+        scale: 0.37,
+        hidden: true,
+        sign: { vite: 0, humide: 1.8 },
+        no: ['dur'],
+        feast: { name: 'Le grand pot-au-feu', desc: 'Une marmite fumante, posée au milieu de la place.', icon: 'potAuFeu' },
     },
 };
 // width : la largeur en mètres vaut ce nombre fois la racine cubique du poids
@@ -75,6 +89,14 @@ export const GIANT_SPECIES = {
     cabbage: { id: 'cabbage', group: 'choux', name: 'Chou géant', width: 0.27 },
     broccoli: { id: 'broccoli', group: 'choux', name: 'Brocoli géant', width: 0.25 },
     cauliflower: { id: 'cauliflower', group: 'choux', name: 'Chou-fleur géant', width: 0.26 },
+    radish: { id: 'radish', group: 'racines', name: 'Radis géant', width: 0.15 },
+    carrot: { id: 'carrot', group: 'racines', name: 'Carotte géante', width: 0.11 },
+    beet: { id: 'beet', group: 'racines', name: 'Betterave géante', width: 0.14 },
+    onion: { id: 'onion', group: 'racines', name: 'Oignon géant', width: 0.16 },
+    potato: { id: 'potato', group: 'racines', name: 'Pomme de terre géante', width: 0.17 },
+    turnip: { id: 'turnip', group: 'racines', name: 'Navet géant', width: 0.155 },
+    parsnip: { id: 'parsnip', group: 'racines', name: 'Panais géant', width: 0.105 },
+    topinambour: { id: 'topinambour', group: 'racines', name: 'Topinambour géant', width: 0.14 },
 };
 export const giantGroup = sp => GIANT_GROUPS[GIANT_SPECIES[sp].group];
 

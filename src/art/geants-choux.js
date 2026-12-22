@@ -47,7 +47,7 @@ export const LEAFY = {
 };
 
 // Une grande feuille gaufrée, qui part de son pied en (0, 0) et monte de l
-const bigLeaf = (x, y, l, b, rot, col, { ruffle = 0.06, holes = 0, dry = 0, rib = 1 } = {}) => {
+export const bigLeaf = (x, y, l, b, rot, col, { ruffle = 0.06, holes = 0, dry = 0, rib = 1, veins = '' } = {}) => {
     const n = l > 60 ? 9 : 7;
     const shape = k => {
         const half = t => b * k * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.86)), 0.42);
@@ -58,7 +58,7 @@ const bigLeaf = (x, y, l, b, rot, col, { ruffle = 0.06, holes = 0, dry = 0, rib 
         const pts = [[-b * 0.12, 0], ...left, [0, -l * (k + (1 - k) * 0.4)], ...left.map(([u, v]) => [-u, v]).reverse(), [b * 0.12, 0]];
         return `M${n1(pts[0][0])} ${n1(pts[0][1])} ${smooth(pts)}Z`;
     };
-    const vein = mix(col, '#f4fbdc', 0.62);
+    const vein = veins || mix(col, '#f4fbdc', 0.62);
     const side = [0.28, 0.46, 0.64].map(
         t =>
             `M0 ${n1(-l * (t - 0.08))} Q${n1(-b * 0.3)} ${n1(-l * (t + 0.02))} ${n1(-b * 0.62)} ${n1(-l * (t + 0.12))} M0 ${n1(-l * (t - 0.08))} Q${n1(b * 0.3)} ${n1(-l * (t + 0.02))} ${n1(b * 0.62)} ${n1(-l * (t + 0.12))}`,

@@ -57,3 +57,23 @@ export const glitter = (rank, at, cy, rw, rh) =>
         .slice(0, rank)
         .map(([x, y, q]) => star(at(x, y), cy + rh * y, (5 + rw * 0.07) * q, RANK[rank]))
         .join('');
+// la demi-largeur d'un contour à une hauteur donnée, de -1 à 1
+export const halfAt = (o, y) => {
+    const k = Math.max(
+        1,
+        o.findIndex(p => p[1] >= y),
+    );
+    const [a, b] = [o[k - 1], o[k]];
+    return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1);
+};
+// les lignes et les bandes qui suivent un contour lisse : s vaut -1 au bord gauche, 0 au milieu et 1 au bord droit
+export function meridians(pts, cx, cy, rw, rh) {
+    const side = (s, from = -1, to = 1, jag = 0) =>
+        pts.filter(p => p[1] >= from && p[1] <= to).map(([x, y], i) => [cx + rw * Math.max(-1, Math.min(1, s + (x > 0.3 ? (i % 2 ? jag : -jag) : 0))) * x, cy + rh * y]);
+    const open = q => `M${n1(q[0][0])} ${n1(q[0][1])} ${smooth(q)}`;
+    const band = (a, b, o = {}) => {
+        const q = side(b, o.from, o.to, o.jag).reverse();
+        return `${open(side(a, o.from, o.to, o.jag))} L${n1(q[0][0])} ${n1(q[0][1])} ${smooth(q)}Z`;
+    };
+    return { side, open, band };
+}

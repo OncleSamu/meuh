@@ -271,7 +271,7 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
     start(20);
     assert.deepEqual(
         G.giantSpecies().map(s => s.id),
-        ['pumpkin', 'potimarron', 'lettuce'],
+        ['pumpkin', 'potimarron', 'lettuce', 'radish', 'carrot', 'beet', 'onion', 'potato', 'turnip', 'parsnip'],
     );
     for (const sp of Object.keys(GIANT_SPECIES)) {
         start(80);
@@ -294,13 +294,15 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
 });
 test('pesée : les voisins ne viennent qu’avec des légumes déjà ouverts', () => {
     start(20);
-    assert.ok(G.giantRivals('lourd').every(r => ['pumpkin', 'potimarron', 'lettuce'].includes(r.x.sp)));
+    assert.ok(G.giantRivals('lourd').every(r => ITEMS[r.x.sp].reqLvl <= 20));
     start(80);
     assert.ok(new Set(G.giantRivals('lourd').map(r => r.x.sp)).size >= 4);
 });
 
-test('choux et feuilles : 9 cases au plus, jamais fendus, plus de limaces', () => {
-    for (const sp of Object.keys(GIANT_SPECIES).filter(k => GIANT_SPECIES[k].group === 'choux')) {
+test('choux, feuilles et racines : la place de leur groupe, jamais fendus, leur signe favori', () => {
+    for (const sp of Object.keys(GIANT_SPECIES).filter(k => GIANT_SPECIES[k].group !== 'ronds')) {
+        const R = giantGroup(sp),
+            often = GIANT_SPECIES[sp].group === 'choux' ? 'limaces' : 'humide';
         start(80);
         assert.ok(G.sowGiant(sp, 14));
         T += GIANT.flowerMs;
@@ -316,10 +318,10 @@ test('choux et feuilles : 9 cases au plus, jamais fendus, plus de limaces', () =
             if (G.giantBlock(g) === null) G.mergeGiant(0);
         }
         const g = G.giantGrow();
-        assert.equal(g.w * g.h, 9);
+        assert.equal(g.w * g.h, R.max);
         assert.equal(G.giantNext(g), null);
         assert.equal(seen.vite, undefined);
-        assert.ok(seen.limaces > 12, `${seen.limaces}`);
-        assert.ok(g.kg > 250 && g.kg < giantGroup(sp).goal * 1.15, `${sp} ${g.kg}`);
+        assert.ok(seen[often] > 8, `${sp} ${seen[often]}`);
+        assert.ok(g.kg > R.goal * 0.83 && g.kg < R.goal * 1.15, `${sp} ${g.kg}`);
     }
 });

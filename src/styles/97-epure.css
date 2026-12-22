@@ -790,6 +790,25 @@ html.calm .giant-plot.fresh {
 .gt-rule {
     margin-top: 10px;
 }
+.gt-tabs {
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.gt-book {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.gt-book .pick-cell {
+    padding: 8px 3px;
+}
+.gt-book .gt-thumb {
+    margin: 0 auto;
+}
+.gt-book b {
+    font-size: 0.72rem;
+}
+.gt-todo .gt-thumb {
+    opacity: 0.45;
+}
 .gt-group {
     margin: 10px 2px 6px;
     font-size: 0.8rem;
