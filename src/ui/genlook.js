@@ -353,7 +353,7 @@ export const animalArt = (type, g, cls = '', stage) => genWrap(art('animal', ani
 export function featuresText(type, g) {
     return featuresOf(type)
         .map(k => [k, G.featureOf(g, k)])
-        .filter(([, v]) => v)
+        .filter(([k, v]) => v && !(type === 'sheep' && k === 'horns' && v === 1))
         .map(([k, v]) => `${FEATURES[k].name.toLowerCase()} ${FEATURES[k].list[v].toLowerCase()}`)
         .join(', ');
 }

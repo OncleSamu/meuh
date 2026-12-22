@@ -1,6 +1,20 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.230",
+  "title": "Un onglet pour l’élevage au Labo",
+  "date": "22 décembre 2026",
+  "items": [
+   "Le Labo a un onglet Élever : les enclos, le choix des parents et les bêtes prêtes à devenir une race.",
+   "Avant une naissance, visez un caractère ou une nouvelle robe : les petits progressent bien plus vite. « Meilleur partenaire » choisit le second parent.",
+   "La liste des adultes a une recherche, un tri par espèce et des pages.",
+   "Entre deux espèces de plantes, les jeunes plants d’une première portée ne se ressemblent plus tous.",
+   "Couleurs et motifs naissent plus souvent à l’étable de sélection. L’auréole et les finitions restent les plus rares.",
+   "L’aperçu d’un croisement annonce les chances d’avoir des gènes tous stables, et celles d’une robe originale pour les bêtes.",
+   "Au Haras, l’onglet Élevage mène droit au croisement de deux chevaux."
+  ]
+ },
+ {
   "v": "1.229",
   "title": "Le Codex à jour",
   "date": "22 décembre 2026",

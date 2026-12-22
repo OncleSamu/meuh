@@ -28,8 +28,7 @@ const pct = x => `${Math.round(x * 100)} %`;
 // ---------------- petits morceaux ----------------
 // le dessin d'une variété : le produit de son espèce de forme, avec son apparence
 export const varArt = v => genWrap(art('item', v.g.form), v.g);
-export const varPlantArt = (v, stage = 2) =>
-    genWrap(G.varKind(v.g.form) === 'champi' ? art('item', v.g.form) : art('plant', `${v.g.form}:${stage}`), v.g);
+export const varPlantArt = (v, stage = 2) => genWrap(G.varKind(v.g.form) === 'champi' ? art('item', v.g.form) : art('plant', `${v.g.form}:${stage}`), v.g);
 const parentArt = p => {
     const v = G.variety(p);
     return v ? varArt(v) : art('item', p);
@@ -110,7 +109,7 @@ function crossCard() {
     if (ready) {
         const P = G.crossPreview(G.parentGenome(sel.a), G.parentGenome(sel.b), 'plant', 200);
         const forms = Object.keys(P.forms);
-        preview = `<div class="lab-odds">${chance('Nouvel hybride', P.hybrid, 'ok')}${chance('Meilleur goût', P.better, 'now')}${chance('Retour vers un parent', P.back)}${chance('Mutation', P.mutation, 'stock')}${chance('Graines stériles', P.sterile, 'bad')}</div>
+        preview = `<div class="lab-odds">${chance(sel.a === sel.b ? 'Différent du parent' : 'Nouvel hybride', P.hybrid, 'ok')}${chance('Meilleur goût', P.better, 'now')}${chance('Retour vers un parent', P.back)}${chance('Mutation', P.mutation, 'stock')}${chance('Gènes tous stables', P.stable)}${chance('Graines stériles', P.sterile, 'bad')}</div>
             ${forms.length > 1 ? `<p class="card-sub">Forme : ${forms.map(f => `${ITEMS[f].name.toLowerCase()} ${pct(P.forms[f])}`).join(' ou ')}</p>` : ''}
             <div class="lab-ranges">${PLANT_TRAITS.filter(t => t.flavor)
                 .map(t => {
@@ -221,21 +220,57 @@ function breedCard() {
     const A = G.animalByUid(sel.a),
         B = G.animalByUid(sel.b);
     const ready = G.breedable(A, B) && !G.breeding(sel.a) && !G.breeding(sel.b);
+    const type = (A || B || {}).type;
+    // 1.230 : le but de la naissance, gardé d'une fois sur l'autre
+    const aims = type ? G.breedAims(type) : [];
+    const aim = aims.includes(state.genetics.aim) ? state.genetics.aim : null;
+    const aimHtml = type
+        ? `<div class="set-sub">Viser un caractère</div><div class="chips-row wrap">${[null, ...aims]
+              .map(k => {
+                  const t = ANIMAL_TRAITS.find(x => x.id === k);
+                  return `<button class="pick-chip${aim === k ? ' on' : ''}" data-act="breedAim" data-k="${k || ''}">${k ? ico(t ? t.icon : ['animal', type]) : ''}${k ? G.aimName(k) : 'Aucun'}</button>`;
+              })
+              .join('')}</div>`
+        : '';
     let preview = '';
     if (ready) {
-        const P = G.crossPreview(A.g, B.g, 'animal', 200);
-        preview = `<div class="lab-odds">${chance('Mieux que les parents', P.better, 'now')}${chance('Comme un parent', P.back)}${chance('Mutation', P.mutation, 'stock')}</div>
+        const P = G.crossPreview(A.g, B.g, 'animal', 200, aim);
+        preview = `<div class="lab-odds">${aim && aim !== 'robe' ? chance(`${G.aimName(aim)} en progrès`, P.aimed, 'ok') : ''}${chance('Mieux que les parents', P.better, 'now')}${chance('Robe originale', P.robe, 'stock')}${chance('Gènes tous stables', P.stable)}</div>
             <div class="lab-ranges">${ANIMAL_TRAITS.filter(t => !t.extra)
                 .map(t => {
                     const [lo, hi] = P.range[t.id];
-                    return `<span class="chip">${ico(t.icon)}${lo === hi ? lo : `${lo} à ${hi}`}</span>`;
+                    return `<span class="chip" title="${t.name}">${ico(t.icon)}${lo === hi ? lo : `${lo} à ${hi}`}</span>`;
                 })
                 .join('')}</div>`;
     }
+    const one = !!A !== !!B;
+    const mate = one && G.bestMate((A || B).uid, aim);
     return `<div class="card lab-card">${head}${running}
         <div class="lab-pair">${parentSlot('a', sel.a, 'animal')}<span class="lab-x">×</span>${parentSlot('b', sel.b, 'animal')}</div>
-        ${preview}
-        ${btn(`Faire naître · ${fmt(G.breedCost())}${ico(['ui', 'coin'])}`, { act: 'startBreed', kind: ready ? 'green' : '', wide: true, disabled: !ready })}</div>`;
+        ${one ? (mate ? btn('Meilleur partenaire', { act: 'bestMate', kind: 'gold', size: 'sm', wide: true, icon: ['ui', 'heart'] }) : `<p class="state-line">Aucun autre adulte disponible pour cette espèce.</p>`) : ''}
+        ${aimHtml}${preview}
+        ${
+            type && G.herdFull(type)
+                ? '<p class="state-line">Plus de place pour le petit : agrandissez l’enclos, ajoutez un pré ou vendez une bête.</p>'
+                : btn(`Faire naître · ${fmt(G.breedCost())}${ico(['ui', 'coin'])}`, {
+                      act: 'startBreed',
+                      kind: ready ? 'green' : '',
+                      wide: true,
+                      disabled: !ready,
+                  })
+        }</div>`;
+}
+// 1.230 : les bêtes dont tous les gènes sont stables, prêtes à devenir une race
+function raceReadyCard() {
+    const list = G.raceReady();
+    if (!list.length) return '';
+    const pg = page('raceReady', list, 6, { foot: true });
+    return `${section('Prêtes à fixer', `<small>${list.length}</small>`)}${pg.top}<div class="list">${pg.items
+        .map(
+            a =>
+                `<button class="row" data-act="open" data-sheet="animal" data-i="${state.animals.indexOf(a)}"><span class="ico">${animalArtOf(a)}</span><span class="row-main"><span>${esc(a.name)}</span><small>${ANIMALS[a.type].name} · gén. ${a.gen}${G.animalGain(a) ? ` · +${G.animalGain(a)} en gènes` : ''}</small></span></button>`,
+        )
+        .join('')}</div>${pg.more}`;
 }
 
 // ---------------- 1.64 : trier une longue liste de créations par espèce ----------------
@@ -353,12 +388,13 @@ function renderLab(el) {
         return;
     }
     const junk = G.plantLabOpen() ? G.junkVarieties().length : 0;
-    // 1.73 : trois onglets : croiser (et les portées), mes variétés, le concours
+    // 1.73 : des onglets : croiser (et les portées), élever (1.230), mes variétés, le concours
     const litters = littersHtml();
     const T = innerTabs(
         'lab',
         [
             ['cross', 'Croiser', null, litters ? 1 : 0],
+            ['breed', 'Élever', null, 0],
             ['vars', 'Variétés', null, 0],
             ['salon', 'Concours', null, 0],
             ...(G.catOpen() ? [['cat', 'Catalogue', null, G.catReady()]] : []),
@@ -372,7 +408,22 @@ function renderLab(el) {
         ['goal', t === 'cross' ? goalCard() : ''],
         ['chef', t === 'cross' ? chefCard() : ''],
         ['cross', t === 'cross' ? crossCard() : ''],
-        ['breed', t === 'cross' ? breedCard() : ''],
+        ['breed', t === 'breed' ? breedCard() : ''],
+        ['raceReady', t === 'breed' ? raceReadyCard() : ''],
+        [
+            'races',
+            t === 'breed' && Object.keys(state.genetics.races).length
+                ? section(`Mes races`, btn('Mes créations', { act: 'races', size: 'sm', icon: ['ui', 'trophy'] }))
+                : '',
+        ],
+        [
+            'breedHint',
+            t === 'breed' && G.breedOpen()
+                ? hint(
+                      'Le caractère visé passe plus souvent aux petits, et gagne parfois un point. Pour fixer une race : au moins trois générations, et des gènes tous identiques par paires. Croisez entre eux les petits d’une même famille pour y arriver.',
+                  )
+                : '',
+        ],
         [
             'h1',
             t === 'vars'
@@ -407,15 +458,36 @@ defineSheet('parentPick', {
     render(o) {
         if (o.kind === 'animal') {
             const other = G.animalByUid((ui.sel.breed || {})[o.slot === 'a' ? 'b' : 'a']);
-            const list = state.animals.filter(a => G.isAdult(a) && !a.sick && !G.breeding(a.uid) && (!other || (a.type === other.type && a !== other)));
-            if (!list.length) return empty('Aucun adulte disponible.');
-            return `<div class="pick-grid animals">${list
-                .sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : G.animalGain(b) - G.animalGain(a)))
-                .map(
-                    a =>
-                        `<button class="pick-cell" data-act="setParent" data-kind="animal" data-slot="${o.slot}" data-id="${a.uid}"><span class="pc-art">${animalArtOf(a)}</span><b>${esc(a.name)}</b><small>${ANIMALS[a.type].name}${a.gen ? ` · gén. ${a.gen}` : ''}${G.animalGain(a) ? ` · +${G.animalGain(a)}` : ''}</small></button>`,
-                )
-                .join('')}</div>`;
+            const all = state.animals.filter(a => G.isAdult(a) && !a.sick && !G.breeding(a.uid) && (!other || (a.type === other.type && a !== other)));
+            if (!all.length) return empty('Aucun adulte disponible.');
+            // 1.230 : une recherche, un tri par espèce et des pages, comme pour les plantes
+            const { f, list, chips } = other
+                ? { f: other.type, list: all, chips: '' }
+                : byBase(
+                      'ppA',
+                      all,
+                      a => a.type,
+                      t => ANIMALS[t].name,
+                  );
+            const q = queryOf('ppA');
+            const found = list
+                .filter(a => matchQ(q, a.name, ANIMALS[a.type].name))
+                .sort((a, b) => ANIMALS[a.type].name.localeCompare(ANIMALS[b.type].name, 'fr') || G.animalGain(b) - G.animalGain(a));
+            const pg = page('ppA:' + f, found, 15, { foot: true });
+            return [
+                ['tools', (all.length > 12 ? searchBox('ppA', 'Chercher une bête ou une espèce') : '') + chips],
+                [
+                    'beasts',
+                    found.length
+                        ? `${pg.top}<div class="pick-grid animals">${pg.items
+                              .map(
+                                  a =>
+                                      `<button class="pick-cell" data-act="setParent" data-kind="animal" data-slot="${o.slot}" data-id="${a.uid}"><span class="pc-art">${animalArtOf(a)}</span><b>${esc(a.name)}</b><small>${ANIMALS[a.type].name}${a.gen ? ` · gén. ${a.gen}` : ''}${G.animalGain(a) ? ` · +${G.animalGain(a)}` : ''}</small></button>`,
+                              )
+                              .join('')}</div>${pg.more}`
+                        : empty('Aucune bête ne correspond à cette recherche.'),
+                ],
+            ];
         }
         const list = G.plantParents();
         const vars = list.filter(p => G.variety(p)),
@@ -526,26 +598,27 @@ defineSheet('variety', {
             `${ico(['ui', 'star'])}Apparence : ${looksText(v.g)}${v.mut ? ' · mutation' : ''}`,
             `${ico(['ui', 'packet'])}${seeds} ${unit}${seeds > 1 ? 's' : ''} · ${ico(['item', v.base])}${stock} en stock · se vend ×${String(Math.round(G.varietyMult(v) * 100) / 100).replace('.', ',')}${varRankChips(v.id)}`,
             ...(G.preferOf(v.base) === v.id
-                ? [`${ico(['ui', 'star'])}Utilisée par défaut à la place de l’espèce${v.fixed && G.seedbankOpen() ? ` (${unit}s rachetées toutes seules)` : ''}`]
+                ? [
+                      `${ico(['ui', 'star'])}Utilisée par défaut à la place de l’espèce${v.fixed && G.seedbankOpen() ? ` (${unit}s rachetées toutes seules)` : ''}`,
+                  ]
                 : []),
-            ...(fieldGenes(v).length ? [`${ico(['ui', 'basket'])}${vk === 'champi' ? 'En galerie' : vk === 'tree' ? 'Au verger' : 'Au champ'} : ${fieldGenes(v).join(', ')}`] : []),
+            ...(fieldGenes(v).length
+                ? [`${ico(['ui', 'basket'])}${vk === 'champi' ? 'En galerie' : vk === 'tree' ? 'Au verger' : 'Au champ'} : ${fieldGenes(v).join(', ')}`]
+                : []),
             ...(G.goalOf() ? [`${ico(['ui', 'search'])}But : ${pct(G.goalScore(v.g))}`] : []),
         ];
         const sowLabel = vk === 'champi' ? 'Ensemencer en galerie' : vk === 'tree' ? 'Planter au verger' : 'Semer';
         const actionsHtml = [
-            seeds || (vk !== 'crop' && v.fixed && G.seedbankOpen()) ? btn(sowLabel, { act: 'sowVariety', data: { id: v.id }, kind: 'green', icon: ['ui', 'packet'] }) : '',
+            seeds || (vk !== 'crop' && v.fixed && G.seedbankOpen())
+                ? btn(sowLabel, { act: 'sowVariety', data: { id: v.id }, kind: 'green', icon: ['ui', 'packet'] })
+                : '',
             !v.fixed && G.crossFree() ? btn('Recroiser avec elle-même', { act: 'selfCross', data: { id: v.id }, icon: ['ui', 'loop'] }) : '',
             (!dBase.island || vk === 'tree' || vk === 'champi') && (seeds || (v.fixed && G.seedbankOpen()))
-                ? btn(
-                      G.preferOf(v.base) === v.id
-                          ? 'Ne plus utiliser par défaut'
-                          : `Par défaut pour ${dBase.name.toLowerCase()}`,
-                      {
-                          act: 'preferVar',
-                          data: { id: v.id },
-                          icon: ['ui', 'star'],
-                      },
-                  )
+                ? btn(G.preferOf(v.base) === v.id ? 'Ne plus utiliser par défaut' : `Par défaut pour ${dBase.name.toLowerCase()}`, {
+                      act: 'preferVar',
+                      data: { id: v.id },
+                      icon: ['ui', 'star'],
+                  })
                 : '',
             G.plantLabOpen() ? btn('Croiser avec…', { act: 'crossWith', data: { id: v.id }, icon: ['ui', 'flowers'] }) : '',
             G.labOpen() && !v.analyzed
@@ -673,7 +746,10 @@ defineSheet('lnNode', {
         const kind = x.t ? (ANIMALS[x.t] ? ANIMALS[x.t].name : '') : ITEMS[x.b] ? ITEMS[x.b].name : '';
         const gen = x.gen ? `génération ${x.gen}` : x.t === 'horse' ? 'd’origine' : 'sauvage';
         const tr = nodeTraits(x);
-        const par = (x.lin || []).filter(Boolean).map(nodeTraits).filter(l => l.length);
+        const par = (x.lin || [])
+            .filter(Boolean)
+            .map(nodeTraits)
+            .filter(l => l.length);
         const pv = (l, id) => {
             const o = l.find(q => q.t.id === id);
             return o ? o.v : 0;
@@ -740,7 +816,18 @@ export function setupLab() {
         preferVar: (el, d) => G.setPrefer(d.id),
         startBreed: el => {
             const s = ui.sel.breed || {};
-            if (G.startBreed(s.a, s.b, el)) ui.sel.breed = {};
+            if (G.startBreed(s.a, s.b, el, state.genetics.aim)) ui.sel.breed = {};
+        },
+        breedAim: (el, d) => (state.genetics.aim = d.k || null),
+        bestMate: () => {
+            const s = ui.sel.breed || {};
+            const slot = G.animalByUid(s.a) ? 'b' : 'a';
+            const m = G.bestMate(slot === 'b' ? s.a : s.b, state.genetics.aim);
+            if (m) s[slot] = m.uid;
+        },
+        races: () => {
+            (ui.sel.filt = ui.sel.filt || {}).creaKind = 'r';
+            openSheet('creations');
         },
         selfCross: (el, d) => {
             if (G.startCross(d.id, d.id, el)) {

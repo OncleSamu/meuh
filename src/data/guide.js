@@ -2658,7 +2658,7 @@ export const GUIDE_PAGES = [
                 h: 'Croiser',
                 b: [
                     'Choisissez deux plantes ; la pollinisation dure environ 10 minutes, en temps réel.',
-                    'Elle donne une portée de jeunes plants (3, 4 avec le laboratoire) : vous en gardez un.',
+                    'Elle donne une portée de jeunes plants (3, 4 avec le laboratoire) : vous en gardez un. Entre deux espèces, chaque jeune plant tient plus de l’une ou de l’autre.',
                     'Chaque gène peut muter (5 %, 9 % avec la ruche de sélection).',
                     'Deux espèces différentes donnent plus souvent des graines stériles.',
                     'La fiche d’une variété ou d’une bête montre sa lignée : sous chaque ancêtre, ses deux meilleurs caractères. Touchez un ancêtre pour voir tous ses caractères, ceux de ses parents, et ce qu’il a gagné sur eux (↑).',
@@ -2701,13 +2701,16 @@ export const GUIDE_PAGES = [
         name: 'L’étable de sélection',
         icon: ['ui', 'nursery'],
         lvl: 43,
-        go: 'machines/lab',
+        go: 'machines/lab#breed',
         intro: 'Choisir ses reproducteurs pour des petits aux traits rares, puis les présenter au Comice et les vendre à la foire.',
         secs: [
             {
                 h: 'L’étable de sélection',
                 b: [
-                    'Associez deux parents : la naissance prend environ 15 minutes, en temps réel.',
+                    'Onglet Élever du labo : associez deux parents, la naissance prend environ 15 minutes, en temps réel. « Meilleur partenaire » trouve le second.',
+                    'Visez un caractère : chaque parent transmet plus souvent sa meilleure version, et le petit gagne parfois un point de plus. Visez la robe pour voir naître plus de couleurs et de motifs.',
+                    'Les mutations y sont plus fréquentes qu’au jardin (15 %, 25 % avec la ruche de sélection). L’auréole et les finitions restent les plus rares.',
+                    'Les bêtes dont tous les gènes sont stables sont listées sous les enclos, prêtes à fixer.',
                     'Les petits héritent de leurs traits : cornes, oreilles, toison, plumage des oiseaux (huppé ou frisé), essaim des abeilles, lait plus riche… et, chez le cheval, la détente et la docilité qui fixent ses plafonds aux écuries.',
                     'Jumeaux dans 15 % des naissances.',
                     'Un enclos d’élevage de base, un de plus avec le laboratoire, un autre avec le conservatoire, un de plus avec le domaine.',

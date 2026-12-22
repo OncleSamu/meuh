@@ -523,7 +523,7 @@ export function setupAnimals() {
         breedWith: (el, d) => {
             ui.sel.breed = { a: d.id };
             closeSheet('animal');
-            go('machines/lab');
+            go('machines/lab#breed');
         },
         fixRace: (el, d) => {
             const input = document.getElementById('race-name');

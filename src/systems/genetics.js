@@ -29,10 +29,13 @@ import {
     SALON_PERIOD,
     FEATURES,
     featuresOf,
+    EXTRA_SPECIES,
     extraBase,
     EXTRA_FX as FX,
     LOOK_WEIGHT,
     FINISH_CHANCE,
+    FINISH_CHANCE_ANIMAL,
+    HALO_CHANCE,
     FINISH_SEASON,
 } from '../data/genetics.js';
 import { RARE } from '../data/commerce.js';
@@ -179,7 +182,10 @@ const pair = (v, d = 1) => [
     [v, d],
 ];
 const clamp5 = v => Math.max(0, Math.min(5, v));
-const baseLooks = plant => (plant ? { size: pair(1), color: pair(0), pattern: pair(0), finish: pair(0), morph: pair(0) } : { size: pair(1), color: pair(0), pattern: pair(0), finish: pair(0) });
+const baseLooks = plant =>
+    plant
+        ? { size: pair(1), color: pair(0), pattern: pair(0), finish: pair(0), morph: pair(0) }
+        : { size: pair(1), color: pair(0), pattern: pair(0), finish: pair(0) };
 
 // le génome sauvage d'une plante : ses saveurs de base, sans surprise
 export function wildPlant(id) {
@@ -220,6 +226,8 @@ export function addFeatures(g, type, vary) {
         if (g.l[k]) continue;
         g.l[k] = pair(0);
         if (vary && Math.random() < 0.3) g.l[k][1] = [1 + Math.floor(Math.random() * (FEATURES[k].list.length - 1)), 0];
+        // le mouton est déjà sans cornes : ses versions cachées sont des cornes
+        if (type === 'sheep' && k === 'horns' && g.l[k][1][0] === 1) g.l[k][1][0] = 2;
     }
     return g;
 }
@@ -271,9 +279,23 @@ export function flavorGain(g, keys = FLAVOR_IDS) {
 // ---------------- croisement ----------------
 const pick = p => p[Math.random() < 0.5 ? 0 : 1].slice();
 
-export function crossGenomes(A, B, rate = GX.mutation) {
+// 1.230 : entre deux espèces, une version l'emporte parfois sur l'autre : les jeunes plants d'une portée ne se ressemblent plus tous
+const mixDominance = p => {
+    if (p[0][0] !== p[1][0] && Math.random() < 0.6) p[Math.random() < 0.5 ? 0 : 1][1] = 0;
+    return p;
+};
+// aim : le caractère visé à l'étable de sélection (un gène de ANIMAL_IDS, ou « robe »)
+const better = p => (p[0][0] === p[1][0] ? pick(p) : p[p[0][0] > p[1][0] ? 0 : 1].slice());
+function newLook(child, k, animal) {
+    const n = (LOOKS[k] || FEATURES[k].list).length;
+    const i = LOOKS[k] ? lookPick(k, n, !animal) : Math.floor(Math.random() * n);
+    // chez les bêtes, une nouvelle robe se voit deux fois sur trois ; sinon elle reste cachée
+    child.l[k][Math.random() < 0.5 ? 0 : 1] = [i, Math.random() < (animal ? 0.67 : 0.5) ? 1 : 0];
+}
+export function crossGenomes(A, B, rate = GX.mutation, aim = null) {
     const t = {},
         l = {};
+    const animal = !A.form;
     for (const k of Object.keys(A.t)) t[k] = [pick(A.t[k]), pick(B.t[k] || A.t[k])];
     for (const k of new Set([...Object.keys(A.l), ...Object.keys(B.l)])) {
         const pa = A.l[k] || (k === 'finish' ? pair(0) : B.l[k]);
@@ -286,17 +308,29 @@ export function crossGenomes(A, B, rate = GX.mutation) {
         halo: (A.halo && Math.random() < 0.5) || (B.halo && Math.random() < 0.5),
     };
     if (A.coat || B.coat) child.coat = crossCoat(A.coat, B.coat);
+    if (!animal && A.form !== B.form) for (const k in t) mixDominance(t[k]);
+    if (aim && t[aim]) {
+        t[aim] = [A, B].map(g => (Math.random() < GX.goalBest ? better(g.t[aim] || A.t[aim]) : pick(g.t[aim] || A.t[aim])));
+        if (Math.random() < GX.goalUp) {
+            const j = t[aim][0][0] <= t[aim][1][0] ? 0 : 1;
+            t[aim][j] = [clamp5(Math.max(t[aim][0][0], t[aim][1][0]) + 1), 1];
+        }
+    } else if (aim === 'robe' && Math.random() < GX.goalRobe) newLook(child, Math.random() < 0.5 ? 'color' : 'pattern', animal);
     let mutated = false;
     if (Math.random() < rate) {
         mutated = true;
-        if (Math.random() < 0.2) child.halo = true;
+        if (Math.random() < HALO_CHANCE[animal ? 'animal' : 'plant']) child.halo = true;
         else if (Math.random() < 0.35) {
             // les finitions sont rares ; sinon une apparence, tirée selon sa rareté
-            const fin = Math.random() < FINISH_CHANCE;
-            const k = fin ? 'finish' : pickRand(Object.keys(child.l).filter(x => x !== 'finish'));
-            const n = (LOOKS[k] || FEATURES[k].list).length;
-            const i = fin ? finishPick() : LOOKS[k] ? lookPick(k, n, !!A.form) : Math.floor(Math.random() * n);
-            child.l[k][Math.random() < 0.5 ? 0 : 1] = [i, Math.random() < 0.5 ? 1 : 0];
+            if (Math.random() < (animal ? FINISH_CHANCE_ANIMAL : FINISH_CHANCE))
+                child.l.finish[Math.random() < 0.5 ? 0 : 1] = [finishPick(), Math.random() < 0.5 ? 1 : 0];
+            // la moitié des autres surprises d'une bête sont une couleur ou un motif
+            else
+                newLook(
+                    child,
+                    animal && Math.random() < 0.5 ? pickRand(['color', 'pattern']) : pickRand(Object.keys(child.l).filter(x => x !== 'finish')),
+                    animal,
+                );
         } else {
             const k = pickRand(Object.keys(t));
             const j = Math.random() < 0.5 ? 0 : 1;
@@ -307,25 +341,38 @@ export function crossGenomes(A, B, rate = GX.mutation) {
 }
 
 const mutationRate = () => (projectDone(GX.hiveProject) ? GX.mutationHive : GX.mutation);
+export const breedMutationRate = () => (projectDone(GX.hiveProject) ? GX.breedMutationHive : GX.breedMutation);
+// une bête dont la robe sort de l'ordinaire : couleur, motif, finition ou auréole
+export const oddRobe = g => {
+    const l = looksOf(g);
+    return !!(l.color || l.pattern || l.finish || l.halo);
+};
 const sameSpecies = (A, B) => A.form === B.form;
 export const sterileChance = (A, B) => (sameSpecies(A, B) ? GX.sterileSame : GX.sterileCross);
 
 // les issues possibles d'un croisement, estimées par tirage : chances et fourchettes de chaque caractère
-export function crossPreview(A, B, kind = 'plant', n = 300) {
+export function crossPreview(A, B, kind = 'plant', n = 300, aim = null) {
     const keys = kind === 'plant' ? PLANT_IDS : ANIMAL_IDS;
     const range = Object.fromEntries(keys.map(k => [k, [9, -1]]));
     let mut = 0,
         back = 0,
-        better = 0;
+        better = 0,
+        stable = 0,
+        robe = 0,
+        aimed = 0;
     const forms = {};
+    const top = aim && aim !== 'robe' ? Math.max(traitOf(A, aim), traitOf(B, aim)) : 0;
     const sig = g => keys.map(k => traitOf(g, k)).join('');
     const sa = sig(A),
         sb = sig(B);
     const goal = g => keys.filter(k => (kind === 'plant' ? FLAVOR_IDS.includes(k) : CORE_ANIMAL.includes(k))).reduce((x, k) => x + traitOf(g, k), 0);
     const best = Math.max(goal(A), goal(B));
     for (let j = 0; j < n; j++) {
-        const { g, mutated } = crossGenomes(A, B, mutationRate());
+        const { g, mutated } = crossGenomes(A, B, kind === 'plant' ? mutationRate() : breedMutationRate(), aim);
         if (mutated) mut++;
+        if (stability(g) === 1) stable++;
+        if (kind !== 'plant' && oddRobe(g)) robe++;
+        if (aim && aim !== 'robe' && traitOf(g, aim) > top) aimed++;
         const s = sig(g);
         if (s === sa || s === sb) back++;
         if (goal(g) > best) better++;
@@ -343,6 +390,9 @@ export function crossPreview(A, B, kind = 'plant', n = 300) {
         back: (back / n) * (1 - sterile),
         better: (better / n) * (1 - sterile),
         hybrid: (1 - back / n) * (1 - sterile),
+        stable: (stable / n) * (1 - sterile),
+        robe: robe / n,
+        aimed: aimed / n,
         range,
         forms: Object.fromEntries(Object.entries(forms).map(([k, v]) => [k, v / n])),
     };
@@ -1203,7 +1253,19 @@ export const animalGain = a => CORE_ANIMAL.reduce((x, k) => x + Math.max(0, anim
 export const breedable = (a, b) => a && b && a !== b && a.type === b.type && isAdult(a) && isAdult(b) && !a.sick && !b.sick;
 export const animalByUid = uid => state.animals.find(a => a.uid === uid);
 
-export function startBreed(ua, ub, at) {
+// 1.230 : ce qu'on peut viser à l'étable : un caractère de l'espèce, ou une nouvelle robe
+export const breedAims = type => [...CORE_ANIMAL, ...extraFor(type).filter(k => (EXTRA_SPECIES[k] || {})[type]), ...(type === 'horse' ? [] : ['robe'])];
+export const aimName = k => (k === 'robe' ? 'Robe' : (ANIMAL_TRAITS.find(t => t.id === k) || { name: k }).name);
+// le meilleur partenaire d'une bête : le plus fort sur le caractère visé, puis sur l'ensemble de ses gènes
+export function bestMate(uid, aim = null) {
+    const a = animalByUid(uid);
+    if (!a) return null;
+    const score = b => (aim === 'robe' ? (oddRobe(b.g) ? 100 : 0) : aim ? animalTrait(b, aim) * 100 : 0) + animalGain(b) * 2 + (b.love || 0) * 0.1;
+    return state.animals.filter(b => breedable(a, b) && !breeding(b.uid)).sort((x, y) => score(y) - score(x))[0] || null;
+}
+export const raceReady = () => state.animals.filter(a => isAdult(a) && canFixRace(a));
+
+export function startBreed(ua, ub, at, aim = null) {
     const G = state.genetics;
     const a = animalByUid(ua),
         b = animalByUid(ub);
@@ -1220,7 +1282,7 @@ export function startBreed(ua, ub, at) {
         return false;
     }
     spend(cost);
-    G.breeds.push({ a: ua, b: ub, type: a.type, until: now() + GX.breedTime * 1000 });
+    G.breeds.push({ a: ua, b: ub, type: a.type, until: now() + GX.breedTime * 1000, ...(aim && breedAims(a.type).includes(aim) ? { aim } : {}) });
     sfx(a.type);
     burst(at, 'sparkle', 10);
     float(at, [`-${fmt(cost)}`, ['ui', 'coin']], 'bad', -14);
@@ -1265,14 +1327,15 @@ export function breedTick() {
         if (!a || !b) continue;
         const n = Math.random() < GX.twins + animalFertile(a, b) ? 2 : 1;
         const born = [];
-        for (let j = 0; j < n && !herdFull(c.type); j++) born.push(birth(a, b, c.type));
+        for (let j = 0; j < n && !herdFull(c.type); j++) born.push(birth(a, b, c.type, c.aim));
         if (!born.length) continue;
         const [baby] = born;
+        const up = c.aim && c.aim !== 'robe' && animalTrait(baby, c.aim) > Math.max(animalTrait(a, c.aim), animalTrait(b, c.aim));
         const e = c.type === 'chicken' || c.type === 'cow' || c.type === 'goat' ? 'e' : '';
         toast(
             born.length > 1
                 ? `Des jumeaux ! ${baby.name} et ${born[1].name} sont nés à l’étable de sélection`
-                : `${baby.name} est né${e} à l’étable de sélection${baby.mut ? ' : une mutation !' : ''}`,
+                : `${baby.name} est né${e} à l’étable de sélection${up ? ` : ${aimName(c.aim).toLowerCase()} en progrès !` : baby.mut ? ' : une mutation !' : ''}`,
             ['animal', c.type],
         );
         sfx(c.type);
@@ -1280,9 +1343,9 @@ export function breedTick() {
     }
     return ch;
 }
-function birth(a, b, type) {
+function birth(a, b, type, aim = null) {
     const G = state.genetics;
-    const { g, mutated } = crossGenomes(a.g, b.g, mutationRate());
+    const { g, mutated } = crossGenomes(a.g, b.g, breedMutationRate(), aim);
     const baby = newAnimal(type);
     baby.uid = 'a' + G.next++;
     baby.g = g;
