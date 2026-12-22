@@ -3,6 +3,7 @@
 // Animaux : cadre 80 × 80, ombre vers y = 72, tournés vers la droite. Objets : cadre 64 × 64.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, animals, items, leaf, ui } from '../kit.js';
 import { eye } from '../animals.js';
+import { N } from '../animaux/outils.js';
 
 const O = '#3a2618';
 const at = (x, y, s, inner, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">${inner}</g>`;
@@ -84,13 +85,10 @@ animals.coconutCrab = () => {
         // deux yeux au bout de leurs tiges
         L('M34.5 47 L33 41 M45.5 47 L47 41', 4, O) +
         L('M34.5 47 L33 41 M45.5 47 L47 41', 1.6, CRL) +
-        C(33, 41, 4, '#fffaf0', 1.8) +
-        C(47, 41, 4, '#fffaf0', 1.8) +
-        eye(33.6, 41.2) +
-        eye(47.6, 41.2) +
+        N(C(33, 41, 4, '#fffaf0', 1.8) + C(47, 41, 4, '#fffaf0', 1.8) + eye(33.6, 41.2) + eye(47.6, 41.2)) +
         FE(30, 54, 2.6, 1.5, '#ff8f78', 0.8) +
         FE(50, 54, 2.6, 1.5, '#ff8f78', 0.8) +
-        L('M36 54.5 Q40 58.5 44 54.5', 1.7, O) +
+        N(L('M36 54.5 Q40 58.5 44 54.5', 1.7, O)) +
         HL(33, 27, 4, 1.8, -28, 0.4)
     );
 };
@@ -120,9 +118,7 @@ animals.pearlOyster = () =>
     P('M10 48 Q24 55 40 55 Q56 55 70 48 Q70 68 40 69 Q10 68 10 48Z', '#b9a8cf', 2.4) +
     F('M13 58 Q22 67 40 67 Q58 67 67 58 Q62 67.4 40 67.6 Q18 67.4 13 58Z', '#7c6b94', 0.55) +
     L('M17 54.6 Q18 60 23 64 M63 54.6 Q62 60 57 64', 1.4, '#8a78a4') +
-    eye(32, 59.4) +
-    eye(48, 59.4) +
-    L('M36.6 60.8 Q40 64 43.4 60.8', 1.7, O) +
+    N(eye(32, 59.4) + eye(48, 59.4) + L('M36.6 60.8 Q40 64 43.4 60.8', 1.7, O)) +
     FE(27.6, 62, 2.3, 1.3, '#f593aa', 0.9) +
     FE(52.4, 62, 2.3, 1.3, '#f593aa', 0.9);
 

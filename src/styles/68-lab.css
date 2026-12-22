@@ -21,6 +21,22 @@
     inset: 0;
     pointer-events: none;
 }
+/* un motif fonce un pelage clair et éclaircit un pelage sombre ; le contour d'encre reste net dans les deux cas */
+.gl {
+    --gk: 74, 46, 28;
+    --gb: multiply;
+    --gc1: rgba(240, 130, 50, 0.85);
+    --gc2: rgba(74, 46, 28, 0.72);
+}
+.gl-d {
+    --gk: 150, 142, 128;
+    --gb: color-dodge;
+    --gc1: rgba(135, 80, 30, 0.85);
+    --gc2: rgba(140, 134, 122, 0.85);
+}
+.gl-d :is(.gp-10, .gp-11, .gp-15) {
+    opacity: 0.62;
+}
 .gp {
     position: absolute;
     inset: 0;
@@ -31,19 +47,31 @@
     mask-repeat: no-repeat;
 }
 .gp-1 {
-    background: radial-gradient(circle at 30% 35%, rgba(58, 38, 24, 0.42) 0 9%, transparent 10%),
-        radial-gradient(circle at 68% 58%, rgba(58, 38, 24, 0.42) 0 11%, transparent 12%),
-        radial-gradient(circle at 42% 74%, rgba(58, 38, 24, 0.42) 0 7%, transparent 8%),
-        radial-gradient(circle at 74% 26%, rgba(58, 38, 24, 0.42) 0 6%, transparent 7%);
+    background: radial-gradient(circle at 26% 44%, rgba(var(--gk), 0.62) 0 10%, transparent 11%),
+        radial-gradient(circle at 50% 62%, rgba(var(--gk), 0.62) 0 9%, transparent 10%),
+        radial-gradient(circle at 74% 34%, rgba(var(--gk), 0.62) 0 7%, transparent 8%),
+        radial-gradient(circle at 42% 34%, rgba(var(--gk), 0.62) 0 6%, transparent 7%),
+        radial-gradient(circle at 24% 72%, rgba(var(--gk), 0.62) 0 6%, transparent 7%),
+        radial-gradient(circle at 70% 72%, rgba(var(--gk), 0.62) 0 7%, transparent 8%);
+    mix-blend-mode: var(--gb);
 }
 .gp-2 {
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 22%, transparent 26%) 0 0 / 20% 20%;
+    background: radial-gradient(circle, #fff 0 20%, rgba(110, 72, 44, 0.75) 24% 29%, transparent 33%) 0 0 / 20% 20%;
 }
 .gp-3 {
-    background: repeating-linear-gradient(60deg, rgba(58, 38, 24, 0.3) 0 5%, transparent 5% 13%);
+    background: repeating-linear-gradient(60deg, rgba(var(--gk), 0.5) 0 5%, transparent 5% 13%);
+    mix-blend-mode: var(--gb);
 }
 .gp-4 {
-    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.8) 46%, transparent 62%) 0 0 / 220% 100%;
+    background: linear-gradient(
+            115deg,
+            transparent 26%,
+            rgba(255, 150, 200, 0.5) 36%,
+            rgba(255, 240, 150, 0.5) 46%,
+            rgba(130, 215, 255, 0.55) 56%,
+            transparent 66%
+        )
+        0 0 / 220% 100%;
     animation: shimmer 3s ease-in-out infinite;
 }
 @keyframes shimmer {
@@ -557,14 +585,24 @@ html.calm .gp-4 {
 .gp-c9 {
     background: linear-gradient(
             115deg,
-            rgba(255, 255, 255, 0) 20%,
-            rgba(255, 255, 255, 0.85) 38%,
-            rgba(255, 255, 255, 0) 52%,
-            rgba(200, 215, 235, 0.55) 70%,
-            rgba(255, 255, 255, 0) 90%
+            transparent 12%,
+            rgba(105, 122, 150, 0.85) 26%,
+            transparent 40%,
+            rgba(115, 132, 160, 0.75) 58%,
+            transparent 74%,
+            rgba(105, 122, 150, 0.7) 90%
         )
         0 0 / 220% 100%;
+    mix-blend-mode: multiply;
     animation: shimmer 3.4s ease-in-out infinite;
+}
+.gp-c7 {
+    background: rgba(255, 150, 190, 0.55);
+    mix-blend-mode: multiply;
+}
+.gp-c15 {
+    background: rgba(196, 160, 255, 0.5);
+    mix-blend-mode: multiply;
 }
 .gp-c10 {
     background: linear-gradient(160deg, rgba(255, 200, 120, 0.55), rgba(150, 70, 20, 0.25) 55%, rgba(255, 190, 110, 0.5));
@@ -573,30 +611,34 @@ html.calm .gp-4 {
     background: linear-gradient(180deg, rgba(255, 110, 150, 0) 15%, rgba(255, 90, 160, 0.55) 55%, rgba(90, 60, 210, 0.7));
 }
 .gp-5 {
-    background: conic-gradient(rgba(58, 38, 24, 0.34) 25%, transparent 0 50%, rgba(58, 38, 24, 0.34) 0 75%, transparent 0) 0 0 / 20% 20%;
+    background: conic-gradient(rgba(var(--gk), 0.5) 25%, transparent 0 50%, rgba(var(--gk), 0.5) 0 75%, transparent 0) 0 0 / 20% 20%;
+    mix-blend-mode: var(--gb);
 }
 .gp-6 {
     background: repeating-linear-gradient(
         72deg,
-        rgba(40, 26, 18, 0.55) 0 3%,
+        rgba(var(--gk), 0.72) 0 3%,
         transparent 3% 8%,
-        rgba(40, 26, 18, 0.4) 8% 9.5%,
+        rgba(var(--gk), 0.55) 8% 9.5%,
         transparent 9.5% 17%,
-        rgba(40, 26, 18, 0.5) 17% 21%,
+        rgba(var(--gk), 0.66) 17% 21%,
         transparent 21% 29%
     );
+    mix-blend-mode: var(--gb);
 }
 .gp-7 {
     background:
-        radial-gradient(circle, rgba(58, 38, 24, 0.55) 0 11%, transparent 14%) 0 0 / 9% 9%,
-        radial-gradient(circle, rgba(58, 38, 24, 0.4) 0 9%, transparent 12%) 4.5% 4.5% / 9% 9%;
+        radial-gradient(circle, rgba(var(--gk), 0.8) 0 15%, transparent 19%) 0 0 / 11% 11%,
+        radial-gradient(circle, rgba(var(--gk), 0.6) 0 12%, transparent 16%) 5.5% 5.5% / 11% 11%;
+    mix-blend-mode: var(--gb);
 }
 .gp-8 {
-    background: radial-gradient(ellipse 28% 18% at 25% 30%, rgba(58, 38, 24, 0.42), transparent 70%),
-        radial-gradient(ellipse 22% 30% at 62% 55%, rgba(255, 255, 255, 0.55), transparent 70%),
-        radial-gradient(ellipse 30% 16% at 70% 22%, rgba(58, 38, 24, 0.35), transparent 70%),
-        radial-gradient(ellipse 24% 20% at 35% 75%, rgba(255, 255, 255, 0.5), transparent 70%),
-        radial-gradient(ellipse 20% 26% at 85% 70%, rgba(58, 38, 24, 0.38), transparent 70%);
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M4 20 C14 14 18 28 30 22 S44 10 60 20 M6 40 C16 32 24 46 34 38 S50 34 60 42 M18 6 C22 14 14 24 22 32 S24 50 18 60 M46 4 C40 14 50 24 44 34 S50 52 44 60' fill='none' stroke='%237a6a78' stroke-opacity='.75' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")
+            0 0 / 100% 100%,
+        radial-gradient(ellipse 30% 16% at 28% 44%, rgba(var(--gk), 0.3), transparent 75%),
+        radial-gradient(ellipse 26% 18% at 70% 62%, rgba(var(--gk), 0.3), transparent 75%);
+    mix-blend-mode: var(--gb);
 }
 .gp-f1 {
     background: radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.95) 0 3%, transparent 4%),
@@ -659,61 +701,58 @@ html.calm .gp-4 {
     background: linear-gradient(180deg, rgba(255, 195, 90, 0.45) 0%, rgba(255, 95, 145, 0.48) 52%, rgba(92, 54, 185, 0.62) 100%);
 }
 .gp-c18 {
-    background: linear-gradient(
-            120deg,
-            rgba(255, 195, 235, 0.45) 0%,
-            rgba(185, 245, 255, 0.48) 33%,
-            rgba(255, 248, 195, 0.48) 66%,
-            rgba(215, 200, 255, 0.48) 100%
-        )
+    background: linear-gradient(120deg, rgba(255, 160, 215, 0.6) 0%, rgba(140, 225, 250, 0.6) 33%, rgba(255, 232, 140, 0.55) 66%, rgba(185, 165, 255, 0.6) 100%)
         0 0 / 200% 100%;
     animation: shimmer 4s ease-in-out infinite;
 }
 /* motifs 9..16 : tigrée, écailles, spirales, bicolore, cœurs, flocons, nervures, calico */
 .gp-9 {
-    background: repeating-linear-gradient(
-            -55deg,
-            rgba(46, 26, 14, 0.5) 0 4%,
-            transparent 4% 11%,
-            rgba(46, 26, 14, 0.34) 11% 13.5%,
-            transparent 13.5% 22%
-        ),
-        repeating-linear-gradient(-40deg, transparent 0 14%, rgba(46, 26, 14, 0.25) 14% 17%, transparent 17% 31%);
+    background: repeating-linear-gradient(-55deg, rgba(var(--gk), 0.7) 0 4%, transparent 4% 11%, rgba(var(--gk), 0.5) 11% 13.5%, transparent 13.5% 22%);
+    mix-blend-mode: var(--gb);
 }
 .gp-10 {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14' viewBox='0 0 16 14'%3E%3Cpath d='M0 7 A8 7 0 0 0 16 7 M-8 14 A8 7 0 0 0 8 14 M8 14 A8 7 0 0 0 24 14' fill='none' stroke='%233a2618' stroke-opacity='.42' stroke-width='1.5'/%3E%3C/svg%3E")
-        0 0 / 26% 22%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14' viewBox='0 0 16 14'%3E%3Cpath d='M0 7 A8 7 0 0 0 16 7 M-8 14 A8 7 0 0 0 8 14 M8 14 A8 7 0 0 0 24 14 M-8 0 A8 7 0 0 0 8 0 M8 0 A8 7 0 0 0 24 0' fill='none' stroke='%23a08872' stroke-width='1.8'/%3E%3C/svg%3E")
+        0 0 / 20% 17.5%;
+    mix-blend-mode: var(--gb);
 }
 .gp-11 {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M11 11 m-1.5 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a5.5 5.5 0 1 1 11 0' fill='none' stroke='%233a2618' stroke-opacity='.42' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
-        0 0 / 34% 34%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M11 11 m-1.5 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a5.5 5.5 0 1 1 11 0' fill='none' stroke='%23a08872' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+        0 0 / 30% 30%;
+    mix-blend-mode: var(--gb);
 }
 .gp-12 {
-    background: linear-gradient(108deg, rgba(255, 252, 240, 0.52) 0 49.5%, rgba(46, 30, 20, 0.42) 50.5% 100%);
+    background: linear-gradient(108deg, transparent 0 49.5%, rgba(var(--gk), 0.62) 50.5% 100%);
+    mix-blend-mode: var(--gb);
 }
 .gp-13 {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 15.5 C6 12.2 4 9.8 4 7.4 A3 3 0 0 1 10 6.5 A3 3 0 0 1 16 7.4 C16 9.8 14 12.2 10 15.5Z' fill='%23ff5c8a' fill-opacity='.68'/%3E%3C/svg%3E")
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M10 15.5 C6 12.2 4 9.8 4 7.4 A3 3 0 0 1 10 6.5 A3 3 0 0 1 16 7.4 C16 9.8 14 12.2 10 15.5Z' fill='%23ff5c8a' stroke='%23fff' stroke-width='1.1'/%3E%3C/svg%3E")
         0 0 / 28% 28%;
 }
 .gp-14 {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg stroke='%23ffffff' stroke-opacity='.88' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M11 4 L11 18 M4 11 L18 11 M6 6 L16 16 M16 6 L6 16'/%3E%3C/g%3E%3C/svg%3E")
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg stroke='%235f9fc9' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M11 4 L11 18 M4 11 L18 11 M6 6 L16 16 M16 6 L6 16'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M11 4 L11 18 M4 11 L18 11 M6 6 L16 16 M16 6 L6 16'/%3E%3C/g%3E%3C/svg%3E")
         0 0 / 30% 30%;
 }
 .gp-15 {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16' viewBox='0 0 20 16'%3E%3Cpath d='M10 0 L10 16 M10 5 L2 1 M10 5 L18 1 M10 12 L2 8 M10 12 L18 8' fill='none' stroke='%23fff6c2' stroke-opacity='.65' stroke-width='1.3'/%3E%3C/svg%3E")
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16' viewBox='0 0 20 16'%3E%3Cpath d='M10 0 L10 16 M10 5 L2 1 M10 5 L18 1 M10 12 L2 8 M10 12 L18 8' fill='none' stroke='%23b99a5c' stroke-width='1.5'/%3E%3C/svg%3E")
         0 0 / 32% 26%;
+    mix-blend-mode: var(--gb);
 }
 .gp-16 {
-    background: radial-gradient(ellipse 30% 24% at 24% 28%, rgba(232, 118, 42, 0.62) 55%, transparent 72%),
-        radial-gradient(ellipse 28% 22% at 72% 32%, rgba(44, 28, 20, 0.58) 55%, transparent 72%),
-        radial-gradient(ellipse 32% 24% at 54% 72%, rgba(255, 250, 240, 0.66) 55%, transparent 72%),
-        radial-gradient(ellipse 24% 20% at 22% 76%, rgba(44, 28, 20, 0.5) 55%, transparent 72%),
-        radial-gradient(ellipse 24% 22% at 82% 74%, rgba(232, 118, 42, 0.55) 55%, transparent 72%);
+    background: radial-gradient(ellipse 22% 17% at 24% 42%, var(--gc1) 80%, transparent 88%),
+        radial-gradient(ellipse 18% 15% at 70% 28%, var(--gc2) 80%, transparent 88%),
+        radial-gradient(ellipse 17% 13% at 52% 66%, var(--gc1) 80%, transparent 88%),
+        radial-gradient(ellipse 15% 13% at 24% 74%, var(--gc2) 80%, transparent 88%),
+        radial-gradient(ellipse 13% 12% at 46% 40%, var(--gc2) 80%, transparent 88%),
+        radial-gradient(ellipse 15% 14% at 80% 66%, var(--gc1) 80%, transparent 88%);
+    mix-blend-mode: var(--gb);
 }
 /* finitions 6..13 : bioluminescente, cristalline, kintsugi, rosée, nacrée, étoilée, automnale, solaire */
 .gp-f6 {
     background: radial-gradient(circle at 30% 35%, rgba(120, 255, 220, 0.52), transparent 55%),
         radial-gradient(circle at 72% 62%, rgba(72, 235, 205, 0.45), transparent 55%);
+}
+.gp-c18 {
+    mix-blend-mode: multiply;
 }
 .gp-f7 {
     background: conic-gradient(
@@ -749,16 +788,15 @@ html.calm .gp-4 {
     animation: shimmer 3.6s ease-in-out infinite;
 }
 .gp-f11 {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M16 20 L34 15 L48 28 L38 46 L20 42Z' fill='none' stroke='%23ffe680' stroke-opacity='.55' stroke-width='1'/%3E%3Cg fill='%23fff8d0'%3E%3Ccircle cx='16' cy='20' r='2.2'/%3E%3Ccircle cx='34' cy='15' r='2.6'/%3E%3Ccircle cx='48' cy='28' r='2.1'/%3E%3Ccircle cx='38' cy='46' r='2.4'/%3E%3Ccircle cx='20' cy='42' r='1.8'/%3E%3Ccircle cx='50' cy='50' r='1.4'/%3E%3C/g%3E%3C/svg%3E")
-        0 0 / 100% 100%,
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M16 20 L34 15 L48 28 L38 46 L20 42Z' fill='none' stroke='%23ffe680' stroke-opacity='.55' stroke-width='1'/%3E%3Cg fill='%23fff8d0'%3E%3Ccircle cx='16' cy='20' r='2.2'/%3E%3Ccircle cx='34' cy='15' r='2.6'/%3E%3Ccircle cx='48' cy='28' r='2.1'/%3E%3Ccircle cx='38' cy='46' r='2.4'/%3E%3Ccircle cx='20' cy='42' r='1.8'/%3E%3Ccircle cx='50' cy='50' r='1.4'/%3E%3C/g%3E%3C/svg%3E")
+            0 0 / 100% 100%,
         linear-gradient(160deg, rgba(30, 38, 95, 0.34), rgba(75, 42, 125, 0.22));
 }
 .gp-f12 {
     background: radial-gradient(ellipse 14% 9% at 24% 26%, #d95b26 55%, transparent 72%),
-        radial-gradient(ellipse 13% 8% at 68% 22%, #f0a828 55%, transparent 72%),
-        radial-gradient(ellipse 14% 9% at 76% 58%, #b8381c 55%, transparent 72%),
-        radial-gradient(ellipse 12% 8% at 32% 68%, #e88224 55%, transparent 72%),
-        radial-gradient(ellipse 12% 8% at 54% 46%, #ffd23f 50%, transparent 70%);
+        radial-gradient(ellipse 13% 8% at 68% 22%, #f0a828 55%, transparent 72%), radial-gradient(ellipse 14% 9% at 76% 58%, #b8381c 55%, transparent 72%),
+        radial-gradient(ellipse 12% 8% at 32% 68%, #e88224 55%, transparent 72%), radial-gradient(ellipse 12% 8% at 54% 46%, #ffd23f 50%, transparent 70%);
 }
 .gp-f13 {
     background: radial-gradient(circle at 50% 35%, rgba(255, 240, 150, 0.55), rgba(255, 145, 35, 0.25) 60%, transparent 88%);

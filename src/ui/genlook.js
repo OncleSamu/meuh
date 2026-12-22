@@ -21,22 +21,22 @@ const COLOR = [
     'sepia(.9) saturate(5) hue-rotate(-45deg) brightness(.95)',
     'sepia(.9) saturate(3.2) hue-rotate(5deg) brightness(1.12)',
     'sepia(.9) saturate(3) hue-rotate(225deg) brightness(.9)',
-    'grayscale(1) brightness(1.45) contrast(.9)',
+    'grayscale(1) brightness(1.62) contrast(.92)',
     'grayscale(.4) brightness(.55) contrast(1.2)',
     'sepia(.9) saturate(3) hue-rotate(165deg) brightness(.95)',
-    'sepia(.8) saturate(3) hue-rotate(290deg) brightness(1.2)', // rose
+    'sepia(.8) saturate(3) hue-rotate(290deg) brightness(1.06)', // rose
     'sepia(.9) saturate(5.5) hue-rotate(-18deg) brightness(1.1)', // orange vif
-    'grayscale(1) brightness(1.25) contrast(1.15)', // argentée
+    'grayscale(1) brightness(1.4) contrast(.96)', // argentée
     'sepia(1) saturate(3.2) hue-rotate(-28deg) brightness(.92) contrast(1.05)', // cuivrée
     'sepia(.6) saturate(2) hue-rotate(200deg) brightness(1.05)', // dégradée
     // 1.154 : 7 nouvelles teintes mutantes
     'sepia(.95) saturate(3.4) hue-rotate(85deg) brightness(.88) contrast(1.08)', // émeraude
     'sepia(.9) saturate(3.8) hue-rotate(138deg) brightness(1.05)', // turquoise
     'sepia(1) saturate(4.2) hue-rotate(-5deg) brightness(1.05)', // ambre
-    'sepia(.7) saturate(2.2) hue-rotate(235deg) brightness(1.22)', // lavande
-    'grayscale(.7) brightness(.44) contrast(1.38)', // obsidienne
+    'sepia(.7) saturate(2.2) hue-rotate(235deg) brightness(1.06)', // lavande
+    'grayscale(.7) brightness(.47) contrast(.9)', // obsidienne
     'sepia(.75) saturate(3.2) hue-rotate(-22deg) brightness(1.04)', // crépuscule
-    'grayscale(.65) brightness(1.32) contrast(.96)', // opale
+    'grayscale(.3) brightness(1.12) contrast(.97)', // opale
 ];
 // finitions : un filtre léger et/ou un calque découpé à la forme du dessin
 const FINISH_FILTER = [
@@ -93,11 +93,13 @@ const MORPH_BONSAI =
     '<ellipse cx="32" cy="46.5" rx="14" ry="2.2" fill="#5aa13e" opacity=".85"/>' +
     '</svg>';
 const masks = new Map();
+// l'ombre au sol ne prend ni motif ni finition
+const GROUND = /<ellipse [^>]*fill="#000" opacity="0\.18"[^>]*\/>/g;
 const maskOf = svg => {
     let m = masks.get(svg);
     if (!m) {
         // guillemets simples : la valeur vit dans un attribut style="…"
-        m = `url('data:image/svg+xml;utf8,${encodeURIComponent(svg).replace(/'/g, '%27')}')`;
+        m = `url('data:image/svg+xml;utf8,${encodeURIComponent(svg.replace(GROUND, '')).replace(/'/g, '%27')}')`;
         if (masks.size > 400) masks.clear();
         masks.set(svg, m);
     }
@@ -113,6 +115,14 @@ const netOf = (svg, re) => {
     const parts = svg.match(re);
     return parts ? svg.slice(0, svg.indexOf('>') + 1).replace('class="spr', 'class="gl-net spr') + parts.join('') + '</svg>' : '';
 };
+
+// les plantes au fruit foncé : leurs motifs se dessinent en clair (pour les bêtes, le dessin le dit : classe « sombre »)
+const DARK_PLANTS = new Set(
+    'blackcurrant elderberry aronia birdCherry blackberry carob eggplant trompette fig passionFruit plum juniper redBean avocado reishi date cherry chestnut grape blueberry cembro shiitake morille coconut cassava pomegranate buckwheat lingonberry taro peppercorn'.split(
+        ' ',
+    ),
+);
+const isDark = (svg, g) => (g.form ? DARK_PLANTS.has(g.form) : /^<svg class="[^"]*\bsombre\b/.test(svg));
 
 // vrai si un génome modifie visuellement le dessin (taille, teinte, motif, finition, auréole ou morphologie)
 export function genHasLook(g) {
@@ -154,7 +164,7 @@ export function genWrap(svg, g, cls = '') {
         return `<i class="gp ${c}" style="${maskStyle}"></i>`;
     };
     let over = '';
-    if (l.color >= 9) over += ov(`gp-c${l.color}`);
+    if (l.color >= 9 || l.color === 7) over += ov(`gp-c${l.color}`);
     if (l.pattern) over += ov(`gp-${l.pattern}`);
     if (l.finish && l.finish !== 3) over += ov(`gp-f${l.finish}`);
     if (over) over += netOf(svg, NET);
@@ -171,6 +181,7 @@ export function genWrap(svg, g, cls = '') {
     const pre = morph === 2 ? `<div class="morph-twin">${svg}</div>` : '';
     const post = morph === 6 ? MORPH_BONSAI : '';
     const big = bigFruit ? `<div class="bigpart">${svg}</div>` : '';
+    if (over && isDark(svg, g)) cls += ' gl-d';
     const look = filter ? `filter:${filter}` : '';
     const gaze = l.color ? netOf(svg, EYES) : '';
     if (gaze) return `<span class="gl ${cls}" style="--gsx:${sx};--gsy:${sy}"><span class="gl-in" style="${look}">${svg}${over}</span>${gaze}</span>`;
