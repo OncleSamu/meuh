@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.228",
+  "title": "Les chevaux redessinés en piste",
+  "date": "22 décembre 2026",
+  "items": [
+   "Les chevaux du galop, du saut et du raid d’endurance prennent le nouveau dessin du Haras.",
+   "Les marques du cheval et ses gènes de crinière et de queue se voient aussi pendant l’épreuve."
+  ]
+ },
+ {
   "v": "1.227",
   "title": "Haras : le choix du cheval lisible la nuit",
   "date": "22 décembre 2026",

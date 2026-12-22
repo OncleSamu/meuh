@@ -21,10 +21,13 @@ let ROBE = {};
 const robeOf = a => {
     const c = G.coatOf(a && a.g);
     const r = c && ROBES[c.robe];
-    if (!r) return {};
+    // les gènes visibles et les marques se voient aussi en piste
+    const [coat, tail, mane] = a && a.g ? G.featureLooks(a.g, 'horse') : [];
+    const genes = { coat, tail, mane };
+    if (!r) return { genes };
     // 1.24.5 : la couleur fantaisiste des gènes se voit aussi pendant le jeu
     const t = x => tintHex(x, a.g);
-    return { K: t(r.K), M: t(c.marks.includes('lave') ? '#f0d9a0' : r.M), G: t(r.G) };
+    return { ...r, K: t(r.K), M: t(c.marks.includes('lave') ? '#f0d9a0' : r.M), G: t(r.G), marks: c.marks, genes };
 };
 
 // ---------------- les morceaux de dessin ----------------

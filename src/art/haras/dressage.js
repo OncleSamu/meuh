@@ -1,15 +1,10 @@
 // Les dessins du dressage et du raid d'endurance (1.23.3) : manège vu de dessus, figures, allures, terrains, cheval d'endurance.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, svg } from '../kit.js';
+import { rideOf } from '../animaux/cheval.js';
 import { POSES as GPOSES } from './minijeux.js';
 
 const MN = '#3a2618',
     KB = '#a8693a';
-const eyeS = (x, y) => FC(x, y, 1.9, MN) + FC(x + 0.7, y - 0.7, 0.7, '#fff');
-const leg = (p, c = '#8b5a2b') => {
-    const d = `M${p[0]} ${p[1]} L${p[2]} ${p[3]} L${p[4]} ${p[5]}`;
-    return L(d, 5.4) + L(d, 2.4, c) + FC(p[4], p[5], 2.2, MN);
-};
-
 // ---------- le cheval de profil, au pas et au trot, avec la selle d'endurance ----------
 const POSES = {
     walkA: [
@@ -37,50 +32,39 @@ const POSES = {
         [54, 50, 55, 62, 55, 71],
     ],
 };
-export const endurancePose = (pose, { K = KB, M = MN, G = '#8b5a2b', bottle = true, rider = '#2f9e8f' } = {}) => {
-    const lg = POSES[pose] || GPOSES[pose]; // 1.24.3 : le galop du raid garde la tenue d'endurance
-    return (
-        SHADOW(36, 75, 26, 3) +
-        leg(lg[0], G) +
-        leg(lg[1], G) +
-        P('M15 34 Q4 38 6 62 Q10 52 16 44Z', M, 2) +
-        P('M13 37 Q13 30 21 30 L47 30 Q57 30 58 38 Q58 53 48 54 L24 54 Q13 53 13 37Z', K, 2.4) +
-        leg(lg[2], G) +
-        leg(lg[3], G) +
-        P('M45 36 L53 10 Q57 5 62 8 L66 20 L58 42Z', K, 2.4) +
-        P('M58 8 Q64 2 69 7 L77 19 Q79 25 74 26 L68 24 L61 17Z', K, 2.4) +
-        P('M60 7 L59 0 L64 5Z', K, 2) +
-        P('M53 9 Q44 20 46 38 L52 35 Q52 22 59 10Z', M, 2) +
-        eyeS(66, 11) +
-        FE(75.5, 22.5, 1.3, 1, MN, 0.9) +
-        HL(24, 38, 8, 3, -10, 0.45) +
-        // tapis vert, selle d'endurance et sacoche, avec la gourde
-        P('M23 30 Q35 26 47 30 L47 50 Q35 54 23 50Z', '#e8d6aa', 2.2) +
-        L('M24 46 Q35 50 46 46', 2, '#2f9e8f') +
-        P('M27 27 Q31 23 35 27 Q40 23 45 27 L44 33 Q35 37 27 33Z', '#6b3416', 2.2) +
-        P('M29 32 L44 32 L42 48 Q35 50 30 48Z', '#8e4a22', 2.2) +
-        (bottle ? R(17, 30, 7, 14, 3, '#6ba3d6', 1.8) + R(18.5, 27, 4, 4, 1, '#fff', 1.4) : '') +
-        L('M62 9 L69 19 M60 12 L64 20', 2, '#8e2f1f') +
-        E(73, 20.5, 4.2, 3.4, 'none', -22, 2.2) +
-        C(63, 11, 1.6, '#ffd23f', 1.1) +
-        L('M76 24 Q64 30 50 27', 1.7, '#8e2f1f') +
-        // cavalier assis droit, casque et gilet
-        L('M36 27 L40 38', 6.4) +
-        L('M36 27 L40 38', 3.6, '#fff') +
-        L('M40 38 L38 47', 6.6) +
-        L('M40 38 L38 47', 4, '#2b2b35') +
-        E(39.4, 48.2, 4, 2.1, '#2b2b35', -8, 1.6) +
-        P('M31 28 Q31 14 38 12 Q44 12 44 20 Q43 28 38 31 Q33 32 31 28Z', rider, 2.2) +
-        HL(36, 17, 3, 1.4, -30, 0.5) +
-        L('M42 19 L53 24', 6, MN) +
-        L('M42 19 L53 24', 3.6, rider) +
-        C(54.4, 24.8, 2.6, '#fff', 1.6) +
-        C(39, 7, 4.6, '#f2c9a0', 1.8) +
-        FC(40.8, 8, 0.9, MN) +
-        P('M34.4 7 Q35 0.4 42 1.6 Q45 3.6 44 7 L34.4 7Z', '#fff', 1.9) +
-        L('M34.6 4.6 Q39 2.6 44 5', 1.4, rider)
+export const endurancePose = (pose, { K = KB, M = MN, G = '#8b5a2b', bottle = true, rider = '#2f9e8f', ...robe } = {}) =>
+    // le galop du raid garde la tenue d'endurance
+    rideOf(
+        POSES[pose] || GPOSES[pose],
+        { K, M, G, ...robe },
+        {
+            fast: !POSES[pose],
+            // tapis clair, selle d'endurance et gourde
+            pack:
+                P('M18.6 32 Q31 35.4 42.6 31 L42.4 48 Q31 52 19.4 49Z', '#e8d6aa', 2.2) +
+                L('M20.4 45.4 Q31 48.6 41.4 44.6', 2, '#2f9e8f') +
+                P('M22 28.6 Q26 24.6 30 28.6 Q35 24.6 40 28.4 L39 34 Q30 37.4 22 34Z', '#6b3416', 2.2) +
+                P('M24.4 33.4 L39 33 L37 46.4 Q31 48.6 25.6 46.6Z', '#8e4a22', 2.2) +
+                (bottle ? R(12.6, 32, 7, 13, 3, '#6ba3d6', 1.8) + R(14.1, 29, 4, 4, 1, '#fff', 1.4) : ''),
+            rider: `<g transform="translate(-5 1)">${rideTall(rider)}</g>`,
+        },
     );
-};
+// le cavalier du raid, assis droit, casque et gilet
+const rideTall = rider =>
+    L('M36 27 L40 38', 6.4) +
+    L('M36 27 L40 38', 3.6, '#fff') +
+    L('M40 38 L38 47', 6.6) +
+    L('M40 38 L38 47', 4, '#2b2b35') +
+    E(39.4, 48.2, 4, 2.1, '#2b2b35', -8, 1.6) +
+    P('M31 28 Q31 14 38 12 Q44 12 44 20 Q43 28 38 31 Q33 32 31 28Z', rider, 2.2) +
+    HL(36, 17, 3, 1.4, -30, 0.5) +
+    L('M42 19 L53 24', 6, MN) +
+    L('M42 19 L53 24', 3.6, rider) +
+    C(54.4, 24.8, 2.6, '#fff', 1.6) +
+    C(39, 7, 4.6, '#f2c9a0', 1.8) +
+    FC(40.8, 8, 0.9, MN) +
+    P('M34.4 7 Q35 0.4 42 1.6 Q45 3.6 44 7 L34.4 7Z', '#fff', 1.9) +
+    L('M34.6 4.6 Q39 2.6 44 5', 1.4, rider);
 export const endSvg = (pose, o) => svg(endurancePose(pose, o), '0 0 80 80');
 
 // ---------- le cheval vu de dessus (le manège) ----------
