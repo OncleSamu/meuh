@@ -10,6 +10,7 @@ import { go, ui } from './app.js';
 import { closeAll, openSheet, defineSheet } from './sheets.js';
 import { ico, art } from './icons.js';
 import { btn } from './kit.js';
+import { MAX_LEVEL } from '../data/progress.js';
 import { fmt } from '../core/format.js';
 import { goFish } from './views/pond.js';
 
@@ -162,6 +163,10 @@ export function goalGo(kind, id) {
         closeAll();
         return go('village/orders');
     }
+    if (kind === 'work') {
+        closeAll();
+        return go(G.STAR_WORKS[id].go);
+    }
     if (kind === 'hive') {
         closeAll();
         return go(`farm/island#${id === 'island' ? 'isle' : id}-grove`);
@@ -185,6 +190,14 @@ defineSheet('goals', {
                     ${done ? `<span class="chip ok">${ico(['ui', 'check'])}fait</span>` : btn('Y aller', { act: 'goalGo', data: { k: g.kind, id: g.id || '' }, kind: 'gold', size: 'sm' })}</div>`;
             })
             .join('');
+        // 1.214 : au niveau 100, une liste par étoile de renommée
+        if (state.level >= MAX_LEVEL) {
+            const next = (state.renown || 0) + 1;
+            const txt = G.starGoalsClaimed()
+                ? `Bravo, tout est fait. De nouveaux objectifs arrivent avec votre étoile de renommée n° ${next}.`
+                : `Faits tous les trois, ils rapportent ${fmt(G.STAR_GOALS_XP)} d’expérience, un dixième d’étoile de renommée. Prenez votre temps : ils vous attendent.`;
+            return `<p class="card-sub">${txt}</p><div class="rneeds">${rows}</div>${G.starGoalsReady() ? btn('Récupérer', { act: 'starGoals', kind: 'green', wide: true }) : ''}`;
+        }
         return `<p class="card-sub">${
             ready
                 ? `Vous avez assez d’expérience pour le niveau ${state.level + 1} : il passe dès que ces objectifs sont faits.`
@@ -194,4 +207,4 @@ defineSheet('goals', {
 });
 
 export const setupNavigate = () =>
-    actions({ produce: (el, d) => produce(d.id), needs: (el, d) => openSheet('needs', { id: d.id }), goalGo: (el, d) => goalGo(d.k, d.id) });
+    actions({ produce: (el, d) => produce(d.id), needs: (el, d) => openSheet('needs', { id: d.id }), goalGo: (el, d) => goalGo(d.k, d.id), starGoals: el => G.claimStarGoals(el) });

@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.214",
+  "title": "Les objectifs du niveau 100",
+  "date": "22 décembre 2026",
+  "items": [
+   "Niveau 100 : trois objectifs à chaque étoile de renommée, une recette, une récolte et une activité de la vallée",
+   "Faits tous les trois, ils rapportent 25 000 d’expérience, un dixième d’étoile, et ne bloquent rien",
+   "Les niveaux : un raccourci ouvre les objectifs du niveau en cours"
+  ]
+ },
+ {
   "v": "1.213",
   "title": "La vendange tardive",
   "date": "22 décembre 2026",

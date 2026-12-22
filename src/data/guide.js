@@ -264,7 +264,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Les objectifs du niveau et la réserve',
-                t: 'Chaque niveau a quelques objectifs (la bannière au-dessus du champ, ou Menu › Les niveaux). La barre pleine, le niveau suivant attend qu’ils soient faits. En attendant, l’expérience se met de côté jusqu’à un quart du niveau suivant (la barre devient dorée : « Réserve pleine ») ; au-delà, elle ne se garde pas. Les objectifs faits, vous passez de niveau avec cette avance.',
+                t: 'Chaque niveau a quelques objectifs (la bannière au-dessus du champ, ou Menu › Les niveaux). La barre pleine, le niveau suivant attend qu’ils soient faits. En attendant, l’expérience se met de côté jusqu’à un quart du niveau suivant (la barre devient dorée : « Réserve pleine ») ; au-delà, elle ne se garde pas. Les objectifs faits, vous passez de niveau avec cette avance. Au niveau 100, trois objectifs vous attendent à chaque étoile de renommée : ils rapportent 25 000 d’expérience et ne bloquent rien.',
             },
             {
                 h: 'Ce que donne un niveau',

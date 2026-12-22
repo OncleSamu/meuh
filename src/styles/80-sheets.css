@@ -1687,6 +1687,9 @@ svg.chart .bar:hover path {
     flex-direction: column;
     gap: 8px;
 }
+.rneeds + .btn {
+    margin-top: 10px;
+}
 .rneed {
     display: flex;
     flex-wrap: wrap;

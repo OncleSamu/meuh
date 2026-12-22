@@ -18,7 +18,13 @@ const LAND_PROJECT = { island: 'ferry', oasis: 'oasisWell', nord: 'northStove', 
 const projectDone = id => !!(state.projects[id] && state.projects[id].done);
 const masteryCount = id => (state.mastery && state.mastery[id]) || 0;
 const treesOf = id =>
-    [state.orchard && state.orchard.slots, state.island && state.island.orchard, state.oasis && state.oasis.grove, state.nord && state.nord.grove, state.asie && state.asie.grove]
+    [
+        state.orchard && state.orchard.slots,
+        state.island && state.island.orchard,
+        state.oasis && state.oasis.grove,
+        state.nord && state.nord.grove,
+        state.asie && state.asie.grove,
+    ]
         .filter(Boolean)
         .flat()
         .filter(sl => sl && sl.tree && sl.tree.id === id).length;
@@ -36,15 +42,82 @@ function canGet(k, depth = 0) {
     const d = ITEMS[k];
     if (!d || d.type === 'gem') return false;
     // un poisson : seulement s'il se pêche couramment depuis la berge ou les roseaux (pas un esturgeon « très rare, au ponton, avec un vif »)
-    if (d.type === 'fish') return state.level >= NATURE.pond.lvl && !!FISH[k] && FISH[k].odds >= 10 && (FISH[k].spots || []).some(sp => sp === 'bank' || sp === 'reeds');
+    if (d.type === 'fish')
+        return state.level >= NATURE.pond.lvl && !!FISH[k] && FISH[k].odds >= 10 && (FISH[k].spots || []).some(sp => sp === 'bank' || sp === 'reeds');
     const r = RECIPES[k];
     if (r) return lvOk(r, r.lvl) && (depth >= 3 || Object.keys(r.ing).every(x => canGet(x, depth + 1)));
     return reachable(d) && (!d.ghOnly || hasGreenhouse());
 }
 const ingOk = r => Object.keys(r.ing).every(k => canGet(k));
 
-export function makeGoals(L) {
-    if (L < GOALS_FROM || L >= MAX_LEVEL) return [];
+// ---------------- 1.214 : le niveau 100 ----------------
+// Au sommet, trois objectifs par étoile de renommée : une recette, une récolte, une activité de la vallée.
+// Ils ne bloquent rien et ne se perdent pas : faits et récupérés, les suivants arrivent avec la prochaine étoile.
+export const STAR_GOALS_XP = 25000; // un dixième d'étoile
+export const STAR_WORKS = {
+    trucks: { n: 2, icon: ['ui', 'trainIcon'], go: 'village/orders#ship', text: 'Remplir 2 trains' },
+    balloons: { n: 2, icon: ['ui', 'balloon'], go: 'village/orders#ship', text: 'Remplir 2 montgolfières' },
+    fish: { n: 10, icon: ['ui', 'rod'], go: 'farm/pond', text: 'Pêcher 10 poissons' },
+    mined: { n: 20, icon: ['ui', 'pickaxe'], go: 'farm/nature#deep', text: 'Creuser 20 cases à la mine' },
+};
+const RECIPE_FROM = 40; // des recettes de la deuxième moitié du jeu
+const PICKS = 12; // tirage parmi les moins maîtrisées, pour faire découvrir
+
+const known = k => (state.inventory[k] || 0) > 0 || ((state.made && state.made[k]) || 0) > 0 || masteryCount(k) > 0;
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const leastDone = ids => pick([...ids].sort((a, b) => masteryCount(a) - masteryCount(b)).slice(0, PICKS));
+
+function starGoals(prev = []) {
+    const fresh = id => !prev.some(g => g.id === id);
+    const out = [];
+    // une recette dans une machine qu'on a, avec des ingrédients qu'on a déjà eus en main
+    const rec = Object.values(RECIPES).filter(
+        x =>
+            x.lvl >= RECIPE_FROM &&
+            owns(x.machine) &&
+            !x.teacher &&
+            !x.fete &&
+            !x.holiday &&
+            x.machine !== 'counter' &&
+            x.machine !== 'emballerie' &&
+            fresh(x.id) &&
+            ingOk(x) &&
+            Object.keys(x.ing).every(known),
+    );
+    if (rec.length) out.push({ kind: 'make', id: leastDone(rec.map(x => x.id)), n: 3 });
+    // une culture du champ, ou d'une contrée où on l'a déjà cueillie
+    const crops = Object.values(ITEMS).filter(
+        d => d.type === 'crop' && d.reqLvl >= 20 && fresh(d.id) && canGet(d.id) && (known(d.id) || !(d.island || d.oasis || d.nord || d.asie)),
+    );
+    if (crops.length) out.push({ kind: 'make', id: leastDone(crops.map(d => d.id)), n: 20 });
+    // une activité déjà pratiquée, ou les commandes du village
+    const works = Object.keys(STAR_WORKS).filter(k => state.stats[k] > 0 && fresh(k));
+    const w = pick([...works, null]);
+    out.push(w ? { kind: 'work', id: w, n: STAR_WORKS[w].n } : { kind: 'orders', n: 8 });
+    return out;
+}
+
+// le point de départ de chaque compteur
+function setBases(list) {
+    for (const g of list) {
+        if (g.kind === 'make') g.mbase = (state.made && state.made[g.id]) || 0;
+        g.base =
+            g.kind === 'make'
+                ? masteryCount(g.id)
+                : g.kind === 'orders'
+                  ? state.stats.orders || 0
+                  : g.kind === 'work'
+                    ? state.stats[g.id] || 0
+                    : g.kind === 'mead'
+                      ? state.stats.meads || 0
+                      : 0;
+    }
+    return list;
+}
+
+export function makeGoals(L, prev) {
+    if (L >= MAX_LEVEL) return setBases(starGoals(prev));
+    if (L < GOALS_FROM) return [];
     const out = [];
     const push = g => out.length < 2 && !out.some(x => x.kind === g.kind && x.id === g.id) && out.push(g);
     // 1.68 : l'hydromel s'ouvre à la brasserie
@@ -60,7 +133,9 @@ export function makeGoals(L) {
     }
     // une culture du niveau : la récolter
     const gh = !!(state.greenhouse && state.greenhouse.plots && state.greenhouse.plots.length);
-    const crop = Object.values(ITEMS).find(d => d.type === 'crop' && d.reqLvl === L && reachable(d) && !d.island && !d.oasis && !d.nord && !d.asie && (!d.ghOnly || gh));
+    const crop = Object.values(ITEMS).find(
+        d => d.type === 'crop' && d.reqLvl === L && reachable(d) && !d.island && !d.oasis && !d.nord && !d.asie && (!d.ghOnly || gh),
+    );
     if (crop) push({ kind: 'make', id: crop.id, n: 5 });
     // une bête du niveau : en avoir une
     const beast = Object.values(ANIMALS).find(a => a.reqLvl === L && !a.oasis && !a.nord && !a.asie && !a.needProject && a.id !== 'horse');
@@ -69,28 +144,33 @@ export function makeGoals(L) {
     const tree = Object.values(ITEMS).find(d => d.type === 'tree' && d.reqLvl === L && reachable(d) && !d.island && !d.oasis && !d.nord && !d.asie);
     if (tree) push({ kind: 'tree', id: tree.id });
     // une recette du niveau dans une machine qu'on a déjà
-    const rec = Object.values(RECIPES).find(x => x.lvl === L && owns(x.machine) && !x.teacher && !x.fete && !x.holiday && x.machine !== 'counter' && x.machine !== 'emballerie' && ingOk(x));
+    const rec = Object.values(RECIPES).find(
+        x => x.lvl === L && owns(x.machine) && !x.teacher && !x.fete && !x.holiday && x.machine !== 'counter' && x.machine !== 'emballerie' && ingOk(x),
+    );
     if (rec) push({ kind: 'make', id: rec.id, n: 1 });
     if (!out.length) push({ kind: 'orders', n: 2 });
-    // le point de départ de chaque compteur
-    for (const g of out) {
-        if (g.kind === 'make') g.mbase = (state.made && state.made[g.id]) || 0;
-        g.base = g.kind === 'make' ? masteryCount(g.id) : g.kind === 'orders' ? state.stats.orders || 0 : g.kind === 'mead' ? state.stats.meads || 0 : 0;
-    }
-    return out;
+    return setBases(out);
 }
 
 // les objectifs du niveau en cours (créés à l'arrivée au niveau, ou au premier chargement)
 export function levelGoals() {
     if (!state.lvGoals || state.lvGoals.lvl !== state.level) state.lvGoals = { lvl: state.level, list: makeGoals(state.level) };
+    const L = state.lvGoals;
+    // niveau 100 : une partie d'avant la 1.214 (liste vide), ou une étoile de plus depuis la dernière récompense
+    if (state.level >= MAX_LEVEL && (!L.list.length || (L.claimed !== undefined && (state.renown || 0) > L.claimed)))
+        state.lvGoals = { lvl: state.level, list: makeGoals(state.level, L.list) };
     return state.lvGoals.list;
 }
+// niveau 100 : la récompense est-elle prise (on attend l'étoile suivante), ou prête ?
+export const starGoalsClaimed = () => state.level >= MAX_LEVEL && levelGoals() && state.lvGoals.claimed !== undefined;
+export const starGoalsReady = () => state.level >= MAX_LEVEL && goalsDone() && !starGoalsClaimed();
 
 export function goalProgress(g) {
     if (g.kind === 'machine') return [owns(g.id) ? 1 : 0, 1];
     if (g.kind === 'animal') return [state.animals.some(a => a.type === g.id) ? 1 : 0, 1];
     if (g.kind === 'tree') return [treesOf(g.id) > 0 ? 1 : 0, 1];
     if (g.kind === 'orders') return [Math.min(g.n, (state.stats.orders || 0) - g.base), g.n];
+    if (g.kind === 'work') return [Math.max(0, Math.min(g.n, (state.stats[g.id] || 0) - g.base)), g.n];
     if (g.kind === 'hive') return [(state.apiary && state.apiary[g.id] && state.apiary[g.id].hives) > 0 ? 1 : 0, 1];
     if (g.kind === 'mead') return [Math.max(0, Math.min(g.n, (state.stats.meads || 0) - g.base)), g.n];
     // 1.71.1 : un produit sans prix de vente n'a pas de maîtrise : on compte ce qui a été fabriqué depuis l'objectif,
@@ -117,6 +197,7 @@ export function lvGoalText(g) {
     if (g.kind === 'animal') return `Avoir un animal : ${ANIMALS[g.id].name.toLowerCase()}`;
     if (g.kind === 'tree') return `Planter : ${ITEMS[g.id].seedName.toLowerCase()}`;
     if (g.kind === 'orders') return `Livrer ${g.n} commandes du village${cnt}`;
+    if (g.kind === 'work') return STAR_WORKS[g.id].text + cnt;
     if (g.kind === 'mead') return 'Mettre en bouteille un hydromel à la brasserie';
     if (g.kind === 'hive') return `Poser une ruche : ${APIARY[g.id].name.toLowerCase()}`;
     const d = ITEMS[g.id];
@@ -129,8 +210,10 @@ export const lvGoalIcon = g =>
           ? ['animal', g.id]
           : g.kind === 'orders'
             ? ['ui', 'scroll']
-            : g.kind === 'mead'
-              ? ['item', 'mead']
-              : g.kind === 'hive'
-                ? ['ui', APIARY[g.id].icon]
-                : ['item', g.id];
+            : g.kind === 'work'
+              ? STAR_WORKS[g.id].icon
+              : g.kind === 'mead'
+                ? ['item', 'mead']
+                : g.kind === 'hive'
+                  ? ['ui', APIARY[g.id].icon]
+                  : ['item', g.id];

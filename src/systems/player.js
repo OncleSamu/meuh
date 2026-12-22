@@ -39,7 +39,7 @@ import { MUSEUM_WINGS, MUSEUM_BY_WING } from '../data/museum.js';
 import { CHAMPI_LVL } from '../data/champi.js';
 import { APIARY } from '../data/apiary.js';
 import { DAILY_REWARDS, HOLIDAY_LVL } from '../data/world.js';
-import { levelGate } from './goals.js';
+import { levelGate, starGoalsReady, STAR_GOALS_XP } from './goals.js';
 import { LANE2_LVL, BALANCE, MAX_LEVEL, MAX_LEVEL_80, MAX_LEVEL_64, MAX_LEVEL_60, RENOWN_XP, ACH_REWARDS, MEDALS, CAP_REQ, MASTERY_LVL, HOUSE, FARMHAND, ALBUM_LEVELS } from '../data/progress.js';
 import { ACHIEVEMENTS, SKILLS } from '../data/meta.js';
 import { trackDayEarn, record } from './book.js';
@@ -294,6 +294,18 @@ export function checkLevel() {
     }
     state.stats.maxLevel = Math.max(state.stats.maxLevel, state.level);
     if (state.level > start) ensureQuests();
+}
+
+// 1.214 : la récompense des objectifs du niveau 100, un dixième d'étoile de renommée
+export function claimStarGoals(at) {
+    if (!starGoalsReady()) return false;
+    state.lvGoals.claimed = state.renown || 0; // avant l'expérience : si elle donne l'étoile, les objectifs suivants arrivent aussitôt
+    state.xp += STAR_GOALS_XP;
+    sfx('level');
+    burst(at, 'gold', 12);
+    toast(`Objectifs du niveau ${MAX_LEVEL} faits : +${fmt(STAR_GOALS_XP)} d’expérience de renommée`, ['ui', 'star']);
+    checkLevel();
+    return true;
 }
 
 // expérience qu'il reste à gagner pour atteindre le niveau L
