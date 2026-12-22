@@ -457,11 +457,14 @@ export const giantNote = (x, prize) =>
           : clamp(35 + 13 * x.rank + 12 * x.care - (x.scar ? 15 : 0), 5, 100);
 export function giantRivals(prize) {
     const rnd = seedRand(Math.floor(weekStart().getTime() / 1000) + Object.keys(GIANT_PRIZES).indexOf(prize) * 977);
-    return RIVALS.map(r => {
+    // chaque voisin vient avec le légume qu'il a réussi cette semaine, parmi ceux qu'on sait élever ici
+    const list = giantSpecies(),
+        week = Math.round(weekStart().getTime() / (7 * DAY));
+    return RIVALS.map((r, k) => {
         const kg = Math.round(bestSize().kg * (0.42 + 0.5 * rnd()));
         const rank = Math.floor(rnd() * 2.6),
             care = 0.45 + 0.5 * rnd();
-        const x = { sp: 'pumpkin', kg, rank, care, scar: rnd() < 0.15 };
+        const x = { sp: (list[(week + k) % list.length] || GIANT_SPECIES.pumpkin).id, kg, rank, care, scar: rnd() < 0.15 };
         return { name: r.name, owner: r.owner, x, note: giantNote(x, prize) };
     });
 }

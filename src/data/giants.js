@@ -41,14 +41,20 @@ export const GIANT_SHAPES = {
         [3, 4],
     ],
 };
+// une grande tablée par groupe ; les ronds partagent la leur
+const ROUND_FEAST = { name: 'La soupe du village', desc: 'Une soupe servie dans son écorce, au milieu de la place.' };
 export const GIANT_SPECIES = {
     pumpkin: {
         id: 'pumpkin',
         name: 'Citrouille géante',
         goal: 950, // le record visé, en kilos
         width: 0.176, // largeur en mètres : ce nombre fois la racine cubique du poids
-        feast: { name: 'La soupe du village', desc: 'Une soupe servie dans sa citrouille, au milieu de la place.' },
+        feast: ROUND_FEAST,
     },
+    potimarron: { id: 'potimarron', name: 'Potimarron géant', goal: 950, width: 0.168, feast: ROUND_FEAST },
+    melon: { id: 'melon', name: 'Melon géant', goal: 950, width: 0.164, feast: ROUND_FEAST },
+    watermelon: { id: 'watermelon', name: 'Pastèque géante', goal: 950, width: 0.182, feast: ROUND_FEAST },
+    butternut: { id: 'butternut', name: 'Butternut géant', goal: 950, width: 0.142, feast: ROUND_FEAST },
 };
 
 // les signes : ce qu'on voit, ce qu'il a, le bon geste et celui qui aggrave les choses

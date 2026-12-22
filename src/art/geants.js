@@ -18,7 +18,81 @@ const SKIN = {
         { hi: '#fb962f', lo: '#dd6a14', line: '#a8470c', stem: '#7f9433' },
         { hi: '#f98420', lo: '#c9530c', line: '#8f390a', stem: '#8a7a3a' },
     ],
+    potimarron: [
+        { hi: '#f6b04a', lo: '#d98a2a', line: '#a8651c', stem: '#8fb84a' },
+        { hi: '#ee5f26', lo: '#c23c10', line: '#94290a', stem: '#8fa046' },
+        { hi: '#dd4418', lo: '#a32a0a', line: '#741c06', stem: '#9a8c4a' },
+    ],
+    melon: [
+        { hi: '#b9d67c', lo: '#86ab4e', line: '#5a8a3c', mark: '#6c9c48', stem: '#7fae3c' },
+        { hi: '#dfd89c', lo: '#b3ac68', line: '#8d8648', mark: '#588642', stem: '#6f9a3a' },
+        { hi: '#e8cf86', lo: '#bd9c50', line: '#94763a', mark: '#6b8240', stem: '#8a8a40' },
+    ],
+    watermelon: [
+        { hi: '#b4dc7a', lo: '#8dbb56', line: '#5f9440', mark: '#66a548', stem: '#7fae3c' },
+        { hi: '#7cc25a', lo: '#559c40', line: '#1f5c28', mark: '#2a7434', stem: '#6f9a3a' },
+        { hi: '#62ac4c', lo: '#3f8238', line: '#123f1c', mark: '#1b5629', stem: '#8a8a40' },
+    ],
+    butternut: [
+        { hi: '#dfe2a0', lo: '#b4bc6c', line: '#8a9a48', stem: '#7fae3c' },
+        { hi: '#eec68a', lo: '#c8965a', line: '#a2703a', stem: '#8a7c40' },
+        { hi: '#e6b06a', lo: '#b67a3c', line: '#875424', stem: '#7a6838' },
+    ],
 };
+// la silhouette de chacun : hauteur sur largeur au plus, largeur sur hauteur au plus, ouverture (écorce, chair, cœur, graines)
+const BUILD = {
+    pumpkin: { tall: 0.86, wide: 1.42, flesh: ['#ffd98a', '#ef9a34', '#c96f1c', '#fff3cf'] },
+    potimarron: { tall: 1.04, wide: 1.06, flesh: ['#ffd98a', '#f6a63c', '#d47a1e', '#fff3cf'] },
+    melon: { tall: 0.94, wide: 1.16, flesh: ['#cfe08a', '#ff9a3c', '#e8741c', '#fff0c0'] },
+    watermelon: { tall: 0.8, wide: 1.5, flesh: ['#eef6df', '#f03848', '#d62a3c', '#2a1c18'] },
+    butternut: { tall: 1.5, wide: 0.72, flesh: ['#ffd98a', '#ff9a34', '#dc7418', '#fff3cf'] },
+};
+
+// Le contour d'un légume lisse : ses demi-largeurs de haut en bas, de -1 à 1
+const arc = f =>
+    Array.from({ length: 13 }, (_, k) => {
+        const a = (k * Math.PI) / 12,
+            y = -Math.cos(a);
+        return [Math.sin(a) * f(y), y];
+    });
+const OUTLINE = {
+    potimarron: arc(y => (y < 0.25 ? 1 - 0.44 * Math.pow((0.25 - y) / 1.25, 1.15) : 1 + 0.05 * (y - 0.25))),
+    melon: arc(() => 1),
+    watermelon: arc(y => 1 + 0.06 * y * y),
+    butternut: [
+        [0, -1],
+        [0.3, -0.97],
+        [0.49, -0.83],
+        [0.56, -0.58],
+        [0.55, -0.28],
+        [0.67, -0.03],
+        [0.9, 0.22],
+        [1, 0.48],
+        [0.93, 0.75],
+        [0.66, 0.94],
+        [0.34, 1],
+        [0, 1],
+    ],
+};
+const halfAt = (o, y) => {
+    const k = Math.max(
+        1,
+        o.findIndex(p => p[1] >= y),
+    );
+    const [a, b] = [o[k - 1], o[k]];
+    return a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1] || 1);
+};
+// une courbe souple qui passe par tous les points
+const smooth = pts =>
+    pts
+        .slice(1)
+        .map((p, i) => {
+            const a = pts[i - 1] || pts[i],
+                b = pts[i],
+                d = pts[i + 2] || p;
+            return `C${n1(b[0] + (p[0] - a[0]) / 6)} ${n1(b[1] + (p[1] - a[1]) / 6)} ${n1(p[0] - (d[0] - b[0]) / 6)} ${n1(p[1] - (d[1] - b[1]) / 6)} ${n1(p[0])} ${n1(p[1])}`;
+        })
+        .join(' ');
 
 // Une côte : arrondie en haut, plus ventrue en bas
 const lobe = (x, y, rx, ry, sag, col) => {
@@ -74,26 +148,73 @@ const star = (x, y, r, col) =>
     P(`M${n1(x)} ${n1(y - r)} L${n1(x + r * 0.26)} ${n1(y - r * 0.26)} L${n1(x + r)} ${n1(y)} L${n1(x + r * 0.26)} ${n1(y + r * 0.26)} L${n1(x)} ${n1(y + r)} L${n1(x - r * 0.26)} ${n1(y + r * 0.26)} L${n1(x - r)} ${n1(y)} L${n1(x - r * 0.26)} ${n1(y - r * 0.26)}Z`, col, 1.5);
 
 /**
- * La citrouille géante.
+ * Un légume lisse, sans côtes séparées : le contour, l'ombre, puis ce qui fait reconnaître chacun.
+ * Une bande suit un méridien : s vaut -1 au bord gauche, 0 au milieu et 1 au bord droit.
+ */
+function smoothBody(sp, { cx, cy, rw, rh, sag, hi, lo, line, mark, age }) {
+    const pts = OUTLINE[sp].map(([x, y]) => [x, y + sag * 0.16 * (1 - y * y)]);
+    const side = (s, from = -1, to = 1, jag = 0) =>
+        pts.filter(p => p[1] >= from && p[1] <= to).map(([x, y], i) => [cx + rw * Math.max(-1, Math.min(1, s + (x > 0.3 ? (i % 2 ? jag : -jag) : 0))) * x, cy + rh * y]);
+    const open = q => `M${n1(q[0][0])} ${n1(q[0][1])} ${smooth(q)}`;
+    const band = (a, b, o = {}) => {
+        const q = side(b, o.from, o.to, o.jag).reverse();
+        return `${open(side(a, o.from, o.to, o.jag))} L${n1(q[0][0])} ${n1(q[0][1])} ${smooth(q)}Z`;
+    };
+    const skin = band(-1, 1);
+    let b = P(skin, hi, 0);
+    if (sp === 'watermelon') {
+        // de larges rayures sombres aux bords irréguliers
+        [-0.86, -0.46, 0, 0.46, 0.86].forEach((s, i) => (b += F(band(s - 0.1 + (i % 2) * 0.02, s + 0.1, { jag: 0.05 }), mark, 1)));
+        b += L([-0.66, -0.23, 0.23, 0.66].map((s, i) => open(side(s, -0.8, 0.8, i % 2 ? 0.02 : -0.02))).join(' '), 1.1, mix(hi, mark, 0.5));
+    }
+    if (sp === 'melon') {
+        // les tranches se lisent déjà sur la peau, et la broderie vient avec l'âge
+        [-0.8, -0.4, 0, 0.4, 0.8].forEach(s => (b += F(band(s - 0.045, s + 0.045), mark, 0.85)));
+        if (age) {
+            const net = [];
+            for (let i = 0; i < 26; i++) {
+                const y = -0.78 + 1.56 * (((i * 11) % 26) / 25),
+                    s = [-0.6, -0.2, 0.2, 0.6][i % 4] + (((i * 7) % 5) - 2) * 0.03;
+                const x = cx + rw * s * halfAt(pts, y),
+                    q = 1.6 + rw * 0.032;
+                net.push(`M${n1(x - q)} ${n1(cy + rh * y)} q${n1(q)} ${n1(i % 2 ? -q : q)} ${n1(q * 2)} 0`);
+            }
+            b += L(net.join(' '), 1.2, mix(hi, '#fffbe8', 0.6));
+        }
+    }
+    if (sp === 'potimarron') b += L([-0.72, -0.27, 0.27, 0.72].map(s => open(side(s))).join(' '), 1.7, line);
+    if (sp === 'butternut') {
+        b += L([-0.55, -0.12, 0.32].map(s => open(side(s, -0.4, 0.9))).join(' '), 1.2, mix(hi, line, 0.42));
+        if (!age) b += F(band(-0.7, -0.45, { from: -0.98, to: 0 }), '#7ea346', 0.5) + F(band(0.05, 0.3, { from: -0.98, to: 0.2 }), '#7ea346', 0.5);
+    }
+    b += F(band(0.5, 1), mix(lo, '#3a2618', 0.12), 0.42) + F(band(0.8, 1), mix(lo, '#3a2618', 0.25), 0.3);
+    return { art: b + P(skin, 'none', 2.1), band, pts };
+}
+
+/**
+ * Un légume géant ; sp : pumpkin, potimarron, melon, watermelon ou butternut.
  * w, h : cases en largeur et en hauteur ; fill : 0 à 1, ce qu'elle occupe de sa place ; age : 0, 1 ou 2
  * sign : soif, faim, soleil, vite, humide, limaces, tiges ; scar : cicatrice ; tool : paille, ombrelle
  * rank : 1 à 4 ; cut : coupée, sans feuilles ni terre ; eaten : 0 à 1, la part déjà cuisinée
  */
-export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar = false, tool = '', rank = 0, cut = false, eaten = 0 } = {}) {
+export function giantArt({ sp = 'pumpkin', w = 1, h = 1, fill = 1, age = 1, sign = '', scar = false, tool = '', rank = 0, cut = false, eaten = 0 } = {}) {
     const W = w * 64,
         H = h * 64,
-        S = SKIN.pumpkin[age],
+        S = SKIN[sp][age],
+        B = BUILD[sp],
         big = Math.min(w, h);
     const base = H - 7;
     // la place prise : la largeur d'abord, sans jamais devenir une tour ni une galette
     const k = 0.5 + 0.5 * fill;
     let rw = (W / 2 - 3) * k,
         rh = (H / 2 - 1) * k;
-    rh = Math.min(rh, rw * (h > w ? 1.12 : 0.86));
-    rw = Math.min(rw, rh * 1.42);
+    rh = Math.min(rh, rw * (sp === 'pumpkin' && h > w ? 1.12 : B.tall));
+    rw = Math.min(rw, rh * B.wide);
     const cx = W / 2,
         cy = base - rh,
         top = cy - rh;
+    // un point de la peau : x suit la largeur du légume à cette hauteur
+    const at = (x, y) => cx + rw * x * (OUTLINE[sp] ? Math.min(1, halfAt(OUTLINE[sp], y) / Math.sqrt(1 - y * y)) : 1);
     const leafCol = sign === 'faim' ? '#dcc24a' : sign === 'soif' ? '#7f9a4c' : G,
         leafCol2 = sign === 'faim' ? '#e9d676' : sign === 'soif' ? '#9db066' : GL;
     const opt = { droop: sign === 'soif' ? 1 : 0, holes: sign === 'limaces' ? 1 : 0 };
@@ -138,8 +259,11 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
     // un Géant de rang porte sa couleur sur toute sa peau
     const [hi, lo] = [null, ['#f4f7f9', '#aab7c3'], ['#ffe066', '#e0a010'], ['#e2f4ee', '#86b8b0'], ['#c4f4ff', '#4db4e4']][rank] || [S.hi, S.lo];
     const dull = c => (sign === 'soleil' ? mix(c, '#cdb48c', 0.42) : c);
+    const line = rank ? mix(lo, '#3a2618', 0.45) : dull(S.line);
     let body = '';
-    for (let i = m; i >= 0; i--) {
+    const flat = OUTLINE[sp] && smoothBody(sp, { cx, cy, rw, rh, sag, hi: dull(hi), lo: dull(lo), line, mark: rank ? mix(lo, '#3a2618', 0.22) : dull(S.mark || S.line), age });
+    if (flat) body = flat.art;
+    for (let i = flat ? -1 : m; i >= 0; i--) {
         const t = i / m;
         const r = rw * (0.3 - 0.02 * m + 0.1 * t);
         const off = (rw - r) * Math.sin((t * Math.PI) / 2);
@@ -149,13 +273,12 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
         if (!i) body += lobe(cx, y, r, ry, sag, dull(hi));
         else body += lobe(cx - off, y, r, ry, sag, col(-1)) + lobe(cx + off, y, r, ry, sag, col(1));
     }
-    const line = rank ? mix(lo, '#3a2618', 0.45) : dull(S.line);
     // la peau : reflets, petites lignes, grain
     if (sign !== 'soleil') {
-        body += `<g transform="translate(${n1(cx - rw * 0.13)} ${n1(cy - rh * 0.36)})">${FE(0, 0, n1(2 + rw * 0.028), n1(rh * 0.27), '#fff', 0.55, 7)}</g>`;
-        body += FE(n1(cx - rw * 0.52), n1(cy - rh * 0.3), n1(1.6 + rw * 0.026), n1(rh * 0.2), '#fff', 0.38, 14);
+        body += `<g transform="translate(${n1(at(flat ? -0.42 : -0.13, -0.36))} ${n1(cy - rh * 0.36)})">${FE(0, 0, n1(2 + rw * 0.028), n1(rh * 0.27), '#fff', 0.55, 7)}</g>`;
+        if (!flat) body += FE(n1(cx - rw * 0.52), n1(cy - rh * 0.3), n1(1.6 + rw * 0.026), n1(rh * 0.2), '#fff', 0.38, 14);
     }
-    if (big > 1 || age === 2) {
+    if (!flat && (big > 1 || age === 2)) {
         const seg = [];
         for (let i = 0; i < 4 + big * 3; i++) {
             const a = i * 2.4,
@@ -166,14 +289,14 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
         body += L(seg.join(' '), 1.3, line);
     }
     // le creux du haut
-    body += FE(n1(cx), n1(top + rh * 0.07 + 1), n1(rw * 0.24), n1(rh * 0.07 + 1), line, 0.6);
+    body += FE(n1(cx), n1(top + rh * 0.07 + 1), n1(rw * (sp === 'pumpkin' ? 0.24 : 0.15)), n1(rh * 0.07 + 1), line, sp === 'pumpkin' ? 0.6 : 0.45);
 
     if (sign === 'soleil') {
         // peau mate et croûtes sèches sur les épaules
         const crust = (x, y, a, b) =>
             P(`M${n1(x - a)} ${n1(y)} l${n1(a * 0.4)} ${n1(-b * 0.7)} l${n1(a * 0.45)} ${n1(b * 0.2)} l${n1(a * 0.5)} ${n1(-b * 0.4)} l${n1(a * 0.6)} ${n1(b * 0.8)} l${n1(-a * 0.4)} ${n1(b * 0.7)} l${n1(-a * 0.5)} ${n1(-b * 0.2)} l${n1(-a * 0.5)} ${n1(b * 0.35)}Z`, '#b98d5a', 1.5) +
             L(`M${n1(x - a * 0.4)} ${n1(y)} l${n1(a * 0.5)} ${n1(b * 0.1)} l${n1(a * 0.3)} ${n1(-b * 0.3)}`, 1.1, '#7d5530');
-        body += crust(cx - rw * 0.55, cy - rh * 0.45, rw * 0.15, rh * 0.13) + crust(cx + rw * 0.5, cy - rh * 0.5, rw * 0.17, rh * 0.14) + crust(cx - rw * 0.02, cy - rh * 0.12, rw * 0.13, rh * 0.11);
+        body += crust(at(-0.55, -0.45), cy - rh * 0.45, rw * 0.15, rh * 0.13) + crust(at(0.5, -0.5), cy - rh * 0.5, rw * 0.17, rh * 0.14) + crust(cx - rw * 0.02, cy - rh * 0.12, rw * 0.13, rh * 0.11);
     }
     if (sign === 'humide') {
         body += F(
@@ -186,11 +309,11 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
     if (sign === 'vite') {
         const z = (x, y, s) => `M${n1(x)} ${n1(y)} l${n1(3 * s)} ${n1(5 * s)} l${n1(-4 * s)} ${n1(5 * s)} l${n1(4 * s)} ${n1(6 * s)} l${n1(-2 * s)} ${n1(5 * s)}`;
         const s = 0.55 + big * 0.35;
-        body += L([z(cx - rw * 0.5, cy - rh * 0.25, s), z(cx + rw * 0.06, cy - rh * 0.1, s * 1.15), z(cx + rw * 0.56, cy - rh * 0.3, s)].join(' '), 2, '#fff0c8');
-        body += L([z(cx - rw * 0.5 + 1.4, cy - rh * 0.25, s), z(cx + rw * 0.06 + 1.4, cy - rh * 0.1, s * 1.15), z(cx + rw * 0.56 + 1.4, cy - rh * 0.3, s)].join(' '), 1.1, '#7a3208');
+        body += L([z(at(-0.5, -0.25), cy - rh * 0.25, s), z(cx + rw * 0.06, cy - rh * 0.1, s * 1.15), z(at(0.56, -0.3), cy - rh * 0.3, s)].join(' '), 2, '#fff0c8');
+        body += L([z(at(-0.5, -0.25) + 1.4, cy - rh * 0.25, s), z(cx + rw * 0.06 + 1.4, cy - rh * 0.1, s * 1.15), z(at(0.56, -0.3) + 1.4, cy - rh * 0.3, s)].join(' '), 1.1, '#7a3208');
     }
     if (scar) {
-        const x = cx + rw * 0.3,
+        const x = at(0.3, -0.28),
             y = cy - rh * 0.28,
             l = rh * 0.72,
             g = 2 + rw * 0.035;
@@ -199,15 +322,28 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
     }
     // les parts déjà prises : une large tranche ouverte, avec la chair et les graines
     if (eaten > 0) {
-        // l'ouverture suit la forme d'une côte et s'élargit à chaque plat
-        const a = rw * (0.2 + eaten * 0.5),
-            x = cx + rw * 0.12;
-        body += lobe(x, base - rh * 0.92, a, rh * 0.86, sag, '#ffd98a') + lobe(x, base - rh * 0.9, a * 0.8, rh * 0.72, sag, '#ef9a34') + lobe(x, base - rh * 0.86, a * 0.52, rh * 0.5, sag, '#c96f1c');
-        for (let i = 0; i < 5 + big; i++) body += E(n1(x + a * 0.34 * Math.sin(i * 2.1)), n1(cy + rh * 0.1 + rh * 0.3 * Math.cos(i * 1.7)), 2.6, 3.8, '#fff3cf', (i * 47) % 180, 1.2);
+        // l'ouverture suit la forme du légume et s'élargit à chaque plat
+        const [rind, flesh, heart, pip] = B.flesh;
+        const x = cx + rw * 0.12;
+        let a = rw * (0.2 + eaten * 0.5);
+        if (flat) {
+            const l = 0.12 - 0.2 - eaten * 0.42,
+                r = 0.12 + 0.2 + eaten * 0.42,
+                z = { from: -0.93, to: 0.96 };
+            body += P(flat.band(l, r, z), rind, 2.1) + F(flat.band(l + 0.06, r - 0.06, { from: -0.88, to: 0.9 }), flesh, 1) + F(flat.band(l * 0.4 + 0.06, r * 0.55 + 0.02, { from: sp === 'butternut' ? 0 : -0.55, to: 0.72 }), heart, 1);
+            a *= 0.8;
+        } else body += lobe(x, base - rh * 0.92, a, rh * 0.86, sag, rind) + lobe(x, base - rh * 0.9, a * 0.8, rh * 0.72, sag, flesh) + lobe(x, base - rh * 0.86, a * 0.52, rh * 0.5, sag, heart);
+        const mid = sp === 'butternut' ? cy + rh * 0.42 : cy + rh * 0.1;
+        const grains = sp === 'watermelon' ? 7 + big * 2 : 5 + big;
+        for (let i = 0; i < grains; i++)
+            body +=
+                sp === 'watermelon'
+                    ? FE(n1(x + a * 0.62 * Math.sin(i * 2.4)), n1(cy + rh * (-0.5 + (1.15 * i) / grains)), n1(1.3 + rw * 0.012), n1(2 + rw * 0.018), pip, 1, (i % 3) * 14 - 14)
+                    : E(n1(x + a * 0.34 * Math.sin(i * 2.1)), n1(mid + rh * (sp === 'butternut' ? 0.2 : 0.3) * Math.cos(i * 1.7)), 2.6, 3.8, pip, (i * 47) % 180, 1.2);
     }
 
     // le pédoncule, cannelé, un peu tordu
-    const p = 0.55 + rw * 0.017;
+    const p = (0.55 + rw * 0.017) * (sp === 'melon' || sp === 'watermelon' ? 0.72 : 1);
     const stemArt =
         `<g transform="translate(${n1(cx)} ${n1(top + rh * 0.08 + 2)}) scale(${n1(p * 10) / 10})">` +
         P('M-8 2 Q-5 -3 -5 -9 Q-5 -17 3 -20 L9 -16 Q3 -13 4 -7 Q5 -2 9 2 Q4 0 1 3 Q-3 0 -8 2Z', S.stem, 2.1 / p) +
@@ -220,11 +356,11 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
         if (sign === 'tiges') {
             const v = (a, b, c, d) => vine(`M${n1(cx + rw * a)} ${n1(cy + rh * b)} C${n1(cx + rw * (a + c) * 0.5)} ${n1(cy + rh * (b - 0.75))} ${n1(cx + rw * (a + c) * 0.5)} ${n1(cy + rh * (d + 0.6))} ${n1(cx + rw * c)} ${n1(cy + rh * d)}`);
             front += v(-0.98, 0.5, 0.3, -0.62) + v(0.98, 0.42, -0.42, -0.5) + v(-0.7, 0.86, 0.92, 0.1);
-            [[-0.55, 0.2, -30], [0.5, 0.05, 24], [0.1, 0.5, 8], [-0.25, -0.28, -12], [0.78, 0.55, 40]].forEach(([x, y, a], i) => (front += vineLeaf(cx + rw * x, cy + rh * y, ls * 0.75, a, i % 2 ? leafCol : leafCol2, opt)));
+            [[-0.55, 0.2, -30], [0.5, 0.05, 24], [0.1, 0.5, 8], [-0.25, -0.28, -12], [0.78, 0.55, 40]].forEach(([x, y, a], i) => (front += vineLeaf(at(x, y), cy + rh * y, ls * 0.75, a, i % 2 ? leafCol : leafCol2, opt)));
         }
-        if (sign === 'limaces') front += slug(cx - rw * 0.2, base - 1) + (big > 1 ? slug(cx + rw * 0.45, cy - rh * 0.2) : '');
+        if (sign === 'limaces') front += slug(cx - rw * 0.2, base - 1) + (big > 1 ? slug(at(0.45, -0.2), cy - rh * 0.2) : '');
         if (sign === 'soif')
-            [[-0.66, -0.36, 152], [0.02, -0.5, 184], [0.68, -0.32, 208]].forEach(([x, y, a], i) => (front += vineLeaf(cx + rw * x, cy + rh * (y - 0.28), ls * 1.05, a, i % 2 ? leafCol2 : leafCol, { droop: -0.5 })));
+            [[-0.66, -0.36, 152], [0.02, -0.5, 184], [0.68, -0.32, 208]].forEach(([x, y, a], i) => (front += vineLeaf(at(x, y - 0.2), cy + rh * (y - 0.28), ls * 1.05, a, i % 2 ? leafCol2 : leafCol, { droop: -0.5 })));
         if (sign === 'soif') front += L(`M${n1(W * 0.08)} ${n1(base + 2)} l6 -3 l5 4 l7 -3 M${n1(W * 0.8)} ${n1(base + 3)} l6 -4 l5 3`, 1.6, '#4a2c14');
     }
     const under = tool === 'paille' ? straw(cx - 5, base + 1, rw * 1.9) + straw(cx - 2, base - 4, rw * 1.55) : '';
@@ -240,7 +376,7 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
             [-0.5, 0.42, 0.62],
         ]
             .slice(0, rank)
-            .forEach(([x, y, q]) => (shine += star(cx + rw * x, cy + rh * y, s * q, col)));
+            .forEach(([x, y, q]) => (shine += star(at(x, y), cy + rh * y, s * q, col)));
     }
     front = under + front;
     return back + FE(n1(cx), n1(base), n1(rw * 1.02), n1(4 + big * 1.6), '#000', 0.24) + over + body + stemArt + front + shine;
@@ -248,13 +384,13 @@ export function giantPumpkin({ w = 1, h = 1, fill = 1, age = 1, sign = '', scar 
 
 export const giantSvg = o => {
     const { w = 1, h = 1 } = o;
-    return svg(giantPumpkin(o), `0 0 ${w * 64} ${h * 64}`, 'giant');
+    return svg(giantArt(o), `0 0 ${w * 64} ${h * 64}`, 'giant');
 };
 
 // ---------------- les icônes : gestes, page des Géants, pesée ----------------
 export const giantIcons = {
     giant: () =>
-        `<g transform="translate(5 9) scale(.84)">${giantPumpkin({ cut: true, age: 2 })}</g>` + P('M22 19 L20 6 L27 12 L32 3 L37 12 L44 6 L42 19Z', '#ffd23f', 2) + FC(32, 13.5, 1.8, '#e8364b'),
+        `<g transform="translate(5 9) scale(.84)">${giantArt({ cut: true, age: 2 })}</g>` + P('M22 19 L20 6 L27 12 L32 3 L37 12 L44 6 L42 19Z', '#ffd23f', 2) + FC(32, 13.5, 1.8, '#e8364b'),
     ombrelle: () =>
         L('M32 14 L32 52 Q32 58 38 57', 5.4) +
         L('M32 14 L32 52 Q32 58 38 57', 2.6, '#c99a5a') +
@@ -304,7 +440,7 @@ export const giantIcons = {
         P('M15 57 Q14 39 32 39 Q50 39 49 57Z', '#d8432f', 2.2) +
         C(32, 50, 7.4, '#fffbe8', 2) +
         L('M32 50 L36 45.5', 2) +
-        `<g transform="translate(18 0) scale(.44)">${giantPumpkin({ cut: true, age: 2 })}</g>` +
+        `<g transform="translate(18 0) scale(.44)">${giantArt({ cut: true, age: 2 })}</g>` +
         HL(20, 47, 1.6, 4, 24, 0.5),
 };
 

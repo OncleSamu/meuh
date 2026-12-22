@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.238",
+  "title": "Quatre nouveaux Géants",
+  "date": "22 décembre 2026",
+  "items": [
+   "Le potimarron (niveau 19), le melon (niveau 23), la pastèque (niveau 33) et le butternut (niveau 36) peuvent aussi devenir géants, chacun avec sa forme et sa peau.",
+   "Choisissez le légume au moment de semer. Chacun a son record, ses lignées et ses parts à cuisiner.",
+   "À la pesée du dimanche, les fermes voisines viennent aussi avec des légumes différents."
+  ]
+ },
+ {
   "v": "1.237",
   "title": "Le Géant",
   "date": "22 décembre 2026",

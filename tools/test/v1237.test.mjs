@@ -6,9 +6,10 @@ import { state } from '../../src/core/state.js';
 import { setView } from '../../src/core/view.js';
 import { setClock } from '../../src/core/clock.js';
 import * as G from '../../src/systems/index.js';
-import { GIANT, GIANT_CARES, GIANT_SIGNS, GIANT_SIZES, GIANT_SHAPES, GIANT_TEMPERS } from '../../src/data/giants.js';
+import { GIANT, GIANT_CARES, GIANT_SIGNS, GIANT_SIZES, GIANT_SHAPES, GIANT_SPECIES, GIANT_TEMPERS } from '../../src/data/giants.js';
 import { ITEMS } from '../../src/data/items.js';
 import { SPR } from '../../src/art/index.js';
+import { giantSvg } from '../../src/art/geants.js';
 
 const H = 3600e3;
 let T = Date.UTC(2027, 0, 4, 9);
@@ -263,4 +264,37 @@ test('une sauvegarde rechargée garde le Géant et ses cases', () => {
     state.grid[30].giant = true;
     G.syncGiantCells();
     assert.ok(state.grid[cells[0]].giant && !state.grid[30].giant);
+});
+
+// ---------------- 1.238 : les autres ronds ----------------
+test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine à tous les âges', () => {
+    start(20);
+    assert.deepEqual(
+        G.giantSpecies().map(s => s.id),
+        ['pumpkin', 'potimarron'],
+    );
+    for (const sp of Object.keys(GIANT_SPECIES)) {
+        start(80);
+        assert.ok(G.sowGiant(sp, 14), sp);
+        T += GIANT.flowerMs;
+        assert.ok(G.pickGiantFlower(G.giantGrow().flowers[0]));
+        raise(6);
+        const x = G.cutGiant();
+        assert.equal(x.sp, sp);
+        const was = state.inventory[sp] || 0;
+        assert.equal(G.sliceGiant(x.id, 5), 5);
+        assert.equal(state.inventory[sp], was + 5);
+        assert.equal(G.giantSeeds(sp).length > 0, true);
+        for (const [w, h] of Object.values(GIANT_SHAPES).flat())
+            for (const age of [0, 1, 2])
+                for (const sign of ['', ...Object.keys(GIANT_SIGNS)])
+                    for (const o of [{}, { cut: true, rank: age + 1, eaten: 0.5, scar: true }])
+                        assert.ok(!/NaN|undefined|Infinity/.test(giantSvg({ sp, w, h, age, sign, fill: 0.4, ...o })), `${sp} ${w}x${h} ${sign}`);
+    }
+});
+test('pesée : les voisins ne viennent qu’avec des légumes déjà ouverts', () => {
+    start(20);
+    assert.ok(G.giantRivals('lourd').every(r => ['pumpkin', 'potimarron'].includes(r.x.sp)));
+    start(80);
+    assert.ok(new Set(G.giantRivals('lourd').map(r => r.x.sp)).size >= 4);
 });

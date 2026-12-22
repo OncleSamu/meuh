@@ -1,5 +1,5 @@
 // Le joueur : argent, expérience et niveaux, équipement, compétences, succès et cadeau du jour.
-import { GIANT, GIANT_SIZES } from '../data/giants.js';
+import { GIANT, GIANT_SIZES, GIANT_SPECIES } from '../data/giants.js';
 import { state, lvOk } from '../core/state.js';
 import { today, now } from '../core/clock.js';
 import { fmt, dateKey, fill } from '../core/format.js';
@@ -515,6 +515,8 @@ export function unlocksAt(lvl) {
         bigGo('machines/perfume', ['ui', 'senteurs'], 'Grande étape : les Senteurs (vos parfums en flacon, vos bougies et la lanterne du champ), Atelier › Créations');
     if (lvl === GIANT.lvl) bigGo('farm/field', ['ui', 'giant'], 'Grande étape : le Géant, un légume gardé des semaines au champ, à soigner et à peser (Ferme › Champ)');
     const size = GIANT_SIZES.find(z => z.lvl === lvl && z.lvl > GIANT.lvl);
+    const giant = Object.values(GIANT_SPECIES).find(s => lvl > GIANT.lvl && ITEMS[s.id].reqLvl === lvl);
+    if (giant) addGo('farm/field', ['item', giant.id], `${ITEMS[giant.id].name} : ce légume peut aussi devenir géant (Ferme › Champ)`);
     if (size) addGo('farm/field', ['ui', 'giant'], `Le Géant peut s’étendre sur ${size.n} cases (Ferme › Champ)`);
     if (lvl === MEAD.lvl)
         addGo('machines/creations', ['ui', 'beer'], 'L’hydromel : du miel, de l’eau et du temps, dans les cuves de la brasserie (Atelier › Créations)');

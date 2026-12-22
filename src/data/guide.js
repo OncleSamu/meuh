@@ -391,12 +391,12 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'giant'],
         lvl: 19,
         go: 'farm/field',
-        intro: 'Une citrouille gardée des semaines au champ, qui s’étend sur les cases voisines. On n’en élève qu’une à la fois.',
+        intro: 'Un légume gardé des semaines au champ, qui s’étend sur les cases voisines. On n’en élève qu’un à la fois.',
         secs: [
             {
                 h: 'La semer',
                 b: [
-                    'Sous le champ, touchez « Élever un Géant », puis choisissez une case labourée et vide. Laissez-lui de la place autour.',
+                    'Sous le champ, touchez « Élever un Géant », puis choisissez le légume et une case labourée et vide. La citrouille et le potimarron s’ouvrent au niveau 19, le melon au 23, la pastèque au 33 et le butternut au 36. Laissez-lui de la place autour.',
                     'Le lendemain, trois fleurs s’ouvrent, avec chacune un tempérament. Gardez-en une : le Géant commence à grossir.',
                 ],
             },
@@ -405,7 +405,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Deux soins par jour suffisent, à huit heures d’écart au moins. Touchez le Géant et regardez son dessin : feuilles molles, feuilles jaunes, peau mate… Chaque signe a son bon geste, et un geste qui aggrave les choses.',
                     'Un signe compris se note dans le carnet du potager, page « Géants ». Ensuite, sa fiche vous dit ce qu’il a.',
-                    'La moyenne des soins décide du poids et du rang : argent à 70 % de bons soins, or à 85 %. Le platine demande 95 %, aucune cicatrice et la citrouille maîtrisée en or ; le diamant, tous les soins réussis et la maîtrise en platine.',
+                    'La moyenne des soins décide du poids et du rang : argent à 70 % de bons soins, or à 85 %. Le platine demande 95 %, aucune cicatrice et le légume maîtrisé en or ; le diamant, tous les soins réussis et la maîtrise en platine.',
                     'Nourrir un Géant qui grossit trop vite peut le fendre : il perd 15 % de son poids et garde une cicatrice. Sans soin pendant un jour, il s’endort, mais il ne meurt jamais.',
                 ],
             },
@@ -420,8 +420,8 @@ export const GUIDE_PAGES = [
             {
                 h: 'Une fois coupé',
                 b: [
-                    'Il prend une seule place dans la grange. Touchez la citrouille au Marché pour le retrouver.',
-                    'Un kilo donne une part, qui remplace une citrouille dans toutes les recettes et garde son rang. Rien n’est pris sans votre accord : taillez le nombre de parts voulu.',
+                    'Il prend une seule place dans la grange. Touchez son légume au Marché pour le retrouver.',
+                    'Un kilo donne une part, qui remplace un légume normal de son espèce dans toutes les recettes et garde son rang. Rien n’est pris sans votre accord : taillez le nombre de parts voulu.',
                     'La soupe du village demande 100 parts et fait plaisir à tous les habitants, une fois par semaine. Entier, il peut aussi être vendu ou exposé devant la maison.',
                     'Il laisse une à trois graines : elles gardent son tempérament et pèsent parfois un peu plus, jusqu’à 10 %.',
                 ],
