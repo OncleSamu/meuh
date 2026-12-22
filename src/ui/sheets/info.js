@@ -467,12 +467,12 @@ function postcardSvg() {
     });
     // 1.237 : le Géant, d'un seul tenant sur ses cases
     const g = G.giantGrow();
-    if (g && g.born) {
+    if (g && g.born && G.giantZone(g) === 'champ') {
         const x = x0 + g.c * (S + Gp),
             y = y0 + g.r * (S + Gp),
             w = g.w * (S + Gp) - Gp,
             hh = g.h * (S + Gp) - Gp;
-        plots += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" fill="#5e3a1e" stroke="#3a2618" stroke-width="3"/>${place(giantSvg({ w: g.w, h: g.h, age: G.artAge(g), fill: G.giantFill(g), scar: g.scar }), x, y, w, hh)}`;
+        plots += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" fill="#5e3a1e" stroke="#3a2618" stroke-width="3"/>${place(giantSvg({ sp: g.sp, w: g.w, h: g.h, age: G.artAge(g), fill: G.giantFill(g), scar: g.scar }), x, y, w, hh)}`;
     }
     const h = y0 + rows * (S + Gp) + 150;
     const sub = `Niveau ${state.level} · jour ${state.day} · ${G.season().name.toLowerCase()} · ${new Date(now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;

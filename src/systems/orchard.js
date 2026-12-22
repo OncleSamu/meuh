@@ -229,7 +229,7 @@ export function buySlot(at, z = 'farm') {
 export function plantTree(k, id, at, z = 'farm', forcedVid = null) {
     const slot = slotsOf(z)[k],
         d = ITEMS[id];
-    if (!slot || !slot.open || slot.tree || !d || d.type !== 'tree') return false;
+    if (!slot || !slot.open || slot.tree || !d || d.type !== 'tree' || (z === 'asie' && state.asie.plots[k].giant)) return false;
     if (treeZone(d) !== z) {
         toast(treeZone(d) !== 'farm' ? `Le ${d.seedName.toLowerCase()} ne pousse que ${ZONE_WHERE[treeZone(d)]}` : 'Cet arbre préfère le verger de la ferme', [
             'item',

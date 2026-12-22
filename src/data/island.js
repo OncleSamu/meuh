@@ -6,6 +6,7 @@ export const ISLAND = {
     // parcelles : jamais d'arrosage (les pluies tropicales s'en chargent), toujours de saison
     plotsBase: 6,
     plotsMax: 18,
+    cols: 4, // cases par rangée, comme dans src/styles/59-island.css
     plotCost: 15000, // 7e parcelle, puis ×plotMult
     plotMult: 1.25,
     rate: 1.15, // vitesse de pousse sous les tropiques (cultures et arbres)

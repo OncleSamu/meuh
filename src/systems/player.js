@@ -516,7 +516,9 @@ export function unlocksAt(lvl) {
     if (lvl === GIANT.lvl) bigGo('farm/field', ['ui', 'giant'], 'Grande étape : le Géant, un légume gardé des semaines au champ, à soigner et à peser (Ferme › Champ)');
     const size = GIANT_SIZES.find(z => z.lvl === lvl && z.lvl > GIANT.lvl);
     const giant = Object.values(GIANT_SPECIES).find(s => lvl > GIANT.lvl && ITEMS[s.id].reqLvl === lvl);
-    if (giant) addGo('farm/field', ['item', giant.id], `${ITEMS[giant.id].name} : ce légume peut aussi devenir géant (Ferme › Champ)`);
+    if (giant && !giant.zone) addGo('farm/field', ['item', giant.id], `${ITEMS[giant.id].name} : ce légume peut aussi devenir géant (Ferme › Champ)`);
+    if (giant && giant.zone)
+        addGo(`farm/island${giant.zone === 'asie' ? '#asie' : ''}`, ['item', giant.id], `${ITEMS[giant.id].name} : cette culture peut aussi devenir géante, dans sa contrée (Ferme › Voyages)`);
     if (size) addGo('farm/field', ['ui', 'giant'], `Le Géant peut s’étendre sur ${size.n} cases (Ferme › Champ)`);
     if (lvl === MEAD.lvl)
         addGo('machines/creations', ['ui', 'beer'], 'L’hydromel : du miel, de l’eau et du temps, dans les cuves de la brasserie (Atelier › Créations)');

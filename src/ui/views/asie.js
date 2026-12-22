@@ -20,6 +20,7 @@ import { longPress } from '../longpress.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { apiaryHtml } from './apiary.js';
 import { innerTabs } from '../innertabs.js';
+import { giantRow, giantTile } from './giants.js';
 import { treeArt, anchorOf, fruitTag, spot } from './orchard.js';
 
 defineLive('ascell', k => {
@@ -86,6 +87,7 @@ function cellHtml(k, nextLocked) {
         return `<button class="oa-cell as-cell canal ${flowing ? 'flowing' : 'dry'}" data-act="open" data-sheet="canal" data-k="${k}" data-anchor="${anc}">
             <span class="oa-art">${art('ui', flowing ? 'asRigoleOn' : 'asRigole')}</span></button>`;
     }
+    if (p.giant) return giantTile(k, `oa-cell as-cell${G.giantCells().some(G.isIrrigated) ? ' irrigated' : ''}`);
     const irr = G.isIrrigated(k);
     const depth = G.cascadeDepth(k);
     const dry = G.isDryAsieCell(k);
@@ -127,7 +129,7 @@ export function renderAsie(el) {
     const groveSlots = G.slotsOf('asieV'),
         groveNext = groveSlots.findIndex(x => !x.open);
     const pick = G.asieToPick(),
-        empty = plots.filter((p, k) => p.open && !p.id && p.last && !G.slotsOf('asie')[k].tree && !G.canalAt(k)).length;
+        empty = plots.filter((p, k) => p.open && !p.id && !p.giant && p.last && !G.slotsOf('asie')[k].tree && !G.canalAt(k)).length;
     const dead = G.deadTrees('asie');
     const trade = junkHtml();
     const grove = groveSlots.filter(sl => sl.tree && sl.tree.ground).length;
@@ -155,6 +157,7 @@ export function renderAsie(el) {
         ],
         ['h1', on1 ? section('Les rizières en terrasses', `<small class="o-count small">${plots.filter(p => p.open).length} terrasses</small>`) : ''],
         ['grid', on1 ? `<div class="oa-grid as-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>` : ''],
+        ['giant', on1 ? giantRow('asie') || '' : ''],
         ['hv', on2 ? section('Le verger des Terres d’Asie', `<small class="o-count small">${G.treeCountText('asieV')}</small>`) : ''],
         ['verger', on2 ? `<div class="orchard island">${groveSlots.map((sl, k) => spot(sl, k, groveNext, 'asieV')).join('')}</div>` : ''],
         ['hvt', on2 ? hint('Les arbres du verger d’Asie poussent en pleine terre sans consommer le bassin. La floraison Hanami les accélère aussi ×1,5.') : ''],

@@ -75,7 +75,7 @@ export function buyIslandPlot(at) {
 export function plantIsland(k, id, at, quiet) {
     const p = islandPlots()[k],
         d = ITEMS[id];
-    if (!p || !p.open || p.id || !d || !d.island || d.oasis || d.nord || d.asie || d.type !== 'crop') return false;
+    if (!p || !p.open || p.id || p.giant || !d || !d.island || d.oasis || d.nord || d.asie || d.type !== 'crop') return false;
     if (!islandCropOk(d)) {
         if (!quiet) toast(`${d.seedName} : débloqué au niveau ${d.reqLvl}`, ['ui', 'lock']);
         return false;
@@ -106,7 +106,7 @@ export function plantIsland(k, id, at, quiet) {
 export function plantIslandVar(k, vid, at) {
     const p = islandPlots()[k];
     const v = state.genetics && state.genetics.vars[vid];
-    if (!p || !p.open || p.id || !v || !ITEMS[v.base].island || ITEMS[v.base].oasis || ITEMS[v.base].nord || ITEMS[v.base].asie) return false;
+    if (!p || !p.open || p.id || p.giant || !v || !ITEMS[v.base].island || ITEMS[v.base].oasis || ITEMS[v.base].nord || ITEMS[v.base].asie) return false;
     if (!takeVarSeed(vid)) {
         toast('Plus de graines de cette variété', ['ui', 'flowers']);
         return false;

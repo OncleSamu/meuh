@@ -136,6 +136,22 @@ export const GIANT_GROUPS = {
         need: 30,
         feast: { name: 'Le grand gaspacho', desc: 'Une soupière glacée, versée à la louche au milieu de la place.', icon: 'gazpacho' },
     },
+    voyageurs: {
+        name: 'Les voyageurs',
+        tab: 'Voyageurs',
+        rule: 'Jusqu’à 4 cases, dans leur contrée.',
+        rules: {
+            ile: 'Jusqu’à 4 cases. Sous les pluies de l’île, ils n’ont jamais soif.',
+            asie: 'Jusqu’à 4 cases. Ils boivent au bassin : sur une terrasse au sec, ils ont souvent soif.',
+        },
+        max: 4,
+        goal: 120,
+        scale: 0.52,
+        sign: { vite: 0 },
+        no: ['dur'],
+        need: 60,
+        feast: { name: 'Le grand curry au coco', desc: 'Une marmite parfumée, rapportée de loin et posée au milieu de la place.', icon: 'coconutCurry' },
+    },
 };
 // width : la largeur en mètres vaut ce nombre fois la racine cubique du poids
 export const GIANT_SPECIES = {
@@ -169,6 +185,15 @@ export const GIANT_SPECIES = {
     pepper: { id: 'pepper', group: 'fruites', name: 'Poivron géant', width: 0.165 },
     strawberry: { id: 'strawberry', group: 'fruites', name: 'Fraise géante', width: 0.17 },
     espelette: { id: 'espelette', group: 'fruites', name: 'Piment géant', width: 0.2, dim: 'long' },
+    // zone : la contrée où ils poussent ; one : une part, quand le nom du produit ne se met pas au singulier
+    pineapple: { id: 'pineapple', group: 'voyageurs', zone: 'ile', name: 'Ananas géant', width: 0.135 },
+    sweetPotato: { id: 'sweetPotato', group: 'voyageurs', zone: 'ile', name: 'Patate douce géante', width: 0.24, dim: 'long' },
+    cassava: { id: 'cassava', group: 'voyageurs', zone: 'ile', name: 'Manioc géant', width: 0.3, dim: 'long' },
+    taro: { id: 'taro', group: 'voyageurs', zone: 'ile', name: 'Taro géant', width: 0.15 },
+    ginger: { id: 'ginger', group: 'voyageurs', zone: 'ile', name: 'Gingembre géant', width: 0.21 },
+    lotus: { id: 'lotus', group: 'voyageurs', zone: 'asie', name: 'Lotus géant', width: 0.28, dim: 'long', one: 'une racine de lotus' },
+    bambooShoot: { id: 'bambooShoot', group: 'voyageurs', zone: 'asie', name: 'Bambou géant', width: 0.23, dim: 'haut', one: 'une pousse de bambou' },
+    shiitake: { id: 'shiitake', group: 'voyageurs', zone: 'asie', name: 'Shiitake géant', width: 0.21 },
 };
 export const giantGroup = sp => GIANT_GROUPS[GIANT_SPECIES[sp].group];
 // les places d'une espèce, de la plus petite à la plus grande, et leurs formes : un long s'étend toujours en ligne, un haut d'abord en hauteur

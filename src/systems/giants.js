@@ -8,6 +8,8 @@ import { view } from '../core/view.js';
 import { toast, sfx, buzz, burst, float, changed, emit } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { COLS } from '../data/farm.js';
+import { ASIE } from '../data/asie.js';
+import { ISLAND } from '../data/island.js';
 import { RIVALS } from '../data/village.js';
 import {
     GIANT,
@@ -28,6 +30,8 @@ import {
 import { barnBlocked, barnSpace } from './barn.js';
 import { addQuality } from './farm.js';
 import { season } from './world.js';
+import { islandOpen, islandPlots } from './island.js';
+import { asieOpen, asiePlots, canCanal, isIrrigated } from './asie.js';
 import { masteryStars, masteryExtra } from './mastery.js';
 import { sellPrice } from './market.js';
 import { earn, addXp, spend } from './player.js';
@@ -63,32 +67,53 @@ export const giantsOf = sp => giantBarn().filter(x => x.sp === sp);
 export const giantById = id => giantBarn().find(x => x.id === +id) || null;
 
 // ---------------- la place au champ ----------------
-export const giantCells = (g = giantGrow()) => (g ? rectCells(g) : []);
-const rectCells = ({ c, r, w, h }) => Array.from({ length: w * h }, (_, k) => (r + Math.floor(k / w)) * COLS + c + (k % w));
-export const plotFree = i => {
-    const p = state.grid[i];
-    return !!p && p.isUnlocked && p.terrain === 'plowed' && !p.itemId && !p.deco && !p.giant && !p.pest;
+// le champ, les plantations de l'île ou les terrasses d'Asie : un voyageur ne pousse que dans sa contrée
+const ZONES = {
+    champ: { cols: COLS, area: 'farm', open: () => true, plots: () => state.grid },
+    ile: { cols: ISLAND.cols, area: 'island', open: () => islandOpen(), plots: () => islandPlots() },
+    asie: { cols: ASIE.cols, area: 'asie', open: () => asieOpen(), plots: () => asiePlots() },
 };
-const takeCells = g =>
+export const giantZone = g => (g && g.zone) || 'champ';
+export const giantZoneOf = z => ZONES[z] || ZONES.champ;
+const redraw = g => changed(giantZoneOf(giantZone(g)).area);
+export const giantCells = (g = giantGrow()) => (g ? rectCells(g) : []);
+const rectCells = ({ c, r, w, h, zone }) => Array.from({ length: w * h }, (_, k) => (r + Math.floor(k / w)) * giantZoneOf(zone).cols + c + (k % w));
+export const plotFree = (i, z = 'champ') => {
+    const p = giantZoneOf(z).plots()[i];
+    if (!p || p.giant) return false;
+    if (z === 'asie') return canCanal(i);
+    if (z === 'ile') return !!p.open && !p.id;
+    return p.isUnlocked && p.terrain === 'plowed' && !p.itemId && !p.deco && !p.pest;
+};
+const takeCells = g => {
+    const z = giantZone(g),
+        plots = giantZoneOf(z).plots();
     rectCells(g).forEach(i => {
-        Object.assign(state.grid[i], { giant: true, itemId: null, v: null, hand: null, growProgress: 0, isReady: false, isWatered: false, fert: false });
+        Object.assign(plots[i], z === 'champ' ? { giant: true, itemId: null, v: null, hand: null, growProgress: 0, isReady: false, isWatered: false, fert: false } : { giant: true, id: null, v: null, prog: 0, ready: false });
     });
+};
 // les cases suivent toujours le Géant : un marquage resté seul (sauvegarde abîmée) est effacé
 export function syncGiantCells() {
-    const mine = new Set(giantCells());
-    state.grid.forEach((p, i) => {
-        if (p.giant && !mine.has(i)) delete p.giant;
-        else if (!p.giant && mine.has(i)) p.giant = true;
-    });
+    const g = giantGrow();
+    for (const z of Object.keys(ZONES)) {
+        const mine = new Set(g && giantZone(g) === z ? giantCells(g) : []);
+        ZONES[z].plots().forEach((p, i) => {
+            if (p.giant && !mine.has(i)) delete p.giant;
+            else if (!p.giant && mine.has(i)) p.giant = true;
+        });
+    }
 }
 
 // ---------------- semer ----------------
-export const giantSpecies = () => Object.values(GIANT_SPECIES).filter(s => state.level >= Math.max(GIANT.lvl, ITEMS[s.id].reqLvl));
+// zone : seulement les légumes de cette contrée
+export const giantSpecies = zone => Object.values(GIANT_SPECIES).filter(s => (!zone || giantZone(s) === zone) && giantZoneOf(s.zone).open() && state.level >= Math.max(GIANT.lvl, ITEMS[s.id].reqLvl));
 export const giantSeeds = sp => giantBook().seeds.filter(s => s.sp === sp);
 export function sowGiant(sp, i, seedId = null, at) {
     const F = ensureGiants(),
-        S = GIANT_SPECIES[sp];
-    if (!giantOpen() || !S || F.grow || !plotFree(i)) return false;
+        S = GIANT_SPECIES[sp],
+        zone = giantZone(S),
+        cols = giantZoneOf(zone).cols;
+    if (!giantOpen() || !S || !giantZoneOf(zone).open() || F.grow || !plotFree(i, zone)) return false;
     const B = giantBook();
     const seed = seedId ? B.seeds.find(s => s.id === +seedId && s.sp === sp) : null;
     if (!seed) {
@@ -108,8 +133,9 @@ export function sowGiant(sp, i, seedId = null, at) {
     const flowers = (seed && seed.temper ? [seed.temper, ...pool.filter(k => k !== seed.temper)] : pool).slice(0, 3).sort(() => Math.random() - 0.5);
     F.grow = {
         sp,
-        c: i % COLS,
-        r: Math.floor(i / COLS),
+        zone,
+        c: i % cols,
+        r: Math.floor(i / cols),
         w: 1,
         h: 1,
         kg: GIANT.seedKg,
@@ -134,7 +160,7 @@ export function sowGiant(sp, i, seedId = null, at) {
     sfx('plant');
     buzz(12);
     burst(at, 'dirt', 8);
-    changed('farm');
+    redraw(F.grow);
     return true;
 }
 
@@ -148,7 +174,7 @@ export function pickGiantFlower(k, at) {
     nextSign(g, t);
     sfx('harvest');
     burst(at, 'leaf', 8);
-    changed('farm');
+    redraw(g);
     return true;
 }
 export const giantDays = (g = giantGrow(), t = now()) => (g && g.born ? (t - g.born) / DAY : 0);
@@ -188,16 +214,19 @@ export function growGiant(g, t = now()) {
 // ---------------- les signes et les soins ----------------
 export const giantCareReady = (g = giantGrow(), t = now()) => !!g && !!g.born && t >= g.careAt + GIANT.careMs;
 function nextSign(g, t) {
-    const s = season().id,
+    // dans les contrées, tout est toujours de saison ; sur l'île, il pleut assez pour ne jamais avoir soif
+    const z = giantZone(g),
+        wet = z === 'asie' && giantCells(g).some(isIrrigated);
+    const s = z === 'champ' ? season().id : 'ete',
         w = state.weather,
         T = temperOf(g),
         age = giantAge(g, t);
     const base = {
-        soif: s === 'ete' || w === 'heat' ? 2 : w === 'rain' ? 0.4 : 1.2,
+        soif: z === 'ile' || wet ? 0 : z === 'asie' ? 3 : s === 'ete' || w === 'heat' ? 2 : w === 'rain' ? 0.4 : 1.2,
         faim: 1.3,
         soleil: recipeUnlocked('linen') ? (w === 'heat' ? 2 : s === 'ete' ? 1.5 : s === 'hiver' ? 0.2 : 0.7) : 0,
         vite: age === 'prime' ? 2 : age === 'old' ? 1.2 : 0.8,
-        humide: w === 'rain' ? 1.8 : s === 'automne' ? 1.3 : 0.7,
+        humide: wet ? 2 : w === 'rain' ? 1.8 : s === 'automne' ? 1.3 : 0.7,
         limaces: s === 'hiver' ? 0.4 : w === 'rain' ? 1.5 : 1,
         tiges: age === 'young' ? 1.2 : 0.6,
         courbe: giantGroup(g.sp).straight ? 2.4 : 0,
@@ -263,7 +292,7 @@ export function careGiant(k, at) {
                     : 'Ce geste n’a rien changé',
             GIANT_CARES[k].icon,
         );
-    changed('farm');
+    redraw(g);
     return { res, sign, cracked, learned };
 }
 
@@ -284,15 +313,17 @@ export function giantSpots(g = giantGrow()) {
     const nx = g && giantNext(g);
     if (!nx) return [];
     const mine = new Set(giantCells(g)),
-        rows = Math.ceil(state.grid.length / COLS),
+        zone = giantZone(g),
+        { cols, plots } = giantZoneOf(zone),
+        rows = Math.ceil(plots().length / cols),
         out = [];
     for (const [w, h] of giantShapes(g.sp, nx.n)) {
         if (w < g.w || h < g.h) continue;
         for (let r = g.r + g.h - h; r <= g.r; r++)
             for (let c = g.c + g.w - w; c <= g.c; c++) {
-                if (r < 0 || c < 0 || c + w > COLS || r + h > rows) continue;
-                const spot = { c, r, w, h };
-                if (rectCells(spot).every(i => mine.has(i) || plotFree(i))) out.push(spot);
+                if (r < 0 || c < 0 || c + w > cols || r + h > rows) continue;
+                const spot = { zone, c, r, w, h };
+                if (rectCells(spot).every(i => mine.has(i) || plotFree(i, zone))) out.push(spot);
             }
     }
     return out;
@@ -309,7 +340,7 @@ export function mergeGiant(k, at) {
     sfx('level');
     buzz(30);
     burst(at, 'dirt', 12);
-    changed('farm');
+    redraw(g);
     return true;
 }
 
@@ -366,7 +397,7 @@ export function cutGiant(at) {
     sfx('golden');
     buzz(40);
     burst(at, 'sparkle', 18);
-    changed('farm');
+    redraw(g);
     return { ...x, seeds: n, rec };
 }
 export function renameGiantLine(line, name) {
@@ -524,7 +555,7 @@ export function giantTick() {
     // un capricieux change de signe quand on le fait attendre
     if (temperOf(g).moody && t - Math.max(g.signAt, g.careAt + GIANT.careMs) >= GIANT.careMs) {
         nextSign(g, t);
-        changed('farm');
+        redraw(g);
     }
     growGiant(g, t);
     g.careReady = giantCareReady(g, t);

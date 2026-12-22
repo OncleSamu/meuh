@@ -1,5 +1,4 @@
 // 1.237 : les Géants : la place au champ, la fiche de celui qui pousse, ceux de la grange, la page du carnet et la pesée.
-import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { COLS } from '../../data/farm.js';
@@ -44,7 +43,7 @@ export function renderGiant() {
     if (!box) return;
     let el = byId('giant-plot');
     const g = G.giantGrow();
-    if (!g) {
+    if (!g || G.giantZone(g) !== 'champ') {
         if (el) el.remove();
         sig = '';
         return;
@@ -65,27 +64,41 @@ export function renderGiant() {
     el.className = `plot plowed giant-plot${stage === 'grow' ? ' watered' : ''}${first ? ' fresh' : ''}`;
     el.dataset.i = g.r * COLS + g.c;
     el.style.cssText = `grid-column:${g.c + 1} / span ${g.w};grid-row:${g.r + 1} / span ${g.h};background-size:${100 / g.w}% ${100 / g.h}%`;
-    el.innerHTML = `<div class="${stage === 'grow' ? 'gt-art' : 'spr-wrap'}">${plantOf(g)}</div>${stage === 'flowers' || ready || grow ? `<div class="gt-badge">${art('ui', stage === 'flowers' ? 'flowers' : ready ? 'giant' : 'cpGood')}</div>` : ''}`;
+    el.innerHTML = plotInner(g);
+}
+// son dessin et sa pastille
+function plotInner(g) {
+    const stage = G.giantStage(g),
+        ready = G.giantCareReady(g);
+    return `<div class="${stage === 'grow' ? 'gt-art' : 'spr-wrap'}">${plantOf(g)}</div>${stage === 'flowers' || ready || G.giantBlock(g) === null ? `<div class="gt-badge">${art('ui', stage === 'flowers' ? 'flowers' : ready ? 'giant' : 'cpGood')}</div>` : ''}`;
+}
+// sur l'île et aux Terres d'Asie : la première case s'étire sur toute sa place, les autres s'effacent
+export function giantTile(k, cls) {
+    const g = G.giantGrow();
+    if (!g || G.giantCells(g)[0] !== k) return '';
+    return `<button class="${cls} giant-tile" data-act="open" data-sheet="giant" style="grid-column:span ${g.w};grid-row:span ${g.h}" aria-label="Le Géant">${plotInner(g)}</button>`;
 }
 
 // sous le champ : une ligne pour en commencer un, ou pour aller voir ceux de la grange
-export function giantRow() {
-    if (!G.giantOpen() || G.giantGrow()) return null;
-    return `<div class="rows">${navRow('Élever un Géant', 'open', { sheet: 'giantNew' }, ['ui', 'giant'], '›', 'Un légume gardé des semaines, qui s’étend sur plusieurs cases')}</div>`;
+export function giantRow(zone = 'champ') {
+    if (!G.giantOpen() || G.giantGrow() || !G.giantSpecies(zone).length) return null;
+    return `<div class="rows">${navRow('Élever un Géant', 'open', { sheet: 'giantNew', zone, sp: '', seed: '' }, ['ui', 'giant'], '›', 'Un légume gardé des semaines, qui s’étend sur plusieurs cases')}</div>`;
 }
 
 // ---------------- choisir la graine et la case ----------------
-const shownRows = () => Math.max(1, Math.ceil(state.grid.filter(p => p.isUnlocked).length / COLS));
+const isOpen = p => !!(p.isUnlocked || p.open);
+const shownRows = (z = 'champ') => Math.max(1, Math.ceil(G.giantZoneOf(z).plots().filter(isOpen).length / G.giantZoneOf(z).cols));
 // peut-il devenir un carré de quatre cases depuis celle-ci ?
-const roomFor4 = i => {
-    const c = i % COLS,
-        r = Math.floor(i / COLS);
+const roomFor4 = (i, z) => {
+    const cols = G.giantZoneOf(z).cols,
+        c = i % cols,
+        r = Math.floor(i / cols);
     return [
         [c, r],
         [c - 1, r],
         [c, r - 1],
         [c - 1, r - 1],
-    ].some(([x, y]) => x >= 0 && y >= 0 && x + 1 < COLS && [0, 1, COLS, COLS + 1].every(d => G.plotFree(y * COLS + x + d)));
+    ].some(([x, y]) => x >= 0 && y >= 0 && x + 1 < cols && [0, 1, cols, cols + 1].every(d => G.plotFree(y * cols + x + d, z)));
 };
 // ou s'étendre en ligne sur quatre cases ?
 const roomInLine = i => {
@@ -97,25 +110,28 @@ defineSheet('giantNew', {
     title: 'Élever un Géant',
     render(o) {
         if (G.giantGrow()) return `${empty('Un Géant pousse déjà sur le champ. On n’en élève qu’un à la fois.')}${btn('Le voir', { act: 'open', data: { sheet: 'giant' }, wide: true, kind: 'green' })}`;
-        const list = G.giantSpecies();
+        const zone = o.zone || 'champ',
+            { cols, plots } = G.giantZoneOf(zone);
+        const list = G.giantSpecies(zone);
         o.sp = list.some(s => s.id === o.sp) ? o.sp : list[0] && list[0].id;
         if (!o.sp) return empty('Aucun légume ne peut encore devenir géant.');
         const tabs = [...new Set(list.map(s => s.group))],
             tab = GIANT_SPECIES[o.sp].group;
         const seeds = G.giantSeeds(o.sp);
         const seed = seeds.find(s => s.id === +o.seed);
-        const cells = state.grid
-            .slice(0, shownRows() * COLS)
+        const cells = plots()
+            .slice(0, shownRows(zone) * cols)
             .map((p, i) => {
-                const ok = G.plotFree(i),
-                    wide = ok && (giantGroup(o.sp).straight ? roomInLine(i) : roomFor4(i));
-                const inner = p.itemId ? ico(['item', p.itemId]) : p.deco ? ico(['ui', p.deco]) : '';
+                const ok = G.plotFree(i, zone),
+                    wide = ok && (giantGroup(o.sp).straight ? roomInLine(i) : roomFor4(i, zone)),
+                    sown = p.itemId || p.id;
+                const inner = sown ? ico(['item', sown]) : p.deco ? ico(['ui', p.deco]) : '';
                 return ok
                     ? `<button class="gt-cell ok${wide ? ' wide' : ''}" data-act="giantSow" data-i="${i}" aria-label="Case ${i + 1}, ${wide ? 'avec de la place autour' : 'sans place autour'}"></button>`
-                    : `<span class="gt-cell${p.isUnlocked ? '' : ' off'}">${inner}</span>`;
+                    : `<span class="gt-cell${isOpen(p) ? '' : ' off'}">${inner}</span>`;
             })
             .join('');
-        const free = state.grid.some((p, i) => G.plotFree(i));
+        const free = plots().some((p, i) => G.plotFree(i, zone));
         return [
             ['pic', `<div class="gt-new">${giantSvg({ sp: o.sp, age: 2, cut: true })}<p class="card-sub">Il grossit en vrais jours, avec deux soins par jour. Pour devenir énorme, il lui faut les cases voisines : gardez-lui de la place.</p></div>`],
             [
@@ -124,7 +140,7 @@ defineSheet('giantNew', {
                     ? `${section('Le légume')}${tabs.length > 1 ? `<div class="chips-row gt-tabs">${tabs.map(k => `<button class="pick-chip${k === tab ? ' on' : ''}" data-act="giantGroup" data-v="${k}">${GIANT_GROUPS[k].tab}</button>`).join('')}</div>` : ''}<div class="pick-grid gt-cares">${list
                           .filter(s => s.group === tab)
                           .map(s => `<button class="pick-cell${s.id === o.sp ? ' gt-on' : ''}" data-act="giantSpecies" data-v="${s.id}"><span class="pc-art">${art('item', s.id)}</span><b>${ITEMS[s.id].name}</b></button>`)
-                          .join('')}</div><p class="card-sub center gt-rule">${giantGroup(o.sp).rule}</p>`
+                          .join('')}</div><p class="card-sub center gt-rule">${(giantGroup(o.sp).rules || {})[zone] || giantGroup(o.sp).rule}</p>`
                     : '',
             ],
             [
@@ -134,8 +150,8 @@ defineSheet('giantNew', {
                     : '',
             ],
             ['h', section('La case')],
-            ['map', `<div class="gt-map">${cells}</div>`],
-            ['tip', `<p class="card-sub center">${free ? 'En vert vif, les cases avec de la place pour s’étendre.' : 'Aucune case libre : il en faut une labourée, vide et sans décoration.'}</p>`],
+            ['map', `<div class="gt-map"${zone === 'champ' ? '' : ` style="grid-template-columns:repeat(${cols}, minmax(0, 1fr));max-width:230px"`}>${cells}</div>`],
+            ['tip', `<p class="card-sub center">${free ? 'En vert vif, les cases avec de la place pour s’étendre.' : zone === 'champ' ? 'Aucune case libre : il en faut une labourée, vide et sans décoration.' : 'Aucune case libre ici : il en faut une achetée et vide.'}</p>`],
         ];
     },
 });
@@ -148,16 +164,18 @@ const lineName = id => {
 const AGE = { young: 'Il est en pleine croissance', prime: 'La force de l’âge', old: 'Le grand âge : il grossit peu et s’endort plus vite' };
 // une petite carte du champ : sa place, et les cases qu'il prendrait
 function spotMap(g, s) {
-    const rows = shownRows(),
+    const zone = G.giantZone(g),
+        { cols, plots } = G.giantZoneOf(zone),
+        rows = shownRows(zone),
         mine = new Set(G.giantCells(g)),
         next = new Set(G.giantCells(s));
     let out = '';
-    for (let i = 0; i < rows * COLS; i++) {
-        const x = (i % COLS) * 10,
-            y = Math.floor(i / COLS) * 10;
-        out += `<rect x="${x + 1}" y="${y + 1}" width="8" height="8" rx="2" fill="${mine.has(i) ? '#f08a24' : next.has(i) ? '#6cc04a' : state.grid[i].isUnlocked ? '#b98d5a' : '#e3d2a8'}" stroke="#3a2618" stroke-width="${mine.has(i) || next.has(i) ? 1.2 : 0.5}"/>`;
+    for (let i = 0; i < rows * cols; i++) {
+        const x = (i % cols) * 10,
+            y = Math.floor(i / cols) * 10;
+        out += `<rect x="${x + 1}" y="${y + 1}" width="8" height="8" rx="2" fill="${mine.has(i) ? '#f08a24' : next.has(i) ? '#6cc04a' : plots()[i] && isOpen(plots()[i]) ? '#b98d5a' : '#e3d2a8'}" stroke="#3a2618" stroke-width="${mine.has(i) || next.has(i) ? 1.2 : 0.5}"/>`;
     }
-    return `<svg viewBox="0 0 ${COLS * 10} ${rows * 10}">${out}</svg>`;
+    return `<svg viewBox="0 0 ${cols * 10} ${rows * 10}">${out}</svg>`;
 }
 function mergeHtml(g) {
     const why = G.giantBlock(g),
@@ -169,7 +187,7 @@ function mergeHtml(g) {
     if (why === 'fill' && giantGroup(g.sp).hidden) return h + say('Ses feuilles doivent d’abord couvrir toute sa place.');
     if (why === 'fill') return h + say(`Il doit d’abord remplir sa place : ${pct(G.giantFill(g))} pour l’instant, il faut ${pct(GIANT.full)}.`);
     if (why === 'care') return h + say(`Il faut au moins ${pct(GIANT.bigCare)} de bons soins, vous en êtes à ${pct(G.giantCare(g))}.`);
-    if (why === 'room') return h + say('Il touche ses bords. Libérez des cases voisines : elles doivent être achetées, labourées, vides et sans décoration.');
+    if (why === 'room') return h + say('Il touche ses bords. Libérez des cases voisines : elles doivent être achetées' + (G.giantZone(g) === 'champ' ? ', labourées, vides et sans décoration.' : ' et vides.'));
     return `${h}<p class="card-sub">Il touche ses bords. Choisissez de quel côté l’étendre : les cases en vert ne produiront plus rien d’autre.</p><div class="pick-grid">${G.giantSpots(g)
         .map((s, k) => `<button class="pick-cell gt-spot" data-act="giantMerge" data-k="${k}"><span class="gt-mini">${spotMap(g, s)}</span><small>${side(g, s)}</small></button>`)
         .join('')}</div>`;
@@ -273,7 +291,7 @@ defineSheet('giantCut', {
             ],
             [
                 'cook',
-                `${section('En cuisine', `<small>${fmt(x.left)} part${x.left > 1 ? 's' : ''}</small>`)}<p class="card-sub">Une part remplace ${isFem(x.sp) ? 'une' : 'un'} ${ITEMS[x.sp].name.replace(/^./, c => c.toLowerCase())}${x.rank ? ` ${GIANT_RANK_NAMES[x.rank]}` : ''} dans toutes les recettes. Rien n’est pris sans votre accord : seules les parts taillées vont dans la grange.</p>
+                `${section('En cuisine', `<small>${fmt(x.left)} part${x.left > 1 ? 's' : ''}</small>`)}<p class="card-sub">Une part remplace ${GIANT_SPECIES[x.sp].one || `${isFem(x.sp) ? 'une' : 'un'} ${ITEMS[x.sp].name.replace(/^./, c => c.toLowerCase())}`}${x.rank ? ` ${GIANT_RANK_NAMES[x.rank]}` : ''} dans toutes les recettes. Rien n’est pris sans votre accord : seules les parts taillées vont dans la grange.</p>
                 <div class="row-btns">${qty.map(n => btn(n === x.left ? `Tout tailler (${fmt(n)})` : `Tailler ${n}`, { act: 'giantSlice', data: { id: x.id, n }, kind: 'green' })).join('')}</div>`,
             ],
             [
@@ -385,7 +403,7 @@ defineSheet('giantFair', {
 export function setupGiants() {
     actions({
         giantGroup: (el, d) => {
-            const s = G.giantSpecies().find(x => x.group === d.v);
+            const s = G.giantSpecies(sheetOpts('giantNew').zone || 'champ').find(x => x.group === d.v);
             if (s) Object.assign(sheetOpts('giantNew'), { sp: s.id, seed: '' });
         },
         giantSpecies: (el, d) => Object.assign(sheetOpts('giantNew'), { sp: d.v, seed: '' }),
