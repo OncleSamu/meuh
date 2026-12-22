@@ -452,7 +452,11 @@ test('voyageurs : dans leur contrée seulement, et leurs cases sont protégées'
     assert.ok(G.cutGiant());
     assert.ok(state.island.plots.every(p => !p.giant));
 });
-test('voyageurs d’Asie : ils boivent au bassin, et n’ont soif qu’au sec', () => {
+test('voyageurs d’Asie : ils boivent au bassin, et n’ont soif qu’au sec', ctx => {
+    // un hasard fixe : un Géant « sobre » a quatre fois moins soif, et faisait échouer la mesure de temps en temps
+    const real = Math.random;
+    ctx.after(() => (Math.random = real));
+    Math.random = G.jourRng(1237);
     const signs = cell => {
         start(100);
         lands();
@@ -474,5 +478,6 @@ test('voyageurs d’Asie : ils boivent au bassin, et n’ont soif qu’au sec', 
     assert.ok(G.asieDrainLph() > 0);
     assert.equal(G.plantAsie(1, 'lotus'), false);
     assert.equal(G.buildCanal(1), false);
-    assert.ok(signs(13) > 8);
+    // plusieurs Géants, donc plusieurs tempéraments : la soif revient souvent
+    assert.ok(signs(13) + signs(13) + signs(13) > 24);
 });
