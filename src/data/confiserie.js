@@ -490,6 +490,8 @@ export const CONF_CLASSICS = [
 // Multiplicateurs selon les étoiles d'accord (0..3) et le score du mini-jeu (0 = atelier auto, 1..3 = mini-jeu)
 export const CONF_HARMONY = [0.85, 1.15, 1.45, 1.8];
 export const CONF_MINI_MULT = [1, 1.05, 1.15, 1.3];
+// 1.218 : le temps de cuisson gagné selon les étoiles du mini-jeu
+export const CONF_MINI_SPEED = [0, 0.15, 0.3, 0.5];
 
 // Commandes gourmandes (Lucie en tête !)
 export const CONF_ORDERS = {

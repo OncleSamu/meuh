@@ -1,6 +1,7 @@
 // La brasserie de l'abbaye (1.6) : on compose ses bières (malt, houblon, 1 à 3 ingrédients), on les nomme,
 // on les vend. Depuis 1.6.3, le vieillissement en fût se fait à la cave (le cellier ne sert plus qu'aux anciennes sauvegardes).
 import { metierCellar } from './metier.js';
+import { bestKnown } from './bestknown.js';
 import { kidFx } from './family.js';
 import { addRenom, RENOM } from './renom.js';
 import { state, skill } from '../core/state.js';
@@ -1051,38 +1052,22 @@ export function canRebrew(bid) {
     const pv = brewPreview(r);
     return pv.ings.length > 0 && !pv.miss.length && pv.freeVat >= 0;
 }
-// le meilleur accord possible avec le stock, pour la base choisie :
-// on essaie chaque ingrédient en stock, puis les meilleures paires, et on garde le plus d'étoiles (puis la plus grande valeur)
+// 1.218 : le meilleur accord parmi les boissons déjà brassées de la même sorte (bière, cidre, hydromel, saké), avec le stock
+const sortOf = m => (isMead(m) ? 'mead' : isCider(m) ? 'cider' : isSake(m) ? 'sake' : 'beer');
 export function bestAccord(d = ensureBrew().draft) {
-    const slots = brewSlots(d.malt);
-    const hop = isMead(d.malt) || isCider(d.malt) || isSake(d.malt) ? 0 : d.hop;
-    const have = [...BREWABLE, ...brewVarieties().map(v => v.id)].filter(id => ingHave(id) >= ABBEY.ingPerDose);
-    if (!have.length) return null;
-    const score = ings => {
-        const h = brewHarmony(d.malt, hop, ings);
-        const miss = Object.entries(brewCost(d.malt, hop, ings)).some(([id, n]) => ingHave(id) < n);
-        return miss ? -1 : h.stars * 1e6 + brewValue(d.malt, hop, ings, h.stars);
-    };
-    const singles = have.map(id => [[[id, 1]], score([[id, 1]])]).sort((a, b) => b[1] - a[1]);
-    let best = singles[0];
-    if (slots >= 2) {
-        const top = singles.slice(0, 14).map(x => x[0][0][0]);
-        for (let i = 0; i < top.length; i++)
-            for (let j = i + 1; j < top.length; j++) {
-                const ings = [
-                    [top[i], 1],
-                    [top[j], 1],
-                ];
-                const sc = score(ings);
-                if (sc > best[1]) best = [ings, sc];
-            }
-    }
-    return best && best[1] >= 0 ? { ings: best[0], stars: Math.floor(best[1] / 1e6) } : null;
+    const best = bestKnown(
+        myBeers().filter(b => !b.aged && sortOf(b.malt) === sortOf(d.malt)),
+        b => {
+            const pv = brewPreview(recipeOf(b.id));
+            return { can: pv.ings.length > 0 && !pv.miss.length, stars: pv.harmony.stars, value: pv.value };
+        },
+    );
+    return best ? { ...recipeOf(best.id), stars: best.stars } : null;
 }
 export function applyBestAccord() {
     const b = bestAccord();
     if (!b) return false;
-    ensureBrew().draft.ings = b.ings.map(([id, n]) => [id, n]);
+    Object.assign(ensureBrew().draft, { malt: b.malt, hop: b.hop || ensureBrew().draft.hop, ings: b.ings.map(x => [...x]) });
     return b;
 }
 

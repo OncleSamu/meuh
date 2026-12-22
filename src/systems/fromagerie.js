@@ -4,6 +4,7 @@
 // mode Boucle hors-ligne, Commandes de la vallée, Cadeaux, Carnet (5 paliers, +2 Rubans) et passerelles Table/Maison.
 
 import { state, skill } from '../core/state.js';
+import { bestKnown } from './bestknown.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit, burst } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
@@ -366,39 +367,15 @@ export function fromagePreview(draftOverride = null) {
     };
 }
 
-// Meilleur accord faisable avec le stock actuel (privilégie un Grand Classique non découvert)
+// 1.218 : le meilleur accord parmi les fromages déjà faits et les Grands Classiques découverts, avec le stock disponible
 export function fromageBestAccord() {
     const F = ensureFromagerie();
-    const sortedClassics = [...FROMAGE_CLASSICS].sort((a, b) => (F.book[a.id] ? 1 : 0) - (F.book[b.id] ? 1 : 0));
-    for (const cl of sortedClassics) {
-        const cost = fromageCost(cl);
-        if (Object.entries(cost).every(([id, n]) => (state.inventory[id] || 0) >= n)) {
-            fromageLoadClassic(cl.id);
-            sfx('pop');
-            return true;
-        }
-    }
-    const availMilks = FROMAGE_MILKS.filter(m => (state.inventory[m.id] || 0) >= (m.qty || 2)).sort(
-        (a, b) => (ITEMS[b.id]?.sell || 0) * b.mult - (ITEMS[a.id]?.sell || 0) * a.mult,
-    );
-    if (!availMilks.length) {
-        toast('Aucun lait disponible en stock pour lancer une meule.', ['ui', 'fromagerie']);
-        return false;
-    }
-    const milk = availMilks[0];
-    const availRinds = FROMAGE_RINDS.filter(r => !r.need || (state.inventory[r.need] || 0) >= 1).sort((a, b) => b.mult - a.mult);
-    const rind = availRinds[0] || FROMAGE_RINDS[0];
-    const availHearts = FROMAGE_HEARTS.filter(h => (state.inventory[h.id] || 0) >= 1).sort((a, b) => {
-        const scoreA = (ITEMS[a.id]?.sell || 0) * a.mult * (a.region !== milk.region ? 1.25 : 1);
-        const scoreB = (ITEMS[b.id]?.sell || 0) * b.mult * (b.region !== milk.region ? 1.25 : 1);
-        return scoreB - scoreA;
+    const best = bestKnown([...Object.values(F.creations), ...FROMAGE_CLASSICS.filter(c => F.book[c.id])], c => {
+        const pv = fromagePreview(c);
+        return { can: pv.can, stars: pv.stars, value: pv.value };
     });
-    const d = fromageDraft();
-    d.milk = milk.id;
-    d.rind = rind.id;
-    d.heart = availHearts.length ? availHearts[0].id : null;
-    sfx('pop');
-    return true;
+    if (!best) return false;
+    return fromageOf(best.id) ? fromageLoadCreation(best.id) : fromageLoadClassic(best.id);
 }
 
 // ---------------- Prélèvement, Claies & Geste « Retourner & Brosser » ----------------

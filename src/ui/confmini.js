@@ -4,6 +4,7 @@
 // 3. Berlingots: La Coupe au Ciseau (trancher le ruban de sucre rayé pile au passage des 6 losanges)
 
 import { sfx, buzz } from '../core/bus.js';
+import { formatDuration } from '../core/format.js';
 import { esc } from './dom.js';
 import { CONF_KINDS } from '../data/confiserie.js';
 import { confSvg } from '../art/confiserie.js';
@@ -32,7 +33,7 @@ function closeModal(overlay) {
 
 export function launchConfMini(kind) {
     const pv = G.confPreview(kind);
-    if (!pv.can) return;
+    if (!pv.can || pv.freeKettle < 0) return;
     const kDef = CONF_KINDS[kind];
 
     // Créer la fenêtre modale dédiée
@@ -40,7 +41,7 @@ export function launchConfMini(kind) {
     overlay.className = 'cfm-back';
     overlay.innerHTML = `<div class="cfm-box">
         <div class="cfm-head">
-            <span class="cfm-art">${confSvg({ kind, shape: pv.shape, baseCol: pv.baseCol, baseCol2: pv.baseCol2, accentCol: pv.accentCol })}</span>
+            <span class="cfm-art">${confSvg({ kind, shape: pv.shape, baseCol: pv.baseCol, baseCol2: pv.baseCol2, accentCol: pv.accentCol, ings: pv.ings, bases: pv.bases })}</span>
             <div><b>${kDef.miniName}</b><small>${kDef.miniDesc}</small></div>
         </div>
         <div class="cfm-stage" id="cfm-stage"></div>
@@ -63,17 +64,17 @@ export function launchConfMini(kind) {
         const starHtml = [1, 2, 3].map(i => `<span class="cfm-star${i <= stars ? ' on' : ''}">★</span>`).join('');
         const bonusTxt =
             stars >= 3
-                ? 'Finition Miroir ! +30 % valeur et +1 cran de qualité !'
+                ? 'Finition Miroir : +30 % de valeur, +1 qualité et cuisson deux fois plus courte.'
                 : stars === 2
-                  ? 'Belle maîtrise ! +15 % valeur.'
-                  : 'Fournée réussie ! +5 % valeur.';
+                  ? 'Belle maîtrise : +15 % de valeur et −30 % de cuisson.'
+                  : 'Fournée réussie : +5 % de valeur et −15 % de cuisson.';
         stage.innerHTML = `<div class="cfm-done">
-            <div class="cfm-done-art">${confSvg({ kind, shape: pv.shape, baseCol: pv.baseCol, baseCol2: pv.baseCol2, accentCol: pv.accentCol, mirror: stars >= 3, classic: !!pv.harmony.classic })}</div>
+            <div class="cfm-done-art">${confSvg({ kind, shape: pv.shape, baseCol: pv.baseCol, baseCol2: pv.baseCol2, accentCol: pv.accentCol, ings: pv.ings, bases: pv.bases, mirror: stars >= 3, classic: !!pv.harmony.classic })}</div>
             <div class="cfm-stars">${starHtml}</div>
             <b>${esc(pv.name)} ×${res.qty}</b>
             <p>${summary}</p>
-            <small>${bonusTxt}</small>
-            <button type="button" class="btn green" id="cfm-ok">Ranger dans mes créations</button>
+            <small>${bonusTxt} Prête dans ${formatDuration(res.sec)}.</small>
+            <button type="button" class="btn green" id="cfm-ok">Mettre au chaudron</button>
         </div>`;
         overlay.querySelector('#cfm-cancel').style.display = 'none';
         overlay.querySelector('#cfm-ok').addEventListener('click', () => {

@@ -37,7 +37,7 @@ import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '.
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
-import { orgFold } from '../studio.js';
+import { orgFold, row, studioSteps, studioTop, studioHero, studioCost, NO_BEST } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -110,13 +110,9 @@ function composerHtml(kind) {
     const kDef = EPICERIE_KINDS[kind];
     const pv = G.epiceriePreview(kind);
 
-    const kindSeg = `<div class="bc-row">
-        <span class="bc-label">Métier d’épicerie</span>
-        <div class="seg n4 ep-kind-seg">${EPICERIE_KIND_IDS.map(
-            id => `<button class="${id === kind ? 'on' : ''}" data-act="epKind" data-k="${id}">${esc(EPICERIE_KINDS[id].name)}</button>`,
-        ).join('')}</div>
-        <small class="pf-hint">${esc(kDef.desc)}</small>
-    </div>`;
+    const kindSeg = `<div class="seg n4 ep-kind-seg">${EPICERIE_KIND_IDS.map(
+        id => `<button class="${id === kind ? 'on' : ''}" data-act="epKind" data-k="${id}">${esc(EPICERIE_KINDS[id].name)}</button>`,
+    ).join('')}</div>`;
 
     const basesHtml = kDef.bases
         .map(b => {
@@ -188,43 +184,36 @@ function composerHtml(kind) {
         blockMsg = `Il manque : ${pv.missItems.map(([id, n]) => `${Math.max(1, n - G.epicerieIngHave(id))} ${esc(G.epicerieIngName(id).toLowerCase())}`).join(', ')}.`;
     else if (pv.freeJar < 0) blockMsg = 'Tous les bocaux d’infusion sont occupés : récoltez un bocal prêt.';
 
-    return `<div class="card brew-compose ep-compose">
-        ${kindSeg}
-        <div class="bc-row">
-            <span class="bc-label">Base du mélange</span>
-            <div class="chips-row">${basesHtml}</div>
-        </div>
-        <div class="bc-row">
-            <span class="bc-label">Contenant artisanal</span>
-            <div class="cf-shapes">${vesselsHtml}</div>
-        </div>
-        <div class="bc-row">
-            <span class="bc-label">Aromates des terroirs (${d.ings.length}/${kDef.maxIngs})</span>
-            <div class="brew-slots">${ingSlots}</div>
-        </div>
-        <div class="center cf-tools">
-            ${btn('Meilleur accord avec mon stock', { act: 'epBest', data: { k: kind }, size: 'sm', icon: ['ui', 'sparkle'] })}
-            ${d.ings.length ? btn('Vider', { act: 'epClear', data: { k: kind }, size: 'sm', kind: 'ghost' }) : ''}
-        </div>
-        ${
-            d.ings.length
-                ? `<div class="brew-preview cf-preview ep-preview">
-                    <div class="bp-art">${epicerieSvg(fake)}</div>
-                    <div class="bp-main">
-                        <div class="bp-name">${esc(pv.name)}${pv.harmony.classic ? ' <span class="chip ok">Grand Classique</span>' : ''}${pv.known ? ' <span class="chip">déjà créée</span>' : ' <span class="chip ok">nouvelle !</span>'}</div>
-                        <div class="bp-stars">Accord ${stars(pv.harmony.stars)} ${terroirBadges}</div>
-                        <ul class="bp-why">${pv.harmony.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-                        <div class="cost">${costParts.join('')}</div>
-                        <div class="card-sub">${pv.batch} unités · ~${fmt(pv.value)}${COIN()}/unité · infusion ${formatDuration(pv.time)}${pv.q ? ` · ${qStar(pv.q)} ${QUALITY[pv.q].name}` : ''}</div>
-                    </div>
-                </div>`
-                : '<p class="bc-tip">Combinez des aromates de 2 ou 3 régions différentes pour décrocher le bonus Terroirs croisés (+15 % / +30 %).</p>'
-        }
+    const has = d.ings.length > 0;
+    const steps = studioSteps('epicerie', [
+        ['sorte', 'Sorte', () => row('Préparation', kindSeg) + row('Base', `<div class="chips-row">${basesHtml}</div>`)],
+        ['contenant', 'Contenant', () => row('Contenant', `<div class="cf-shapes">${vesselsHtml}</div>`)],
+        [
+            'aromates',
+            'Aromates',
+            () =>
+                row(`Aromates (${d.ings.length}/${kDef.maxIngs})`, `<div class="brew-slots">${ingSlots}</div>`, 'Deux ou trois régions différentes : +15 % ou +30 % de valeur.') +
+                (has ? `<div class="center cf-tools">${btn('Vider', { act: 'epClear', data: { k: kind }, size: 'sm', kind: 'ghost' })}</div>` : ''),
+        ],
+    ]);
+    const meta = has
+        ? `<div class="fm-stars-row">${stars(pv.harmony.stars)}${pv.harmony.classic ? ' <span class="chip ok">Grand Classique</span>' : ''}${pv.known ? ' <span class="chip">Déjà créé</span>' : ''}</div>
+                <div class="fm-price-row"><b>${COIN()}${fmt(pv.value)}</b><small>l’unité · ${pv.batch} unités</small></div>
+                <div class="fm-meta-sub">${esc(pv.baseDef.name)}</div>
+                <div class="fm-stars-row">${terroirBadges}</div>
+                ${pv.q ? `<div class="fm-reasons"><small>${qStar(pv.q)} ${QUALITY[pv.q].name}</small></div>` : ''}`
+        : `<div class="fm-meta-sub">${esc(pv.baseDef.name)}</div><div class="fm-reasons"><small>${esc(kDef.desc)}</small></div>`;
+
+    return `<div class="card pf-compose ep-compose">
+        ${studioTop(esc(kDef.full), has ? pv.name : 'Nouvelle recette', { act: 'epBest', data: { k: kind } })}
+        ${studioHero({ art: epicerieSvg(fake), classic: pv.harmony.classic, meta, reasons: has ? pv.harmony.reasons.map(esc) : [] })}
+        ${steps}
+        ${studioCost(has ? costParts.join('') : '')}
         ${
             canStart
                 ? btn(`Lancer l’infusion (${formatDuration(pv.time)})`, { act: 'epStart', data: { k: kind }, kind: 'green', wide: true, size: 'lg', icon: ['ui', 'epicerie'] }) +
                   '<p class="pf-hint cf-mini-tip">Pensez à toucher « Agiter » (gratuit) pendant l’infusion : −15 % temps, +25 % valeur et +1 qualité (Cuvée d’épicier).</p>'
-                : d.ings.length
+                : has
                   ? `<p class="state-line">${blockMsg}</p>`
                   : ''
         }
@@ -445,7 +434,7 @@ export function renderEpicerie(el) {
         'epicerie',
         [
             ['make', 'Composer', null, ready + care],
-            ['stock', 'Créations', null, 0],
+            ['stock', 'Stock', null, 0],
             ['orders', 'Commandes', null, ord],
             ['carnet', 'Carnet', null, claim],
         ],
@@ -568,7 +557,8 @@ export function setupEpicerie() {
         epToggleIng: (el, d) => G.toggleEpicerieIng(d.k, d.id),
         epClear: (el, d) => G.clearEpicerieIngs(d.k),
         epBest: (el, d) => {
-            if (G.epicerieBestAccord(d.k)) toast('Meilleur accord composé avec votre stock !', ['ui', 'sparkle']);
+            if (G.epicerieBestAccord(d.k)) toast('Voici votre meilleure recette avec ce stock', ['ui', 'sparkle']);
+            else toast(NO_BEST, ['ui', 'epicerie']);
         },
         epStart: (el, d) => G.startEpicerie(d.k),
         epCare: (el, d) => G.careEpicerieJar(+d.i),

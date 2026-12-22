@@ -38,6 +38,7 @@ import { confirmTap } from '../confirm.js';
 import { page, filterOf, filterChips, searchBox, listBar, sortOf, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { beerSvg } from '../../art/abbey.js';
+import { row, studioSteps, studioTop, studioHero, studioCost, NO_BEST } from '../studio.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
 import { HONEYS, HONEY_COL } from '../../data/honey.js';
@@ -180,26 +181,20 @@ function composerHtml() {
     const cost = Object.entries(pv.cost)
         .map(([id, n]) => `<span class="${G.ingHave(id) >= n ? 'ok' : 'short'}">${ingIco(id)}${G.ingHave(id)}/${n}</span>`)
         .join('');
-    const preview = pv.ings.length
-        ? `<div class="brew-preview"><div class="bp-art">${beerSvg(beerLike)}</div><div class="bp-main">
-            <div class="bp-name">${esc(pv.name)} ${pv.known ? '<span class="chip">déjà brassée</span>' : '<span class="chip ok">nouvelle !</span>'}</div>
-            ${
-                pv.secret
-                    ? `<div class="bp-stars">Accord <b class="brew-secret">? ? ?</b> <small>à découvrir en la brassant</small></div><ul class="bp-why">${pv.hints.map(r => `<li>${r}</li>`).join('')}</ul>`
-                    : `<div class="bp-stars">Accord ${stars(pv.harmony.stars)}</div><ul class="bp-why">${pv.harmony.reasons.map(r => `<li>${r}</li>`).join('')}</ul>`
-            }
-            ${noteBars(pv.profile)}
-            <div class="cost">${cost}</div>
-            <div class="card-sub">${ABBEY.bottles} bouteilles${pv.secret ? '' : ` à ${fmt(pv.value)}${COIN()}`} · ${formatDuration(pv.time)}</div>${pv.q ? `<div class="card-sub bp-q">${qStar(pv.q)} sortira en ${QUALITY[pv.q].name} (×${String(QUALITY[pv.q].mult).replace('.', ',')})</div>` : ''}</div></div>`
-        : `<p class="bc-tip">${
-              mead
-                  ? 'Choisissez un ingrédient : la pomme, le raisin, les fruits rouges ou les herbes font les grands hydromels.'
-                  : cider
-                    ? 'Choisissez un ingrédient : coing, épices d’hiver, fleurs, fruits rouges ou yuzu signent les grands cidres et poirés.'
-                    : sake
-                      ? 'Choisissez un ingrédient : prune ume, yuzu, cerise, thé, gingembre, lotus ou nashi signent les grands sakés.'
-                      : 'Choisissez un ingrédient : chaque fruit et chaque légume de la ferme donne une bière différente.'
-          }</p>`;
+    const has = pv.ings.length > 0;
+    const sorts = { beer: 'Bière d’abbaye', cider: 'Cidre et poiré', mead: 'Hydromel', sake: 'Saké' };
+    const tip = mead
+        ? 'La pomme, le raisin, les fruits rouges ou les herbes font les grands hydromels.'
+        : cider
+          ? 'Coing, épices d’hiver, fleurs, fruits rouges ou yuzu signent les grands cidres et poirés.'
+          : sake
+            ? 'Prune ume, yuzu, cerise, thé, gingembre, lotus ou nashi signent les grands sakés.'
+            : 'Chaque fruit et chaque légume de la ferme donne une bière différente.';
+    const meta = has
+        ? `<div class="fm-stars-row">${pv.secret ? '<b class="brew-secret">? ? ?</b><small>Accord à découvrir</small>' : stars(pv.harmony.stars)}${pv.known ? ' <span class="chip">Déjà brassée</span>' : ''}</div>
+            ${pv.secret ? '' : `<div class="fm-price-row"><b>${COIN()}${fmt(pv.value)}</b><small>la bouteille</small></div>`}
+            ${noteBars(pv.profile)}`
+        : `<div class="fm-meta-sub">Choisissez un ingrédient</div><div class="fm-reasons"><small>${tip}</small></div>`;
     const can = pv.ings.length && !pv.miss.length && pv.freeVat >= 0;
     const baseSection = mead
         ? `<div class="bc-row"><span class="bc-label">Miel</span>${
@@ -211,14 +206,18 @@ function composerHtml() {
           ? `<div class="bc-row"><span class="bc-label">Base du verger</span><div class="brew-malts">${ciders}</div></div>`
           : sake
             ? `<div class="bc-row"><span class="bc-label">Style de saké (riz fermenté)</span><div class="brew-malts">${sakes}</div></div>`
-            : `<div class="bc-row"><span class="bc-label">Malt</span><div class="brew-malts">${malts}</div></div>
-        <div class="bc-row"><span class="bc-label">Houblon</span><div class="seg n3 brew-hops">${hops}</div></div>`;
-    return `<div class="card brew-compose">
-        ${kinds}
-        ${baseSection}
-        <div class="bc-row"><span class="bc-label">Ingrédients</span><div class="brew-slots">${slots}</div></div>${more}
-        <div class="center">${btn('Meilleur accord avec mon stock', { act: 'brewBest', size: 'sm', icon: ['ui', 'sparkle'] })}</div>
-        ${preview}
+            : `<div class="bc-row"><span class="bc-label">Malt</span><div class="brew-malts">${malts}</div></div>`;
+    const steps = studioSteps('brew', [
+        ['boisson', 'Boisson', () => kinds + baseSection],
+        ...(curKind === 'beer' ? [['houblon', 'Houblon', () => row('Houblon', `<div class="seg n3 brew-hops">${hops}</div>`)]] : []),
+        ['ingredients', 'Ingrédients', () => row('Ingrédients', `<div class="brew-slots">${slots}</div>`) + more],
+    ]);
+    return `<div class="card pf-compose">
+        ${studioTop(sorts[curKind], has ? pv.name : 'Nouvelle recette', { act: 'brewBest' })}
+        ${studioHero({ art: beerSvg(beerLike), meta, reasons: has ? (pv.secret ? pv.hints : pv.harmony.reasons) : [] })}
+        ${steps}
+        ${studioCost(has ? cost : '')}
+        ${has ? `<div class="card-sub pf-sum">${ABBEY.bottles} bouteilles · ${formatDuration(pv.time)}${pv.q ? ` · ${qStar(pv.q)} ${QUALITY[pv.q].name}` : ''}</div>` : ''}
         ${
             // 1.74 : quand on ne peut pas brasser, une phrase dit pourquoi (plus de gros bouton gris)
             can
@@ -296,7 +295,7 @@ function brewGuideHtml(kind) {
 // ---------------- 1.117 : le carnet des favorites ----------------
 function carnetHtml() {
     const favs = G.favBeers();
-    if (!favs.length) return G.myBeers().length ? '<p class="hint">Touchez l’étoile d’une bière (onglet Bières) pour la garder dans votre carnet et la relancer d’ici.</p>' : '';
+    if (!favs.length) return G.myBeers().length ? '<p class="hint">Touchez l’étoile d’une bière (onglet Stock) pour la garder dans votre carnet et la relancer d’ici.</p>' : '';
     return `<div class="card brew-carnet"><div class="card-title">Mon carnet</div>${favs
         .slice(0, 8)
         .map(b => {
@@ -500,9 +499,9 @@ export function renderBrew(el) {
         'brew',
         [
             ['make', 'Brasser', null, ready],
-            ['mine', multi ? 'Boissons' : 'Bières', null, 0],
-            ['orders', 'Clients', null, G.beerOrdersReady()],
-            ['book', 'Livre', null, G.beerBookClaimable() ? 1 : 0],
+            ['mine', 'Stock', null, 0],
+            ['orders', 'Commandes', null, G.beerOrdersReady()],
+            ['book', 'Carnet', null, G.beerBookClaimable() ? 1 : 0],
         ],
         'make',
     );
@@ -724,9 +723,8 @@ export function setupBrewery() {
         favBeer: (el, d) => G.toggleFav(d.id),
         brewBest: () => {
             const b = G.applyBestAccord();
-            if (!b) toast('Pas assez d’ingrédients en stock pour proposer un accord', ['ui', 'beer']);
-            // les étoiles d'une bière nouvelle restent à découvrir en la brassant
-            else toast('Voici le meilleur accord avec votre stock', ['ui', 'sparkle']);
+            if (!b) toast(NO_BEST, ['ui', 'beer']);
+            else toast('Voici votre meilleure recette avec ce stock', ['ui', 'sparkle']);
         },
         vatLoop: (el, d) => G.toggleVatLoop(+d.i),
         beerOrder: (el, d) => G.deliverBeerOrder(d.id, null, el),

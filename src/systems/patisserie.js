@@ -5,6 +5,8 @@
 // Vitrine du Salon (3 gâteaux exposés), Carnet 18 Grands Classiques et passerelles Table/Camping/Maison/Armand.
 
 import { state, skill } from '../core/state.js';
+import { ITEMS } from '../data/items.js';
+import { bestKnown } from './bestknown.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit, burst } from '../core/bus.js';
 import { QUALITY } from '../data/farm.js';
@@ -166,6 +168,11 @@ export function patCost(draft) {
     return cost;
 }
 
+// la valeur des ingrédients d'une fournée
+const patRaw = d => Object.entries(patCost(d)).reduce((a, [id, n]) => a + ((ITEMS[id] && ITEMS[id].sell) || 0) * n, 0);
+// 1.218 : une fournée se vend toujours au moins 35 % de plus que ses ingrédients
+export const PAT_MARGIN = 1.35;
+
 export function canCraftPat(draft) {
     if (!patisserieOpen()) return false;
     const cost = patCost(draft);
@@ -251,7 +258,8 @@ export function previewPat(rawDraft) {
     const classicMult = classic ? 1.3 : 1.0;
     const galMult = 1 + domStepSum('galerie', 'val');
 
-    const unitPrice = Math.round(sh.basePrice * base.mult * cream.mult * insMult * glzSt.mult * decMult * stand.mult * balMult * classicMult * galMult);
+    const crafted = sh.basePrice * base.mult * cream.mult * insMult * glzSt.mult * decMult * stand.mult * balMult * classicMult;
+    const unitPrice = Math.round(Math.max(crafted, (patRaw(d) * PAT_MARGIN) / sh.batch) * galMult);
     const speedMult = Math.max(0.45, (1 - 0.05 * skill('baker')) * (1 - workFx('orangerie')));
     const timeSec = Math.max(90, Math.round(sh.time * speedMult));
     const stars = classic || balance >= 88 ? 3 : balance >= 74 || d.inserts.length === 2 ? 2 : 1;
@@ -313,26 +321,19 @@ export function togglePatDecor(id) {
     return true;
 }
 
+// 1.218 : le meilleur accord parmi les pâtisseries déjà faites et les Grands Classiques découverts, avec le stock
 export function bestPatDraft() {
     const P = ensurePatisserie();
-    const availBase = PAT_BASES.filter(b => (state.inventory[b.id] || 0) >= 2).sort((a, b) => b.mult - a.mult);
-    const availCream = PAT_CREAMS.filter(c => (state.inventory[c.id] || 0) >= 2).sort((a, b) => b.mult - a.mult);
-    const availIns = PAT_INSERTS.filter(i => (state.inventory[i.id] || 0) >= 2).sort((a, b) => b.mult - a.mult);
-    const bestShape = [...PAT_SHAPES].reverse().find(s => patShapeUnlocked(s.id) && s.id !== 'pieceMontee') || PAT_SHAPES[0];
-    setPatDraft({
-        shape: bestShape.id,
-        base: availBase[0] ? availBase[0].id : 'flour',
-        cream: availCream[0] ? availCream[0].id : 'vanilla',
-        inserts: availIns.slice(0, 2).map(x => x.id),
-        glazeStyle: 'velours',
-        glazeCol: 'or',
-        decors: ['feuilleOr', 'macarons'],
-        stand: 'cloche',
-        name: '',
+    const known = [
+        ...Object.values(P.creations),
+        ...PAT_CLASSICS.filter(c => P.book[c.id] && patShapeUnlocked(c.shape)).map(c => ({ ...c, inserts: c.insert ? [c.insert] : [] })),
+    ];
+    const best = bestKnown(known, c => {
+        const pv = previewPat(c);
+        return { can: pv.canCraft, stars: pv.stars, value: pv.unitPrice * pv.batch - patRaw(pv) };
     });
-    sfx('pop');
-    toast('Composition équilibrée sélectionnée selon votre garde-manger !', ['ui', 'patisserie']);
-    return P.draft;
+    if (!best) return false;
+    return patOf(best.id) ? loadPatIntoDraft(best.id) : loadPatClassic(best.id);
 }
 
 // ---------------- Production (Vitrines de dressage) ----------------
@@ -499,6 +500,7 @@ function finalizePatSlot(s, at, quiet = false) {
     const P = ensurePatisserie();
     const c = P.creations[s.cid];
     if (!c) return 0;
+    c.unitPrice = Math.max(c.unitPrice, previewPat(c).unitPrice); // 1.218 : une ancienne recette prend le nouveau prix
     const qty = c.batch || 3;
     P.stock[c.id] = (P.stock[c.id] || 0) + qty;
     const fq = Math.min(4, s.q || 0);

@@ -41,7 +41,7 @@ import { confirmTap } from '../confirm.js';
 import { listBar, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
-import { sec, chips, studioSteps, classicRow, tierRows, orgFold } from '../studio.js';
+import { sec, chips, studioSteps, classicRow, tierRows, orgFold, NO_BEST } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -611,8 +611,8 @@ export function renderPatisserie(el) {
         'patisserie',
         [
             ['make', 'Dresser', null, ready + care],
-            ['vitrine', 'Vitrine', null, 0],
-            ['orders', 'Cérémonies', null, ord],
+            ['vitrine', 'Stock', null, 0],
+            ['orders', 'Commandes', null, ord],
             ['carnet', 'Carnet', null, claim],
         ],
         'make',
@@ -672,7 +672,10 @@ export function setupPatisserie() {
         patSet: (el, d) => G.setPatDraft({ [d.k]: d.v }),
         patIns: (el, d) => G.togglePatInsert(d.v),
         patDec: (el, d) => G.togglePatDecor(d.v),
-        patBest: () => G.bestPatDraft(),
+        patBest: () => {
+            if (G.bestPatDraft()) toast('Voici votre meilleure recette avec ce stock', ['ui', 'sparkle']);
+            else toast(NO_BEST, ['ui', 'patisserie']);
+        },
         patSave: () => G.saveCurrentPatRecipe(),
         patStart: (el, d) => {
             const inp = document.getElementById('pat-custom-name');

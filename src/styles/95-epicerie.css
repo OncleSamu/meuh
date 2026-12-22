@@ -26,12 +26,6 @@
     background: linear-gradient(180deg, #fffdf4, #fff6df);
 }
 
-.ep-compose {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
 .ep-compose .chips-row {
     flex-wrap: wrap;
     overflow: visible;

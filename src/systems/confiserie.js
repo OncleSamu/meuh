@@ -2,6 +2,7 @@
 // Composition libre avec variétés du Labo + miels de fleurs, 3 mini-jeux inédits, qualités Ordinaire→Diamant, Grimoire, Commandes, Cadeaux & Coffre-fort.
 
 import { state, skill } from '../core/state.js';
+import { bestKnown } from './bestknown.js';
 import { kidFx } from './family.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit } from '../core/bus.js';
@@ -23,6 +24,7 @@ import {
     CONF_CLASSICS,
     CONF_HARMONY,
     CONF_MINI_MULT,
+    CONF_MINI_SPEED,
     CONF_ORDERS,
     CONF_GRIMOIRE,
     CONF_PREFS,
@@ -339,6 +341,7 @@ export function confPreview(kind, draftOverride = null) {
         baseDef: b,
         shape: d.shape,
         ings,
+        bases: ings.map(confIngBase),
         harmony: h,
         cost,
         miss,
@@ -355,34 +358,16 @@ export function confPreview(kind, draftOverride = null) {
     };
 }
 
-// Meilleur accord automatique avec le stock du joueur
+// 1.218 : le meilleur accord parmi les recettes que le joueur a déjà faites, avec ce qu'il a en stock
 export function applyBestConf(kind) {
-    const avail = confAvailableIngs();
-    if (!avail.length) {
-        toast('Aucun ingrédient de confiserie en stock.', ['ui', 'confiserie']);
-        return false;
-    }
-    const d = confDraft(kind);
-    let best = null;
-    for (const bId of confBasesFor(kind)) {
-        const b = confBaseDef(bId);
-        const baseOk = Object.entries(b.cost).every(([id, n]) => confIngHave(id) >= n);
-        if (!baseOk) continue;
-        for (const id of avail.slice(0, 60)) {
-            if (confIngHave(id) < 2) continue;
-            const h = confHarmony(kind, bId, [id]);
-            const sc = h.stars * 100 + (h.classic ? 500 : 0) + confIngValue(id);
-            if (!best || sc > best.sc) best = { bId, ings: [id], sc };
-        }
-    }
-    if (!best) {
-        toast('Il manque des ingrédients de base en stock pour cette confiserie.', ['ui', 'confiserie']);
-        return false;
-    }
-    d.base = best.bId;
-    d.ings = best.ings;
-    sfx('pop');
-    return true;
+    const best = bestKnown(
+        myConfs().filter(c => c.kind === kind),
+        c => {
+            const pv = confPreview(kind, c);
+            return { can: pv.can, stars: pv.harmony.stars, value: pv.value * pv.batch };
+        },
+    );
+    return !!best && !!loadConfDraft(best.id);
 }
 
 // ---------------- Prélèvement & Enregistrement d'une création ----------------
@@ -495,18 +480,22 @@ function registerBatch(C, pv, baseQ, miniStars, opts = {}) {
     return { id: existing.id, qty: pv.batch, q: finalQ, mirror, satin };
 }
 
-// Lancement direct par mini-jeu (prêt aussitôt avec bonus finition miroir +1 qualité sur 3★ !)
+// 1.218 : le geste du confiseur prépare la fournée, puis elle cuit au chaudron comme les autres, plus vite selon les étoiles.
+// La finition (miroir à 3★) se révèle à la récolte.
 export function finishConfMini(kind, stars) {
     if (!confOpen()) return null;
     const C = ensureConf();
-    const pv = confPreview(kind);
-    if (!pv.can) return null;
     const st = Math.max(1, Math.min(3, Math.round(stars || 1)));
-    const baseQ = consumeCost(pv.cost);
-    const res = registerBatch(C, pv, baseQ, st);
+    const pv = confPreview(kind);
+    const idx = pv.freeKettle;
+    if (!startConfKettle(kind, null, true)) return null;
+    const k = C.kettles[idx];
+    k.until = k.start + Math.round((k.until - k.start) * (1 - CONF_MINI_SPEED[st]));
+    k.mini = st;
+    k.cared = true;
     sfx(st >= 3 ? 'level' : 'harvest');
     emit('changed', 'confiserie');
-    return res;
+    return { idx, qty: pv.batch, mirror: st >= 3, sec: Math.round((k.until - k.start) / 1000) };
 }
 
 // Lancement en atelier passif dans un chaudron libre
@@ -524,6 +513,7 @@ export function startConfKettle(kind, draftOverride = null, silent = false) {
             base: pv.base,
             shape: pv.shape,
             ings: [...pv.ings],
+            bases: pv.ings.map(confIngBase),
             harmony: { stars: pv.harmony.stars, classic: pv.harmony.classic ? { id: pv.harmony.classic.id } : null },
             batch: pv.batch,
             value: pv.value,
@@ -586,7 +576,7 @@ export function collectConfKettle(idx, silent = false) {
     const k = C.kettles[idx];
     if (!k || (!k.ready && now() < k.until)) return null;
     C.kettles[idx] = null;
-    const res = registerBatch(C, k.pv, k.baseQ, 0, { satin: !!k.cared, silent });
+    const res = registerBatch(C, k.pv, k.baseQ, k.mini || 0, { satin: !!k.cared && !k.mini, silent });
     if (!silent) {
         sfx('harvest');
         emit('changed', 'confiserie');
@@ -755,6 +745,8 @@ export function takeConfForVault(cid) {
         name: c.name,
         kind: c.kind,
         shape: c.shape,
+        ings: [...(c.ings || [])],
+        bases: [...(c.bases || [])],
         baseCol: c.baseCol,
         baseCol2: c.baseCol2,
         accentCol: c.accentCol,
@@ -945,6 +937,7 @@ function restartLoopedKettle(C, i, prev, startAt) {
             base: pv.base,
             shape: pv.shape,
             ings: [...pv.ings],
+            bases: pv.ings.map(confIngBase),
             harmony: { stars: pv.harmony.stars, classic: pv.harmony.classic ? { id: pv.harmony.classic.id } : null },
             batch: pv.batch,
             value: pv.value,

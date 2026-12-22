@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.218",
+  "title": "La main à la pâte",
+  "date": "22 décembre 2026",
+  "items": [
+   "Épicerie et Confiserie : chaque ingrédient change le dessin. Éclats de noix, zestes, baies et feuilles se voient dans les chocolats et les nougats, les berlingots prennent leurs couleurs, et l’étiquette des pots et des bouteilles montre tous les aromates.",
+   "Brasserie, Épicerie et Confiserie : le dessin est en haut et la recette se compose une étape à la fois, comme à la Fromagerie et à la Pâtisserie.",
+   "Les six ateliers partagent les mêmes onglets, Stock, Commandes et Carnet, et se suivent dans l’ordre des niveaux.",
+   "Confiserie : après le mini-jeu, la fournée passe au chaudron. Une étoile raccourcit la cuisson de 15 %, deux de 30 %, trois de moitié, avec la Finition Miroir en plus.",
+   "Pâtisserie : un gâteau se vend toujours au moins 35 % de plus que ses ingrédients. L’Opéra, la Forêt-Noire et les pièces montées se vendaient à perte.",
+   "« Meilleur accord » reprend la meilleure de vos recettes faisables avec votre stock. Les nouveaux accords restent à trouver."
+  ]
+ },
+ {
   "v": "1.217",
   "title": "La crique aux Alizés",
   "date": "22 décembre 2026",

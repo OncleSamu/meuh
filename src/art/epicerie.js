@@ -1,67 +1,76 @@
 // 1.188 : dessins SVG de L'Épicerie fine — 12 contenants artisanaux (3 par métier) avec étiquettes
 // illustrées par les ingrédients (comme les bouteilles de la Brasserie) + icône d'onglet ui.epicerie.
-import { C, E, F, HL, L, P, R, SHADOW, items, sub, svg } from './kit.js';
+import { C, E, F, HL, L, P, R, SHADOW, items, svg } from './kit.js';
 import { EPICERIE_KINDS, EPICERIE_INGS } from '../data/epicerie.js';
+import { artIds, bit, tone } from './garnir.js';
 
 const O = '#3a2618';
 
-function resolvedIds(c) {
-    if (c && c.bases && c.bases.length) return c.bases.filter(Boolean);
-    if (c && c.ings && c.ings.length) return c.ings.filter(Boolean);
+const baseOf = c => {
     const kd = EPICERIE_KINDS[c && c.kind];
-    const b = kd && kd.bases.find(x => x.id === (c && c.base));
-    if (b && b.item) return [b.item];
-    return [];
+    return (kd && kd.bases.find(x => x.id === c.base)) || {};
+};
+const ingCol = id => (EPICERIE_INGS[id] ? EPICERIE_INGS[id].col : tone(id));
+
+// mélange de couleurs : la base compte pour un quart, l'aromate principal pour moitié, les autres pour le reste
+function blend(base, cols) {
+    if (!cols.length) return base;
+    const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+    const parts = [[base, 1], [cols[0], 2], ...cols.slice(1).map(h => [h, 1 / (cols.length - 1)])];
+    const sum = parts.reduce((a, [, w]) => a + w, 0);
+    const mix = [0, 1, 2].map(k => Math.round(parts.reduce((a, [h, w]) => a + rgb(h)[k] * w, 0) / sum));
+    return '#' + mix.map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
-function mainCol(c) {
-    const ids = resolvedIds(c);
-    if (ids.length && EPICERIE_INGS[ids[0]]) return EPICERIE_INGS[ids[0]].col;
-    const kd = EPICERIE_KINDS[c && c.kind];
-    const b = kd && kd.bases.find(x => x.id === (c && c.base));
-    return (b && b.col) || '#c88438';
+// 1.218 : les épices et les sels se rangent en couches, une par aromate, au-dessus de la base : [contour, haut, bas]
+const LAYERS = {
+    spiceJar: ['M18 30 L46 30 L46 50 Q46 53 42 53 L22 53 Q18 53 18 50Z', 25, 53],
+    spiceTin: ['M18 23 H46 V49 H18Z', 23, 49],
+    spiceMill: ['M23 32 H41 V49 H23Z', 32, 49],
+    saltPot: ['M18 25 Q32 20 46 25 L47.5 40 Q46 53 32 53.5 Q18 53 16.5 40Z', 22, 53],
+    saltCrock: ['M19 27 Q26 24 32 27 Q39 29 45 27 L46 51 Q46 53 32 53 Q18 53 18 51Z', 25, 53],
+    saltBox: ['M17 27 H47 V49 H17Z', 27, 49],
+};
+let seq = 0;
+function layers(v, base, cols) {
+    const [d, y0, y1] = LAYERS[v];
+    const id = `ep-lay-${seq++}`;
+    const all = [...cols, base];
+    const h = (y1 - y0) / (all.length + 0.4);
+    return (
+        `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">` +
+        all
+            .map((c, k) => {
+                const y = y0 + k * h;
+                return F(`M14 ${y + (k ? 1 : -4)} Q23 ${y - 1.4} 32 ${y + 1} Q41 ${y + 3} 50 ${y + 0.4} L50 ${y1 + 2} L14 ${y1 + 2}Z`, c, 1);
+            })
+            .join('') +
+        '</g>'
+    );
 }
 
-function secCol(c) {
-    const ids = resolvedIds(c);
-    if (ids.length > 1 && EPICERIE_INGS[ids[1]]) return EPICERIE_INGS[ids[1]].col;
-    const kd = EPICERIE_KINDS[c && c.kind];
-    const b = kd && kd.bases.find(x => x.id === (c && c.base));
-    return (b && b.col) || '#e8c47a';
-}
+// un ingrédient sur l'étiquette, sans l'ombre qu'il porte au sol
+const net = (id, x, y, s) => bit(id, x, y, s).replace(/<ellipse[^>]*fill="#000"[^>]*\/>/, '');
 
-const safeSub = (id, x, y, s) => (id && items[id] ? sub(id, x, y, s) : '');
-
-// Étiquette crème illustrée : ingrédient principal au centre + médaillons d'angle pour les 2e et 3e aromates
-function label(y = 33, w = 22, h = 16, col = '#8a5a30', ribbon = false, ids = []) {
+// Étiquette crème : l'aromate principal devant, le 2e et le 3e de chaque côté ; elle s'élargit avec eux
+function label(y = 33, w0 = 22, h0 = 16, col = '#8a5a30', ribbon = false, ids = []) {
+    const own = ids.filter(id => items[id]);
+    const w = Math.max(w0, own.length > 1 ? 28 : 0);
+    const h = h0 + (own.length > 1 ? 1 : 0);
     const x = 32 - w / 2;
-    const baseCard =
-        R(x, y, w, h, 3, ribbon ? '#fff5d8' : '#fffaf0', 1.6) +
-        L(`M${x + 2.5} ${y + h - 2.6} L${x + w - 2.5} ${y + h - 2.6}`, 1.4, col);
-    const main = ids[0];
-    if (!main || !items[main]) {
-        return (
-            baseCard +
-            L(`M${x + 4} ${y + 5.5} L${x + w - 4} ${y + 5.5}`, 1.3, '#8a5a30') +
-            L(`M${x + 6} ${y + 9.5} L${x + w - 6} ${y + 9.5}`, 1.1, '#b88652')
-        );
-    }
-    const ms = Math.min(w - 5, h - 3.2);
-    const mx = 32 - ms / 2;
-    const my = y + (h - 2.2 - ms) / 2;
-    let extra = '';
-    const others = ids.slice(1, 3).filter(id => items[id]);
-    others.forEach((id, k) => {
-        const cx = k === 0 ? x + 2 : x + w - 2;
-        const cy = y + 1;
-        extra += C(cx, cy, 4.3, '#fffaf0', 1.2) + safeSub(id, cx - 3.4, cy - 3.4, 6.8);
-    });
-    return baseCard + safeSub(main, mx, my, ms) + extra;
+    const card =
+        R(x, y, w, h, 3, ribbon ? '#ffe9a8' : '#fffaf0', 1.7) +
+        `<rect x="${x + 1.7}" y="${y + 1.7}" width="${w - 3.4}" height="${h - 3.4}" rx="1.8" fill="none" stroke="${col}" stroke-width=".9" opacity=".75"/>`;
+    if (!own.length) return card + L(`M${x + 5} ${y + 6} L${x + w - 5} ${y + 6}`, 1.3, '#8a5a30') + L(`M${x + 7} ${y + 10} L${x + w - 7} ${y + 10}`, 1.1, '#b88652');
+    const cy = y + h / 2;
+    if (own.length === 1) return card + net(own[0], 32, cy - 0.3, h - 1);
+    if (own.length === 2) return card + net(own[1], 38.6, cy + 0.4, 13.4) + net(own[0], 26, cy - 0.2, 14.8);
+    return card + net(own[1], 23.4, cy + 0.8, 11.2) + net(own[2], 40.6, cy + 0.8, 11.2) + net(own[0], 32, cy - 0.4, 13.8);
 }
 
 const VESSELS = {
     // --- Épices ---
-    spiceJar: (col, sec, ribbon, ids) =>
+    spiceJar: (col, sec, ribbon, ids, fill) =>
         SHADOW(32, 57, 17, 3) +
         R(23, 12, 18, 7, 2.5, '#b67c44', 1.8) +
         R(21, 18, 22, 4, 1.5, '#d8e4ea', 1.6) +
@@ -69,25 +78,28 @@ const VESSELS = {
         P('M18 30 L46 30 L46 50 Q46 53 42 53 L22 53 Q18 53 18 50Z', col, 0) +
         F('M18 30 Q26 27 34 30 Q40 32 46 30 L46 35 L18 35Z', sec, 0.75) +
         HL(20, 27, 2.5, 7, 0, 0.45) +
+        fill +
         label(32, 24, 17, col, ribbon, ids),
-    spiceTin: (col, sec, ribbon, ids) =>
+    spiceTin: (col, sec, ribbon, ids, fill) =>
         SHADOW(32, 57, 18, 3) +
         R(16, 18, 32, 36, 4, col, 2) +
         R(14, 14, 36, 7, 2.5, '#d8c49a', 1.8) +
         R(18, 23, 28, 26, 2, sec, 1.2) +
         HL(19, 25, 2, 10, 0, 0.35) +
+        fill +
         label(28, 24, 17, col, ribbon, ids),
-    spiceMill: (col, sec, ribbon, ids) =>
+    spiceMill: (col, sec, ribbon, ids, fill) =>
         SHADOW(32, 57, 15, 3) +
         C(32, 11, 3.2, '#f2c14e', 1.5) +
         P('M21 18 Q24 13 32 13 Q40 13 43 18Z', '#b87a42', 1.8) +
         P('M22 18 L42 18 L39 28 L44 52 Q44 55 32 55 Q20 55 20 52 L25 28Z', '#9a6030', 2) +
         R(23, 32, 18, 17, 2, col, 1.4) +
         F('M24 33 L40 33 L40 37 L24 37Z', sec, 0.7) +
+        fill +
         label(34, 20, 15, col, ribbon, ids),
 
     // --- Sels ---
-    saltPot: (col, sec, ribbon, ids) =>
+    saltPot: (col, sec, ribbon, ids, fill) =>
         SHADOW(32, 57, 18, 3) +
         E(32, 16, 11, 3.5, '#b67c44', 1.8) +
         P('M19 20 Q15 30 16 44 Q18 55 32 55 Q46 55 48 44 Q49 30 45 20Z', '#e8dfd0', 2) +
@@ -95,8 +107,9 @@ const VESSELS = {
         C(25, 26, 2, sec, 0) +
         C(32, 24, 2.2, sec, 0) +
         C(39, 26, 2, sec, 0) +
+        fill +
         label(32, 24, 17, col, ribbon, ids),
-    saltCrock: (col, sec, ribbon, ids) =>
+    saltCrock: (col, sec, ribbon, ids, fill) =>
         SHADOW(32, 57, 17, 3) +
         R(24, 13, 16, 6, 2, '#c89658', 1.6) +
         P('M20 19 L44 19 L47 51 Q47 55 32 55 Q17 55 17 51Z', '#eef6fa', 2) +
@@ -104,14 +117,16 @@ const VESSELS = {
         C(25, 30, 1.8, sec, 0) +
         C(37, 30, 1.8, sec, 0) +
         HL(20, 28, 2.2, 8, 0, 0.5) +
+        fill +
         label(32, 22, 16, col, ribbon, ids),
-    saltBox: (col, sec, ribbon, ids) =>
+    saltBox: (col, sec, ribbon, ids, fill) =>
         SHADOW(32, 57, 20, 3) +
         R(13, 24, 38, 29, 3, '#c8985a', 2) +
         P('M13 24 L20 15 L44 15 L51 24Z', '#dcb276', 1.8) +
         R(17, 27, 30, 22, 2, col, 1.4) +
         C(21, 30, 1.8, sec, 0) +
         C(43, 30, 1.8, sec, 0) +
+        fill +
         label(30, 24, 17, col, ribbon, ids),
 
     // --- Vinaigres ---
@@ -168,11 +183,14 @@ const VESSELS = {
 };
 
 export function epicerieSvg(c) {
-    const col = mainCol(c);
-    const sec = secCol(c);
-    const ids = resolvedIds(c);
-    const v = (c && c.vessel) || (EPICERIE_KINDS[c && c.kind]?.vessels[0]) || 'spiceJar';
-    const fn = VESSELS[v] || VESSELS.spiceJar;
+    const own = artIds(c).slice(0, 3);
+    const base = baseOf(c);
+    const cols = own.map(ingCol);
+    const v = VESSELS[c && c.vessel] ? c.vessel : EPICERIE_KINDS[c && c.kind]?.vessels[0] || 'spiceJar';
+    const dry = !!LAYERS[v];
+    const col = dry ? base.col || '#c88438' : blend(base.col || '#c88438', cols);
+    const ids = own.length ? own : [base.item].filter(Boolean);
+    const fill = dry && own.length ? layers(v, col, cols) : '';
     const badge = c && c.cuvee ? C(49, 15, 5.5, '#f2c14e', 1.4) + C(49, 15, 2, '#fff8d6', 0) : '';
     const stars =
         c && c.stars
@@ -180,7 +198,7 @@ export function epicerieSvg(c) {
                   .map(k => (k < c.stars ? P(`M${26 + k * 6} 55 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3Z`, '#ffd23f', 0.8) : ''))
                   .join('')
             : '';
-    return svg(fn(col, sec, !!(c && (c.classic || c.cuvee)), ids) + badge + stars, '0 0 64 64', 'epicerie-spr');
+    return svg(VESSELS[v](col, cols[0] || col, !!(c && (c.classic || c.cuvee)), ids, fill) + badge + stars, '0 0 64 64', 'epicerie-spr');
 }
 
 // Icône d'onglet UI (ui.epicerie) : huilier doré + pot d'épices rouge + brin d'herbe
