@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.223",
+  "title": "Les bêtes de la ferme redessinées",
+  "date": "22 décembre 2026",
+  "items": [
+   "Poule, canard, oie, dinde, lapin, mouton, brebis, vache, chèvre et cochon ont un nouveau dessin.",
+   "Leurs petits ont chacun leur propre dessin, et montrent dès la naissance les cornes, les oreilles, la queue, le plumage ou le regard hérités de leurs parents.",
+   "Sur ces dix espèces, le regard et le museau restent nets sous les motifs et les finitions, et un regard doré ou vairon garde sa couleur sous une robe teintée.",
+   "La statue dorée de Meuh prend la nouvelle allure de la vache."
+  ]
+ },
+ {
   "v": "1.222",
   "title": "MeuhCG : plus lisible en thème sombre",
   "date": "22 décembre 2026",

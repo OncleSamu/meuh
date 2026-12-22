@@ -384,7 +384,9 @@ export const goldCowArt = () =>
         .cow()
         .replace(/#ffffff/g, '#f2c14e')
         .replace(/#3a2a26/g, '#c9952a')
-        .replace(/#f4a9a0/g, '#ffe48a');
+        .replace(/#f4a9a0/g, '#ffe48a')
+        .replace(/#e3dcd2|#d9cfc2/g, '#d9a63c')
+        .replace(/#e58d86/g, '#ffe48a');
 
 export const RAINBOW = ['#e8364b', '#f5a623', '#ffd23f', '#6cc04a', '#4fb3f6', '#9a6fd0'];
 

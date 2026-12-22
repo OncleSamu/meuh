@@ -181,7 +181,7 @@ Object.assign(ui, {
         R(8, 52, 48, 9, 2, '#d8ccb0', 2) +
         R(14, 40, 36, 13, 2, '#e8dcc0', 2) +
         R(22, 44, 20, 5, 1, GOLD, 1.2) +
-        `<g transform="translate(9 -12) scale(.72)">${goldCowArt()}</g>` +
+        `<g transform="translate(8 -1) scale(.57)">${goldCowArt()}</g>` +
         FC(12, 12, 2, '#fff', 0.9) +
         FC(54, 8, 1.6, '#fff', 0.9) +
         FC(50, 22, 1.2, '#fff', 0.8),

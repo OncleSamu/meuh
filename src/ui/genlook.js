@@ -2,6 +2,7 @@
 // Jamais choisie par le joueur : elle découle des gènes. Le motif est posé par-dessus, découpé à la forme du dessin.
 import * as G from '../systems/index.js';
 import { state } from '../core/state.js';
+import { SPR } from '../art/index.js';
 import { art, qStar, ico } from './icons.js';
 import { FEATURES, featuresOf, PLANT_TRAITS, ANIMAL_TRAITS } from '../data/genetics.js';
 
@@ -103,6 +104,16 @@ const maskOf = svg => {
     return m;
 };
 
+// le regard, le museau, le bec et les sabots restent nets sous un motif ou une finition :
+// les dessins les marquent (N dans art/animaux/outils.js), on les repose par-dessus les calques
+const NET = /<!--n-->[\s\S]*?<!--\/n-->/g;
+// un regard vairon ou doré garde sa couleur sous une robe teintée : il est reposé hors du filtre de la robe
+const EYES = /<!--e-->[\s\S]*?<!--\/e-->/g;
+const netOf = (svg, re) => {
+    const parts = svg.match(re);
+    return parts ? svg.slice(0, svg.indexOf('>') + 1).replace('class="spr', 'class="gl-net spr') + parts.join('') + '</svg>' : '';
+};
+
 // vrai si un génome modifie visuellement le dessin (taille, teinte, motif, finition, auréole ou morphologie)
 export function genHasLook(g) {
     if (!g || !g.l) return false;
@@ -146,9 +157,13 @@ export function genWrap(svg, g, cls = '') {
     if (l.color >= 9) over += ov(`gp-c${l.color}`);
     if (l.pattern) over += ov(`gp-${l.pattern}`);
     if (l.finish && l.finish !== 3) over += ov(`gp-f${l.finish}`);
+    if (over) over += netOf(svg, NET);
     if (l.finish === 3) over += SPARKS.map(([x, y], i) => `<b class="spk" style="left:${x}%;top:${y}%;animation-delay:${i * 0.37}s"></b>`).join('');
     if (l.finish === 6) over += FIREFLIES.map(([x, y], i) => `<b class="ffly" style="left:${x}%;top:${y}%;animation-delay:${i * 0.55}s"></b>`).join('');
-    if (l.finish === 13) over += SPARKS.slice(0, 5).map(([x, y], i) => `<b class="spk sun" style="left:${x}%;top:${y}%;animation-delay:${i * 0.42}s"></b>`).join('');
+    if (l.finish === 13)
+        over += SPARKS.slice(0, 5)
+            .map(([x, y], i) => `<b class="spk sun" style="left:${x}%;top:${y}%;animation-delay:${i * 0.42}s"></b>`)
+            .join('');
     if (morph === 1) over += ov('gp-m1');
     if (morph === 5) over += ov('gp-m5');
     if (morph === 3) over += MORPH_CROWN;
@@ -156,7 +171,10 @@ export function genWrap(svg, g, cls = '') {
     const pre = morph === 2 ? `<div class="morph-twin">${svg}</div>` : '';
     const post = morph === 6 ? MORPH_BONSAI : '';
     const big = bigFruit ? `<div class="bigpart">${svg}</div>` : '';
-    return `<span class="gl${morph === 6 ? ' gl-bonsai' : ''} ${cls}" style="--gsx:${sx};--gsy:${sy};${filter ? `filter:${filter}` : ''}">${pre}${svg}${big}${over}${post}</span>`;
+    const look = filter ? `filter:${filter}` : '';
+    const gaze = l.color ? netOf(svg, EYES) : '';
+    if (gaze) return `<span class="gl ${cls}" style="--gsx:${sx};--gsy:${sy}"><span class="gl-in" style="${look}">${svg}${over}</span>${gaze}</span>`;
+    return `<span class="gl${morph === 6 ? ' gl-bonsai' : ''} ${cls}" style="--gsx:${sx};--gsy:${sy};${look}">${pre}${svg}${big}${over}${post}</span>`;
 }
 
 // 1.24.5 : la couleur des gènes appliquée à une couleur précise (les chevaux des mini-jeux sont dessinés couleur par couleur,
@@ -321,9 +339,11 @@ export function looksText(g) {
 }
 
 // le dessin d'une bête avec ses traits de gènes (cornes, oreilles, toison), puis son apparence
+// stage 'baby' : le petit, dessiné avec les mêmes gènes (les espèces sans dessin de petit gardent celui de l'adulte)
 export function animalKey(type, g, stage) {
     const f = g ? G.featureLooks(g, type) : [];
     const base = f.some(Boolean) ? `${type}~${f.join('')}` : type;
+    if (stage === 'baby') return SPR.hasYoung(type) ? base + '!' : base;
     // 1.24.2 : la robe et les marques d'un cheval (et son âge : 0 poulain, 1 jeune)
     if (type === 'horse' && g && g.coat) return `${base.includes('~') ? base : type + '~'}@${G.coatKey(g)}${stage === 0 || stage === 1 ? '.' + stage : ''}`;
     return base;
