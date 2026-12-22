@@ -120,6 +120,22 @@ export const GIANT_GROUPS = {
         need: 50, // plus légers, ils demandent moins de parts pour une tablée
         feast: { name: 'La grande salade du jardin', desc: 'Un saladier immense, posé au milieu de la place.', icon: 'nicoise' },
     },
+    fruites: {
+        name: 'Les fruités',
+        tab: 'Fruités',
+        rule: 'Jusqu’à 4 cases. Ils vieillissent dès le quinzième jour, et les oiseaux viennent les goûter.',
+        max: 4,
+        goal: 60,
+        scale: 0.26,
+        prime: 9, // jours : ils vieillissent plus vite que les autres
+        old: 14,
+        birds: true,
+        scar: 'des coups de bec',
+        sign: { vite: 0 },
+        no: ['dur'],
+        need: 30,
+        feast: { name: 'Le grand gaspacho', desc: 'Une soupière glacée, versée à la louche au milieu de la place.', icon: 'gazpacho' },
+    },
 };
 // width : la largeur en mètres vaut ce nombre fois la racine cubique du poids
 export const GIANT_SPECIES = {
@@ -149,6 +165,10 @@ export const GIANT_SPECIES = {
     asparagus: { id: 'asparagus', group: 'hauts', name: 'Asperge géante' },
     artichoke: { id: 'artichoke', group: 'hauts', name: 'Artichaut géant' },
     rhubarb: { id: 'rhubarb', group: 'hauts', name: 'Rhubarbe géante' },
+    tomato: { id: 'tomato', group: 'fruites', name: 'Tomate géante', width: 0.185 },
+    pepper: { id: 'pepper', group: 'fruites', name: 'Poivron géant', width: 0.165 },
+    strawberry: { id: 'strawberry', group: 'fruites', name: 'Fraise géante', width: 0.17 },
+    espelette: { id: 'espelette', group: 'fruites', name: 'Piment géant', width: 0.2, dim: 'long' },
 };
 export const giantGroup = sp => GIANT_GROUPS[GIANT_SPECIES[sp].group];
 // les places d'une espèce, de la plus petite à la plus grande, et leurs formes : un long s'étend toujours en ligne, un haut d'abord en hauteur
@@ -162,8 +182,8 @@ export const giantShapes = (sp, n) =>
         : (giantGroup(sp).shapes || GIANT_SHAPES)[n];
 // les parts d'une grande tablée
 export const giantFeastNeed = sp => giantGroup(sp).need || GIANT.feast;
-// les gestes possibles : le tuteur ne sert qu'aux hauts
-export const giantCares = sp => Object.keys(GIANT_CARES).filter(k => !GIANT_CARES[k].tall || giantGroup(sp).tall);
+// les gestes possibles : le tuteur ne sert qu'aux hauts, l'épouvantail qu'aux fruités
+export const giantCares = sp => Object.keys(GIANT_CARES).filter(k => !GIANT_CARES[k].only || GIANT_CARES[k].only === GIANT_SPECIES[sp].group);
 
 // les signes : ce qu'on voit, ce qu'il a, le bon geste et celui qui aggrave les choses
 export const GIANT_SIGNS = {
@@ -176,6 +196,7 @@ export const GIANT_SIGNS = {
     tiges: { see: 'Tiges emmêlées', has: 'Trop de feuilles', good: 'tailler', bad: 'repos' },
     courbe: { see: 'Légume qui s’arrondit (les longs)', has: 'Il se courbe', good: 'paille', bad: 'repos' },
     vent: { see: 'Tige qui penche (les hauts)', has: 'Le vent le couche', good: 'tuteur', bad: 'repos' },
+    oiseaux: { see: 'Oiseau posé dessus (les fruités)', has: 'Il vient le picorer', good: 'epouvantail', bad: 'repos' },
 };
 export const GIANT_CARES = {
     eau: { name: 'Arroser au pied', icon: ['ui', 'can'] },
@@ -185,7 +206,8 @@ export const GIANT_CARES = {
     main: { name: 'Ôter les limaces', icon: ['ui', 'limace'] },
     tailler: { name: 'Tailler deux tiges', icon: ['ui', 'secateur'] },
     repos: { name: 'Le laisser au repos', icon: ['ui', 'lune'] },
-    tuteur: { name: 'Poser un tuteur', icon: ['ui', 'tuteur'], cost: { wood: 2 }, tall: true },
+    tuteur: { name: 'Poser un tuteur', icon: ['ui', 'tuteur'], cost: { wood: 2 }, only: 'hauts' },
+    epouvantail: { name: 'Planter un épouvantail', icon: ['ui', 'scarecrow'], cost: { wheat: 3, wood: 1 }, only: 'fruites' },
 };
 
 export const GIANT_TEMPERS = {

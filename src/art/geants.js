@@ -7,6 +7,7 @@ import { LEAFY, leafyArt } from './geants-choux.js';
 import { ROOTS, rootArt } from './geants-racines.js';
 import { LONGS, longArt } from './geants-longs.js';
 import { TALLS, tallArt } from './geants-hauts.js';
+import { FRUITS, fruitArt } from './geants-fruites.js';
 
 // les âges : jeune (encore verte et jaune), gros, géant (orange profond, un peu affaissé)
 const SKIN = {
@@ -301,7 +302,7 @@ function roundArt({ sp = 'pumpkin', w = 1, h = 1, fill = 1, age = 1, sign = '', 
     return back + FE(n1(cx), n1(base), n1(rw * 1.02), n1(4 + big * 1.6), '#000', 0.24) + over + body + stemArt + front + shine;
 }
 
-export const giantArt = (o = {}) => (LEAFY[o.sp] ? leafyArt(o) : ROOTS[o.sp] ? rootArt(o) : LONGS[o.sp] ? longArt(o) : TALLS[o.sp] ? tallArt(o) : roundArt(o));
+export const giantArt = (o = {}) => (LEAFY[o.sp] ? leafyArt(o) : ROOTS[o.sp] ? rootArt(o) : LONGS[o.sp] ? longArt(o) : TALLS[o.sp] ? tallArt(o) : FRUITS[o.sp] ? fruitArt(o) : roundArt(o));
 
 export const giantSvg = o => {
     const { w = 1, h = 1 } = o;

@@ -401,6 +401,7 @@ export const GUIDE_PAGES = [
                     'Les racines : radis, carotte, betterave, oignon, pomme de terre, navet et panais au niveau 19, topinambour au 23. Elles poussent cachées : regardez leurs feuilles, leur poids se découvre à la coupe.',
                     'Les longs : concombre, poireau, aubergine et courgette au niveau 19. Ils s’étendent en ligne, sur 2, 4 puis 6 cases, et on mesure leur longueur.',
                     'Les hauts : tournesol, maïs et rhubarbe au niveau 19, asperge au 26 et artichaut au 30. Ils prennent 2 cases en hauteur, puis 4, et on mesure leur taille.',
+                    'Les fruités : tomate, poivron et fraise au niveau 19, piment d’Espelette au 36. Ils vont jusqu’à 4 cases et vieillissent une semaine plus tôt que les autres.',
                     'Le lendemain, trois fleurs s’ouvrent, avec chacune un tempérament. Gardez-en une : le Géant commence à grossir.',
                 ],
             },
@@ -409,15 +410,15 @@ export const GUIDE_PAGES = [
                 b: [
                     'Deux soins par jour suffisent, à huit heures d’écart au moins. Touchez le Géant et regardez son dessin : feuilles molles, feuilles jaunes, peau mate… Chaque signe a son bon geste, et un geste qui aggrave les choses.',
                     'Un signe compris se note dans le carnet du potager, page « Géants ». Ensuite, sa fiche vous dit ce qu’il a.',
-                    'La moyenne des soins décide du poids et du rang : argent à 70 % de bons soins, or à 85 %. Le platine demande 95 %, aucune cicatrice, courbure ou tige pliée et le légume maîtrisé en or ; le diamant, tous les soins réussis et la maîtrise en platine.',
-                    'Nourrir un Géant rond qui grossit trop vite peut le fendre : il perd 15 % de son poids et garde une cicatrice. Un long qui s’arrondit a besoin de paille : laissé au repos, il garde sa courbure. Un haut que le vent fait pencher a besoin d’un tuteur, sinon sa tige reste pliée. Les choux et feuilles ne se fendent jamais, mais les limaces viennent souvent. Sans soin pendant un jour, un Géant s’endort, mais il ne meurt jamais.',
+                    'La moyenne des soins décide du poids et du rang : argent à 70 % de bons soins, or à 85 %. Le platine demande 95 %, aucune marque (cicatrice, courbure, tige pliée ou coups de bec) et le légume maîtrisé en or ; le diamant, tous les soins réussis et la maîtrise en platine.',
+                    'Nourrir un Géant rond qui grossit trop vite peut le fendre : il perd 15 % de son poids et garde une cicatrice. Un long qui s’arrondit a besoin de paille : laissé au repos, il garde sa courbure. Un haut que le vent fait pencher a besoin d’un tuteur, sinon sa tige reste pliée. Un fruité où se pose un oiseau a besoin d’un épouvantail, sinon il garde des coups de bec. Les choux et feuilles ne se fendent jamais, mais les limaces viennent souvent. Sans soin pendant un jour, un Géant s’endort, mais il ne meurt jamais.',
                 ],
             },
             {
                 h: 'L’étendre',
                 b: [
                     'Quand il touche ses bords, choisissez de quel côté l’étendre. Les cases doivent être achetées, labourées, vides et sans décoration.',
-                    '4 cases dès le niveau 19, où s’arrêtent les hauts, puis 6 au niveau 35. Les ronds, les choux et les feuilles vont plus loin : 9 au niveau 50 et, pour les ronds, 12 au niveau 70. Au-delà de 6 cases, il faut 70 % de bons soins.',
+                    '4 cases dès le niveau 19, où s’arrêtent les hauts et les fruités, puis 6 au niveau 35. Les ronds, les choux et les feuilles vont plus loin : 9 au niveau 50 et, pour les ronds, 12 au niveau 70. Au-delà de 6 cases, il faut 70 % de bons soins.',
                     'Le semoir, Théo, les plans et « Récolter » ne touchent jamais à ses cases.',
                 ],
             },
@@ -426,7 +427,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Il prend une seule place dans la grange. Touchez son légume au Marché pour le retrouver.',
                     'Un kilo donne une part, qui remplace un légume normal de son espèce dans toutes les recettes et garde son rang. Rien n’est pris sans votre accord : taillez le nombre de parts voulu.',
-                    'La grande tablée, une soupe, un gratin, un pot-au-feu, une ratatouille ou une salade selon le légume, demande 100 parts, ou 50 pour les hauts, et fait plaisir à tous les habitants, une fois par semaine. Entier, il peut aussi être vendu ou exposé devant la maison.',
+                    'La grande tablée, une soupe, un gratin, un pot-au-feu, une ratatouille, une salade ou un gaspacho selon le légume, demande 100 parts, 50 pour les hauts et 30 pour les fruités. Elle fait plaisir à tous les habitants, une fois par semaine. Entier, il peut aussi être vendu ou exposé devant la maison.',
                     'Il laisse une à trois graines : elles gardent son tempérament et pèsent parfois un peu plus, jusqu’à 10 %.',
                 ],
             },
@@ -435,7 +436,7 @@ export const GUIDE_PAGES = [
                 t: 'Le week-end, dans Village › Concours, présentez un Géant entier face aux quatre fermes voisines : le plus lourd, le plus grand ou le plus beau. Le premier gagne des pièces, un ruban et une photo.',
             },
         ],
-        tips: ['Après la première semaine, le garder encore ou le couper pour la pesée : les deux se défendent. À partir du 22e jour, il grossit peu.'],
+        tips: ['Après la première semaine, le garder encore ou le couper pour la pesée : les deux se défendent. À partir du 22e jour, ou du 15e pour un fruité, il grossit peu.'],
         see: ['field', 'companions'],
     },
     {

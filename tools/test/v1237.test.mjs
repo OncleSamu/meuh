@@ -271,7 +271,7 @@ test('ronds : chacun s’ouvre à son niveau, se sème, se coupe et se dessine �
     start(20);
     assert.deepEqual(
         G.giantSpecies().map(s => s.id),
-        ['pumpkin', 'potimarron', 'lettuce', 'radish', 'carrot', 'beet', 'onion', 'potato', 'turnip', 'parsnip', 'cucumber', 'leek', 'eggplant', 'zucchini', 'sunflower', 'corn', 'rhubarb'],
+        ['pumpkin', 'potimarron', 'lettuce', 'radish', 'carrot', 'beet', 'onion', 'potato', 'turnip', 'parsnip', 'cucumber', 'leek', 'eggplant', 'zucchini', 'sunflower', 'corn', 'rhubarb', 'tomato', 'pepper', 'strawberry'],
     );
     for (const sp of Object.keys(GIANT_SPECIES)) {
         start(80);
@@ -302,7 +302,7 @@ test('pesée : les voisins ne viennent qu’avec des légumes déjà ouverts', (
 test('choux, feuilles et racines : la place de leur groupe, jamais fendus, leur signe favori', () => {
     for (const sp of Object.keys(GIANT_SPECIES).filter(k => GIANT_SPECIES[k].group !== 'ronds')) {
         const R = giantGroup(sp),
-            often = { choux: 'limaces', racines: 'humide', longs: 'courbe', hauts: 'vent' }[GIANT_SPECIES[sp].group];
+            often = { choux: 'limaces', racines: 'humide', longs: 'courbe', hauts: 'vent', fruites: 'oiseaux' }[GIANT_SPECIES[sp].group];
         start(80);
         assert.ok(G.sowGiant(sp, 14));
         T += GIANT.flowerMs;
@@ -376,4 +376,26 @@ test('hauts : en hauteur d’abord, le tuteur contre le vent, et une tablée de 
     // le tuteur ne se propose pas aux autres
     sow(14);
     assert.equal(G.careGiant('tuteur'), null);
+});
+
+test('fruités : ils vieillissent plus tôt, et l’épouvantail chasse les oiseaux', () => {
+    start(80);
+    assert.ok(G.sowGiant('tomato', 14));
+    T += GIANT.flowerMs;
+    G.giantGrow().flowers = ['sobre', 'gourmand', 'capricieux'];
+    G.pickGiantFlower('sobre');
+    const g = G.giantGrow();
+    assert.equal(G.careGiant('tuteur'), null);
+    const { wheat, wood } = state.inventory;
+    g.sign = 'oiseaux';
+    assert.equal(G.careGiant('epouvantail').res, 'good');
+    assert.deepEqual([state.inventory.wheat, state.inventory.wood], [wheat - 3, wood - 1]);
+    assert.equal(g.tool, 'epouvantail');
+    T += GIANT.careMs;
+    g.sign = 'oiseaux';
+    assert.equal(G.careGiant('repos').res, 'bad');
+    assert.ok(g.scar);
+    assert.equal(G.giantAge(g, g.born + 10 * 24 * H), 'prime');
+    assert.equal(G.giantAge(g, g.born + 15 * 24 * H), 'old');
+    assert.equal(G.giantAge({ ...g, sp: 'pumpkin' }, g.born + 15 * 24 * H), 'prime');
 });
