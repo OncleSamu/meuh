@@ -2691,6 +2691,15 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Composer ma ferme',
+                b: [
+                    `Chaque but, terrain, départ, contrainte, coup de pouce et événement est une carte. La première médaille d’une ferme du jour donne les siennes.`,
+                    `Avec une médaille dans ${JOUR.comp} fermes du jour, le générateur s’ouvre dans l’onglet Nouvelle. Touchez un réglage pour le choisir parmi vos cartes, les autres se tirent au hasard.`,
+                    'Le cadenas garde un réglage quand vous relancez. Les choix qui ne vont pas ensemble sont grisés, avec la raison.',
+                    `Le cœur garde une ferme dans le carnet, jusqu’à ${JOUR.favs}. Une ferme composée donne des médailles et des records, mais pas de cadeau.`,
+                ],
+            },
+            {
                 h: 'Le coup de pouce et l’événement',
                 b: [
                     'Trente coups de pouce existent, un seul par ferme. Il ne sert qu’une fois : gardez-le pour le bon moment.',

@@ -111,3 +111,4 @@ export * from './testfarm.js';
 export * from './jour.js';
 export * from './jourgen.js';
 export * from './jourplay.js';
+export * from './jourcomp.js';
