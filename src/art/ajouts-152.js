@@ -219,7 +219,6 @@ Object.assign(FRUIT_COL, {
 });
 Object.assign(fruitExtra, {
     cinnamon: (x, y) => cinStick(x, y, -22, 0.34),
-    nutmeg: (x, y) => C(x, y, 4.6, '#f2c24a', 1.6) + FC(x, y, 2.2, '#d93829') + FC(x, y, 1.2, '#7a4826'),
 });
 
 // Tous les objets récoltés, produits du Capybara et 33 recettes artisanales

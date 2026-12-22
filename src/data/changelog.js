@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.236.1",
+  "title": "Des fruits mieux dessinés dans les arbres",
+  "date": "22 décembre 2026",
+  "items": [
+   "18 fruits sont redessinés sur les branches greffées, dont le cédrat, les olives, le kiwi, la noisette et les caroubes.",
+   "13 arbres non greffés portent les mêmes fruits redessinés."
+  ]
+ },
+ {
   "v": "1.236",
   "title": "Senteurs : des bougies et une lanterne au champ",
   "date": "22 décembre 2026",
