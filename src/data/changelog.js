@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.220",
+  "title": "MeuhCG : la mise et le deck de 8 cartes",
+  "date": "22 décembre 2026",
+  "items": [
+   "Le deck du Clash se choisit : 8 cartes, dans Mon Deck. « Auto » les choisit pour vous.",
+   "Pendant une partie, l’écran ne montre plus que la partie. La main et « Fin du tour » restent visibles.",
+   "Clash : doubler la mise comporte un risque. La victoire rapporte deux fois plus, la défaite coûte des jetons, et les montants sont écrits sous le bouton. Se coucher ne rapporte plus rien.",
+   "Boosters, Pioche Miracle, troc, défi, tournoi et entrée d’Arène reviennent chaque vrai jour, à minuit, au lieu de toutes les 5 minutes. En échange, 2 boosters et 60 jetons par jour, et le défi donne 2 boosters et 150 jetons.",
+   "Le succès « Collectionneur MeuhCG » compte enfin vos cartes, et une série complète donne sa décoration. Celles déjà terminées sont offertes à l’ouverture du MeuhCG.",
+   "Le guide explique le Clash et l’Arène, et les cartes parlent français : Pleine image, Hors cadre, Booster royal."
+  ]
+ },
+ {
   "v": "1.219",
   "title": "La fournée de nuit",
   "date": "22 décembre 2026",

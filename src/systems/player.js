@@ -47,7 +47,7 @@ import { renownStar } from './mastery.js';
 import { addPhoto } from './style.js';
 import { tip } from './tips.js';
 import { isInSeason } from './world.js';
-import { tcgGivePacks } from './tcg.js';
+import { tcgGivePacks, tcgOwnedCount } from './tcg.js';
 import { MAMIE_LVL } from './mamie.js';
 import { ensureQuests } from './orders.js';
 import { STALL_LEVELS } from './stall.js';
@@ -670,7 +670,7 @@ export function dailyExtra(r, ahead = 0) {
         return seed(best ? best.id : 'wheat', 8);
     }
     if (r.gift === 'rare') return seed('saffron', 5);
-    if (r.gift === 'cards') return { icon: ['ui', 'meuhcg'], n: r.n, name: r.n > 1 ? 'Paquets de cartes MeuhCG' : 'Paquet de cartes MeuhCG', give: () => tcgGivePacks(r.n) };
+    if (r.gift === 'cards') return { icon: ['ui', 'meuhcg'], n: r.n, name: r.n > 1 ? 'Boosters MeuhCG' : 'Booster MeuhCG', give: () => tcgGivePacks(r.n) };
     if (r.gift === 'graft' && state.level >= ORCHARD.lvl) {
         const week = Math.floor((today().getTime() / 86400000 + ahead) / 7);
         return item(['graftGold', 'graftDouble', 'graftGold', 'graftDouble', 'graftEternal'][week % 5], 1);
@@ -723,7 +723,7 @@ const ACH_CALC = {
     fixedVars: () => (state.genetics ? Object.values(state.genetics.vars).filter(v => v && v.fixed).length : 0),
     landHarvest: () => (state.stats.islandHarvest || 0) + (state.stats.oasisHarvest || 0) + (state.stats.nordHarvest || 0) + (state.stats.asieHarvest || 0),
     museumDonated: () => (state.museum && state.museum.donated ? Object.keys(state.museum.donated).filter(k => state.museum.donated[k]).length : 0),
-    tcgCards: () => (state.tcg && state.tcg.owned ? Object.keys(state.tcg.owned).filter(k => state.tcg.owned[k] > 0).length : 0),
+    tcgCards: () => tcgOwnedCount(),
     epicerieClassics: () => (state.epicerie && state.epicerie.carnet ? Object.keys(state.epicerie.carnet).length : 0),
 };
 export const achValue = a => (a.calc && ACH_CALC[a.id] ? ACH_CALC[a.id]() : state.stats[a.id] || 0);

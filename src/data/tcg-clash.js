@@ -6,6 +6,10 @@ export const TCG_CLASH_TURNS = 4;
 export const TCG_CLASH_ENERGY = [2, 3, 4, 5];
 export const TCG_CLASH_MAX_SLOTS = 4;
 export const TCG_CLASH_DECK_SIZE = 8;
+// 1.220 : la mise compte dans les deux sens. Doublée, une défaite coûte ce qu'elle aurait fait gagner en plus.
+export const TCG_CONSOLATION = 10; // la 1re défaite du jour contre un adversaire
+export const TCG_STAKE_REPLAY = 10; // la mise contre un adversaire déjà battu aujourd'hui
+export const TCG_STAKE_ARENA = 25;
 export const TCG_ARENA_COST = 60;
 export const TCG_ARENA_MAX_WINS = 5;
 export const TCG_ARENA_MAX_LOSSES = 2;
@@ -75,7 +79,7 @@ export const TCG_LOCATIONS = [
         id: 'la_forge',
         name: 'La Forge',
         short: '1re carte ×2',
-        desc: 'Ta 1re carte jouée ici double sa puissance de base.',
+        desc: 'Votre 1re carte jouée ici double sa puissance de base.',
         icon: ['machine', 'forge'],
         col: '#d9532f',
         kind: 'doubleFirst',
@@ -84,7 +88,7 @@ export const TCG_LOCATIONS = [
         id: 'orage_inverse',
         name: 'Orage Inversé',
         short: 'Plus faible gagne',
-        desc: 'Ici, le camp avec le PLUS PETIT total (non nul) remporte le terrain !',
+        desc: 'Ici, le plus petit total remporte le terrain. Un camp sans carte le perd.',
         icon: ['ui', 'bolt'],
         col: '#5b4bdb',
         kind: 'invert',
@@ -111,7 +115,7 @@ export const TCG_LOCATIONS = [
         id: 'le_marche',
         name: 'Grand Marché',
         short: '1re : +1 Énergie',
-        desc: 'Ta 1re carte jouée ici donne +1 Énergie au tour suivant.',
+        desc: 'Votre 1re carte jouée ici donne +1 Énergie au tour suivant.',
         icon: ['ui', 'tcgToken'],
         col: '#b87a08',
         kind: 'marketEnergy',
@@ -129,7 +133,7 @@ export const TCG_LOCATIONS = [
         id: 'moule_dor',
         name: 'Moule d’Or',
         short: 'Rare+ : +3',
-        desc: 'Les cartes Rare, Foil, Légendaire et Secrète gagnent +3 ici.',
+        desc: 'Les cartes Rare, Holo, Légendaire et Secrète gagnent +3 ici.',
         icon: ['ui', 'star'],
         col: '#d48c00',
         kind: 'rareBoost',
@@ -259,7 +263,7 @@ export const TCG_ABILITIES = {
         name: 'Aura Chroma',
         kind: 'Révélation',
         short: '+2 tous terrains',
-        desc: 'Révélation : donne +2 de puissance à VOS 3 terrains !',
+        desc: 'Révélation : donne +2 de puissance à vos 3 terrains.',
         col: '#d63384',
     },
 };
@@ -306,10 +310,10 @@ export function tcgCardClashStats(card) {
 }
 
 export const TCG_MASTERY_TIERS = [
-    { level: 1, need: 2, name: 'Cadre 3D', short: 'Niv. 1', desc: 'Relief gravé autour de la carte.' },
-    { level: 2, need: 5, name: 'Frame Break', short: 'Niv. 2', desc: 'L’illustration jaillit hors du cadre !' },
-    { level: 3, need: 10, name: 'Holo Prismatique', short: 'Niv. 3', desc: 'Éclat prismatique permanent en classeur et en duel.' },
-    { level: 4, need: 20, name: 'Sceau d’Or', short: 'MAX', desc: 'Couronne dorée et +1 Puissance permanent en Clash !' },
+    { level: 1, need: 2, name: 'Relief', short: 'Niv. 1', desc: 'Relief gravé autour de la carte.' },
+    { level: 2, need: 5, name: 'Hors cadre', short: 'Niv. 2', desc: 'L’image déborde du cadre.' },
+    { level: 3, need: 10, name: 'Reflets', short: 'Niv. 3', desc: 'La carte brille au classeur et en duel.' },
+    { level: 4, need: 20, name: 'Sceau d’Or', short: 'MAX', desc: 'Couronne dorée, et +1 Puissance en Clash.' },
 ];
 
 export function tcgMasteryInfo(wins = 0) {

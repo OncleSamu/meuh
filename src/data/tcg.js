@@ -7,7 +7,7 @@ export const TCG_RARITIES = {
     C: { id: 'C', name: 'Commune', short: 'C', cost: 1, weight: 56, dust: 5, craft: 25, col: '#9e7b56', bg: '#f6efe4' },
     U: { id: 'U', name: 'Peu commune', short: 'PC', cost: 2, weight: 26, dust: 12, craft: 55, col: '#3e8e41', bg: '#e8f7e8' },
     R: { id: 'R', name: 'Rare', short: 'R', cost: 3, weight: 11.5, dust: 25, craft: 110, col: '#2b7de0', bg: '#e6f2ff' },
-    F: { id: 'F', name: 'Foil', short: 'Holo', cost: 4, weight: 4.3, dust: 60, craft: 240, col: '#8b46d9', bg: '#f3e8ff' },
+    F: { id: 'F', name: 'Holo', short: 'Holo', cost: 4, weight: 4.3, dust: 60, craft: 240, col: '#8b46d9', bg: '#f3e8ff' },
     L: { id: 'L', name: 'Légendaire', short: 'Lég.', cost: 5, weight: 1.7, dust: 150, craft: 500, col: '#d98a00', bg: '#fff5d6' },
     S: { id: 'S', name: 'Secrète', short: 'Chroma', cost: 6, weight: 0.5, dust: 300, craft: 950, col: '#d63384', bg: '#ffe8f5' },
 };
@@ -15,10 +15,10 @@ export const TCG_RARITY_ORDER = ['C', 'U', 'R', 'F', 'L', 'S'];
 
 export const TCG_VARIANTS = {
     std: { id: 'std', name: 'Classique', short: '', craft: 0, desc: 'Cadre traditionnel de la vallée.' },
-    reverse: { id: 'reverse', name: 'Inversée', short: 'INV.', craft: 40, desc: 'Corps holographique texturé aux couleurs de la famille et cadre d’illustration mat.' },
+    reverse: { id: 'reverse', name: 'Inversée', short: 'INV.', craft: 40, desc: 'Le corps de la carte brille aux couleurs de sa famille, l’image reste mate.' },
     sketch: { id: 'sketch', name: 'Croquis', short: 'CROQ.', craft: 70, desc: 'Édition carnet de Mamie Odette sur papier parchemin sépia et double filet à l’encre.' },
-    fullart: { id: 'fullart', name: 'Full Art', short: 'FULL', craft: 120, desc: 'Illustration plein cadre sans bordure sur décor de famille et bandeau givré.' },
-    gold: { id: 'gold', name: 'Or Gravé', short: 'OR', craft: 200, desc: 'Édition prestige ébène et or 24 carats avec filigrane doré et éclats solaires.' },
+    fullart: { id: 'fullart', name: 'Pleine image', short: 'PL.', craft: 120, desc: 'L’image occupe toute la carte.' },
+    gold: { id: 'gold', name: 'Or Gravé', short: 'OR', craft: 200, desc: 'Carte noire gravée de filets d’or.' },
 };
 export const TCG_VARIANT_ORDER = ['std', 'reverse', 'sketch', 'fullart', 'gold'];
 
@@ -196,7 +196,7 @@ export const TCG_SERIES = {
         id: 'gold',
         name: 'Booster Doré · 370 Cartes',
         short: 'Doré',
-        desc: '5 cartes de toutes les séries avec 1 Foil, Légendaire ou Secrète garantie !',
+        desc: '5 cartes de toutes les séries avec 1 Holo, Légendaire ou Secrète garantie !',
         cost: 220,
         col: '#c98808',
         col2: '#ffe169',
@@ -954,7 +954,7 @@ export const TCG_CARD_BACKS = [
     { id: 'foret', name: 'Émeraude', needCards: 25, needCups: 0, desc: 'Débloqué à 25 cartes.' },
     { id: 'nuit', name: 'Nuit Étoilée', needCards: 50, needCups: 1, desc: 'Débloqué à 50 cartes ou 1 coupe de tournoi.' },
     { id: 'capy', name: 'Capybara Zen', needCards: 100, needCups: 3, desc: 'Débloqué à 100 cartes ou 3 coupes de tournoi.' },
-    { id: 'or24', name: 'Or Royal 24k', needCards: 150, needCups: 5, desc: 'Débloqué à 150 cartes ou 5 coupes de tournoi.' },
+    { id: 'or24', name: 'Or royal', needCards: 150, needCups: 5, desc: 'Débloqué à 150 cartes ou 5 coupes de tournoi.' },
     { id: 'sakura', name: 'Laque & Cerisier', needCards: 220, needCups: 7, desc: 'Débloqué à 220 cartes ou 7 coupes de tournoi.' },
     { id: 'cristal', name: 'Cristal des Profondeurs', needCards: 280, needCups: 9, desc: 'Débloqué à 280 cartes ou 9 coupes de tournoi.' },
 ];
@@ -980,4 +980,8 @@ export const TCG_LEAGUES = [
 
 // 1.177 : Pioche Miracle quotidienne (1re gratuite par jour, puis 45 jetons par table)
 export const TCG_WONDER_COST = 45;
+
+// 1.220 : les gains du jour suivent le vrai jour (avant : celui de la ferme, toutes les 5 minutes), en plus gros
+export const TCG_DAILY = { packs: 2, tokens: 60 };
+export const TCG_QUEST = { need: 3, packs: 2, tokens: 150 };
 
