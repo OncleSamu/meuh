@@ -34,7 +34,7 @@ import { confirmTap } from '../confirm.js';
 import { listBar, queryOf, matchQ } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
-import { sec, chips, studioSteps, classicRow, tierRows, orgFold } from '../studio.js';
+import { sec, chips, studioSteps, classicRow, tierRows, orgFold, NO_BEST } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -492,7 +492,7 @@ export function renderFromagerie(el) {
         'fromagerie',
         [
             ['make', 'Affiner', null, ready + care],
-            ['stock', 'Plateau', null, 0],
+            ['stock', 'Stock', null, 0],
             ['orders', 'Commandes', null, ord],
             ['carnet', 'Carnet', null, claim],
         ],
@@ -551,7 +551,8 @@ export function setupFromagerie() {
         fmBoard: (el, d) => G.setFromageBoard(d.v),
         fmSeal: (el, d) => G.setFromageSeal(d.v),
         fmBest: () => {
-            if (G.fromageBestAccord()) toast('Meilleur accord fromager composé avec votre stock !', ['ui', 'sparkle']);
+            if (G.fromageBestAccord()) toast('Voici votre meilleure recette avec ce stock', ['ui', 'sparkle']);
+            else toast(NO_BEST, ['ui', 'fromagerie']);
         },
         fmStart: () => {
             const inp = document.getElementById('fm-custom-name');

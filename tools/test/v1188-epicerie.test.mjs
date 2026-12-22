@@ -169,6 +169,14 @@ test('v1.188 — cycle complet Épicerie fine (Terroirs croisés, Agiter/Cuvée,
         assert.equal(G.epicerieOf(cid), null);
 
         // Hors-ligne (epicerieOffline)
+        // 1.218 : « Meilleur accord » ne propose que des recettes déjà créées
+        assert.equal(G.epicerieBestAccord('salts'), false);
+        G.clearEpicerieIngs('salts');
+        G.toggleEpicerieIng('salts', 'truffle');
+        assert.equal(G.startEpicerie('salts'), true);
+        state.epicerie.jars[0].ready = true;
+        assert.ok(G.collectEpicerieJar(0));
+        G.clearEpicerieIngs('salts');
         assert.equal(G.epicerieBestAccord('salts'), true);
         assert.equal(G.startEpicerie('salts'), true);
         const saltJar = state.epicerie.jars[0];

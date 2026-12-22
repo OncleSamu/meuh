@@ -27,6 +27,20 @@ export function studioSteps(key, steps) {
         ${next ? `<div class="dw-next">${btn(`Suite : ${next[1].toLowerCase()}`, { act: 'studioStep', data: { k: key, v: next[0] }, size: 'sm' })}</div>` : ''}`;
 }
 
+// 1.218 : le haut d'un studio : le nom et « Meilleur accord », puis la création avec ses étoiles et ses détails
+export const row = (label, body, hint = '') => `<div class="bc-row"><span class="bc-label">${label}</span>${body}${hint ? `<small class="pf-hint">${hint}</small>` : ''}</div>`;
+export const studioTop = (kicker, name, best) => `<div class="fm-stage-top">
+            <div><div class="fm-stage-kicker">${kicker}</div><div class="fm-stage-name">${esc(name)}</div></div>
+            ${btn('Meilleur accord', { ...best, kind: 'gold', size: 'sm', icon: ['ui', 'sparkle'] })}
+        </div>`;
+export const studioHero = ({ art, classic, meta, reasons = [] }) => `<div class="fm-pedestal side pf-stage${classic ? ' classic' : ''}">
+            <div class="fm-pedestal-art">${art}</div>
+            <div class="fm-pedestal-meta">${meta}</div>
+            ${reasons.length ? `<div class="fm-reasons dw-badges">${reasons.map(r => `<small>${r}</small>`).join('')}</div>` : ''}
+        </div>`;
+export const studioCost = cost => (cost ? `<div class="fm-cost-bar"><span class="fm-cost-lbl">Il faut :</span><div class="cost">${cost}</div></div>` : '');
+export const NO_BEST = 'Aucune de vos recettes n’est faisable avec ce stock. Composez-en une nouvelle : elle sera proposée ici.';
+
 // un classique du carnet : le dessin, la recette et le bouton qui la prépare ; son histoire se lit une fois découvert
 export const classicRow = ({ art, name, rec, desc, found, action }) =>
     `<div class="cl-row${found ? ' found' : ''}">

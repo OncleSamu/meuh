@@ -1,5 +1,5 @@
-// Atelier | Créations : regroupe les 5 ateliers de création sur mesure
-// (Brasserie, Fromagerie, Épicerie fine, Confiserie, Parfums) sous un onglet commun clair et compact.
+// Atelier | Créations : regroupe les 6 ateliers de création sur mesure, dans l'ordre des niveaux
+// (Brasserie, Fromagerie, Pâtisserie, Épicerie fine, Confiserie, Parfums) sous un onglet commun clair et compact.
 import { state } from '../../core/state.js';
 import { emit } from '../../core/bus.js';
 import { ABBEY } from '../../data/abbey.js';
@@ -40,6 +40,14 @@ const ATELIERS = [
         render: renderFromagerie,
     },
     {
+        id: 'patisserie',
+        name: 'Pâtisserie',
+        icon: ['ui', 'patisserie'],
+        lvl: () => PAT_LVL,
+        badge: () => G.patisserieBadge(),
+        render: renderPatisserie,
+    },
+    {
         id: 'epicerie',
         name: 'Épicerie',
         icon: ['ui', 'epicerie'],
@@ -65,14 +73,6 @@ const ATELIERS = [
                 ? G.perfumeReadyCount() + G.perfumeCareCount() + G.perfumeOrdersReady() + (G.organClaimable() ? 1 : 0)
                 : 0,
         render: renderPerfume,
-    },
-    {
-        id: 'patisserie',
-        name: 'Pâtisserie',
-        icon: ['ui', 'patisserie'],
-        lvl: () => PAT_LVL,
-        badge: () => G.patisserieBadge(),
-        render: renderPatisserie,
     },
 ];
 

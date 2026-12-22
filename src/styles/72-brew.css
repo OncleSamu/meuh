@@ -378,8 +378,28 @@
     min-width: 34px;
     padding: 4px;
 }
+@media (max-width: 370px) {
+    .brew-slot,
+    .brew-slot .stepper {
+        gap: 2px;
+    }
+    .brew-slot .btn.sm {
+        min-width: 32px;
+        padding: 4px;
+    }
+}
 .bc-row + .bc-row {
     margin-top: 2px;
+}
+
+@media (max-width: 370px) {
+    .brew-slot .bs-pick .ico {
+        width: 28px;
+        height: 28px;
+    }
+}
+.dw-panel > .bc-row + .bc-row {
+    margin-top: 12px;
 }
 
 .brew-secret {

@@ -67,6 +67,8 @@ test('1.178 : 24 Grands Classiques (6 par métier) tous détectables', () => {
 
 test('1.178 : mini-jeu 3★ Finition Miroir (+1 qualité jusqu’à Diamant) + Caramel au miel de fleur + Variété du Labo', () => {
     boot(60);
+    let nowMs = 1_700_000_000_000;
+    setClock(() => nowMs);
     G.ensureGenetics();
     state.genetics.bestFirst = true;
 
@@ -86,9 +88,14 @@ test('1.178 : mini-jeu 3★ Finition Miroir (+1 qualité jusqu’à Diamant) + C
     assert.equal(pv.harmony.classic?.id, 'orangette');
     assert.equal(pv.q, 3, 'qualité de base Platine');
 
-    const res = G.finishConfMini('chocolate', 3);
-    assert.ok(res);
-    assert.equal(res.mirror, true);
+    // 1.218 : la fournée passe au chaudron, le geste en raccourcit la cuisson
+    const mini = G.finishConfMini('chocolate', 3);
+    assert.ok(mini);
+    assert.equal(mini.mirror, true);
+    assert.equal(G.collectConfKettle(mini.idx), null, 'rien à récolter avant la fin');
+    assert.ok(mini.sec <= pv.time / 2 + 1, '3★ : cuisson de moitié');
+    nowMs += mini.sec * 1000 + 1000;
+    const res = G.collectConfKettle(mini.idx);
     assert.equal(res.q, 4, '3★ Finition Miroir monte de Platine à Diamant');
     assert.equal(G.confStock(res.id), CONF_KINDS.chocolate.batch);
     assert.equal(G.confQual(res.id).d, CONF_KINDS.chocolate.batch);
@@ -112,9 +119,14 @@ test('1.178 : mini-jeu 3★ Finition Miroir (+1 qualité jusqu’à Diamant) + C
     G.toggleConfIng('caramel', vid);
     const pv2 = G.confPreview('caramel');
     assert.equal(pv2.can, true);
-    const res2 = G.finishConfMini('caramel', 2);
-    assert.ok(res2);
-    assert.equal(res2.mirror, false);
+    const mini2 = G.finishConfMini('caramel', 2);
+    assert.ok(mini2);
+    assert.equal(mini2.mirror, false);
+    nowMs += mini2.sec * 1000 + 1000;
+    const res2 = G.collectConfKettle(mini2.idx);
+    // tous les chaudrons pris : le mini-jeu attend
+    state.confiserie.kettles = state.confiserie.kettles.map(() => ({ kind: 'caramel', until: nowMs + 1e6 }));
+    assert.equal(G.finishConfMini('caramel', 3), null);
     assert.equal(G.confStock(res2.id), CONF_KINDS.caramel.batch);
 });
 

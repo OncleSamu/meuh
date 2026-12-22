@@ -45,7 +45,7 @@ import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '.
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
-import { orgFold, studioSteps } from '../studio.js';
+import { orgFold, studioSteps, NO_BEST } from '../studio.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -377,9 +377,9 @@ export function renderPerfume(el) {
         'perfume',
         [
             ['compose', 'Composer', null, ready],
-            ['bottles', 'Flacons', null, 0],
-            ['salon', 'Salon', null, ord],
-            ['organ', 'Orgue', null, org],
+            ['bottles', 'Stock', null, 0],
+            ['salon', 'Commandes', null, ord],
+            ['organ', 'Carnet', null, org],
         ],
         'compose',
     );
@@ -450,8 +450,8 @@ export function setupPerfume() {
         perfCap: (el, d) => G.setPerfumeCap(d.c),
         perfBest: () => {
             const b = G.applyBestPerfume();
-            if (!b) toast('Pas assez d’essences en stock pour composer une pyramide complète', ['ui', 'perfume']);
-            else toast('Voici le meilleur accord avec vos essences en stock', ['ui', 'sparkle']);
+            if (!b) toast(NO_BEST, ['ui', 'perfume']);
+            else toast('Voici votre meilleure recette avec ce stock', ['ui', 'sparkle']);
         },
         perfStart: el => G.startPerfume(el),
         carePerf: (el, d) => G.carePerfumeVat(+d.i, d.m || 'quick', el),

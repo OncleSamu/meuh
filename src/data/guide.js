@@ -1350,7 +1350,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Choisissez la silhouette du flacon (5 formes), le bouchon (4 matières) et le nom : la couleur du jus se mélange automatiquement. Vos plus beaux flacons se rangent aussi au Coffre-fort et ont leur page « Parfums » dans le Livre de la ferme.',
                     'Parfum signature : désignez un parfum de 2★ ou 3★ comme signature de la ferme pour gagner +10 % ou +15 % sur toutes les ventes du Salon et +1 point d’amitié quand vous l’offrez.',
-                    'Au Salon, des clients décrivent un portrait olfactif et paient +75 % (plus la qualité et la signature) avec amitié et renom. Vous pouvez aussi offrir directement vos flacons en cadeau du jour aux villageois.',
+                    'Dans l’onglet Commandes, des clients décrivent un portrait olfactif et paient +75 % (plus la qualité et la signature) avec amitié et renom. Vous pouvez aussi offrir directement vos flacons en cadeau du jour aux villageois.',
                     'Dans toute la vallée : vos parfums maison sont aussi demandés dans des wagons du train et des soutes de l’avion-cargo (1,75× la valeur réelle), chez Mamie Odette (demande de la semaine), dans le grand défi « Le Grand Salon des Parfums » (et son défi éclair), et marquent des points pendant « La saison des parfums ».',
                     'L’Orgue du Parfumeur recense vos 69 essences, 7 familles olfactives et 8 grands classiques : une récompense tombe toutes les 6 découvertes, et 1 ruban une fois l’Orgue complet. Vos créations, votre Orgue et votre signature survivent au prestige.',
                 ],
@@ -1449,7 +1449,7 @@ export const GUIDE_PAGES = [
                     'L’Instant Ambré (Caramel) : guettez la teinte ambrée au chaudron et glissez le beurre ou le miel au moment exact sur deux cuissons.',
                     'La Coupe au Ciseau (Berlingots) : tranchez le ruban de sucre rayé pile au passage des six losanges.',
                     'Le Montage en Neige (Nougats & Calissons) : fouettez en rythme dans la zone verte pendant que le miel chaud coule pour monter des blancs bien fermes.',
-                    'Un mini-jeu est instantané : réussir 3★ offre la Finition Miroir (+30 % de valeur et +1 cran de qualité, jusqu’à Diamant !). Au chaudron passif, le geste gratuit « Lustrer » offre le Glaçage satiné (−15 % de temps, +20 % valeur et +1 qualité), et le mode « Boucle » enchaîne vos fournées même hors-ligne.',
+                    'Après le mini-jeu, la fournée passe au chaudron : 1★ raccourcit la cuisson de 15 %, 2★ de 30 %, 3★ de moitié. 3★ donne aussi la Finition Miroir (+30 % de valeur et +1 cran de qualité, jusqu’à Diamant). Au chaudron passif, le geste gratuit « Lustrer » offre le Glaçage satiné (−15 % de temps, +20 % valeur et +1 qualité), et le mode « Boucle » enchaîne vos fournées même hors-ligne.',
                 ],
             },
             {
@@ -1483,7 +1483,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Le carnet et le meilleur accord',
-                t: 'Touchez l’étoile d’une boisson (onglet Boissons) pour la ranger dans votre carnet : elle se relance d’un geste depuis l’onglet Brasser. Le bouton « Meilleur accord avec mon stock » compose la meilleure recette possible avec la base et les ingrédients que vous avez ; ses étoiles restent à découvrir en la brassant.',
+                t: 'Touchez l’étoile d’une boisson (onglet Stock) pour la ranger dans votre carnet : elle se relance d’un geste depuis l’onglet Brasser. Le bouton « Meilleur accord » reprend la meilleure de vos recettes déjà brassées que vous pouvez refaire avec votre stock : les nouveaux accords restent à trouver.',
             },
             {
                 h: 'Trouver un ingrédient ou un miel',
@@ -1533,12 +1533,12 @@ export const GUIDE_PAGES = [
                     'Choisissez « Hydromel » : 6 pots de miel à la place du malt, pas de houblon, et un ingrédient de plus que pour une bière (4 au plus).',
                     'Le miel toutes fleurs va avec tout, sans éclat ; chaque miel de fleur (lavande, châtaignier, oranger…) aime certains goûts.',
                     'Les classiques donnent une étoile de plus : pomme (cyser), raisin (pyment), fruits rouges (mélomel), herbes et épices (métheglin).',
-                    'Il fermente plus lentement (15 min, puis 5 par ingrédient), se range dans « Mes boissons », a ses commandes et vieillit en fût à la cave. Chaque miel brassé ajoute une page au livre.',
+                    'Il fermente plus lentement (15 min, puis 5 par ingrédient), se range dans l’onglet Stock, a ses commandes et vieillit en fût à la cave. Chaque miel brassé ajoute une page au livre.',
                 ],
             },
             {
                 h: 'Le concours de la saison',
-                t: 'Onglet Clients. Chaque saison, le jury attend une boisson d’un goût précis : acidulée au printemps, sucrée l’été, amère l’automne, épicée l’hiver. Note sur 20 : 4 par étoile, 4 pour le bon goût, 1 par rang de la meilleure bouteille. Le jury goûte deux bouteilles ; les prix (pièces, expérience, renommée) tombent à la fin de la saison.',
+                t: 'Onglet Commandes. Chaque saison, le jury attend une boisson d’un goût précis : acidulée au printemps, sucrée l’été, amère l’automne, épicée l’hiver. Note sur 20 : 4 par étoile, 4 pour le bon goût, 1 par rang de la meilleure bouteille. Le jury goûte deux bouteilles ; les prix (pièces, expérience, renommée) tombent à la fin de la saison.',
             },
             {
                 h: 'Commandes et fût',

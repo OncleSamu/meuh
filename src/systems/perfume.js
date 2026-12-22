@@ -2,6 +2,7 @@
 // Pyramide olfactive (Tête · Cœur · Fond), 3 méthodes d'extraction, 3 concentrations,
 // macération active en 3 étapes avec soins, flacons SVG sur mesure, salon de commandes et Orgue à remplir.
 import { state, skill } from '../core/state.js';
+import { bestKnown } from './bestknown.js';
 import { kidFx } from './family.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, buzz, burst, float, emit, changed } from '../core/bus.js';
@@ -18,7 +19,6 @@ import {
     FACETS,
     PERFUME_PAIRS,
     METHODS,
-    METHOD_IDS,
     CONCENTRATIONS,
     CONC_IDS,
     STAGES,
@@ -394,30 +394,13 @@ export function setPerfumeCap(c) {
     return true;
 }
 
-// propose la meilleure pyramide faisable avec le stock actuel
+// 1.218 : le meilleur parfum déjà créé et faisable avec le stock
 export function applyBestPerfume() {
-    const P = ensurePerfume();
-    const qty = (CONCENTRATIONS[P.draft.conc] || CONCENTRATIONS.fraiche).qty;
-    const heads = HEAD_NOTES.filter(id => perfumeNoteHave(id) >= qty);
-    const hearts = HEART_NOTES.filter(id => perfumeNoteHave(id) >= qty);
-    const bases = BASE_NOTES.filter(id => perfumeNoteHave(id) >= qty);
-    if (!heads.length || !hearts.length || !bases.length) return null;
-    let best = null;
-    for (const h of heads) {
-        for (const c of hearts) {
-            for (const b of bases) {
-                for (const m of METHOD_IDS) {
-                    const har = perfumeHarmony(h, c, b, m);
-                    const val = perfumeValue(h, c, b, m, P.draft.conc, har.stars);
-                    const score = har.stars * 10000 + (har.classic ? 5000 : 0) + val;
-                    if (!best || score > best.score) best = { head: h, heart: c, base: b, method: m, score };
-                }
-            }
-        }
-    }
-    if (!best) return null;
-    Object.assign(P.draft, { head: best.head, heart: best.heart, base: best.base, method: best.method });
-    return best;
+    const best = bestKnown(Object.values(ensurePerfume().creations), c => {
+        const pv = perfumePreview(c);
+        return { can: pv.ok3 && !pv.miss.length, stars: pv.harmony.stars, value: pv.value * pv.bottles };
+    });
+    return best && loadPerfumeDraft(best.id) ? best : null;
 }
 
 // ---------------- macération, soins et mise en flacon ----------------

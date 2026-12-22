@@ -3,6 +3,7 @@
 // bocaux d'infusion actifs avec geste gratuit « Agiter » (Cuvée d'épicier), Comptoir, cadeaux et Carnet.
 
 import { state, skill } from '../core/state.js';
+import { bestKnown } from './bestknown.js';
 import { kidFx } from './family.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit } from '../core/bus.js';
@@ -377,63 +378,16 @@ export function epiceriePreview(kind, draftOverride = null) {
     };
 }
 
-// Meilleur accord automatique avec le stock disponible (privilégie Classiques & Terroirs croisés)
+// 1.218 : le meilleur accord parmi les recettes déjà faites de ce métier, avec le stock disponible
 export function epicerieBestAccord(kind) {
-    const kDef = EPICERIE_KINDS[kind];
-    if (!kDef) return false;
-    const availBases = kDef.bases.filter(b => epicerieBaseUnlocked(b) && (b.coins ? state.money >= b.coins : (state.inventory[b.item] || 0) >= (b.qty || 1)));
-    if (!availBases.length) {
-        toast('Il manque une base disponible pour ce métier.', ['ui', 'epicerie']);
-        return false;
-    }
-    const availIngs = epicerieAvailableIngs('all').filter(id => {
-        const m = epicerieIngMeta(id);
-        return epicerieIngHave(id) >= ((m && m.qty) || 1);
-    });
-    if (!availIngs.length) {
-        toast('Aucun aromate de l’épicerie fine en stock.', ['ui', 'epicerie']);
-        return false;
-    }
-    const d = epicerieDraft(kind);
-    const base = availBases[0];
-    // 1) Chercher d'abord un Grand Classique faisable (idéalement non encore découvert)
-    const E = ensureEpicerie();
-    const classics = EPICERIE_CLASSICS.filter(c => c.kind === kind).sort((a, b) => (E.carnet[a.id] ? 1 : 0) - (E.carnet[b.id] ? 1 : 0));
-    for (const cl of classics) {
-        const ok = cl.need.every(id => {
-            const m = EPICERIE_INGS[id];
-            const needQty = ((m && m.qty) || 1) + (base.item === id ? base.qty || 1 : 0);
-            return (state.inventory[id] || 0) >= needQty;
-        });
-        if (ok) {
-            d.base = base.id;
-            d.ings = [...cl.need];
-            sfx('pop');
-            return true;
-        }
-    }
-    // 2) Sinon, choisir jusqu'à 3 aromates de terroirs différents avec la plus haute valeur
-    const byTerroir = {};
-    for (const id of availIngs) {
-        const bi = epicerieIngBase(id);
-        const m = EPICERIE_INGS[bi];
-        const needQty = ((m && m.qty) || 1) + (base.item === bi ? base.qty || 1 : 0);
-        if (epicerieIngHave(id) < needQty) continue;
-        const val = (ITEMS[bi]?.sell || 20) * (VAR(id) ? 1.5 : 1);
-        if (!byTerroir[m.terroir] || val > byTerroir[m.terroir].val) byTerroir[m.terroir] = { id, val };
-    }
-    const picked = Object.values(byTerroir)
-        .sort((a, b) => b.val - a.val)
-        .slice(0, kDef.maxIngs)
-        .map(x => x.id);
-    if (!picked.length) {
-        toast('Stock insuffisant pour composer une recette complète.', ['ui', 'epicerie']);
-        return false;
-    }
-    d.base = base.id;
-    d.ings = picked;
-    sfx('pop');
-    return true;
+    const best = bestKnown(
+        myEpiceries().filter(c => c.kind === kind),
+        c => {
+            const pv = epiceriePreview(kind, c);
+            return { can: pv.can, stars: pv.harmony.stars, value: pv.value };
+        },
+    );
+    return !!best && !!loadEpicerieDraft(best.id);
 }
 
 // ---------------- Prélèvement, Bocaux d'infusion & Cuvée d'épicier ----------------

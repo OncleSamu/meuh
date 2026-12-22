@@ -125,7 +125,16 @@ test('pyramide, grands classiques, macération 3 étapes avec soins, mise en fla
 test('Salon (commandes Portrait olfactif), meilleur accord, hors-ligne et Orgue réclamable', () => {
     farm(60);
     G.ensurePerfume();
+    // 1.218 : « Meilleur accord » ne propose que des parfums déjà créés
+    assert.ok(!G.applyBestPerfume(), 'rien à proposer sans création');
+    G.setPerfumeNote('head', 'lemon');
+    G.setPerfumeNote('heart', 'lavender');
+    G.setPerfumeNote('base', 'resin');
+    assert.ok(G.startPerfume());
+    state.perfume.vats = state.perfume.vats.map(() => null);
+    G.setPerfumeNote('head', 'orange');
     assert.ok(G.applyBestPerfume());
+    assert.equal(state.perfume.draft.head, 'lemon');
     const pid = G.startPerfume();
     assert.ok(pid);
     // Progression hors-ligne : 2 heures plus tard, la macération est terminée

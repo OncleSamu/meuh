@@ -33,7 +33,7 @@ import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '.
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
-import { orgFold } from '../studio.js';
+import { orgFold, row, studioSteps, studioTop, studioHero, studioCost, NO_BEST } from '../studio.js';
 import { launchConfMini } from '../confmini.js';
 
 const COIN = () => ico(['ui', 'coin']);
@@ -87,9 +87,9 @@ function kettlesHtml() {
             const canCare = G.confKettleCanCare(k);
             const p = k.pv;
             return `<div class="brew-vat cf-kettle${ready ? ' ready' : canCare ? ' care' : ''}">
-                <span class="cf-k-art">${confSvg({ ...p, mirror: !!k.cared })}</span>
+                <span class="cf-k-art">${confSvg({ ...p, mirror: k.mini ? k.mini >= 3 : !!k.cared })}</span>
                 <div class="bv-main"><b>${esc(p.name)}</b>
-                    <div class="card-sub">${ready ? `${p.batch} pièces prêtes${k.cared ? ' · Glaçage satiné' : ''}` : `${CONF_KINDS[k.kind]?.name || 'Cuisson'} · ${p.batch} pièces${k.cared ? ' · Satiné' : ''}`}</div>
+                    <div class="card-sub">${ready ? `${p.batch} pièces prêtes${k.mini >= 3 ? ' · Finition Miroir' : k.cared && !k.mini ? ' · Glaçage satiné' : ''}` : `${CONF_KINDS[k.kind]?.name || 'Cuisson'} · ${p.batch} pièces${k.mini >= 3 ? ' · Miroir' : k.cared && !k.mini ? ' · Satiné' : ''}`}</div>
                     ${ready ? '' : `${bar(0, 'thin', `ck:${i}`)}<small>${timer(k.until)}</small>`}
                 </div>
                 <div class="bv-btns">${
@@ -97,7 +97,9 @@ function kettlesHtml() {
                         ? btn('Récolter', { act: 'confCollect', data: { i }, kind: 'green', size: 'sm' })
                         : canCare
                           ? btn('Lustrer', { act: 'confCare', data: { i }, kind: 'gold', size: 'sm', title: 'Gratuit : −15 % temps, Glaçage satiné +20 % valeur et +1 qualité' })
-                          : '<span class="chip ok">Satiné</span>'
+                          : k.mini
+                            ? `<span class="chip ok">${'★'.repeat(k.mini)}</span>`
+                            : '<span class="chip ok">Satiné</span>'
                 }${btn(k.loop ? 'En boucle' : 'Boucle', { act: 'confLoop', data: { i }, kind: k.loop ? 'blue' : '', size: 'sm', icon: ['ui', 'loop'], title: 'Récolter et relancer ce chaudron automatiquement' })}</div>
             </div>`;
         })
@@ -111,13 +113,9 @@ function composerHtml(kind) {
     const pv = G.confPreview(kind);
     const shapes = Object.values(CONF_SHAPES).filter(s => s.kind === kind);
 
-    const kindSeg = `<div class="bc-row">
-        <span class="bc-label">Confiserie</span>
-        <div class="seg n4 cf-kind-seg">${CONF_KIND_IDS.map(
-            id => `<button class="${id === kind ? 'on' : ''}" data-act="confKind" data-k="${id}">${esc(CONF_KINDS[id].name)}</button>`,
-        ).join('')}</div>
-        <small class="pf-hint">${esc(kDef.title)} · ${esc(kDef.miniDesc)}</small>
-    </div>`;
+    const kindSeg = `<div class="seg n4 cf-kind-seg">${CONF_KIND_IDS.map(
+        id => `<button class="${id === kind ? 'on' : ''}" data-act="confKind" data-k="${id}">${esc(CONF_KINDS[id].name)}</button>`,
+    ).join('')}</div>`;
 
     const fixedBases = G.confBasesFor(kind).filter(bId => !G.isHoneyBase(bId));
     const hasHoneyPick = kind === 'caramel' || kind === 'nougat';
@@ -139,7 +137,7 @@ function composerHtml(kind) {
 
     const shapesHtml = shapes
         .map(s => {
-            const mini = confSvg({ kind, shape: s.id, baseCol: pv.baseCol, baseCol2: pv.baseCol2, accentCol: pv.accentCol });
+            const mini = confSvg({ kind, shape: s.id, baseCol: pv.baseCol, baseCol2: pv.baseCol2, accentCol: pv.accentCol, ings: pv.ings, bases: pv.bases });
             return `<button class="cf-shape-btn${d.shape === s.id ? ' on' : ''}" data-act="confShape" data-k="${kind}" data-s="${s.id}"><span class="cf-sh-ico">${mini}</span><span>${esc(s.name)}</span></button>`;
         })
         .join('');
@@ -171,53 +169,48 @@ function composerHtml(kind) {
         baseCol: pv.baseCol,
         baseCol2: pv.baseCol2,
         accentCol: pv.accentCol,
+        ings: pv.ings,
+        bases: pv.bases,
         mirror: false,
         classic: !!pv.harmony.classic,
     };
 
     const canKettle = pv.can && pv.freeKettle >= 0;
 
-    return `<div class="card brew-compose cf-compose">
-        ${kindSeg}
-        <div class="bc-row">
-            <span class="bc-label">Base${kind === 'caramel' ? ' (beurre, crème ou miel de fleur)' : kind === 'nougat' ? ' (nougat, calisson ou miel de fleur)' : ''}</span>
-            <div class="chips-row">${basesHtml}</div>
-            <small class="pf-hint">${esc(pv.baseDef.name)} · ${esc(pv.baseDef.text)}</small>
-        </div>
-        <div class="bc-row">
-            <span class="bc-label">Forme &amp; moule</span>
-            <div class="cf-shapes">${shapesHtml}</div>
-        </div>
-        <div class="bc-row">
-            <span class="bc-label">Ingrédients (${d.ings.length}/${kDef.maxIngs})</span>
-            <div class="brew-slots">${ingSlots}</div>
-        </div>
-        <div class="center cf-tools">
-            ${btn('Meilleur accord avec mon stock', { act: 'confBest', data: { k: kind }, size: 'sm', icon: ['ui', 'sparkle'] })}
-            ${d.ings.length ? btn('Vider', { act: 'confClear', data: { k: kind }, size: 'sm', kind: 'ghost' }) : ''}
-        </div>
-        ${
-            d.ings.length
-                ? `<div class="brew-preview cf-preview">
-                    <div class="bp-art">${confSvg(fake)}</div>
-                    <div class="bp-main">
-                        <div class="bp-name">${esc(pv.name)}${pv.harmony.classic ? ' <span class="chip ok">Grand Classique</span>' : ''}</div>
-                        <div class="bp-stars">Accord ${stars(pv.harmony.stars)}</div>
-                        <ul class="bp-why">${pv.harmony.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-                        <div class="cost">${costHtml}</div>
-                        <div class="card-sub">${pv.batch} pièces · ~${fmt(pv.value)}${COIN()}/pièce · cuisson ${formatDuration(pv.time)}${pv.q ? ` · ${qStar(pv.q)} ${QUALITY[pv.q].name}` : ''}</div>
-                    </div>
-                </div>`
-                : '<p class="bc-tip">Choisissez au moins un ingrédient de votre ferme pour composer votre recette.</p>'
-        }
+    const has = d.ings.length > 0;
+    const steps = studioSteps('confiserie', [
+        ['sorte', 'Sorte', () => row('Confiserie', kindSeg) + row('Base', `<div class="chips-row">${basesHtml}</div>`, `${esc(pv.baseDef.name)} · ${esc(pv.baseDef.text)}`)],
+        ['forme', 'Forme', () => row('Forme et moule', `<div class="cf-shapes">${shapesHtml}</div>`)],
+        [
+            'ingredients',
+            'Ingrédients',
+            () =>
+                row(`Ingrédients (${d.ings.length}/${kDef.maxIngs})`, `<div class="brew-slots">${ingSlots}</div>`) +
+                (has ? `<div class="center cf-tools">${btn('Vider', { act: 'confClear', data: { k: kind }, size: 'sm', kind: 'ghost' })}</div>` : ''),
+        ],
+    ]);
+    const meta = has
+        ? `<div class="fm-stars-row">${stars(pv.harmony.stars)}${pv.harmony.classic ? ' <span class="chip ok">Grand Classique</span>' : ''}</div>
+                <div class="fm-price-row"><b>${COIN()}${fmt(pv.value)}</b><small>la pièce · ${pv.batch} pièces</small></div>
+                <div class="fm-meta-sub">${esc(pv.baseDef.name)}</div>
+                ${pv.q ? `<div class="fm-reasons"><small>${qStar(pv.q)} ${QUALITY[pv.q].name}</small></div>` : ''}`
+        : `<div class="fm-meta-sub">${esc(pv.baseDef.name)}</div><div class="fm-reasons"><small>Choisissez au moins un ingrédient de votre ferme.</small></div>`;
+
+    return `<div class="card pf-compose cf-compose">
+        ${studioTop(esc(kDef.title), has ? pv.name : 'Nouvelle recette', { act: 'confBest', data: { k: kind } })}
+        ${studioHero({ art: confSvg(fake), classic: pv.harmony.classic, meta, reasons: has ? pv.harmony.reasons.map(esc) : [] })}
+        ${steps}
+        ${studioCost(has ? costHtml : '')}
         ${
             pv.can
-                ? `<div class="cf-go-row">
-                    ${btn(`${kDef.miniName} · instantané`, { act: 'confMini', data: { k: kind }, kind: 'gold', wide: true, size: 'lg', icon: ['ui', 'sparkle'] })}
-                    ${btn(canKettle ? `Cuire au chaudron (${formatDuration(pv.time)})` : 'Chaudrons pleins', { act: 'confKettle', data: { k: kind }, kind: 'green', wide: true, size: 'lg', disabled: !canKettle })}
+                ? canKettle
+                    ? `<div class="cf-go-row">
+                    ${btn(kDef.miniName, { act: 'confMini', data: { k: kind }, kind: 'gold', wide: true, size: 'lg', icon: ['ui', 'sparkle'] })}
+                    ${btn(`Cuire au chaudron (${formatDuration(pv.time)})`, { act: 'confKettle', data: { k: kind }, kind: 'green', wide: true, size: 'lg' })}
                 </div>
-                <p class="pf-hint cf-mini-tip">3★ au mini-jeu : Finition Miroir (+30 % valeur et +1 qualité). Au chaudron, « Lustrer » (gratuit) offre le Glaçage satiné (−15 % temps, +20 % valeur et +1 qualité).</p>`
-                : d.ings.length
+                <p class="pf-hint cf-mini-tip">Le geste du confiseur raccourcit la cuisson (jusqu’à −50 % avec 3★) et donne la Finition Miroir à 3★ : +30 % de valeur et +1 qualité. Sans lui, « Lustrer » pendant la cuisson donne −15 % de temps, +20 % de valeur et +1 qualité.</p>`
+                    : '<p class="state-line">Tous les chaudrons sont occupés : récoltez une fournée prête.</p>'
+                : has
                   ? `<p class="state-line">Il manque : ${pv.miss.map(([id, n]) => `${Math.max(1, n - G.confIngHave(id))} ${esc(G.confIngName(id).toLowerCase())}`).join(', ')}.</p>`
                   : ''
         }
@@ -407,9 +400,9 @@ export function renderConfiserie(el) {
         'confiserie',
         [
             ['make', 'Confectionner', null, ready + care],
-            ['stock', 'Créations', null, 0],
+            ['stock', 'Stock', null, 0],
             ['orders', 'Commandes', null, ord],
-            ['grimoire', 'Grimoire', null, grim],
+            ['grimoire', 'Carnet', null, grim],
         ],
         'make',
     );
@@ -574,7 +567,8 @@ export function setupConfiserie() {
         confToggleIng: (el, d) => G.toggleConfIng(d.k, d.id),
         confClear: (el, d) => G.clearConfIngs(d.k),
         confBest: (el, d) => {
-            if (G.applyBestConf(d.k)) toast('Meilleur accord composé avec votre stock !', ['ui', 'sparkle']);
+            if (G.applyBestConf(d.k)) toast('Voici votre meilleure recette avec ce stock', ['ui', 'sparkle']);
+            else toast(NO_BEST, ['ui', 'confiserie']);
         },
         confMini: (el, d) => launchConfMini(d.k),
         confKettle: (el, d) => G.startConfKettle(d.k),

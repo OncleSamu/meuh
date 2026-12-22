@@ -93,9 +93,11 @@ test('1.181 : Nougats & Calissons — 3 bases, 30 miels de fleurs, 3 formes SVG,
     assert.equal(pv.name, 'Nougat de Montélimar');
 
     // Finition Miroir (3★ mini-jeu Le Montage en Neige)
-    const res = G.finishConfMini('nougat', 3);
-    assert.ok(res);
-    assert.equal(res.mirror, true);
+    const mini = G.finishConfMini('nougat', 3);
+    assert.ok(mini);
+    assert.equal(mini.mirror, true);
+    state.confiserie.kettles[mini.idx].ready = true;
+    const res = G.collectConfKettle(mini.idx);
     assert.equal(res.qty, CONF_KINDS.nougat.batch);
     assert.equal(G.confStock(res.id), CONF_KINDS.nougat.batch);
     assert.equal(state.confiserie.grimoire['C:nougatMontelimar'], true);
