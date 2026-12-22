@@ -1,13 +1,13 @@
 // Génère le Codex interactif autonome de Meuh (sprites, produits par usine, génétique + haras, brasserie d'abbaye).
-// Aucune dépendance externe : utilise uniquement Node.js natif (ESM + zlib).
+// Node.js natif (ESM + zlib), et esbuild pour embarquer le dessin du cheval.
 // Usage : node tools/codex.mjs [--out chemin/vers/codex.html]
+import { buildSync } from 'esbuild';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 
 import { SPR } from '../src/art/index.js';
 import { BLD } from '../src/art/kit.js';
-import { gear } from '../src/art/haras/ecuries.js';
 import { ITEMS } from '../src/data/items.js';
 import { RECIPES, MACHINES } from '../src/data/machines.js';
 import { ANIMALS } from '../src/data/animals.js';
@@ -179,7 +179,6 @@ const sprites = {
     },
     sprout: strip(SPR.plant('wheat', 0)),
     plants,
-    gear,
     packs: Object.fromEntries(
         PACKS.map(p => {
             const sp = packSprite(p.id, { bg: '__BG__', fg: '__FG__' });
@@ -445,7 +444,17 @@ const gzB64 = zlib.gzipSync(raw, { level: 9 }).toString('base64');
 
 const tplPath = path.join(root, 'tools/codex.template.html');
 const tpl = fs.readFileSync(tplPath, 'utf8');
-const html = tpl.replace('__VERSION__', () => version).replace('__DATA_GZ__', () => gzB64);
+// le cheval se dessine à la demande dans le codex (robe, marques, âge, tenue) : on y embarque le module du jeu
+const horseJs = buildSync({
+    entryPoints: [path.join(root, 'src/art/animaux/cheval.js')],
+    bundle: true,
+    write: false,
+    minify: true,
+    treeShaking: true,
+    format: 'iife',
+    globalName: 'HORSE',
+}).outputFiles[0].text;
+const html = tpl.replace('__HORSE_JS__', () => horseJs).replace('__VERSION__', () => version).replace('__DATA_GZ__', () => gzB64);
 
 const outIdx = process.argv.indexOf('--out');
 const publish = process.argv.includes('--publish');

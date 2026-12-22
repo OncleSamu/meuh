@@ -162,7 +162,7 @@ export const SPR = {
         const [id, rest] = String(key).replace(/!$/, '').split('~');
         const [code, robe] = String(rest || '').split('@');
         const o = young ? { baby: 1 } : {};
-        if (code) featuresOf(id).forEach((k, j) => (o[k] = +code[j] || 0));
+        if (code) featuresOf(id.startsWith('horseS') ? 'horse' : id).forEach((k, j) => (o[k] = +code[j] || 0));
         // 1.24.2 : « horse~0@bai.etoile+balzanes.1 » : la robe, les marques et l'âge du cheval
         if (robe) {
             const [r, m, st, fl] = robe.split('.');
