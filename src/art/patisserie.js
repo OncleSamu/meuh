@@ -511,7 +511,8 @@ function renderTarte({ uid, base, cream, ins1, ins2, glz, style, cut }) {
         return {
             svg: out,
             halfW: 22,
-            yAt: dx => (style === 'meringue' ? 54 : 58) + (dx / 32) * (dx / 32) * 11,
+            // la surface exacte du dôme coupé, pour que le décor soit posé dessus
+            yAt: dx => (style === 'naked' ? 64.5 + 11.5 * (dx / 35) ** 2 : 61.5 + 14.5 * (dx / 37) ** 2),
         };
     }
 

@@ -73,7 +73,7 @@ export const mane = (o, x, y, c, d, s = 1) =>
           '</g>';
 
 // le plumage (gène « plumage » : 1 huppé, 2 frisé, 3 queue en éventail, 4 collerette)
-// p : { c, d couleurs ; a couleur vive ; head, neck, tail : [x, y, angle, taille] ; curls : [[x, y, angle], …] }
+// p : { c, d couleurs ; a couleur vive ; head, neck, tail : [x, y, angle, taille] ; wing : [x, y, taille], le milieu de l'aile }
 const plumeF = (len, w, c) => P(`M-1.5 0 C${-w * 1.6} ${-len * 0.5} ${-w} ${-len} 0 ${-len} C${w} ${-len} ${w * 1.6} ${-len * 0.5} 1.5 0Z`, c, 1.8);
 const at = ([x, y, a = 0, s = 1], inner) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${inner}</g>`;
 const turn = (angles, f) => angles.map((a, i) => `<g transform="rotate(${a})">${f(i)}</g>`).join('');
@@ -89,22 +89,24 @@ export const plumeBack = (o, p) =>
                 turn([-44, -18, 8, 34], i => plumeF(12, 2.7, i % 2 ? p.a || p.c : p.c) + L('M0 -3 L0 -8', 1, p.d)),
             )
           : '';
-// frisé : des plumes retroussées sur le contour (curls), des boucles légères sur le corps (swirls)
+// frisé : l'aile et le dos en plumes enroulées, du ventre vers le dos ; chaque rang recouvre le précédent
+const curl = (x, y, c, d) =>
+    `<g transform="translate(${x} ${y})">${P('M7 4.6 C4 7 -3 6.6 -5.6 3 C-8 -1 -5 -6 -0.6 -6 C3.4 -6 5 -2.4 3 -0.2 C4.6 1.8 5.6 3.2 7 4.6Z', c, 1.7)}${L('M3.4 3.4 C-0.4 4.4 -3.8 2 -3.4 -1 C-3 -3.6 0.6 -4 1 -1.8 C1.2 -0.6 -0.2 -0.2 -0.8 -0.8', 1.1, d)}</g>`;
+const FRISE = [
+    [10, 5],
+    [1, 7],
+    [-8, 5],
+    [14, -2],
+    [5.5, -1],
+    [-3, -1],
+    [-12, -2],
+    [8, -8],
+    [-0.5, -9],
+    [-9, -8],
+];
 // collerette : un rang de plumes tout autour du cou, large de p.neck[4]
 export const plumeFront = (o, p) => {
-    if (o.plume === 2)
-        return (
-            p.curls.map(c => at(c, P('M-4 3 C-6 -4 -1 -9 4 -7 C7 -5 6 -1 3 -2 C1 -3 1 0 3 3Z', p.c, 1.8) + L('M-1 1 Q-1 -4 3 -5', 1, p.d))).join('') +
-            (p.swirls || [])
-                .map(([x, y]) =>
-                    L(
-                        `M${x - 3} ${y + 1.5} C${x - 3} ${y - 3} ${x + 3} ${y - 3} ${x + 2.4} ${y + 0.6} C${x + 2} ${y + 2.4} ${x - 0.4} ${y + 1.6} ${x} ${y}`,
-                        1.5,
-                        p.d,
-                    ),
-                )
-                .join('')
-        );
+    if (o.plume === 2) return at([...p.wing.slice(0, 2), 0, p.wing[2] || 1], FRISE.map(([x, y]) => curl(x, y, p.c, p.d)).join(''));
     if (o.plume !== 4) return '';
     const w = p.neck[4] || 9;
     return at(

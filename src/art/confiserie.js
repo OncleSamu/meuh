@@ -18,7 +18,7 @@ const MORCEAUX = {
     rocher: [[27, 20, 1.15, -20], [38.5, 22.5, 1.1, 28], [22, 31, 1.1, 46], [33, 32, 1.2, -6], [41.8, 34, 1.1, -38], [26, 43, 1.1, 14], [38, 44, 1.1, -16]],
     pave: [[24, 30, 1, -24], [32, 22.5, 1, 10], [41, 29.5, 1, 26], [32.5, 36.5, 1, -8]],
     nougat: [[17, 43.5, 1, -18], [26.5, 45.5, 1, 22], [35.5, 42.5, 1, -8], [23, 25, 0.95, 16], [33, 30, 0.95, -20], [42.5, 23.5, 0.95, 8], [48, 34, 0.85, -56]],
-    calisson: [[37, 22.5, 1.05, -10], [30.5, 23.6, 0.7, 24], [43.6, 23.4, 0.7, -24]],
+    calisson: [[38, 21.4, 1.05, -10], [30.5, 22.8, 0.75, 24], [45.4, 20, 0.75, -24]],
     bouchee: [[28, 27.5, 0.95, -14], [37, 24.5, 0.95, 18], [18, 40, 0.95, 32], [27, 44, 0.85, -20], [38, 37, 0.95, 8], [46, 44, 0.9, -28]],
 };
 
@@ -132,13 +132,19 @@ export function confSvg(c = {}) {
                   `<ellipse cx="39" cy="26" rx="3.8" ry="2.2" transform="rotate(-12 39 26)" fill="#f3e1ba" stroke="${INK}" stroke-width="1.1"/>` +
                   `<circle cx="48" cy="34" r="2.4" fill="${acc}" stroke="${INK}" stroke-width="1"/>`);
     } else if (shape === 'calisson') {
-        // Deux losanges galbés en amande : base dorée fruitée et glaçage royal nacré
+        // Deux calissons bien épais : la pâte de fruits sur le côté, le glaçage royal dessus, l'hostie dessous
+        const calisson = (x, y, r, pate) =>
+            `<g transform="translate(${x} ${y}) rotate(${r})">` +
+            `<path d="M-19 0 L-19 6 Q-8 18 0 18 Q8 18 19 6 L19 0Z" fill="${pate}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+            `<path d="M-15.6 7.8 Q-7 15.6 0 15.6 Q7 15.6 15.6 7.8" fill="none" stroke="#fff3d6" stroke-width="1.6" stroke-linecap="round"/>` +
+            `<path d="M-19 0 Q-8 -11 0 -11 Q8 -11 19 0 Q8 11 0 11 Q-8 11 -19 0Z" fill="#fffdf6" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+            `<path d="M-13 -1.4 Q-6 -7.6 1 -7.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>` +
+            `<path d="M-13.4 1 Q-6 7.6 0 7.8 Q6 7.6 13.4 1" fill="none" stroke="#e6d6b4" stroke-width="1.4" stroke-linecap="round"/>` +
+            '</g>';
         body +=
-            `<path d="M12 42 Q26 28 42 42 Q26 56 12 42Z" fill="${ids.length ? acc2 : col2}" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/>` +
-            `<path d="M15 40 Q26 30 39 40 Q26 49 15 40Z" fill="#fffdf6" stroke="${INK}" stroke-width="1.6"/>` +
-            `<path d="M22 25 Q37 10 53 25 Q37 40 22 25Z" fill="${ids.length ? acc : col}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
-            `<path d="M24 23 Q37 12 51 23 Q37 33 24 23Z" fill="#fffdf8" stroke="${INK}" stroke-width="1.7"/>` +
-            (ids.length ? '' : `<path d="M30 23 Q37 18 45 23" fill="none" stroke="${acc}" stroke-width="2.4" stroke-linecap="round"/><circle cx="37" cy="23" r="2.1" fill="${acc}"/>`);
+            calisson(25, 40, 10, ids.length ? acc2 : col2) +
+            calisson(38, 22, -10, ids.length ? acc : col) +
+            (ids.length ? '' : `<circle cx="38" cy="21.4" r="3" fill="${acc}" stroke="${INK}" stroke-width="1.2"/>`);
     } else if (shape === 'bouchee') {
         // Trois bouchées feuilletées de nougatine dorée aux éclats d'amandes
         body +=
