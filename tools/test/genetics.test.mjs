@@ -78,6 +78,9 @@ test('un croisement donne des graines d’une nouvelle variété, qui pousse au 
 });
 
 test('une recette faite avec de meilleurs ingrédients sort en or', () => {
+    // la variété croisée au test précédent a pu laisser des fraises platine ou diamant, qui monteraient la confiture au-dessus de l'or
+    for (const vid of Object.keys(state.genetics.stock)) if (state.genetics.vars[vid]?.base === 'strawberry') delete state.genetics.stock[vid];
+    state.quality.strawberry = { s: 0, g: 0, p: 0, d: 0 };
     // une fraise très sucrée, toute en stock
     const g = G.wildPlant('strawberry');
     g.t.sweet = [
