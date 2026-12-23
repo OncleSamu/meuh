@@ -487,7 +487,7 @@ const OA_BLD = {
             roof: 'flat',
             door: 'plain',
             wins: [],
-            props: ({ x0, ruin }) => (ruin ? '' : `<g transform="translate(${x0 - 30} 30) scale(.9)">${chadouf(0)}</g>`),
+            props: ({ x0, ruin }) => (ruin ? '' : `<g transform="translate(${x0 - 40} 44) scale(.74)">${chadouf(0)}</g>`),
             noFlowers: true,
         },
     },

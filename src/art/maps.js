@@ -1,4 +1,8 @@
 // Les fonds des cartes du village, du hameau, du port, de l'alpage et du domaine.
+// un bosquet vu d'en haut, le même sur toutes les cartes : l'ombre au sol, trois houppiers, la lumière à gauche
+export const bosquet = (x, y, s = 1) =>
+    `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="1" cy="4.6" rx="7.4" ry="2.8" fill="#3f6b2a" opacity=".32"/><circle cx="-2.4" cy="-.4" r="5.2" fill="#4a963c"/><circle cx="3" cy=".6" r="4.5" fill="#5fb14a"/><circle cx="-1" cy="-2.6" r="3.2" fill="#7fca60" opacity=".75"/></g>`;
+
 export const MAP_BG = {
     village: `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
     <rect width="160" height="110" fill="#95d468"/>
@@ -90,7 +94,14 @@ export const MAP_BG = {
     <path d="M94 50 Q106 47 122 50 Q142 55 160 53" stroke="#bfe6fb" stroke-width="1.6" fill="none" opacity=".85"/>
     <path d="M0 0 L160 0 L160 31 Q124 37 92 29 Q56 22 30 34 Q14 40 0 36Z" fill="#9bd96f"/>
     <path d="M0 0 L160 0 L160 14 Q118 22 76 12 Q36 4 0 16Z" fill="#89cb5e" opacity=".6"/>
-    <g fill="#6cc04a"><circle cx="6" cy="14" r="5"/><circle cx="152" cy="14" r="5"/><circle cx="116" cy="10" r="4"/><circle cx="38" cy="10" r="4"/></g>
+    ${[
+        [7, 15, 1],
+        [152, 15, 1],
+        [116, 11, 0.85],
+        [38, 11, 0.85],
+    ]
+        .map(([x, y, s]) => bosquet(x, y, s))
+        .join('')}
     <g>
         <path d="M0 37 Q16 34 32 39 Q40 42 42 48 L0 49Z" fill="#a8a094"/>
         <ellipse cx="14" cy="43" rx="9" ry="4.5" fill="#948c80"/>

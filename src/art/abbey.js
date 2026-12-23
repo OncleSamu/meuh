@@ -5,10 +5,9 @@ import {
 } from './kit.js';
 import { bust, face } from './people.js';
 import { house2 } from './buildings2.js';
-import { MAP_BG } from './maps.js';
+import { MAP_BG, bosquet } from './maps.js';
 import { MALTS, CIDER_BASES, SAKE_BASES } from '../data/abbey.js';
 
-const SKIN = '#f6c9a0';
 const BARLEY = '#e8c060';
 
 // ======================= l'orge et les malts =======================
@@ -351,7 +350,13 @@ MAP_BG.abbey = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="
     <circle cx="80" cy="55" r="4" fill="#7ab8e8" stroke="#d8ccb0" stroke-width="1.6"/>
     <path d="M80 80 L80 110 M0 70 Q30 64 44 66 M116 56 Q140 52 160 58" stroke="#f2d6a2" stroke-width="5" fill="none" stroke-linecap="round"/>
     <g fill="#e8c060"><rect x="6" y="88" width="30" height="16" rx="3" opacity=".75"/></g>
-    <g fill="#6cc04a"><circle cx="152" cy="34" r="6"/><circle cx="10" cy="40" r="5"/><circle cx="140" cy="76" r="4"/></g>
+    ${[
+        [151, 34, 1.1],
+        [10, 40, 1],
+        [140, 76, 0.85],
+    ]
+        .map(([x, y, s]) => bosquet(x, y, s))
+        .join('')}
 </svg>`;
 
 // ======================= Frère Hugues et Agnès =======================
@@ -363,11 +368,14 @@ Object.assign(people, {
             L('M20 52 Q32 58 44 52', 2.2, '#f2e6c0') + C(44, 55, 2, '#f2e6c0', 1.2) + P('M22 46 Q32 52 42 46 L40 50 Q32 54 24 50Z', '#7a4a2a', 1.6),
         ) +
         face() +
-        P('M17 30 Q16 20 22 18 Q20 24 21 30Z', '#c8c8c0', 1.6) +
-        P('M47 30 Q48 20 42 18 Q44 24 43 30Z', '#c8c8c0', 1.6) +
-        P('M21 19 Q32 12 43 19 Q38 16 32 16 Q26 16 21 19Z', '#c8c8c0', 1.4) +
-        FC(32, 18, 6, SKIN) +
-        HL(30, 18, 2.4, 1.4, 0, 0.5),
+        // la couronne de cheveux, le crâne nu au milieu
+        P(
+            'M16 32.6 C12.6 27 13.4 20.6 18.4 17.6 Q22.6 21.6 32 21.6 Q41.4 21.6 45.6 17.6 C50.6 20.6 51.4 27 48 32.6 Q46 27.4 42 25.6 Q32 27.4 22 25.6 Q18 27.4 16 32.6Z',
+            '#d2d2ca',
+            2,
+        ) +
+        L('M17 27 Q16.4 23.6 18.6 20.8 M47 27 Q47.6 23.6 45.4 20.8 M27.4 25.4 L27.8 23 M36.6 25.4 L36.2 23', 1.1, '#9a9a92') +
+        HL(29.6, 18, 3, 1.2, -8, 0.5),
     // la malteuse : foulard noué, tresse sur l'épaule, tablier et un épi d'orge
     agnes: () =>
         bust('#5a8a4a', R(24, 48, 16, 18, 2, '#f2e6d0', 1.6) + `<g transform="translate(46 44) rotate(20) scale(.45)">${ear(0, 0, 1)}</g>`) +

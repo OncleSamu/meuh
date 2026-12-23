@@ -3,7 +3,7 @@ import { BLD, KINDS, C, E, FC, HL, L, P, R, SHADOW, people } from '../kit.js';
 import { scaffold, grey, greyD, subAny } from '../buildings.js';
 import { bust, face } from '../people.js';
 import { house2 } from '../buildings2.js';
-import { MAP_BG } from '../maps.js';
+import { MAP_BG, bosquet } from '../maps.js';
 
 const STONE = '#e8dcc0';
 const SLATE = '#4a5a78';
@@ -183,7 +183,17 @@ MAP_BG.chateau = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio
     <path d="M70 110 Q70 92 66 80 Q62 66 78 52 Q84 46 80 38" stroke="#fff3d0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="1 5" opacity=".8"/>
     <path d="M2 100 L158 100" stroke="#b8b0a0" stroke-width="2" stroke-dasharray="5 1.4" opacity=".7"/>
     <ellipse cx="140" cy="92" rx="12" ry="6" fill="#7ab8e8"/><ellipse cx="140" cy="91" rx="9" ry="3.6" fill="#a8d6f4"/>
-    <ellipse cx="60" cy="92" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="59.3" cy="90.5" rx="0.9" ry="3.5" fill="#4a9a4a"/><ellipse cx="76" cy="96" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="75.3" cy="94.5" rx="0.9" ry="3.5" fill="#4a9a4a"/><ellipse cx="58" cy="70" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="57.3" cy="68.5" rx="0.9" ry="3.5" fill="#4a9a4a"/><ellipse cx="82" cy="70" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="81.3" cy="68.5" rx="0.9" ry="3.5" fill="#4a9a4a"/><circle cx="8" cy="27.2" r="6" fill="#2f7a3a" opacity=".35"/><circle cx="8" cy="26" r="6" fill="#3f9a3f"/><circle cx="6.2" cy="24.2" r="3.0" fill="#6cc04a"/><circle cx="152" cy="31.2" r="6" fill="#2f7a3a" opacity=".35"/><circle cx="152" cy="30" r="6" fill="#3f9a3f"/><circle cx="150.2" cy="28.2" r="3.0" fill="#6cc04a"/><circle cx="150" cy="65.2" r="5" fill="#2f7a3a" opacity=".35"/><circle cx="150" cy="64" r="5" fill="#3f9a3f"/><circle cx="148.5" cy="62.5" r="2.5" fill="#6cc04a"/><circle cx="6" cy="53.2" r="5" fill="#2f7a3a" opacity=".35"/><circle cx="6" cy="52" r="5" fill="#3f9a3f"/><circle cx="4.5" cy="50.5" r="2.5" fill="#6cc04a"/><circle cx="112" cy="49.2" r="4.5" fill="#2f7a3a" opacity=".35"/><circle cx="112" cy="48" r="4.5" fill="#3f9a3f"/><circle cx="110.65" cy="46.65" r="2.25" fill="#6cc04a"/><circle cx="96" cy="101.2" r="4.5" fill="#2f7a3a" opacity=".35"/><circle cx="96" cy="100" r="4.5" fill="#3f9a3f"/><circle cx="94.65" cy="98.65" r="2.25" fill="#6cc04a"/><circle cx="30" cy="103.2" r="4.5" fill="#2f7a3a" opacity=".35"/><circle cx="30" cy="102" r="4.5" fill="#3f9a3f"/><circle cx="28.65" cy="100.65" r="2.25" fill="#6cc04a"/>
+    <ellipse cx="60" cy="92" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="59.3" cy="90.5" rx="0.9" ry="3.5" fill="#4a9a4a"/><ellipse cx="76" cy="96" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="75.3" cy="94.5" rx="0.9" ry="3.5" fill="#4a9a4a"/><ellipse cx="58" cy="70" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="57.3" cy="68.5" rx="0.9" ry="3.5" fill="#4a9a4a"/><ellipse cx="82" cy="70" rx="2.2" ry="6" fill="#2f7a3a"/><ellipse cx="81.3" cy="68.5" rx="0.9" ry="3.5" fill="#4a9a4a"/>${[
+        [8, 26, 1.11],
+        [152, 30, 1.11],
+        [150, 64, 0.93],
+        [6, 52, 0.93],
+        [112, 48, 0.83],
+        [96, 100, 0.83],
+        [30, 102, 0.83],
+    ]
+        .map(([x, y, s]) => bosquet(x, y, s))
+        .join('')}
     <g fill="#e8364b"><circle cx="58" cy="44" r="1.1"/><circle cx="64" cy="46" r="1.1"/><circle cx="96" cy="46" r="1.1"/></g>
     <g fill="#ffd23f"><circle cx="61" cy="45" r="1.1"/><circle cx="100" cy="44" r="1.1"/></g>
 </svg>`;

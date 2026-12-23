@@ -706,7 +706,12 @@ MAP_BG.asie = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="n
     <path d="M0 74 Q50 64 100 76 Q135 84 160 70 L160 110 L0 110Z" fill="#5ca062"/>
     <path d="M0 90 Q50 82 100 92 Q135 98 160 88 L160 110 L0 110Z" fill="#58b4c8" opacity=".75"/>
     <path d="M18 52 Q52 46 84 54 M28 68 Q68 62 112 72 M14 84 Q60 78 118 86" stroke="#8ce0ee" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>
-    <rect x="74" y="42" width="12" height="10" fill="#f6ece0"/><path d="M70 43 Q80 35 90 43Z" fill="#c83c34"/><path d="M72 38 Q80 31 88 38Z" fill="#c83c34"/>
+    <g><ellipse cx="81" cy="54" rx="12" ry="2.6" fill="#3f7a4a" opacity=".35"/><rect x="72" y="50.6" width="16" height="3" rx=".6" fill="#b8b0a4"/>
+        <rect x="74.4" y="44" width="11.2" height="7" fill="#f6ece0"/><rect x="78.4" y="46" width="3.2" height="5" rx="1.4" fill="#8a4a30"/><path d="M76 44.6 L76 51 M84 44.6 L84 51" stroke="#c83c34" stroke-width="1"/>
+        <path d="M69 45.4 Q74 43.6 75.6 40.4 L84.4 40.4 Q86 43.6 91 45.4 Q80 47 69 45.4Z" fill="#a82e2a"/><path d="M70.6 44.8 Q75 43 76.4 40.4 L80 40.4 L79 45.6 Q74 45.6 70.6 44.8Z" fill="#dc5044"/>
+        <rect x="76" y="36" width="8" height="4.8" fill="#f6ece0"/><path d="M78 36.6 L78 40.6 M82 36.6 L82 40.6" stroke="#c83c34" stroke-width=".9"/>
+        <path d="M71.4 37 Q75.6 35.4 77 32.4 L83 32.4 Q84.4 35.4 88.6 37 Q80 38.4 71.4 37Z" fill="#a82e2a"/><path d="M73 36.4 Q76.6 35 77.8 32.4 L80 32.4 L79.4 37.2 Q76 37.2 73 36.4Z" fill="#dc5044"/>
+        <rect x="77.4" y="29.4" width="5.2" height="3.4" fill="#f6ece0"/><path d="M73.6 30.4 Q78 29 80 24.6 Q82 29 86.4 30.4 Q80 31.6 73.6 30.4Z" fill="#c83c34"/><path d="M80 25 L80 21.6" stroke="#e8b84a" stroke-width="1.1" stroke-linecap="round"/></g>
     ${[
         [14, 50, 0.9],
         [38, 46, 0.8],
