@@ -18,7 +18,7 @@ const mintSprig = (x, y) =>
     P(`M${x} ${y + 3} Q${x + 9} ${y - 1} ${x + 8} ${y - 7} Q${x + 1} ${y - 6} ${x} ${y + 3}Z`, '#8fd16a', 1.4);
 
 const D = {
-    desertTea: () => glass('#8fbf4a', mintSprig(32, 12) + L('M26 8 Q24 3 27 0 M38 8 Q36 3 39 0', 1.6, 'rgba(255,255,255,.9)')),
+    desertTea: () => glass('#8fbf4a', mintSprig(32, 12) + L('M26 8 Q24 3 27 0 M38 8 Q36 3 39 0', 1.6, '#b9c4cc')),
     dateTea: () => tea('#b0703a', sub('date', 40, 2, 22)),
     jujubeTisane: () => tea('#c0452a', sub('jujube', 40, 2, 22)),
     bitterOrangeTea: () => tea('#e8913a', slice(50, 18, '#e2681a', '#ffc070')),

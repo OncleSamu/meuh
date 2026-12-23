@@ -340,7 +340,7 @@ const D2 = {
             .map(([x, y]) => FE(x, y, 4.6, 2, '#ffe9a0', 0.9))
             .join('') +
         FE(15, 36, 4, 1.2, '#fff', 0.5) +
-        L('M20 24 Q16 20 20 15 M32 24 Q28 19 32 13 M44 24 Q40 20 44 15', 1.8, 'rgba(255,255,255,.95)'),
+        L('M20 24 Q16 20 20 15 M32 24 Q28 19 32 13 M44 24 Q40 20 44 15', 1.8, '#b9c4cc'),
     // les cookies à l'avoine : comme ceux du jeu, des flocons clairs dessus
     oatCookies: () =>
         SHADOW(32, 58, 24, 3) +
@@ -366,7 +366,7 @@ machines.marmite = () =>
     FC(26, 27, 1.6, '#8fbf5a') +
     FC(36, 27, 1.8, '#e8793a') +
     F('M14 34 L16 33 L16 46 L14 46Z', '#fff', 0.25) +
-    L('M24 18 Q20 12 24 6 M32 18 Q28 11 32 4 M40 18 Q36 12 40 6', 1.8, 'rgba(255,255,255,.95)') +
+    L('M24 18 Q20 12 24 6 M32 18 Q28 11 32 4 M40 18 Q36 12 40 6', 1.8, '#b9c4cc') +
     P('M26 21 L38 21 L36 25 L28 25Z', '#c0c4c8', 1.6);
 
 Object.assign(items, D);

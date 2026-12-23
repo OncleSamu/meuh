@@ -34,7 +34,7 @@ const bottle = (liquid, label, cap = '#3a2618') =>
     R(22, 38, 20, 14, 3, '#fffaf0', 1.4) +
     label +
     P('M27 2 L37 2 L37 16 Q44 20 44 28 L44 56 Q44 60 40 60 L24 60 Q20 60 20 56 L20 28 Q20 20 27 16Z', 'none') +
-    R(26, 0, 12, 5, 2, cap) +
+    R(26, 1.4, 12, 5, 2, cap) +
     F('M22.5 30 L24.5 28.5 L24.5 54 L22.5 54Z', '#fff', 0.45);
 const mark = (id, x = 24, y = 37, s = 16) => sub(id, x, y, s);
 const fabric = (c, d, extra = '') =>

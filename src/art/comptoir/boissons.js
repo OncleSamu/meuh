@@ -1,8 +1,8 @@
 // 1.17 : les boissons du comptoir. Quinze thés et cafés nouveaux, dessinés avec les mêmes tasses que le reste du jeu.
 import { C, E, F, FC, FE, HL, L, P, R, SHADOW, sub, items } from '../kit.js';
 
-const steam = L('M24 10 Q20 6 24 2 M32 12 Q28 7 32 2 M40 10 Q36 6 40 2', 1.8, 'rgba(255,255,255,.9)');
-const steamS = L('M26 24 Q23 20 26 16 M34 26 Q31 21 34 15', 1.8, 'rgba(255,255,255,.9)');
+const steam = L('M24 10 Q20 6 24 2 M32 12 Q28 7 32 2 M40 10 Q36 6 40 2', 1.8, '#b9c4cc');
+const steamS = L('M26 24 Q23 20 26 16 M34 26 Q31 21 34 15', 1.8, '#b9c4cc');
 const HANDLE = 'M48 28 Q60 28 58 38 Q56 46 46 44';
 
 // la tasse à thé du jeu (même forme que le thé vert), avec un décor au choix
@@ -145,8 +145,8 @@ const DRINKS = () => ({
             L('M20 18 Q26 25 32 19 Q38 26 44 19', 2.2, '#c46a1c') +
             R(23, 40, 7, 7, 1.6, '#ffffff', 1.4) +
             R(33, 47, 7, 7, 1.6, '#ffffff', 1.4) +
-            L('M37 14 L44 -2', 3.2) +
-            L('M37 14 L44 -2', 1.6, '#e8364b') +
+            L('M37 14 L42.2 2.2', 3.2) +
+            L('M37 14 L42.2 2.2', 1.6, '#e8364b') +
             F('M19 14 L22 13 L24 55 L22 56Z', '#fff', 0.45) +
             P(g, 'none')
         );

@@ -128,7 +128,7 @@ const roastLeg = (x, y, s = 1, c = '#b8662a') =>
     `</g>`;
 const slices = (x, y, n, c, c2) =>
     Array.from({ length: n }, (_, k) => E(x + k * 7, y - k * 1.5, 6, 4.5, c, -15, 1.4) + FE(x + k * 7, y - k * 1.5, 3.5, 2.4, c2, 0.8, -15)).join('');
-const steam = L('M24 18 Q20 14 24 10 M32 20 Q28 15 32 10 M40 18 Q36 14 40 10', 1.8, 'rgba(255,255,255,.95)');
+const steam = L('M24 18 Q20 14 24 10 M32 20 Q28 15 32 10 M40 18 Q36 14 40 10', 1.8, '#b9c4cc');
 
 const RAW = {
     // ---------------- les produits ----------------

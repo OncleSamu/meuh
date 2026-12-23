@@ -16,7 +16,7 @@ const bowl = (col = '#3f5a74', rim = '#d6c4a0', soup = '#f3d49c', inner = '') =>
     E(32, 34, 22, 7.5, rim, 2) +
     E(32, 34, 19, 5.5, soup, 1.2) +
     inner;
-const steam = () => L('M23 18 Q21 13 24 9 M32 16 Q30 11 33 7 M41 18 Q39 13 42 9', 1.5, 'rgba(255,255,255,.85)');
+const steam = () => L('M23 18 Q21 13 24 9 M32 16 Q30 11 33 7 M41 18 Q39 13 42 9', 1.5, '#b9c4cc');
 
 const NEW_FISH = {
     // omble chevalier : dos bleu-ardoise, ventre braise orangé, points crème

@@ -167,15 +167,15 @@ const tallGlass = (liquid, garnish = '', top = '#fff6e0', straw = '#e8364b') => 
         F('M16.6 20 L47.4 20 L47.1 23 L16.9 23Z', top, 0.8) +
         R(23, 28, 7, 7, 1.6, '#ffffff', 1.4) +
         R(33, 36, 7, 7, 1.6, '#ffffff', 1.4) +
-        L('M37 14 L44 -2', 3.2) +
-        L('M37 14 L44 -2', 1.6, straw) +
+        L('M37 14 L42.2 2.2', 3.2) +
+        L('M37 14 L42.2 2.2', 1.6, straw) +
         F('M19 14 L22 13 L24 55 L22 56Z', '#fff', 0.45) +
         P(g, 'none') +
         garnish
     );
 };
 // une tasse et sa soucoupe, avec de la vapeur
-const steam = L('M24 10 Q20 6 24 2 M32 12 Q28 7 32 2 M40 10 Q36 6 40 2', 1.8, 'rgba(255,255,255,.9)');
+const steam = L('M24 10 Q20 6 24 2 M32 12 Q28 7 32 2 M40 10 Q36 6 40 2', 1.8, '#b9c4cc');
 const cup = (tea, extra = '', cupC = '#ffffff') =>
     SHADOW(32, 58, 24, 3) +
     E(32, 52, 26, 6, '#ffffff') +
@@ -284,7 +284,7 @@ const bowl = (fill, top = 30, rim = '#5aa9e6') =>
     E(32, top, 25, 6.5, fill) +
     E(32, top, 25, 6.5, 'none', 0, 2.5) +
     HL(14, top + 10, 2, 5, -15, 0.6);
-const steamF = L('M24 12 Q20 8 24 4 M32 14 Q28 9 32 4 M40 12 Q36 8 40 4', 1.8, 'rgba(255,255,255,.95)');
+const steamF = L('M24 12 Q20 8 24 4 M32 14 Q28 9 32 4 M40 12 Q36 8 40 4', 1.8, '#b9c4cc');
 // un bocal à couvercle et étiquette illustrée
 const jar = (fill, lid, mark, lidTop = lid) =>
     SHADOW(32, 60, 16, 2.6) +
@@ -552,12 +552,19 @@ const milkB = (cap, label, animal, milk = '#ffffff', shape = 'round') => {
     );
 };
 // ---- poissons : silhouettes et motifs propres à chaque espèce ----
-const fishBody2 = (body, belly, fin, marks = '', tail = fin, shape = 'M6 34 Q14 20 32 20 Q46 20 52 30 L60 22 L58 34 L60 46 L52 38 Q46 48 32 48 Q14 48 6 34Z') =>
+const FISH = 'M6 34 Q14 20 32 20 Q46 20 52 30 L60 22 L58 34 L60 46 L52 38 Q46 48 32 48 Q14 48 6 34Z';
+const fishBody2 = (body, belly, fin, marks = '', tail = fin, shape = FISH) =>
     SHADOW(32, 56, 24, 3) +
-    P('M24 21 Q30 12 38 20Z', fin, 1.8) +
-    P('M28 47 Q32 54 38 47Z', fin, 1.8) +
+    // un corps fuselé a ses nageoires plus près de l'axe
+    (shape === FISH
+        ? P('M24 21 Q30 12 38 20Z', fin, 1.8) + P('M28 47 Q32 54 38 47Z', fin, 1.8)
+        : P('M23 28 Q29 17 40 28Z', fin, 1.8) + P('M27 41 Q31 50 38 41Z', fin, 1.8)) +
     P(shape, body) +
-    F('M8 36 Q16 46 32 46 Q44 46 50 38 Q40 42 32 42 Q18 42 8 36Z', belly, 0.9) +
+    F(
+        shape === FISH ? 'M8 36 Q16 46 32 46 Q44 46 50 38 Q40 42 32 42 Q18 42 8 36Z' : 'M9 36 Q17 41.5 32 41 Q44 41 50 36.5 Q40 38 32 38 Q18 38.5 9 36Z',
+        belly,
+        0.9,
+    ) +
     marks +
     P('M52 30 L60 22 L58 34 L60 46 L52 38', tail, 2) +
     C(15, 30, 3.2, '#ffffff', 1.4) +
