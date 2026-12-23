@@ -163,7 +163,7 @@ const D = {
         `<g transform="translate(34 38) scale(.8)">${roast(0, 0, 1, '#a8702a', '#7a4a1a')}</g>` +
         smokeW(34),
     // ================= le yack =================
-    yakYogurt: () => jar('#fffaf0', '#c8a878', sub('yakMilk', 22, 31, 20)) + L('M44 8 L52 -2', 3) + L('M44 8 L52 -2', 1.4, '#e8d8b8'),
+    yakYogurt: () => jar('#fffaf0', '#c8a878', sub('yakMilk', 22, 31, 20)) + L('M44 9 L49.5 2.2', 3) + L('M44 9 L49.5 2.2', 1.4, '#e8d8b8'),
     yakStew: () =>
         bowl('#8a4a2a') +
         steamF +

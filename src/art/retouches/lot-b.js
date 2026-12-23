@@ -3,7 +3,7 @@ import { C, E, F, FC, FE, HL, L, P, R, SHADOW, items, machines, ui } from '../ki
 
 const fringe = (xs, y, h, c) => L(xs.map(x => `M${x} ${y} L${x} ${y + h}`).join(' '), 4.4) + L(xs.map(x => `M${x} ${y} L${x} ${y + h}`).join(' '), 2, c);
 // un textile plié en trois épaisseurs, vu de face : le dessus, les plis et la tranche
-const folded = (top, side, deco) =>
+export const folded = (top, side, deco) =>
     SHADOW(32, 56, 24, 3) +
     P('M10 44 Q8 53 14 53 L50 53 Q56 53 54 44Z', side, 2.3) +
     P('M9 34 Q7 45 13 45 L51 45 Q57 45 55 34Z', top, 2.3) +
@@ -13,7 +13,7 @@ const folded = (top, side, deco) =>
     P('M12 16 L52 16 Q57 16 56 24 L55 33 Q55 37 50 37 L14 37 Q9 37 9 33 L8 24 Q7 16 12 16Z', 'none', 2.4) +
     HL(16, 21, 4, 1.6, -10, 0.55);
 // une écharpe enroulée, un pan qui tombe devant
-const scarf = (c, shade, band) =>
+export const scarf = (c, shade, band) =>
     SHADOW(32, 58, 20, 2.6) +
     P('M34 28 L50 26 L53 50 L38 52Z', c, 2.3) +
     P('M36.5 40 L51.6 38.4 L52.4 44 L37.2 45.8Z', band, 1.6) +

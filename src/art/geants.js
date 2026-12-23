@@ -374,7 +374,7 @@ export const giantIcons = {
         P('M15 57 Q14 39 32 39 Q50 39 49 57Z', '#d8432f', 2.2) +
         C(32, 50, 7.4, '#fffbe8', 2) +
         L('M32 50 L36 45.5', 2) +
-        `<g transform="translate(18 0) scale(.44)">${giantArt({ cut: true, age: 2 })}</g>` +
+        `<g transform="translate(19.5 5) scale(.38)">${giantArt({ cut: true, age: 2 })}</g>` +
         HL(20, 47, 1.6, 4, 24, 0.5),
 };
 

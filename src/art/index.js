@@ -133,6 +133,9 @@ import './retouches/artisan-phase4.js';
 import './retouches/artisan-phase5.js';
 import './retouches/artisan-phase6.js';
 import './retouches/lot-b.js';
+import './retouches/viandes-recoltes.js';
+import './retouches/ateliers.js';
+import { cadrePlante } from './retouches/cadres.js';
 import './plaques.js';
 import './ile/crique.js';
 // les bêtes redessinées, adultes et petits, gènes compris
@@ -182,7 +185,7 @@ export const SPR = {
         if (id.includes('+')) return svg(graftedTree(id, stage), '0 0 64 64', 'plant');
         const d = ITEMS[id];
         const inner = d.type === 'tree' ? tree(id, stage) : stage === 0 ? sprout() : stage === 1 ? youngPlant(id) : readyPlant(id);
-        return svg(inner, '0 0 64 64', 'plant');
+        return svg(cadrePlante(id, stage, inner), '0 0 64 64', 'plant');
     },
     item(id) {
         return items[id] ? svg(items[id]()) : ui.star ? svg(ui.star()) : '';
@@ -237,7 +240,7 @@ export const SPR = {
     },
     // les arbres se montrent en arbre, les graines en produit
     seed(id) {
-        return ITEMS[id].type === 'tree' ? svg(tree(id, 2)) : svg(items[id]());
+        return ITEMS[id].type === 'tree' ? svg(cadrePlante(id, 2, tree(id, 2))) : svg(items[id]());
     },
     has: { items, animals, machines, ui, people },
     // l'espèce a un dessin propre pour son petit

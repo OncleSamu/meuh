@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.250",
+  "title": "Des dessins refaits un par un",
+  "date": "23 décembre 2026",
+  "items": [
+   "Viandes : chaque morceau a sa découpe. Le carré d’agneau, la côte de zébu, la rouelle de veau et les volailles ne se confondent plus.",
+   "Récoltes : le manioc, l’aloès, le cumin, le sarrasin, le sésame, le topinambour et le tamarin sont redessinés.",
+   "Atelier : tissus, selles, fers, plats, pains et poissons fumés refaits. Dans les boissons et les bols, l’ingrédient est posé au lieu de flotter en l’air.",
+   "Les dessins que leur cadre coupait tiennent maintenant dedans : épis, palmiers, pailles, greffons et volailles."
+  ]
+ },
+ {
   "v": "1.249",
   "title": "Des duels plus lisibles",
   "date": "22 décembre 2026",
