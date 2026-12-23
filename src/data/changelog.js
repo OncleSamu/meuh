@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.251",
+  "title": "Une forêt redessinée",
+  "date": "23 décembre 2026",
+  "items": [
+   "Ferme, Nature : le chêne, le pin, le bouleau et le châtaignier sont redessinés dans le style du verger, chacun avec sa silhouette.",
+   "L’arbre qui repousse est un jeune plant attaché à son tuteur, et la minuterie ne cache plus son pied."
+  ]
+ },
+ {
   "v": "1.250",
   "title": "Des dessins refaits un par un",
   "date": "23 décembre 2026",
