@@ -173,3 +173,5 @@ export function evalWine(d) {
         time: Math.max(120, Math.round(fam.time * meth.timeMult * ves.timeMult)),
     };
 }
+// 1.253 : la fabrique d'habitants
+export { habitantArt, idOf as habIdOf, isHabitant, lookOf as habLookOf, randomId as habRandomId } from '../src/art/habitants.js';

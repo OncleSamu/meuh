@@ -1486,7 +1486,9 @@ button.cm-spot:active {
     align-items: center;
     gap: 4px;
     white-space: nowrap;
-    font: 800 11px/1 system-ui, sans-serif;
+    font:
+        800 11px/1 system-ui,
+        sans-serif;
     color: #3a2618;
     background: #fff2b0;
     border: 2px solid var(--ink, #3a2618);
@@ -1717,13 +1719,33 @@ html.night .cm-scene .cm-win rect {
 }
 
 /* 1.113 : la carte de visite (personnage et nom de la ferme) */
-/* 1.151 : atelier visuel (onglets, pastilles de couleur, galerie de sprites, code portrait) */
+/* 1.151 : atelier visuel (onglets, pastilles de couleur, galerie, code portrait) */
+/* le tiroir garde la même hauteur d'un onglet à l'autre : rien ne bouge sous le doigt */
+.identity-sheet .sheet {
+    height: 100dvh;
+}
+/* 1.253 : le portrait, le nom et les onglets restent en haut pendant qu'on parcourt les vignettes */
+.sheet-body > .block.me-top {
+    position: sticky;
+    top: -2px;
+    z-index: 3;
+    margin: 0 -14px;
+    padding: 4px 14px 8px;
+    background: var(--wood-ll);
+    box-shadow: 0 6px 6px -6px rgba(58, 38, 24, 0.45);
+}
+.me-stage {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
 .me-face {
-    width: 120px;
-    height: 120px;
-    margin: 4px auto 8px;
+    flex: none;
+    width: 128px;
+    height: 128px;
     border-radius: 50%;
-    background: var(--cream, #fff7e0);
+    background: var(--paper-l);
     border: 3px solid var(--ink);
     overflow: hidden;
     box-shadow: 0 3px 0 rgba(58, 38, 24, 0.16);
@@ -1733,167 +1755,142 @@ html.night .cm-scene .cm-win rect {
     height: 100%;
     display: block;
 }
-.me-rand {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-}
-.me-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    max-width: 420px;
-    margin: 0 auto 8px;
-}
-.me-tab {
-    padding: 6px 10px;
-    min-height: 32px;
-    border-radius: 999px;
-    border: 2px solid rgba(58, 38, 24, 0.25);
-    background: var(--paper-l, #fffaf0);
-    color: var(--ink);
-    font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    line-height: 1;
-}
-.me-tab.on {
-    background: var(--green, #5fae4f);
-    color: #fff;
-    border-color: var(--ink);
-}
-.me-panel {
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 8px;
-    border-radius: 14px;
-    border: 2px solid rgba(58, 38, 24, 0.22);
-    background: rgba(255, 255, 255, 0.55);
-}
-.me-bar {
-    display: grid;
-    grid-template-columns: 32px 1fr 32px;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-    font-size: 13px;
-}
-.me-bar span {
-    text-align: center;
-    line-height: 1.2;
+.me-side {
+    flex: 1;
     min-width: 0;
 }
-.me-bar small {
-    color: var(--muted, #8a7a66);
-    font-size: 11px;
-}
-.me-arrow {
-    width: 32px;
-    height: 32px;
-    padding: 0;
+.me-rand {
     display: flex;
-    align-items: center;
+    gap: 6px;
+}
+.me-rand + .me-rand {
+    margin-top: 6px;
+}
+.me-rand .btn {
+    flex: 1 1 auto;
+    min-height: 34px;
+    padding: 4px 6px;
+}
+.me-top .seg > button {
+    padding: 5px 3px;
+}
+.me-panel {
+    padding: 10px;
+    border-radius: 16px;
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+}
+.me-subs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+.me-subs .pick-chip {
+    flex: 1 1 auto;
     justify-content: center;
-    border-radius: 50%;
-    border: none;
-    background: rgba(58, 38, 24, 0.08);
-    color: var(--ink);
-    cursor: pointer;
+    padding: 5px 2px;
+    font-size: 0.8rem;
 }
-.me-arrow svg {
-    width: 14px;
-    height: 14px;
-    display: block;
-}
-.me-arrow:active {
-    background: rgba(58, 38, 24, 0.2);
-}
-.me-pals {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.me-panel .state-line {
+    margin-bottom: 10px;
 }
 .me-pal {
     text-align: left;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
 }
-.me-pals .me-pal {
-    margin-bottom: 0;
+.me-pal:last-child {
+    margin-bottom: 2px;
 }
-.me-pal-h {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    margin-bottom: 5px;
-    padding: 0 2px;
-}
-.me-pal-h small {
-    color: var(--muted, #8a7a66);
-    font-size: 11px;
+.me-pal b {
+    display: block;
+    font-size: 0.82rem;
+    margin-bottom: 7px;
 }
 .me-swatches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px 6px;
+    justify-items: center;
+    align-items: center;
+}
+.me-swatches.n5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.me-swatches.n5 .me-swatch {
+    width: 40px;
+    height: 40px;
+}
+.me-own {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 5px 12px;
 }
 .me-swatch {
-    width: 28px;
-    height: 28px;
+    position: relative;
+    width: 34px;
+    height: 34px;
+    max-width: 100%;
     padding: 0;
     border-radius: 50%;
-    border: 2px solid rgba(58, 38, 24, 0.4);
+    border: 2.5px solid var(--ink);
     cursor: pointer;
     box-sizing: border-box;
-    transition: transform 0.1s;
 }
 .me-swatch.on {
-    border-color: var(--ink);
-    box-shadow: 0 0 0 2px var(--paper-l, #fff), 0 0 0 4px var(--green, #5fae4f);
-    transform: scale(1.08);
+    box-shadow:
+        0 0 0 2px var(--paper-l),
+        0 0 0 5px var(--gold);
 }
 .me-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: 7px;
 }
-@media (min-width: 440px) {
+@media (max-width: 359px) {
+    .me-face {
+        width: 104px;
+        height: 104px;
+    }
     .me-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (min-width: 560px) {
+    .me-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+/* un écran très bas (téléphone couché, clavier ouvert) : on laisse défiler le haut */
+@media (max-height: 520px) {
+    .sheet-body > .block.me-top {
+        position: static;
     }
 }
 .me-tile {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    padding: 5px 3px 6px;
-    border-radius: 12px;
-    border: 2px solid rgba(58, 38, 24, 0.18);
-    background: var(--paper-l, #fffaf0);
+    gap: 4px;
+    padding: 4px 3px 6px;
+    border-radius: 13px;
+    border: 2px solid rgba(58, 38, 24, 0.3);
+    background: var(--paper-l);
     color: var(--ink);
     font: inherit;
     cursor: pointer;
     min-width: 0;
 }
 .me-tile.on {
-    border-color: var(--green, #5fae4f);
-    background: rgba(95, 174, 79, 0.14);
-    box-shadow: 0 0 0 1px var(--green, #5fae4f);
+    border-color: var(--ink);
+    background: linear-gradient(#ffe48a, var(--gold));
 }
 .me-thumb {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--cream, #fff7e0);
-    border: 1.5px solid rgba(58, 38, 24, 0.25);
     display: block;
-    flex: none;
+    width: 100%;
+    max-width: 72px;
+    aspect-ratio: 1;
+    border-radius: 9px;
+    overflow: hidden;
 }
 .me-thumb svg {
     width: 100%;
@@ -1901,25 +1898,9 @@ html.night .cm-scene .cm-win rect {
     display: block;
 }
 .me-tile small {
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1.15;
-    text-align: center;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-.me-code {
-    max-width: 340px;
-    margin: 12px auto 0;
-    text-align: left;
-}
-.me-code label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 4px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1.12;
     text-align: center;
 }
 .me-code-row {
@@ -1939,35 +1920,25 @@ html.night .cm-scene .cm-win rect {
     color: var(--ink);
     box-sizing: border-box;
 }
-.me-code small {
-    display: block;
-    margin-top: 4px;
-    text-align: center;
-}
 .me-name {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    max-width: 340px;
-    margin: 12px auto 8px;
-    font-weight: 700;
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: left;
 }
 .me-name input {
+    display: block;
+    margin-top: 3px;
     font: inherit;
-    padding: 10px 12px;
+    font-size: 1rem;
+    padding: 8px 10px;
     border: 2px solid var(--ink);
     border-radius: 12px;
-    background: #fff;
+    background: var(--paper-l);
     color: var(--ink);
     width: 100%;
     box-sizing: border-box;
-}
-.me-ok {
-    position: sticky;
-    bottom: 0;
-    padding: 8px 0 2px;
-    background: linear-gradient(transparent, var(--paper, #f7ecd8) 30%);
 }
 .me-card {
     display: flex;
@@ -2047,21 +2018,11 @@ html.night .cm-scene .cm-win rect {
 .me-metier .metier-pick {
     text-align: left;
 }
-.me-ok {
-    max-width: 340px;
-    margin: 0 auto;
-}
 .me-label {
     font-weight: 800;
 }
 
-/* 1.114 : la page d'accueil, plus légère : petits boutons, métiers en tuiles */
-.me-rand .btn {
-    padding: 4px 12px;
-    min-height: 0;
-    font-size: 13px;
-    box-shadow: 0 2px 0 var(--ink);
-}
+/* 1.114 : la page d'accueil, plus légère : métiers en tuiles */
 .me-metiers {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

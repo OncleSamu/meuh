@@ -41,6 +41,9 @@ test('1.150 : rétrocompatibilité complète avec les anciens identifiants base 
         shirt: 6,
         collar: 2,
         extra: 0,
+        brows: 0,
+        mouth: 0,
+        hatColor: 0,
     });
 });
 
@@ -48,7 +51,7 @@ test('1.150 : encodage base 36 valide et réversible pour tous les indices éten
     const maxLook = {};
     for (const t of TRAITS) maxLook[t] = TRAIT_COUNT[t] - 1;
     const maxId = idOf(maxLook);
-    assert.equal(maxId.length, 13);
+    assert.equal(maxId.length, 16);
     assert.equal(isHabitant(maxId), true);
     assert.deepEqual(lookOf(maxId), maxLook);
 
@@ -56,9 +59,9 @@ test('1.150 : encodage base 36 valide et réversible pour tous les indices éten
     assert.ok(svg.length > 100 && !svg.includes('undefined') && !svg.includes('NaN'));
 });
 
-test('1.150 : chaque variante des 12 traits (151 éléments) rend un SVG propre sans undefined ni NaN', () => {
+test('1.150 : chaque variante de chaque trait rend un SVG propre sans undefined ni NaN', () => {
     const total = TRAITS.reduce((sum, t) => sum + TRAIT_COUNT[t], 0);
-    assert.equal(total, 151);
+    assert.equal(total, 190);
     assert.equal(SKINS.length, TRAIT_COUNT.skin);
     assert.equal(HAIRS.length, TRAIT_COUNT.hairColor);
     assert.equal(EYES.length, TRAIT_COUNT.eyeColor);

@@ -1,5 +1,6 @@
 // 1.113 : la page d'accueil. On compose son personnage (les mêmes traits que les habitants de la vallée) et on nomme sa ferme.
-// 1.151 : atelier visuel (pastilles de couleur directes, galerie cliquable des 151 sprites et partage par code h…).
+// 1.151 : atelier visuel (pastilles de couleur directes, galerie cliquable et partage par code h…).
+// 1.253 : le portrait et le nom restent en haut, « Enregistrer » en bas, cinq onglets, et des vignettes cadrées sur ce qu'on choisit.
 import { state } from '../../core/state.js';
 import * as G from '../../systems/index.js';
 import {
@@ -11,6 +12,7 @@ import {
     TRAIT_LABELS,
     TRAIT_NAMES,
     habitantArt,
+    hatHides,
     idOf,
     isHabitant,
     lookOf,
@@ -19,24 +21,40 @@ import {
 import { actions, esc } from '../dom.js';
 import { ui } from '../app.js';
 import { ico } from '../icons.js';
-import { btn } from '../kit.js';
+import { foldCard } from '../fold.js';
+import { btn, segmented } from '../kit.js';
 import { defineSheet, closeSheet, sheetOpts } from '../sheets.js';
 import { toast } from '../../core/bus.js';
 import { METIERS, METIER_IDS } from '../../data/metiers.js';
 
-const COLOR_TRAITS = [
-    ['skin', 'Teint', SKINS],
-    ['hairColor', 'Cheveux', HAIRS],
-    ['eyeColor', 'Yeux', EYES],
-    ['shirt', 'Vêtement', SHIRTS],
+// les onglets, et les traits que chacun range (un seul à la fois sous les yeux)
+const TABS = [
+    ['face', 'Visage', ['skin', 'eyes', 'brows', 'nose', 'mouth']],
+    ['hair', 'Cheveux', ['hair', 'beard']],
+    ['hat', 'Chapeau', ['hat']],
+    ['collar', 'Tenue', ['collar']],
+    ['more', 'Détails', ['glasses', 'extra']],
 ];
-const SHAPE_TABS = ['hair', 'hat', 'collar', 'extra', 'beard', 'eyes', 'glasses', 'nose'];
-const CONTEXT_COLOR = {
+// la couleur qui va avec un choix : [trait, nom, teintes]
+const COLORS = {
+    skin: ['skin', 'Teint', SKINS],
     hair: ['hairColor', 'Couleur des cheveux', HAIRS],
-    beard: ['hairColor', 'Couleur de barbe', HAIRS],
+    beard: ['hairColor', 'Couleur de la barbe', HAIRS],
     eyes: ['eyeColor', 'Couleur des yeux', EYES],
     collar: ['shirt', 'Couleur du vêtement', SHIRTS],
 };
+// le cadrage des vignettes : un nez ne se choisit pas sur un portrait entier
+const CROP = {
+    eyes: '17 15 30 30',
+    brows: '17 13 30 30',
+    nose: '17 18 30 30',
+    mouth: '17 20 30 30',
+    beard: '10 16 44 44',
+    glasses: '15 15 34 34',
+    collar: '7 21 50 43',
+    extra: '10 6 44 52',
+};
+const PAST_MAX = 30;
 
 const draft = () => {
     if (!ui.sel.me) {
@@ -44,62 +62,96 @@ const draft = () => {
             look: G.meLook(),
             farm: G.farmName() === G.DEFAULT_FARM ? '' : G.farmName(),
             tab: 'hair',
+            sub: {},
+            past: [],
         };
     }
     return ui.sel.me;
 };
-// on garde ce qui est tapé dans le champ nom quand la fenêtre se redessine
-const keepName = () => {
-    const input = document.getElementById('me-farm');
-    if (input && ui.sel.me) ui.sel.me.farm = input.value;
+// un champ où l'on écrit garde sa zone telle quelle : on le quitte avant de redessiner le portrait à côté
+const leaveField = () => {
+    const a = document.activeElement;
+    if (a && /^me-/.test(a.id)) a.blur();
 };
-const faceSvg = id => `<svg viewBox="0 0 64 64" aria-hidden="true">${habitantArt(id)}</svg>`;
-// des chevrons dessinés (les caractères ‹ › ne tombent jamais au centre d'un bouton)
-const CHEV = d =>
-    `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="${d < 0 ? 'M9 2 L4 7 L9 12' : 'M5 2 L10 7 L5 12'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// sans précision, une femme ou un homme : les coiffures, les barbes et les chapeaux restent assortis
+export const randomFace = who =>
+    randomId(Math.floor(Math.random() * 1e9), {
+        wide: true,
+        [who === 'female' || who === 'male' ? who : Math.random() < 0.5 ? 'female' : 'male']: true,
+        old: who === 'old',
+    });
+const setLook = id => {
+    const me = draft();
+    if (id === me.look) return;
+    me.past = [...me.past, me.look].slice(-PAST_MAX);
+    me.look = id;
+};
+const faceSvg = (id, box = '0 0 64 64') => `<svg viewBox="${box}" aria-hidden="true">${habitantArt(id)}</svg>`;
 
-const swatchesHtml = (t, label, colors, cur) =>
-    `<div class="me-pal"><div class="me-pal-h"><b>${label}</b><small>${cur + 1} / ${colors.length}</small></div><div class="me-swatches">${colors
-        .map(
-            (col, idx) =>
-                `<button type="button" class="me-swatch${cur === idx ? ' on' : ''}" data-act="meSet" data-t="${t}" data-v="${idx}" style="background:${col}" aria-label="${label} ${idx + 1}" aria-pressed="${cur === idx}"></button>`,
-        )
-        .join('')}</div></div>`;
+const swatch = (t, idx, col, cur, label) =>
+    `<button type="button" class="me-swatch${cur === idx ? ' on' : ''}" data-act="meSet" data-t="${t}" data-v="${idx}" style="background:${col}" aria-label="${label}" aria-pressed="${cur === idx}"></button>`;
+// les teints vont du plus clair au plus foncé, quel que soit leur numéro
+const SKIN_ORDER = [6, 0, 1, 7, 2, 3, 8, 4, 5, 9];
+const palette = (t, name, colors, cur) =>
+    `<div class="me-pal"><b>${name}</b><div class="me-swatches${colors.length % 8 ? ' n5' : ''}">${(t === 'skin' ? SKIN_ORDER : colors.map((_, k) => k)).map((k, n) => swatch(t, k, colors[k], cur, `${name} ${n + 1}`)).join('')}</div></div>`;
+// le chapeau garde sa couleur d'origine tant qu'on n'en choisit pas une
+const hatPalette = cur =>
+    `<div class="me-pal"><b>Couleur du chapeau</b><div class="me-swatches"><button type="button" class="pick-chip me-own${cur ? '' : ' on'}" data-act="meSet" data-t="hatColor" data-v="0" aria-pressed="${!cur}">D’origine</button>${SHIRTS.map((col, k) => swatch('hatColor', k + 1, col, cur, `Couleur du chapeau ${k + 1}`)).join('')}</div></div>`;
 
-function studioHtml(d) {
-    const look = lookOf(d.look);
-    const tab = d.tab || 'hair';
-    const tabs = [
-        `<button type="button" class="me-tab${tab === 'colors' ? ' on' : ''}" data-act="meTab" data-tab="colors">Couleurs</button>`,
-        ...SHAPE_TABS.map(
-            t =>
-                `<button type="button" class="me-tab${tab === t ? ' on' : ''}" data-act="meTab" data-tab="${t}">${TRAIT_NAMES[t]}</button>`,
-        ),
-    ].join('');
-
-    let panel = '';
-    if (tab === 'colors') {
-        panel = `<div class="me-pals">${COLOR_TRAITS.map(([t, label, cols]) => swatchesHtml(t, label, cols, look[t])).join('')}</div>`;
-    } else {
-        const labels = TRAIT_LABELS[tab] || [];
-        const cur = look[tab];
-        const ctx = CONTEXT_COLOR[tab];
-        const bar = `<div class="me-bar"><button type="button" class="me-arrow" data-act="meTrait" data-t="${tab}" data-d="-1" aria-label="${TRAIT_NAMES[tab]} précédent">${CHEV(-1)}</button><span><b>${TRAIT_NAMES[tab]}</b> : ${esc(labels[cur] || `${cur + 1}`)} <small>(${cur + 1}/${TRAIT_COUNT[tab]})</small></span><button type="button" class="me-arrow" data-act="meTrait" data-t="${tab}" data-d="1" aria-label="${TRAIT_NAMES[tab]} suivant">${CHEV(1)}</button></div>`;
-        const ctxBar = ctx ? swatchesHtml(ctx[0], ctx[1], ctx[2], look[ctx[0]]) : '';
-        const grid = `<div class="me-grid">${labels
-            .map((lbl, idx) => {
-                const prev = { ...look, [tab]: idx };
-                // pour bien voir chaque coiffure même si un chapeau est porté
-                if (tab === 'hair' && prev.hat !== 0) prev.hat = 0;
-                const on = cur === idx;
-                return `<button type="button" class="me-tile${on ? ' on' : ''}" data-act="meSet" data-t="${tab}" data-v="${idx}" aria-pressed="${on}"><span class="me-thumb">${faceSvg(idOf(prev))}</span><small>${esc(lbl)}</small></button>`;
-            })
-            .join('')}</div>`;
-        panel = bar + ctxBar + grid;
-    }
-
-    return `<div class="me-tabs" role="tablist">${tabs}</div><div class="me-panel">${panel}</div>`;
+// la vignette montre le trait sans ce qui le cacherait
+function preview(look, t, v) {
+    const p = { ...look, [t]: v };
+    if (['hair', 'beard', 'eyes', 'brows', 'nose', 'mouth', 'glasses'].includes(t)) p.hat = 0;
+    if (t === 'eyes' || t === 'brows') p.glasses = 0;
+    if (t === 'brows') p.hair = 1;
+    return faceSvg(idOf(p), CROP[t]);
 }
+const tiles = (look, t) =>
+    `<div class="me-grid">${TRAIT_LABELS[t]
+        .map((name, v) => {
+            const on = look[t] === v;
+            return `<button type="button" class="me-tile${on ? ' on' : ''}" data-act="meSet" data-t="${t}" data-v="${v}" aria-pressed="${on}"><span class="me-thumb">${preview(look, t, v)}</span><small>${esc(name)}</small></button>`;
+        })
+        .join('')}</div>`;
+
+function panelHtml(d) {
+    const look = lookOf(d.look);
+    const [id, , traits] = TABS.find(t => t[0] === d.tab) || TABS[0];
+    const t = traits.includes(d.sub[id]) ? d.sub[id] : traits[0];
+    const subs =
+        traits.length > 1
+            ? `<div class="me-subs">${traits.map(x => `<button type="button" class="pick-chip${x === t ? ' on' : ''}" data-act="meSub" data-t="${x}" aria-pressed="${x === t}">${x === 'eyes' ? 'Yeux' : TRAIT_NAMES[x]}</button>`).join('')}</div>`
+            : '';
+    const col = COLORS[t];
+    const colors = t === 'hat' ? (look.hat ? hatPalette(look.hatColor) : '') : col ? palette(col[0], col[1], col[2], look[col[0]]) : '';
+    const hidden = t === 'hair' && hatHides(look) ? '<p class="state-line">Votre chapeau cache une partie de la coiffure.</p>' : '';
+    return `<div class="me-panel">${subs}${colors}${hidden}${TRAIT_LABELS[t] ? tiles(look, t) : ''}</div>`;
+}
+
+const RANDOM = [
+    ['Femme', 'female'],
+    ['Homme', 'male'],
+    ['Âgé', 'old'],
+];
+const stageHtml = d => `<div class="me-stage">
+        <div class="me-face">${faceSvg(d.look)}</div>
+        <div class="me-side">
+            <label class="me-name"><span>Le nom de votre ferme</span><input type="text" id="me-farm" data-input="meFarm" maxlength="${G.FARM_NAME_MAX}" placeholder="${esc(G.DEFAULT_FARM)}" value="${esc(d.farm)}" autocomplete="off"></label>
+            <div class="me-rand">${btn('Au hasard', { act: 'meRandom', size: 'sm' })}${btn('Revenir', { act: 'meBack', size: 'sm', disabled: !d.past.length })}</div>
+            <div class="me-rand">${RANDOM.map(([name, o]) => btn(name, { act: 'meRandom', data: { o }, size: 'sm' })).join('')}</div>
+        </div>
+    </div>
+    ${segmented(
+        TABS.map(t => [t[0], t[1]]),
+        d.tab,
+        'meTab',
+    )}`;
+
+const metierHtml = d =>
+    `<div class="me-metier"><span class="me-label">La spécialité de votre ferme</span><p class="card-sub">Elle fait mieux payer ses produits, rang après rang. Tout le reste du jeu reste ouvert ; le premier changement est gratuit.</p><div class="me-metiers">${METIER_IDS.map(id => `<button class="me-metier-tile${d.metier === id ? ' on' : ''}" data-act="meMetier" data-id="${id}">${ico(METIERS[id].icon, 'ico big')}<b>${METIERS[id].name}</b></button>`).join('')}</div><p class="card-sub me-metier-desc">${d.metier ? METIERS[d.metier].desc : 'Touchez un métier pour le choisir. Vous pourrez aussi le choisir plus tard, depuis le menu.'}</p></div>`;
+
+const codeHtml = d =>
+    `<div class="me-code-row"><input type="text" id="me-code" data-input="meCode" value="${esc(d.look)}" maxlength="16" spellcheck="false" autocomplete="off" placeholder="h…" aria-label="Code portrait">${btn('Copier', { act: 'meCopy', size: 'sm' })}</div><p class="card-sub">Ce code contient tout votre portrait. Collez celui d’un ami ou du Codex pour prendre son visage.</p>`;
 
 defineSheet('identity', {
     cls: 'identity-sheet',
@@ -111,70 +163,51 @@ defineSheet('identity', {
         const first = !!(o && o.first);
         const d = draft();
         return [
-            [
-                'head',
-                `<p class="card-sub center">${first ? 'Avant de commencer : à quoi ressemblez-vous, et comment s’appelle votre ferme ? Tout se change plus tard dans le menu.' : 'Changez de tête ou de nom quand vous voulez.'}</p>`,
-            ],
-            [
-                'face',
-                `<div class="me-face">${faceSvg(d.look)}</div><div class="me-rand">${btn('Au hasard', { act: 'meRandom', size: 'sm' })}${btn('Femme', { act: 'meRandom', data: { o: 'female' }, size: 'sm' })}${btn('Homme', { act: 'meRandom', data: { o: 'male' }, size: 'sm' })}${btn('Âgé', { act: 'meRandom', data: { o: 'old' }, size: 'sm' })}</div>`,
-            ],
-            ['traits', studioHtml(d)],
-            [
-                'code',
-                `<div class="me-code"><label for="me-code">Code portrait</label><div class="me-code-row"><input type="text" id="me-code" data-input="meCode" value="${esc(d.look)}" maxlength="13" spellcheck="false" autocomplete="off" placeholder="h…">${btn('Copier', { act: 'meCopy', size: 'sm' })}</div><small class="card-sub">Collez un code du Codex pour importer directement un personnage.</small></div>`,
-            ],
-            [
-                'name',
-                `<label class="me-name"><span>Le nom de votre ferme</span><input type="text" id="me-farm" maxlength="${G.FARM_NAME_MAX}" placeholder="${esc(G.DEFAULT_FARM)}" value="${esc(d.farm)}" autocomplete="off"></label>`,
-            ],
-            [
-                'metier',
-                // 1.137 : à la toute première ouverture, pas de métier à choisir (on ne sait pas encore ce qu'est la ferme) : il se propose au niveau 3, dans le menu
-                G.metierId() || (first && state.level < 3)
-                    ? ''
-                    : `<div class="me-metier"><span class="me-label">La spécialité de votre ferme</span><p class="card-sub">Elle fait mieux payer ses produits, rang après rang. Tout le reste du jeu reste ouvert ; le premier changement est gratuit.</p><div class="me-metiers">${METIER_IDS.map(id => `<button class="me-metier-tile${d.metier === id ? ' on' : ''}" data-act="meMetier" data-id="${id}">${ico(METIERS[id].icon, 'ico big')}<b>${METIERS[id].name}</b></button>`).join('')}</div><p class="card-sub me-metier-desc">${d.metier ? METIERS[d.metier].desc : 'Touchez un métier pour le choisir. Vous pourrez aussi le choisir plus tard, depuis le menu.'}</p></div>`,
-            ],
-            ['ok', `<div class="me-ok">${btn(first ? 'C’est parti !' : 'Enregistrer', { act: 'meSave', kind: 'green', wide: true })}</div>`],
+            ['head', first ? '<p class="card-sub center">Tout se change plus tard, dans le menu.</p>' : ''],
+            ['stage', stageHtml(d), 'me-top'],
+            ['traits', panelHtml(d)],
+            // 1.137 : à la toute première ouverture, pas de métier à choisir (on ne sait pas encore ce qu'est la ferme) : il se propose au niveau 3, dans le menu
+            ['metier', G.metierId() || (first && state.level < 3) ? '' : metierHtml(d)],
+            ['code', first ? '' : foldCard('meCode', ['ui', 'book'], 'Code portrait', 'Copier ou coller', codeHtml(d))],
         ];
     },
+    foot: o => btn(o && o.first ? 'C’est parti !' : 'Enregistrer', { act: 'meSave', kind: 'green', wide: true }),
 });
 
 export function setupIdentity() {
     actions({
         meTab: (el, d) => {
-            keepName();
-            draft().tab = d.tab;
+            leaveField();
+            draft().tab = d.v;
+        },
+        meSub: (el, d) => {
+            leaveField();
+            const me = draft();
+            me.sub = { ...me.sub, [me.tab]: d.t };
         },
         meSet: (el, d) => {
-            keepName();
-            const me = draft(),
-                look = lookOf(me.look);
+            leaveField();
             if (!(d.t in TRAIT_COUNT)) return;
-            look[d.t] = +d.v;
-            me.look = idOf(look);
-        },
-        meTrait: (el, d) => {
-            keepName();
-            const me = draft(),
-                look = lookOf(me.look),
-                n = TRAIT_COUNT[d.t];
-            look[d.t] = (look[d.t] + +d.d + n) % n;
-            me.look = idOf(look);
+            setLook(idOf({ ...lookOf(draft().look), [d.t]: +d.v }));
         },
         meRandom: (el, d) => {
-            keepName();
-            draft().look = randomId(Math.floor(Math.random() * 1e9), d.o ? { [d.o]: true } : {});
+            leaveField();
+            setLook(randomFace(d.o));
+        },
+        meBack: () => {
+            leaveField();
+            const me = draft();
+            if (me.past.length) me.look = me.past.pop();
+        },
+        meFarm: (el, d) => {
+            draft().farm = d.value;
         },
         meCode: (el, d) => {
-            keepName();
             const val = String(d.value || '')
                 .trim()
                 .toLowerCase();
-            if (isHabitant(val)) {
-                const me = draft();
-                if (me.look !== val) me.look = val;
-            }
+            // on relit le code : un numéro trop grand revient dans la liste au lieu d'être gardé tel quel
+            if (isHabitant(val)) setLook(idOf(lookOf(val)));
         },
         meCopy: () => {
             const code = draft().look;
@@ -197,7 +230,6 @@ export function setupIdentity() {
             }
         },
         meSave: () => {
-            keepName();
             const me = draft(),
                 first = !!(sheetOpts('identity') || {}).first;
             if (!G.setIdentity(me.look, me.farm)) return;
