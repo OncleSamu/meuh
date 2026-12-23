@@ -96,7 +96,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Votre carte de visite',
-                t: 'Composez votre portrait (12 traits) et nommez votre ferme depuis le haut du Menu : modifiable à tout moment.',
+                t: 'Composez votre portrait (visage, cheveux, chapeau, tenue, détails) et nommez votre ferme depuis le haut du Menu : modifiable à tout moment.',
             },
         ],
         tips: [

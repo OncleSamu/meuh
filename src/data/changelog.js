@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.253",
+  "title": "Votre personnage, refait à neuf",
+  "date": "23 décembre 2026",
+  "items": [
+   "Carte de visite : le portrait et le nom de la ferme restent en haut pendant qu’on choisit, « Enregistrer » est toujours en bas, et cinq onglets rangent tous les choix.",
+   "Chaque vignette montre de près ce qu’elle change : un nez, une bouche ou des lunettes se voient enfin.",
+   "« Revenir » rend le visage d’avant, même après un tirage au hasard.",
+   "Personnages, campeurs et clients redessinés : coiffures, barbes, chapeaux, tenues et regards. Votre personnage garde tous ses choix.",
+   "À choisir en plus : la bouche, les sourcils, la couleur du chapeau, trois coiffures, un fichu, un voile, la chemise à carreaux, les bretelles et le ciré."
+  ]
+ },
+ {
   "v": "1.252",
   "title": "Une deuxième revue des dessins",
   "date": "23 décembre 2026",

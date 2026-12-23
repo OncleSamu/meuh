@@ -72,9 +72,8 @@ import { setupInfo } from './ui/sheets/info.js';
 import { setupItem } from './ui/sheets/item.js';
 import { setupSettings } from './ui/sheets/settings.js';
 import { setupRename } from './ui/sheets/rename.js';
-import { setupIdentity } from './ui/sheets/identity.js';
+import { randomFace, setupIdentity } from './ui/sheets/identity.js';
 import { setupMetier } from './ui/sheets/metier.js';
-import { randomId } from './art/habitants.js';
 import { setupPlans } from './ui/sheets/plans.js';
 import { setupTcg } from './ui/sheets/tcg.js';
 import { setupJour } from './ui/sheets/jour.js';
@@ -183,7 +182,7 @@ function start() {
     // 1.113 : la page d'accueil (personnage et nom de la ferme), une fois, avant le tutoriel
     // (un personnage au hasard est déjà en place : fermer la page sans rien choisir ne la fait pas revenir)
     if (!G.identitySet()) {
-        G.setIdentity(randomId(Math.floor(Math.random() * 1e9)), '');
+        G.setIdentity(randomFace(), '');
         openSheet('identity', { first: true });
     }
     // 1.44 : la sauvegarde était abîmée
