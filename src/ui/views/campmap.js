@@ -39,7 +39,7 @@ function sceneHtml() {
     const lights = [];
     // 1.202 : la nuit du camping suit l'heure de la ferme, comme le ciel et le champ (html.night, posé par scene.js)
     // les arbres de la lisière
-    [[4, 4], [96, 4], [3, 50], [97, 55], [4, 96], [96, 96], [3, 78]].forEach(([x, y], i) => out.push(spot(x, y, 12, SPRITES.tree(i % 2 ? '#3f9a58' : '#56b566'), { cls: 'deco' })));
+    [[4, 4], [96, 4], [3, 50], [97, 55], [4, 96], [96, 96], [3, 78]].forEach(([x, y]) => out.push(spot(x, y, 12, SPRITES.tree(), { cls: 'deco' })));
     if (res.length <= 6) out.push(spot(50, 42, 17, SPRITES.sign(), { cls: 'static' }));
     // les aménagements
     Object.entries(AMEN).forEach(([id, [x, y]]) => {

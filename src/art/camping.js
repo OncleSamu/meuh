@@ -1,5 +1,6 @@
 // 1.101 : le camping de la vallée, dessiné : le terrain, les tentes, les cabanes de résidents, les aménagements, le feu de camp.
-import { svg, P, R, L, E, C, FE, HL, O, ui } from './kit.js';
+import { svg, P, R, L, E, C, FE, O, ui } from './kit.js';
+import { treeBase } from './plants.js';
 const inner = s => s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
 
 export const TENT_COLORS = ['#e2582f', '#3f8fd0', '#e0b030', '#4aa860', '#a864c8', '#e8789a'];
@@ -90,13 +91,8 @@ export const fire = () =>
             C(10, 56, 3.4, '#a9a39a', 1.8) + C(54, 55, 3.4, '#a9a39a', 1.8) +
             `<g class="cm-smoke"><circle cx="32" cy="16" r="4" fill="#e8e4dc"/><circle cx="35" cy="10" r="3" fill="#e8e4dc"/><circle cx="30" cy="5" r="2.4" fill="#e8e4dc"/></g>`,
     );
-export const tree = (c = '#4aa860') =>
-    svg(
-        FE(32, 58, 18, 3, '#000', 0.16) +
-            R(28, 38, 8, 20, 2, '#8b5a32', 2.2) +
-            C(32, 26, 18, c, 2.6) + C(20, 34, 11, c, 2.2) + C(44, 34, 11, c, 2.2) +
-            HL(26, 20, 5, 3, -20, 0.4),
-    );
+// le même arbre qu'au verger
+export const tree = () => svg(treeBase());
 export const pitchOpen = () =>
     svg(`<rect x="6" y="14" width="52" height="40" rx="9" fill="rgba(240,222,170,.55)" stroke="#a98e57" stroke-width="2.2" stroke-dasharray="5 4"/>`);
 export const pitchLocked = () =>

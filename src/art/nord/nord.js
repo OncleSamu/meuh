@@ -298,12 +298,12 @@ function rowan(stage) {
         FE(24, 18, 8.5, 5, canL, 0.68, -14) +
         HL(24, 16, 5, 2, -20, 0.32);
     [
-        [16, 30, -70],
-        [24, 24, -30],
-        [34, 20, 10],
-        [43, 24, 40],
-        [46, 32, 70],
-        [30, 32, 0],
+        [23, 33, -70],
+        [26, 24, -34],
+        [34, 25, 6],
+        [40, 25, 38],
+        [41, 33, 70],
+        [31, 35, 0],
     ].forEach(([x, y, a], k) => (o += rowanLeaf(x, y, a, old ? '#b09a3a' : k % 2 ? '#5fa84a' : '#4a9238')));
     if (stage >= 2)
         o +=
@@ -512,13 +512,15 @@ people.ingrid = () =>
     ) +
     face() +
     // les tresses blondes enroulées en couronne
-    P('M16 30 C14 14 50 14 48 30 C46 22 40 19 32 19 C24 19 18 22 16 30Z', '#e8c46a', 2.2) +
+    P('M16.4 32 C11.5 9 52.5 9 47.6 32 C46.6 26.6 43.6 23 38 21.4 C32 25 21.4 22.6 16.4 32Z', '#e8c46a', 2.2) +
+    L('M20 23 Q22.6 16 29 13.8 M27 22.4 Q30 17.6 36.4 14.4 M44 23.8 Q43.6 18.6 39.6 15.6', 1.2, '#b8923a') +
     P('M15 30 Q13 40 18 48 Q19 40 20 32Z', '#e8c46a', 1.8) +
     P('M49 30 Q51 40 46 48 Q45 40 44 32Z', '#e8c46a', 1.8) +
-    L('M20 22 Q32 16 44 22 M18 26 Q32 20 46 26', 1.2, '#b8923a') +
+    L('M17 36 L20.4 39 M17.6 41 L19.6 43.4 M47 36 L43.6 39 M46.4 41 L44.4 43.4', 1.1, '#b8923a') +
     // un petit foulard rouge noué dans les cheveux
-    P('M24 18 Q32 10 40 18 Q32 16 24 18Z', '#c8453a', 1.6) +
-    FC(32, 14, 2.2, '#c8453a', 1);
+    P('M17 19.6 Q32 6.6 47 19.6 L46 23.4 Q32 11.4 18 23.4Z', '#c8453a', 1.9) +
+    P('M32 12.4 Q24 4 23 11 Q24 15 32 12.4 Q40 4 41 11 Q40 15 32 12.4Z', '#e2584c', 1.7) +
+    C(32, 12.2, 2, '#c8453a', 1.3);
 
 // ======================= le chapitre 23 : les chantiers et la carte =======================
 const LOG = '#a8693a',
@@ -671,7 +673,7 @@ MAP_BG.nord = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="n
     <path d="M0 62 Q50 50 100 64 Q135 72 160 58 L160 110 L0 110Z" fill="#e6eff7"/>
     <path d="M0 86 Q50 76 100 88 Q135 94 160 82 L160 110 L0 110Z" fill="#d9e6f1"/>
     <path d="M70 110 Q74 92 84 80 M40 70 Q60 72 70 72 M96 74 Q110 66 124 58" stroke="#cfdfec" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect x="76" y="62" width="14" height="9" fill="#a8693a"/><path d="M74 62 L83 55 L92 62Z" fill="#f2f7fb"/><rect x="80" y="65" width="3" height="3" fill="#ffd24a"/>
+    <ellipse cx="84" cy="71.6" rx="12" ry="2.4" fill="#8fa6bc" opacity=".45"/><rect x="87" y="52" width="3" height="6" fill="#8a7a70"/><rect x="86.4" y="51" width="4.2" height="1.8" rx=".8" fill="#fff"/><path d="M76 62 L83 55.6 L90 62 L90 71 L76 71Z" fill="#a8693a"/><path d="M86.4 58.8 L90 62 L90 71 L86.4 71Z" fill="#7a4726"/><path d="M76.4 65 L90 65 M76.4 68 L90 68" stroke="#7a4726" stroke-width=".7"/><rect x="78" y="64.6" width="3.4" height="3.4" fill="#ffd24a" stroke="#5e3418" stroke-width=".7"/><rect x="83.4" y="64.4" width="3" height="6.6" rx=".6" fill="#5e3418"/><path d="M72.6 63.4 L83 53 L93.4 63.4 Q91.6 65 90 63.4 L83 57.4 L76 63.4 Q74.4 65 72.6 63.4Z" fill="#fff" stroke="#b9cbdb" stroke-width=".6"/>
     ${[
         [12, 52, 1],
         [28, 58, 0.8],

@@ -1,14 +1,14 @@
 // L'abbaye (1.6) : l'orge, les malts, la malterie, les bâtiments, la carte, Frère Hugues et Agnès, et les bières.
 import { meadSvg } from './miel/hydromel.js';
+import { cordonVieilli, etiquetteBrassin, etoilesBrassin } from './miel/etoiles.js';
 import {
     BLD, KINDS, C, E, F, FC, G, GL, HL, L, P, R, SHADOW, leaf, mound, sub, svg, items, machines, people, ui, youngExtra, readyExtra,
 } from './kit.js';
 import { bust, face } from './people.js';
 import { house2 } from './buildings2.js';
-import { MAP_BG } from './maps.js';
+import { MAP_BG, bosquet } from './maps.js';
 import { MALTS, CIDER_BASES, SAKE_BASES } from '../data/abbey.js';
 
-const SKIN = '#f6c9a0';
 const BARLEY = '#e8c060';
 
 // ======================= l'orge et les malts =======================
@@ -123,6 +123,9 @@ ui.sake = () =>
     P('M43 44 L57 44 L55 56 Q50 58 45 56Z', '#f6efe0', 2) +
     L('M44 50 L56 50', 1.6, '#2e4d6b');
 
+// les ingrédients qui accompagnent le principal
+const autres = (b, main, base) => (b.ings || []).map(([id]) => base(id)).filter(id => id !== main);
+
 // ======================= 1.182 : une carafe tokkuri de saké =======================
 // Carafe en céramique émaillée, cordon rouge mizuhiki au col, bandeau de la robe du saké et étiquette verticale
 export function sakeSvg(b) {
@@ -131,6 +134,7 @@ export function sakeSvg(b) {
     const base = id => (b.bases && b.bases[id]) || id;
     const ings = b.ings || [];
     const main = ings.length ? base([...ings].sort((x, y) => y[1] - x[1])[0][0]) : 'rice';
+    const others = autres(b, main, base);
     const aged = !!b.aged;
     const ceramic = aged ? '#3b2b22' : def.ceramic;
     const body = 'M25 6 L39 6 L36 16 Q49 24 49 41 Q49 59 32 59 Q15 59 15 41 Q15 24 28 16Z';
@@ -138,28 +142,18 @@ export function sakeSvg(b) {
         SHADOW(32, 61, 17, 2.5) +
         P(body, ceramic) +
         // Bande émaillée claire / couleur du saké
-        F('M16.5 31 Q32 28 47.5 31 L47.5 41 Q32 39 16.5 41Z', def.color, 0.92) +
+        F('M16.4 34 Q32 31 47.6 34 L48 47 Q32 45 16 47Z', def.color, 0.92) +
         HL(21, 35, 1.8, 9, 0, 0.35) +
-        // Étiquette parchemin verticale centrée avec bordure rouge traditionnel
-        R(21, 29, 22, 24, 3, '#fffaf0', 1.6) +
-        L('M23 31.5 L41 31.5 M23 50.5 L41 50.5', 1.3, '#c83e32') +
-        sub(main, 24.5, 33, 15) +
-        (ings.length > 1
-            ? ings
-                  .slice(1, 3)
-                  .map(([id], idx) => C(21 + idx * 22, 31, 3.8, '#fffaf0', 1.1) + sub(base(id), 17.8 + idx * 22, 27.8, 6.4))
-                  .join('')
-            : '') +
+        // Étiquette parchemin, filet rouge traditionnel
+        etiquetteBrassin(main, others, 20.5, 32, 23, 24, '#c83e32') +
         P(body, 'none') +
         // Rebords du goulot évasé + bouchon bois
         E(32, 6, 7.2, 2.2, '#f5ecd4', 0, 1.6) +
         // Cordon rouge mizuhiki noué au col
         L('M26.5 16.5 Q32 19 37.5 16.5', 2.6, '#c83e32') +
         C(32, 18.2, 2.1, '#e6b84c', 1) +
-        (aged ? L('M16 44 Q32 47 48 44', 1.2, '#e0b960') : '') +
-        [0, 1, 2]
-            .map(idx => (idx < (b.stars || 0) ? P(`M${26 + idx * 6} 55.5 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3Z`, '#ffd23f', 0.8) : ''))
-            .join('');
+        (aged ? F('M28.6 9 L35.4 9 L34.8 12.4 L29.2 12.4Z', '#e0b04a', 0.95) : '') +
+        etoilesBrassin(b.stars, 32, 26.6);
     return svg(inner);
 }
 
@@ -171,6 +165,7 @@ export function ciderSvg(b) {
     const base = id => (b.bases && b.bases[id]) || id;
     const ings = b.ings || [];
     const main = ings.length ? base([...ings].sort((x, y) => y[1] - x[1])[0][0]) : def.item;
+    const others = autres(b, main, base);
     const aged = !!b.aged;
     const body = 'M27 7 L37 7 L38 19 Q48 25 48 35 L48 56 Q48 60 43 60 L21 60 Q16 60 16 56 L16 35 Q16 25 26 19Z';
     const inner =
@@ -180,28 +175,18 @@ export function ciderSvg(b) {
         // Petites bulles pétillantes
         FC(24, 31, 1.3, '#fffdf0', 0.7) +
         FC(38, 29, 1.1, '#fffdf0', 0.65) +
-        FC(32, 26, 0.9, '#fffdf0', 0.6) +
+        FC(35, 23.4, 0.9, '#fffdf0', 0.6) +
         // Collerette dorée sur le goulot
         F('M26.5 11 L37.5 11 L38 19 Q32 21 26 19Z', aged ? '#b88a32' : '#e6bc4a', 0.95) +
-        // Étiquette parchemin arrondie avec filet coloré
-        R(19, 34, 26, 19, 5, '#fffaf0', 1.6) +
-        L('M21 50 L43 50', 1.6, def.color) +
-        sub(main, 24.5, 34.5, 15) +
-        (ings.length > 1
-            ? ings
-                  .slice(1, 3)
-                  .map(([id], idx) => C(22 + idx * 20, 33.5, 3.8, '#fffaf0', 1.1) + sub(base(id), 18.8 + idx * 20, 30.3, 6.4))
-                  .join('')
-            : '') +
-        F('M19 29 L21.5 27 L21.5 55 L19 55Z', '#fff', 0.36) +
+        // Étiquette parchemin, filet de la couleur du cidre
+        etiquetteBrassin(main, others, 20.5, 33, 23, 24, def.color) +
+        F('M17.8 35 L19.4 34 L19.4 55 L17.8 55Z', '#fff', 0.36) +
         P(body, 'none') +
         // Bouchon champenois + muselet doré
         P('M26 7 Q26 1.5 32 1.5 Q38 1.5 38 7Z', '#d6a66a', 1.8) +
         L('M27 5 L37 5 M29 2.5 L29 7 M35 2.5 L35 7', 1.1, aged ? '#8b5a2b' : '#b8861e') +
-        (aged ? L('M16 42 L48 42', 1.2, '#e0b960') : '') +
-        [0, 1, 2]
-            .map(idx => (idx < (b.stars || 0) ? P(`M${26 + idx * 6} 56.5 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3Z`, '#ffd23f', 0.8) : ''))
-            .join('');
+        (aged ? cordonVieilli(32, 18.4, 5.6) : '') +
+        etoilesBrassin(b.stars, 32, 28.4);
     return svg(inner);
 }
 
@@ -218,28 +203,20 @@ export function beerSvg(b) {
     // 1.7 : une variété du labo se dessine avec le produit de son espèce
     const base = id => (b.bases && b.bases[id]) || id;
     const main = b.ings && b.ings.length ? base([...b.ings].sort((x, y) => y[1] - x[1])[0][0]) : 'barley';
-    const body = 'M27 4 L37 4 L37 16 Q46 22 46 30 L46 56 Q46 60 42 60 L22 60 Q18 60 18 56 L18 30 Q18 22 27 16Z';
+    const others = autres(b, main, base);
+    const body = 'M27 6 L37 6 L37 16 Q46 22 46 30 L46 56 Q46 60 42 60 L22 60 Q18 60 18 56 L18 30 Q18 22 27 16Z';
     const aged = !!b.aged;
     const inner =
         SHADOW(32, 61, 15, 2.4) +
         P(body, aged ? '#5a3a20' : '#7a4a1a') +
         F('M19.4 30 Q32 27 44.6 30 L44.6 56 Q44.6 58.6 42 58.6 L22 58.6 Q19.4 58.6 19.4 56Z', c, 0.92) +
-        R(20, 34, 24, 18, 4, '#fffaf0', 1.6) +
-        L('M22 49 L42 49', 1.4, c) +
-        sub(main, 24, 34, 15) +
-        (b.ings && b.ings.length > 1
-            ? b.ings
-                  .slice(1)
-                  .map(([id], k) => C(23 + k * 18, 33, 3.6, '#fffaf0', 1.2) + sub(base(id), 20 + k * 18, 30, 6))
-                  .join('')
-            : '') +
-        F('M20.5 28 L23 26 L23 54 L20.5 54Z', '#fff', 0.4) +
+        etiquetteBrassin(main, others, 21, 33, 22, 24, c) +
+        F('M19.4 31 L20.6 30 L20.6 55 L19.4 55Z', '#fff', 0.4) +
         P(body, 'none') +
-        R(26, 0, 12, 6, 2, aged ? '#8b5a2b' : '#c8453a') +
-        (aged ? L('M18 40 L46 40', 1.2, '#d8b070') : '') +
-        [0, 1, 2]
-            .map(k => (k < (b.stars || 0) ? P(`M${26 + k * 6} 56.5 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3Z`, '#ffd23f', 0.8) : ''))
-            .join('');
+        P('M26 7.6 L26.4 3.4 Q26.6 1.6 28.6 1.6 L35.4 1.6 Q37.4 1.6 37.6 3.4 L38 7.6 Q32 9 26 7.6Z', aged ? '#8b5a2b' : '#c8453a', 1.8) +
+        L('M29 5 L29 7.4 M32 5.2 L32 7.8 M35 5 L35 7.4', 1, 'rgba(58,38,24,.45)') +
+        (aged ? cordonVieilli(32, 15.4, 5) : '') +
+        etoilesBrassin(b.stars, 32, 25.6);
     return svg(inner);
 }
 
@@ -351,7 +328,13 @@ MAP_BG.abbey = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="
     <circle cx="80" cy="55" r="4" fill="#7ab8e8" stroke="#d8ccb0" stroke-width="1.6"/>
     <path d="M80 80 L80 110 M0 70 Q30 64 44 66 M116 56 Q140 52 160 58" stroke="#f2d6a2" stroke-width="5" fill="none" stroke-linecap="round"/>
     <g fill="#e8c060"><rect x="6" y="88" width="30" height="16" rx="3" opacity=".75"/></g>
-    <g fill="#6cc04a"><circle cx="152" cy="34" r="6"/><circle cx="10" cy="40" r="5"/><circle cx="140" cy="76" r="4"/></g>
+    ${[
+        [151, 34, 1.1],
+        [10, 40, 1],
+        [140, 76, 0.85],
+    ]
+        .map(([x, y, s]) => bosquet(x, y, s))
+        .join('')}
 </svg>`;
 
 // ======================= Frère Hugues et Agnès =======================
@@ -363,11 +346,14 @@ Object.assign(people, {
             L('M20 52 Q32 58 44 52', 2.2, '#f2e6c0') + C(44, 55, 2, '#f2e6c0', 1.2) + P('M22 46 Q32 52 42 46 L40 50 Q32 54 24 50Z', '#7a4a2a', 1.6),
         ) +
         face() +
-        P('M17 30 Q16 20 22 18 Q20 24 21 30Z', '#c8c8c0', 1.6) +
-        P('M47 30 Q48 20 42 18 Q44 24 43 30Z', '#c8c8c0', 1.6) +
-        P('M21 19 Q32 12 43 19 Q38 16 32 16 Q26 16 21 19Z', '#c8c8c0', 1.4) +
-        FC(32, 18, 6, SKIN) +
-        HL(30, 18, 2.4, 1.4, 0, 0.5),
+        // la couronne de cheveux, le crâne nu au milieu
+        P(
+            'M16 32.6 C12.6 27 13.4 20.6 18.4 17.6 Q22.6 21.6 32 21.6 Q41.4 21.6 45.6 17.6 C50.6 20.6 51.4 27 48 32.6 Q46 27.4 42 25.6 Q32 27.4 22 25.6 Q18 27.4 16 32.6Z',
+            '#d2d2ca',
+            2,
+        ) +
+        L('M17 27 Q16.4 23.6 18.6 20.8 M47 27 Q47.6 23.6 45.4 20.8 M27.4 25.4 L27.8 23 M36.6 25.4 L36.2 23', 1.1, '#9a9a92') +
+        HL(29.6, 18, 3, 1.2, -8, 0.5),
     // la malteuse : foulard noué, tresse sur l'épaule, tablier et un épi d'orge
     agnes: () =>
         bust('#5a8a4a', R(24, 48, 16, 18, 2, '#f2e6d0', 1.6) + `<g transform="translate(46 44) rotate(20) scale(.45)">${ear(0, 0, 1)}</g>`) +

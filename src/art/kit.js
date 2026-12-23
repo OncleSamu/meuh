@@ -105,6 +105,12 @@ export const badge = id =>
     `<circle cx="51" cy="51" r="8.6" fill="none" stroke="#d8c29e" stroke-width="0.9"/>` +
     sub(id, 42, 42, 18);
 
+// une vraie étiquette de papier collée sur le verre, avec son dessin
+export const etiquette = (id, x, y, w, h, s = Math.min(w, h) - 2) =>
+    R(x, y, w, h, 2.6, '#fffaf0', 1.7) +
+    `<rect x="${x + 1.7}" y="${y + 1.7}" width="${w - 3.4}" height="${h - 3.4}" rx="1.5" fill="none" stroke="#dcc190" stroke-width="0.9"/>` +
+    sub(id, x + (w - s) / 2, y + (h - s) / 2, s);
+
 export const plateB = () =>
     SHADOW(32, 56, 26, 3) +
     E(32, 46, 27, 11, '#fffdf8', 0, 2.1) +
@@ -167,7 +173,7 @@ export const bottle = (liquid, b, glass = '#e6f6ff', cap = '#c8453a') =>
     P('M26 8 L38 8 L38 18 Q47 23 47 33 L47 54 Q47 58 43 58 L21 58 Q17 58 17 54 L17 33 Q17 23 26 18Z', 'none', 2.1) +
     R(24, 3, 16, 7.2, 2.6, cap, 2) +
     HL(28.5, 5.2, 3.6, 1, 0, 0.45) +
-    (b ? badge(b) : '');
+    (b ? etiquette(b, 20.6, 35.4, 22.8, 18.4, 17.4) : '');
 
 export const jar = (fill, lid, b) =>
     SHADOW(32, 58, 16, 3) +
@@ -178,7 +184,7 @@ export const jar = (fill, lid, b) =>
     R(14, 12.5, 36, 9.2, 3.2, lid, 2) +
     L('M18 17 L46 17', 1.1, 'rgba(255,255,255,.45)') +
     HL(23, 15, 6, 1.1, 0, 0.42) +
-    (b ? badge(b) : '');
+    (b ? etiquette(b, 20, 29, 24, 21, 19) : '');
 
 export const bolt = (c, stripe) =>
     SHADOW(32, 56, 26, 3) +
@@ -236,7 +242,7 @@ export const cup = (c, b) =>
     F('M38 32.5 L49.5 32.5 L43.5 55.5 L34 55.5Z', '#d6cbb6', 0.45) +
     L('M17 40 L47 40', 2.2, '#e2412f') +
     L('M18 44 L46 44', 1.1, '#f0a69c') +
-    (b ? badge(b) : '');
+    (b ? sub(b, 24, 38.4, 16.6) : '');
 
 export const wrapped = (x, y, c, rot = 0) =>
     `<g transform="translate(${x} ${y}) rotate(${rot})">` +
@@ -362,7 +368,7 @@ export const dyePot = (c, b) =>
     E(32, 26, 18, 5, c, 0, 2) +
     P('M20 27 Q24 37 28 28 Q31 41 36 28 Q40 35 44 27', c, 1.6) +
     HL(24, 25, 4.5, 1.1, 0, 0.4) +
-    (b ? badge(b) : '');
+    (b ? etiquette(b, 21.5, 40, 21, 14.6, 14) : '');
 
 export const candleShape = (c, extra = '') =>
     SHADOW(32, 59, 14, 3) +
@@ -446,4 +452,4 @@ export const perfume = (liquid, cap, b) =>
     R(27, 18, 10, 9, 2, '#e6d8b4', 1.8) +
     C(32, 12, 7.2, cap, 2) +
     HL(29.2, 9.8, 2.2, 1.5, -28, 0.68) +
-    (b ? badge(b) : '');
+    (b ? etiquette(b, 21, 34.6, 22, 18, 17) : '');

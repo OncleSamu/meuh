@@ -3,7 +3,7 @@ import { DEFIS } from '../../data/defis.js';
 // les blasons des six rangs, le socle des monuments et la grande statue dorée de Meuh.
 import { BLD, KINDS, C, E, FC, HL, L, P, R, SHADOW, ui, goldCowArt } from '../kit.js';
 import { house2 } from '../buildings2.js';
-import { MAP_BG } from '../maps.js';
+import { MAP_BG, bosquet } from '../maps.js';
 
 const STONE = '#e8dcc0';
 const SLATE = '#4a5a78';
@@ -237,8 +237,6 @@ const ring = Array.from({ length: Object.keys(DEFIS).length }, (_, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / Object.keys(DEFIS).length;
     return [80 + Math.cos(a) * 52, 64 + Math.sin(a) * 30];
 });
-const hedge = (x, y) =>
-    `<ellipse cx="${x}" cy="${y + 1.2}" rx="3.4" ry="2" fill="#2f7a3a" opacity=".35"/><ellipse cx="${x}" cy="${y}" rx="3.4" ry="2.2" fill="#3f9a3f"/>`;
 MAP_BG.legendes = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
     <rect width="160" height="110" fill="#cfeaf8"/>
     <path d="M0 18 Q40 10 80 16 Q120 22 160 12 L160 30 L0 30Z" fill="#a9cf8a"/>
@@ -261,7 +259,7 @@ MAP_BG.legendes = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRati
         [6, 70],
         [154, 72],
     ]
-        .map(([x, y]) => hedge(x, y))
+        .map(([x, y]) => bosquet(x, y))
         .join('')}
     <g fill="#e8364b"><circle cx="66" cy="58" r="1.1"/><circle cx="94" cy="70" r="1.1"/><circle cx="74" cy="72" r="1.1"/></g>
     <g fill="#ffd23f"><circle cx="70" cy="56" r="1.1"/><circle cx="90" cy="58" r="1.1"/><circle cx="86" cy="72" r="1.1"/></g>

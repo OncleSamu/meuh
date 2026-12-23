@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.252",
+  "title": "Une deuxième revue des dessins",
+  "date": "23 décembre 2026",
+  "items": [
+   "Produits, récoltes et plats : près de 80 dessins repris pour mieux se distinguer de leurs voisins, avec de vraies étiquettes sur les pots et les bouteilles.",
+   "Icônes, plantes, habitants, ateliers et cartes de la vallée retouchés, et un avion-cargo tout neuf.",
+   "Brasserie : tous les ingrédients tiennent sur l’étiquette, les étoiles sont sur l’épaule de la bouteille et un cordon doré signale les bouteilles vieillies.",
+   "Calissons redessinés, étoiles et médailles accrochées aux pots de l’épicerie, décors posés sur les tartes en coupe.",
+   "Basse-cour : le plumage frisé couvre l’aile de belles plumes enroulées, chez les adultes comme chez les petits."
+  ]
+ },
+ {
   "v": "1.251",
   "title": "Une forêt redessinée",
   "date": "23 décembre 2026",

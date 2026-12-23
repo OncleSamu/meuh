@@ -191,13 +191,19 @@ export function epicerieSvg(c) {
     const col = dry ? base.col || '#c88438' : blend(base.col || '#c88438', cols);
     const ids = own.length ? own : [base.item].filter(Boolean);
     const fill = dry && own.length ? layers(v, col, cols) : '';
-    const badge = c && c.cuvee ? C(49, 15, 5.5, '#f2c14e', 1.4) + C(49, 15, 2, '#fff8d6', 0) : '';
-    const stars =
-        c && c.stars
-            ? [0, 1, 2]
-                  .map(k => (k < c.stars ? P(`M${26 + k * 6} 55 l1 2 2.2 .3 -1.6 1.5 .4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3Z`, '#ffd23f', 0.8) : ''))
-                  .join('')
+    // la médaille des cuvées, accrochée à l'épaule du contenant
+    const badge =
+        c && c.cuvee
+            ? P('M42.6 24 L41 32 L44.4 30 L47 32.4 L48.4 24Z', '#c8453a', 1.3) + C(45.5, 23.5, 5, '#f2c14e', 1.6) + C(45.5, 23.5, 2.1, '#fff8d6', 0)
             : '';
+    // les étoiles sur un petit cartouche posé au pied, à la même place quel que soit le contenant
+    const n = Math.min(3, (c && c.stars) || 0);
+    const stars = n
+        ? R(32 - n * 3.5 - 2, 51.4, n * 7 + 4, 8.2, 2.6, '#8a4b2a', 1.5) +
+          Array.from({ length: n }, (_, k) =>
+              P(`M${32 + (k - (n - 1) / 2) * 7} 52.7 l.95 1.8 2 .3 -1.45 1.4 .35 2 -1.85 -.95 -1.85 .95 .35 -2 -1.45 -1.4 2 -.3Z`, '#ffd23f', 0.6),
+          ).join('')
+        : '';
     return svg(VESSELS[v](col, cols[0] || col, !!(c && (c.classic || c.cuvee)), ids, fill) + badge + stars, '0 0 64 64', 'epicerie-spr');
 }
 

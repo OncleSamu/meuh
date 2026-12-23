@@ -4,22 +4,7 @@ import { C, E, F, FC, FE, HL, L, P, SHADOW } from '../kit.js';
 import { M, N, bete, cheek, eyes, feet, plumeBack, plumeFront } from './outils.js';
 import { chickP } from './ferme.js';
 
-// les boucles du plumage frisé pour un corps d'oiseau courant
-const CURLS = [
-    [14, 48, -70],
-    [18, 58, -100],
-    [25, 38, -20],
-    [34, 38, 0],
-    [59, 50, 80],
-    [54, 59, 110],
-];
-const SWIRLS = [
-    [49, 53],
-    [41, 60],
-    [28, 47],
-    [34, 54],
-];
-export const plume = (c, d, a, head, neck, tail) => ({ c, d, a, head, neck, tail, curls: CURLS, swirls: SWIRLS });
+export const plume = (c, d, a, head, neck, tail) => ({ c, d, a, head, neck, tail, wing: [32, 50] });
 export const beak = (x, y, c, s = 1) => N(`<g transform="translate(${x} ${y}) scale(${s})">${P('M0 -3.4 L9.4 0.6 Q5 4 -0.4 3.4Z', c, 2 / s)}</g>`);
 
 // un oisillon rond et duveteux ; k : ses couleurs, son bec, ses marques
@@ -296,6 +281,7 @@ bete('pheasant', [pheasant, pheChick]);
 const PEA = '#2f62c4',
     PEAD = '#1f3f8c';
 const PEAP = plume('#4a86dc', '#123064', '#35b39a', [55, 13, -4, 0.82], [54, 41, 4, 0.8, 7.6], [30, 50, -20, 1]);
+PEAP.wing = [39, 51, 0.92];
 const train = (x, y, len, w, angles) =>
     angles
         .map(
@@ -376,20 +362,8 @@ bete('peacock', [peacock, peachick]);
 const OST = '#343640',
     OSTN = '#f0b3ac',
     OSTD = '#d78f8a';
-const OSTP = { ...plume('#fdf9f0', '#cfc3ae', '#4b4e5c', [54, 8, 0, 0.55], [47, 35, 24, 0.72, 7], [20, 42, -44, 0.86]) };
-OSTP.curls = [
-    [11, 40, -70],
-    [15, 50, -100],
-    [22, 30, -20],
-    [32, 28, 0],
-    [49, 48, 100],
-];
-OSTP.swirls = [
-    [23, 35],
-    [31, 33],
-    [42, 43],
-    [36, 50],
-];
+const OSTP = { ...plume('#fdf9f0', '#cfc3ae', '#4b4e5c', [54, 8, 0, 0.55], [53.4, 31, 4, 0.72, 8.4], [20, 42, -44, 0.86]) };
+OSTP.wing = [29, 44];
 const ostLeg = (x, f, c) => {
     const d = `M${x} 52 L${x + 1.4} 61 L${f} 70`;
     const toes = `M${f - 1.6} 71 L${f + 6.4} 71`;
@@ -420,17 +394,7 @@ const ostrich = o =>
 const OSTC = '#c9a26c',
     OSTCD = '#6e4c2c';
 const OSTCP = { ...chickP(OSTC, OSTCD), head: [50, 10, -4, 0.72], neck: [47, 38, 10, 0.72, 8], tail: [18, 52, -44, 0.72] };
-OSTCP.curls = [
-    [14, 50, -70],
-    [18, 59, -110],
-    [25, 42, -10],
-    [51, 56, 90],
-];
-OSTCP.swirls = [
-    [24, 50],
-    [40, 55],
-    [32, 57],
-];
+OSTCP.wing = [28, 53, 0.74];
 const ostChick = o =>
     SHADOW(36, 73, 18, 3) +
     ostLeg(26, 26, OSTD) +

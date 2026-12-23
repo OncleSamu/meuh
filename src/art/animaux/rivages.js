@@ -193,19 +193,7 @@ const FLA = '#f79cb0',
     FLAD = '#dd6f8a',
     FLAL = '#ffd0d9';
 const FLAP = plume(FLA, FLAD, FLAL, [57, 8.6, 4, 0.58], [52.6, 40, 10, 0.66, 7], [19, 44, -44, 0.84]);
-FLAP.curls = [
-    [13, 43, -70],
-    [18, 52, -100],
-    [25, 33, -20],
-    [35, 33, 0],
-    [51, 50, 100],
-];
-FLAP.swirls = [
-    [24, 40],
-    [32, 38],
-    [43, 46],
-    [38, 52],
-];
+FLAP.wing = [30, 44, 0.95];
 const stilt = (d, c) => N(L(d, 5) + L(d, 2.2, c));
 const flamingo = o =>
     SHADOW(38, 73, 16, 3) +
@@ -233,17 +221,7 @@ const flamingo = o =>
 const GRI = '#d9d3d6',
     GRID = '#a79da3';
 const GRIP = { ...chickP(GRI, GRID), a: '#f3d3da', head: [49, 12, 0, 0.72], neck: [46.6, 39, 6, 0.8, 8.4], tail: [19, 53, -46, 0.72] };
-GRIP.curls = [
-    [15, 51, -70],
-    [19, 59, -110],
-    [26, 43, -10],
-    [51, 56, 90],
-];
-GRIP.swirls = [
-    [25, 51],
-    [41, 55],
-    [33, 57],
-];
+GRIP.wing = [29, 53, 0.74];
 const flamChick = o =>
     SHADOW(36, 73, 17, 3) +
     stilt('M29 58 L29 71 M26 71.4 L34 71.4', '#b58f9a') +
