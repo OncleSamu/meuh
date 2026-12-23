@@ -15,7 +15,6 @@ ramener(items, {
     rye: [2.2, 5, 0.93],
     squidSalad: [5.2, 0.2, 0.99],
     islandCoffee: [1.6, 4.2, 0.95],
-    treeBirch: [1, 2.2, 0.97],
     genepiLiqueur: [0, 1.8, 1],
 });
 ramener(ui, {
