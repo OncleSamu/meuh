@@ -112,3 +112,4 @@ export * from './jour.js';
 export * from './jourgen.js';
 export * from './jourplay.js';
 export * from './jourcomp.js';
+export * from './enclos.js';

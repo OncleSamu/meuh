@@ -1,0 +1,222 @@
+/* 1.257 : Les Enclos. Le pré est carré, --n compte ses cases par côté. */
+.pen-rule {
+    display: block;
+    padding: 8px 12px;
+}
+.pen-rule p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.pen-rule p b {
+    color: var(--ink);
+}
+.pen-who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 7px;
+    margin: 6px 0;
+}
+.pen-who > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 8px 1px 4px;
+    font-weight: 900;
+    background: var(--paper-l);
+    border: 2px solid var(--line);
+    border-radius: 99px;
+}
+.pen-who .ico {
+    width: 27px;
+    height: 27px;
+}
+.pen-sm {
+    position: relative;
+    width: 21px;
+    height: 21px;
+    margin-left: 3px;
+}
+.pen-sm svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.pen-sm.no::after {
+    content: '';
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: 45%;
+    height: 3px;
+    background: var(--red);
+    border-radius: 3px;
+    transform: rotate(-40deg);
+}
+.pen-board {
+    position: relative;
+    width: min(100%, max(290px, calc(100vh - 400px)));
+    aspect-ratio: 1;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #6fb84a;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--wood-d);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: crosshair;
+}
+.pen-board.won {
+    touch-action: auto;
+    cursor: default;
+}
+.pen-board * {
+    pointer-events: none;
+}
+.pen-in {
+    position: absolute;
+    inset: 8px;
+}
+.pen-lay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.pen-it {
+    position: absolute;
+    width: calc(100% / var(--n));
+    height: calc(100% / var(--n));
+    padding: calc(100% / var(--n) * 0.11);
+}
+.pen-it svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.pen-it i {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.pen-it b {
+    position: absolute;
+    right: 7%;
+    bottom: 7%;
+    min-width: 1.45em;
+    padding: 0 0.25em;
+    text-align: center;
+    font: 900 clamp(0.7rem, calc(5.2rem / var(--n)), 1rem) / 1.4 var(--display);
+    color: var(--ink);
+    background: var(--paper-l);
+    border: 2px solid var(--line);
+    border-radius: 99px;
+}
+.pen-it.home b {
+    color: #3a2618;
+    background: var(--leaf-l);
+}
+#penghost {
+    position: absolute;
+    z-index: 5;
+    background: rgba(255, 247, 224, 0.5);
+    border: 3.5px dashed var(--line);
+    border-radius: 10px;
+}
+#penghost[hidden] {
+    display: none;
+}
+#penghost.ok {
+    background: rgba(255, 226, 120, 0.6);
+    border-style: solid;
+}
+#penghost b {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    padding: 2px 10px;
+    white-space: nowrap;
+    font: 900 0.86rem var(--display);
+    background: var(--paper-l);
+    border: 2px solid var(--line);
+    border-radius: 99px;
+    transform: translate(-50%, -100%);
+}
+#penghost.low b {
+    top: 4px;
+    transform: translate(-50%, 0);
+}
+.pen-board.won .beast i {
+    animation: pen-hop 0.7s ease-in-out 3 both;
+}
+html.calm .pen-board.won .beast i {
+    animation: none;
+}
+@keyframes pen-hop {
+    40% {
+        transform: translateY(-16%);
+    }
+    70% {
+        transform: none;
+    }
+}
+.pen-say {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin: 2px 0 8px;
+    padding: 6px 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.92rem;
+    background: var(--paper-l);
+    border: 2.5px solid var(--line);
+    border-radius: 13px;
+}
+.pen-say.bad {
+    background: #ffd9cf;
+}
+.pen-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.pen-gain {
+    white-space: nowrap;
+    font-weight: 900;
+    color: var(--ink);
+}
+.pen-gain + .pen-gain {
+    margin-left: 8px;
+}
+.pen-gain .ico,
+.pen-gain img {
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.25em;
+}
+.card.pen-win {
+    display: block;
+    text-align: center;
+}
+.pen-win > b {
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+.pen-win p {
+    margin: 4px 0 8px;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+/* le chiffre reste foncé sur sa pastille verte, en sombre aussi */
+html.dark .pen-it.home b {
+    color: #2a1f17;
+}

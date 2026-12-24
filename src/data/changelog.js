@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.257",
+  "title": "Les Enclos",
+  "date": "24 décembre 2026",
+  "items": [
+   "Menu, Collections : un nouveau jeu calme, sans chronomètre. Glissez le doigt pour partager le pré en enclos, avec une seule bête dans chacun et le bon nombre de cases.",
+   "Le canard veut une mare, et la chèvre ne doit pas avoir de salades.",
+   "Trois grilles par jour dès le niveau 5, la petite, la moyenne et la grande, les mêmes pour tout le monde. Chacune se résout par la logique, sans deviner.",
+   "Les grilles du jour rapportent des pièces et de l’expérience. Un indice aide si vous êtes bloqué, contre un quart de la récompense. Ensuite, vous pouvez en jouer d’autres pour le plaisir."
+  ]
+ },
+ {
   "v": "1.256",
   "title": "Le chien reprend sa sieste",
   "date": "24 décembre 2026",
