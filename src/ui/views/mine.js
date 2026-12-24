@@ -9,28 +9,28 @@ import { btn, bar, section, costRow, hint } from '../kit.js';
 import { ui } from '../app.js';
 import { defineSheet } from '../sheets.js';
 
-function cellArt(c, nextFloor) {
+// 1.254 : chaque strate a sa roche, ses minerais et sa géode (src/art/retouches/mine-profonde.js)
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function cellArt(c, nextFloor, stratum) {
     if (c.cleared) {
         if (c.stairs) return `<span class="mn-art">${art('ui', 'mineStairs')}</span><b class="mn-stairs-lbl">↓ Ét. ${nextFloor}</b>`;
         return '';
     }
+    const here = cap(stratum);
     if (c.kind === 'chest') return `<span class="mn-art">${art('ui', 'mineChest')}</span>`;
     if (c.kind === 'relic') return `<span class="mn-art">${art('ui', 'mineRelicRock')}</span>`;
-    if (c.kind === 'geode') return `<span class="mn-art">${art('ui', 'mineGeodeRock')}</span>`;
-    if (c.kind === 'vein') return `<span class="mn-art">${art('item', 'rockVein')}</span>`;
-    if (c.kind === 'ore' && c.ore && c.ore !== 'stone') {
-        const key = 'rock' + c.ore.replace('Ore', '').replace(/^./, x => x.toUpperCase());
-        return `<span class="mn-art">${art('item', key)}</span>`;
-    }
-    return `<span class="mn-art">${art('ui', 'rock')}</span>`;
+    if (c.kind === 'geode') return `<span class="mn-art">${art('ui', 'mineGeode' + here)}</span>`;
+    if (c.kind === 'vein') return `<span class="mn-art">${art('ui', 'mineVein' + here)}</span>`;
+    if (c.kind === 'ore' && c.ore && c.ore !== 'stone') return `<span class="mn-art">${art('ui', `mineOre${cap(c.ore.replace('Ore', ''))}${here}`)}</span>`;
+    return `<span class="mn-art">${art('ui', 'mineRock' + here)}</span>`;
 }
 
-function cellHtml(c, k, nextFloor) {
+function cellHtml(c, k, nextFloor, stratum) {
     const cls = `mn-cell ${c.kind}${c.cleared ? ' cleared' : ''}${c.stairs && c.cleared ? ' stairs' : ''}${c.hinted && !c.cleared ? ' hinted' : ''}`;
     const hp = !c.cleared && c.hp < c.maxHp ? `<span class="mn-hp"><b style="width:${(c.hp / c.maxHp) * 100}%"></b></span>` : '';
     const hintDot = c.hinted && !c.cleared ? `<span class="mn-hint-dot">${c.stairs ? '↓' : '★'}</span>` : '';
     const act = ui.sel.mineBomb && !c.cleared ? 'mineBombAt' : 'mineDig';
-    return `<button class="${cls}" data-act="${act}" data-k="${k}" data-anchor="mndig:${k}" ${c.cleared && !c.stairs ? 'disabled' : ''}>${cellArt(c, nextFloor)}${hp}${hintDot}</button>`;
+    return `<button class="${cls}" data-act="${act}" data-k="${k}" data-anchor="mndig:${k}" ${c.cleared && !c.stairs ? 'disabled' : ''}>${cellArt(c, nextFloor, stratum)}${hp}${hintDot}</button>`;
 }
 
 export function renderMineDeep(el) {
@@ -104,7 +104,7 @@ export function renderMineDeep(el) {
         ['head', headCard],
         ['tools', toolsBar],
         ['hgrid', section(`Sous-sol · Étage ${D.floor}`, `<small class="o-count small">${D.grid.filter(c => c.cleared).length} / ${MINE_DEEP.cells} dégagées</small>`)],
-        ['grid', `<div class="mn-grid ${sDef.theme}${ui.sel.mineBomb ? ' bomb-mode' : ''}">${D.grid.map((c, k) => cellHtml(c, k, nextFloor)).join('')}</div>`],
+        ['grid', `<div class="mn-grid ${sDef.theme}${ui.sel.mineBomb ? ' bomb-mode' : ''}">${D.grid.map((c, k) => cellHtml(c, k, nextFloor, sDef.id)).join('')}</div>`],
         ['hint', hint('Creusez pour trouver l’escalier caché vers l’étage suivant, les géodes et les fossiles du Musée. Votre niveau de pioche accélère aussi la fouille !')],
         ['elev', elevHtml],
         ['strata', strataInfo],
