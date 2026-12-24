@@ -94,6 +94,8 @@ export * from './perfume.js';
 export * from './candles.js';
 export * from './lantern.js';
 export * from './giants.js';
+export * from './berger.js';
+export * from './bergersim.js';
 export * from './confiserie.js';
 export * from './epicerie.js';
 export * from './fromagerie.js';

@@ -1,5 +1,6 @@
 // Le joueur : argent, expérience et niveaux, équipement, compétences, succès et cadeau du jour.
 import { JOUR } from '../data/jour.js';
+import { BERGER } from '../data/berger.js';
 import { GIANT, GIANT_SIZES, GIANT_SPECIES } from '../data/giants.js';
 import { state, lvOk } from '../core/state.js';
 import { today, now } from '../core/clock.js';
@@ -514,6 +515,7 @@ export function unlocksAt(lvl) {
         bigGo('machines/confiserie', ['ui', 'confiserie'], 'Grande étape : l’Atelier Confiserie (chocolats, caramels aux miels de fleurs, berlingots et 3 mini-jeux inédits), Atelier › Créations');
     if (lvl === PERFUME_LVL)
         bigGo('machines/perfume', ['ui', 'senteurs'], 'Grande étape : les Senteurs (vos parfums en flacon, vos bougies et la lanterne du champ), Atelier › Créations');
+    if (lvl === BERGER.lvl) addGo('animals/pasture', ['ui', 'berger'], 'Sortir le troupeau avec le chien de ferme (Animaux › Prés)');
     if (lvl === GIANT.lvl) bigGo('farm/field', ['ui', 'giant'], 'Grande étape : le Géant, un légume gardé des semaines au champ, à soigner et à peser (Ferme › Champ)');
     if (lvl === JOUR.lvl) bigGo('sheet:jour', ['ui', 'jour'], 'Grande étape : la ferme d’un jour, une petite partie à part avec un but, un temps et des règles tirées au sort (Menu)');
     const size = GIANT_SIZES.find(z => z.lvl === lvl && z.lvl > GIANT.lvl);

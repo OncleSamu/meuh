@@ -27,6 +27,7 @@ export const ACHIEVEMENTS = [
     { id: 'eventsDone', name: 'Esprit de fête', desc: 'Remporter {n} trophée{s} de fête', icon: ['ui', 'trophy'], tiers: [1, 4, 12] },
     { id: 'contracts', name: 'Habitué des concours', desc: 'Ouvrir {n} coffre{s} du concours de la semaine', icon: ['ui', 'chest'], tiers: [1, 5, 20] },
     { id: 'dogFinds', name: 'Bon chien', desc: 'Recevoir {n} trouvailles du chien', icon: ['ui', 'dog'], tiers: [5, 40, 200] },
+    { id: 'herded', name: 'Chien de berger', desc: 'Ramener {n} bêtes d’une sortie du troupeau', icon: ['ui', 'berger'], tiers: [10, 80, 400] },
     { id: 'honey', name: 'Apiculteur', desc: 'Récolter {n} pots de miel', icon: ['item', 'honey'], tiers: [10, 80, 500] },
     { id: 'pets', name: 'Câlins à volonté', desc: 'Faire {n} câlins à vos animaux', icon: ['ui', 'heart'], tiers: [10, 60, 300] },
     { id: 'fish', name: 'Pêcheur', desc: 'Pêcher {n} poissons', icon: ['item', 'trout'], tiers: [10, 100, 500] },

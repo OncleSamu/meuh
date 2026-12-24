@@ -3,6 +3,7 @@
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
 import { JOUR } from './jour.js';
+import { BERGER, BELLS, LIEUX, TEMPERS } from './berger.js';
 import { BLENDS } from './branches.js';
 import { RENOM } from '../systems/renom.js';
 import { CHAMPI_LVL } from './champi.js';
@@ -1095,6 +1096,56 @@ export const GUIDE_PAGES = [
         ],
         tips: ['Allumez les naissances dans un pré où vivent vos meilleures bêtes, et vendez à la foire celles qui ne servent pas à l’élevage.'],
         see: ['pastures', 'labanimals', 'nmarket'],
+    },
+    {
+        id: 'berger',
+        cat: 'animals',
+        name: 'Sortir le troupeau',
+        icon: ['ui', 'berger'],
+        lvl: BERGER.lvl,
+        go: 'animals/pasture',
+        intro: 'Menez vos bêtes au doigt avec votre chien, d’un enclos à l’autre, jusqu’à la fête du village.',
+        facts: [
+            { icon: ['ui', 'dog'], v: 'Un chien', l: 'Adopté au marché' },
+            { icon: ['animal', 'sheep'], v: `${BERGER.min} à ${BERGER.max + BERGER.more.length} bêtes`, l: 'Adultes, au pré' },
+            { icon: ['ui', 'mountain'], v: `${BERGER.stages} étapes`, l: `${Object.keys(LIEUX).length} lieux` },
+            { icon: ['ui', 'coin'], v: `${BERGER.perDay} par jour`, l: 'Bien payées' },
+        ],
+        secs: [
+            {
+                h: 'Mener le troupeau',
+                b: [
+                    'Posez le doigt dans l’herbe : le chien y court. Les bêtes s’écartent de lui, alors passez derrière elles pour les pousser vers l’enclos, en haut.',
+                    'Levez le doigt : il se couche, elles se calment et broutent.',
+                    'Aboyer pousse d’un coup tout ce qui est autour. Pratique devant une bête qui mange, risqué sous le nez d’une poule.',
+                    'Foncer dans le tas affole les bêtes. Un troupeau inquiet voit le chien de plus loin et devient difficile à tenir.',
+                ],
+            },
+            {
+                h: 'Les caractères',
+                b: Object.values(TEMPERS).map(t => `${t.name} : ${t.hint} (${t.pts} points par bête et par étape).`).concat('Un troupeau mêlé vaut 10 % de plus par caractère différent.'),
+            },
+            {
+                h: 'La route',
+                b: [
+                    'À chaque halte, deux chemins : la carte montre le vrai terrain. Un lieu difficile rapporte plus de points.',
+                    `Souffler rend ${BERGER.rest.calm} % de calme, mais l’étape suivante aura ${BERGER.rest.secs} secondes de moins.`,
+                    'Quand le temps est écoulé, les retardataires rentrent seuls à la ferme. Aucune bête ne se perd.',
+                    'Les baluchons rouges se ramassent en passant dessus avec le chien.',
+                ],
+            },
+            {
+                h: 'Le retour',
+                b: [
+                    'Les bêtes arrivées au bout produisent 10 % plus vite pendant 4 heures.',
+                    `Leur cloche : de fer à la première sortie, de cuivre à la ${BELLS[1].n}e, d’or à la ${BELLS[2].n}e.`,
+                    'Le chien gagne des rangs. Chaque rang donne une leçon (Foulée, Voix, Doigté, Flair), et certains une bête de plus à mener.',
+                    `Les ${BERGER.perDay} premières sorties de la journée sont bien payées ; les suivantes rapportent un cinquième.`,
+                ],
+            },
+        ],
+        tips: ['Pour une première sortie, prenez surtout des moutons : ils se suivent. Gardez les poules et les chèvres pour quand le chien aura du métier.'],
+        see: ['pastures', 'animals', 'transhumance'],
     },
     {
         id: 'transhumance',

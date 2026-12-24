@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.255",
+  "title": "Sortir le troupeau",
+  "date": "24 décembre 2026",
+  "items": [
+   "Animaux, Prés : votre chien devient chien de berger. Choisissez vos bêtes, posez le doigt dans l’herbe : il y court, et elles s’écartent de lui. À vous de les mener d’un enclos à l’autre.",
+   "Trois étapes par sortie, et deux chemins au choix à chaque halte, dès le niveau 7. Onze lieux à découvrir, du pré aux meules au col enneigé, sans oublier le renard.",
+   "Chaque espèce a son caractère : les moutons se suivent, les poules zigzaguent, les canards nagent, et les chèvres ne quittent pas une salade des yeux.",
+   "Entre deux étapes, soufflez pour calmer tout le monde, ou filez pour garder du temps. Les retardataires rentrent seuls à la ferme : on ne perd jamais une bête.",
+   "Au retour, le village sort les fleurs. Les bêtes gagnent leur cloche et produisent mieux pendant quatre heures, et le chien apprend quatre leçons."
+  ]
+ },
+ {
   "v": "1.254",
   "title": "Au fond de la mine",
   "date": "24 décembre 2026",
