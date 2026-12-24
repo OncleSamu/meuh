@@ -2726,7 +2726,7 @@ export const GUIDE_PAGES = [
         name: 'Les casse-tête du jour',
         icon: ['ui', 'whitefence'],
         lvl: PUZZLES.enclos.lvl,
-        go: 'sheet:enclos',
+        go: 'sheet:puzzles',
         intro: 'Trois jeux calmes, sans chronomètre : Les Enclos, Les Ruches et La Tournée.',
         facts: [
             { icon: ['ui', 'clock'], v: '3 grilles par jour', l: 'Dans chaque jeu' },
@@ -2736,7 +2736,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Les Enclos',
                 b: [
-                    `Accès : Menu › Collections, dès le niveau ${PUZZLES.enclos.lvl}.`,
+                    `Accès : Menu › Casse-tête, dès le niveau ${PUZZLES.enclos.lvl}.`,
                     'Glissez le doigt d’un coin à l’autre pour poser un enclos. Touchez un enclos pour l’enlever.',
                     'Tout le pré doit être clôturé, en rectangles, avec une seule bête dans chacun.',
                     `Chaque bête veut son nombre de cases : ${Object.values(PEN_BEASTS)
@@ -2748,7 +2748,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Les Ruches',
                 b: [
-                    `Accès : Menu › Collections, dès le niveau ${PUZZLES.ruches.lvl}.`,
+                    `Accès : Menu › Casse-tête, dès le niveau ${PUZZLES.ruches.lvl}.`,
                     'Une ruche par rangée, par colonne et par parcelle de fleurs. Deux ruches ne se touchent jamais, même en diagonale.',
                     'Touchez une case pour l’écarter, une deuxième fois pour y poser une ruche, une troisième pour la vider. Glissez le doigt pour écarter plusieurs cases.',
                 ],
@@ -2756,7 +2756,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'La Tournée',
                 b: [
-                    `Accès : Menu › Collections, dès le niveau ${PUZZLES.tournee.lvl}.`,
+                    `Accès : Menu › Casse-tête, dès le niveau ${PUZZLES.tournee.lvl}.`,
                     'Menez le camion au doigt depuis la maison 1. Il passe par toutes les cases, une seule fois, et s’arrête aux maisons dans l’ordre.',
                     'Il ne traverse pas les haies. Revenez en arrière, ou touchez la route, pour effacer.',
                 ],
