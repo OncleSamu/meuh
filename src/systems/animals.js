@@ -5,6 +5,7 @@ import { viewShown } from '../core/view.js';
 import { emit, toast, sfx, buzz, burst, float, fly, squish } from '../core/bus.js';
 import { ANIMALS, GROW, NAMES, MAX_STACK, MAX_FOOD, EXTRA_DROP } from '../data/animals.js';
 import { ITEMS } from '../data/items.js';
+import { BERGER } from '../data/berger.js';
 import { BALANCE } from '../data/progress.js';
 import { rank, speedMult, rollYield, addXp, earn } from './player.js';
 import { starAnimalMult } from './surprises.js';
@@ -58,6 +59,7 @@ export const animalMult = a =>
     kidFx('animals') * // 1.124 : un enfant de la famille aide aux bêtes
     scentMult('boreal') * // 1.236 : la bougie de la lanterne
     comiceAnimalMult(a) * // 1.179 : bête primée, aura de championne, Palmarès et Foin d'or
+    (a && a.walk && a.walk > now() ? BERGER.walk : 1) * // 1.255 : rentrée d’une sortie avec le chien
     showHorseAnimalMult(a); // 1.180 : cheval titré et Palmarès hippique
 export const animalTime = a => ANIMALS[a.type].time / (speedMult() * animalMult(a) * masterySpeed(ANIMALS[a.type].prodId));
 export const growLeft = a => Math.max(0, (GROW[a.type] - (a.age || 0)) / (rank('nursery') ? 2 : 1) / speedMult());

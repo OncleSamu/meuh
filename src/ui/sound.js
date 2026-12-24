@@ -305,6 +305,12 @@ export const SoundEngine = (() => {
                 tone(520, t, 0.07, { type: 'square', vol: 0.05, glide: 300 });
                 tone(560, t + 0.13, 0.08, { type: 'square', vol: 0.05, glide: 320 });
                 break;
+            case 'cowbell':
+                // 1.255 : deux cloches de troupeau, au loin
+                tone(1180, t, 0.5, { vol: 0.035 });
+                tone(1770, t, 0.32, { vol: 0.018 });
+                tone(990, t + 0.21, 0.5, { vol: 0.028 });
+                break;
             case 'caw':
                 tone(900, t, 0.16, { type: 'sawtooth', vol: 0.05, glide: 500 });
                 tone(850, t + 0.2, 0.18, { type: 'sawtooth', vol: 0.05, glide: 450 });

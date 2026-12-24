@@ -118,6 +118,7 @@ export function newState() {
             eventsDone: 0,
             contracts: 0,
             dogFinds: 0,
+            herded: 0, // 1.255 : bêtes ramenées avec le chien de berger
             honey: 0,
             pets: 0,
             fish: 0,
