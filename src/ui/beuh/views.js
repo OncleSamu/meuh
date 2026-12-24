@@ -2,7 +2,7 @@
 import { state } from '../../core/state.js';
 import { fmt, formatDuration, pct } from '../../core/format.js';
 import * as B from '../../systems/beuh.js';
-import { BEUH, STRAINS, EFFECTS, INGREDIENTS, CLIENTS, FACADES, WASH_CUT, UPS, CREW, beuhSafe } from '../../data/beuh.js';
+import { BEUH, STRAINS, DRUGS, BASES, ZONES, RIVAL, EFFECTS, INGREDIENTS, CLIENTS, FACADES, WASH_CUT, UPS, CREW, beuhSafe } from '../../data/beuh.js';
 import { esc } from '../dom.js';
 import { ico, artImg } from '../icons.js';
 import { btn, card, chip, bar, section, empty } from '../kit.js';
@@ -127,6 +127,60 @@ const viewSechoir = () => {
         ['up', upCard('claies')],
     ];
 };
+// une caisse se commande, se trie toute seule, puis se range à la planque
+const viewCaisses = () => {
+    const S = b(),
+        n = B.crateSlots(),
+        done = B.cratesDone(),
+        free = S.crates.length < n;
+    const slots = Array.from({ length: n }, (_, i) => {
+        const c = S.crates[i];
+        if (!c) return '<div class="bh-slotrow vide">Table libre</div>';
+        const d = DRUGS[c.id];
+        return `<div class="card"><div class="card-ico">${ico(d.icon)}</div><div class="card-main"><div class="card-title">${d.name} <small>×${c.n}</small></div>${c.left > 0 ? `${jauge('crate', i, 1 - c.left / d.time)}<div class="card-sub">${left('crate', i, c.left)}</div>` : '<div class="card-sub">Triée, bonne à ranger</div>'}</div></div>`;
+    });
+    const row = d => {
+        if (S.rep < d.rep) return card({ icon: ['ui', 'lock'], title: d.name, sub: `S’ouvre à la réputation ${d.rep}`, locked: true });
+        const c = B.crateCost(d.id);
+        return card({
+            icon: d.icon,
+            title: d.name,
+            sub: `${d.n} pochons à ${fmt(d.price)}, triés en ${formatDuration(d.time)}.${d.heat >= 1.3 ? ` Une livraison se remarque ${d.heat >= 2 ? 'deux fois' : 'bien'} plus.` : ''}`,
+            side: btn(fmt(c), {
+                act: 'bhCrate',
+                data: { id: d.id },
+                icon: CASH,
+                size: 'sm',
+                kind: free && S.cash >= c ? 'green' : '',
+                disabled: !free || S.cash < c,
+                title: `Commander une caisse ${d.of}`,
+            }),
+        });
+    };
+    const next = Object.values(DRUGS).find(d => S.rep < d.rep);
+    return [
+        [
+            'top',
+            `<div class="view-top end"><div class="actions">${btn(`Ranger${done ? ` (${done})` : ''}`, { act: 'bhCrateGet', size: 'sm', kind: 'gold', disabled: !done })}</div></div>`,
+        ],
+        ['goal', goalLine()],
+        ['slots', `<div class="list">${slots.join('')}</div>`],
+        [
+            'shop',
+            `${section('Commander une caisse')}<div class="list">${Object.values(DRUGS)
+                .filter(d => S.rep >= d.rep || d === next)
+                .map(row)
+                .join('')}</div>`,
+        ],
+        [
+            'cut',
+            S.port > 0
+                ? `<p class="state-line">${ico(['ui', 'bhCaisse'])} Vos appuis au Port : −${pct((BEUH.portCut * S.port) / 100)} sur chaque caisse.</p>`
+                : '',
+        ],
+        ['up', upCard('tables')],
+    ];
+};
 const viewPlanque = () => {
     const S = b(),
         keys = Object.keys(S.stock).sort((x, y) => B.product(y).price - B.product(x).price),
@@ -144,12 +198,13 @@ const viewPlanque = () => {
                               icon: p.icon,
                               title: `${esc(p.name)} <small>×${S.stock[k]}</small>`,
                               sub: p.fx.map(f => EFFECTS[f].name).join(' · '),
-                              side: `<b>${fmt(p.price)}</b>${ico(CASH)}`,
+                              side: `<span class="bh-price"><b>${fmt(p.price)}</b>${ico(CASH)}</span>${btn(`Solder ${Math.min(BEUH.dump.n, S.stock[k])}`, { act: 'bhDump', data: { id: k }, size: 'sm', title: `Céder au grossiste contre ${fmt(B.dumpGain(k))}` })}`,
                           });
                       })
                       .join('')}</div>`
                 : empty('Rien en réserve. Ce qui sort du séchoir et du labo arrive ici.'),
         ],
+        ['dump', keys.length ? `<p class="state-line">${ico(CASH)} Solder : le grossiste prend par ${BEUH.dump.n}, à ${pct(BEUH.dump.k)} du prix.</p>` : ''],
         ['u1', upCard('planque')],
         ['u2', upCard('cachette')],
         ['u3', upCard('coffre')],
@@ -171,7 +226,7 @@ const viewMix = () => {
     let res;
     if (!d.ings.length) res = '<p class="card-sub">Choisissez un, deux ou trois ingrédients. Leur ordre compte.</p>';
     else if (known)
-        res = `<div class="bh-res"><div class="bh-slot or">${artImg(...STRAINS[d.base].icon)}</div><div><div class="card-title">${esc(known.name)}</div>${fxChips(known.fx)}</div></div><p class="card-sub"><b>${fmt(B.mixValue(d.base, known.fx))}</b> le pochon, au lieu de ${STRAINS[d.base].price}</p>`;
+        res = `<div class="bh-res"><div class="bh-slot or">${artImg(...BASES[d.base].icon)}</div><div><div class="card-title">${esc(known.name)}</div>${fxChips(known.fx)}</div></div><p class="card-sub"><b>${fmt(B.mixValue(d.base, known.fx))}</b> le pochon, au lieu de ${BASES[d.base].price}</p>`;
     else
         res =
             '<div class="bh-res"><div class="bh-slot or">?</div><div><div class="card-title">Mélange inconnu</div><div class="card-sub">Il faut l’essayer pour savoir.</div></div></div>';
@@ -180,7 +235,7 @@ const viewMix = () => {
         ? x.left > 0
             ? `<div class="card-sub">${esc(B.product(x.id).name)} ×${x.n} : ${left('mix', 0, x.left)}</div>${jauge('mix', 0, 1 - x.left / BEUH.mixTime)}`
             : btn(`Récupérer ${pochons(x.n)}`, { act: 'bhMixGet', kind: 'gold', wide: true })
-        : btn(n ? `Mélanger ×${n}${cost ? ` · ${fmt(cost)}` : ''}` : `Il manque de la ${STRAINS[d.base].name.toLowerCase()} séchée`, {
+        : btn(n ? `Mélanger ×${n}${cost ? ` · ${fmt(cost)}` : ''}` : B.baseMissing(d.base), {
               act: 'bhMix',
               kind: 'green',
               wide: true,
@@ -191,13 +246,13 @@ const viewMix = () => {
         ['goal', goalLine()],
         [
             'draft',
-            `<div class="card bh-draft"><div class="card-title">Nouveau mélange</div><div class="bh-bases">${Object.values(STRAINS)
-                .filter(s => S.rep >= s.rep)
+            `<div class="card bh-draft"><div class="card-title">Nouveau mélange</div><div class="bh-bases">${Object.values(BASES)
+                .filter(s => S.rep >= s.rep && (STRAINS[s.id] || d.base === s.id || B.beuhStock(s.id)))
                 .map(
                     s =>
                         `<button class="pick-chip${d.base === s.id ? ' on' : ''}" data-act="bhBase" data-id="${s.id}">${ico(s.icon)}${s.name} ×${B.beuhStock(s.id)}</button>`,
                 )
-                .join('')}</div><div class="bh-recipe"><div class="bh-slot">${artImg(...STRAINS[d.base].icon)}</div><b>+</b>${slots}</div>${res}${run}</div>`,
+                .join('')}</div><div class="bh-recipe"><div class="bh-slot">${artImg(...BASES[d.base].icon)}</div><b>+</b>${slots}</div>${res}${run}</div>`,
         ],
         [
             'ings',
@@ -229,7 +284,7 @@ const viewCarnet = () => {
                 ? `<div class="list">${S.mixes
                       .map(
                           m =>
-                              `<div class="card"><div class="card-ico">${ico(STRAINS[m.base].icon)}</div><div class="card-main"><input class="bh-name" data-input="bhName" data-id="${m.id}" value="${esc(m.name)}" maxlength="24" aria-label="Nom du mélange"><div class="bh-mini">${ico(STRAINS[m.base].icon)}${m.ings.map(i => ico(['item', i])).join('')}<span>${fmt(B.mixValue(m.base, m.fx))}</span>${ico(CASH)}</div><div class="card-sub">${m.fx.map(f => EFFECTS[f].name).join(' · ')}</div></div><div class="card-side">${btn('Refaire', { act: 'bhRedo', data: { id: m.id }, size: 'sm', kind: 'green' })}</div></div>`,
+                              `<div class="card"><div class="card-ico">${ico(BASES[m.base].icon)}</div><div class="card-main"><input class="bh-name" data-input="bhName" data-id="${m.id}" value="${esc(m.name)}" maxlength="24" aria-label="Nom du mélange"><div class="bh-mini">${ico(BASES[m.base].icon)}${m.ings.map(i => ico(['item', i])).join('')}<span>${fmt(B.mixValue(m.base, m.fx))}</span>${ico(CASH)}</div><div class="card-sub">${m.fx.map(f => EFFECTS[f].name).join(' · ')}</div></div><div class="card-side">${btn('Refaire', { act: 'bhRedo', data: { id: m.id }, size: 'sm', kind: 'green' })}</div></div>`,
                       )
                       .join('')}</div>`
                 : empty('Aucun mélange pour l’instant. Inventez le premier au labo.'),
@@ -238,10 +293,15 @@ const viewCarnet = () => {
 };
 
 // ---------------- le quartier ----------------
+const pochonsWord = n => `pochon${n > 1 ? 's' : ''}`;
 const say = o => {
     const c = B.beuhClientOf(o.c),
         p = B.product(o.key);
-    const x = p.mix ? `pochon${o.n > 1 ? 's' : ''} de ${esc(p.name)}` : p.name.toLowerCase() + (o.n > 1 ? 's' : '');
+    const x = p.mix
+        ? `${pochonsWord(o.n)} de ${esc(p.name)}`
+        : DRUGS[o.key]
+          ? `${pochonsWord(o.n)} ${DRUGS[o.key].of}`
+          : p.name.toLowerCase() + (o.n > 1 ? 's' : '');
     return c.say[o.say % c.say.length].replace('{n}', o.n).replace('{x}', x).replace('{p}', fmt(o.base));
 };
 function offerCard(o, open) {
@@ -253,16 +313,21 @@ function offerCard(o, open) {
         open && !o.done
             ? `<div class="bh-nego"><div class="card-sub">Vous demandez <b>${fmt(o.ask)}</b>${o.ask > o.base ? ` · dit oui à <b>${pct(B.offerChance(o))}</b>` : ''}</div>${bar(B.offerChance(o))}<div class="row-btns">${btn('−', { act: 'bhAsk', data: { id: o.id, d: -1 }, size: 'sm', disabled: o.ask <= o.base, title: 'Baisser' })}${btn('+', { act: 'bhAsk', data: { id: o.id, d: 1 }, size: 'sm', disabled: o.ask >= o.base * 2, title: 'Monter' })}${btn('Proposer', { act: 'bhPropose', data: { id: o.id }, size: 'sm', kind: 'gold', disabled: o.ask <= o.base })}</div></div>`
             : '';
-    return `<div class="card">${face(c.look)}<div class="card-main"><div class="card-title">${c.name} <small>${c.kind}</small></div><p class="bh-say">« ${say(o)} »</p><div class="metas">${chip(`${esc(p.name)} ${have}/${o.n}`, p.icon, ok ? 'green' : '')}<span class="chip">${left('offer', o.id, o.left)}</span></div>${nego}<div class="row-btns">${btn('Écarter', { act: 'bhNo', data: { id: o.id }, size: 'sm', kind: 'ghost' })}${open || o.done ? '' : btn('Négocier', { act: 'bhNego', data: { id: o.id }, size: 'sm' })}${btn(`Livrer · ${fmt(B.offerPrice(o))}`, { act: 'bhGive', data: { id: o.id }, size: 'sm', kind: 'green', disabled: !ok, icon: CASH })}</div></div></div>`;
+    return `<div class="card">${face(c.look)}<div class="card-main"><div class="card-title">${c.name} <small>${c.kind}${B.portOpen() ? ` · ${ZONES[B.zoneOf(c)].at}` : ''}</small></div><p class="bh-say">« ${say(o)} »</p><div class="metas">${chip(`${esc(p.name)} ${have}/${o.n}`, p.icon, ok ? 'green' : '')}<span class="chip">${left('offer', o.id, o.left)}</span></div>${nego}<div class="row-btns">${btn('Écarter', { act: 'bhNo', data: { id: o.id }, size: 'sm', kind: 'ghost' })}${open || o.done ? '' : btn('Négocier', { act: 'bhNego', data: { id: o.id }, size: 'sm' })}${btn(`Livrer · ${fmt(B.offerPrice(o))}`, { act: 'bhGive', data: { id: o.id }, size: 'sm', kind: 'green', disabled: !ok, icon: CASH })}</div></div></div>`;
 }
 const patrolLine = () =>
     b().patrol > 0
-        ? `<p class="state-line bh-pat">${ico(['ui', 'bhGyro'])} Patrouille à la Gare encore ${left('patrol', 0, b().patrol)} : une livraison se remarque trois fois plus.</p>`
+        ? `<p class="state-line bh-pat">${ico(['ui', 'bhGyro'])} Patrouille ${ZONES[b().patrolZone].at} encore ${left('patrol', 0, b().patrol)} : une livraison se remarque trois fois plus.</p>`
+        : '';
+const rivalLine = () =>
+    b().rival > 0
+        ? `<div class="card bh-raid">${face(RIVAL.look)}<div class="card-main"><div class="card-title">${RIVAL.name} casse les prix ${left('rival', 0, b().rival)}</div><div class="card-sub">Le Port paie ${pct(1 - BEUH.rivalPrice)} de moins, mais une livraison y compte double. Sans livraison, vous perdez du terrain.</div></div></div>`
         : '';
 const viewClients = sel => {
     const S = b();
     return [
         ['pat', patrolLine()],
+        ['rival', rivalLine()],
         ['goal', goalLine()],
         [
             'list',
@@ -272,23 +337,48 @@ const viewClients = sel => {
         ],
         [
             'fid',
-            `${section('Vos clients')}<div class="card"><div class="bh-fid">${CLIENTS.map(c => {
-                const ok = S.rep >= c.rep,
-                    f = S.fid[c.id] || 0;
-                return `<div class="${ok ? '' : 'off'}">${ok ? face(c.look) : `<div class="bh-face">${artImg('ui', 'lock')}</div>`}<b>${ok ? c.name : `rép. ${c.rep}`}</b>${ok ? bar(f / 100) + `<small>${f >= 30 ? EFFECTS[c.love].name : 'Goût à trouver'}</small>` : ''}</div>`;
-            }).join('')}</div></div>`,
+            `${section('Vos clients')}<div class="card"><div class="bh-fid">${CLIENTS.filter(c => B.zoneOpen(B.zoneOf(c)))
+                .map(c => {
+                    const ok = S.rep >= c.rep,
+                        f = S.fid[c.id] || 0;
+                    return `<div class="${ok ? '' : 'off'}">${ok ? face(c.look) : `<div class="bh-face">${artImg('ui', 'lock')}</div>`}<b>${ok ? c.name : `rép. ${c.rep}`}</b>${ok ? bar(f / 100) + `<small>${f >= 30 ? EFFECTS[c.love].name : 'Goût à trouver'}</small>` : ''}</div>`;
+                })
+                .join('')}</div></div>`,
         ],
     ];
 };
+function zoneCard(z, note, metas) {
+    const c = B.zoneCtrl(z.id);
+    return `<div class="card bh-draft"><div class="card-head"><div class="bh-bld">${artImg('building', z.art)}</div><div class="card-main"><div class="card-title">${z.name}</div><div class="card-sub">${c >= 100 ? 'Le quartier est à vous.' : `À vous à <b>${Math.floor(c)} %</b>. ${note}`}</div>${bar(c / 100)}</div></div><div class="metas">${metas}</div></div>`;
+}
 const viewCarte = () => {
-    const S = b();
+    const S = b(),
+        n = z => `${B.beuhClients().filter(c => B.zoneOf(c) === z).length} clients`,
+        port = B.portOpen();
+    const need = [S.ctrl < 100 ? 'la Gare entière' : '', S.rep < BEUH.portRep ? `la réputation ${BEUH.portRep}` : ''].filter(Boolean);
     return [
         ['pat', patrolLine()],
+        ['rival', rivalLine()],
         [
             'gare',
-            `<div class="card bh-draft"><div class="card-head"><div class="bh-bld">${artImg('building', 'station')}</div><div class="card-main"><div class="card-title">La Gare</div><div class="card-sub">${S.ctrl >= 100 ? 'Le quartier est à vous.' : `À vous à <b>${Math.floor(S.ctrl)} %</b>. Chaque livraison compte.`}</div>${bar(S.ctrl / 100)}</div></div><div class="metas">${chip(`${B.beuhClients().length} clients`, ['ui', 'bhTel'])}${chip(`${pochons(S.stats.sold)} vendu${S.stats.sold > 1 ? 's' : ''}`, ['ui', 'bhVerte'])}</div></div>`,
+            zoneCard(
+                ZONES.gare,
+                'Chaque livraison compte.',
+                chip(n('gare'), ['ui', 'bhTel']) + chip(`${fmt(S.stats.sold)} pochons vendus en tout`, ['ui', 'bhVerte']),
+            ),
         ],
-        ['port', card({ icon: ['ui', 'lock'], title: 'Le Port', sub: 'S’ouvrira dans une prochaine version.', locked: true })],
+        [
+            'port',
+            port
+                ? zoneCard(
+                      ZONES.port,
+                      `Le reste est à la Sardine.`,
+                      chip(n('port'), ['ui', 'bhTel']) +
+                          (S.port >= 100 ? '' : chip(RIVAL.name, ['villager', RIVAL.look])) +
+                          chip(`Caisses −${pct((BEUH.portCut * S.port) / 100)}`, ['ui', 'bhCaisse']),
+                  )
+                : card({ icon: ['ui', 'lock'], title: 'Le Port', sub: `Il faut ${need.join(' et ')}.`, locked: true }),
+        ],
     ];
 };
 
@@ -326,7 +416,7 @@ const viewFacades = () => {
         ['goal', goalLine()],
         [
             'money',
-            `<div class="card bh-draft"><div class="bh-money"><div>${ico(CASH, 'ico big')}<span><small>Liquide</small><b>${fmt(S.cash)}</b></span></div><i>›</i><div>${ico(SAFE, 'ico big')}<span><small>Argent propre</small><b>${fmt(S.clean)}</b></span></div></div><p class="card-sub">Une façade garde ${pct(WASH_CUT)}. L’argent propre paie les locaux et l’équipe.</p></div>`,
+            `<div class="card bh-draft"><div class="bh-money"><div>${ico(CASH, 'ico big')}<span><small>Liquide</small><b>${fmt(S.cash)}</b></span></div><i>›</i><div>${ico(SAFE, 'ico big')}<span><small>Argent propre</small><b>${fmt(S.clean)}</b></span></div></div><p class="card-sub">Une façade garde ${pct(WASH_CUT)}. L’argent propre paie les locaux et l’équipe.</p>${B.cashOutRoom() >= 1 ? btn(`Ressortir ${fmt(B.cashOutRoom())} en liquide`, { act: 'bhCashOut', size: 'sm', wide: true, icon: CASH }) : ''}</div>`,
         ],
         ['list', `<div class="list">${Object.values(FACADES).map(facadeCard).join('')}</div>`],
     ];
@@ -338,6 +428,7 @@ const viewPression = () => {
         loss = [
             n ? pochons(n) : '',
             r.pots ? `${r.pots} plant${r.pots > 1 ? 's' : ''} mûr${r.pots > 1 ? 's' : ''}` : '',
+            r.crates ? `${r.crates} caisse${r.crates > 1 ? 's' : ''} triée${r.crates > 1 ? 's' : ''}` : '',
             r.cash ? `${fmt(r.cash)} en liquide` : '',
         ].filter(Boolean);
     const word =
@@ -351,7 +442,9 @@ const viewPression = () => {
                     ([t, x]) =>
                         `<div class="bh-rate"><span>${t}</span><b class="${x > 0 ? 'up' : ''}">${x > 0 ? '+' : '−'}${Math.abs(x).toFixed(1).replace('.', ',')} par minute</b></div>`,
                 )
-                .join('')}<div class="bh-rate"><span>Chaque livraison</span><b class="up">selon la quantité${S.patrol > 0 ? ', ×3' : ''}</b></div></div>`,
+                .join(
+                    '',
+                )}<div class="bh-rate"><span>Chaque livraison</span><b class="up">selon le produit et la quantité${S.patrol > 0 ? ', ×3' : ''}</b></div></div>`,
         ],
         ['pat', patrolLine()],
         [
@@ -393,7 +486,7 @@ const viewEquipe = () => {
             if (S.rep < c.rep) return card({ ...base, icon: ['ui', 'lock'], sub: `${c.text}. S’ouvre à la réputation ${c.rep}.`, locked: true });
             return card({
                 ...base,
-                sub: `${c.text}. ${c.wage ? w : ''}`,
+                sub: `${c.text}. ${c.wage ? w : `Garde ${pct(B.dealerCut())}`}`,
                 side: btn(fmt(c.clean), {
                     act: 'bhHire',
                     data: { id: c.id },
@@ -436,6 +529,7 @@ const viewEquipe = () => {
 export const VIEWS = {
     'cave/plants': viewPlants,
     'cave/sechoir': viewSechoir,
+    'cave/caisses': viewCaisses,
     'cave/planque': viewPlanque,
     'equipe/equipe': viewEquipe,
     'labo/mix': viewMix,
@@ -455,6 +549,8 @@ export function liveLeft(kind, id) {
     if (kind === 'bribe') return S.bribeIn;
     if (kind === 'mix') return S.mixing ? S.mixing.left : 0;
     if (kind === 'dry') return S.drying[id] ? S.drying[id].left : 0;
+    if (kind === 'crate') return S.crates[id] ? S.crates[id].left : 0;
+    if (kind === 'rival') return S.rival;
     if (kind === 'offer') return (B.offerOf(id) || { left: 0 }).left;
     if (kind === 'wash') return S.facades[id] ? (S.facades[id].in / FACADES[id].rate) * 60 : 0;
     return null;
@@ -464,6 +560,7 @@ export function liveBar(kind, id) {
     if (!S) return 0;
     if (kind === 'pot') return S.pots[id] ? S.pots[id].p : 0;
     if (kind === 'dry') return S.drying[id] ? 1 - Math.max(0, S.drying[id].left) / BEUH.dryTime : 0;
+    if (kind === 'crate') return S.crates[id] ? 1 - Math.max(0, S.crates[id].left) / DRUGS[S.crates[id].id].time : 0;
     if (kind === 'mix') return S.mixing ? 1 - Math.max(0, S.mixing.left) / BEUH.mixTime : 0;
     if (kind === 'wash') return S.facades[id] ? S.facades[id].in / FACADES[id].cap : 0;
     return 0;

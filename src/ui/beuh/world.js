@@ -23,6 +23,7 @@ const TABS = [
         [
             ['plants', 'Plants', ['ui', 'bhPlantV1']],
             ['sechoir', 'Séchoir', ['ui', 'bhVerte']],
+            ['caisses', 'Caisses', ['ui', 'bhCaisse']],
             ['planque', 'Planque', ['ui', 'bhPorte']],
         ],
     ],
@@ -84,7 +85,13 @@ function render() {
         <button class="pill barn${used >= cap ? ' full' : used >= cap * 0.85 ? ' near' : ''}" data-act="bhGo" data-path="cave/planque" aria-label="Planque">${ico(['ui', 'bhPorte'])}<b>${used}/${cap}</b></button>
         <button class="icon-btn menu-btn" data-act="open" data-sheet="bhMenu" aria-label="Menu">${ico(['ui', 'menu'])}</button>`,
     );
-    const count = { cave: [T.plants + T.sechoir], labo: [T.labo], quartier: [0, T.clients], affaires: [T.affaires, hot ? 1 : 0], equipe: [T.equipe] };
+    const count = {
+        cave: [T.plants + T.sechoir + T.caisses],
+        labo: [T.labo],
+        quartier: [0, T.clients],
+        affaires: [T.affaires, hot ? 1 : 0],
+        equipe: [T.equipe],
+    };
     patch(
         byId('tabs'),
         TABS.map(
@@ -92,10 +99,12 @@ function render() {
                 `<button class="tab${nav.tab === id ? ' on' : ''}" data-act="bhGo" data-path="${id}" data-tab="${id}" aria-label="${name}"><span class="tab-ico">${ico(icon)}</span><span class="tab-name">${name}</span>${tabDot(...count[id])}</button>`,
         ).join(''),
     );
-    const subs = TABS.find(t => t[0] === nav.tab)[3];
+    // les caisses n'existent pas avant la première drogue qui n'est pas de l'herbe
+    const subs = TABS.find(t => t[0] === nav.tab)[3].filter(([id]) => id !== 'caisses' || B.cratesOpen());
     const sdot = {
         plants: tabDot(T.plants),
         sechoir: tabDot(T.sechoir),
+        caisses: tabDot(T.caisses),
         mix: tabDot(T.labo),
         clients: tabDot(0, T.clients),
         facades: tabDot(T.affaires),
@@ -196,7 +205,7 @@ defineSheet('bhRep', {
     title: 'Réputation',
     render: () => {
         const S = state.beuh;
-        return `<p class="card-sub">${B.beuhMaxed() ? 'Vous êtes au sommet de cette première version.' : `Encore ${fmt(B.beuhXpNeed() - S.xp)} pour la réputation ${S.rep + 1}. Livrer, couper et inventer des mélanges fait parler de vous.`}</p><div class="list">${Array.from(
+        return `<p class="card-sub">${B.beuhMaxed() ? 'Vous êtes au sommet.' : `Encore ${fmt(B.beuhXpNeed() - S.xp)} pour la réputation ${S.rep + 1}. Livrer, trier et inventer des mélanges fait parler de vous.`}</p><div class="list">${Array.from(
             { length: BEUH.maxRep },
             (_, i) => {
                 const r = i + 1,
@@ -212,6 +221,7 @@ defineSheet('bhStats', {
         const s = state.beuh.stats;
         return lines([
             [['ui', 'bhPlantV2'], `${fmt(s.cut)} plants coupés`],
+            [['ui', 'bhCaisse'], `${fmt(s.crates)} caisses commandées`],
             [['ui', 'bhVerte'], `${fmt(s.sold)} pochons vendus`],
             [['ui', 'bhCash'], `${fmt(s.earned)} gagnés en liquide`],
             [['ui', 'star'], `${fmt(s.best)} pour la plus belle livraison`],
@@ -233,8 +243,12 @@ defineSheet('bhGuide', {
             ],
             [['ui', 'bhVerte'], '<b>Séchoir.</b> Une récolte se vend une fois sèche. Elle rejoint alors la planque.'],
             [
+                ['ui', 'bhCaisse'],
+                '<b>Caisses.</b> À partir de la réputation 8, le reste arrive par caisses. Une table les trie, puis vous rangez. Plus une drogue est dure, plus elle rapporte et plus elle se remarque.',
+            ],
+            [
                 ['ui', 'bhMelange'],
-                '<b>Labo.</b> Une herbe et jusqu’à trois ingrédients. Un ingrédient ajoute son effet et peut changer ceux d’avant : le même trio dans un autre ordre donne autre chose.',
+                '<b>Labo.</b> Un produit et jusqu’à trois ingrédients. Un ingrédient ajoute son effet et peut changer ceux d’avant : le même trio dans un autre ordre donne autre chose.',
             ],
             [
                 ['ui', 'bhTel'],
@@ -243,6 +257,10 @@ defineSheet('bhGuide', {
             [
                 ['ui', 'bhGyro'],
                 '<b>Pression.</b> Elle monte avec les plants mûrs, les livraisons et le liquide qui dépasse du coffre. À 100 %, vous avez 45 secondes avant la descente. Pendant une patrouille, mieux vaut attendre.',
+            ],
+            [
+                ['building', 'lighthouse'],
+                '<b>Quartiers.</b> Tenez toute la Gare pour ouvrir le Port. La Sardine y casse les prix de temps en temps : livrez quand même, ou elle reprend du terrain.',
             ],
             [['ui', 'bhCoffre'], '<b>Façades.</b> Déposez du liquide, reprenez de l’argent propre. Il paie l’équipe et les plus beaux locaux.'],
             [
@@ -302,6 +320,8 @@ export function setupBeuh() {
         bhUp: act((el, d) => B.beuhUpgrade(d.id, el)),
         bhDryAll: act(() => B.beuhDryAll()),
         bhDryGet: act(el => B.beuhCollectDry(el)),
+        bhCrate: act((el, d) => B.crateOrder(d.id, el)),
+        bhCrateGet: act(el => B.crateCollect(el)),
         bhBase: act((el, d) => B.draftBase(d.id)),
         bhAdd: act((el, d) => B.draftAdd(d.id)),
         bhDrop: act((el, d) => B.draftDrop(+d.i)),
@@ -324,10 +344,12 @@ export function setupBeuh() {
         bhAsk: act((el, d) => B.offerAsk(d.id, +d.d)),
         bhPropose: act((el, d) => B.offerPropose(d.id, el)),
         bhGive: act((el, d) => B.offerDeliver(d.id, el)),
+        bhDump: act((el, d) => B.beuhDump(d.id, el)),
         bhNo: act((el, d) => B.offerDrop(d.id)),
         bhFacade: act((el, d) => B.facadeBuy(d.id, el)),
         bhDeposit: act((el, d) => B.facadeDeposit(d.id, el)),
         bhCollect: act((el, d) => B.facadeCollect(d.id, el)),
+        bhCashOut: act(el => B.cashOut(el)),
         bhBribe: act(el => B.beuhBribe(el)),
         bhHire: act((el, d) => B.crewHire(d.id, el)),
         bhCrew: act((el, d) => B.crewToggle(d.id)),

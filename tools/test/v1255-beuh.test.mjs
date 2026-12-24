@@ -5,7 +5,7 @@ import { clock } from './helpers.mjs';
 import { state, setState, newState, fromSave, serializeState } from '../../src/core/state.js';
 import { on } from '../../src/core/bus.js';
 import * as B from '../../src/systems/beuh.js';
-import { STRAINS, INGREDIENTS, EFFECTS, UPS, CLIENTS, CREW, FACADES, BEUH } from '../../src/data/beuh.js';
+import { STRAINS, DRUGS, BASES, ZONES, RIVAL, INGREDIENTS, EFFECTS, UPS, CLIENTS, CREW, FACADES, BEUH } from '../../src/data/beuh.js';
 import { SPR } from '../../src/art/index.js';
 import { packSave, unpackSave } from '../../src/systems/savecodes.js';
 
@@ -84,15 +84,15 @@ test('le labo : l’ordre des ingrédients compte, quatre effets au plus', () =>
     assert.deepEqual(B.mixEffects('violette', ['honey', 'islandChili']), ['vache', 'moustache', 'chevre']);
     assert.notDeepEqual(B.mixEffects('verte', ['milk', 'coffee']), B.mixEffects('verte', ['coffee', 'milk']));
     const ids = Object.keys(INGREDIENTS);
-    for (const base of Object.keys(STRAINS))
+    for (const base of Object.keys(BASES))
         for (const a of ids)
             for (const b of ids)
                 for (const c of ids) {
                     if (new Set([a, b, c]).size < 3) continue;
                     const fx = B.mixEffects(base, [a, b, c]);
                     assert.ok(fx.length <= 4 && new Set(fx).size === fx.length && fx.every(f => EFFECTS[f]));
-                    const v = B.mixValue(base, fx) / STRAINS[base].price;
-                    assert.ok(v > 1.1 && v < 3.2, `${base} ${a} ${b} ${c} ${v}`);
+                    const v = B.mixValue(base, fx) / BASES[base].price;
+                    assert.ok(v > 1.1 && v < 3.4, `${base} ${a} ${b} ${c} ${v}`);
                 }
 });
 
@@ -215,10 +215,143 @@ test('la sauvegarde et son code emportent la cave ; une cave abîmée ne casse r
 });
 
 test('chaque produit, client, façade et amélioration a son dessin', () => {
-    const icons = [...Object.values(STRAINS), ...Object.values(FACADES), ...Object.values(UPS)].map(x => x.icon);
+    const icons = [...Object.values(BASES), ...Object.values(FACADES), ...Object.values(UPS)].map(x => x.icon);
     for (const s of Object.values(STRAINS)) icons.push(['ui', `bhPlant${s.plant}2`]);
     for (const i of Object.keys(INGREDIENTS)) icons.push(['item', i]);
     for (const [k, id] of icons) assert.ok(SPR.has[k === 'ui' ? 'ui' : k === 'item' ? 'items' : 'machines'][id], id);
-    for (const c of [...CLIENTS, ...Object.values(CREW)]) assert.match(SPR.villager(c.look), /<svg/);
-    for (const c of CLIENTS) assert.ok(EFFECTS[c.love]);
+    for (const c of [...CLIENTS, ...Object.values(CREW), RIVAL]) assert.match(SPR.villager(c.look), /<svg/);
+    for (const c of CLIENTS) assert.ok(EFFECTS[c.love] && ZONES[B.zoneOf(c)]);
+    for (const i of Object.values(INGREDIENTS)) for (const f of [i.add, ...Object.entries(i.turn).flat()]) assert.ok(EFFECTS[f], `${i.id} ${f}`);
+});
+
+const auPort = (over = {}) => Object.assign(state.beuh, { rep: 14, ctrl: 100, cash: 50000, patrolIn: 1e6, rivalIn: 1e6, offerIn: 1e6 }, over);
+
+test('les caisses : on commande, ça se trie, on range ; une table à la fois', () => {
+    const b = state.beuh;
+    b.cash = 5000;
+    b.rep = 7;
+    assert.equal(B.crateOrder('hasch'), false, 'réputation 8');
+    b.rep = 8;
+    assert.ok(B.crateOrder('hasch'));
+    assert.equal(b.cash, 5000 - DRUGS.hasch.cost);
+    assert.equal(B.crateOrder('hasch'), false, 'une seule table');
+    assert.equal(B.crateCollect(), 0);
+    later(DRUGS.hasch.time + 1, false);
+    assert.equal(B.crateCollect(), DRUGS.hasch.n);
+    assert.equal(B.beuhStock('hasch'), DRUGS.hasch.n);
+    assert.equal(b.crates.length, 0);
+});
+
+test('une caisse remplit la planque sans rien perdre quand elle déborde', () => {
+    const b = auPort();
+    b.stock = { verte: 35 };
+    B.crateOrder('lsd');
+    later(DRUGS.lsd.time + 1, false);
+    assert.equal(B.crateCollect(), 5);
+    assert.equal(b.crates[0].n, DRUGS.lsd.n - 5);
+    b.stock = {};
+    assert.equal(B.crateCollect(), DRUGS.lsd.n - 5);
+    assert.equal(b.crates.length, 0);
+});
+
+test('le Port : la réputation 10 et toute la Gare ; ses clients ne veulent pas d’herbe', () => {
+    const b = state.beuh;
+    b.rep = 12;
+    b.ctrl = 99;
+    assert.equal(B.portOpen(), false);
+    assert.ok(B.beuhClients().every(c => B.zoneOf(c) === 'gare'));
+    auPort({ stock: { verte: 20, coke: 5 }, rep: 16 });
+    assert.ok(B.portOpen());
+    for (let i = 0; i < 40; i++) {
+        b.offers = [];
+        assert.equal(B.beuhNewOffer('yann').key, 'coke');
+    }
+});
+
+test('la Sardine casse les prix : livrer compte double, ne rien livrer coûte du terrain', () => {
+    const b = auPort({ port: 20, stock: { lsd: 30 } });
+    const o = B.beuhNewOffer('yann');
+    o.n = 2;
+    const full = B.offerPrice(o);
+    b.rivalIn = 1;
+    later(2);
+    assert.ok(b.rival > 0);
+    assert.equal(B.offerPrice(o), Math.round(full * BEUH.rivalPrice));
+    later(BEUH.rivalFor + 1);
+    assert.equal(b.port, 20 - BEUH.rivalTake);
+    b.rivalIn = 1;
+    later(2);
+    const p = b.port;
+    b.offers = [];
+    const q = B.beuhNewOffer('yann');
+    q.n = 1;
+    B.offerDeliver(q.id);
+    assert.ok(b.port > p + 1.5);
+    const kept = b.port;
+    later(BEUH.rivalFor + 1);
+    assert.equal(b.port, kept);
+    // remonté à la ferme, la Sardine ne prend rien
+    b.rivalIn = 1;
+    later(7200, false);
+    assert.equal(b.port, kept);
+});
+
+test('plus une drogue est dure, plus elle rapporte et plus elle se remarque', () => {
+    const l = Object.values(DRUGS);
+    for (let i = 1; i < l.length; i++) assert.ok(l[i].price > l[i - 1].price && l[i].heat >= l[i - 1].heat && l[i].rep > l[i - 1].rep);
+    for (const d of l) assert.ok(d.cost < d.price * d.n * 0.5, d.id);
+    const b = auPort({ rep: 20, stock: { hasch: 5, meth: 5 } });
+    assert.ok(B.heatOfSale({ c: 'yann', key: 'meth', n: 3 }) > B.heatOfSale({ c: 'yann', key: 'hasch', n: 3 }) * 1.8);
+    b.patrol = 30;
+    b.patrolZone = 'gare';
+    const calm = B.heatOfSale({ c: 'yann', key: 'meth', n: 3 });
+    b.patrolZone = 'port';
+    assert.ok(B.heatOfSale({ c: 'yann', key: 'meth', n: 3 }) > calm * 2.9);
+});
+
+test('une caisse triée laissée sur la table part avec la descente, pas celle en cours', () => {
+    const b = auPort({ heat: 100 });
+    b.crates = [
+        { id: 'lsd', n: 14, left: 0 },
+        { id: 'coke', n: 16, left: 500 },
+    ];
+    later(BEUH.raidWarn + 3);
+    assert.equal(b.stats.raids, 1);
+    assert.deepEqual(
+        b.crates.map(c => c.id),
+        ['coke'],
+    );
+});
+
+test('Lulu range et recommande ; le grossiste débarrasse ; l’argent propre se ressort', () => {
+    const b = auPort({ stock: {} });
+    b.crew.lulu = { on: true };
+    b.crates = [{ id: 'lsd', n: 14, left: 1 }];
+    later(3);
+    assert.equal(B.beuhStock('lsd'), 14);
+    assert.equal(b.crates.length, 1);
+    assert.ok(b.crates[0].left > 100);
+    b.cash = 0;
+    const gain = B.beuhDump('lsd');
+    assert.equal(gain, Math.round(10 * DRUGS.lsd.price * BEUH.dump.k));
+    assert.equal(B.beuhStock('lsd'), 4);
+    b.cash = 100;
+    b.clean = 300;
+    assert.equal(B.cashOut(), 300);
+    assert.equal(b.cash, 400);
+    b.clean = 5000;
+    assert.equal(B.cashOut(), 200, 'pas plus que ce que tient le coffre');
+});
+
+test('une partie de la première version reprend sans rien perdre', () => {
+    const old = B.newBeuh();
+    for (const k of ['crates', 'port', 'patrolZone', 'rival', 'rivalIn', 'rivalHit']) delete old[k];
+    delete old.stats.crates;
+    Object.assign(old, { rep: 10, ctrl: 100, cash: 900, stock: { doree: 12 } });
+    state.beuh = old;
+    B.ensureBeuh();
+    assert.ok(B.portOpen());
+    assert.equal(B.beuhStock('doree'), 12);
+    later(5);
+    assert.ok(Number.isFinite(state.beuh.port) && state.beuh.crates.length === 0);
 });

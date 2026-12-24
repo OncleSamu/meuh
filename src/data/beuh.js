@@ -4,7 +4,7 @@ export const BEUH = {
     lvl: 100, // niveau de Meuh où la trappe répond
     knocks: 4,
     knockGap: 2500, // ms entre deux appuis
-    maxRep: 10,
+    maxRep: 20,
     cash: 60,
     basePots: 4,
     maxPots: 12,
@@ -23,17 +23,74 @@ export const BEUH = {
     briber: { gain: 25, wait: 240 },
     patrolEvery: [240, 420],
     patrolFor: 60,
+    portRep: 10, // le Port s'ouvre là, une fois la Gare tenue
+    portCut: 0.25, // remise sur les caisses quand le Port est à vous
+    rivalEvery: [260, 420],
+    rivalFor: 90,
+    rivalPrice: 0.75, // ce que paient les clients du Port pendant ce temps
+    rivalTake: 3, // la part du Port perdue si personne ne livre
+    dump: { n: 10, k: 0.4 }, // le grossiste prend par dix, à 40 % du prix
     offline: 12 * 3600, // au plus, ce qui se rattrape en revenant
 };
 
 // ce qu'il faut d'expérience pour passer de r à r + 1
-export const beuhNeed = r => Math.round((60 * Math.pow(r, 1.7)) / 5) * 5;
+// (au Port, les ventes sont bien plus grosses : la pente se raidit)
+export const beuhNeed = r => Math.round((60 * Math.pow(r, 1.7) * (r < 10 ? 1 : 1.7 * Math.pow(1.17, r - 9))) / 5) * 5;
 
 export const STRAINS = {
     verte: { id: 'verte', name: 'Verte', rep: 1, seed: 5, grow: 60, yield: [2, 3], price: 20, fx: 'calme', icon: ['ui', 'bhVerte'], plant: 'V' },
     violette: { id: 'violette', name: 'Violette', rep: 3, seed: 14, grow: 150, yield: [2, 4], price: 46, fx: 'flotte', icon: ['ui', 'bhViolette'], plant: 'P' },
     doree: { id: 'doree', name: 'Dorée', rep: 6, seed: 32, grow: 300, yield: [3, 5], price: 88, fx: 'courage', icon: ['ui', 'bhDoree'], plant: 'D' },
 };
+
+// Le reste arrive par caisses entières, à trier dans la cave : rien ne se cultive ni ne se fabrique ici.
+// time : le tri, en secondes ; n : pochons par caisse ; heat : à quel point une livraison se remarque
+export const DRUGS = {
+    hasch: {
+        id: 'hasch',
+        name: 'Haschich',
+        of: 'de haschich',
+        rep: 8,
+        cost: 620,
+        time: 120,
+        n: 12,
+        price: 130,
+        heat: 1.1,
+        fx: 'canape',
+        icon: ['ui', 'bhHasch'],
+    },
+    champi: {
+        id: 'champi',
+        name: 'Champis',
+        of: 'de champis',
+        rep: 10,
+        cost: 850,
+        time: 160,
+        n: 12,
+        price: 175,
+        heat: 1.1,
+        fx: 'lutins',
+        icon: ['ui', 'bhChampi'],
+    },
+    lsd: { id: 'lsd', name: 'LSD', of: 'de LSD', rep: 12, cost: 1500, time: 200, n: 14, price: 240, heat: 1.2, fx: 'couleurs', icon: ['ui', 'bhLsd'] },
+    ecsta: {
+        id: 'ecsta',
+        name: 'Ecstasy',
+        of: 'd’ecstasy',
+        rep: 14,
+        cost: 2300,
+        time: 240,
+        n: 16,
+        price: 320,
+        heat: 1.35,
+        fx: 'calin',
+        icon: ['ui', 'bhEcsta'],
+    },
+    coke: { id: 'coke', name: 'Cocaïne', of: 'de cocaïne', rep: 16, cost: 3400, time: 300, n: 16, price: 460, heat: 1.7, fx: 'bavard', icon: ['ui', 'bhCoke'] },
+    meth: { id: 'meth', name: 'Meth', of: 'de meth', rep: 18, cost: 5200, time: 360, n: 18, price: 640, heat: 2.1, fx: 'menage', icon: ['ui', 'bhMeth'] },
+};
+// tout ce qui peut servir de base à un mélange
+export const BASES = { ...STRAINS, ...DRUGS };
 
 // les effets : ce que vaut chacun en plus du prix de l'herbe
 export const EFFECTS = {
@@ -49,20 +106,34 @@ export const EFFECTS = {
     flotte: { name: 'Flotte un peu', k: 0.3 },
     vache: { name: 'Voit des vaches', k: 0.36 },
     genie: { name: 'Se croit génial', k: 0.42 },
+    canape: { name: 'Fait corps avec le canapé', k: 0.3 },
+    dragon: { name: 'Haleine de dragon', k: 0.34 },
+    lutins: { name: 'Parle aux lutins', k: 0.36 },
+    calin: { name: 'Aime tout le monde', k: 0.38 },
+    larmes: { name: 'Pleure de rire', k: 0.4 },
+    couleurs: { name: 'Entend les couleurs', k: 0.42 },
+    bavard: { name: 'Raconte sa vie', k: 0.42 },
+    menage: { name: 'Range à trois heures', k: 0.44 },
+    cochon: { name: 'Flaire comme un cochon', k: 0.48 },
     fluo: { name: 'Brille dans le noir', k: 0.5 },
+    balcon: { name: 'Chante au balcon', k: 0.56 },
     meuh: { name: 'Parle en meuh', k: 0.65 },
 };
 
 // add : l'effet apporté ; turn : ce qu'il change dans les effets déjà là. L'ordre compte.
 export const INGREDIENTS = {
     honey: { id: 'honey', name: 'Miel', rep: 1, cost: 2, add: 'moustache', turn: { flotte: 'vache' } },
-    milk: { id: 'milk', name: 'Lait', rep: 1, cost: 2, add: 'creux', turn: { calme: 'sieste', chevre: 'meuh' } },
+    milk: { id: 'milk', name: 'Lait', rep: 1, cost: 2, add: 'creux', turn: { calme: 'sieste', chevre: 'meuh', lutins: 'meuh' } },
     islandChili: { id: 'islandChili', name: 'Piment', rep: 2, cost: 4, add: 'chevre', turn: { creux: 'danse' } },
     mint: { id: 'mint', name: 'Menthe', rep: 3, cost: 4, add: 'menthe', turn: { danse: 'flotte', vache: 'fluo' } },
-    coffee: { id: 'coffee', name: 'Café', rep: 4, cost: 6, add: 'danse', turn: { sieste: 'genie', calme: 'courage' } },
+    coffee: { id: 'coffee', name: 'Café', rep: 4, cost: 6, add: 'danse', turn: { sieste: 'genie', calme: 'courage', canape: 'menage' } },
     cheese: { id: 'cheese', name: 'Fromage', rep: 5, cost: 7, add: 'grave', turn: { moustache: 'genie' } },
     egg: { id: 'egg', name: 'Œuf', rep: 7, cost: 9, add: 'courage', turn: { creux: 'grave', grave: 'danse' } },
     parisMush: { id: 'parisMush', name: 'Champignon', rep: 8, cost: 11, add: 'flotte', turn: { menthe: 'fluo', courage: 'vache' } },
+    garlic: { id: 'garlic', name: 'Ail', rep: 11, cost: 16, add: 'dragon', turn: { menthe: 'larmes', calin: 'larmes' } },
+    mustard: { id: 'mustard', name: 'Moutarde', rep: 13, cost: 22, add: 'larmes', turn: { grave: 'balcon', couleurs: 'fluo' } },
+    truffle: { id: 'truffle', name: 'Truffe', rep: 15, cost: 34, add: 'cochon', turn: { dragon: 'genie', vache: 'meuh' } },
+    champagne: { id: 'champagne', name: 'Champagne', rep: 17, cost: 45, add: 'balcon', turn: { bavard: 'genie', cochon: 'meuh' } },
 };
 export const FX_MAX = 4;
 
@@ -180,7 +251,81 @@ export const CLIENTS = [
         big: true,
         say: ['La fête est samedi. {n} {x}, {p}.', 'Je prends tout : {n} {x}.'],
     },
+    {
+        id: 'bosco',
+        name: 'Le Bosco',
+        look: 'h6d444840a870',
+        kind: 'marin',
+        zone: 'port',
+        rep: 10,
+        soft: 1.12,
+        love: 'canape',
+        say: ['On lève l’ancre demain. {n} {x}, {p}.', 'Pour l’équipage : {n} {x}.'],
+    },
+    {
+        id: 'yann',
+        name: 'Yann',
+        look: 'h97480540a174',
+        kind: 'pêcheur',
+        zone: 'port',
+        rep: 10,
+        soft: 1.18,
+        love: 'lutins',
+        say: ['Ça ne mord pas ce matin. {n} {x} ?', '{n} {x} contre {p}, et je n’ai rien vu.'],
+    },
+    {
+        id: 'maelle',
+        name: 'Maëlle',
+        look: 'h5510481028a0',
+        kind: 'cuisinière de bord',
+        zone: 'port',
+        rep: 11,
+        soft: 1.05,
+        love: 'dragon',
+        say: ['Le service est fini, enfin. {n} {x}, {p}.', '{n} {x}, et pas dans la soupe cette fois.'],
+    },
+    {
+        id: 'amiral',
+        name: 'L’Amiral',
+        look: 'h6684391007a0',
+        kind: 'retraité',
+        zone: 'port',
+        rep: 12,
+        soft: 1.22,
+        love: 'balcon',
+        say: ['À mon signal : {n} {x}. {p}, rompez.', 'La mer me manque. {n} {x} ?'],
+    },
+    {
+        id: 'suzon',
+        name: 'Suzon',
+        look: 'h657004700254',
+        kind: 'danseuse',
+        zone: 'port',
+        rep: 14,
+        soft: 1.08,
+        love: 'calin',
+        say: ['Le bal dure trois jours. {n} {x}, {p}.', 'Mes copines en veulent aussi : {n} {x}.'],
+    },
+    {
+        id: 'baron',
+        name: 'Le Baron',
+        look: 'h8j3421733c60',
+        kind: 'gros client',
+        zone: 'port',
+        rep: 16,
+        soft: 0.96,
+        love: 'meuh',
+        big: true,
+        say: ['Mon yacht repart à l’aube. {n} {x}, {p}.', '{n} {x}. Gardez la monnaie, il n’y en a pas.'],
+    },
 ];
+
+// les quartiers ; la bande de la Sardine tient le Port et ne se laisse pas faire
+export const ZONES = {
+    gare: { id: 'gare', name: 'La Gare', at: 'à la Gare', art: 'station' },
+    port: { id: 'port', name: 'Le Port', at: 'au Port', art: 'lighthouse' },
+};
+export const RIVAL = { name: 'La Sardine', look: 'h525026536763' };
 
 export const FACADES = {
     laverie: { id: 'laverie', name: 'La laverie', icon: ['ui', 'shop'], rep: 2, cost: 350, rate: 45, cap: 900, sub: 'Le linge tourne, les billets aussi' },
@@ -203,6 +348,16 @@ export const FACADES = {
         rate: 380,
         cap: 12000,
         sub: 'Le videur ne parle à personne',
+    },
+    conserverie: {
+        id: 'conserverie',
+        name: 'La conserverie',
+        icon: ['item', 'sardine'],
+        rep: 13,
+        clean: 32000,
+        rate: 1300,
+        cap: 40000,
+        sub: 'Des billets en boîte, à l’huile d’olive',
     },
 };
 export const WASH_CUT = 0.1; // ce que garde la façade
@@ -236,12 +391,21 @@ export const UPS = {
         text: n => `${n + 1} lots sèchent en même temps`,
         zero: 'Un seul lot à la fois',
     },
+    tables: {
+        id: 'tables',
+        name: 'Tables de tri',
+        icon: ['ui', 'bhCaisse'],
+        tab: 'caisses',
+        costs: [2500, 9000, 30000],
+        text: n => `${n + 1} caisses se trient en même temps`,
+        zero: 'Une seule caisse à la fois',
+    },
     planque: {
         id: 'planque',
         name: 'Rayonnages',
         icon: ['item', 'plank'],
         tab: 'planque',
-        costs: [70, 260, 900, 3000],
+        costs: [70, 260, 900, 3000, 28000],
         text: n => `${beuhCap(n)} pochons au plus`,
         zero: '40 pochons au plus',
     },
@@ -273,7 +437,7 @@ export const UPS = {
         zero: '10 pochons par tournée',
     },
 };
-export const beuhCap = n => [40, 80, 150, 280, 500][n];
+export const beuhCap = n => [40, 80, 150, 280, 500, 900][n];
 export const beuhHide = n => [10, 20, 40, 80, 150][n];
 export const beuhSafe = n => [600, 2000, 7000, 25000, 90000][n];
 export const beuhMixer = n => [10, 20, 40, 80][n];
@@ -289,7 +453,17 @@ export const CREW = {
         rep: 6,
         clean: 1400,
         wage: 0,
-        text: 'Vend un pochon toutes les 40 secondes et garde 30 %',
+        text: 'Vend un pochon toutes les 40 secondes à la Gare',
+    },
+    lulu: {
+        id: 'lulu',
+        name: 'Lulu',
+        look: 'h07100040a371',
+        job: 'Docker',
+        rep: 13,
+        clean: 9000,
+        wage: 40,
+        text: 'Range les caisses triées et recommande la même',
     },
 };
 export const DEALER = { every: 40, cut: 0.3 };
@@ -308,4 +482,10 @@ export const GOALS = [
     { id: 'crew', text: 'Embauchez quelqu’un', go: 'equipe', xp: 60 },
     { id: 'mix5', text: 'Inventez cinq mélanges', go: 'labo/mix', xp: 100 },
     { id: 'gare', text: 'Tenez toute la Gare', go: 'quartier/carte', xp: 300 },
+    { id: 'crate', text: 'Commandez une caisse', go: 'cave/caisses', xp: 120 },
+    { id: 'port', text: 'Livrez un client du Port', go: 'quartier/clients', xp: 250 },
+    { id: 'rival', text: 'Livrez au Port pendant que la Sardine casse les prix', go: 'quartier/clients', xp: 500 },
+    { id: 'mix12', text: 'Inventez douze mélanges', go: 'labo/mix', xp: 900 },
+    { id: 'docker', text: 'Embauchez Lulu, le docker', go: 'equipe', xp: 1200 },
+    { id: 'tenir', text: 'Prenez tout le Port à la Sardine', go: 'quartier/carte', xp: 4000 },
 ];
