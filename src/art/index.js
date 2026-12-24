@@ -143,7 +143,6 @@ import './retouches/revue-ateliers.js';
 import './retouches/mine-profonde.js';
 import { cadrePlante } from './retouches/cadres.js';
 import './plaques.js';
-import './berger.js';
 import './ile/crique.js';
 // les bêtes redessinées, adultes et petits, gènes compris
 import './animaux/ferme.js';

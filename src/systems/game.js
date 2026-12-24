@@ -247,6 +247,11 @@ export function normalizeState() {
         state.money += state.seeds.mushroom * 25;
         delete state.seeds.mushroom;
     }
+    // 1.256 : les sorties du troupeau (1.255) sont retirées, leurs traces aussi
+    delete state.dog.berger;
+    delete state.stats.herded;
+    delete state.achievements.herded;
+    state.animals.forEach(a => (delete a.outs, delete a.walk));
     // 1.149 : purge d'éventuelles parcelles contenant un produit disparu
     for (const p of [...state.grid, ...(state.greenhouse.plots || [])])
         if (p && p.itemId && !ITEMS[p.itemId]) Object.assign(p, { itemId: null, growProgress: 0, isReady: false, isWatered: false, fert: false, pest: false, varId: null });

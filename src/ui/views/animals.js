@@ -21,7 +21,6 @@ import { longPress } from '../longpress.js';
 import { renameBtn } from '../sheets/rename.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { PASTURE } from '../../data/farm.js';
-import { bergerRow } from '../sheets/berger.js';
 
 // les bêtes du pré de l'onglet Animaux, et celles du pré de l'enclos ou de l'étable (vues oasis et Nord)
 const main = { els: [], key: '' },
@@ -49,7 +48,7 @@ function freeSpot(self, list = main.els, hOverride = 0) {
 
 const babySpec = a => ['animal', animalKey(a.type, a.g, a.type === 'horse' ? (G.growPct(a) < STUD.stages[0] ? 0 : 1) : 'baby')];
 // le dessin d'une bête, avec l'apparence de ses gènes (robe, taille, motif)
-export const bodyOf = a => {
+const bodyOf = a => {
     const [kind, id] = G.isAdult(a) ? ['animal', animalKey(a.type, a.g)] : babySpec(a);
     return genHasLook(a.g) ? genWrap(art(kind, id), a.g) : artImg(kind, id);
 };
@@ -100,7 +99,7 @@ function renderCritters(meadow = byId('pasture'), k = meadowPasture(), hold = ma
             d = ANIMALS[a.type];
         const adult = G.isAdult(a);
         const bodySig = `${a.type}|${adult}|${a.g ? JSON.stringify(G.looksOf(a.g)) : ''}|${a.g && a.g.coat ? G.coatKey(a.g) : ''}|${a.type === 'horse' && !adult ? (G.growPct(a) < STUD.stages[0] ? 0 : 1) : ''}`;
-        const sig = `${bodySig}|${esc(a.name)}|${a.race || ''}|${a.prize || 0}|${a.outs || 0}|${a.love}|${a.star ? 1 : 0}|${G.isAway(a) ? 1 : 0}|${a.stack}|${a.food}|${mf}|${a.sick ? 1 : 0}`;
+        const sig = `${bodySig}|${esc(a.name)}|${a.race || ''}|${a.prize || 0}|${a.love}|${a.star ? 1 : 0}|${G.isAway(a) ? 1 : 0}|${a.stack}|${a.food}|${mf}|${a.sick ? 1 : 0}`;
         if (el._sig === sig) return;
         el._sig = sig;
         el.classList.toggle('baby', !adult);
@@ -114,7 +113,7 @@ function renderCritters(meadow = byId('pasture'), k = meadowPasture(), hold = ma
             el.querySelector('.critter-body').innerHTML = bodyOf(a);
         }
         el.querySelector('.critter-name').innerHTML =
-            `${G.bellOf(a) ? ico(['ui', G.bellOf(a).id]) : ''}${a.prize ? ico(['ui', 'medalG']) : ''}${a.star ? ico(['ui', 'star']) : ''}${a.race ? ico(['ui', 'ribbon']) : ''}${a.love ? ico(['ui', 'heart']) : ''}${esc(a.name)}`;
+            `${a.prize ? ico(['ui', 'medalG']) : ''}${a.star ? ico(['ui', 'star']) : ''}${a.race ? ico(['ui', 'ribbon']) : ''}${a.love ? ico(['ui', 'heart']) : ''}${esc(a.name)}`;
         const bubble = el.querySelector('.bubble');
         let b = '';
         if (a.sick) b = ico(['ui', 'sick']);
@@ -326,7 +325,6 @@ function renderAnimals(el) {
                     : 'Touchez une bête pour ramasser ou la nourrir (un sac = une production). Restez appuyé pour ouvrir sa fiche : câlin, nom et pré.',
             ),
         ],
-        ['berger', bergerRow()], // 1.255 : sortir le troupeau avec le chien
         ['trans', transCard()],
     ]);
     if (mode === 'meadow') renderCritters();
@@ -420,9 +418,6 @@ defineSheet('animal', {
             info.push([['item', j.kind ? 'honey_' + j.kind : 'honey'], `Miel : ${G.honeyForecast(j)}`]);
         }
         if (a.produced) info.push([['ui', 'basket'], G.producedText(a)]);
-        // 1.255 : ses sorties avec le chien
-        if (a.outs)
-            info.push([['ui', G.bellOf(a).id], `${G.bellOf(a).name[0].toUpperCase()}${G.bellOf(a).name.slice(1)} : ${a.outs} sortie${a.outs > 1 ? 's' : ''} du troupeau${G.walkedOn(a) ? `. Encore dégourdie, +10 % pendant ${formatDuration((a.walk - Date.now()) / 1000)}` : ''}`]);
         // 1.49 : une bête de l'oasis
         if (ANIMALS[a.type].oasis) {
             info.push([

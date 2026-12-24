@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.256",
+  "title": "Le chien reprend sa sieste",
+  "date": "24 décembre 2026",
+  "items": [
+   "Animaux, Prés : les sorties du troupeau sont retirées, avec leurs cloches, leurs leçons et leur exploit. Le chien retourne fouiner dans la ferme comme avant.",
+   "Vos bêtes ne bougent pas, et les pièces, l’expérience et les objets gagnés en sortie restent à vous."
+  ]
+ },
+ {
   "v": "1.255",
   "title": "Sortir le troupeau",
   "date": "24 décembre 2026",
