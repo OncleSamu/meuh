@@ -112,4 +112,7 @@ export * from './jour.js';
 export * from './jourgen.js';
 export * from './jourplay.js';
 export * from './jourcomp.js';
+export * from './puzzles.js';
 export * from './enclos.js';
+export * from './ruches.js';
+export * from './tournee.js';

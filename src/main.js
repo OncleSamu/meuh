@@ -77,7 +77,7 @@ import { setupMetier } from './ui/sheets/metier.js';
 import { setupPlans } from './ui/sheets/plans.js';
 import { setupTcg } from './ui/sheets/tcg.js';
 import { setupJour } from './ui/sheets/jour.js';
-import { setupEnclos } from './ui/sheets/enclos.js';
+import { setupPuzzles } from './ui/sheets/puzzles.js';
 import { setupNight, updateNight } from './ui/night.js';
 import { setupAskBuy } from './ui/sheets/askbuy.js';
 import { setupNavigate } from './ui/navigate.js';
@@ -166,7 +166,7 @@ function start() {
     setupPlans();
     setupTcg();
     setupJour();
-    setupEnclos();
+    setupPuzzles();
     setupNight();
     setupAskBuy();
     setupNavigate();

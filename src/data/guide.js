@@ -3,7 +3,8 @@
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
 import { JOUR } from './jour.js';
-import { ENCLOS, PEN_BEASTS } from './enclos.js';
+import { PEN_BEASTS } from './enclos.js';
+import { PUZZLES } from './puzzles.js';
 import { BLENDS } from './branches.js';
 import { RENOM } from '../systems/renom.js';
 import { CHAMPI_LVL } from './champi.js';
@@ -2722,20 +2723,20 @@ export const GUIDE_PAGES = [
     {
         id: 'enclos',
         cat: 'grow',
-        name: 'Les Enclos',
+        name: 'Les casse-tête du jour',
         icon: ['ui', 'whitefence'],
-        lvl: ENCLOS.lvl,
+        lvl: PUZZLES.enclos.lvl,
         go: 'sheet:enclos',
-        intro: 'Un casse-tête calme, sans chronomètre : partagez le pré pour que chaque bête ait son enclos.',
+        intro: 'Trois jeux calmes, sans chronomètre : Les Enclos, Les Ruches et La Tournée.',
         facts: [
-            { icon: ['ui', 'clock'], v: '3 grilles par jour', l: 'Petite, moyenne, grande' },
+            { icon: ['ui', 'clock'], v: '3 grilles par jour', l: 'Dans chaque jeu' },
             { icon: ['ui', 'coin'], v: 'Pièces et expérience', l: 'Pour chaque grille du jour' },
         ],
         secs: [
             {
-                h: 'Les règles',
+                h: 'Les Enclos',
                 b: [
-                    'Accès : Menu › Collections › Les Enclos.',
+                    `Accès : Menu › Collections, dès le niveau ${PUZZLES.enclos.lvl}.`,
                     'Glissez le doigt d’un coin à l’autre pour poser un enclos. Touchez un enclos pour l’enlever.',
                     'Tout le pré doit être clôturé, en rectangles, avec une seule bête dans chacun.',
                     `Chaque bête veut son nombre de cases : ${Object.values(PEN_BEASTS)
@@ -2745,15 +2746,34 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Les Ruches',
+                b: [
+                    `Accès : Menu › Collections, dès le niveau ${PUZZLES.ruches.lvl}.`,
+                    'Une ruche par rangée, par colonne et par parcelle de fleurs. Deux ruches ne se touchent jamais, même en diagonale.',
+                    'Touchez une case pour l’écarter, une deuxième fois pour y poser une ruche, une troisième pour la vider. Glissez le doigt pour écarter plusieurs cases.',
+                ],
+            },
+            {
+                h: 'La Tournée',
+                b: [
+                    `Accès : Menu › Collections, dès le niveau ${PUZZLES.tournee.lvl}.`,
+                    'Menez le camion au doigt depuis la maison 1. Il passe par toutes les cases, une seule fois, et s’arrête aux maisons dans l’ordre.',
+                    'Il ne traverse pas les haies. Revenez en arrière, ou touchez la route, pour effacer.',
+                ],
+            },
+            {
                 h: 'Les grilles du jour',
                 b: [
-                    'Elles changent à minuit et sont les mêmes pour tout le monde. Chacune n’a qu’une solution, qui se trouve par la logique, sans deviner.',
+                    'Elles changent à minuit et sont les mêmes pour tout le monde. Chacune n’a qu’une solution.',
                     'La récompense suit votre niveau et la taille de la grille. Chaque indice en retire un quart, et il en reste toujours au moins un quart.',
                     'Une fois la grille du jour finie, vous pouvez en jouer d’autres pour le plaisir.',
                 ],
             },
         ],
-        tips: ['Commencez par les coins et par les grandes bêtes : elles ont le moins de places possibles.'],
+        tips: [
+            'Aux Enclos, commencez par les coins et par les grandes bêtes : elles ont le moins de places possibles.',
+            'Aux Ruches, commencez par la plus petite parcelle.',
+        ],
         see: ['meuhcg', 'jour'],
     },
     {
