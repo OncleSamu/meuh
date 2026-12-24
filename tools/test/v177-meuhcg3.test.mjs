@@ -20,7 +20,7 @@ import * as G from '../../src/systems/index.js';
 
 test('1.177 : Série 10 Mine, Musée & Équipe (35 cartes SVG), Lina & Professeur Anatole, 2 Duos et dos Cristal', () => {
     assert.ok(TCG_SERIES.profondeurs && TCG_SET_IDS.includes('profondeurs'));
-    assert.equal(TCG_CARDS.length, 370);
+    assert.equal(TCG_CARDS.length, 405);
     const s10 = TCG_CARDS.filter(c => c.series === 'profondeurs');
     assert.equal(s10.length, 35);
     for (const c of s10) {

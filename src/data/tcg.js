@@ -192,9 +192,19 @@ export const TCG_SERIES = {
         col2: '#9a8cf0',
         icon: ['ui', 'mineDeep'],
     },
+    clairiere: {
+        id: 'clairiere',
+        name: 'Série 11 · Clairière & Alizés',
+        short: 'Clairière',
+        desc: 'Champignons, bêtes de la crique, légumes géants, casse-tête et pièces du Musée.',
+        cost: 130,
+        col: '#8a5a35',
+        col2: '#f0a3ad',
+        icon: ['animal', 'flamingo'],
+    },
     gold: {
         id: 'gold',
-        name: 'Booster Doré · 370 Cartes',
+        name: 'Booster Doré · 405 Cartes',
         short: 'Doré',
         desc: '5 cartes de toutes les séries avec 1 Holo, Légendaire ou Secrète garantie !',
         cost: 220,
@@ -205,7 +215,7 @@ export const TCG_SERIES = {
         minTop: 'F',
     },
 };
-export const TCG_SET_IDS = ['vallee', 'terroir', 'horizons', 'prestige', 'verger', 'nature', 'ateliers', 'legendes', 'asie', 'profondeurs'];
+export const TCG_SET_IDS = ['vallee', 'terroir', 'horizons', 'prestige', 'verger', 'nature', 'ateliers', 'legendes', 'asie', 'profondeurs', 'clairiere'];
 export const TCG_PACK_IDS = [...TCG_SET_IDS, 'gold'];
 
 // Format compact : [id, series, rarity, family, name, spr, [terroir, saveur, prestige], flavor, look?]
@@ -599,6 +609,43 @@ const RAW_CARDS = [
     ['m33', 'profondeurs', 'S', 'village', 'Professeur Anatole', ['villager', 'anatole'], [11, 10, 13], '« Chaque fossile raconte une histoire : voici la plus belle de ma vitrine ! »', { finish: 13, halo: true }],
     ['m34', 'profondeurs', 'S', 'horizons', 'Drake des Cavernes Étoilé', ['ui', 'msDrake'], [13, 9, 13], 'Pièce maîtresse du Musée, illuminée comme une constellation souterraine.', { finish: 11, halo: true }],
     ['m35', 'profondeurs', 'S', 'atelier', 'Cœur de Diamant Brut', ['ui', 'msDiamantBrut'], [12, 10, 14], 'Le joyau absolu arraché aux abysses de la mine.', { finish: 10, halo: true }],
+
+    // ==================== SÉRIE 11 : CLAIRIÈRE & ALIZÉS (35) ====================
+    ['c01', 'clairiere', 'C', 'potager', 'Champignon de Paris', ['item', 'parisMush'], [4, 4, 2], 'Pousse dans le noir et ne s’en plaint jamais.'],
+    ['c02', 'clairiere', 'C', 'potager', 'Pleurote Gris', ['item', 'oysterGrey'], [5, 3, 2], 'Il s’installe sur une botte de paille comme sur un canapé.'],
+    ['c03', 'clairiere', 'C', 'potager', 'Pied-de-Mouton', ['item', 'piedMouton'], [4, 4, 2], 'Aucun mouton n’a été dérangé pour cette cueillette.'],
+    ['c04', 'clairiere', 'C', 'potager', 'Bouquet d’Enoki', ['item', 'enoki'], [3, 4, 3], 'Mince, pâle et toujours en bande.'],
+    ['c05', 'clairiere', 'C', 'potager', 'Framboises du Talus', ['item', 'raspberry'], [3, 5, 2], 'Une pour le panier, deux pour la route.'],
+    ['c06', 'clairiere', 'C', 'potager', 'Poireau d’Hiver', ['item', 'leek'], [5, 3, 2], 'Reste debout quand tout le potager se couche.'],
+    ['c07', 'clairiere', 'C', 'horizons', 'Plume de Flamant', ['item', 'pinkFeather'], [3, 2, 5], 'Tombée du ciel, ou d’un flamant très distrait.'],
+    ['c08', 'clairiere', 'C', 'horizons', 'Fibre de Coco', ['item', 'cocoFiber'], [5, 2, 3], 'De quoi tresser un hamac et une bonne excuse.'],
+    ['c09', 'clairiere', 'C', 'atelier', 'Bougie en Cire', ['item', 'candle'], [4, 2, 4], 'Les abeilles fournissent, la veillée consomme.'],
+    ['c10', 'clairiere', 'C', 'elevage', 'Barrière Blanche', ['ui', 'whitefence'], [5, 2, 3], 'Une bête par enclos, et pas une salade pour la chèvre.'],
+    ['c11', 'clairiere', 'U', 'potager', 'Pleurote Rose', ['item', 'oysterPink'], [5, 5, 5], 'Le plus coquet de la champignonnière.'],
+    ['c12', 'clairiere', 'U', 'potager', 'Crinière de Lion', ['item', 'lionMane'], [5, 6, 4], 'Rugit très doucement dans la poêle.'],
+    ['c13', 'clairiere', 'U', 'potager', 'Trompette de la Mort', ['item', 'trompette'], [5, 7, 3], 'Un nom terrible pour une omelette merveilleuse.'],
+    ['c14', 'clairiere', 'U', 'horizons', 'Hamac des Îles', ['item', 'hammock'], [4, 4, 7], 'Réunion importante jusqu’à seize heures.'],
+    ['c15', 'clairiere', 'U', 'horizons', 'Loup de Carnaval', ['item', 'carnivalMask'], [4, 3, 8], 'Personne ne vous reconnaît, sauf le chien.'],
+    ['c16', 'clairiere', 'U', 'elevage', 'Ruche des Parcelles', ['ui', 'hive'], [6, 5, 4], 'Une par rangée, une par colonne, et surtout pas de voisine.'],
+    ['c17', 'clairiere', 'U', 'village', 'Camion de Tournée', ['ui', 'truckIcon'], [7, 3, 5], 'Passe partout une fois, et jamais deux.'],
+    ['c18', 'clairiere', 'U', 'atelier', 'Bougie Parfumée', ['item', 'scentedCandle'], [4, 4, 7], 'Sent la lavande jusque dans l’escalier.'],
+    ['c19', 'clairiere', 'U', 'horizons', 'Étoile de Nacre', ['ui', 'msNacre'], [4, 4, 7], 'Remontée des abysses sans une égratignure.'],
+    ['c20', 'clairiere', 'R', 'elevage', 'Flamant Rose', ['animal', 'flamingo'], [5, 4, 9], 'Tient sur une patte pour garder l’autre au sec.'],
+    ['c21', 'clairiere', 'R', 'elevage', 'Crabe de Cocotier', ['animal', 'coconutCrab'], [9, 4, 5], 'Ouvre les noix de coco sans demander d’outil.'],
+    ['c22', 'clairiere', 'R', 'potager', 'Morille de Printemps', ['item', 'morille'], [6, 8, 5], 'Son coin est un secret de famille.'],
+    ['c23', 'clairiere', 'R', 'potager', 'Cèpe de Bordeaux', ['item', 'cepe'], [7, 8, 4], 'Chapeau brun, pied solide, réputation intacte.'],
+    ['c24', 'clairiere', 'R', 'potager', 'Navet Géant', ['item', 'turnip'], [9, 5, 5], 'Il a fallu tout le village pour l’arracher.', { size: 3 }],
+    ['c25', 'clairiere', 'R', 'village', 'Tablette des Premiers Fermiers', ['ui', 'msTablette'], [7, 3, 9], 'On y lit : trois vaches, deux chèvres, une dette.'],
+    ['c26', 'clairiere', 'F', 'elevage', 'Huître Perlière', ['animal', 'pearlOyster'], [7, 7, 9], 'Ne dit rien, mais garde un trésor.'],
+    ['c27', 'clairiere', 'F', 'potager', 'Reishi Pourpre', ['item', 'reishi'], [9, 6, 8], 'Verni comme un meuble de château.'],
+    ['c28', 'clairiere', 'F', 'horizons', 'Collier de Perles', ['item', 'pearlNecklace'], [6, 6, 11], 'Chaque perle a pris son temps.'],
+    ['c29', 'clairiere', 'F', 'horizons', 'Météorite Ferreuse', ['ui', 'msMeteorite'], [11, 4, 8], 'Le seul caillou du champ venu d’aussi loin.'],
+    ['c30', 'clairiere', 'L', 'potager', 'Butternut Géant', ['item', 'butternut'], [11, 10, 8], 'Il faut une brouette, deux voisins et un dos solide.', { size: 3, color: 2 }],
+    ['c31', 'clairiere', 'L', 'village', 'Couronne de Blé en Or', ['ui', 'msCouronneBle'], [10, 8, 11], 'Portée à la première moisson de la vallée.'],
+    ['c32', 'clairiere', 'L', 'elevage', 'Œuf de Pierre Dorée', ['ui', 'msOeufOr'], [9, 9, 11], 'La poule n’a jamais voulu s’expliquer.'],
+    ['c33', 'clairiere', 'S', 'elevage', 'Flamant de l’Aurore', ['animal', 'flamingo~3'], [9, 10, 13], 'Il a pris la couleur du ciel et ne l’a pas rendue.', { color: 17, finish: 10, halo: true }],
+    ['c34', 'clairiere', 'S', 'elevage', 'Crabe Cristallin', ['animal', 'coconutCrab'], [13, 9, 11], 'Ses pinces sonnent comme des verres à pied.', { color: 13, finish: 7, halo: true }],
+    ['c35', 'clairiere', 'S', 'potager', 'Reishi Bioluminescent', ['item', 'reishi'], [11, 10, 12], 'Éclaire la champignonnière quand la lampe s’éteint.', { finish: 6, halo: true }],
 ];
 
 export const TCG_CARDS = RAW_CARDS.map(([id, series, rarity, family, name, spr, stats, flavor, look], idx) => ({
@@ -907,7 +954,7 @@ export const TCG_VILLAGER_DUELS = [
     },
 ];
 
-// 10 paliers de collection (100 % internes au MeuhCG : jetons + boosters gratuits, 0 impact ferme)
+// 11 paliers de collection (100 % internes au MeuhCG : jetons + boosters gratuits, 0 impact ferme)
 export const TCG_MILESTONES = [
     { id: 'm10', need: 10, name: 'Débutant curieux', tokens: 60, packs: 1 },
     { id: 'm25', need: 25, name: 'Collectionneur du pré', tokens: 100, packs: 1 },
@@ -919,6 +966,7 @@ export const TCG_MILESTONES = [
     { id: 'm300', need: 300, name: 'Légende du MeuhCG', tokens: 1000, packs: 6 },
     { id: 'm335', need: 335, name: 'Empereur du MeuhCG', tokens: 1200, packs: 8 },
     { id: 'm370', need: 370, name: 'Grand Maître des 10 Séries', tokens: 1500, packs: 10 },
+    { id: 'm405', need: 405, name: 'Doyen des 11 séries', tokens: 1800, packs: 12 },
 ];
 
 // 1.162 + 1.176 + 1.177 : 14 Duos secrets (bonus si les deux cartes sont dans ton deck)
