@@ -1,6 +1,7 @@
 // Les grands moments : niveau gagné, amitié, rénovation, trophée, concours, cadeau du jour, retour d'absence,
 // et les bulles d'aide de Mamie Odette. Une seule carte à la fois, dans l'ordre d'arrivée.
 import { state } from '../core/state.js';
+import { view } from '../core/view.js';
 import { fmt, formatDuration } from '../core/format.js';
 import { on, emit, toast } from '../core/bus.js';
 import { PROJECTS, VILLAGERS, STORIES } from '../data/village.js';
@@ -158,8 +159,10 @@ const TIP_GAP = 45000;
 let lastClosed = 0,
     tipTimer = null;
 export function pushMoment(type, data, first) {
-    if (first) queue.unshift({ type, data });
-    else queue.push({ type, data });
+    // 1.255 : ce qui arrive à la ferme pendant qu'on est sous l'auberge attend le retour
+    const m = { type, data, world: view.quiet ? '' : view.world };
+    if (first) queue.unshift(m);
+    else queue.push(m);
     pump();
 }
 
@@ -167,7 +170,7 @@ export function pushMoment(type, data, first) {
 export function pump() {
     if (current || !queue.length) return;
     // le cadeau du jour attend la fin du tutoriel : Mamie parle d'abord
-    let k = queue.findIndex(m => m.type !== 'tip' && (m.type !== 'daily' || state.tutorial.done));
+    let k = queue.findIndex(m => m.world === view.world && m.type !== 'tip' && (m.type !== 'daily' || state.tutorial.done));
     if (k < 0) {
         if (anySheet() || !state.tutorial.done) return;
         // 1.137 : une astuce n'arrive jamais dans la foulée d'une autre fenêtre : elle attend un peu
@@ -177,7 +180,8 @@ export function pump() {
             tipTimer = setTimeout(pump, wait + 50);
             return;
         }
-        k = 0;
+        k = queue.findIndex(m => m.world === view.world);
+        if (k < 0) return;
     }
     const [m] = queue.splice(k, 1);
     show(m);

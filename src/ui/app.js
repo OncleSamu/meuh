@@ -125,12 +125,21 @@ const wideFarmSub = () => {
 
 // ---------------- navigation ----------------
 // go('village/orders'), go('market'), go('sheet:book')
+// 1.255 : un autre monde (Beuh) prend la place des onglets, des volets et des vues ; les tiroirs restent les mêmes
+let world = null;
+export function setWorld(w) {
+    world = w;
+    setView({ world: w ? w.id : '' });
+    applyWide(true);
+}
+
 export function go(path, opts = {}) {
     if (!path) return;
     if (path.startsWith('sheet:')) {
         openSheet(path.slice(6), opts);
         return;
     }
+    if (world) world.leave();
     // 1.44.2 : concours et élevage sont dans le volet Haras
     if (path === 'animals/show' || path === 'animals/stud') path = 'animals/haras#' + path.split('/')[1];
     // 1.103 : le camping est passé de la Ferme au Village
@@ -380,6 +389,12 @@ export function refresh(fromTick = false) {
         live();
         return;
     }
+    if (world) {
+        world.render();
+        renderSheets({ fromTick });
+        live();
+        return;
+    }
     ui.todo = todoList();
     ui.counts = todoCounts(ui.todo);
     setView({ tab: ui.tab, sub: ui.sub[ui.tab] || '' });
@@ -501,7 +516,7 @@ let saveWarned = false;
 
 // ---------------- messages ----------------
 function toast({ text, icon }) {
-    if (!started) return;
+    if (!started || view.quiet) return;
     const box = byId('toasts');
     const same = [...box.children].find(t => t.dataset.msg === text);
     if (same) same.remove();
@@ -533,11 +548,11 @@ const hideUndo = () => (byId('undo').hidden = true);
 
 // ---------------- grand écran ----------------
 const WIDE = '(min-width: 1100px)';
-function applyWide() {
+function applyWide(force) {
     const wide = matchMedia(WIDE).matches;
-    if (wide === view.wide) return;
+    if (wide === view.wide && force !== true) return;
     setView({ wide });
-    document.body.classList.toggle('wide', wide);
+    document.body.classList.toggle('wide', wide && !world);
     if (wide && ui.tab === 'farm' && ui.sub.farm === 'field') ui.tab = 'village';
     refresh();
 }
@@ -552,6 +567,7 @@ function handleKey(e) {
         return;
     }
     if (momentShown() || anySheet()) return;
+    if (world) return;
     if (/^[1-5]$/.test(e.key)) return go(TABS[+e.key - 1].id);
     const k = e.key.toLowerCase(),
         p = currentPath();

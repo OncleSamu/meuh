@@ -1,7 +1,7 @@
 // Meuh : le démarrage. Les règles du jeu (systems) tournent toutes seules ; l'interface (ui) les montre.
 import { state } from './core/state.js';
 import { now } from './core/clock.js';
-import { setView } from './core/view.js';
+import { view, setView } from './core/view.js';
 import { emit, on, toast } from './core/bus.js';
 import * as G from './systems/index.js';
 import { actions } from './ui/dom.js';
@@ -81,6 +81,7 @@ import { setupNight, updateNight } from './ui/night.js';
 import { setupAskBuy } from './ui/sheets/askbuy.js';
 import { setupNavigate } from './ui/navigate.js';
 import { setupTutorial, tutoTick, tutoDone } from './ui/tutorial.js';
+import { setupBeuh, beuhWorldTick } from './ui/beuh/world.js';
 import { setupPwa } from './ui/pwa.js';
 
 function start() {
@@ -169,6 +170,7 @@ function start() {
     setupAskBuy();
     setupNavigate();
     setupTutorial();
+    setupBeuh();
     actions({
         claimDaily: el => {
             G.claimDaily(el);
@@ -224,6 +226,7 @@ function start() {
         if (t < lastRun) lastRun = t; // l'horloge du téléphone a reculé
         if (gap < 1) return;
         let changed = false;
+        view.quiet = !!view.world;
         if (gap <= 300) {
             // quelques secondes ou minutes manquées : on les rejoue une par une, comme si l'écran était resté allumé
             lastRun += gap * 1000; // le reste de la seconde se reporte
@@ -237,6 +240,13 @@ function start() {
             state.lastSaved = t;
             changed = true;
         }
+        view.quiet = false;
+        // sous l'auberge, c'est la cave qu'on montre : la ferme avance sans redessiner l'écran
+        if (view.world) {
+            if (changed) markDirty();
+            changed = false;
+        }
+        if (beuhWorldTick()) changed = true;
         if (changed) markDirty();
         secTick++;
         // 1.160 : ne redessine tout que si quelque chose a vraiment changé (sinon seuls les compteurs et jauges visibles bougent)

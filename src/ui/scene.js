@@ -1,4 +1,5 @@
 // Le décor : couleur du ciel selon l'heure et la météo, soleil et lune, nuit, saison, fêtes.
+import { view } from '../core/view.js';
 import { state } from '../core/state.js';
 import { SKY, HOLIDAY_LVL } from '../data/world.js';
 import { weather, season } from '../systems/world.js';
@@ -312,6 +313,7 @@ export function updateScene() {
         // 1.75 : le thème sombre de l'interface (réglage, ou celui du téléphone)
         darkOn() ? 'dark' : '',
         h < 5.5 || h >= 20.5 ? 'night' : '',
+        view.world,
     ]
         .filter(Boolean)
         .join(' ');

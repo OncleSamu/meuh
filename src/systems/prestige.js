@@ -177,6 +177,7 @@ export function doPrestige(challenge, theme) {
         family: state.family,
         tcg: state.tcg,
         jour: state.jour,
+        beuh: state.beuh, // 1.255 : la cave reste sous l'auberge
         museum: state.museum,
         mineDeep: state.mineDeep ? { ...state.mineDeep, floor: 1, grid: null, sonarUsed: false } : null,
         champi: state.champi

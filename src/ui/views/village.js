@@ -1,5 +1,8 @@
 // Village | Village : événement rare, carte et chantiers, fête du calendrier, contrat, saison de la ferme,
 // voisins, marchand ambulant, concours de la semaine et villageois.
+import { beuhFound, beuhKnock } from '../../systems/beuh.js';
+import { BEUH } from '../../data/beuh.js';
+import { openBeuh } from '../beuh/world.js';
 import { state } from '../../core/state.js';
 import { fmt, qtyName, formatDuration } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
@@ -105,6 +108,8 @@ function storyCard() {
                 ${artImg('building', `${p.id}:${st}`)}<span class="vlabel">${p.name}</span>${ready ? '<span class="dot">!</span>' : ''}</button>`;
         })
         .join('');
+    const trap =
+        m === 'village' && beuhFound() ? `<button class="vtrap" data-act="beuhDown" aria-label="La trappe">${artImg('ui', 'bhTrappe')}</button>` : '';
     const top = cc
         ? `<div class="card-title">Chapitre ${G.chapterNum(cc.n)} · ${cc.name}</div><div class="card-sub">${G.chapterOpen(cc.n) ? `${cc.intro} (${G.chapterProjects(cc.n).filter(p => G.projectDone(p.id)).length} / ${G.chapterProjects(cc.n).length})` : `Ce chapitre s’ouvre au niveau ${cc.lvl}${G.chapterAfter(cc.n) ? `, après le chapitre ${G.chapterNum(G.chapterAfter(cc.n))}` : ''}.`}</div>`
         : m === 'abbey'
@@ -121,8 +126,11 @@ function storyCard() {
                   ? '<div class="card-title">La station est au complet !</div><div class="card-sub">Serre, étable, laboratoire, conservatoire, ruche et salle du Salon : Agathe et Victor vous remercient.</div>'
                   : '<div class="card-title">Toute la vallée est rénovée !</div><div class="card-sub">Village, hameau, port, alpage et domaine : merci, citoyen d’honneur. Tout le canton vous adore.</div>';
     return `<div class="card story-card"><div class="chapter-head">${top}</div>${switcher}
-        <div class="vmap ${M.id}${party ? ' party' : ''}">${MAP_BG[M.id]}${party ? '<div class="bunting"></div>' : ''}${blds}</div>${projectDetail(sel)}</div>`;
+        <div class="vmap ${M.id}${party ? ' party' : ''}">${MAP_BG[M.id]}${party ? '<div class="bunting"></div>' : ''}${blds}${trap}</div>${projectDetail(sel)}${trap && sel === 'inn' ? trapCard() : ''}</div>`;
 }
+
+const trapCard = () =>
+    `<div class="proj open trap"><div class="card-head"><div class="card-ico">${ico(['ui', 'bhTrappe'])}</div><div class="card-main"><div class="card-title">Sous les tonneaux de l’auberge</div><div class="card-sub">Il y a de la lumière, et une drôle d’odeur.</div></div>${btn('Descendre', { act: 'beuhDown', kind: 'green', size: 'sm' })}</div></div>`;
 
 function projectDetail(pid) {
     const p = PROJECTS[pid],
@@ -784,7 +792,11 @@ export function setupVillage() {
             ui.sel.map = d.m;
             ui.sel.proj = null;
         },
-        proj: (el, d) => (ui.sel.proj = d.p),
+        proj: (el, d) => {
+            ui.sel.proj = d.p;
+            // 1.255 : on toque quatre fois à l'auberge
+            if (d.p === 'inn' && beuhKnock() === BEUH.knocks) openBeuh();
+        },
         giveProject: (el, d) => G.giveToProject(d.p, d.item, el),
         giveAllProject: (el, d) => G.giveAllToProject(d.p, el),
         finishProject: (el, d) => G.finishProject(d.p, el),

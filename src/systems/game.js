@@ -1,4 +1,5 @@
 // La partie : chargement et remise en ordre de l'état, outil en main, la seconde de jeu et l'absence.
+import { ensureBeuh } from './beuh.js';
 import { campTick, campReady } from './camping.js';
 import { residentTick } from './residents.js';
 import { maisonTick, maisonReady } from './maison.js';
@@ -227,6 +228,7 @@ export function normalizeState() {
     ensureChateau();
     if (brewOpen()) ensureBrew();
     ensureDefis();
+    ensureBeuh();
     ensureNight();
     migrateCounter();
     ensureHaras();

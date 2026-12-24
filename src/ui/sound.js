@@ -1,4 +1,5 @@
 // Le son : effets synthétisés et musique générative (une ambiance par saison).
+import { view } from '../core/view.js';
 import { state } from '../core/state.js';
 import { on } from '../core/bus.js';
 import { season, isNight } from '../systems/world.js';
@@ -602,7 +603,7 @@ export const SoundEngine = (() => {
 
 // les règles annoncent les sons et les vibrations, l'interface les joue
 export function setupSound() {
-    on('sfx', name => SoundEngine.play(name));
+    on('sfx', name => view.quiet || SoundEngine.play(name));
     on('buzz', ms => {
         if (state.settings.haptics && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive))
             try {

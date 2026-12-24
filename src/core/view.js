@@ -7,6 +7,8 @@ export const view = {
     hidden: false, // application en arrière-plan
     modal: false, // une fenêtre recouvre le jeu
     started: false, // la partie est lancée (pas de messages pendant le chargement)
+    world: '', // '' : la ferme ; 'beuh' : sous l'auberge
+    quiet: false, // la ferme avance pendant qu'on est ailleurs : ses messages se taisent
     wide: false, // grand écran : le champ reste toujours visible
 };
 

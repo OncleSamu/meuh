@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.255",
+  "title": "Toc, toc, toc, toc",
+  "date": "24 décembre 2026",
+  "items": [
+   "Au niveau 100, une maison du village cache quelque chose sous son plancher. Il faut toquer pour le savoir.",
+   "Ce qui s’y passe ne touche ni à votre argent, ni à votre grange, et suit votre code de sauvegarde."
+  ]
+ },
+ {
   "v": "1.254",
   "title": "Au fond de la mine",
   "date": "24 décembre 2026",

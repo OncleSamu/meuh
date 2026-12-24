@@ -1,0 +1,457 @@
+/* Beuh, sous l'auberge : les cadres de Meuh, une autre matière */
+html.beuh {
+    --wood: #4a3d6b;
+    --wood-d: #2f2648;
+    --wood-l: #b7a6d6;
+    --wood-ll: #e4daf3;
+    --paper: #ece4f4;
+    --paper-l: #f8f3fd;
+    --leaf-l: #a8e05a;
+    --leaf: #7cc83c;
+    --gold: #ffc84a;
+}
+html.dark.beuh {
+    --wood: #3a2f57;
+    --wood-d: #1c162c;
+    --wood-l: #594a7c;
+    --wood-ll: #46395f;
+    --paper: #342b48;
+    --paper-l: #40355a;
+}
+html.beuh #scene > *:not(#beuh-scene) {
+    display: none !important;
+}
+#beuh-scene {
+    display: none;
+    position: absolute;
+    inset: 0;
+}
+html.beuh #beuh-scene {
+    display: block;
+}
+html.dark #beuh-scene {
+    filter: brightness(0.6);
+}
+#beuh-scene svg {
+    width: 100%;
+    height: 100%;
+}
+html.beuh .seg {
+    background: rgba(52, 42, 82, 0.94);
+}
+#app.bh-pass {
+    animation: bhPass 0.5s ease-out;
+}
+@keyframes bhPass {
+    from {
+        opacity: 0;
+        transform: translateY(-24px);
+    }
+}
+
+/* la trappe, à côté de l'auberge */
+.vtrap {
+    position: absolute;
+    left: 45%;
+    top: 84%;
+    width: 52px;
+    height: 52px;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    filter: drop-shadow(0 0 7px #c792ff);
+}
+.proj.trap {
+    margin-top: 8px;
+    background: #f1e4ff;
+}
+.proj.trap .btn {
+    flex-shrink: 0;
+}
+
+/* la cave */
+.field.bh-cave {
+    margin-top: 22px;
+    background: #6a6280
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 0H60V60H0Z' fill='none' stroke='%23575069' stroke-width='3'/%3E%3C/svg%3E");
+    box-shadow:
+        0 8px 0 #3b3150,
+        0 8px 0 3px var(--line);
+}
+html.beuh .field::before,
+html.beuh .field::after {
+    display: none;
+}
+.bh-lamps {
+    display: flex;
+    justify-content: space-around;
+    margin: -34px 4px 6px;
+}
+.bh-lamps span {
+    position: relative;
+    width: 62px;
+    height: 62px;
+}
+.bh-lamps span::after {
+    content: '';
+    position: absolute;
+    left: -14px;
+    right: -14px;
+    top: 32px;
+    height: 78px;
+    background: linear-gradient(rgba(240, 200, 255, 0.6), rgba(240, 200, 255, 0));
+    clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%);
+}
+.plots.bh-pots {
+    position: relative;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 9px;
+}
+.plot.bh-pot {
+    background: #857a9c;
+    box-shadow:
+        inset 0 0 0 3px #a99ec0,
+        0 4px 0 rgba(30, 20, 40, 0.6);
+}
+.plot.bh-pot.mur {
+    box-shadow:
+        inset 0 0 0 3px #a8e05a,
+        0 4px 0 rgba(30, 20, 40, 0.6);
+}
+.bh-pots .plot::before,
+.bh-pots .plot::after {
+    display: none;
+}
+.bh-pot .p {
+    position: absolute;
+    inset: -16% -4% 8%;
+    pointer-events: none;
+}
+.bh-pot .bar {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 3px;
+    margin: 0;
+    height: 9px;
+}
+.bh-pot .lab {
+    position: absolute;
+    right: -5px;
+    top: -8px;
+    padding: 0 6px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    background: var(--paper-l);
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+}
+.bh-soif {
+    position: absolute;
+    left: -4px;
+    top: -6px;
+    width: 24px;
+    height: 24px;
+}
+.bh-plus {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #f8f3fd;
+}
+.plots.bh-pots .plot.locked.next {
+    border-color: #d8ccec;
+    background: rgba(255, 200, 74, 0.25);
+}
+.bh-tools {
+    align-items: center;
+}
+.bh-tools .btn {
+    flex: 1.6;
+}
+.bh-tools .tool.locked {
+    opacity: 0.7;
+}
+.bh-tools .badge.price {
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
+}
+.pill.bh-hot {
+    background: #ffb3a8;
+}
+.bh-raid {
+    background: #ffd9d2;
+}
+html.beuh .state-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 7px 12px;
+    background: var(--paper-l);
+    border: 2px solid var(--ink);
+    border-radius: 13px;
+    font-size: 0.82rem;
+}
+html.beuh .state-line.bh-pat {
+    display: block;
+    background: #ffe3b0;
+}
+html.beuh .empty {
+    padding: 14px;
+    background: var(--paper-l);
+    border: 2px dashed var(--ink);
+    border-radius: 13px;
+}
+.bh-slotrow {
+    padding: 16px;
+    text-align: center;
+    background: var(--paper-l);
+    border: 2.5px dashed var(--ink);
+    border-radius: 16px;
+    opacity: 0.85;
+}
+
+/* le labo */
+.card.bh-draft {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+}
+.bh-draft .card-head {
+    margin: 0;
+}
+.bh-bases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.bh-bases .pick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.bh-recipe,
+.bh-res {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.bh-res > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
+.bh-slot {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    padding: 5px;
+    display: grid;
+    place-items: center;
+    background: var(--paper-l);
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+.bh-slot.vide {
+    background: transparent;
+    border-style: dashed;
+    opacity: 0.55;
+}
+.bh-slot.or {
+    background: #fff1b8;
+}
+.bh-ings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.bh-ing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 2px;
+    background: var(--paper-l);
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 var(--wood-d);
+}
+.bh-ing:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+}
+.bh-ing.on {
+    opacity: 1;
+    background: #fff1b8;
+}
+.bh-ing > .ico {
+    width: 34px;
+    height: 34px;
+}
+.bh-ing b {
+    font-size: 0.74rem;
+}
+.bh-ing small {
+    font-size: 0.72rem;
+}
+.bh-name {
+    width: 100%;
+    padding: 3px 8px;
+    font-weight: 900;
+    background: var(--paper-l);
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+}
+.bh-mini {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 4px;
+    font-weight: 900;
+}
+.bh-mini span {
+    margin-left: 8px;
+}
+
+/* le quartier */
+.bh-face {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    overflow: hidden;
+    background: var(--paper-l);
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+}
+.bh-say {
+    font-size: 0.88rem;
+}
+html.beuh .row-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 7px;
+}
+.bh-nego {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 2px dashed rgba(58, 38, 24, 0.25);
+}
+.bh-nego .btn[data-act='bhAsk'] {
+    min-width: 44px;
+}
+.bh-fid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 8px;
+    width: 100%;
+    text-align: center;
+}
+.bh-fid .bh-face {
+    margin: 0 auto 2px;
+}
+.bh-fid b {
+    display: block;
+    font-size: 0.74rem;
+}
+.bh-fid small {
+    display: block;
+    font-size: 0.7rem;
+    line-height: 1.15;
+    color: var(--ink-soft);
+}
+.bh-fid .off {
+    opacity: 0.5;
+}
+.bh-bld {
+    flex-shrink: 0;
+    width: 92px;
+    height: 92px;
+}
+
+/* les affaires */
+.bh-money {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.bh-money > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.bh-money span,
+.bh-money small {
+    display: block;
+}
+.bh-money b {
+    font-size: 1.25rem;
+    font-weight: 900;
+}
+.bh-money > i {
+    font-style: normal;
+    font-weight: 900;
+}
+.bh-rate {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.84rem;
+}
+.bh-rate b {
+    color: var(--leaf-d);
+}
+.bh-rate b.up {
+    color: var(--red);
+}
+
+/* les tiroirs */
+.bh-age {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+}
+.bh-big .ico {
+    width: 110px;
+    height: 110px;
+}
+.bh-num {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    background: var(--gold);
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+}
+.bh-later {
+    opacity: 0.72;
+}
+.menu-tiles + .btn {
+    margin-top: 14px;
+}
+@media (max-width: 360px) {
+    .bh-ing b {
+        font-size: 0.68rem;
+        letter-spacing: -0.03em;
+    }
+    .bh-name {
+        padding: 3px 5px;
+        font-size: 0.8rem;
+    }
+}
+html.dark.beuh .state-line {
+    color: var(--ink);
+    border-color: #1c162c;
+}
+html.dark.beuh .state-line.bh-pat {
+    background: #5a4420;
+}

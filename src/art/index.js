@@ -57,6 +57,7 @@ import './animaux/produits.js';
 import './cuisine/plats-animaux.js';
 import './village/chateau-plats.js';
 import './village/chateau.js';
+import './beuh.js';
 import './village/coupe.js';
 import './comptoir/boissons.js';
 import './retouches/kakis-lardons.js';
