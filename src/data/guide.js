@@ -2785,7 +2785,7 @@ export const GUIDE_PAGES = [
         go: 'sheet:tcg',
         intro: `${TCG_CARDS.length} cartes en ${TCG_SET_IDS.length} séries, trois façons de jouer et une Ligue. Le jeu de cartes ne touche pas à l’économie de la ferme.`,
         facts: [
-            { icon: ['ui', 'tcgPack'], v: `${TCG_CARDS.length} cartes`, l: '10 séries + Doré' },
+            { icon: ['ui', 'tcgPack'], v: `${TCG_CARDS.length} cartes`, l: `${TCG_SET_IDS.length} séries + Doré` },
             { icon: ['ui', 'tcgSnap'], v: 'Clash', l: '8 cartes · 3 terrains' },
             { icon: ['ui', 'tcgDuel'], v: 'Classique', l: '5 cartes · 5 manches' },
             { icon: ['ui', 'trophy'], v: 'Ligue & Tournoi', l: '6 rangs · 3 matchs/j' },

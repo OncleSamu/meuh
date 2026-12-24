@@ -11,8 +11,8 @@ import { setClock } from '../../src/core/clock.js';
 import { TCG_DAILY, TCG_QUEST } from '../../src/data/tcg.js';
 import * as G from '../../src/systems/index.js';
 
-test('1.156 + 1.177 : les 370 cartes MeuhCG, les 18 villageois, les icônes SVG et la règle des 0 émoji', async () => {
-    assert.equal(TCG_CARDS.length, 370);
+test('1.156 + 1.177 : les 405 cartes MeuhCG, les 18 villageois, les icônes SVG et la règle des 0 émoji', async () => {
+    assert.equal(TCG_CARDS.length, 405);
     assert.equal(TCG_VILLAGER_DUELS.length, 18);
     const ids = new Set();
     for (const c of TCG_CARDS) {
@@ -437,7 +437,7 @@ test('1.162 : 3 decks, Duos secrets, Manche ×2, Tournoi de la Vallée, Troc du 
 
     // 5. Dos de cartes déblocables
     const backs = G.tcgUnlockedBacks();
-    assert.equal(backs.length, 7, 'tous les dos débloqués avec 370 cartes');
+    assert.equal(backs.length, 7, 'tous les dos débloqués avec toutes les cartes');
     assert.equal(G.tcgSetCardBack('or24'), true);
     assert.equal(G.tcgCardBack(), 'or24');
 });

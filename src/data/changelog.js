@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.260",
+  "title": "Une série 11 au MeuhCG",
+  "date": "25 décembre 2026",
+  "items": [
+   "MeuhCG : 35 cartes de plus dans la série Clairière & Alizés, avec sa pochette. La collection passe à 405 cartes.",
+   "On y trouve les champignons de la champignonnière, le flamant rose, le crabe de cocotier, l’huître perlière, des légumes géants, des pièces du Musée et les trois casse-tête.",
+   "Un palier de collection de plus à 405 cartes, et une décoration pour la ferme quand la série est complète."
+  ]
+ },
+ {
   "v": "1.259",
   "title": "Les casse-tête réunis",
   "date": "24 décembre 2026",

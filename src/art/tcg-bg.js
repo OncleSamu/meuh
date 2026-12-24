@@ -141,6 +141,7 @@ const SCENES = {
 const NORD = ['cloudberry', 'ptarmigan', 'yak', 'reindeer', 'muskox', 'tuomas'];
 const DESERT = ['date', 'dromedary', 'zebu', 'idris', 'yasmine'];
 const LAND = ['chanterelle', 'wood', 'stone', 'coal', 'birchSap', 'quartz', 'amethyst', 'fossil'];
+const CRIQUE = ['flamingo', 'coconutCrab', 'pearlOyster'];
 
 /** Le décor d'une carte : sa série d'abord quand elle a un lieu à elle, sa famille sinon. */
 export function tcgSceneOf(card) {
@@ -150,6 +151,11 @@ export function tcgSceneOf(card) {
     if (card.rarity === 'S' || card.series === 'legendes') return 'legendes';
     if (card.series === 'asie') return 'asie';
     if (card.series === 'profondeurs') return 'mine';
+    if (card.series === 'clairiere') {
+        if (CRIQUE.includes(id)) return 'ile';
+        if (id === 'msMeteorite') return 'potager';
+        if (card.family === 'potager' && card.rarity !== 'L') return 'foret';
+    }
     if (kind === 'villager' && card.series !== 'horizons') return 'village';
     if (card.series === 'nature') return LAND.includes(id) || kind !== 'item' ? 'foret' : 'etang';
     if (card.series === 'horizons' || card.family === 'horizons') return NORD.includes(id) ? 'nord' : DESERT.includes(id) ? 'oasis' : 'ile';

@@ -20,6 +20,7 @@ export const TCG_POUCH = {
     legendes: { scene: 'legendes', side: [['item', 'ruby'], ['item', 'sapphire']] },
     asie: { scene: 'asie', side: [['item', 'lotus'], ['item', 'bambooShoot']] },
     profondeurs: { scene: 'mine', side: [['item', 'amethyst'], ['ui', 'msAmmonite']] },
+    clairiere: { scene: 'foret', side: [['item', 'cepe'], ['item', 'oysterPink']] },
     gold: { scene: 'legendes', side: [['item', 'nugget'], ['item', 'emerald']] },
 };
 
