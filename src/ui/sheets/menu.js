@@ -391,7 +391,6 @@ export function setupMenu() {
             const to = d.to;
             closeAll();
             if (to.startsWith('produce:')) return produce(to.slice(8));
-            if (to.startsWith('sheet:')) return openSheet(to.slice(6));
             go(to);
         },
         lvStep: (el, d) => {
