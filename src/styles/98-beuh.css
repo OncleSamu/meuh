@@ -455,3 +455,6 @@ html.dark.beuh .state-line {
 html.dark.beuh .state-line.bh-pat {
     background: #5a4420;
 }
+html.dark.beuh .tool.on .badge.price {
+    color: #fff4dc;
+}
