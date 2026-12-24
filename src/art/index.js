@@ -140,6 +140,7 @@ import './retouches/revue-plantes.js';
 import './retouches/revue-recoltes.js';
 import './retouches/revue-plats.js';
 import './retouches/revue-ateliers.js';
+import './retouches/mine-profonde.js';
 import { cadrePlante } from './retouches/cadres.js';
 import './plaques.js';
 import './ile/crique.js';

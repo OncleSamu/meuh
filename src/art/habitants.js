@@ -488,6 +488,7 @@ const hairFront = (h, c, hatted) => {
     const curly =
         F('M17 28 C15 11 49 11 47 28 L45.6 23.4 L18.4 23.4Z', c) +
         F('M17.4 27.4 Q17.8 23.4 21 22.8 Q23 19.8 26.6 21 Q29 18.6 32 20.2 Q35 18.6 37.4 21 Q41 19.8 43 22.8 Q46.2 23.4 46.6 27.4 L46 17 L18 17Z', c) +
+        (hatted ? '' : F('M20 20 L20 15.6 Q32 11.6 44 15.6 L44 20Z', c)) +
         L('M17.4 27.4 Q17.8 23.4 21 22.8 Q23 19.8 26.6 21 Q29 18.6 32 20.2 Q35 18.6 37.4 21 Q41 19.8 43 22.8 Q46.2 23.4 46.6 27.4', 2);
     switch (h) {
         case 0: // ras
@@ -658,7 +659,7 @@ const hairFront = (h, c, hatted) => {
 // ---- la barbe ----
 const FULL_BEARD = [2, 3, 9];
 const STACHE = [4, 6, 10];
-const beardArt = (b, hair) => {
+const beardArt = (b, hair, curly) => {
     const c = hex(hair, 0.88),
         d = strand(c);
     const combs = L('M23 41 Q23.4 44 25 46 M32 43.6 L32 47.4 M41 41 Q40.6 44 39 46', 1.1, d);
@@ -672,6 +673,12 @@ const beardArt = (b, hair) => {
         case 2: // courte
             return P('M18 31 C17.8 44.6 24.5 48.6 32 48.6 C39.5 48.6 46.2 44.6 46 31 C43 37.8 38.4 38.6 32 36.6 C25.6 38.6 21 37.8 18 31Z', c, 2.1) + combs;
         case 3: // grande barbe
+            // sous des boucles, elle part plus bas et s'affine : les joues restent visibles entre les deux masses
+            if (curly)
+                return (
+                    P('M20 35.6 C18.8 47 24.4 60 32 60 C39.6 60 45.2 47 44 35.6 C41.6 39.4 37.6 39.4 32 37 C26.4 39.4 22.4 39.4 20 35.6Z', c, 2.1) +
+                    L('M24 43.4 Q24.4 49.6 27.4 54.4 M40 43.4 Q39.6 49.6 36.6 54.4 M29.4 46 Q29.6 51.6 31.2 56 M34.8 46 Q34.6 51.6 33.4 54', 1.1, d)
+                );
             return (
                 P('M17.4 30 C15 46 21.6 59.6 32 59.6 C42.4 59.6 49 46 46.6 30 C43.6 37.8 38.6 38.8 32 36.6 C25.4 38.8 20.4 37.8 17.4 30Z', c, 2.1) +
                 L('M21.6 42 Q22 49 26 54 M42.4 42 Q42 49 38 54 M28.6 46 Q29 51.6 31 56 M35.4 46 Q35 51.6 33.6 54', 1.1, d)
@@ -1095,12 +1102,17 @@ const hatArt = (h, tint) => {
             // apiculteur
             const m = col('#f6ecd4');
             return (
-                P('M12.6 21 L51.4 21 C52.6 32 52 42 49 48 Q32 53.6 15 48 C12 42 11.4 32 12.6 21Z', 'rgba(255,255,255,.16)', 1.4) +
-                L(
-                    'M20 24 L19 49 M26 24 L25.6 50.4 M32 24 L32 51 M38 24 L38.4 50.4 M44 24 L45 49 M13 28 Q32 31 51 28 M12.8 35 Q32 38.4 51.2 35 M13.6 42 Q32 46 50.4 42',
-                    0.55,
-                    'rgba(58,38,24,.42)',
-                ) +
+                // le tulle tombe du bord en deux pans et se referme au col : le visage reste dégagé
+                [-1, 1]
+                    .map(s => {
+                        const x = d => +(32 + s * d).toFixed(1);
+                        return (
+                            P(`M${x(20.6)} 21 C${x(21.8)} 32 ${x(21)} 41 ${x(18.4)} 48.6 Q${x(9)} 53 ${x(0)} 52.6 L${x(0)} 46.6 Q${x(9)} 46.4 ${x(12.6)} 40 Q${x(16)} 32 ${x(14.2)} 21Z`, 'rgba(255,252,240,.62)', 0) +
+                            L(`M${x(17.4)} 23 Q${x(19)} 36 ${x(14.6)} 48.6 M${x(14.6)} 28 L${x(21)} 29.6 M${x(14.8)} 33.6 L${x(21)} 35.4 M${x(13.4)} 38.8 L${x(20.2)} 41.4 M${x(10.4)} 43.6 L${x(18.8)} 47 M${x(8.8)} 46 L${x(10.4)} 51.2 M${x(3)} 46.8 L${x(3.6)} 52.4`, 0.8, 'rgba(58,38,24,.5)')
+                        );
+                    })
+                    .join('') +
+                L('M11.4 21 C10.2 32 11 41 13.6 48.6 Q23 53 32 52.6 Q41 53 50.4 48.6 C53 41 53.8 32 52.6 21', 1.8) +
                 E(32, 20, 24, 4.7, m, 0, 2.2) +
                 P('M20.6 20 Q21 6.6 32 6.6 Q43 6.6 43.4 20 Q32 22.2 20.6 20Z', m, 2.2) +
                 L('M21 17 Q32 19.4 43 17', 2.2, tint ? hex(m, 0.66) : '#e8b83a') +
@@ -1381,7 +1393,7 @@ export function habitantArt(id) {
         browsArt(brows, hair, skin) +
         eyesArt(k.eyes, EYES[k.eyeColor]) +
         (full
-            ? beardArt(k.beard, hair) + mouthArt(k.mouth, 2.2, true)
+            ? beardArt(k.beard, hair, [4, 13].includes(k.hair) && !hatted && !covered) + mouthArt(k.mouth, 2.2, true)
             : mouthArt(k.mouth, STACHE.includes(k.beard) ? 2.4 : 0, false) + beardArt(k.beard, hair)) +
         noseArt(k.nose, skin) +
         (covered ? '' : hairFront(k.hair, hair, hatted)) +

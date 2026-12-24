@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.254",
+  "title": "Au fond de la mine",
+  "date": "24 décembre 2026",
+  "items": [
+   "Mine : chaque profondeur a sa roche. Terre brune dans les galeries, pierre bleue dans les cavernes, obsidienne fendue de braise tout en bas.",
+   "Fer, cuivre, argent et or se reconnaissent du premier coup d’œil, à la mine comme à la carrière, et la géode à creuser a la couleur de celle qu’on ramasse.",
+   "Caveau : la médaille des grands crus ne cache plus l’année sur l’étiquette, et le blason du coteau montre enfin ses rangs de vigne au soleil levant.",
+   "Personnages : le voile d’apiculteur laisse voir le visage, et la grande barbe s’affine sous les cheveux bouclés."
+  ]
+ },
+ {
   "v": "1.253",
   "title": "Votre personnage, refait à neuf",
   "date": "23 décembre 2026",

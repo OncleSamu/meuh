@@ -130,9 +130,13 @@ function crestInnerSvg(id, a, b, line = O) {
     }
     if (id === 'colline') {
         return (
-            `<circle cx="4.6" cy="-5" r="3.7" fill="${b}" ${st(0.9)}/>` +
-            `<path d="M-11 8.6 Q-6.4 -6.6 0 -1 Q6 -3.6 11 8.6Z" fill="${a}" ${st()}/>` +
-            `<path d="M-8.2 5.6 Q-2 1.4 9.4 5.6 M-6.4 2 Q-2 -0.8 6.8 1.8" fill="none" stroke="${b}" stroke-width="1.3" stroke-dasharray="1.9 1.3"/>`
+            // le soleil se lève derrière deux coteaux plantés de rangs
+            `<path d="M-8.6 -4.6 L-10.6 -5.8 M-5.6 -8 L-6.8 -10 M0 -9.4 V-11.6 M5.6 -8 L6.8 -10 M8.6 -4.6 L10.6 -5.8" fill="none" ${st(1.4)}/>` +
+            `<circle cx="0" cy="-1.6" r="5.4" fill="${b}" ${st()}/>` +
+            `<path d="M-1 9 Q1 0.4 6.4 -0.8 Q9.6 -1.2 11.4 0.8 V9Z" fill="${b}" ${st()}/>` +
+            `<path d="M-11.4 9 V1.4 Q-7.6 -2.4 -2.6 0.6 Q3.4 4 6.4 9Z" fill="${a}" ${st()}/>` +
+            `<path d="M-8.4 7.4 Q-8.6 3.6 -7.4 1.6 M-4.8 7.4 Q-5 4 -4.6 1.8 M-1 7.4 Q-1.2 5 -1.6 3.4" fill="none" stroke="${b}" stroke-width="1.4" stroke-linecap="round"/>` +
+            `<path d="M8.6 7 Q9 4 8.6 1.8" fill="none" stroke="${a}" stroke-width="1.4" stroke-linecap="round"/>`
         );
     }
     if (id === 'etoile') {
@@ -371,9 +375,10 @@ export function domWineSvg(cfg = {}, size = 'lg', opts = {}) {
         cared && !seal.foil && size !== 'sm'
             ? `<path d="M${CX - s.nh - 0.5} ${cy} Q${CX} ${cy + 4} ${CX + s.nh + 0.5} ${cy} L${CX + s.nh + 1.5} ${cy + 7} Q${CX} ${cy + 12} ${CX - s.nh - 1.5} ${cy + 7}Z" fill="#fbf3e0" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M${CX - s.nh + 1} ${cy + 4.2} Q${CX} ${cy + 8} ${CX + s.nh - 1} ${cy + 4.2}" fill="none" stroke="#c9972c" stroke-width="1.8"/>`
             : '';
-    const mx = CX + lw / 2 - 5;
+    // la médaille s'accroche au coin haut de l'étiquette : en bas, elle cachait l'année
+    const mx = CX + lw / 2 - 6;
     const medal = classic
-        ? `<g transform="translate(${Math.min(mx, 98).toFixed(1)} ${BASE - 17}) scale(${size === 'sm' ? 1.35 : 1})"><path d="M-5 4 L-7.5 15 L-2.5 12.5 L0 16 L2.5 12.5 L7.5 15 L5 4Z" fill="#b3283a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><circle r="9" fill="#f5c840" stroke="${O}" stroke-width="2.2"/><circle r="6" fill="none" stroke="#b07a14" stroke-width="1.1"/><path d="M0 -4.4 L1.3 -1.4 L4.4 -1.2 L2 0.9 L2.8 4 L0 2.3 L-2.8 4 L-2 0.9 L-4.4 -1.2 L-1.3 -1.4Z" fill="#fff6cf"/></g>`
+        ? `<g transform="translate(${Math.min(mx, 98).toFixed(1)} ${(ly - 4).toFixed(1)}) scale(${size === 'sm' ? 1.35 : 1})"><path d="M-5 4 L-7.5 15 L-2.5 12.5 L0 16 L2.5 12.5 L7.5 15 L5 4Z" fill="#b3283a" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><circle r="9" fill="#f5c840" stroke="${O}" stroke-width="2.2"/><circle r="6" fill="none" stroke="#b07a14" stroke-width="1.1"/><path d="M0 -4.4 L1.3 -1.4 L4.4 -1.2 L2 0.9 L2.8 4 L0 2.3 L-2.8 4 L-2 0.9 L-4.4 -1.2 L-1.3 -1.4Z" fill="#fff6cf"/></g>`
         : '';
 
     const hPx = size === 'sm' ? 56 : size === 'md' ? 104 : size === 'xl' ? 218 : 176;
