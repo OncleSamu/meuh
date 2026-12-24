@@ -35,8 +35,6 @@ export function todoList() {
     const honey = state.grid.reduce((a, p) => a + (p.deco === 'hive' ? Math.floor(p.honey || 0) : 0), 0);
     add('farm/field', ['item', 'honey'], `${honey} pot${s(honey)} de miel`, honey);
     if (state.dog.found) add('farm/field', ['ui', 'dog'], `${esc(state.dog.name)} a trouvé quelque chose`);
-    // 1.255 : une seule fois, pour faire connaître les sorties
-    if (G.bergerReady() && !G.bergerData().n) push('sheet:berger', ['ui', 'berger'], `${esc(state.dog.name)} veut sortir le troupeau`, 0, { cat: 'animals' });
     if (G.houseCanUp()) push('sheet:house', ['ui', 'house'], 'Maison à agrandir', 0);
     // l'île : cultures prêtes, fruits au pied des arbres
     if (state.island && G.islandOpen()) {
