@@ -104,6 +104,7 @@ defineSheet('menu', {
             group('Collections', [
                 tile('MeuhCG', 'tcg', ['ui', 'meuhcg'], G.tcgBadge(), G.tcgSub()),
                 tile('Ferme d’un jour', 'jour', ['ui', 'jour'], G.jourEnded().length, jourSub.text || `<span data-live-t="jourLeft:${jourSub.slot}">${formatDuration(G.jourLeftNow(jourSub.slot))}</span>`),
+                G.pensOpen() ? tile('Les Enclos', 'enclos', ['ui', 'whitefence'], 0, G.enclosTodo() ? `${G.enclosTodo()} grille${G.enclosTodo() > 1 ? 's' : ''} du jour` : 'Fini pour aujourd’hui') : '',
                 tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
                 tile('Livre de la ferme', 'book', ['ui', 'book'], book),
                 carnetsOpen() ? tile('Carnets', 'carnets', ['ui', 'cpCarnet'], carnetsReady()) : '',

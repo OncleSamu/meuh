@@ -3,6 +3,7 @@
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
 import { JOUR } from './jour.js';
+import { ENCLOS, PEN_BEASTS } from './enclos.js';
 import { BLENDS } from './branches.js';
 import { RENOM } from '../systems/renom.js';
 import { CHAMPI_LVL } from './champi.js';
@@ -2717,6 +2718,43 @@ export const GUIDE_PAGES = [
             },
         ],
         see: ['meuhcg'],
+    },
+    {
+        id: 'enclos',
+        cat: 'grow',
+        name: 'Les Enclos',
+        icon: ['ui', 'whitefence'],
+        lvl: ENCLOS.lvl,
+        go: 'sheet:enclos',
+        intro: 'Un casse-tête calme, sans chronomètre : partagez le pré pour que chaque bête ait son enclos.',
+        facts: [
+            { icon: ['ui', 'clock'], v: '3 grilles par jour', l: 'Petite, moyenne, grande' },
+            { icon: ['ui', 'coin'], v: 'Pièces et expérience', l: 'Pour chaque grille du jour' },
+        ],
+        secs: [
+            {
+                h: 'Les règles',
+                b: [
+                    'Accès : Menu › Collections › Les Enclos.',
+                    'Glissez le doigt d’un coin à l’autre pour poser un enclos. Touchez un enclos pour l’enlever.',
+                    'Tout le pré doit être clôturé, en rectangles, avec une seule bête dans chacun.',
+                    `Chaque bête veut son nombre de cases : ${Object.values(PEN_BEASTS)
+                        .map(b => `${b.name.toLowerCase()} ${b.n}`)
+                        .join(', ')}.`,
+                    'Le canard veut une mare dans son enclos, et la mare n’est que pour lui. La chèvre ne doit pas avoir de salades.',
+                ],
+            },
+            {
+                h: 'Les grilles du jour',
+                b: [
+                    'Elles changent à minuit et sont les mêmes pour tout le monde. Chacune n’a qu’une solution, qui se trouve par la logique, sans deviner.',
+                    'La récompense suit votre niveau et la taille de la grille. Chaque indice en retire un quart, et il en reste toujours au moins un quart.',
+                    'Une fois la grille du jour finie, vous pouvez en jouer d’autres pour le plaisir.',
+                ],
+            },
+        ],
+        tips: ['Commencez par les coins et par les grandes bêtes : elles ont le moins de places possibles.'],
+        see: ['meuhcg', 'jour'],
     },
     {
         id: 'meuhcg',
