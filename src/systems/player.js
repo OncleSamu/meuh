@@ -515,7 +515,7 @@ export function unlocksAt(lvl) {
         bigGo('machines/confiserie', ['ui', 'confiserie'], 'Grande étape : l’Atelier Confiserie (chocolats, caramels aux miels de fleurs, berlingots et 3 mini-jeux inédits), Atelier › Créations');
     if (lvl === PERFUME_LVL)
         bigGo('machines/perfume', ['ui', 'senteurs'], 'Grande étape : les Senteurs (vos parfums en flacon, vos bougies et la lanterne du champ), Atelier › Créations');
-    for (const [k, d] of Object.entries(PUZZLES)) if (lvl === d.lvl) addGo(`sheet:${k}`, d.icon, `${d.name} : trois casse-tête par jour, du plus petit au plus grand (Menu)`);
+    for (const [k, d] of Object.entries(PUZZLES)) if (lvl === d.lvl) addGo(`sheet:${k}`, d.icon, `${d.name} : trois casse-tête par jour, du plus petit au plus grand (Menu › Casse-tête)`);
     if (lvl === GIANT.lvl) bigGo('farm/field', ['ui', 'giant'], 'Grande étape : le Géant, un légume gardé des semaines au champ, à soigner et à peser (Ferme › Champ)');
     if (lvl === JOUR.lvl) bigGo('sheet:jour', ['ui', 'jour'], 'Grande étape : la ferme d’un jour, une petite partie à part avec un but, un temps et des règles tirées au sort (Menu)');
     const size = GIANT_SIZES.find(z => z.lvl === lvl && z.lvl > GIANT.lvl);

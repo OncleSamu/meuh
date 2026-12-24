@@ -1,8 +1,8 @@
 // Les casse-tête du jour : leurs niveaux, leurs tailles et leur récompense, communs aux trois jeux.
 export const PUZZLES = {
-    enclos: { name: 'Les Enclos', lvl: 5, icon: ['ui', 'whitefence'] },
-    ruches: { name: 'Les Ruches', lvl: 6, icon: ['ui', 'hive'] },
-    tournee: { name: 'La Tournée', lvl: 7, icon: ['truck', ''] },
+    enclos: { name: 'Les Enclos', tab: 'Enclos', lvl: 5, icon: ['ui', 'whitefence'] },
+    ruches: { name: 'Les Ruches', tab: 'Ruches', lvl: 6, icon: ['ui', 'hive'] },
+    tournee: { name: 'La Tournée', tab: 'Tournée', lvl: 7, icon: ['truck', ''] },
 };
 // pay : la récompense, en part d'une commande du tableau
 export const PUZZLE_SIZES = {

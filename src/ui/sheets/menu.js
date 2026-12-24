@@ -93,6 +93,7 @@ defineSheet('menu', {
         const todoCard = todoN
             ? `<button class="me-card todo-card" data-act="open" data-sheet="todo" aria-label="À faire"><span class="avatar">${ico(ui.todo[0].icon || ['ui', 'scroll'], 'ico big')}</span><span class="card-main"><b>À faire · ${todoN} tâche${todoN > 1 ? 's' : ''}</b><small>${esc(ui.todo[0].text)}${todoN > 1 ? ` et ${todoN - 1} autre${todoN > 2 ? 's' : ''}` : ''}</small></span>${todoUrg ? '<span class="dot">!</span>' : dot(todoN)}</button>`
             : '';
+        const puzzles = Object.keys(PUZZLES).reduce((n, k) => n + (G.puzzleOpen(k) ? G.puzzleTodo(k) : 0), 0);
         const card = `<button class="me-card" data-act="open" data-sheet="identity" aria-label="Votre carte de visite"><span class="avatar">${art('villager', G.meLook())}</span><span class="card-main"><b>${esc(G.farmName())}</b><small>Niveau ${state.level} · toucher pour changer de tête ou de nom</small></span></button><button class="me-card metier-card" data-act="metierOpen" aria-label="Le métier de la ferme"><span class="avatar">${ico(G.metierId() ? METIERS[G.metierId()].icon : ['ui', 'star'], 'ico big')}</span><span class="card-main"><b>${G.metierId() ? G.metierTitle() : 'Choisir un métier'}</b><small>${G.metierId() ? (G.metierCanRank() ? 'Un rang à passer !' : 'Leçons, bonus, changer de métier') : 'La spécialité de votre ferme'}</small></span>${(!G.metierId() && state.level >= 3) || G.metierCanRank() ? '<span class="dot">!</span>' : ''}</button>${todoCard}`;
         return (
             card +
@@ -104,11 +105,22 @@ defineSheet('menu', {
             ]) +
             group('Collections', [
                 tile('MeuhCG', 'tcg', ['ui', 'meuhcg'], G.tcgBadge(), G.tcgSub()),
-                tile('Ferme d’un jour', 'jour', ['ui', 'jour'], G.jourEnded().length, jourSub.text || `<span data-live-t="jourLeft:${jourSub.slot}">${formatDuration(G.jourLeftNow(jourSub.slot))}</span>`),
-                ...Object.entries(PUZZLES).map(([k, d]) => {
-                    const n = G.puzzleTodo(k);
-                    return G.puzzleOpen(k) ? tile(d.name, k, d.icon, 0, n ? `${n} grille${n > 1 ? 's' : ''} du jour` : 'Fini pour aujourd’hui') : '';
-                }),
+                tile(
+                    'Ferme d’un jour',
+                    'jour',
+                    ['ui', 'jour'],
+                    G.jourEnded().length,
+                    jourSub.text || `<span data-live-t="jourLeft:${jourSub.slot}">${formatDuration(G.jourLeftNow(jourSub.slot))}</span>`,
+                ),
+                G.puzzleOpen('enclos')
+                    ? tile(
+                          'Casse-tête',
+                          'puzzles',
+                          PUZZLES.enclos.icon,
+                          0,
+                          puzzles ? `${puzzles} grille${puzzles > 1 ? 's' : ''} du jour` : 'Fini pour aujourd’hui',
+                      )
+                    : '',
                 tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
                 tile('Livre de la ferme', 'book', ['ui', 'book'], book),
                 carnetsOpen() ? tile('Carnets', 'carnets', ['ui', 'cpCarnet'], carnetsReady()) : '',
@@ -336,7 +348,7 @@ defineSheet('barn', {
                           ? `<p class="empty">Aucun produit ne correspond à « ${esc(ui.sel.q.barn)} ».</p>`
                           : all.length
                             ? '<p class="empty">Rien dans cette famille.</p>'
-                          : '<p class="empty">La grange est vide.</p>'
+                            : '<p class="empty">La grange est vide.</p>'
                 }</div>`,
             ],
             [
@@ -379,7 +391,6 @@ export function setupMenu() {
             const to = d.to;
             closeAll();
             if (to.startsWith('produce:')) return produce(to.slice(8));
-            if (to.startsWith('sheet:')) return openSheet(to.slice(6));
             go(to);
         },
         lvStep: (el, d) => {

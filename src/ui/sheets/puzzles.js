@@ -1,4 +1,4 @@
-// Les casse-tête du jour, dans leur tiroir : le cadre commun (tailles, règle, grille, indices, récompense).
+// Les casse-tête du jour, réunis dans un seul tiroir : le cadre commun (choix du jeu, tailles, règle, grille, indices, récompense).
 // Chaque jeu décrit sa règle, son dessin et ses gestes dans src/ui/puzzles.
 import { fmt, s } from '../../core/format.js';
 import { sfx, buzz } from '../../core/bus.js';
@@ -17,50 +17,65 @@ const GAMES = { enclos: enclosUi, ruches: ruchesUi, tournee: tourneeUi };
 let note = null, // { t, bad } : la dernière remarque
     press = null; // le doigt posé sur la grille
 
-const kindNow = () => (topSheet() && GAMES[topSheet().name] ? topSheet().name : null);
+// le jeu à l'écran : le dernier choisi, sinon le premier qui a encore une grille du jour
+function kindOf() {
+    const open = Object.keys(PUZZLES).filter(G.puzzleOpen);
+    if (!open.includes(ui.sel.puzzleKind)) ui.sel.puzzleKind = open.find(k => G.puzzleTodo(k)) || open[0] || 'enclos';
+    return ui.sel.puzzleKind;
+}
+const kindNow = () => (topSheet() && topSheet().name === 'puzzles' ? kindOf() : null);
 const sizes = () => (ui.sel.puzzle = ui.sel.puzzle || {});
 const sizeOf = kind => (sizes()[kind] = sizes()[kind] || Object.keys(PUZZLE_SIZES).find(k => !G.puzzleDone(kind, k)) || 'petite');
 const gain = ({ coins, xp }) => `<span class="pen-gain">${fmt(coins)} ${COIN()}</span><span class="pen-gain">${fmt(xp)} ${ico(['ui', 'star'])}</span>`;
 const lineOf = (kind, size) => note || GAMES[kind].line(G.puzzleGame(kind, size), size);
 
-for (const [kind, game] of Object.entries(GAMES))
-    defineSheet(kind, {
-        title: PUZZLES[kind].name,
-        open() {
-            note = null;
-            press = null;
-        },
-        render() {
-            const size = sizeOf(kind),
-                x = G.puzzleGame(kind, size),
-                { p, g } = x,
-                line = lineOf(kind, size),
-                streak = G.puzzleStreak(kind);
-            const foot = () => {
-                if (p.won) {
-                    const w = game.won(x);
-                    return `<div class="card pen-win"><b>${w.t}</b><p>${w.sub}, ${p.hints ? `avec ${p.hints} indice${s(p.hints)}` : 'sans aucun indice'}.</p>${p.got ? `<p>${gain(p.got)}</p>` : ''}${streak > 1 ? `<p>${streak} jours de suite</p>` : ''}${btn('Une autre grille', { act: 'pzNext', kind: 'green', wide: true })}</div>`;
-                }
-                return `<div class="pen-say${line.bad ? ' bad' : ''}" id="pzsay" role="status">${line.t}</div><div class="pen-two">${btn('Tout effacer', { act: 'pzClear', disabled: game.blank(x) })}${btn('Un indice', { act: 'pzHint', kind: 'gold' })}</div><p class="card-sub center">${p.k ? 'Grille en plus, pour le plaisir.' : `Grille du jour : ${gain(G.puzzlePay(kind, size))}, un quart de moins par indice`}</p>`;
-            };
-            return [
-                [
-                    'size',
-                    segmented(
-                        Object.entries(PUZZLE_SIZES).map(([id, d]) => [id, d.name, G.puzzleDone(kind, id) ? ['ui', 'check'] : null]),
-                        size,
-                        'pzSize',
-                    ),
-                ],
-                ['rule', `<div class="card pen-rule">${game.rule(x)}</div>`],
-                [
-                    'board',
-                    `<div class="pen-board pz-${kind}${p.won ? ' won' : ''}" style="--n:${g.N}"><div class="pen-in" id="penin">${game.board(x)}</div></div>`,
-                ],
-                ['foot', foot()],
-            ];
-        },
-    });
+defineSheet('puzzles', {
+    title: 'Casse-tête',
+    open() {
+        note = null;
+        press = null;
+    },
+    render() {
+        const kind = kindOf(),
+            game = GAMES[kind],
+            size = sizeOf(kind),
+            x = G.puzzleGame(kind, size),
+            { p, g } = x,
+            line = lineOf(kind, size),
+            streak = G.puzzleStreak(kind);
+        const foot = () => {
+            if (p.won) {
+                const w = game.won(x);
+                return `<div class="card pen-win"><b>${w.t}</b><p>${w.sub}, ${p.hints ? `avec ${p.hints} indice${s(p.hints)}` : 'sans aucun indice'}.</p>${p.got ? `<p>${gain(p.got)}</p>` : ''}${streak > 1 ? `<p>${streak} jours de suite</p>` : ''}${btn('Une autre grille', { act: 'pzNext', kind: 'green', wide: true })}</div>`;
+            }
+            return `<div class="pen-say${line.bad ? ' bad' : ''}" id="pzsay" role="status">${line.t}</div><div class="pen-two">${btn('Tout effacer', { act: 'pzClear', disabled: game.blank(x) })}${btn('Un indice', { act: 'pzHint', kind: 'gold' })}</div><p class="card-sub center">${p.k ? 'Grille en plus, pour le plaisir.' : `Grille du jour : ${gain(G.puzzlePay(kind, size))}, un quart de moins par indice`}</p>`;
+        };
+        const open = Object.keys(PUZZLES).filter(G.puzzleOpen);
+        return [
+            [
+                'game',
+                open.length > 1
+                    ? segmented(
+                          open.map(k => [k, PUZZLES[k].tab, G.puzzleTodo(k) ? PUZZLES[k].icon : ['ui', 'check']]),
+                          kind,
+                          'pzGame',
+                      )
+                    : '',
+            ],
+            [
+                'size',
+                `<div class="inner-tabs">${segmented(
+                    Object.entries(PUZZLE_SIZES).map(([id, d]) => [id, d.name, G.puzzleDone(kind, id) ? ['ui', 'check'] : null]),
+                    size,
+                    'pzSize',
+                )}</div>`,
+            ],
+            ['rule', `<div class="card pen-rule">${game.rule(x)}</div>`],
+            ['board', `<div class="pen-board pz-${kind}${p.won ? ' won' : ''}" style="--n:${g.N}"><div class="pen-in" id="penin">${game.board(x)}</div></div>`],
+            ['foot', foot()],
+        ];
+    },
+});
 
 // ---------------- le doigt ----------------
 function cellAt(e, N) {
@@ -104,6 +119,10 @@ export function setupPuzzles() {
         return kind && { kind, size: sizeOf(kind) };
     };
     actions({
+        pzGame: (el, d) => {
+            ui.sel.puzzleKind = d.v;
+            note = null;
+        },
         pzSize: (el, d) => {
             const n = now();
             if (!n) return;

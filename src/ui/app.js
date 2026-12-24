@@ -127,6 +127,12 @@ const wideFarmSub = () => {
 // go('village/orders'), go('market'), go('sheet:book')
 export function go(path, opts = {}) {
     if (!path) return;
+    // 1.259 : les trois casse-tête partagent un tiroir
+    const pz = path.match(/^sheet:(enclos|ruches|tournee)$/);
+    if (pz) {
+        ui.sel.puzzleKind = pz[1];
+        path = 'sheet:puzzles';
+    }
     if (path.startsWith('sheet:')) {
         openSheet(path.slice(6), opts);
         return;

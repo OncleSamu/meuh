@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.259",
+  "title": "Les casse-tête réunis",
+  "date": "24 décembre 2026",
+  "items": [
+   "Menu, Collections : Les Enclos, Les Ruches et La Tournée tiennent maintenant dans une seule case, Casse-tête. On passe d’un jeu à l’autre en haut de l’écran.",
+   "Vos grilles en cours, vos récompenses et vos jours de suite sont conservés."
+  ]
+ },
+ {
   "v": "1.258",
   "title": "Les Ruches et La Tournée",
   "date": "24 décembre 2026",
