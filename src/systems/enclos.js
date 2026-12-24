@@ -1,19 +1,9 @@
 // Les Enclos : un pré carré à partager en enclos rectangulaires, une bête par enclos.
 // Une grille n'est gardée que si la déduction seule la résout : une solution unique, jamais de pari.
-// La partie du jour est rangée dans state.stats.enclos : { day, g: { petite: { k, pens, hints, won } }, n, streak, last }.
-import { state } from '../core/state.js';
-import { today } from '../core/clock.js';
-import { dateKey } from '../core/format.js';
-import { ENCLOS, PEN_BEASTS, PEN_SIZES } from '../data/enclos.js';
-import { addXp, earn } from './player.js';
-import { orderTarget } from './orders.js';
+// La partie du jour (récompense, indices, série) est dans puzzles.js.
+import { PEN_BEASTS, PEN_SIZES } from '../data/enclos.js';
+import { definePuzzle, puzzleGame, puzzleRand, puzzleWin } from './puzzles.js';
 
-export const penRand = seed => () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
 export const penCells = (r, N) => {
     const o = [];
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) o.push(y * N + x);
@@ -114,7 +104,7 @@ function tiling(N, areas, rand) {
 
 export function makePens(size, seed) {
     const { N, salads, kinds } = PEN_SIZES[size],
-        rand = penRand(seed),
+        rand = puzzleRand(seed),
         pick = l => l[Math.floor(rand() * l.length)];
     const areas = [...new Set(kinds.map(k => PEN_BEASTS[k].n))];
     for (let k = 0; k < 60000; k++) {
@@ -140,88 +130,35 @@ export function makePens(size, seed) {
     return null;
 }
 
-// ---------------- la partie du jour ----------------
-export const pensOpen = () => state.level >= ENCLOS.lvl;
-export function enclosData() {
-    const D = (state.stats.enclos = state.stats.enclos || { day: '', g: {}, n: 0, streak: 0, last: '' });
-    const d = dateKey(today());
-    if (D.day !== d) Object.assign(D, { day: d, g: {} });
-    return D;
-}
-const grids = new Map();
-// k : 0 pour la grille du jour, la même chez tout le monde, puis les grilles en plus
-export function penGame(size) {
-    const D = enclosData(),
-        p = (D.g[size] = D.g[size] || { k: 0, pens: [], hints: 0, won: false }),
-        key = `${D.day}:${size}:${p.k}`;
-    if (!grids.has(key)) {
-        if (grids.size > 12) grids.clear();
-        let h = 2166136261;
-        for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-        grids.set(key, makePens(size, h >>> 1));
-    }
-    return { p, g: grids.get(key) };
-}
+// ---------------- la partie ----------------
+definePuzzle('enclos', makePens, () => ({ pens: [] }));
 export const penLeft = size => {
-    const { p, g } = penGame(size);
+    const { p, g } = puzzleGame('enclos', size);
     return g.N ** 2 - p.pens.reduce((n, r) => n + r.w * r.h, 0);
 };
 const clash = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const same = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
-export const enclosDone = size => !!(enclosData().g[size] && (enclosData().g[size].won || enclosData().g[size].k));
-export const enclosTodo = () => Object.keys(PEN_SIZES).filter(s => !enclosDone(s)).length;
-export function penPay(size) {
-    const { p } = penGame(size);
-    if (p.k) return { coins: 0, xp: 0 };
-    const coins = Math.max(5, Math.round((orderTarget() * PEN_SIZES[size].pay * Math.max(ENCLOS.minPay, 1 - ENCLOS.hintCut * p.hints)) / 5) * 5);
-    return { coins, xp: Math.max(1, Math.round(coins * ENCLOS.xp)) };
-}
-// une grille du jour finie, un jour après l'autre
-export const enclosStreak = () => {
-    const D = enclosData(),
-        y = today();
-    y.setDate(y.getDate() - 1);
-    return D.last === D.day || D.last === dateKey(y) ? D.streak : 0;
-};
 
 // pose un enclos permis ; rend { fault } s'il ne va pas, { won, coins, xp } quand le pré est complet
 export function placePen(size, r, at) {
-    const { p, g } = penGame(size);
+    const { p, g } = puzzleGame('enclos', size);
     if (p.won) return {};
     const fault = penFault(g, r);
     if (fault) return { fault };
     p.pens = p.pens.filter(x => !clash(x, r));
     p.pens.push({ x: r.x, y: r.y, w: r.w, h: r.h });
-    if (penLeft(size)) return {};
-    const D = enclosData(),
-        pay = penPay(size);
-    p.won = true;
-    D.n++;
-    if (!p.k) {
-        if (D.last !== D.day) {
-            D.streak = enclosStreak() + 1;
-            D.last = D.day;
-        }
-        p.got = pay;
-        earn(pay.coins, at);
-        addXp(pay.xp, at);
-    }
-    return { won: true, ...pay };
+    return penLeft(size) ? {} : puzzleWin('enclos', size, at);
 }
 export function removePen(size, x, y) {
-    const { p } = penGame(size),
+    const { p } = puzzleGame('enclos', size),
         i = p.pens.findIndex(r => clash(r, { x, y, w: 1, h: 1 }));
     if (p.won || i < 0) return false;
     p.pens.splice(i, 1);
     return true;
 }
-export function clearPens(size) {
-    const { p } = penGame(size);
-    if (!p.won) p.pens = [];
-}
 // un indice retire d'abord ce qui bloque, sinon il pose l'enclos que la déduction trouve en premier
 export function penHint(size, at) {
-    const { p, g } = penGame(size);
+    const { p, g } = puzzleGame('enclos', size);
     if (p.won) return null;
     p.hints++;
     const keep = p.pens.filter(x => g.rects.some(r => same(r, x))),
@@ -232,8 +169,4 @@ export function penHint(size, at) {
     }
     const i = g.order.find(k => !p.pens.some(x => same(x, g.rects[k])));
     return { type: g.beasts[i].type, ...placePen(size, g.rects[i], at) };
-}
-export function nextPens(size) {
-    const { p } = penGame(size);
-    if (p.won) enclosData().g[size] = { k: p.k + 1, pens: [], hints: 0, won: false };
 }

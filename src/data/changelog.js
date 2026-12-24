@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.258",
+  "title": "Les Ruches et La Tournée",
+  "date": "24 décembre 2026",
+  "items": [
+   "Menu, Collections : deux nouveaux casse-tête rejoignent Les Enclos, chacun avec trois grilles par jour et la même récompense.",
+   "Les Ruches, dès le niveau 6 : une ruche par rangée, par colonne et par parcelle de fleurs, sans que deux ruches se touchent.",
+   "La Tournée, dès le niveau 7 : menez le camion au doigt par toutes les cases du champ, d’un seul trait, en servant les maisons dans l’ordre et en contournant les haies."
+  ]
+ },
+ {
   "v": "1.257",
   "title": "Les Enclos",
   "date": "24 décembre 2026",

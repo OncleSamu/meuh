@@ -7,6 +7,7 @@ import { DAYS_PER_SEASON, WEATHER } from '../../data/world.js';
 import { RARE } from '../../data/commerce.js';
 import { MAX_LEVEL } from '../../data/progress.js';
 import { NAT_LOG_IDS } from '../../data/nature.js';
+import { PUZZLES } from '../../data/puzzles.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
 import { genWrap, looksText } from '../genlook.js';
@@ -104,7 +105,10 @@ defineSheet('menu', {
             group('Collections', [
                 tile('MeuhCG', 'tcg', ['ui', 'meuhcg'], G.tcgBadge(), G.tcgSub()),
                 tile('Ferme d’un jour', 'jour', ['ui', 'jour'], G.jourEnded().length, jourSub.text || `<span data-live-t="jourLeft:${jourSub.slot}">${formatDuration(G.jourLeftNow(jourSub.slot))}</span>`),
-                G.pensOpen() ? tile('Les Enclos', 'enclos', ['ui', 'whitefence'], 0, G.enclosTodo() ? `${G.enclosTodo()} grille${G.enclosTodo() > 1 ? 's' : ''} du jour` : 'Fini pour aujourd’hui') : '',
+                ...Object.entries(PUZZLES).map(([k, d]) => {
+                    const n = G.puzzleTodo(k);
+                    return G.puzzleOpen(k) ? tile(d.name, k, d.icon, 0, n ? `${n} grille${n > 1 ? 's' : ''} du jour` : 'Fini pour aujourd’hui') : '';
+                }),
                 tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
                 tile('Livre de la ferme', 'book', ['ui', 'book'], book),
                 carnetsOpen() ? tile('Carnets', 'carnets', ['ui', 'cpCarnet'], carnetsReady()) : '',

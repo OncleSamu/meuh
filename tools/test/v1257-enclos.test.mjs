@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { state, writeSave } from '../../src/core/state.js';
 import * as G from '../../src/systems/index.js';
-import { ENCLOS, PEN_BEASTS, PEN_SIZES } from '../../src/data/enclos.js';
+import { PEN_BEASTS, PEN_SIZES } from '../../src/data/enclos.js';
+import { PUZZLE_PAY } from '../../src/data/puzzles.js';
 import { ANIMALS } from '../../src/data/animals.js';
 import { penBoardArt } from '../../src/art/enclos.js';
 import { clock } from './helpers.mjs';
@@ -14,7 +15,7 @@ const fresh = () => {
 };
 const solve = size => {
     let r = {};
-    for (const q of G.penGame(size).g.rects) r = G.placePen(size, q);
+    for (const q of G.puzzleGame('enclos', size).g.rects) r = G.placePen(size, q);
     return r;
 };
 // compte les solutions sans passer par la déduction
@@ -54,7 +55,7 @@ test('1.257 : chaque grille a une seule solution, et la même graine donne la m�
 });
 test('1.257 : un enclos qui ne va pas est refusé avec sa raison, et un nouveau remplace celui qu’il touche', () => {
     fresh();
-    const { g, p } = G.penGame('petite');
+    const { g, p } = G.puzzleGame('enclos', 'petite');
     assert.equal(G.placePen('petite', { x: 0, y: 0, w: 5, h: 5 }).fault.why, 'many');
     assert.equal(p.pens.length, 0);
     G.placePen('petite', g.rects[0]);
@@ -65,42 +66,43 @@ test('1.257 : un enclos qui ne va pas est refusé avec sa raison, et un nouveau 
 });
 test('1.257 : la grille du jour paie une fois, les suivantes sont pour le plaisir', () => {
     fresh();
-    const pay = G.penPay('grande'),
+    const pay = G.puzzlePay('enclos', 'grande'),
         money = state.money;
-    assert.ok(pay.coins > G.penPay('petite').coins && pay.xp > 0);
+    assert.ok(pay.coins > G.puzzlePay('enclos', 'petite').coins && pay.xp > 0);
     assert.ok(solve('grande').won);
     assert.equal(state.money, money + pay.coins);
-    assert.equal(G.enclosTodo(), 2);
+    assert.equal(G.puzzleTodo('enclos'), 2);
     assert.deepEqual(G.placePen('grande', { x: 0, y: 0, w: 1, h: 2 }), {});
-    G.nextPens('grande');
+    G.nextPuzzle('enclos', 'grande');
     assert.ok(solve('grande').won);
     assert.equal(state.money, money + pay.coins);
-    assert.equal(G.enclosTodo(), 2);
+    assert.equal(G.puzzleTodo('enclos'), 2);
 });
 test('1.257 : les indices suffisent à finir, coûtent un quart chacun et laissent toujours un quart', () => {
     fresh();
-    const full = G.penPay('moyenne').coins;
-    let r, n = 0;
+    const full = G.puzzlePay('enclos', 'moyenne').coins;
+    let r,
+        n = 0;
     do r = G.penHint('moyenne');
     while (!r.won && n++ < 40);
     assert.ok(r.won);
-    assert.ok(Math.abs(r.coins - full * ENCLOS.minPay) <= 5);
+    assert.ok(Math.abs(r.coins - full * PUZZLE_PAY.min) <= 5);
     assert.equal(G.penHint('moyenne'), null);
 });
 test('1.257 : la partie en cours survit au rechargement, tout change à minuit et la série se compte', () => {
     fresh();
-    G.placePen('petite', G.penGame('petite').g.rects[0]);
-    const before = G.penGame('petite').g;
+    G.placePen('petite', G.puzzleGame('enclos', 'petite').g.rects[0]);
+    const before = G.puzzleGame('enclos', 'petite').g;
     assert.ok(writeSave());
     G.loadGame();
-    assert.equal(G.penGame('petite').p.pens.length, 1);
+    assert.equal(G.puzzleGame('enclos', 'petite').p.pens.length, 1);
     solve('petite');
-    assert.equal(G.enclosStreak(), 1);
+    assert.equal(G.puzzleStreak('enclos'), 1);
     clock.t += 24 * 3600e3;
-    assert.equal(G.penGame('petite').p.pens.length, 0);
-    assert.notDeepEqual(G.penGame('petite').g.beasts, before.beasts);
+    assert.equal(G.puzzleGame('enclos', 'petite').p.pens.length, 0);
+    assert.notDeepEqual(G.puzzleGame('enclos', 'petite').g.beasts, before.beasts);
     solve('petite');
-    assert.equal(G.enclosStreak(), 2);
+    assert.equal(G.puzzleStreak('enclos'), 2);
     clock.t += 3 * 24 * 3600e3;
-    assert.equal(G.enclosStreak(), 0);
+    assert.equal(G.puzzleStreak('enclos'), 0);
 });
