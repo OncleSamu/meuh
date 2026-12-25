@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.264",
+  "title": "Viser un caractère au jardin",
+  "date": "25 décembre 2026",
+  "items": [
+   "Au Labo, un croisement de plantes peut viser un caractère : pousse rapide, rendement, résistance à la soif, chance, un goût, ou une nouvelle couleur. Les jeunes plants le reçoivent plus souvent, et gagnent parfois un point.",
+   "« Meilleur partenaire » choisit la seconde plante selon ce but.",
+   "La portée montre ce que chaque jeune plant a gagné sur ses deux parents, et le meilleur pour votre but.",
+   "Onglet Élever : les dernières naissances, avec les caractères où le petit dépasse ses parents."
+  ]
+ },
+ {
   "v": "1.263",
   "title": "Un but à chaque instant",
   "date": "25 décembre 2026",

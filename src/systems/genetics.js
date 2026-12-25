@@ -311,7 +311,7 @@ export function crossGenomes(A, B, rate = GX.mutation, aim = null) {
     if (!animal && A.form !== B.form) for (const k in t) mixDominance(t[k]);
     if (aim && t[aim]) {
         t[aim] = [A, B].map(g => (Math.random() < GX.goalBest ? better(g.t[aim] || A.t[aim]) : pick(g.t[aim] || A.t[aim])));
-        if (Math.random() < GX.goalUp) {
+        if (Math.random() < (animal ? GX.goalUp : GX.goalUpPlant)) {
             const j = t[aim][0][0] <= t[aim][1][0] ? 0 : 1;
             t[aim][j] = [clamp5(Math.max(t[aim][0][0], t[aim][1][0]) + 1), 1];
         }
@@ -371,7 +371,7 @@ export function crossPreview(A, B, kind = 'plant', n = 300, aim = null) {
         const { g, mutated } = crossGenomes(A, B, kind === 'plant' ? mutationRate() : breedMutationRate(), aim);
         if (mutated) mut++;
         if (stability(g) === 1) stable++;
-        if (kind !== 'plant' && oddRobe(g)) robe++;
+        if (oddRobe(g)) robe++;
         if (aim && aim !== 'robe' && traitOf(g, aim) > top) aimed++;
         const s = sig(g);
         if (s === sa || s === sb) back++;
@@ -466,7 +466,7 @@ export const analyzeCost = () => Math.round(GX.analyzeCost(scaleLvl()) / 10) * 1
 
 // lancer une pollinisation (au labo) : elle prend un peu de temps
 export const crossFree = () => plantLabOpen() && state.genetics.crosses.length < crossSlots();
-export function startCross(a, b, at) {
+export function startCross(a, b, at, aim = null) {
     const G = state.genetics;
     if (!plantLabOpen() || !crossFree()) return false;
     const A = parentGenome(a),
@@ -484,7 +484,7 @@ export function startCross(a, b, at) {
         return false;
     }
     spend(cost);
-    G.crosses.push({ a, b, until: now() + GX.crossTime * 1000 });
+    G.crosses.push({ a, b, until: now() + GX.crossTime * 1000, ...(plantAims().includes(aim) ? { aim } : {}) });
     sfx('plant');
     burst(at, 'sparkle', 10);
     float(at, [`-${fmt(cost)}`, ['ui', 'coin']], 'bad', -14);
@@ -507,7 +507,7 @@ export function finishCross(at) {
     const kids = [];
     for (let j = 0; j < litterSize(); j++) {
         if (Math.random() < sterileChance(A, B)) continue;
-        const { g, mutated } = crossGenomes(A, B, mutationRate());
+        const { g, mutated } = crossGenomes(A, B, mutationRate(), c.aim);
         kids.push({ g, mut: mutated });
     }
     state.stats.crosses = (state.stats.crosses || 0) + 1;
@@ -525,6 +525,9 @@ export function finishCross(at) {
         auto: hybridName(parentBase(c.a), parentBase(c.b)),
         lin: [G.vars[c.a] ? lineSnap(G.vars[c.a], true) : wildSnap(c.a), G.vars[c.b] ? lineSnap(G.vars[c.b], true) : wildSnap(c.b)],
         kids,
+        // 1.264 : le but du croisement, et le meilleur des deux parents pour chaque caractère (pour montrer les progrès)
+        ...(c.aim ? { aim: c.aim } : {}),
+        top: Object.fromEntries(PLANT_IDS.map(k => [k, Math.max(traitOf(A, k), traitOf(B, k))])),
     };
     G.litters.push(litter);
     sfx('level');
@@ -534,6 +537,28 @@ export function finishCross(at) {
     if (kids.some(x => x.mut)) toast('Mutation dans la portée : un jeune plant a quelque chose d’unique', ['ui', 'star']);
     changed('lab');
     return litter;
+}
+
+// 1.264 : ce qu'on peut viser au jardin : n'importe quel caractère, ou une couleur et un motif nouveaux
+export const plantAims = () => [...PLANT_IDS, 'robe'];
+export const plantAimName = k => (k === 'robe' ? 'Couleur ou motif' : (PLANT_TRAITS.find(t => t.id === k) || { name: k }).name);
+// les caractères où un génome dépasse ses deux parents (top : le meilleur des deux, caractère par caractère)
+export const gainsOver = (g, top, keys) => (top ? keys.filter(k => traitOf(g, k) > (top[k] || 0)) : []);
+// à quel point un jeune plant répond au but de son croisement : le caractère visible, puis la version cachée
+export const aimScore = (g, aim) => (aim === 'robe' ? (oddRobe(g) ? 1 : 0) : aim && g.t[aim] ? traitOf(g, aim) + carried(g, aim) / 10 : 0);
+// le meilleur partenaire d'une plante pour un caractère : une plante plus forte qu'elle (même espèce de préférence,
+// ses graines sont rarement stériles), sinon elle-même
+export function bestPlantMate(p, aim) {
+    const A = parentGenome(p);
+    if (!A || !aim) return null;
+    const own = aimScore(A, aim);
+    const form = parentBase(p);
+    const score = q => {
+        const g = parentGenome(q);
+        return aimScore(g, aim) * 10 + (g.form === form ? 15 : varKind(g.form) === varKind(form) ? 1 : 0) + flavorGain(g) / 10;
+    };
+    const list = plantParents().filter(q => q !== p && Math.floor(aimScore(parentGenome(q), aim)) > Math.floor(own));
+    return list.map(q => [q, score(q)]).sort((x, y) => y[1] - x[1])[0]?.[0] || p;
 }
 
 // garder un jeune plant de la portée : il devient une variété, avec ses graines ; les autres partent au compost
@@ -634,10 +659,10 @@ export function goalPlan(goal = goalOf()) {
     const g = parentGenome(start);
     const missing = keys.filter(k => carried(g, k) < goal.need[k]);
     // toutes les bonnes versions sont là : il faut les rassembler en recroisant la plante avec elle-même
-    if (!missing.length) return { a: start, b: start, self: true };
+    if (!missing.length) return { a: start, b: start, self: true, aim: keys.find(k => traitOf(g, k) < goal.need[k]) };
     const k = missing[0];
     const donor = byTrait(k).find(id => id !== parentBase(start));
-    return { a: start, b: donor, trait: k };
+    return { a: start, b: donor, trait: k, aim: k };
 }
 
 // analyser : les versions cachées des gènes deviennent visibles
@@ -1263,6 +1288,8 @@ export function bestMate(uid, aim = null) {
     const score = b => (aim === 'robe' ? (oddRobe(b.g) ? 100 : 0) : aim ? animalTrait(b, aim) * 100 : 0) + animalGain(b) * 2 + (b.love || 0) * 0.1;
     return state.animals.filter(b => breedable(a, b) && !breeding(b.uid)).sort((x, y) => score(y) - score(x))[0] || null;
 }
+// 1.264 : les dernières naissances encore à la ferme
+export const lastBorn = () => (state.genetics.born || []).map(x => ({ ...x, a: animalByUid(x.uid) })).filter(x => x.a);
 export const raceReady = () => state.animals.filter(a => isAdult(a) && canFixRace(a));
 
 export function startBreed(ua, ub, at, aim = null) {
@@ -1330,6 +1357,9 @@ export function breedTick() {
         for (let j = 0; j < n && !herdFull(c.type); j++) born.push(birth(a, b, c.type, c.aim));
         if (!born.length) continue;
         const [baby] = born;
+        // 1.264 : les dernières naissances, avec ce que chaque petit a gagné sur ses deux parents
+        const top = Object.fromEntries(ANIMAL_IDS.map(k => [k, Math.max(animalTrait(a, k), animalTrait(b, k))]));
+        G.born = [...born.map(x => ({ uid: x.uid, up: gainsOver(x.g, top, ANIMAL_IDS) })), ...(G.born || [])].slice(0, 4);
         const up = c.aim && c.aim !== 'robe' && animalTrait(baby, c.aim) > Math.max(animalTrait(a, c.aim), animalTrait(b, c.aim));
         const e = c.type === 'chicken' || c.type === 'cow' || c.type === 'goat' ? 'e' : '';
         toast(
