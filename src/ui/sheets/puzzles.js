@@ -12,8 +12,10 @@ import { save, ui } from '../app.js';
 import { enclosUi } from '../puzzles/enclos.js';
 import { ruchesUi } from '../puzzles/ruches.js';
 import { tourneeUi } from '../puzzles/tournee.js';
+import { nuitUi } from '../puzzles/nuit.js';
+import { irrigationUi } from '../puzzles/irrigation.js';
 
-const GAMES = { enclos: enclosUi, ruches: ruchesUi, tournee: tourneeUi };
+const GAMES = { enclos: enclosUi, ruches: ruchesUi, tournee: tourneeUi, nuit: nuitUi, irrigation: irrigationUi };
 let note = null, // { t, bad } : la dernière remarque
     press = null; // le doigt posé sur la grille
 
@@ -55,11 +57,11 @@ defineSheet('puzzles', {
             [
                 'game',
                 open.length > 1
-                    ? segmented(
+                    ? `<div class="pz-games">${segmented(
                           open.map(k => [k, PUZZLES[k].tab, G.puzzleTodo(k) ? PUZZLES[k].icon : ['ui', 'check']]),
                           kind,
                           'pzGame',
-                      )
+                      )}</div>`
                     : '',
             ],
             [

@@ -257,3 +257,46 @@ html.dark .pen-it.home b {
 .pen-it.pz-truck .flip {
     transform: scaleX(-1);
 }
+
+/* 1.262 : Jour et Nuit et L'Irrigation */
+.pen-board.pz-nuit,
+.pen-board.pz-irrigation {
+    background: var(--wood-d);
+}
+.pen-it.pz-sky {
+    padding: calc(100% / var(--n) * 0.12);
+}
+.pen-it.pz-pipe {
+    padding: 0;
+}
+.pen-it.pz-pipe .turn {
+    animation: pzTurn 0.18s ease-out;
+}
+@keyframes pzTurn {
+    from {
+        transform: rotate(-90deg);
+    }
+}
+.pen-it.pz-well {
+    padding: 0;
+}
+.pen-it.pz-veg {
+    padding: calc(100% / var(--n) * 0.13);
+}
+.pen-it.pz-veg.dry i {
+    filter: grayscale(0.75) brightness(1.05);
+}
+/* cinq jeux : l'icône au-dessus du nom, tous les noms lisibles sur un petit téléphone */
+.pz-games .seg {
+    gap: 2px;
+}
+.pz-games .seg > button {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 2px;
+    font-size: clamp(0.64rem, 2.9vw, 0.86rem);
+}
+.pz-games .seg.n5 > button:not(.on) span {
+    display: block;
+}

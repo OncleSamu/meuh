@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.262",
+  "title": "Jour et Nuit et L’Irrigation",
+  "date": "25 décembre 2026",
+  "items": [
+   "Menu, Casse-tête : deux nouveaux jeux, chacun avec trois grilles par jour et la même récompense que les autres.",
+   "Jour et Nuit, dès le niveau 8 : autant de soleils que de lunes sur chaque ligne, jamais trois pareils à la suite, avec des signes = et × entre certaines cases.",
+   "L’Irrigation, dès le niveau 9 : tournez les tuyaux pour amener l’eau du puits à tous les légumes."
+  ]
+ },
+ {
   "v": "1.261",
   "title": "MeuhCG remis d’aplomb",
   "date": "25 décembre 2026",

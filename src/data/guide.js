@@ -2727,7 +2727,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'whitefence'],
         lvl: PUZZLES.enclos.lvl,
         go: 'sheet:puzzles',
-        intro: 'Trois jeux calmes, sans chronomètre : Les Enclos, Les Ruches et La Tournée.',
+        intro: 'Cinq jeux calmes, sans chronomètre : Les Enclos, Les Ruches, La Tournée, Jour et Nuit et L’Irrigation.',
         facts: [
             { icon: ['ui', 'clock'], v: '3 grilles par jour', l: 'Dans chaque jeu' },
             { icon: ['ui', 'coin'], v: 'Pièces et expérience', l: 'Pour chaque grille du jour' },
@@ -2762,6 +2762,23 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Jour et Nuit',
+                b: [
+                    `Accès : Menu › Casse-tête, dès le niveau ${PUZZLES.nuit.lvl}.`,
+                    'Autant de soleils que de lunes sur chaque rangée et chaque colonne, et jamais trois pareils à la suite.',
+                    'Entre deux cases, le signe = les veut pareilles et le signe × les veut différentes.',
+                    'Touchez une case pour y mettre le soleil, une deuxième fois pour la lune, une troisième pour la vider. Les cases au cadre cloué sont données.',
+                ],
+            },
+            {
+                h: 'L’Irrigation',
+                b: [
+                    `Accès : Menu › Casse-tête, dès le niveau ${PUZZLES.irrigation.lvl}.`,
+                    'Touchez un tuyau pour le tourner d’un quart. L’eau du puits doit passer par tous les tuyaux et arriver à chaque légume.',
+                    'Les tuyaux bleus ont déjà l’eau. Un tuyau posé par un indice porte un rivet doré et ne bouge plus.',
+                ],
+            },
+            {
                 h: 'Les grilles du jour',
                 b: [
                     'Elles changent à minuit et sont les mêmes pour tout le monde. Chacune n’a qu’une solution.',
@@ -2773,6 +2790,8 @@ export const GUIDE_PAGES = [
         tips: [
             'Aux Enclos, commencez par les coins et par les grandes bêtes : elles ont le moins de places possibles.',
             'Aux Ruches, commencez par la plus petite parcelle.',
+            'À Jour et Nuit, cherchez d’abord deux cases pareilles côte à côte : leurs voisines sont forcément l’inverse.',
+            'À L’Irrigation, commencez par les bords : aucun tuyau ne sort du potager.',
         ],
         see: ['meuhcg', 'jour'],
     },
