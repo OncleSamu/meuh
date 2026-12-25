@@ -75,7 +75,7 @@ export function contestRanking(at = now()) {
     ensureRivals(c);
     const me = myContestScore().total;
     advanceRivals(c, Math.min(at, c.end), me);
-    const list = RIVALS.map((r, k) => ({ name: r.name, owner: r.owner, score: c.riv[k].s }));
+    const list = RIVALS.map((r, k) => ({ name: r.name, owner: r.owner, avatar: r.avatar, score: c.riv[k].s }));
     list.push({ name: 'Votre ferme', score: me, me: true });
     return list.sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : 0));
 }
