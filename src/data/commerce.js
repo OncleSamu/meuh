@@ -143,7 +143,7 @@ export const LEAGUES = [
 
 // 1.8 : l'avion-cargo. Toutes les 48 heures (vraie vie), il reste 24 heures et emporte d'énormes quantités.
 export const CARGO = {
-    lvl: 30,
+    lvl: 29,
     every: 48 * 3600 * 1000,
     stay: 24 * 3600 * 1000,
     holds: 6, // six soutes : trois produits de la ferme, trois de l'atelier
@@ -191,7 +191,7 @@ export const ARMAND = {
 // ---------------- 1.26 : le marché des voisines (Marché › Acheter › Voisines) ----------------
 // chaque ferme voisine (même ordre que RIVALS) tient un étal ; l'amitié (0 à 5 cœurs) règle le nombre d'offres, la quantité et le prix
 export const NMARKET = {
-    lvl: 12,
+    lvl: 11,
     every: 4 * 3600 * 1000, // les étals se renouvellent toutes les 4 heures réelles
     price: [2.4, 2.2, 2.2, 1.9, 1.9, 1.6], // × la valeur du produit, selon les cœurs (jamais sous 1,6 : pas d'achat-revente)
     offers: [2, 3, 3, 4, 5, 6],

@@ -101,7 +101,7 @@ export const TREE_SEASON = {
 export const SEASON_IN = 1.3;
 export const SEASON_OUT = 0.9;
 // la floraison : les 3 premiers jours du printemps, les ruches décoratives du champ pollinisent
-export const BLOOM = { lvl: 24, days: 3, perHive: 0.06, cap: 0.3 };
+export const BLOOM = { lvl: 21, days: 3, perHive: 0.06, cap: 0.3 };
 // la gelée de printemps : prévenue 2 jours avant, elle tombe à la fin du jour dit ; une torche de résine protège 2 arbres
 export const FROST = { lvl: 28, warnDays: 2, hitHour: 22, torch: 'pineTorch', cover: 2, loss: 3 };
 // la grande cueillette d'automne : dès le 4e jour de la saison
@@ -133,7 +133,7 @@ export const REMARK = {
 };
 export const ORCHARD_UNLOCKS_2 = [
     [20, 'Le carnet du verger et le concours du plus beau panier (week-end)'],
-    [24, 'La floraison : les ruches du champ pollinisent le verger'],
+    [21, 'La floraison : les ruches du champ pollinisent le verger'],
     [26, 'La fête du cidre, chaque automne'],
     [28, 'La gelée de printemps : les torches de résine protègent le verger'],
     [30, 'Les branches greffées : un arbre mûr porte jusqu’à trois fruits voisins'],

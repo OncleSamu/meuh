@@ -11,6 +11,7 @@ import { closeAll, openSheet, defineSheet } from './sheets.js';
 import { ico, art } from './icons.js';
 import { btn } from './kit.js';
 import { MAX_LEVEL } from '../data/progress.js';
+import { STEPS } from '../data/niveaux.js';
 import { fmt } from '../core/format.js';
 import { goFish } from './views/pond.js';
 
@@ -162,6 +163,10 @@ export function goalGo(kind, id) {
     if (kind === 'orders') {
         closeAll();
         return go('village/orders');
+    }
+    if (kind === 'see') {
+        closeAll();
+        return go(STEPS[id].go);
     }
     if (kind === 'work') {
         closeAll();

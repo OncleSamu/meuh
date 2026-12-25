@@ -52,7 +52,7 @@ test('1.37 : douze recettes du château, leurs dessins et leurs anecdotes', () =
         assert.ok(SPR.has.items[id], `${id} : dessin`);
         assert.ok(CARNET[id], `${id} : anecdote`);
         assert.ok(G.dishOwner(id) >= 0, `${id} : un voisin`);
-        assert.ok(lvl >= 55 && lvl <= 60 && RECIPES[id].lvl >= lv80(50) && RECIPES[id].lvl <= 80, `${id} : niveau`); // 1.56 : certaines passent plus tôt
+        assert.ok(lvl >= 55 && lvl <= 60 && RECIPES[id].lvl >= ITEMS.grape.reqLvl && RECIPES[id].lvl <= 80, `${id} : niveau`); // 1.267 : chacune près de ses ingrédients
         assert.ok(RECIPES[id].lvl >= MACHINES[machine].reqLvl, `${id} : machine`);
         for (const k of Object.keys(ing)) assert.ok(ITEMS[k] && RECIPES[id].lvl >= (RECIPES[k] ? RECIPES[k].lvl : 0), `${id} : ${k} avant`);
     }

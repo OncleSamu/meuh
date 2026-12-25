@@ -28,6 +28,7 @@ export function newState() {
         lv156: true, // échelle des 64 niveaux
         lv1109: true, // 1.109 : échelle des 80 niveaux
         lv1174: true, // 1.174 : échelle des 100 niveaux
+        lv1267: true, // 1.267 : nouvelle grille des 100 niveaux
         lv18: true, // machines et recettes aux niveaux de la 1.8
         lvKeep: {}, // ce qu'une ancienne partie avait déjà ouvert (posé à la conversion)
         moved131: false,
@@ -277,6 +278,7 @@ export function fromSave(parsed) {
     if (!parsed.lv156) s.lv156 = false;
     if (!parsed.lv1109) s.lv1109 = false;
     if (!parsed.lv1174) s.lv1174 = false;
+    if (!parsed.lv1267) s.lv1267 = false;
     return s;
 }
 

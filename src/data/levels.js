@@ -33,24 +33,24 @@ export const LEVELS = {
         parsnip: 14,
         // Niv. 15 — Basilic, Ail, Poire
         basil: 15, garlic: 15, pear: 15,
-        // Niv. 16 — Cerises, Aubergine, Rhubarbe
-        cherry: 16, eggplant: 16, rhubarb: 16,
+        // Niv. 16 — Cerises, Aubergine, Rhubarbe, Thym
+        cherry: 16, eggplant: 16, rhubarb: 16, thyme: 16,
         // Niv. 17 — Lin, Échalote
         flax: 17, shallot: 17,
-        // Niv. 18 — Lentilles, Framboises, Courgette
-        lentil: 18, raspberry: 18, zucchini: 18,
+        // Niv. 18 — Lentilles, Potimarron, Framboises, Courgette
+        lentil: 18, potimarron: 18, raspberry: 18, zucchini: 18,
         // Niv. 19 — Kiwi, Citron, Citrouille
         kiwi: 19, lemon: 19, pumpkin: 19,
-        // Niv. 20 — Sarrasin
-        buckwheat: 20,
+        // Niv. 20 — Sarrasin, Fenouil
+        buckwheat: 20, fennel: 20,
         // Niv. 21 — Chou
         cabbage: 21,
         // Niv. 22 — Brocoli, Moutarde
         broccoli: 22, mustard: 22,
-        // Niv. 23 — Melon, Mirabelles
-        melon: 23, mirabelle: 23,
-        // Niv. 24 — Chou-fleur, Riz
-        cauliflower: 24, rice: 24,
+        // Niv. 23 — Melon, Mirabelles, Topinambour
+        melon: 23, mirabelle: 23, topinambour: 23,
+        // Niv. 24 — Chou-fleur, Camomille, Riz
+        cauliflower: 24, chamomile: 24, rice: 24,
         // Niv. 25 — Noisette, Menthe
         hazelnut: 25, mint: 25,
         // Niv. 26 — Asperge, Avoine
@@ -61,8 +61,8 @@ export const LEVELS = {
         soy: 28,
         // Niv. 29 — Chanvre, Quetsches
         hemp: 29, plum: 29,
-        // Niv. 30 — Artichaut, Thé
-        artichoke: 30, tea: 30,
+        // Niv. 30 — Thé
+        tea: 30,
         // Niv. 31 — Chicorée, Pêche
         chicory: 31, peach: 31,
         // Niv. 32 — Raisin, Coing
@@ -71,42 +71,50 @@ export const LEVELS = {
         hop: 33, watermelon: 33,
         // Niv. 34 — Pois chiche
         chickpea: 34,
-        // Niv. 35 — Orge, Fèves de cacao, Figue, Mandarines
-        barley: 35, cacao: 35, fig: 35, mandarin: 35,
+        // Niv. 35 — Orge, Fèves de cacao, Figue
+        barley: 35, cacao: 35, fig: 35,
         // Niv. 36 — Butternut, Piment d’Espelette
         butternut: 36, espelette: 36,
-        // Niv. 37 — Canne à sucre
-        sugarcane: 37,
+        // Niv. 38 — Mandarines, Wasabi
+        mandarin: 38, wasabi: 38,
         // Niv. 39 — Myrtilles, Pamplemousses
         blueberry: 39, grapefruit: 39,
-        // Niv. 40 — Banane, Mûres, Noix de coco, Ananas, Patate douce, Noix
-        banana: 40, blackberry: 40, coconut: 40, pineapple: 40, sweetPotato: 40, walnut: 40,
+        // Niv. 40 — Banane, Noix de coco, Ananas, Patate douce, Canne à sucre
+        banana: 40, coconut: 40, pineapple: 40, sweetPotato: 40, sugarcane: 40,
         // Niv. 41 — Café vert, Citron vert, Mangue, Fruit de la passion, Fleur de tiaré, Vanille
         greenCoffee: 41, lime: 41, mango: 41, passionFruit: 41, tiare: 41, vanilla: 41,
+        // Niv. 42 — Mûres
+        blackberry: 42,
+        // Niv. 43 — Noix
+        walnut: 43,
         // Niv. 44 — Châtaigne, Olives
         chestnut: 44, olive: 44,
+        // Niv. 45 — Artichaut, Citronnelle
+        artichoke: 45, lemongrass: 45,
         // Niv. 47 — Amande
         almond: 47,
-        // Niv. 48 — Poivre noir
-        peppercorn: 48,
-        // Niv. 49 — Cassis, Grenades
-        blackcurrant: 49, pomegranate: 49,
+        // Niv. 48 — Cannelle, Poivre noir
+        cinnamon: 48, peppercorn: 48,
+        // Niv. 49 — Cassis
+        blackcurrant: 49,
+        // Niv. 50 — Grenades
+        pomegranate: 50,
         // Niv. 51 — Endive, Pistaches
         endive: 51, pistachio: 51,
-        // Niv. 52 — Manioc
-        cassava: 52,
+        // Niv. 53 — Noix de muscade
+        nutmeg: 53,
         // Niv. 58 — Gingembre
         ginger: 58,
-        // Niv. 61 — Papaye
-        papaya: 61,
+        // Niv. 59 — Manioc
+        cassava: 59,
+        // Niv. 60 — Papaye
+        papaya: 60,
         // Niv. 63 — Avocat
         avocado: 63,
-        // Niv. 64 — Goyave
-        guava: 64,
+        // Niv. 64 — Litchi
+        lychee: 64,
         // Niv. 65 — Génépi, Taro
         genepi: 65, taro: 65,
-        // Niv. 66 — Litchi
-        lychee: 66,
         // Niv. 67 — Fruits du dragon
         dragonfruit: 67,
         // Niv. 68 — Orchidée, Curcuma
@@ -119,40 +127,54 @@ export const LEVELS = {
         islandChili: 71, redBean: 71,
         // Niv. 72 — Aloe vera
         aloe: 72,
+        // Niv. 73 — Goyave
+        guava: 73,
         // Niv. 74 — Hibiscus
         hibiscus: 74,
         // Niv. 75 — Patchouli
         patchouli: 75,
-        // Niv. 76 — Coriandre, Cumin, Datte, Jujube, Kaki, Sésame…
-        coriander: 76, cumin: 76, date: 76, jujube: 76, kaki: 76, sesame: 76, sorghum: 76,
-        // Niv. 78 — Bigarade, Caroubes, Gousses de tamarin
-        bitterOrange: 78, carob: 78, tamarind: 78,
-        // Niv. 79 — Fruits d’argan, Mûres blanches
-        argan: 79, mulberry: 79,
+        // Niv. 76 — Coriandre, Cumin, Datte, Jujube, Sésame, Sorgho
+        coriander: 76, cumin: 76, date: 76, jujube: 76, sesame: 76, sorghum: 76,
+        // Niv. 77 — Kaki
+        kaki: 77,
+        // Niv. 78 — Caroubes, Gousses de tamarin
+        carob: 78, tamarind: 78,
+        // Niv. 79 — Fruits d’argan, Bigarade, Mûres blanches
+        argan: 79, bitterOrange: 79, mulberry: 79,
         // Niv. 80 — Figues de Barbarie
         pricklyPear: 80,
         // Niv. 82 — Cédrats
         citron: 82,
         // Niv. 83 — Chicoutai, Airelles, Seigle
         cloudberry: 83, lingonberry: 83, rye: 83,
-        // Niv. 85 — Baies de merisier, Pommettes
-        birdCherry: 85, crabapple: 85,
-        // Niv. 86 — Baies de sorbier, Baies d’argousier, Pousses d’épicéa
-        rowan: 86, seaBuckthorn: 86, spruce: 86,
-        // Niv. 88 — Pignons de cembro, Baies de genièvre
-        cembro: 88, juniper: 88,
-        // Niv. 89 — Baies de sureau, Baies d’aronia
-        elderberry: 89, aronia: 89,
-        // Niv. 91 — Racine de lotus, Pousses de bambou, Shiitake, Pak choï
-        lotus: 91, bambooShoot: 91, shiitake: 91, bokChoy: 91,
-        // Niv. 92 — Yuzu, Prunes ume
-        yuzu: 91, ume: 92,
-        // Niv. 93 — Kumquats, Poires nashi
-        kumquat: 93, nashi: 93,
-        // Niv. 95 — Longanes
-        longan: 95,
-        // Niv. 96 — Noix de ginkgo
-        ginkgo: 96,
+        // Niv. 84 — Pommettes
+        crabapple: 84,
+        // Niv. 85 — Baies de merisier
+        birdCherry: 85,
+        // Niv. 86 — Pousses d’épicéa
+        spruce: 86,
+        // Niv. 87 — Baies de genièvre
+        juniper: 87,
+        // Niv. 88 — Pignons de cembro
+        cembro: 88,
+        // Niv. 89 — Baies d’aronia, Baies de sureau
+        aronia: 89, elderberry: 89,
+        // Niv. 90 — Baies de sorbier, Baies d’argousier
+        rowan: 90, seaBuckthorn: 90,
+        // Niv. 91 — Pousses de bambou, Racine de lotus, Shiitake, Yuzu
+        bambooShoot: 91, lotus: 91, shiitake: 91, yuzu: 91,
+        // Niv. 92 — Prunes ume
+        ume: 92,
+        // Niv. 93 — Pak choï
+        bokChoy: 93,
+        // Niv. 95 — Poires nashi
+        nashi: 95,
+        // Niv. 96 — Kumquats
+        kumquat: 96,
+        // Niv. 98 — Longanes
+        longan: 98,
+        // Niv. 99 — Noix de ginkgo
+        ginkgo: 99,
     },
 
     animals: {
@@ -185,10 +207,12 @@ export const LEVELS = {
         ewe: 31,
         // Niv. 33 — Cochon
         pig: 33,
+        // Niv. 34 — Capybara
+        capybara: 34,
         // Niv. 37 — Pintade
         guinea: 37,
-        // Niv. 41 — Chèvre angora
-        mohairGoat: 41,
+        // Niv. 43 — Chèvre angora
+        mohairGoat: 43,
         // Niv. 44 — Flamant rose
         flamingo: 44,
         // Niv. 46 — Faisan
@@ -197,10 +221,10 @@ export const LEVELS = {
         coconutCrab: 48,
         // Niv. 49 — Ânesse
         donkey: 49,
-        // Niv. 52 — Paon
-        peacock: 52,
-        // Niv. 54 — Huître perlière
-        pearlOyster: 54,
+        // Niv. 53 — Paon
+        peacock: 53,
+        // Niv. 55 — Huître perlière
+        pearlOyster: 55,
         // Niv. 57 — Bufflonne
         buffalo: 57,
         // Niv. 65 — Autruche
@@ -209,16 +233,16 @@ export const LEVELS = {
         yak: 68,
         // Niv. 72 — Alpaga
         alpaca: 72,
-        // Niv. 80 — Mouton barbarin, Dromadaire, Zébu
-        barbarySheep: 80, dromedary: 80, zebu: 80,
+        // Niv. 80 — Mouton barbarin, Dromadaire
+        barbarySheep: 80, dromedary: 80,
+        // Niv. 81 — Zébu
+        zebu: 81,
         // Niv. 86 — Bœuf musqué, Renne
         muskox: 86, reindeer: 86,
         // Niv. 88 — Lagopède
         ptarmigan: 88,
-        // Niv. 94 — Cerf sika, Ver à soie
-        sika: 94, silkworm: 94,
-        // Niv. 95 — Poule soie
-        silkie: 95,
+        // Niv. 94 — Cerf sika, Poule soie, Ver à soie
+        sika: 94, silkie: 94, silkworm: 94,
     },
 
     machines: {
@@ -388,193 +412,239 @@ export const LEVELS = {
         // Niv. 4
         flour: 4,
         // Niv. 6
-        ration: 6, sugar: 6, cornmeal: 6, baguette: 6, plank: 6, beam: 6,
+        baguette: 6, beam: 6, cornmeal: 6, plank: 6, ration: 6, sugar: 6,
         // Niv. 8
-        turnipSoup: 8, turnipBaconTart: 8, navarin: 8,
+        navarin: 8, turnipBaconTart: 8, turnipSoup: 8,
         // Niv. 9
-        starch: 9, sunflowerOil: 9, roastedSeeds: 9,
+        roastedSeeds: 9, starch: 9, sunflowerOil: 9,
         // Niv. 10
-        sauce: 10, omelette: 10, peasCarrots: 10, glazedTurnips: 10, favaFlour: 10, favaBread: 10,
+        favaBread: 10, favaFlour: 10, glazedTurnips: 10, omelette: 10, peasCarrots: 10, sauce: 10,
         // Niv. 11
         cornbread: 11, nail: 11, tools: 11,
         // Niv. 12
-        down: 12, cottonFabric: 12, pineTorch: 12, chickenBasque: 12,
+        chickenBasque: 12, cottonFabric: 12, down: 12, pineTorch: 12,
         // Niv. 13
-        smokedTrout: 13, horseshoe: 13, smokedGudgeon: 13, smokedChicken: 13,
+        horseshoe: 13, smokedChicken: 13, smokedGudgeon: 13, smokedTrout: 13,
         // Niv. 14
-        grilledFish: 14, pondFry: 14, smokedQuailEggs: 14, bleakFry: 14, cutStone: 14, birchSyrup: 14, parsnipMash: 14, gudgeonFry: 14, quailHoney: 14,
+        birchSyrup: 14, bleakFry: 14, cutStone: 14, grilledFish: 14, gudgeonFry: 14, parsnipMash: 14, pondFry: 14, quailHoney: 14, smokedQuailEggs: 14,
         // Niv. 15
-        jam: 15, juice: 15, carrotJuice: 15, cloth: 15, smokedWhitefish: 15, lambGarlic: 15,
+        carrotJuice: 15, cloth: 15, jam: 15, juice: 15, lambGarlic: 15, smokedWhitefish: 15,
         // Niv. 16
-        angoraYarn: 16, duckConfit: 16, gooseConfit: 16, crayfishBisque: 16, tenchHerbs: 16,
+        angoraYarn: 16, crayfishBisque: 16, duckConfit: 16, eelGreen: 16, gooseConfit: 16, gooseRillettes: 16, pearJuice: 16, pigeonPastilla: 16, rabbitTerrine: 16,
+        smokedCatfish: 16, smokedPike: 16, solidOak: 16, tenchHerbs: 16, thymeOil: 16,
         // Niv. 17
-        pie: 17, cookies: 17, spongeCake: 17, easterCake: 17, parsnipCake: 17, shallotFougasse: 17, pigeonPastilla: 17, smokedSquab: 17,
+        cherryPie: 17, cookies: 17, easterCake: 17, linen: 17, linseedOil: 17, paint: 17, parsnipCake: 17, pie: 17, semolina: 17,
+        shallotFougasse: 17, spongeCake: 17,
         // Niv. 18
-        garlicSoup: 18, linen: 18, potAuFeu: 18, moussaka: 18, ironIngot: 18, copperIngot: 18, birchGingerbread: 18,
+        cevapi: 18, copperIngot: 18, crate: 18, crepes: 18, driedBeef: 18, ironIngot: 18, moussaka: 18, pistou: 18, potAuFeu: 18,
+        potimarronTart: 18, smokedSquab: 18,
         // Niv. 19
-        salad: 19, crate: 19, gooseRillettes: 19, smokedPike: 19, gazpacho: 19, quailSalad: 19, lemonade: 19, zanderLeeks: 19, smokedSalmon: 19, gudgeonLemon: 19, whitefishTartare: 19,
+        angoraBlanket: 19, cottonThread: 19, fishSoup: 19, gazpacho: 19, gudgeonLemon: 19, kiwiJuice: 19, quailSalad: 19, salad: 19, smokedSalmon: 19,
+        whitefishTartare: 19, zanderLeeks: 19,
         // Niv. 20
-        cider: 20, strawHat: 20, sweater: 20, cevapi: 20, woolSocks: 20, buckwheatFlour: 20, burbotCider: 20, pochouse: 20, salmonSteak: 20, ironPan: 20,
+        birchGingerbread: 20, buckwheatFlour: 20, buckwheatSalad: 20, cider: 20, driedMagret: 20, fishFritters: 20, garlicSoup: 20, gooseLegApples: 20, ironPan: 20,
+        lemonade: 20, marinatedBleak: 20, salmonSteak: 20, smokedEel: 20, strawHat: 20, sweater: 20, woolSocks: 20,
         // Niv. 21
-        ratatouille: 21, butter: 21, cheese: 21, rabbitTerrine: 21, featherDuster: 21, buckwheatSalad: 21, rhubarbTart: 21, spinachQuiche: 21, lemonTart: 21, salmonTartare: 21, copperPot: 21, shallotTatin: 21, shallotButter: 21, whitefishMeuniere: 21, poachedPigeonEggs: 21,
+        braisedFennel: 21, burbotCider: 21, butter: 21, carpStew: 21, cheese: 21, copperPot: 21, cream: 21, featherDuster: 21, potee: 21,
+        potimarronSoup: 21, radishButter: 21, ratatouille: 21, rhubarbTart: 21, saffronBrioche: 21, shallotTatin: 21, whitefishMeuniere: 21,
         // Niv. 22
-        cherryPie: 22, forgeLantern: 22, weathervane: 22, mustardSauce: 22, gooseLegApples: 22, kiwiJuice: 22, angoraMittens: 22, spinachGalette: 22, quailGalette: 22, lemonCrepe: 22, raspberryCrepe: 22, solidOak: 22, syrupCrepe: 22, broccoliQuiche: 22, squabPeas: 22,
+        angoraMittens: 22, broccoliQuiche: 22, broccoliSoup: 22, forgeLantern: 22, lemonCrepe: 22, lentilSalad: 22, mustardOil: 22, mustardSauce: 22, pochouse: 22,
+        rabbitMustard: 22, raspberryCrepe: 22, shallotButter: 22, syrupCrepe: 22, thymeTea: 22, waffles: 22, weathervane: 22,
         // Niv. 23
-        crepes: 23, fishSoup: 23, scarf: 23, cream: 23, flowerPot: 23, clayBowl: 23, driedMagret: 23, angoraBlanket: 23, crayfishGratin: 23, pondTerrine: 23, broccoliSoup: 23, whitefishLeek: 23,
+        clayBowl: 23, crystalVase: 23, eelMatelote: 23, flowerPot: 23, mirabelleTart: 23, munster: 23, pikeTerrine: 23, poachedPigeonEggs: 23, quailGalette: 23,
+        salmonTartare: 23, scarf: 23, smokedTurkey: 23, spinachQuiche: 23, stuffedCabbage: 23, teaTowel: 23, topiGratin: 23,
         // Niv. 24
-        quiche: 24, fishFritters: 24, lavenderSoap: 24, eelGreen: 24, pearJuice: 24, smokedTurkey: 24, teaTowel: 24, resinCandle: 24, crystalVase: 24, cauliflowerGratin: 24, cauliflowerPie: 24, kidPie: 24, royalSoap: 24,
+        camomileSoap: 24, camomileTea: 24, cauliflowerGratin: 24, kidPie: 24, lavenderSoap: 24, madeleines: 24, oysterToast: 24, parisGratin: 24, pondTerrine: 24,
+        resinCandle: 24, risotto: 24, royalSoap: 24, spinachGalette: 24, sushi: 24, thymeCheese: 24, tshirt: 24,
         // Niv. 25
-        smokedEel: 25, tshirt: 25, lentilSalad: 25, prunes: 25, stuffedCabbage: 25, smokedCatfish: 25, catfishBeurreBlanc: 25, hazelnutOil: 25, smokedSturgeon: 25, caviar: 25, taboule: 25, favaPuree: 25, parsnipChips: 25, kidMint: 25,
+        crayfishGratin: 25, favaPuree: 25, hazelnutOil: 25, kidMint: 25, lavenderBag: 25, lemonTart: 25, parsnipChips: 25, pillow: 25, prunes: 25,
+        ricePudding: 25, smokedSturgeon: 25, taboule: 25, tatin: 25, topiChips: 25, topiSoup: 25, whitefishLeek: 25,
         // Niv. 26
-        gratin: 26, pillow: 26, caramel: 26, candyApple: 26, lavenderBag: 26, mustardOil: 26, goldfishMobile: 26, radishButter: 26, popcorn: 26, kiwiJam: 26, oatFlakes: 26, oatFlour: 26, porridge: 26, oatCookies: 26, oatBread: 26, oatGalette: 26, friedBleak: 26, royalCandy: 26,
+        asparagusMousseline: 26, cantal: 26, caramel: 26, catfishBeurreBlanc: 26, caviar: 26, driedPear: 26, goldfishBowl: 26, gratin: 26, kiwiJam: 26,
+        linenShirt: 26, oatCookies: 26, oatFlakes: 26, perfume: 26, popcorn: 26, quiche: 26, squabPeas: 26,
         // Niv. 27
-        quilt: 27, pasta: 27, lasagna: 27, risotto: 27, honeyPot: 27, linenShirt: 27, pistou: 27, mirabelleTart: 27, driedApricot: 27, peasFrench: 27, saffronRisotto: 27, cottonThread: 27, linseedOil: 27, rhubarbJam: 27, broccoliPasta: 27, lambLasagna: 27,
+        apricotJam: 27, apricotTart: 27, brush: 27, croissant: 27, driedApricot: 27, friedBleak: 27, goosePasta: 27, honeyPot: 27, oatFlour: 27,
+        oatGalette: 27, orangeJuice: 27, oysterGoldSaute: 27, pasta: 27, peasFrench: 27, potimarronGnocchi: 27, quilt: 27,
+        lasagna: 27,
         // Niv. 28
-        soup: 28, pizza: 28, fruitCandy: 28, soyOil: 28, soyMilk: 28, pumpkinPie: 28, waffles: 28, driedBeef: 28, saffronBrioche: 28, pigeonPie: 28, pizzaVeggie: 28, marinatedBleak: 28, chickenCream: 28,
+        apricotJuice: 28, brioche: 28, dreamcatcher: 28, horsehairBrush: 28, marmalade: 28, mash: 28, peaVeloute: 28, perchMeuniere: 28,
+        pizza: 28, pizzaCrayfish: 28, pizzaVeggie: 28, pumpkinPie: 28, soup: 28, soyMilk: 28, soyOil: 28,
         // Niv. 29
-        gingerbread: 29, yogurt: 29, strawberryIce: 29, honeyIce: 29, yuleLog: 29, raspberrySorbet: 29, hempCloth: 29, hempRope: 29, hempOil: 29, toastedHemp: 29, hempBread: 29, hempBag: 29, espadrilles: 29, hempSoap: 29, plumTart: 29, plumJam: 29, driedPlums: 29, magretPlums: 29,
+        driedPlums: 29, flamiche: 29, gingerbread: 29, hempBag: 29, hempCloth: 29, honeyIce: 29, leekVeloute: 29, melonIce: 29, pikeQuenelles: 29,
+        plumTart: 29, raspberrySorbet: 29, strawberryIce: 29, toastedHemp: 29, tzatziki: 29, yogurt: 29, yuleLog: 29,
         // Niv. 30
-        croissant: 30, mash: 30, potee: 30, carpStew: 30, marshmallow: 30, goldLocket: 30, amethystRing: 30, ricePudding: 30, tofu: 30, witchCandy: 30, eelMatelote: 30, tzatziki: 30, hazelnutIce: 30, silverIngot: 30, quartzPendant: 30, mintIce: 30,
+        amethystRing: 30, bakedBream: 30, bouillabaisse: 30, fennelBass: 30, friedSquid: 30, goldIngot: 30, goldLocket: 30, goldScalePendant: 30, grilledMackerel: 30,
+        grilledTuna: 30, lobsterArmoricaine: 30, oysterPinkPasta: 30, pizzaTurkeyEgg: 30, silverIngot: 30, skateBlackButter: 30, witchCandy: 30,
         // Niv. 31
-        brioche: 31, pikeTerrine: 31, perfume: 31, buche: 31, sugarEggs: 31, tatin: 31, madeleines: 31, perchMeuniere: 31, rhubarbCompote: 31, goldIngot: 31, rubyBrooch: 31, pickledTurnips: 31, canFavaBeans: 31,
+        brousse: 31, buche: 31, canFavaBeans: 31, cauliflowerPie: 31, emeraldBrooch: 31, fruitPaste: 31, peachSorbet: 31, pickledTurnips: 31, rhubarbCompote: 31,
+        roastedChicory: 31, rubyBrooch: 31, saffronRisotto: 31, sapphirePendant: 31, strawberryCake: 31, sugarEggs: 31, wheySoap: 31,
         // Niv. 32
-        strawberryCake: 32, greenTea: 32, sushi: 32, grapeJuice: 32, tableWine: 32, leekVeloute: 32, peaVeloute: 32, flamiche: 32, sobacha: 32, roastedChicory: 32, chicoryCake: 32, brousse: 32, wheyBread: 32, wheySoap: 32,
+        blackTea: 32, candle: 32, candyApple: 32, favaGoatSalad: 32, goatCheese: 32, goldfishMobile: 32, grapeJuice: 32, greenTea: 32, oatBread: 32,
+        pigeonPie: 32, porridge: 32, quailGrapes: 32, quinceJelly: 32, quincePaste: 32, royalCandy: 32, sobacha: 32,
         // Niv. 33
-        orangeJuice: 33, ravioli: 33, blondBeer: 33, amberBeer: 33, apricotJam: 33, driedPear: 33, quinceJelly: 33, quincePaste: 33, sapphirePendant: 33, shallotConfit: 33, piccalilli: 33, munster: 33, quailGrapes: 33,
+        amberBeer: 33, blondBeer: 33, broccoliPasta: 33, chanterelleJar: 33, chanterellePan: 33, cherryBeer: 33, chickenCream: 33, galetteComplete: 33, ham: 33,
+        lambLasagna: 33, pizzaReine: 33, rabbitPrunes: 33, rhubarbJam: 33, truffleBrie: 33, watermelonJuice: 33, waxBalm: 33,
         // Niv. 34
-        ham: 34, lardons: 34, rabbitMustard: 34, pikeQuenelles: 34, pickles: 34, silverCutlery: 34, frisee: 34, falafel: 34, chickpeaFlour: 34, roastedChickpeas: 34, vegCouscous: 34, drySausage: 34, pizzaReine: 34,
+        chickpeaFlour: 34, cressSalad: 34, cressSoup: 34, espadrilles: 34, falafel: 34, fruitCandy: 34, goatSoap: 34, hempOil: 34, hempRope: 34,
+        lardons: 34, lilyTea: 34, marshmallow: 34, roastedChickpeas: 34, scentedCandle: 34, valencay: 34, vegCouscous: 34,
         // Niv. 35
-        darkChoc: 35, driedFig: 35, rabbitPrunes: 35, goldfishBowl: 35, goosePasta: 35, goldenBell: 35, sapphireRing: 35, rubyRing: 35, blackTea: 35, orangeTea: 35, raspberryTea: 35, chocMandarins: 35, calzone: 35, quailTerrine: 35,
+        asparagusVeloute: 35, barleyCoffee: 35, calzone: 35, cressButter: 35, darkChoc: 35, driedFig: 35, drySausage: 35, hempBread: 35, hempSoap: 35,
+        hotChoc: 35, magretPlums: 35, milkChoc: 35, mintIce: 35, plumJam: 35, quailTerrine: 35, ravioli: 35,
         // Niv. 36
-        fossilBrooch: 36, asparagusMousseline: 36, asparagusVeloute: 36, apricotTart: 36, melonIce: 36, apricotJuice: 36, cannedBeans: 36, piperade: 36, maltBlond: 36, maltAmber: 36, hempTisane: 36, mandarinMarmalade: 36, mandarinCake: 36, cantal: 36,
+        butternutGnocchi: 36, butternutSoup: 36, butternutTart: 36, espelettePowder: 36, hazelnutIce: 36, herbBream: 36, maltAmber: 36, maltBlond: 36, maltBrown: 36,
+        mushroomRisotto: 36, paella: 36, piperade: 36, quartzPendant: 36, silverCutlery: 36, tofu: 36, trompetteTerrine: 36,
         // Niv. 37
-        pearBrandy: 37, mirabelleBrandy: 37, calvados: 37, sheepTomme: 37, marmalade: 37, espelettePowder: 37, maltBrown: 37, butternutSoup: 37, butternutGnocchi: 37, butternutTart: 37, butternutCompote: 37,
+        espeletteHam: 37, fennelLiqueur: 37, goldenBell: 37, guineaCider: 37, guineaMimosa: 37, guineaOmelette: 37, guineaRillettes: 37, hazelnutSpread: 37, kiwiSorbet: 37,
+        lobsterDish: 37, maltBlack: 37, mirabelleBrandy: 37, pearBrandy: 37, rubyRing: 37, smokedGuinea: 37, wheyBread: 37,
         // Niv. 38
-        kiwiSorbet: 38, espeletteHam: 38, galetteComplete: 38, emeraldBrooch: 38, lemonTea: 38, mintTea: 38, guineaOmelette: 38, guineaMimosa: 38, guineaCider: 38, smokedGuinea: 38, guineaRillettes: 38,
+        calvados: 38, calvadosCrepe: 38, chicoryCake: 38, chocMandarins: 38, emeraldRing: 38, mandarinCake: 38, mandarinMarmalade: 38, mandarinTea: 38, sapphireRing: 38,
+        sheepTomme: 38, skateSoup: 38, squidSalad: 38, stirTofu: 38, sundae: 38, tableWine: 38, wasabiSauce: 38,
         // Niv. 39
-        goatCheese: 39, sundae: 39, milkTea: 39, mushroomOmelette: 39, mushroomRisotto: 39, radishPickles: 39, sheepYogurt: 39, stuffedCarp: 39, maltBlack: 39, emeraldRing: 39, apricotTea: 39, mandarinTea: 39, grapefruitMarmalade: 39, grapefruitSorbet: 39, grapefruitTart: 39,
+        blueberryTea: 39, forestPizza: 39, fruitSalad: 39, grapefruitMarmalade: 39, grapefruitSorbet: 39, grapefruitTart: 39, guineaCabbage: 39, peachNectar: 39, piccalilli: 39,
+        piedMoutonPie: 39, raspberryLiqueur: 39, shallotConfit: 39, sheepYogurt: 39, skateMustard: 39, stuffedCarp: 39, stuffedSquid: 39,
         // Niv. 40
-        candle: 40, goatSoap: 40, scentedCandle: 40, waxBalm: 40, summerPunch: 40, milkChoc: 40, coconutMilk: 40, blueberryTea: 40, redInfusion: 40, favaGoatSalad: 40, chicoryMilk: 40, guineaCabbage: 40,
+        bananaSmoothie: 40, chicoryMilk: 40, coconutMilk: 40, coconutOil: 40, frisee: 40, grapefruitJuice: 40, grilledOctopus: 40, grilledSpinyLobster: 40, lilySoap: 40,
+        mahiPineapple: 40, pickles: 40, pizzaHawaii: 40, roquefort: 40, summerPunch: 40, sweetPotatoMash: 40,
         // Niv. 41
-        limePie: 41, blackberryTart: 41, blackberryIce: 41, blackberryJuice: 41, valencay: 41, coppa: 41, islandCocktail: 41, coconutFlan: 41,
+        cannedBeans: 41, coconutFlan: 41, coffee: 41, grilledSardines: 41, islandCocktail: 41, limePie: 41, orangeTea: 41, raspberryTea: 41, snapperLime: 41,
+        sweetPotatoCake: 41, tiareTea: 41, vanillaIce: 41,
         // Niv. 42
-        vanillaIce: 42, pizzaGoatHoney: 42, pizzaHawaii: 42, asparagusJar: 42, roquefort: 42, truffleBrie: 42, raspberryLiqueur: 42, limoncello: 42, blackberryJam: 42,
+        blackberryIce: 42, blackberryJam: 42, blackberryJuice: 42, blackberryTart: 42, cepeRisotto: 42, coppa: 42, driedCepes: 42, fossilBrooch: 42, hempTisane: 42,
+        mead: 42, mushroomOmelette: 42, radishPickles: 42,
         // Niv. 43
-        quinceRatafia: 43, hazelnutSpread: 43, spreadCrepe: 43, snapperLime: 43, mohairYarn: 43, mohairPlush: 43, mohairScarf: 43, mohairSweater: 43, hornComb: 43,
+        butternutCompote: 43, hornComb: 43, hornKnife: 43, melonSorbet: 43, mintTea: 43, mohairPlush: 43, mohairYarn: 43, peachTart: 43, pizzaGoatHoney: 43,
+        trailMix: 43, truffleTagliatelle: 43, walnutOil: 43,
         // Niv. 44
-        carnivalHat: 44, flamingoCustard: 44, fruitPaste: 44, peachSorbet: 44, oliveOil: 44, pondRillettes: 44, calvadosCrepe: 44, whiteTea: 44, barleyCoffee: 44, hornCardigan: 44, hornKnife: 44,
+        asparagusJar: 44, carnivalHat: 44, chestnutCream: 44, choucroute: 44, coveOmelette: 44, flamingoCustard: 44, hummus: 44, kidOlives: 44, lemonTea: 44,
+        oliveOil: 44, saucisson: 44, soySauce: 44,
         // Niv. 45
-        pinkBoa: 45, peachTart: 45, fruitSalad: 45, watermelonJuice: 45, peachNectar: 45, melonSorbet: 45, lavenderTea: 45, icedTea: 45, stirTofu: 45, mackerelRillettes: 45,
+        apricotTea: 45, artichokeTart: 45, cannedShrimp: 45, cannedTuna: 45, enokiBroth: 45, lemongrassIced: 45, lobsterBisque: 45, mackerelRillettes: 45, mackerelWine: 45,
+        milkTea: 45, monkfishSaffron: 45, pondRillettes: 45,
         // Niv. 46
-        coveOmelette: 46, cherryBeer: 46, rum: 46, arrangedRum: 46, hummus: 46, socca: 46, blackberryLiqueur: 46, plumBrandy: 46, mohairPlaid: 46, kidOlives: 46,
+        candiedGrapes: 46, chicoryCoffee: 46, grapeJelly: 46, icedTea: 46, lavenderTea: 46, matchaLatte: 46, peeledTomatoes: 46, pheasantApples: 46, pheasantScramble: 46,
+        redInfusion: 46, rum: 46, whiteTea: 46,
         // Niv. 47
-        cannedShrimp: 47, mead: 47, bouillabaisse: 47, figJam: 47, goldScalePendant: 47, truffleTagliatelle: 47, barleyLatte: 47, chicoryCoffee: 47, pheasantScramble: 47, pheasantApples: 47, smokedPheasant: 47, pizzaTurkeyEgg: 47, lemongrassIced: 47, lemongrassSoap: 47,
+        almondMilk: 47, arrangedRum: 47, barleyLatte: 47, cassoulet: 47, figJam: 47, galetteRois: 47, hamSandwich: 47, melonHam: 47, praline: 47,
+        smokedPheasant: 47, truffleOmelette: 47, wasabiTartare: 47,
         // Niv. 48
-        cocoBrush: 48, copraBiscuit: 48, magretFigs: 48, mackerelWine: 48, almondMilk: 48, galetteRois: 48, praline: 48, chocAlmonds: 48, matchaLatte: 48, pepperMagret: 48, pepperCheese: 48, pepperSaucisson: 48, mandarinJuice: 48, grapefruitJuice: 48, pheasantPate: 48,
+        chocCake: 48, cinnamonRoll: 48, cocoBrush: 48, copraBiscuit: 48, hammock: 48, limoncello: 48, muffins: 48, pepperCheese: 48, pepperMagret: 48,
+        pepperSaucisson: 48, petitSale: 48, spreadCrepe: 48,
         // Niv. 49
-        hammock: 49, cassoulet: 49, choucroute: 49, lobsterArmoricaine: 49, lobsterBisque: 49, blackcurrantJelly: 49, blackcurrantSorbet: 49, blackcurrantTart: 49, cassisCream: 49, cassisPastilles: 49, pizzaCrayfish: 49,
+        blackcurrantJelly: 49, blackcurrantSorbet: 49, blueberryJuice: 49, blueberryPie: 49, cassisPastilles: 49, donkeySoap: 49, magretFigs: 49, mohairScarf: 49, mohairSweater: 49,
+        morillePasta: 49, morilleSoup: 49, quinceRatafia: 49,
         // Niv. 50
-        copraSoap: 50, lobsterDish: 50, grilledMackerel: 50, coconutOil: 50, paella: 50, pomegranateJuice: 50, grenadine: 50, magretPomegranate: 50, pomegranateSorbet: 50, cinnamonRoll: 50,
+        blackcurrantTart: 50, coconutRocks: 50, donkeyShampoo: 50, grenadine: 50, hornCardigan: 50, magretPomegranate: 50, marcBrandy: 50, octopusSalad: 50, plumBrandy: 50,
+        pomegranateJuice: 50, pomegranateSorbet: 50, smokedMahi: 50,
         // Niv. 51
-        alizeCake: 51, endiveTart: 51, endiveSalad: 51, roastedPistachios: 51, pistachioOil: 51, pistachioIce: 51, pistachioNougat: 51, pistachioFinancier: 51, cinnamonRum: 51, cinnamonCocoa: 51,
+        blueberryIce: 51, coconutRope: 51, coconutSoap: 51, endiveHam: 51, endiveSalad: 51, endiveTart: 51, mandarinJuice: 51, octopusOil: 51, pinkBoa: 51,
+        pistachioNougat: 51, pistachioOil: 51, roastedPistachios: 51,
         // Niv. 52
-        endiveHam: 52, skateBlackButter: 52, skateMustard: 52, skateSoup: 52, bakedBream: 52, herbBream: 52, breamCeviche: 52, grilledOctopus: 52, shoeIron: 52,
+        blackberryLiqueur: 52, breamCeviche: 52, donkeyCream: 52, hempLead: 52, mohairPlaid: 52, pineappleJuice: 52, pistachioFinancier: 52, pistachioIce: 52, shoeIron: 52,
+        shoeSilver: 52, socca: 52, spinyBisque: 52,
         // Niv. 53
-        blueberryPie: 53, muffins: 53, blueberryJuice: 53, hempLead: 53, grilledTuna: 53, cannedTuna: 53, friedSquid: 53, stuffedSquid: 53, squidSalad: 53,
+        bridle: 53, coconutIce: 53, espresso: 53, featherFan: 53, lemongrassSoap: 53, melonJam: 53, nutmegCake: 53, nutmegSauce: 53, plumedHat: 53,
+        quillPen: 53, seabassSalt: 53, snapperCeviche: 53,
         // Niv. 54
-        nacreComb: 54, nacreBox: 54, octopusProvencale: 54, octopusSalad: 54, octopusOil: 54, grilledSpinyLobster: 54, vanillaSpinyLobster: 54, spinyBisque: 54, snapperCeviche: 54, mahiPineapple: 54, shoeSilver: 54,
+        alizeCake: 54, cassisCream: 54, chocAlmonds: 54, copraSoap: 54, cremeBrulee: 54, lionManeSteak: 54, mahiPoke: 54, passionSorbet: 54, pheasantPate: 54,
+        saddleDress: 54, saddleRace: 54, vanillaFlan: 54,
         // Niv. 55
-        pearlNecklace: 55, blueberryIce: 55, peeledTomatoes: 55, coffee: 55, seabassSalt: 55, walnutCake: 55, melonJam: 55, saucisson: 55, petitSale: 55, soySauce: 55, truffleOmelette: 55, espresso: 55, mahiPoke: 55,
+        bananaBread: 55, belleHelene: 55, cappuccino: 55, coffeeBeans: 55, cremeAnglaise: 55, limeade: 55, macchiato: 55, nacreBox: 55, nacreComb: 55,
+        pineappleCake: 55, tiareCrown: 55, vanillaSpinyLobster: 55,
         // Niv. 56
-        carnivalMask: 56, vase: 56, redDye: 56, yellowDye: 56, dyedWool: 56, blueDye: 56, paint: 18, colorSweater: 56, woolHat: 56, teaSet: 56, vanillaFlan: 56, nicoise: 56, chestnutCream: 56, walnutOil: 56, smokedMahi: 56, nutmegSauce: 56, nutmegCake: 56,
+        blancManger: 56, blueDye: 56, hazelnutCoffee: 56, mangoJuice: 56, mangoPassion: 56, mangoSorbet: 56, redDye: 56, teaSet: 56, tiramisu: 56,
+        vanillaLatte: 56, viennois: 56, yellowDye: 56,
         // Niv. 57
-        nacreChimes: 57, garlicPasta: 57, garlicBread: 57, oliveSoap: 57, mozzarella: 57, hotChoc: 57, sweetPotatoCake: 57, passionSorbet: 57, pesto: 57, artichokeTart: 57, trailMix: 57, melonHam: 57, tiareTea: 57, dyedMohair: 57,
+        affogato: 57, blanquette: 57, cinnamonCocoa: 57, cinnamonRum: 57, coconutCoffee: 57, coconutRice: 57, frappe: 57, icedCaramel: 57, lassi: 57,
+        mocha: 57, mozzarella: 57, walnutCake: 57,
         // Niv. 58
-        cremeBrulee: 58, hamSandwich: 58, turkeyChestnut: 58, pissaladiere: 58, cremeAnglaise: 58, cappuccino: 58, blanquette: 58, ossobuco: 58, vitello: 58, camomileWater: 58, lilyPerfume: 58,
+        cafeLatte: 58, camomileWater: 58, garlicBread: 58, garlicPasta: 58, lavenderWater: 58, lilyPerfume: 58, mangoChutney: 58, marronsGlaces: 58, nicoise: 58,
+        octopusProvencale: 58, oliveSoap: 58, tian: 58,
         // Niv. 59
-        brush: 59, tian: 59, focaccia: 59, cannedSardines: 59, chocCake: 59, lavenderWater: 59, summerPerfume: 59, vanillaPerfume: 59, marronsGlaces: 59,
+        accras: 59, barigoule: 59, cannedArtichoke: 59, cannedSardines: 59, chestnutCoffee: 59, eggplantCaviar: 59, focaccia: 59, pesto: 59, pissaladiere: 59,
+        roastChestnut: 59, truffleOil: 59, turkeyChestnut: 59,
         // Niv. 60
-        grandParfum: 60, limeade: 60, pineappleCake: 60, mangoChutney: 60, truffleOil: 60, hazelnutCoffee: 60, vanillaLatte: 60, macchiato: 60, lemongrassBroth: 60, nutmegElixir: 60,
+        bananasFlambe: 60, candiedPapaya: 60, coconutPunch: 60, coffeeLiqueur: 60, islandCoffee: 60, monkfishStew: 60, monkfishTartare: 60, papayaSmoothie: 60, reishiBroth: 60,
+        reishiElixir: 60, saddleJump: 60,
         // Niv. 61
-        beaufort: 61, sweetPotatoMash: 61, accras: 61, barigoule: 61, cannedArtichoke: 61, eggplantCaviar: 61, papayaSmoothie: 61, candiedPapaya: 61, royalCream: 61,
+        beaufort: 61, nacreChimes: 61, pearlNecklace: 61, pizzaSavoyarde: 61, reblochon: 61, royalMushMix: 61, saddlePad: 61, tomme: 61, winterBlanket: 61,
         // Niv. 62
-        paintedVase: 62, caprese: 62, tomme: 62, fondue: 62, camembert: 62, pineappleJuice: 62, bananaSmoothie: 62, bananaBread: 62, cassavaCakes: 62,
+        carnivalMask: 62, colorSweater: 62, dyedWool: 62, exoticSalad: 62, fondue: 62, hairBrush: 62, ossobuco: 62, vase: 62, woolHat: 62,
         // Niv. 63
-        coconutCurry: 63, burrata: 63, quillPen: 63, viennois: 63, coconutCoffee: 63, saddleDress: 63, saddleJump: 63, saddleRace: 63, bridle: 63,
+        burrata: 63, coconutCurry: 63, dyedMohair: 63, lemongrassBroth: 63, mahiTacos: 63, paintedVase: 63, raclette: 63, summerPerfume: 63, tunaTartare: 63,
         // Niv. 64
-        coconutRocks: 64, coconutRope: 64, gingerTea: 64, belleHelene: 64, roastChestnut: 64, bubbleTea: 64, ricotta: 64, icedCaramel: 64, tunaTartare: 64, tunaPoke: 64, mahiTacos: 64, saddlePad: 64,
+        cassavaCakes: 64, dhal: 64, lycheeCocktail: 64, lycheeSorbet: 64, lycheeSyrup: 64, lycheeTea: 64, ricotta: 64, vanillaPerfume: 64, vitello: 64,
         // Niv. 65
-        donkeySoap: 65, genepiLiqueur: 65, giantOmelette: 65, mangoJuice: 65, mangoPassion: 65, lassi: 65, coffeeLiqueur: 65, donkeyShampoo: 65, affogato: 65, frappe: 65, taroChips: 65, winterBlanket: 65, hairBrush: 65,
+        caprese: 65, driedOstrich: 65, genepiLiqueur: 65, giantOmelette: 65, giantPavlova: 65, grilledOstrich: 65, nutmegElixir: 65, taroCake: 65, taroChips: 65,
         // Niv. 66
-        redWine: 66, roseWine: 66, taroCoconut: 66, taroFritters: 66, taroCake: 66, giantPavlova: 66, ostrichQuiche: 66, grilledOstrich: 66, ostrichCarpaccio: 66, driedOstrich: 66, marcBrandy: 66,
+        bubbleTea: 66, camembert: 66, gingerTea: 66, grandParfum: 66, redWine: 66, roseWine: 66, royalCream: 66, walnutWine: 66, whiteWine: 66,
         // Niv. 67
-        mangoSorbet: 67, coconutIce: 67, dhal: 67, walnutWine: 67, grilledSardines: 67, genepiTea: 67, dreamcatcher: 67, lycheeTea: 67, dragonJuice: 67,
+        chai: 67, dragonJuice: 67, dragonSorbet: 67, exoticTartlet: 67, monoi: 67, mulledWine: 67, spicedCoffee: 67, tiarePerfume: 67, winePears: 67,
         // Niv. 68
-        whiteWine: 68, islandCoffee: 68, orchidPerfume: 68, orchidSoap: 68, orchidDried: 68, dragonSmoothie: 68, dragonSorbet: 68, exoticTartlet: 68, mulledWine: 68,
+        orchidPerfume: 68, orchidSoap: 68, tartiflette: 68, tunaPoke: 68, turmericPowder: 68, yakCheese: 68, yakMomos: 68, yakStew: 68, yakYogurt: 68,
         // Niv. 69
-        reblochon: 69, yakCheese: 69, yakTomme: 69, yakYogurt: 69, yakStew: 69, yakMomos: 69, driedYak: 69, zanderWine: 69, wasabiCashew: 69,
+        cashewBrittle: 69, cashewButter: 69, driedYak: 69, genepiChoc: 69, genepiTea: 69, roastedCashews: 69, taroCoconut: 69, taroFritters: 69, wasabiCashew: 69,
         // Niv. 70
-        seabassTartare: 70, roastedCashews: 70, cashewButter: 70, cashewRice: 70, cashewBrittle: 70, roastedPeanuts: 70, peanutOil: 70, peanutButter: 70, peanutBrittle: 70,
+        alpineFlowerCheese: 70, chocPeanuts: 70, grilledSwordfish: 70, ostrichQuiche: 70, peanutBrittle: 70, peanutButter: 70, roastedPeanuts: 70, seabassTartare: 70, smokedSwordfish: 70,
         // Niv. 71
-        brownSugar: 71, pralines: 71, avocadoShrimp: 71, plumedHat: 71, chocPeanuts: 71, beefBourguignon: 71, winePears: 71, cognac: 71, pizzaSavoyarde: 71,
+        avocadoShrimp: 71, beetSyrup: 71, brownSugar: 71, caneSyrup: 71, chiliPowder: 71, guacamole: 71, hotSauce: 71, redBeanPaste: 71, rougail: 71,
         // Niv. 72
-        alpacaYarn: 72, redBeanPaste: 72, chiliPowder: 72, rougail: 72, hotSauce: 72, spicedRum: 72, creoleSnapper: 72, eggsMeurette: 72, kir: 72,
+        aloeGel: 72, aloeLimeJuice: 72, alpacaYarn: 72, cognac: 72, eggsMeurette: 72, ostrichCarpaccio: 72, royalDyed: 72, royalShawl: 72, zanderWine: 72,
         // Niv. 73
-        guavaSorbet: 73, coffeeBeans: 73, genepiChoc: 73, tiarePerfume: 73, tiareCrown: 73, chestnutCoffee: 73, spicedCoffee: 73, aloeGel: 73, aloeSoap: 73,
+        aloeSoap: 73, beefBourguignon: 73, bleu: 73, comte: 73, guavaJuice: 73, guavaPaste: 73, guavaSorbet: 73, pheasantTerrine: 73, pizzaFourCheese: 73,
         // Niv. 74
-        bleu: 74, bissap: 74, hibiscusJam: 74, hibiscusSorbet: 74, alpineFlowerCheese: 74, guineaWine: 74, candiedGrapes: 74, boxCagette: 74, boxPanier: 74,
+        bissap: 74, boxCagette: 74, boxFilet: 74, boxPanier: 74, dragonSmoothie: 74, guineaWine: 74, hibiscusJam: 74, hibiscusSorbet: 74, orchidDried: 74,
         // Niv. 75
-        alpacaScarf: 75, patchouliEssence: 75, patchouliSachet: 75, grapeJelly: 75, royalShawl: 75, royalYarn: 75, royalDyed: 75, boxFilet: 75, boxRuban: 75,
+        boxRuban: 75, hibiscusTea: 75, kir: 75, patchouliEssence: 75, patchouliSachet: 75, pigeonTerrine: 75, strawWine: 75, yakTomme: 75, yellowRice: 75,
         // Niv. 76
-        comte: 76, redBeanRice: 76, pheasantTerrine: 76, pizzaFourCheese: 76, preservedLemon: 76, datePaste: 76, jujubeSyrup: 76, cuminBread: 76, sesameBread: 76,
+        cashewRice: 76, cuminBread: 76, dateCoffee: 76, datePaste: 76, jujubeSyrup: 76, peanutOil: 76, preservedLemon: 76, sesameBread: 76, sorghumFlatbread: 76,
         // Niv. 77
-        raclette: 77, tartiflette: 77, driedKaki: 77, kakiSorbet: 77, dateCoffee: 77, canRedBeans: 77, patchouliPerfume: 77, pigeonTerrine: 77, sesameOil: 77,
+        champagne: 77, chocBox: 77, driedKaki: 77, goldenMilk: 77, kakiSorbet: 77, pickledPheasantEggs: 77, pommeau: 77, pralines: 77, sesameOil: 77,
         // Niv. 78
-        dorayaki: 78, bitterMarmalade: 78, tahini: 78, orangeBlossomWater: 78, dateBread: 78, pizzaSorghum: 78, sorghumFlatbread: 78, boxCaisse: 78, boxTonnelet: 78,
+        champagneRose: 78, creoleSnapper: 78, dateBread: 78, jujubeTisane: 78, pickledTurmeric: 78, pizzaSorghum: 78, spicedRum: 78, swordfishCarpaccio: 78, tahini: 78,
         // Niv. 79
-        caneSyrup: 79, jujubeTisane: 79, pickledPheasantEggs: 79, strawWine: 79, semolina: 79, rasElHanout: 79, harissa: 79, vegTajine: 79, chakchouka: 79,
+        bitterMarmalade: 79, bitterOrangeTea: 79, canRedBeans: 79, chakchouka: 79, harira: 79, keftas: 79, kesra: 79, orangeBlossomWater: 79, redBeanRice: 79,
         // Niv. 80
-        cottonCandy: 80, kesra: 80, msemen: 80, harira: 80, keftas: 80, halva: 80, clayTench: 80, clayBurbot: 80, boxMalle: 80,
+        camelDate: 80, caravanBlanket: 80, dorayaki: 80, halva: 80, honeyJujubes: 80, lben: 80, makrout: 80, mechoui: 80, nougat: 80,
         // Niv. 81
-        nougat: 81, chocBox: 81, sesameMilk: 81, camelDate: 81, saffronMilk: 81, patchouliCandle: 81, camelCheese: 81, smen: 81, lben: 81,
+        alpacaScarf: 81, baklava: 81, cottonCandy: 81, pizzaZebu: 81, royalYarn: 81, sesameMilk: 81, smen: 81, soothingCream: 81, zebuTajine: 81,
         // Niv. 82
-        beetSyrup: 82, caravanBlanket: 82, batbout: 82, lemonTajine: 82, couscous: 82, dateTajine: 82, camelCouscous: 82, gazelleHorns: 82, makrout: 82,
+        alpacaBlanket: 82, boxCaisse: 82, camelCheese: 82, driedHibiscus: 82, gazelleHorns: 82, lemonTajine: 82, poncho: 82, saffronMilk: 82, zebuSkewers: 82,
         // Niv. 83
-        guacamole: 83, loukoum: 83, honeyJujubes: 83, ryeFlour: 83, cloudberryIce: 83, ryeBread: 83, karelianPie: 83, pizzaZebu: 83, boxCloche: 83,
+        arcticCharGravlax: 83, bakedArcticCod: 83, cloudberryIce: 83, halibutSoup: 83, karelianPie: 83, kingCrabButter: 83, lingonTisane: 83, ryeBread: 83, ryeFlour: 83,
         // Niv. 84
-        tiramisu: 84, guavaPaste: 84, ryeCoffee: 84, lingonTisane: 84, cloudberryInfusion: 84, ryeKvas: 84, berberRug: 84, baklava: 84, claySturgeon: 84,
+        batbout: 84, boxTonnelet: 84, cloudberryInfusion: 84, harissa: 84, patchouliCandle: 84, patchouliPerfume: 84, rasElHanout: 84, smokedArcticChar: 84, vegTajine: 84,
         // Niv. 85
-        coconutSoap: 85, camelRug: 85, zebuTajine: 85, zebuSkewers: 85, couscousRoyal: 85, mechoui: 85, lambApricot: 85, pastilla: 85, boxEcrin: 85,
+        arcticCharBaked: 85, boxCloche: 85, boxMalle: 85, clayBurbot: 85, clayTench: 85, kakiSyrup: 85, lingonPastry: 85, ryeCoffee: 85, smokedArcticCod: 85,
         // Niv. 86
-        monoi: 86, antlerCarving: 86, antlerKnife: 86, antlerPendant: 86, spruceSyrup: 86, nordicFlat: 86, ryeCookies: 86, mushroomSoup: 86, ryePorridge: 86,
+        antlerCarving: 86, arcticCodSoup: 86, boxEcrin: 86, msemen: 86, mushroomSoup: 86, nordPie: 86, qiviutScarf: 86, ryePorridge: 86, spruceSyrup: 86,
         // Niv. 87
-        champagne: 87, guavaJuice: 87, lycheeSyrup: 87, qiviutScarf: 87, qiviutHat: 87, kalakukko: 87, butterPotatoes: 87, camelBurnous: 87, barbaryShawl: 87,
+        antlerKnife: 87, antlerPendant: 87, camelCouscous: 87, claySturgeon: 87, dateTea: 87, desertTea: 87, gravlax: 87, juniperRoast: 87, salmonSoup: 87,
         // Niv. 88
-        turmericPowder: 88, ptarmiganPasta: 88, pulla: 88, seedRye: 88, eggPie: 88, salmonSoup: 88, lingonStew: 88, nordicOmelette: 88, tundraStew: 88,
+        camelRug: 88, couscous: 88, dateTajine: 88, loukoum: 88, nordicOmelette: 88, ptarmiganLingon: 88, ptarmiganPasta: 88, pulla: 88, qiviutHat: 88,
         // Niv. 89
-        goldenMilk: 89, zebuMilkJam: 89, turkeyEggCurd: 89, sorghumBerryPaste: 89, juniperRoast: 89, nordPie: 89, ptarmiganLingon: 89, ptarmiganSoup: 89, ptarmiganCloudberry: 89,
+        berberRug: 89, cloudberryCream: 89, cloudberryLiqueur: 89, lingonSoup: 89, pastilla: 89, seedRye: 89, sorghumBerryPaste: 89, turkeyEggCurd: 89, zebuMilkJam: 89,
         // Niv. 90
-        coconutPunch: 90, lycheeCocktail: 90, spruceTea: 90, buckthornHot: 90, rowanTea: 90, yellowRice: 90, reindeerCheese: 90, grilledCheese: 90, buckthornHoney: 90,
+        barbaryShawl: 90, buckthornHoney: 90, buckthornHot: 90, chebakia: 90, lambApricot: 90, rowanSpirit: 90, rowanTea: 90, ryeKvas: 90, seaBuckthornOil: 90,
         // Niv. 91
-        lotusInfusion: 91, pickledTurmeric: 91, bambooStirFry: 91, shiitakeNoodles: 91, lotusCrisps: 91, bokChoyWok: 91, fiveSpiceBeef: 91, shrimpLotusWok: 91, shiitakeTofuWok: 91,
+        fuguSashimi: 91, grilledAyu: 91, koiBroth: 91, lotusCrisps: 91, shiitakeNoodles: 91, shrimpLotusWok: 91, unagiDon: 91, yuzuDuckWok: 91, yuzuTea: 91,
         // Niv. 92
-        bananasFlambe: 92, lycheeSorbet: 92, hibiscusTea: 92, yuzuTea: 92, umeSoda: 92, gravlax: 92, lingonJelly: 92, umeshu: 92, yuzuDuckWok: 92,
+        ayuTempura: 92, camelBurnous: 92, couscousRoyal: 92, kingCrabSalad: 92, nordicFlat: 92, ryeCookies: 92, stuffedDates: 92, umeSoda: 92, umeshu: 92,
         // Niv. 93
-        kakiSyrup: 93, horsehairBrush: 93, kumquatIcedTea: 93, soothingCream: 93, reindeerKefir: 93, qiviutBlanket: 93, buckthornLozenges: 93, yuzuSorbet: 93, nashiCider: 93,
+        bambooStirFry: 93, butterPotatoes: 93, cloudberryTart: 93, halibutButter: 93, halibutCloudberry: 93, kalakukko: 93, lotusInfusion: 93, reindeerCheese: 93, unagiSushi: 93,
         // Niv. 94
-        chai: 94, velvetAmulet: 94, sikaTofuCheese: 94, shiitakeBao: 94, lotusDimSum: 94, yuzuFishSteam: 94, umeOnigiri: 94, nashiSteamPear: 94, bokChoyDumplings: 94,
+        ayuSteamed: 94, bokChoyDumplings: 94, fiveSpiceBeef: 94, shiitakeBao: 94, sikaTofuCheese: 94, silkieFriedRice: 94, silkiePillow: 94, velvetAmulet: 94,
         // Niv. 95
-        poncho: 95, mocha: 95, aloeLimeJuice: 95, silkiePillow: 95, silkieQuilt: 95, goldenSilkParasol: 95, silkieFriedRice: 95, custardSilkie: 95, longanSteamedBun: 95,
+        eggPie: 95, kingCrabBisque: 95, lingonStew: 95, nashiCider: 95, nashiSteamPear: 95, ptarmiganCloudberry: 95, ptarmiganSoup: 95, spruceTea: 95, tundraStew: 95,
         // Niv. 96
-        champagneRose: 96, alpacaBlanket: 96, driedHibiscus: 96, cloudberryLiqueur: 96, lingonPastry: 96, rowanJelly: 96, velvetElixir: 96, ginkgoRice: 96, ginkgoBroth: 96,
+        cardamomMilk: 96, grilledCheese: 96, kumquatIcedTea: 96, lingonJelly: 96, lotusDimSum: 96, qiviutBlanket: 96, reindeerKefir: 96, shiitakeTofuWok: 96, yuzuSorbet: 96,
         // Niv. 97
-        blancManger: 97, umeJelly: 97, kumquatConfit: 97, nashiTart: 97, longanPudding: 97, lotusMooncake: 97, ginkgoSweetSoup: 97, kumquatMochi: 97, starAniseCandies: 97,
+        bokChoyWok: 97, koiGrilled: 97, lotusMooncake: 97, silkieQuilt: 97, spruceCandy: 97, starAniseCandies: 97, umeJelly: 97, yuzuFishSteam: 97,
         // Niv. 98
-        featherFan: 98, coconutRice: 98, desertTea: 98, rowanSpirit: 98, cloudberryTart: 98, cloudberryCream: 98, silkKimono: 98, velvetCarving: 98, yuzuMochi: 98,
+        buckthornLozenges: 98, cloudberryJam: 98, fuguHotpot: 98, goldenSilkParasol: 98, kumquatConfit: 98, longanPudding: 98, longanSteamedBun: 98, sikaMatcha: 98, velvetCarving: 98,
         // Niv. 99
-        pommeau: 99, exoticSalad: 99, dateTea: 99, cardamomMilk: 99, sikaMatcha: 99, chebakia: 99, lingonSoup: 99, berryPaste: 99, goldenObi: 99,
+        berryPaste: 99, ginkgoBroth: 99, ginkgoRice: 99, ginkgoSweetSoup: 99, goldenObi: 99, kumquatMochi: 99, rowanJelly: 99, silkKimono: 99, velvetElixir: 99,
         // Niv. 100
-        donkeyCream: 100, cafeLatte: 100, bitterOrangeTea: 100, aniseChai: 100, stuffedDates: 100, seaBuckthornOil: 100, cloudberryJam: 100, spruceCandy: 100, silkFan: 100,
+        aniseChai: 100, custardSilkie: 100, fuguSteamed: 100, koiSteamed: 100, nashiTart: 100, silkFan: 100, umeOnigiri: 100, unagiSteamed: 100, yuzuMochi: 100,
     },
 };
 

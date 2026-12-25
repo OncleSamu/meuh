@@ -5,7 +5,7 @@ import { MACHINES, RECIPES } from './machines.js';
 import { ANIMALS } from './animals.js';
 
 export const JOUR = {
-    lvl: 20,
+    lvl: 17,
     version: 2, // la 1.247 a allongé les listes, par la fin : les codes de la version 1 donnent toujours leur ferme
     v1Events: 10, // la version 1 ne tirait que parmi les dix premiers événements
     minGrow: 12, // une culture ou une bête demande au moins 12 vraies secondes

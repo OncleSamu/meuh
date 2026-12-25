@@ -23,7 +23,7 @@ import * as G from '../systems/index.js';
 import { $$, byId, patch, setupActions, afterAction, actions, QUIET } from './dom.js';
 import { ico, parts } from './icons.js';
 import { segmented, dot, tabDot } from './kit.js';
-import { render as renderSheets, openSheet, anySheet, closeSheet } from './sheets.js';
+import { render as renderSheets, openSheet, anySheet, closeSheet, topSheet } from './sheets.js';
 import { momentShown, closeMoment, dismissMoment } from './moments.js';
 import { syncMoney } from './fx.js';
 import { FAMILY } from '../data/family.js';
@@ -380,6 +380,7 @@ let started = false;
 
 export function refresh(fromTick = false) {
     if (!started) return;
+    G.seeStep(currentPath(), ui.sel, (topSheet() || {}).name); // 1.267 : « Découvrir… », un objectif de niveau
     // Quand un tiroir modal couvre l'écran, les ticks de fond n'ont pas besoin de recalculer la vue dessous
     if (fromTick && anySheet()) {
         renderSheets({ fromTick: true });

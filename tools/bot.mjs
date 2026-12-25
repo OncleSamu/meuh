@@ -650,6 +650,11 @@ function goals() {
     if (state.lvGoals && state.lvGoals.list.some(g => g.kind === 'make' && farAway(g.id))) state.lvGoals.list = state.lvGoals.list.filter(g => !(g.kind === 'make' && farAway(g.id)));
     G.levelGoals().forEach(g => {
         if (G.goalDone(g)) return;
+        if (g.kind === 'see') {
+            if (g.id !== 'greenhouse') g.seen = true;
+            else if (G.canBuildGreenhouse()) G.buildGreenhouse();
+        }
+        if (g.kind === 'work' && g.id === 'pets') state.animals.forEach((a, k) => G.petAnimal(k));
         if (g.kind === 'machine' && state.money > MACHINES[g.id].cost && G.hasMats(G.matCost('machine', g.id))) G.buy('machine', g.id, 1);
         if (g.kind === 'animal') {
             if (G.herdFull() && state.money > G.pastureCost()) G.buyPasture();

@@ -17,15 +17,13 @@ const fresh = lvl => {
     state.lvGoals = null;
 };
 
-test('1.263 : trois objectifs différents du niveau 2 au 10, deux au plus ensuite', () => {
+test('1.263 : trois objectifs différents à chaque niveau (1.267 : après le 10 aussi)', () => {
     fresh(2);
     for (let l = 2; l <= 30; l++) {
         state.level = l;
         const list = G.makeGoals(l);
-        if (l <= G.EARLY_TO) {
-            assert.equal(list.length, 3, `niveau ${l}`);
-            assert.equal(new Set(list.map(g => g.kind + g.id)).size, 3, `niveau ${l}`);
-        } else assert.ok(list.length >= 1 && list.length <= 2, `niveau ${l}`);
+        assert.equal(list.length, 3, `niveau ${l}`);
+        assert.equal(new Set(list.map(g => g.kind + g.id)).size, 3, `niveau ${l}`);
         for (const g of list) {
             assert.ok(!/undefined|NaN/.test(G.lvGoalText(g)), G.lvGoalText(g));
             const [a, b] = G.goalProgress(g);

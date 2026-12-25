@@ -10,6 +10,7 @@ import { RESIDENTS, JOBS, JOB_FX } from '../data/campers.js';
 import { randomId, rng } from '../art/habitants.js';
 import { hasCost, payCost } from './home.js';
 import { earn, addXp } from './player.js';
+import { domWineOpen } from './domwine.js';
 import { canGet, haveQ, takeQ } from './defis.js';
 import { ecoLvl } from '../core/state.js';
 import { season } from './world.js';
@@ -113,7 +114,7 @@ export const wantsValue = g => g.wants.reduce((a, w) => a + priceOf(w.item, g) *
 // 1.190 & 1.200 : ateliers de Créations & Domaine ouverts pour les souvenirs artisanaux du camping
 function openCraftKinds() {
     const out = [];
-    if (state.level >= 25) out.push('domwine');
+    if (domWineOpen()) out.push('domwine');
     if (state.level >= 36) out.push('brew');
     if (state.level >= 42) out.push('patisserie');
     if (state.level >= 46) out.push('epicerie');

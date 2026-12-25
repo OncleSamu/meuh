@@ -10,6 +10,7 @@ import { MACHINES, RECIPES } from '../../src/data/machines.js';
 import { LEVELS } from '../../src/data/levels.js';
 import { CHAPTERS } from '../../src/data/village.js';
 import { MAX_LEVEL } from '../../src/data/progress.js';
+import { unlocksAt } from '../../src/systems/player.js';
 
 const errors = [];
 const warnings = [];
@@ -62,6 +63,26 @@ for (const m of Object.values(MACHINES)) {
 for (let l = 30; l <= MAX_LEVEL; l++) {
     const n = Object.values(RECIPES).filter(r => r.lvl === l).length;
     if (n < 8 || n > 20) warnings.push(`Niveau ${l} : ${n} recettes (recommandé : 8 à 20)`);
+}
+
+// 5. 1.267 : aucun niveau fait seulement de recettes (ni d'une décoration, d'une amélioration ou du point de compétence)
+for (let l = 2; l < MAX_LEVEL; l++) {
+    const real = unlocksAt(l).filter(u => u.icon[1] !== 'skillbook' && !/^Décoration|nouvelles? recettes? :|\(au magasin\)$/.test(u.name));
+    if (!real.length) errors.push(`Niveau ${l} : aucune nouveauté en dehors des recettes`);
+}
+
+// 6. 1.267 : une recette arrive au plus tard LATE_MAX niveaux après sa machine et ses ingrédients (jusqu'à 76 avant)
+// Écartés : ce qui attend un chantier, et les ingrédients sans niveau à eux (poissons des mers et des contrées, champignons, minerais)
+const LATE_MAX = 17;
+const dated = (id, d = 0) => {
+    const r = RECIPES[id];
+    if (ITEMS[id].needProject || (r && MACHINES[r.machine].needProject)) return false;
+    return r ? d > 5 || Object.keys(r.ing).every(k => dated(k, d + 1)) : lvOf(id) > 0;
+};
+for (const r of Object.values(RECIPES)) {
+    if (!MACHINES[r.machine] || r.teacher || r.fete || r.holiday || r.needProject || !dated(r.id)) continue;
+    const ready = Math.max(MACHINES[r.machine].reqLvl, ...Object.keys(r.ing || {}).map(lvOf));
+    if (r.lvl - ready > LATE_MAX) errors.push(`Recette ${r.id} (niv. ${r.lvl}) : tout est prêt dès le niveau ${ready}`);
 }
 
 const showLevel = l => {

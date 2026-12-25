@@ -270,12 +270,13 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Les objectifs du niveau et la réserve',
-                t: 'Chaque niveau a quelques objectifs (la bannière au-dessus du champ, ou Menu › Les niveaux) : trois jusqu’au niveau 10, un ou deux ensuite. Quand ils sont faits, la bannière propose une activité à découvrir ou la suite à donner. La barre pleine, le niveau suivant attend qu’ils soient faits. En attendant, l’expérience se met de côté jusqu’à un quart du niveau suivant (la barre devient dorée : « Réserve pleine ») ; au-delà, elle ne se garde pas. Les objectifs faits, vous passez de niveau avec cette avance. Au niveau 100, trois objectifs vous attendent à chaque étoile de renommée : ils rapportent 25 000 d’expérience et ne bloquent rien.',
+                t: 'Chaque niveau a trois objectifs (la bannière au-dessus du champ, ou Menu › Les niveaux) : ce qu’il vient d’ouvrir, à découvrir ou à essayer, et une activité de la ferme. Quand ils sont faits, la bannière propose une activité à découvrir ou la suite à donner. La barre pleine, le niveau suivant attend qu’ils soient faits. En attendant, l’expérience se met de côté jusqu’à un quart du niveau suivant (la barre devient dorée : « Réserve pleine ») ; au-delà, elle ne se garde pas. Les objectifs faits, vous passez de niveau avec cette avance. Au niveau 100, trois objectifs vous attendent à chaque étoile de renommée : ils rapportent 25 000 d’expérience et ne bloquent rien.',
             },
             {
                 h: 'Ce que donne un niveau',
                 b: [
                     'Un point de compétence à placer dans Progrès.',
+                    'Un cadeau : des pièces et une chose utile (matériaux, graines, compost, booster MeuhCG…). Tous les dix niveaux, une décoration, deux boosters et bien plus de pièces. Il arrive tout seul au passage du niveau, et la fiche de chaque niveau l’annonce.',
                     'Les nouveautés du niveau, les trois principales au moment du passage, toutes dans Menu › Les niveaux (les grandes étapes y sont surlignées, et le bandeau « Prochaines étapes » résume les prochains jalons à venir).',
                 ],
             },
@@ -403,9 +404,9 @@ export const GUIDE_PAGES = [
                     'Les ronds : citrouille et potimarron au niveau 19, melon au 23, pastèque au 33 et butternut au 36. Les choux et feuilles : salade au niveau 19, chou au 21, brocoli au 22 et chou-fleur au 24.',
                     'Les racines : radis, carotte, betterave, oignon, pomme de terre, navet et panais au niveau 19, topinambour au 23. Elles poussent cachées : regardez leurs feuilles, leur poids se découvre à la coupe.',
                     'Les longs : concombre, poireau, aubergine et courgette au niveau 19. Ils s’étendent en ligne, sur 2, 4 puis 6 cases, et on mesure leur longueur.',
-                    'Les hauts : tournesol, maïs et rhubarbe au niveau 19, asperge au 26 et artichaut au 30. Ils prennent 2 cases en hauteur, puis 4, et on mesure leur taille.',
+                    'Les hauts : tournesol, maïs et rhubarbe au niveau 19, asperge au 26 et artichaut au 45. Ils prennent 2 cases en hauteur, puis 4, et on mesure leur taille.',
                     'Les fruités : tomate, poivron et fraise au niveau 19, piment d’Espelette au 36. Ils vont jusqu’à 4 cases et vieillissent une semaine plus tôt que les autres.',
-                    'Les voyageurs poussent dans leur contrée, avec la même ligne « Élever un Géant » sous les parcelles. Sur l’île : ananas et patate douce au niveau 40, manioc au 52, gingembre au 58, taro au 65 ; ils n’y ont jamais soif. Aux Terres d’Asie : lotus, bambou et shiitake au niveau 91 ; ils boivent au bassin et n’ont soif que sur une terrasse au sec.',
+                    'Les voyageurs poussent dans leur contrée, avec la même ligne « Élever un Géant » sous les parcelles. Sur l’île : ananas et patate douce au niveau 40, gingembre au 58, manioc au 59, taro au 65 ; ils n’y ont jamais soif. Aux Terres d’Asie : lotus, bambou et shiitake au niveau 91 ; ils boivent au bassin et n’ont soif que sur une terrasse au sec.',
                     'Le lendemain, trois fleurs s’ouvrent, avec chacune un tempérament. Gardez-en une : le Géant commence à grossir.',
                 ],
             },
@@ -1274,8 +1275,8 @@ export const GUIDE_PAGES = [
                 b: [
                     '57 boissons. Chacune se prépare en 2 à 4 gestes, et la règle de chacun s’affiche avant de commencer : température, infusion, mouture, extraction, service, fouet, mousse (cœur, feuille ou tulipe, en 12 secondes), presser un agrume, remuer sans déborder, secouer le shaker, attraper les glaçons, doser une goutte, verser de haut (le verre va et vient : on ne verse que lorsqu’il passe sous le jet). Note de 1 à 3 étoiles (qualité normale, argent, or).',
                     'Les cafés s’ouvrent avec la brûlerie de l’île.',
-                    'Huit boissons de l’oasis (niveaux 77 à 100) : thé du désert, thé à la datte, tisane de jujube, thé à la bigarade, café de noyaux de datte ; et, après l’enclos de la palmeraie, lait de sésame glacé, lait de dromadaire aux dattes et lait safrané. Elles s’ouvrent avec le puits d’Idris.',
-                    'Huit boissons du Grand Nord (niveaux 84 à 99) : café de seigle, thé aux pousses d’épicéa, tisane d’airelles, infusion de chicoutai, argousier chaud, thé glacé au sorbier, kvas de seigle ; et, avec le traîneau, lait de renne à la cardamome. Elles s’ouvrent avec le poêle de Tuomas.',
+                    'Huit boissons de l’oasis (niveaux 76 à 87) : thé du désert, thé à la datte, tisane de jujube, thé à la bigarade, café de noyaux de datte ; et, après l’enclos de la palmeraie, lait de sésame glacé, lait de dromadaire aux dattes et lait safrané. Elles s’ouvrent avec le puits d’Idris.',
+                    'Huit boissons du Grand Nord (niveaux 83 à 96) : café de seigle, thé aux pousses d’épicéa, tisane d’airelles, infusion de chicoutai, argousier chaud, thé glacé au sorbier, kvas de seigle ; et, avec le traîneau, lait de renne à la cardamome. Elles s’ouvrent avec le poêle de Tuomas.',
                     'Le stock sert aux commandes, au train et aux quêtes.',
                 ],
             },
@@ -2199,7 +2200,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'fmHome'],
         lvl: 30,
         go: 'village/family',
-        intro: 'Dès le niveau 30, on peut fonder une famille : faire la cour à un villageois, l’épouser, et agrandir le foyer.',
+        intro: 'Dès le niveau 27, on peut fonder une famille : faire la cour à un villageois, l’épouser, et agrandir le foyer.',
         secs: [
             {
                 h: 'Faire la cour',
@@ -2301,7 +2302,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'À partir de 3 cœurs, un voisin demande deux plats, parfois trois (une chance sur deux à 5 cœurs), tous différents. Plus il y a de plats, plus la récompense grandit (15 % en plus par plat en plus).',
                     'Il peut aussi exiger un plat en argent (ou mieux) ou en or : une étoile le signale. Il ne le demande que si votre ferme a déjà su faire ce plat dans cette qualité, et jamais sur plus d’un plat par demande. Pour livrer, les plats ordinaires partent d’abord, puis l’argent, puis l’or (le platine et le diamant comptent comme de l’or).',
-                    'Dès le niveau 12, chaque lundi, un voisin à tour de rôle vous passe la commande spéciale de la semaine : un seul plat de sa spécialité, un plat que vous n’avez jamais livré aux voisins (à défaut, un des moins livrés). La récompense est très belle : 2,5 fois la valeur en pièces, trois matériaux rares, de l’expérience et 2 points d’amitié. Elle disparaît lundi. Le bouton « Planifier » permet aussi de lancer en 1 clic les plats d’un voisin ou de sa commande spéciale.',
+                    'Dès le niveau 11, chaque lundi, un voisin à tour de rôle vous passe la commande spéciale de la semaine : un seul plat de sa spécialité, un plat que vous n’avez jamais livré aux voisins (à défaut, un des moins livrés). La récompense est très belle : 2,5 fois la valeur en pièces, trois matériaux rares, de l’expérience et 2 points d’amitié. Elle disparaît lundi. Le bouton « Planifier » permet aussi de lancer en 1 clic les plats d’un voisin ou de sa commande spéciale.',
                 ],
             },
         ],
@@ -2426,7 +2427,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Personnaliser',
-                t: 'Dès le niveau 8, clôture, allées, toit et grange se choisissent et s’achètent dans la feuille de la maison. Voir « Style, décorations et souvenirs ».',
+                t: 'Dès le niveau 5, clôture, allées, toit et grange se choisissent et s’achètent dans la feuille de la maison. Voir « Style, décorations et souvenirs ».',
             },
         ],
         see: ['decor', 'domaine', 'orders'],
@@ -2500,7 +2501,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Le style de la maison (niveau 8)',
+                h: 'Le style de la maison (niveau 5)',
                 t: 'Clôture, allées, toit et grange : chaque style acheté donne 8 points de charme au concours, pour toujours. Changez à volonté parmi ceux que vous avez.',
             },
             { h: 'Le mur du salon', t: 'Accrochez votre plus gros poisson : +20 points de charme.' },

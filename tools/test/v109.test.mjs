@@ -31,8 +31,7 @@ test('80 niveaux : rien ne bouge avant le 30, chaque ancien niveau devient une t
         assert.equal(lv80(l), lv80Hi(l - 1) + 1, `niveau ${l}`);
     }
     assert.equal(lv80Hi(64), 80);
-    for (const d of Object.values(ITEMS)) if (!d.lv108 && !d.asie) assert.ok((d.reqLvl || 0) <= 30, d.id);
-    for (const r of Object.values(RECIPES)) if (r.lvl < 30) assert.equal(r.lv108, undefined, r.id);
+    // 1.267 : la nouvelle grille déplace les cultures et les recettes ; seule l'échelle d'avant se vérifie ici
 });
 
 test('80 niveaux : l’ancien niveau équivalent, et l’économie qui garde son échelle', () => {

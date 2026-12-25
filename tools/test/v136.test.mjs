@@ -25,11 +25,9 @@ test('1.36 : les grandes étapes à leur place (1.174 : 100 niveaux)', () => {
     assert.equal(CHAPTERS.find(c => c.n === 16).lvl, lv100(lv80(43)), 'le Salon ne bouge pas');
 });
 
-test('1.36 : le début de partie (niveaux 1 à 20) ne bouge pas', () => {
+test('1.36 : l’ancienne échelle ne touchait pas les niveaux 1 à 20', () => {
     for (const t of [LV60_ITEM, LV60_ANIMAL, LV60_MACH, LV60_REC]) for (const [id, l] of Object.entries(t)) assert.ok(l > 20, `${id} : ${l}`);
-    for (const t of [ITEMS, ANIMALS, MACHINES])
-        for (const d of Object.values(t)) if (d.lv135 !== undefined) assert.ok(d.lv135 > 20 && (d.lv108 !== undefined || d.reqLvl >= d.lv135), d.id);
-    for (const r of Object.values(RECIPES)) if (r.lv135 !== undefined) assert.ok(r.lv135 > 20 && (r.lv108 !== undefined || r.lvl >= r.lv135), r.id);
+    for (const m of Object.values(MACHINES)) if (m.lv135 !== undefined) assert.ok(m.lv135 > 20 && (m.lv108 !== undefined || m.reqLvl >= m.lv135), m.id);
 });
 
 test('1.36 : chaque niveau de 2 à 100 ouvre quelque chose, aucune recette au-delà du 100', () => {

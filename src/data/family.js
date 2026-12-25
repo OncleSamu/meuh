@@ -1,6 +1,6 @@
 // 1.123 : la famille. On fait la cour à un villageois, on se marie, le foyer s'agrandit (puis les enfants en 1.124).
 export const FAMILY = {
-    lvl: 30,
+    lvl: 27,
     hearts: 3, // cœurs d'amitié pour commencer à faire la cour
     rosePts: 20, // points d'une rose (5 roses = 100)
     roses: 5,

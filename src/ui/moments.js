@@ -24,13 +24,13 @@ const burst = (icon, num = '') =>
     `<div class="burst"><div class="rays"></div><div class="burst-art">${art(icon[0], icon[1])}</div>${num !== '' ? `<b class="burst-num">${num}</b>` : ''}</div>`;
 
 const BUILD = {
-    level: l => {
+    level: ({ l, gift }) => {
         // 1.263 : les trois plus utiles seulement ; la liste entière est dans Menu, Niveaux
         const un = G.topUnlocks(l),
             more = G.unlocksAt(l).length - un.length;
         const rest = more > 0 ? `<p class="sub">Et ${more} autre${more > 1 ? 's' : ''} à découvrir dans Menu, Niveaux.</p>` : '';
         return {
-            html: `${burst(['ui', 'star'], l)}<h2>Niveau ${l} !</h2><p>${un.length ? 'Nouveautés débloquées :' : 'Votre ferme grandit. Continuez comme ça !'}</p>${lines(un.map(u => [u.icon, u.name]))}${rest}`,
+            html: `${burst(['ui', 'star'], l)}<h2>Niveau ${l} !</h2><p>${un.length ? 'Nouveautés débloquées :' : 'Votre ferme grandit. Continuez comme ça !'}</p>${lines(un.map(u => [u.icon, u.name]))}${rest}${gift.length ? `<p>${l % 10 ? 'Votre cadeau :' : 'Le cadeau des dix niveaux :'}</p>${lines(gift.map(x => [x.icon, x.name]))}` : ''}`,
             ok: 'Continuer',
             party: true,
         };

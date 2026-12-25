@@ -31,7 +31,7 @@ import { newDay, weatherTick, season, weather, rollWeather, seasonOfDay } from '
 import { nbReady } from './nightbatch.js';
 import { marketTick } from './market.js';
 import { syncEvent, eventActive, eventIcon } from './events.js';
-import { speedMult, checkLevel, getXpReq, checkNewAchievements, migrateLevels14, migrateLevels60, migrateLevels64, migrateLevels80, migrateLevels100 } from './player.js';
+import { speedMult, checkLevel, getXpReq, checkNewAchievements, migrateLevels14, migrateLevels60, migrateLevels64, migrateLevels80, migrateLevels100, migrateLevels1267 } from './player.js';
 import { handTick, handOffline } from './home.js';
 import { incidentTick } from './incidents.js';
 import { merchantTick } from './merchant.js';
@@ -209,6 +209,10 @@ export function normalizeState() {
     if (!state.lv1174) {
         migrateLevels100();
         state.lv1174 = true;
+    }
+    if (!state.lv1267) {
+        migrateLevels1267();
+        state.lv1267 = true;
     }
     ensureVillagers();
     ensureGhPlots();

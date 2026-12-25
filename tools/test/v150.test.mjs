@@ -37,7 +37,7 @@ test('trente-huit recettes : dessin, anecdote de Mamie, ingrédients connus, pri
         assert.ok(SPR.item(id).length > 300, `${id} : dessin`);
         assert.ok(CARNET[id], `${id} : anecdote`);
         for (const k of Object.keys(ing)) assert.ok(ITEMS[k], `${id} : ${k}`);
-        assert.ok(RECIPES[id].lvl >= lv100(lv80(59)) && RECIPES[id].lvl <= 100, `${id} : niveau ${RECIPES[id].lvl}`);
+        assert.ok((id === 'semolina' || RECIPES[id].lvl >= 76) && RECIPES[id].lvl <= 100, `${id} : niveau ${RECIPES[id].lvl}`);
     }
 });
 

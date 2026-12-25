@@ -126,8 +126,8 @@ test('1.27 : livrer une demande avec qualité prend l’argent avant l’or et r
     assert.equal(state.neighbors[3].req, null);
 });
 
-test('1.27 : la commande spéciale arrive au niveau 12, une par semaine, avec un plat jamais livré', () => {
-    farm(11);
+test('1.27 : la commande spéciale arrive au niveau 11, une par semaine, avec un plat jamais livré', () => {
+    farm(10);
     G.specialTick();
     assert.equal(G.specialOf(), null);
     farm(56);
@@ -207,9 +207,9 @@ test('1.27 : sans ateliers, pas de commande spéciale ; elle arrive dès qu’un
     assert.ok(G.specialOf());
 });
 
-test('1.27 : le marché de nuit des voisins reste ouvert au niveau 12 (aucun effet de bord)', () => {
-    farm(12);
-    assert.equal(NMARKET.lvl, 12);
+test('1.27 : le marché de nuit des voisins reste ouvert au niveau 11 (aucun effet de bord)', () => {
+    farm(11);
+    assert.equal(NMARKET.lvl, 11);
     assert.ok(G.nmarketOpen());
 });
 

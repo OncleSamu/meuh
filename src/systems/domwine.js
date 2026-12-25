@@ -61,7 +61,7 @@ const DEMAND_FLOOR = 0.72;
 // Année de jeu courante (sans importer cave.js pour éviter tout cycle)
 const curYear = () => Math.floor(((state.day || 1) - 1) / (DAYS_PER_SEASON * 4)) + 1;
 
-export const domWineOpen = () => state.level >= DOMWINE_LVL;
+export const domWineOpen = () => state.level >= DOMWINE_LVL || !!(state.lvKeep && state.lvKeep.domwine);
 
 export function domWineVatCap() {
     if (!domWineOpen()) return 0;

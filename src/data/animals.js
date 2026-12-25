@@ -106,7 +106,7 @@ export const ANIMALS = {
         prodId: 'peacockFeather',
         cost: 9000,
         time: 1800,
-        reqLvl: 52,
+        reqLvl: 53,
         xp: 26,
     },
     alpaca: {

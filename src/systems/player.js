@@ -34,6 +34,8 @@ import { CONTRACT_LVL, CONTEST_LVL, LEAGUES, CARGO, ARMAND, NMARKET, VAULT } fro
 import { DOMAINE_LVL, WORKS_LVL, WORK_IDS } from '../data/domaine.js';
 import { MEAD } from '../data/abbey.js';
 import { FAMILY } from '../data/family.js';
+import { LEVEL_GIFTS, LEVEL_DECOS, levelCoins } from '../data/niveaux.js';
+import { LATER_1267 } from '../data/legacy-levels.js';
 import { CAMPING } from '../data/camping.js';
 import { OASIS } from '../data/oasis.js';
 import { NORD } from '../data/nord.js';
@@ -252,6 +254,18 @@ export function migrateLevels100() {
     }
 }
 
+// 1.267 : la nouvelle grille des 100 niveaux. Ce qui s'ouvre désormais plus tard reste ouvert dans une partie qui l'avait déjà
+export function migrateLevels1267() {
+    state.lvKeep = state.lvKeep || {};
+    for (const [k, table, field] of [
+        ['items', ITEMS, 'reqLvl'],
+        ['animals', ANIMALS, 'reqLvl'],
+        ['recipes', RECIPES, 'lvl'],
+    ])
+        for (const [id, was] of Object.entries(LATER_1267[k])) if (table[id] && was <= state.level && table[id][field] > state.level) state.lvKeep[id] = true;
+    if (state.level >= 25 && state.level < DOMWINE_LVL) state.lvKeep.domwine = true;
+}
+
 export function addXp(amount, at) {
     if (!Number.isFinite(amount)) return;
     amount = Math.floor(amount * (1 + msBonus('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0) + 0.03 * ambShare('fete')));
@@ -289,7 +303,7 @@ export function checkLevel() {
         if (state.xp >= RENOWN_XP) state.xp %= RENOWN_XP;
     }
     for (let l = start + 1; l <= state.level; l++) {
-        emit('levelUp', l);
+        emit('levelUp', { l, gift: giveLevelGift(l) });
         if (ALBUM_LEVELS.includes(l)) addPhoto('ui', 'star', `Niveau ${l}`, 'Un cap pour la ferme');
         // un mot de Mamie aux deux grands paliers de la fin (une seule fois par partie)
         const mot = LEVEL_TIPS[l];
@@ -300,6 +314,40 @@ export function checkLevel() {
     }
     state.stats.maxLevel = Math.max(state.stats.maxLevel, state.level);
     if (state.level > start) ensureQuests();
+}
+
+// 1.267 : le cadeau de passage, versé à chaque niveau. Une ligne par chose reçue : { icon, name }
+export function levelGift(lvl) {
+    if (lvl < 2) return [];
+    const out = [{ icon: ['ui', 'coin'], name: `${fmt(levelCoins(lvl))} pièces`, give: () => earn(levelCoins(lvl)) }];
+    const cards = n => out.push({ icon: ['ui', 'meuhcg'], name: n > 1 ? `${n}\u00a0boosters MeuhCG` : '1\u00a0booster MeuhCG', give: () => tcgGivePacks(n) });
+    const deco = DECOS[LEVEL_DECOS[lvl]];
+    if (deco) {
+        out.push({ icon: ['ui', deco.id], name: `${deco.name} (décoration)`, give: () => (state.decorInv[deco.id] = (state.decorInv[deco.id] || 0) + 1) });
+        cards(2);
+        return out;
+    }
+    const g = LEVEL_GIFTS[lvl % 10];
+    if (!g) return out;
+    const n = (g.n || 0) * (1 + Math.floor(lvl / 20)); // les quantités suivent la taille de la ferme
+    const named = name => (n > 1 ? `${name} ×${n}` : name);
+    if (g.cards) cards(g.cards);
+    else if (g.id) out.push({ icon: ['item', g.id], name: named(ITEMS[g.id].name), give: () => (state.inventory[g.id] = (state.inventory[g.id] || 0) + n) });
+    else {
+        const id = g.seed || seasonSeed();
+        out.push({
+            icon: ['seed', id],
+            // la culture de saison dépend du jour du passage : la fiche d'un niveau à venir ne la nomme pas
+            name: named(g.season && lvl > state.level ? 'Graines de saison' : ITEMS[id].seedName),
+            give: () => (state.seeds[id] = (state.seeds[id] || 0) + n),
+        });
+    }
+    return out;
+}
+function giveLevelGift(lvl) {
+    const list = levelGift(lvl);
+    list.forEach(x => x.give());
+    return list;
 }
 
 // 1.214 : la récompense des objectifs du niveau 100, un dixième d'étoile de renommée
@@ -705,19 +753,20 @@ export function buyUpgrade(id, at) {
 // ---------------- cadeau du jour ----------------
 // 1.219 : la somme suit mieux le niveau (au 16, 170 pièces ne valaient plus le détour)
 export const dailyCoins = r => Math.round((r.coins * (1 + state.level * 0.15 + (state.level - 1) ** 2 * 0.02)) / 10) * 10;
+// la plus belle culture du champ qui pousse en ce moment
+function seasonSeed() {
+    const best = Object.values(ITEMS)
+        .filter(d => d.type === 'crop' && !d.exotic && !d.ghOnly && !d.island && !d.oasis && !d.nord && !d.asie && !d.needProject && lvOk(d))
+        .filter(d => isInSeason(d.id))
+        .sort((a, b) => b.reqLvl - a.reqLvl)[0];
+    return best ? best.id : 'wheat';
+}
 // la surprise du jour, avec les pièces : { icon, n, name, give }
 export function dailyExtra(r, ahead = 0) {
     const item = (id, n) => ({ icon: ['item', id], n, name: `${ITEMS[id].name}`, give: () => (state.inventory[id] = (state.inventory[id] || 0) + n) });
     const seed = (id, n) => ({ icon: ['seed', id], n, name: ITEMS[id].seedName, give: () => (state.seeds[id] = (state.seeds[id] || 0) + n) });
     const feed = item('feed', 5 + 5 * Math.min(5, Math.floor(state.level / 10)));
-    if (r.gift === 'season') {
-        // la plus belle culture du champ qui pousse en ce moment
-        const best = Object.values(ITEMS)
-            .filter(d => d.type === 'crop' && !d.exotic && !d.ghOnly && !d.island && !d.oasis && !d.nord && !d.asie && !d.needProject && lvOk(d))
-            .filter(d => isInSeason(d.id))
-            .sort((a, b) => b.reqLvl - a.reqLvl)[0];
-        return seed(best ? best.id : 'wheat', 8);
-    }
+    if (r.gift === 'season') return seed(seasonSeed(), 8);
     if (r.gift === 'rare') return seed('saffron', 5);
     if (r.gift === 'cards') return { icon: ['ui', 'meuhcg'], n: r.n, name: r.n > 1 ? 'Boosters MeuhCG' : 'Booster MeuhCG', give: () => tcgGivePacks(r.n) };
     if (r.gift === 'graft' && state.level >= ORCHARD.lvl) {

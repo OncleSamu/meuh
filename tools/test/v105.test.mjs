@@ -45,14 +45,14 @@ test('objectifs de niveau : jamais de pierre précieuse, de poisson rare, de pro
     }
 });
 
-// 1.219 : la truite ne mord qu'au printemps et en automne ; le fumoir demande le goujon, qui se pêche toute l'année
-test('objectifs de niveau : le fumoir demande un poisson courant de la berge, pêché toute l’année', () => {
+// 1.219 : la truite ne mord qu'au printemps et en automne ; 1.267 : le goujon faisait attendre une heure, le fumoir demande une volaille
+test('objectifs de niveau : le fumoir ne demande pas un poisson précis', () => {
     farm();
     state.machines.push(G.newMachine('smokehouse'));
     state.level = 13;
     const ids = G.makeGoals(13).map(g => g.id);
     assert.ok(!ids.includes('smokedTrout'));
-    assert.ok(ids.includes('smokedGudgeon'), ids.join());
+    assert.ok(ids.includes('smokedChicken'), ids.join());
 });
 
 test('astuces : toute l’astuce se touche pour la fermer', async () => {

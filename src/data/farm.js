@@ -1004,7 +1004,7 @@ export const STYLES = {
     },
 };
 
-export const STYLE_LVL = 8;
+export const STYLE_LVL = 5;
 
 export const STYLE_CHARM = 8;
 

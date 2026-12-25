@@ -139,15 +139,30 @@ defineSheet('menu', {
 });
 
 // ---------------- les niveaux ----------------
+// 1.267 : « Grande étape : la famille (faire la cour…), Village › Famille » devient « La famille » : les quatre étapes tiennent à l'écran
+function shortStep(name) {
+    const t = name
+        .replace(/^(Grande étape|Atelier)\s*:\s*/i, '')
+        .split(/\s\(|,\s|\s:\s|\.\s/)[0]
+        .trim();
+    return t[0].toUpperCase() + t.slice(1);
+}
 // les prochaines grandes étapes (chapitres, contrées, ateliers ou nouveautés majeures) après le niveau actuel
 function nextMilestones(limit = 4) {
     const out = [];
     for (let l = state.level + 1; l <= MAX_LEVEL && out.length < limit; l++) {
         const list = G.unlocksAt(l);
         const pick = list.find(u => u.big) || list.find(u => u.icon && u.icon[0] === 'machine');
-        if (pick) out.push({ l, name: pick.name.replace(/^Atelier\s*:\s*/i, ''), icon: pick.icon });
+        if (pick) out.push({ l, name: shortStep(pick.name), icon: pick.icon });
     }
     return out;
+}
+
+// 1.267 : le cadeau de passage du niveau, sur une ligne
+function giftLine(l) {
+    const list = G.levelGift(l);
+    if (!list.length) return '';
+    return line(list[list.length > 2 ? 1 : 0].icon, `${l % 10 ? 'Cadeau du niveau' : 'Cadeau des dix niveaux'} : ${list.map(x => x.name).join(', ')}`);
 }
 
 defineSheet('levels', {
@@ -175,7 +190,7 @@ defineSheet('levels', {
             ? `<div class="lv-next"><span class="lv-next-lbl">Prochaines étapes</span><div class="lv-miles">${miles
                   .map(
                       m =>
-                          `<button class="lv-mile${m.l === L ? ' on' : ''}" data-act="lvPick" data-l="${m.l}">${ico(m.icon)}<b>Niv. ${m.l}</b><span>${m.name}</span></button>`,
+                          `<button class="lv-mile${m.l === L ? ' on' : ''}" data-act="lvPick" data-l="${m.l}">${ico(m.icon)}<span><b>Niv. ${m.l}</b>${m.name}</span></button>`,
                   )
                   .join('')}</div></div>`
             : '';
@@ -189,13 +204,13 @@ defineSheet('levels', {
             // 1.214 : les objectifs du niveau en cours, à portée de main
             [
                 'goals',
-                L === state.level && G.levelGoals().length
-                    ? `<div class="lines"><button class="line lv-go" data-act="lvGo" data-to="sheet:goals">${ico(['ui', 'star'])}<div>Objectifs du niveau : ${G.levelGoals().filter(G.goalDone).length} sur ${G.levelGoals().length} ${G.starGoalsReady() ? '(récompense prête)' : 'faits'}</div><b class="lv-arrow">›</b></button></div>`
+                (L === state.level || L === state.level + 1) && G.levelGoals().length
+                    ? `<div class="lines"><button class="line lv-go" data-act="lvGo" data-to="sheet:goals">${ico(['ui', 'star'])}<div>${L === state.level ? 'Objectifs du niveau' : `Pour y arriver, les objectifs du niveau ${state.level}`} : ${G.levelGoals().filter(G.goalDone).length} sur ${G.levelGoals().length} ${G.starGoalsReady() ? '(récompense prête)' : 'faits'}</div><b class="lv-arrow">›</b></button></div>`
                     : '',
             ],
             [
                 'list',
-                `<div class="lines${L <= state.level ? ' got' : ''}">${G.unlocksAt(L)
+                `<div class="lines${L <= state.level ? ' got' : ''}">${giftLine(L)}${G.unlocksAt(L)
                     // 1.42 : chaque ligne mène là où ça se passe
                     .map(u =>
                         u.go

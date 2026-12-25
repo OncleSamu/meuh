@@ -2,7 +2,7 @@
 // 6 croûtes/affinages, 20 cœurs de terroir, 6 moules, 5 supports, 5 sceaux et 18 Grands Classiques.
 // 0 émoji Unicode : uniquement des dessins vectoriels SVG.
 
-export const FROMAGE_LVL = 36;
+export const FROMAGE_LVL = 34;
 export const FROMAGE_BATCH = 2; // 2 fromages par claie d'affinage
 export const FROMAGE_MAX_CREATIONS = 32;
 export const FROMAGE_CARE_REDUCE = 0.15; // -15 % de temps restant au retournement/brossage

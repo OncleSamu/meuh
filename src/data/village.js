@@ -475,7 +475,7 @@ export const CHAPTERS = [
     {
         n: 26,
         name: 'La jonque de Kenji',
-        lvl: 95,
+        lvl: 94,
         map: 'asie',
         intro: 'L’eau chante de terrasse en terrasse, les cerisiers bourgeonnent : la vallée s’éveille. Kenji veut bâtir le pavillon de bambou pour les bêtes d’Asie, armer la jonque de la soie et ouvrir le marché aux lanternes.',
     },

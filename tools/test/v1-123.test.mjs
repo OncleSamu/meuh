@@ -28,13 +28,13 @@ test('les prétendants sont des villageois adultes, avec un talent', () => {
     for (const v of ['odette', 'lucie', 'hugues']) assert.ok(!SUITORS.includes(v));
 });
 
-test('la cour : il faut le niveau 30 et 3 cœurs, puis les roses montent', () => {
-    fresh(29);
+test('la cour : il faut le niveau 27 et 3 cœurs, puis les roses montent', () => {
+    fresh(26);
     G.ensureFamily();
     G.ensureVillagers();
     state.villagers.jules.hearts = 3;
-    assert.equal(G.canCourt('jules'), false, 'niveau 29');
-    state.level = 30;
+    assert.equal(G.canCourt('jules'), false, 'niveau 26');
+    state.level = 27; // 1.267 : 30 avant
     assert.ok(G.canCourt('jules'));
     state.villagers.gaspard = { ...(state.villagers.gaspard || {}), hearts: 1 };
     assert.equal(G.court('gaspard'), false, 'pas assez d’amitié');

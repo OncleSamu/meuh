@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.267",
+  "title": "Les 100 niveaux remis au propre",
+  "date": "25 décembre 2026",
+  "items": [
+   "Chaque niveau ouvre désormais autre chose que des recettes, et une recette arrive près de sa machine et de ses ingrédients. La durée de la partie ne change pas.",
+   "Dans votre partie, tout ce qui était déjà ouvert le reste.",
+   "Trois objectifs à chaque niveau, jusqu’au 99. Quand une grande étape s’ouvre, l’un d’eux est d’aller la découvrir.",
+   "Un cadeau à chaque niveau : des pièces et une chose utile. Tous les dix niveaux, une décoration, deux boosters MeuhCG et bien plus de pièces.",
+   "Menu, Niveaux : les quatre prochaines étapes se lisent d’un coup d’œil, avec le cadeau du niveau et l’avancée de vos objectifs.",
+   "S’ouvrent plus tôt : le style de la ferme (5), le marché des voisins (11), la ferme d’un jour (17), la floraison du verger (21), la famille (27), l’avion-cargo (29) et la Fromagerie d’Artisan (34)."
+  ]
+ },
+ {
   "v": "1.264",
   "title": "Viser un caractère au jardin",
   "date": "25 décembre 2026",
