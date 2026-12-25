@@ -312,7 +312,7 @@
 }
 
 /* 1.76 : Comptoir › Bâtiment */
-.salon-art svg {
+.salon-art > svg {
     display: block;
     width: 100%;
     height: auto;

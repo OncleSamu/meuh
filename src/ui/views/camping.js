@@ -121,7 +121,7 @@ function resLine(r, i) {
     const sub = [r.job, ready ? 'commande prête' : '', G.resGiftReady(r) ? 'cadeau possible' : '', matchableRes(r) ? 'cœur libre' : ''].filter(Boolean).join(' · ');
     return `<div class="vl-row" data-act="campOne" data-kind="res" data-i="${i}" role="button" tabindex="0"><div class="avatar xs">${art('villager', r.look)}</div><div class="vl-main"><b>${esc(r.name)}</b><span class="vl-sub"><small class="vl-job">${esc(sub)}</small></span></div>${ready ? `<span class="vl-flag">${ico(['item', r.order.item])}</span>` : ''}<span class="vl-go">›</span></div>`;
 }
-// 1.265 : un campeur en une ligne : ce qu'il cherche, ce qu'on a déjà, et la vente d'un appui. Le reste est dans sa fiche.
+// 1.266 : un campeur en une ligne : ce qu'il cherche, ce qu'on a déjà, et la vente d'un appui. Le reste est dans sa fiche.
 function guestLine(g, gi) {
     const n = G.guestSellableCount(g);
     const wants = g.wants

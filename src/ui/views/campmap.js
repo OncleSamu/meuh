@@ -15,7 +15,7 @@ import { SPRITES, TENT_COLORS, CABIN_COLORS, sceneBg } from '../../art/camping.j
 import { campingCard, askCard, residentCard, guestCard, upsHtml, askRows, guestRows, residentRows } from './camping.js';
 import '../sheets/resfiche.js';
 
-// 1.265 : les positions sont en unités du dessin (360 de large). Le terrain ne montre que les rangées utiles :
+// 1.266 : les positions sont en unités du dessin (360 de large). Le terrain ne montre que les rangées utiles :
 // une rangée de cabanes par six résidents, une rangée de tentes par quatre emplacements (avec celui qu'on peut acheter).
 const W = 360;
 const COLS = [44, 122, 238, 316]; // les tentes, de part et d'autre du chemin

@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../../src/ui/views/counter.js', import.meta.url), 'utf8');
 
 test('1.208 : les clients du salon sont au-dessus des cartes repliées', () => {
-    const body = src.slice(src.indexOf('function salonHtml()'), src.indexOf("// ---------------- l'atelier (Percolateur"));
-    const seats = body.indexOf("rows.join('')");
+    const body = src.slice(src.indexOf('function salonBlocks()'), src.indexOf("// ---------------- l'atelier (Percolateur"));
+    const seats = body.indexOf('seatCard(seats[picked]');
     assert.ok(seats > 0);
     for (const id of ['slDaily', 'slCarte', 'slSpice', 'slVitrine']) assert.ok(body.indexOf(`'${id}'`) > seats, id);
 });

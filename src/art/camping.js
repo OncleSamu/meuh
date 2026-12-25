@@ -8,7 +8,7 @@ export const CABIN_COLORS = ['#d9a66a', '#b9d08a', '#9ec4e0', '#e0b8a0', '#d4c28
 
 const INK = o => `rgba(58,38,24,${o})`;
 const lamp = (x, y) => L(`M${x} ${y - 5} V${y - 2}`, 1.2) + `<g class="cm-win">${R(x - 2, y - 2, 4, 5, 1, '#ffe9a8', 1.2)}</g>`;
-// 1.265 : une tente par type de campeur ; on reconnaît qui est là avant de toucher
+// 1.266 : une tente par type de campeur ; on reconnaît qui est là avant de toucher
 // la canadienne : le pêcheur, sa canne contre la toile
 const canadian = c =>
     FE(32, 57, 28, 3.4, '#000', 0.16) +
@@ -164,7 +164,7 @@ export const marquee = () =>
             L('M4 32 Q18 38 32 32 Q46 38 60 32', 2, '#3a2618') +
             C(14, 34, 2.2, '#e8c35a', 1.2) + C(32, 36, 2.2, '#3f8fd0', 1.2) + C(50, 34, 2.2, '#4aa860', 1.2),
     );
-// 1.265 : les trois aménagements de la 1.190, qui n'étaient pas sur le terrain
+// 1.266 : les trois aménagements de la 1.190, qui n'étaient pas sur le terrain
 export const chalets = () =>
     svg(
         FE(32, 58, 29, 3, '#000', 0.16) +
@@ -237,7 +237,7 @@ export const flag = () => svg(L('M18 58 V8', 3.4) + P('M18 8 L50 18 L18 30Z', '#
 ui.tent = () => inner(tent('#e2582f'));
 export const SPRITES = { sign, tent, cabin, lot, well, toilets, pavilion, swing, shop, chalets, brasero, terroirs, stall, marquee, fire, tree, pitchOpen, pitchLocked, flag };
 
-// 1.265 : le terrain. Il grandit avec le camping : une rangée de cabanes ou de tentes de plus quand il en faut une.
+// 1.266 : le terrain. Il grandit avec le camping : une rangée de cabanes ou de tentes de plus quand il en faut une.
 // Les couleurs de l'herbe et des arbres suivent la saison (classes cmg-*, dans 97-epure.css).
 const bush = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${FE(0, 5, 11, 2.4, '#000', 0.14)}<path class="cmg-bush" d="M-11 4 Q-13 -4 -6 -5 Q-3 -11 3 -8 Q10 -9 10 -2 Q14 4 8 5 H-8 Q-10 5 -11 4Z" stroke="${O}" stroke-width="1.6"/>${FE(-3, -4, 3, 1.6, '#fff', 0.3, -20)}</g>`;
 const fir = (x, y, k = 1) =>

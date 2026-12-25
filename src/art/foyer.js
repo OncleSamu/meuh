@@ -1,4 +1,4 @@
-// 1.265 : la maison de la famille, vue en coupe. Huit pièces, qui se meublent à chaque niveau.
+// 1.266 : la maison de la famille, vue en coupe. Huit pièces, qui se meublent à chaque niveau.
 // Cadre de 360 × 270. Le décor (jardin) et la maison sont séparés : la nuit, le jardin s'assombrit et la maison reste allumée.
 import { C, E, F, FC, FE, L, O, P, R } from './kit.js';
 

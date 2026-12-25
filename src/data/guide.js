@@ -1267,7 +1267,7 @@ export const GUIDE_PAGES = [
         secs: [
             {
                 h: 'La carte du salon',
-                t: 'Au salon, dépliez « La carte du salon » sous les clients, puis touchez « Composer » : jusqu’à quatre boissons. Les clients y commandent sept fois sur dix, et elles se paient 10 % plus cher. Un cœur marque la boisson préférée d’un habitué que vous connaissez : quand elle est à la carte, il vient plus souvent. Pendant votre absence, trois clients au plus s’installent et vous attendent ; ils ne s’impatientent que lorsque vous êtes au salon.',
+                t: 'Au salon, dépliez « La carte du salon » sous les clients, puis touchez « Composer » : jusqu’à quatre boissons. Les clients y commandent sept fois sur dix, et elles se paient 10 % plus cher. Un cœur marque la boisson préférée d’un habitué que vous connaissez : quand elle est à la carte, il vient plus souvent. Pendant votre absence, trois clients au plus s’installent et vous attendent ; ils ne s’impatientent que lorsque la salle est à l’écran.',
             },
             {
                 h: 'L’atelier de boissons',
@@ -1282,7 +1282,9 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le salon',
                 b: [
-                    'Les villageois arrivent dès que le jeu est ouvert (une pastille prévient), mais ils ne s’impatientent que lorsque vous êtes au comptoir.',
+                    'Les villageois arrivent dès que le jeu est ouvert (une pastille prévient), mais ils ne s’impatientent que lorsque la salle est à l’écran, jamais pendant une préparation à la main.',
+                    'Touchez un client dans la salle pour voir sa commande. Une coche : la boisson est prête. Une horloge : elle infuse. S’il n’y en a pas, « Infuser » la lance sans quitter le salon.',
+                    '« Tout servir » laisse ce qui est verrouillé ou gardé pour une commande ou un plan.',
                     'Ils paient plus que le marché, font monter l’amitié (plus pour leur boisson préférée) et laissent un pourboire pour 3 étoiles. Une série de boissons parfaites d’affilée fait monter le pourboire (+10 % par boisson, jusqu’à +50 %).',
                     'Garde-fous : 8 secondes de repos entre deux boissons, clients et pourboires limités par jour.',
                 ],
@@ -1291,8 +1293,8 @@ export const GUIDE_PAGES = [
                 h: 'Le bâtiment',
                 b: [
                     '4 niveaux de salon (2 à 5 places) et 5 décors (+10 % de patience chacun). Le salon dessiné grandit avec son niveau et montre chaque décor posé. Le domaine ajoute un siège de plus (branche « Annexes des métiers »).',
-                    'Le carnet du salon compte les clients servis et les boissons parfaites ; la boisson préférée de chaque villageois s’y révèle quand vous la lui avez servie.',
-                    'Onglet Recettes : « Prêtes » montre ce que vous pouvez préparer tout de suite ; une boisson qu’un client attend passe en tête, et son bouton doré la lui sert directement.',
+                    'Le carnet du salon compte les clients servis et les boissons parfaites ; la boisson préférée de chaque villageois s’y révèle quand vous la lui avez servie. En attendant, « Les goûts de chacun » dit s’il préfère un thé, un café, ou une tisane ou un lait.',
+                    'Onglet Recettes : « Prêtes » montre ce que vous pouvez préparer tout de suite ; une boisson qu’un client attend passe en tête, et son bouton doré la lui sert directement. Restez appuyé sur « Infuser » pour remplir la file.',
                 ],
             },
         ],

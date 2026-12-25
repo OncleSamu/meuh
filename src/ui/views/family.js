@@ -26,7 +26,7 @@ const need = obj =>
         .map(([id, n]) => `<span class="${(state.inventory[id] || 0) >= n ? 'ok' : 'short'}">${ico(['item', id])}${n}</span>`)
         .join('');
 
-// ---------------- 1.265 : la maison en coupe ----------------
+// ---------------- 1.266 : la maison en coupe ----------------
 // chaque pièce s'ouvre d'un appui ; chacun est là où on l'attend : le bébé dans sa chambre, l'enfant à la salle de jeux…
 const pos = (x, y, w, h) => `left:${((x / HOUSE_W) * 100).toFixed(2)}%;top:${((y / HOUSE_H) * 100).toFixed(2)}%;width:${((w / HOUSE_W) * 100).toFixed(2)}%${h ? `;height:${((h / HOUSE_H) * 100).toFixed(2)}%` : ''}`;
 const firstRoom = ids => ids.find(id => G.roomLvl(id) > 0);
@@ -83,7 +83,7 @@ function suitorGrid() {
         .map(vid => ({ vid, h: G.heartsOf(vid), r: G.rosesOf(vid) }))
         .filter(x => x.vid !== F.court)
         .sort((a, b) => b.r - a.r || b.h - a.h);
-    // 1.265 : d'abord ceux qu'on peut courtiser ; les autres se déplient, avec ce qu'il leur manque
+    // 1.266 : d'abord ceux qu'on peut courtiser ; les autres se déplient, avec ce qu'il leur manque
     const grid = l => `<div class="fm-grid">${l
         .map(({ vid, h, r }) => {
             const ok = G.canCourt(vid);
@@ -218,7 +218,7 @@ function heartTab() {
 }
 
 // ---------------- le foyer ----------------
-// 1.265 : une pièce, ce qu'elle donne et ce que donnera la suite (dans son tiroir)
+// 1.266 : une pièce, ce qu'elle donne et ce que donnera la suite (dans son tiroir)
 function roomCard(r) {
     const l = G.roomLvl(r.id);
     const nx = G.roomNext(r.id);
@@ -279,7 +279,7 @@ function kidCard(k) {
         <div class="fm-aff">${ico(['ui', joy >= KIDS.joy.keep ? 'heart' : 'heartOff'])}${bar(joy / 100, joy >= KIDS.joy.keep ? 'good' : 'bad')}<small>${joy} %</small></div>${grow}</div></div>
         ${life}<div class="fm-cares">${cares}</div>${find}${tasks}${adult}</div>`;
 }
-// 1.265 : ce que l'enfant fait, en une ligne ; la liste des choix s'ouvre dans un tiroir
+// 1.266 : ce que l'enfant fait, en une ligne ; la liste des choix s'ouvre dans un tiroir
 function pickLine(k, what, title, cur, text) {
     return `<div class="fm-choice${cur ? '' : ' todo'}">${ico(cur ? cur.icon : ['ui', 'gear'])}<span><small>${title}</small>${cur ? `<b>${cur.name}</b>` : ''}<small>${text}</small></span>${btn(cur ? 'Changer' : 'Choisir', { act: 'fmPickOpen', data: { id: k.id, what }, kind: cur ? '' : 'green', size: 'sm' })}</div>`;
 }

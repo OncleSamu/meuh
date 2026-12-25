@@ -1,4 +1,4 @@
-// 1.265 : le terrain du camping, la maison en coupe et le concours avec ses portraits.
+// 1.266 : le terrain du camping, la maison en coupe et le concours avec ses portraits.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SPRITES } from '../../src/art/camping.js';

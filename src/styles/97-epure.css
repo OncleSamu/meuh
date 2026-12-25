@@ -1670,7 +1670,7 @@ html.calm .gt-late {
     display: none;
 }
 
-/* 1.265 : le camping, un terrain qui suit la saison et des campeurs en liste courte */
+/* 1.266 : le camping, un terrain qui suit la saison et des campeurs en liste courte */
 .cm-scene {
     --cm-a: #86ca5f;
     --cm-b: #93d36c;
@@ -1848,7 +1848,7 @@ html.season-hiver .cmg-flowers {
     opacity: 0.6;
 }
 
-/* 1.265 : la maison de la famille en coupe, et les fiches qui l'accompagnent */
+/* 1.266 : la maison de la famille en coupe, et les fiches qui l'accompagnent */
 .fh-scene {
     --cm-sky: #bfe4f7;
     aspect-ratio: 360 / 270;
@@ -2062,7 +2062,7 @@ html.season-hiver .fh-scene {
     white-space: normal;
 }
 
-/* 1.265 : le concours avec ses fermières et fermiers ; la vue du domaine ne coupe plus les toits */
+/* 1.266 : le concours avec ses fermières et fermiers ; la vue du domaine ne coupe plus les toits */
 .contest-card .card-sub .league {
     margin-left: 0;
 }
