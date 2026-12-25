@@ -364,10 +364,11 @@ function contestCard() {
     const lg = c.league || 0;
     return `<div class="card contest-card">${head(
         ['ui', 'podium'],
-        `Concours de la semaine <span class="league l${lg}">Ligue ${G.leagueName(lg).toLowerCase()}</span>`,
-        `Tout ce que vous faites rapporte des points. Trois paliers à réclamer, et le premier du classement gagne un ruban${G.canPromote() ? ` et monte en ligue ${G.leagueName(G.leagueOf() + 1).toLowerCase()}` : ''}.${lg > 0 ? ' Le dernier redescend d’une ligue.' : ''}`,
+        'Concours de la semaine',
+        `<span class="league l${lg}">Ligue ${G.leagueName(lg).toLowerCase()}</span>`,
         pill(['ui', 'calendar'], days ? `${days} j ${hours} h` : `${hours} h`),
     )}
+        <p class="card-sub">Tout ce que vous faites rapporte des points. Le premier gagne un ruban${G.canPromote() ? ` et monte en ligue ${G.leagueName(G.leagueOf() + 1).toLowerCase()}` : ''}.${lg > 0 ? ' Le dernier redescend d’une ligue.' : ''}</p>
         <div class="tiers">${bar(me.total / top)}
             ${tiers
                 .map((t, k) => {
@@ -386,7 +387,7 @@ function contestCard() {
                     }</div>`;
                 })
                 .join('')}</div>
-        <ol class="ranking">${list.map((x, k) => `<li class="${x.me ? 'me' : ''}"><b>${k + 1}</b><span>${x.name}</span><em>${fmt(x.score)}</em></li>`).join('')}</ol>
+        <ol class="ranking">${list.map((x, k) => `<li class="${x.me ? 'me' : ''}"><b class="rk r${k + 1}">${k + 1}</b><span class="avatar xs">${artImg('villager', x.me ? G.meLook() : x.avatar)}</span><span class="rk-main"><strong>${x.name}</strong>${x.owner ? `<small>${x.owner}</small>` : ''}${x.score > 0 ? `<i style="width:${Math.max(2, Math.round((x.score / list[0].score) * 100))}%"></i>` : ''}</span><em>${fmt(x.score)}</em></li>`).join('')}</ol>
         ${raceLine(list)}${feedHtml(c)}
         <div class="score-parts">${me.parts.map(([n, v]) => `<span>${n} <b>${fmt(v)}</b></span>`).join('')}</div></div>`;
 }

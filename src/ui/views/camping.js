@@ -8,9 +8,11 @@ import { jobUnit } from '../../data/campers.js';
 import { ITEMS } from '../../data/items.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
-import { ico } from '../icons.js';
+import { ico, art } from '../icons.js';
 import { btn, hint, timer } from '../kit.js';
 import { closeSheet } from '../sheets.js';
+import { foldCard } from '../fold.js';
+import { SPRITES } from '../../art/camping.js';
 
 const hasSingleAdultKid = () => G.familyOpen() && G.kids().some(k => G.isAdultKid(k) && !k.spouse);
 const matchableRes = r => hasSingleAdultKid() && G.resHearts(r) >= KID_WED.hearts;
@@ -104,18 +106,46 @@ export function guestCard(g, gi) {
     const sellAllBtn = sellable >= 2 ? `<div class="od-foot">${btn(`Tout vendre (${sellable})`, { act: 'campSellAll', data: { g: gi, n: esc(g.name) }, kind: 'gold', size: 'sm', icon: ['ui', 'coin'] })}</div>` : '';
     return `<div class="card camp-card"><div class="card-head">${ico(['villager', g.look], 'ico big')}<div class="card-main"><div class="card-title">${g.star != null ? ico(['ui', 'star']) : ''}${g.name} ${g.from}</div><div class="card-sub">${G.guestTitle(g)} · repart dans ${timer(g.leave)}</div></div></div>${stayHtml(g, gi)}${g.say ? `<p class="camp-say">« ${g.say} »</p>` : ''}${sellAllBtn}${wants}${craftLine(g, gi)}${pkLine(g, gi)}${g.star != null ? hint(`Campeur remarquable : produits d’argent au moins, payés ×${STARS.pay}, et un gros pourboire s’il repart ravi.`) : g.visits > 1 ? hint('Un habitué : son pourboire grandit à chaque séjour.') : ''}</div>`;
 }
+const UP_ART = { water: 'well', sanitary: 'toilets', common: 'pavilion', play: 'swing', shop: 'shop', chalets: 'chalets', brasero: 'brasero', terroirs: 'terroirs' };
 export function upsHtml() {
-    const ups = Object.entries(CAMP_UPGRADES)
-        .filter(([id]) => !G.campUp(id))
-        .map(([id, u]) => `<div class="od-line"><span><b>${u.name}</b><small>${u.desc}</small></span>${btn(costHtml(u.cost), { act: 'campUp', data: { id }, kind: G.upCan(id) ? 'green' : '', size: 'sm', disabled: !G.upCan(id) })}</div>`)
+    const left = Object.entries(CAMP_UPGRADES).filter(([id]) => !G.campUp(id));
+    const done = Object.keys(CAMP_UPGRADES).length - left.length;
+    const ups = left
+        .map(([id, u]) => `<div class="od-line"><i class="ico big">${SPRITES[UP_ART[id]]()}</i><span><b>${u.name}</b><small>${u.desc}</small></span>${btn(costHtml(u.cost), { act: 'campUp', data: { id }, kind: G.upCan(id) ? 'green' : '', size: 'sm', disabled: !G.upCan(id) })}</div>`)
         .join('');
-    return ups || '<p class="card-sub">Tous les aménagements sont faits : le camping est complet.</p>';
+    return ups ? `${ups}${done ? `<p class="card-sub">Déjà installés : ${done} sur ${done + left.length}.</p>` : ''}` : '<p class="card-sub">Tous les aménagements sont faits : le camping est complet.</p>';
 }
 // 1.131 : un résident en une ligne ; sa fiche s'ouvre d'un appui
 function resLine(r, i) {
     const ready = G.resCanDeliver(r);
     const sub = [r.job, ready ? 'commande prête' : '', G.resGiftReady(r) ? 'cadeau possible' : '', matchableRes(r) ? 'cœur libre' : ''].filter(Boolean).join(' · ');
-    return `<div class="vl-row" data-act="campOne" data-kind="res" data-i="${i}" role="button" tabindex="0"><div class="avatar xs">${ico(['villager', r.look])}</div><div class="vl-main"><b>${esc(r.name)}</b><span class="vl-sub"><small class="vl-job">${esc(sub)}</small></span></div>${ready ? `<span class="vl-flag">${ico(['item', r.order.item])}</span>` : ''}<span class="vl-go">›</span></div>`;
+    return `<div class="vl-row" data-act="campOne" data-kind="res" data-i="${i}" role="button" tabindex="0"><div class="avatar xs">${art('villager', r.look)}</div><div class="vl-main"><b>${esc(r.name)}</b><span class="vl-sub"><small class="vl-job">${esc(sub)}</small></span></div>${ready ? `<span class="vl-flag">${ico(['item', r.order.item])}</span>` : ''}<span class="vl-go">›</span></div>`;
+}
+// 1.265 : un campeur en une ligne : ce qu'il cherche, ce qu'on a déjà, et la vente d'un appui. Le reste est dans sa fiche.
+function guestLine(g, gi) {
+    const n = G.guestSellableCount(g);
+    const wants = g.wants
+        .map((w, i) => {
+            const st = w.done ? 'done' : G.canSell(g, i) ? 'ok' : 'short';
+            return `<span class="cg-want ${st}" title="${esc(ITEMS[w.item].name)}">${ico(['item', w.item])}${w.done ? ico(['ui', 'check'], 'ico cg-ok') : `<b>${G.wantN(w) - (w.sold || 0)}</b>`}</span>`;
+        })
+        .join('');
+    const tag = g.ask ? '<em class="cg-tag">voudrait rester</em>' : g.star != null ? '<em class="cg-tag">remarquable</em>' : '';
+    return `<div class="vl-row cg-row${g.star != null ? ' star' : ''}" data-act="campOne" data-kind="guest" data-i="${gi}" data-n="${esc(g.name)}" role="button" tabindex="0"><div class="avatar xs">${art('villager', g.look)}</div><div class="vl-main"><b>${esc(g.name)}${tag}</b><small class="vl-job">${esc(G.guestTitle(g))} · ${timer(g.leave)}</small><span class="cg-wants">${wants}</span></div>${n ? btn(`Vendre (${n})`, { act: 'campSellAll', data: { g: gi, n: esc(g.name) }, kind: 'gold', size: 'sm' }) : '<span class="vl-go">›</span>'}</div>`;
+}
+const askLine = (a, i) =>
+    `<div class="vl-row" data-act="campOne" data-kind="ask" data-i="${i}" role="button" tabindex="0"><div class="avatar xs">${art('villager', a.look)}</div><div class="vl-main"><b>${esc(a.name)} ${esc(a.from)}</b><small class="vl-job">${esc(a.job)}</small></div><span class="vl-go">›</span></div>`;
+const listCard = (title, extra, rows) => `<div class="card camp-card cg-card"><div class="cg-head"><b>${title}</b><small>${extra}</small></div><div class="vl-list">${rows}</div></div>`;
+export const askRows = () => (G.campAsks().length ? listCard('Au portail', 'ils voudraient une cabane', G.campAsks().map(askLine).join('')) : '');
+export function guestRows() {
+    const gs = G.campGuests();
+    return listCard('Campeurs', `${gs.length} sur ${G.campPitches()} emplacements`, gs.map(guestLine).join('') || '<p class="card-sub">Un campeur arrive bientôt.</p>');
+}
+export function residentRows() {
+    const res = G.campRes();
+    if (!res.length) return '';
+    const n = res.filter(r => G.resCanDeliver(r)).length;
+    return foldCard('campRes', ['ui', 'house'], 'Résidents', `${n ? `${n} commande${n > 1 ? 's' : ''} prête${n > 1 ? 's' : ''} · ` : ''}${res.length}/12`, `<div class="vl-list">${res.map(resLine).join('')}</div>`);
 }
 export function campingCard() {
     if (!G.campOpen()) return null;
@@ -124,21 +154,7 @@ export function campingCard() {
         return `<div class="card camp-card"><div class="card-head">${ico(['ui', 'tent'], 'ico big')}<div class="card-main"><div class="card-title">Le camping de la vallée</div><div class="card-sub">${CAMPING.pitches} emplacements et un feu de camp : des campeurs de passage viennent planter leur tente et acheter vos produits.</div></div></div>
             <div class="od-foot">${btn(`Aménager · ${costHtml(CAMPING.cost)}`, { act: 'buildCamp', kind: ok ? 'green' : '', size: 'sm', disabled: !ok })}</div></div>`;
     }
-    const gs = G.campGuests();
-    const till = G.tillAmount();
-    const colN = G.campCollectCount();
-    const shop = till > 0 || G.campUp('shop') ? `<div class="od-line"><span><b>Caisse de l’épicerie</b><small>${fmt(till)} pièces</small></span>${btn('Encaisser', { act: 'campTill', kind: till > 0 ? 'gold' : '', size: 'sm', disabled: till <= 0 })}</div>` : '';
-    const pitch = G.pitchCost() ? `<div class="od-foot">${btn(`Un emplacement de plus · ${fmt(G.pitchCost())}${COIN()}`, { act: 'campPitch', kind: G.canAddPitch() ? 'green' : '', size: 'sm', disabled: !G.canAddPitch() })}</div>` : '';
-    const ups = Object.entries(CAMP_UPGRADES)
-        .filter(([id]) => !G.campUp(id))
-        .map(([id, u]) => `<div class="od-line"><span><b>${u.name}</b><small>${u.desc}</small></span>${btn(costHtml(u.cost), { act: 'campUp', data: { id }, kind: G.upCan(id) ? 'green' : '', size: 'sm', disabled: !G.upCan(id) })}</div>`)
-        .join('');
-    return `<div class="camps"><div class="card camp-card"><div class="card-head">${ico(['ui', 'tent'], 'ico big')}<div class="card-main"><div class="card-title">Le camping · ${G.campPitches()} emplacements</div><div class="card-sub">${gs.length} campeur${gs.length > 1 ? 's' : ''} sur place · ${G.campFree()} libre${G.campFree() > 1 ? 's' : ''}</div></div></div>${colN > 1 ? `<div class="od-foot">${btn(`Tout ramasser (${colN})`, { act: 'campCollectAll', kind: 'gold', size: 'sm', icon: ['ui', 'basket'] })}</div>` : ''}${shop}${pitch}</div>
-        ${G.campAsks().map(askCard).join('')}
-        ${gs.length ? gs.map(guestCard).join('') : '<p class="card-sub">Un campeur arrive bientôt.</p>'}
-        ${G.campRes().length ? `<div class="card-title camp-h">Résidents (${G.campRes().length}/12)</div><div class="vl-list">${G.campRes().map(resLine).join('')}</div>` : ''}
-        ${ups ? `<div class="card camp-card"><div class="card-title">Améliorations</div>${ups}</div>` : ''}
-        ${hint('Vendez-leur ce qu’ils cherchent avant leur départ : tout vendu, ils sont ravis et laissent un pourboire. Rien n’est jamais perdu.')}</div>`;
+    return `<div class="camps">${askRows()}${guestRows()}${residentRows()}</div>`;
 }
 export function setupCamping() {
     actions({

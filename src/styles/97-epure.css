@@ -1669,3 +1669,498 @@ html.calm .gt-late {
 .sheet-jour .sheet-foot:empty {
     display: none;
 }
+
+/* 1.265 : le camping, un terrain qui suit la saison et des campeurs en liste courte */
+.cm-scene {
+    --cm-a: #86ca5f;
+    --cm-b: #93d36c;
+    --cm-c: #7cc257;
+    --cm-wood: #4f9a41;
+    --cm-fir: #3f8a45;
+    --cm-bush: #5cb24a;
+    --cm-tuft: #4f9a37;
+    --cm-path: #e2cb92;
+    --cm-water: #6cbbe6;
+    --cm-snow: transparent;
+    background: var(--cm-a);
+}
+html.season-ete .cm-scene {
+    --cm-a: #8fc656;
+    --cm-b: #a1d066;
+    --cm-c: #82ba4c;
+}
+html.season-automne .cm-scene {
+    --cm-a: #b9b356;
+    --cm-b: #c9bf64;
+    --cm-c: #aba24a;
+    --cm-wood: #8f8436;
+    --cm-fir: #5c8040;
+    --cm-bush: #d98a3c;
+    --cm-tuft: #8f8436;
+}
+html.season-hiver .cm-scene {
+    --cm-a: #d9e8e6;
+    --cm-b: #e8f2f1;
+    --cm-c: #cde0de;
+    --cm-wood: #a9c6c0;
+    --cm-fir: #4d8468;
+    --cm-bush: #c4dbd6;
+    --cm-tuft: #9dbbb4;
+    --cm-path: #dccfb0;
+    --cm-water: #a8d8ec;
+    --cm-snow: #fff;
+}
+.cmg-a {
+    fill: var(--cm-a);
+}
+.cmg-b {
+    fill: var(--cm-b);
+}
+.cmg-c {
+    fill: var(--cm-c);
+}
+.cmg-wood {
+    fill: var(--cm-wood);
+}
+.cmg-fir {
+    fill: var(--cm-fir);
+}
+.cmg-bush {
+    fill: var(--cm-bush);
+}
+.cmg-snow {
+    fill: var(--cm-snow);
+}
+.cmg-tuft {
+    stroke: var(--cm-tuft);
+}
+.cmg-path {
+    stroke: var(--cm-path);
+}
+.cmg-place {
+    fill: var(--cm-path);
+}
+.cmg-water {
+    fill: var(--cm-water);
+}
+html.season-hiver .cmg-flowers {
+    display: none;
+}
+.cm-bub.plus.can {
+    background: #7ed957;
+}
+.cm-bub .ico {
+    width: 100%;
+    height: 100%;
+}
+.camp-acts .btn {
+    flex: 1 1 auto;
+}
+.camp-card .cm-rep {
+    margin-top: 0;
+}
+.cg-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.cg-head b {
+    font-size: 1rem;
+    font-weight: 900;
+}
+.cg-head small {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+}
+.cg-row .btn {
+    flex: none;
+}
+.cg-row.star {
+    border-color: var(--gold-d);
+}
+.cg-row .vl-main b {
+    font-size: 0.9rem;
+}
+.cg-tag {
+    flex: none;
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #fff2b0;
+    color: #5a3a14;
+}
+.cg-wants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 1px;
+}
+.cg-want {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 6px 1px 3px;
+    border-radius: 999px;
+    background: rgba(58, 38, 24, 0.07);
+}
+.cg-want .ico {
+    width: 20px;
+    height: 20px;
+}
+.cg-want b {
+    font-size: 0.74rem;
+}
+.cg-want.ok {
+    background: #dff2cd;
+}
+.cg-want.ok b {
+    color: #2f6b1c;
+}
+.cg-want.short b {
+    color: var(--red);
+}
+.cg-want.done {
+    opacity: 0.6;
+}
+.cg-want .ico.cg-ok {
+    width: 13px;
+    height: 13px;
+}
+.camp-card.camp-ups .od-line {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+}
+.camp-ups .od-line > .ico.big {
+    width: 52px;
+    height: 52px;
+}
+.camp-ups .od-line > .btn {
+    grid-column: 1 / -1;
+    justify-self: end;
+}
+.cm-spot.pitch.buy .spr {
+    opacity: 0.6;
+}
+
+/* 1.265 : la maison de la famille en coupe, et les fiches qui l'accompagnent */
+.fh-scene {
+    --cm-sky: #bfe4f7;
+    aspect-ratio: 360 / 270;
+}
+html.season-automne .fh-scene {
+    --cm-sky: #d9e4ea;
+}
+html.season-hiver .fh-scene {
+    --cm-sky: #dceaf4;
+}
+.fh-sky {
+    fill: var(--cm-sky);
+}
+.fh-room,
+.fh-who {
+    position: absolute;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.fh-room {
+    border-radius: 4px;
+    z-index: 1;
+}
+.fh-room:active {
+    background: rgba(255, 255, 255, 0.35);
+}
+.fh-room .cm-bub {
+    left: 50%;
+    top: 42%;
+    right: auto;
+    width: 26px;
+    height: 26px;
+    transform: translate(-50%, -50%);
+    font-size: 15px;
+}
+/* une pièce qu'on peut agrandir : une petite flèche verte dans son coin */
+.fh-up {
+    position: absolute;
+    right: 3px;
+    top: 7px;
+    width: 15px;
+    height: 15px;
+    border: 1.6px solid var(--ink);
+    border-radius: 50%;
+    background: #7ed957;
+}
+.fh-up::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4.5px;
+    height: 4.5px;
+    border: solid #274d16;
+    border-width: 2px 0 0 2px;
+    transform: translate(-50%, -25%) rotate(45deg);
+}
+.fh-who {
+    aspect-ratio: 1;
+    z-index: 2;
+}
+.fh-who .cm-av {
+    inset: 0;
+    width: 100%;
+    transform: none;
+}
+.fh-who .cm-bub {
+    width: 60%;
+    height: 60%;
+    min-width: 18px;
+    min-height: 18px;
+    right: -28%;
+    top: -30%;
+}
+.fh-note {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+.fh-note .timer {
+    padding: 1px 7px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: #fff2b0;
+    color: #3a2618;
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+.fm-acts.two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fm-pips {
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 5px;
+}
+.fm-pips i {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: rgba(58, 38, 24, 0.1);
+}
+.fm-pips i.on {
+    background: var(--leaf);
+}
+.fm-rooms {
+    margin-top: 0;
+}
+.fm-rrow > .ico.big {
+    width: 38px;
+    height: 38px;
+    flex: none;
+}
+.fm-rrow .vl-main b,
+.fm-opt .vl-main b {
+    font-weight: 900;
+}
+.fm-rrow .cost {
+    font-size: 0.76rem;
+    gap: 2px 8px;
+    flex-wrap: wrap;
+}
+.fm-rrow .btn {
+    flex: none;
+}
+.fm-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 0;
+}
+.fm-steps > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+}
+.fm-steps > .next {
+    color: var(--ink);
+    font-weight: 800;
+}
+.fm-steps i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    font-style: normal;
+    font-size: 0.74rem;
+    font-weight: 900;
+}
+.fm-steps .on i {
+    border: 0;
+}
+.fm-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(58, 38, 24, 0.05);
+}
+.fm-choice > .ico {
+    width: 32px;
+    height: 32px;
+    flex: none;
+}
+.fm-choice > span {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+.fm-choice small {
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+}
+.fm-choice .btn {
+    flex: none;
+}
+.fm-opt {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+}
+.fm-opt.on {
+    border-color: var(--leaf-d);
+    background: #e6f5d8;
+}
+.fm-opt > .ico.big {
+    width: 36px;
+    height: 36px;
+    flex: none;
+}
+.fm-rrow .vl-main b {
+    flex-wrap: wrap;
+    white-space: normal;
+}
+
+/* 1.265 : le concours avec ses fermières et fermiers ; la vue du domaine ne coupe plus les toits */
+.contest-card .card-sub .league {
+    margin-left: 0;
+}
+.contest-card .tiers {
+    margin-top: 12px;
+    margin-bottom: 44px;
+}
+.ranking li .rk {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-l);
+    color: var(--ink);
+    font-weight: 900;
+}
+.ranking li .rk.r1 {
+    background: #ffd23f;
+    color: #3a2618;
+}
+.ranking li .rk.r2 {
+    background: #dfe3e8;
+    color: #3a2618;
+}
+.ranking li .rk.r3 {
+    background: #e2a672;
+    color: #3a2618;
+}
+.ranking li .avatar.xs {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--ink);
+    background: #fdf1d8;
+}
+.ranking li .rk-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.rk-main strong {
+    font-weight: 800;
+}
+.rk-main small {
+    font-size: 0.72rem;
+    opacity: 0.75;
+}
+.rk-main i {
+    height: 4px;
+    margin-top: 2px;
+    border-radius: 4px;
+    background: var(--leaf);
+}
+.ranking li.me .rk-main i {
+    background: var(--leaf-d);
+}
+.dom-banner {
+    height: auto;
+    aspect-ratio: 3;
+}
+.fm-rrow .fm-pips {
+    margin: 0 6px 0 0;
+    vertical-align: 1px;
+}
+@media (max-width: 370px) {
+    .cg-row {
+        gap: 7px;
+    }
+    .cg-wants {
+        gap: 3px;
+    }
+    .cg-want {
+        gap: 1px;
+        padding: 1px 4px 1px 2px;
+    }
+    .cg-want .ico {
+        width: 17px;
+        height: 17px;
+    }
+}
+.fm-pips i {
+    border-color: var(--ink-soft);
+}
+@media (max-width: 370px) {
+    .fm-rrow {
+        gap: 7px;
+        padding-inline: 6px;
+    }
+    .fm-rrow > .ico.big {
+        width: 28px;
+        height: 28px;
+    }
+    .fm-rrow .btn {
+        padding-inline: 8px;
+        font-size: 0.78rem;
+    }
+}

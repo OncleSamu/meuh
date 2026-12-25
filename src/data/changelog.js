@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.265",
+  "title": "Le camping et la maison de famille",
+  "date": "26 décembre 2026",
+  "items": [
+   "Camping : le terrain est redessiné, avec sa rivière, sa lisière et sa place du feu. Il grandit avec vos emplacements et change avec les saisons.",
+   "Chaque type de campeur a sa tente, et les Chalets des Terroirs, le Brasero et le Comptoir des Terroirs ont enfin leur place sur la carte.",
+   "Sous la carte, chaque campeur tient sur une ligne : ce qu’il cherche, ce que vous avez déjà, et un bouton pour lui vendre.",
+   "Famille : la maison se voit en coupe, avec ses huit pièces qui se meublent et toute la famille dedans. Touchez une pièce pour l’agrandir, ou quelqu’un pour s’en occuper.",
+   "Enfants : le coup de main et le métier tiennent sur une ligne chacun, et les pièces du foyer sont en liste.",
+   "Concours de la semaine : les portraits des fermes voisines et l’écart entre elles."
+  ]
+ },
+ {
   "v": "1.264",
   "title": "Viser un caractère au jardin",
   "date": "25 décembre 2026",
