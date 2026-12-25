@@ -12,51 +12,6 @@
 
 /* Maîtrise visuelle sur carte */
 
-/* Encart Pouvoir Clash sur grande carte */
-
-/* Panneau Maîtrise dans le Zoom 3D */
-.tc2-mast-panel {
-    width: 100%;
-    padding: 7px 9px;
-    border-radius: 11px;
-    background: rgba(255, 249, 232, 0.95);
-    border: 1.5px solid #d4a648;
-    box-sizing: border-box;
-}
-html.dark .tc2-mast-panel {
-    background: #28211b;
-    border-color: #8c6a2a;
-}
-.tc2-mast-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.72rem;
-    margin-bottom: 5px;
-}
-.tc2-mast-head small {
-    font-size: 0.66rem;
-    color: var(--ink-soft);
-}
-.tc2-mast-steps {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-}
-.tc2-mstep {
-    font-size: 0.58rem;
-    font-weight: 800;
-    text-align: center;
-    padding: 3px 2px;
-    border-radius: 6px;
-    background: rgba(58, 38, 24, 0.08);
-    color: var(--ink-soft);
-}
-.tc2-mstep.on {
-    background: linear-gradient(135deg, #ffe37a, #f2b01e);
-    color: #3d2200;
-}
 
 /* ==================== PILIER 2 : CHASE CARDS & OUVERTURE PILE 1-PAR-1 ==================== */
 .tc2-chase-row {

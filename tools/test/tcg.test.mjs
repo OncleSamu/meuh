@@ -249,8 +249,8 @@ test('1.157 : équilibrage MeuhCG — budget 16 étoiles, anti-spam quotidien, D
     T.deck = [vil1.id, hor1.id, pot3[0].id, pot3[1].id, pot3[2].id];
     assert.equal(G.tcgStartDuel('v_theo'), true); // terrain potager (!== horizons)
     T.duel.rounds = [0, 0, 0, 0, 0];
-    // Horizons hors de son terrain gagne +1 Aventure (pas de synergie car 1 seule carte Horizons)
-    assert.equal(G.tcgCardPreviewPower(T.duel, hor1.id), hor1.stats[0] + 1, 'Horizons +1 hors de son terrain');
+    // 1.261 : Horizons annule la synergie adverse, sans bonus à lui (et ici sans synergie : 1 seule carte Horizons)
+    assert.equal(G.tcgCardPreviewPower(T.duel, hor1.id), hor1.stats[0], 'Horizons joue sa valeur');
     // Jouer la carte Village (index 0) -> donne 2 charges d'Entraide
     assert.equal(G.tcgPlayDuelCard(0), true);
     assert.equal(T.duel.pEntraide, 2, 'Entraide donne 2 charges');

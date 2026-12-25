@@ -41,7 +41,7 @@ export function tcgCardMastery(cardId) {
 // Les 8 cartes du Clash : celles du joueur, complétées par une courbe d'énergie équilibrée
 const clashOf = id => tcgCardClashStats(TCG_CARD_BY_ID[id]);
 const CLASH_CURVE = { 1: 3, 2: 3, 3: 1, 4: 1 };
-function fillClashDeck(T, start) {
+export function tcgFillClashDeck(T, start) {
     const chosen = [...start];
     const rest = TCG_CARDS.filter(c => (T.cards[c.id] || 0) > 0 && !chosen.includes(c.id)).sort((a, b) => clashOf(b.id).power - clashOf(a.id).power);
     const count = e => chosen.filter(id => clashOf(id).energy === e).length;
@@ -61,8 +61,8 @@ export function tcgClashDeck() {
     const T = ensureTcg();
     if (!Array.isArray(T.clashDeck)) {
         const start = (T.deck || []).slice(0, TCG_CLASH_DECK_SIZE);
-        if (tcgOwnedCount() < TCG_CLASH_DECK_SIZE) return fillClashDeck(T, start);
-        T.clashDeck = fillClashDeck(T, start);
+        if (tcgOwnedCount() < TCG_CLASH_DECK_SIZE) return tcgFillClashDeck(T, start);
+        T.clashDeck = tcgFillClashDeck(T, start);
     }
     return T.clashDeck;
 }
@@ -84,7 +84,7 @@ export function tcgToggleClashDeck(id) {
 
 export function tcgAutoClashDeck() {
     const T = ensureTcg();
-    T.clashDeck = fillClashDeck(T, []);
+    T.clashDeck = tcgFillClashDeck(T, []);
     sfx('level');
     return true;
 }
@@ -92,7 +92,7 @@ export function tcgAutoClashDeck() {
 function buildPlayerClashDeck(T) {
     const owned = TCG_CARDS.filter(c => (T.cards[c.id] || 0) > 0);
     if (owned.length < 5) return null;
-    const chosen = fillClashDeck(T, tcgClashDeck());
+    const chosen = tcgFillClashDeck(T, tcgClashDeck());
     // moins de 8 cartes différentes : des copies complètent
     for (let i = 0; chosen.length < TCG_CLASH_DECK_SIZE; i++) chosen.push(owned[i % owned.length].id);
     return chosen;
@@ -117,15 +117,27 @@ export function tcgClashStakes(C) {
     };
 }
 
-function buildOppClashDeck(opp) {
-    const chosen = [...(opp.deck || [])].filter(id => TCG_CARD_BY_ID[id]);
-    const maxRar = opp.diff >= 4 ? 5 : opp.diff >= 3 ? 4 : opp.diff >= 2 ? 3 : 2;
-    const pool = shuffle(TCG_CARDS.filter(c => TCG_RARITY_ORDER.indexOf(c.rarity) <= maxRar && !chosen.includes(c.id)));
-    for (const c of pool) {
-        if (chosen.length >= TCG_CLASH_DECK_SIZE) break;
-        chosen.push(c.id);
+// 1.261 : un vrai deck pour chaque adversaire. Ses cartes à lui d'abord, mais jamais plus de cartes chères
+// qu'il ne peut en jouer (Mamie Odette gardait la moitié de sa main), puis des cartes de ses familles.
+const OPP_CURVES = { 1: { 1: 4, 2: 3, 3: 1, 4: 0 }, 2: { 1: 3, 2: 4, 3: 1, 4: 0 }, 3: { 1: 3, 2: 3, 3: 1, 4: 1 }, 4: { 1: 2, 2: 3, 3: 1, 4: 2 } };
+export function tcgOppClashDeck(opp) {
+    const lvl = Math.max(1, Math.min(4, opp.diff || 2));
+    const curve = OPP_CURVES[lvl];
+    const own = shuffle((opp.deck || []).filter(id => TCG_CARD_BY_ID[id]));
+    const fams = new Set([opp.terrain, ...own.map(id => TCG_CARD_BY_ID[id].family)]);
+    const deck = [];
+    for (const e of [1, 2, 3, 4]) {
+        const mine = own.filter(id => clashOf(id).energy === e).slice(0, curve[e]);
+        const rest = TCG_CARDS.filter(c => fams.has(c.family) && clashOf(c.id).energy === e && !own.includes(c.id)).sort((a, b) => clashOf(b.id).power - clashOf(a.id).power);
+        // du plus facile au maître : le bas du panier, tout, la moitié haute, le meilleur tiers
+        const pool = lvl === 1 ? rest.slice(-Math.ceil(rest.length / 2)) : lvl === 2 ? rest : rest.slice(0, Math.max(curve[e], Math.ceil(rest.length / (lvl === 3 ? 2 : 3))));
+        deck.push(...mine, ...shuffle(pool).slice(0, curve[e] - mine.length).map(c => c.id));
     }
-    return chosen.slice(0, TCG_CLASH_DECK_SIZE);
+    for (const c of shuffle(TCG_CARDS)) {
+        if (deck.length >= TCG_CLASH_DECK_SIZE) break;
+        if (clashOf(c.id).energy <= 2 && !deck.includes(c.id)) deck.push(c.id);
+    }
+    return deck;
 }
 
 export function tcgClashCardPower(cardObj, locIdx, side, C) {
@@ -142,12 +154,12 @@ export function tcgClashCardPower(cardObj, locIdx, side, C) {
 
     const ab = tcgCardClashStats(c).ability.id;
     // Pouvoirs Continus
-    if (ab === 'solo' && allies.length === 1) p += 4;
+    if (ab === 'solo' && allies.length === 1) p += 5;
     if (ab === 'swarm') {
         const sameFam = allies.filter(x => x !== cardObj && TCG_CARD_BY_ID[x.id]?.family === c.family).length;
-        p += sameFam * 2;
+        p += sameFam * 3;
     }
-    if (ab === 'finisher' && cardObj.playedTurn === TCG_CLASH_TURNS) p += 4;
+    if (ab === 'finisher' && cardObj.playedTurn === TCG_CLASH_TURNS) p += 5;
     if (ab === 'shield') p += 2;
 
     // Effets continus du terrain (si révélé)
@@ -233,7 +245,7 @@ export function tcgStartClash(oppId, opts = {}) {
         }
         pDeck = shuffle(built);
     }
-    const oDeck = shuffle(buildOppClashDeck(opp));
+    const oDeck = shuffle(tcgOppClashDeck(opp));
 
     const pickedLocs = shuffle(TCG_LOCATIONS)
         .slice(0, 3)
@@ -390,53 +402,62 @@ export function tcgClashRetreat() {
     return true;
 }
 
-function chooseAiPlays(C) {
-    const energyAvail = (TCG_CLASH_ENERGY[C.turn - 1] || 5) + (C.oBonusEnergy || 0);
-    C.oBonusEnergy = 0;
-    let rem = energyAvail;
-    const plays = [];
-    const handCopy = C.oHand.map((id, idx) => ({ id, idx, st: tcgCardClashStats(TCG_CARD_BY_ID[id]) }));
-    // Trier par puissance décroissante pour l'IA difficile, ou aléatoire léger pour facile
-    handCopy.sort((a, b) => (C.oppDiff >= 2 ? b.st.power - a.st.power : Math.random() - 0.5));
-    const usedHandIdx = new Set();
-    const slotAdds = [0, 0, 0];
+// Copie de la partie pour essayer un coup sans y toucher
+const cards2 = list => list.map(x => ({ ...x }));
+const trial = C => ({ ...C, playedIds: [], locs: C.locs.map(l => ({ ...l, pCards: cards2(l.pCards), oCards: cards2(l.oCards) })) });
 
-    const boardNow = tcgClashEvalBoard(C);
-    for (const entry of handCopy) {
-        if (entry.st.energy > rem) continue;
-        // Choisir le meilleur terrain ouvert pour cette carte
-        const card = TCG_CARD_BY_ID[entry.id];
-        let bestLoc = -1;
-        let bestScore = -999;
-        for (let li = 0; li < 3; li++) {
-            const loc = C.locs[li];
-            const locDef = TCG_LOCATION_BY_ID[loc.id];
-            if (loc.revealed && locDef && locDef.kind === 'lockLast' && C.turn >= C.maxTurns) continue;
-            if (loc.oCards.length + slotAdds[li] >= TCG_CLASH_MAX_SLOTS) continue;
-            let sc = Math.random() * 2;
-            if (loc.revealed && locDef) {
-                if (locDef.fam === card.family) sc += 5;
-                if (locDef.kind === 'invert') sc -= entry.st.power * 0.9;
-                if (locDef.kind === 'haunted' && entry.st.ability.id !== 'shield') sc -= 3;
-                if (locDef.kind === 'doubleFirst' && loc.oCards.length + slotAdds[li] === 0) sc += entry.st.power;
-                if (locDef.kind === 'soloLoc' && loc.oCards.length + slotAdds[li] > 0) sc -= 4;
-            }
-            // Priorité aux terrains contestés
-            const diff = boardNow.oTotals[li] - boardNow.pTotals[li];
-            if (diff <= 2 && diff >= -6) sc += 3;
-            if (sc > bestScore) {
-                bestScore = sc;
-                bestLoc = li;
+// Les chances de l'adversaire de tenir deux terrains, vu le plateau : un même écart pèse plus lourd en fin de partie
+const AI_SPREAD = [0, 9, 7, 5.5, 1.2];
+function aiChances(C) {
+    const b = tcgClashEvalBoard(C);
+    const [x, y, z] = b.oTotals.map((mine, i) => {
+        const his = b.pTotals[i];
+        const loc = C.locs[i];
+        const invert = loc.revealed && TCG_LOCATION_BY_ID[loc.id]?.kind === 'invert';
+        if (invert && !mine) return 0.15;
+        if (invert && !his) return 0.7;
+        return 1 / (1 + Math.exp(((invert ? mine - his : his - mine) * 1.6) / AI_SPREAD[C.turn]));
+    });
+    return x * y + x * z + y * z - 2 * x * y * z + 0.002 * (b.oSum - b.pSum) + 0.03 * (C.oBonusEnergy || 0);
+}
+
+// 1.261 : l'adversaire essaie ses cartes une par une et garde le meilleur coup. Il ne voit pas ce que vous préparez.
+// L'étourderie baisse avec la difficulté : un débutant pose souvent à côté, un maître presque jamais.
+const AI_SLIPS = { 1: 0.5, 2: 0.4, 3: 0.2, 4: 0.06 };
+export function tcgClashAiPlays(C) {
+    let rem = (TCG_CLASH_ENERGY[C.turn - 1] || 5) + (C.oBonusEnergy || 0);
+    C.oBonusEnergy = 0;
+    const slip = AI_SLIPS[C.oppDiff] ?? 0.25;
+    const plays = [];
+    const T = ensureTcg();
+    const hand = C.oHand.map((id, idx) => ({ id, idx, energy: clashOf(id).energy }));
+    const odds = list => {
+        const sim = trial(C);
+        tcgClashResolve(sim, T, [], list, []);
+        return aiChances(sim);
+    };
+    let now = odds(plays);
+    for (;;) {
+        let best = null;
+        for (const h of hand) {
+            if (h.energy > rem || plays.some(p => p.idx === h.idx)) continue;
+            for (let li = 0; li < 3; li++) {
+                const loc = C.locs[li];
+                const closed = loc.revealed && TCG_LOCATION_BY_ID[loc.id]?.kind === 'lockLast' && C.turn >= TCG_CLASH_TURNS;
+                if (closed || loc.oCards.length + plays.filter(p => p.locIdx === li).length >= TCG_CLASH_MAX_SLOTS) continue;
+                const play = { cardId: h.id, locIdx: li, idx: h.idx };
+                const real = odds([...plays, play]);
+                const score = real + h.energy * 0.004 + (Math.random() - 0.5) * slip;
+                if (!best || score > best.score) best = { play, real, score, energy: h.energy };
             }
         }
-        if (bestLoc >= 0) {
-            plays.push({ cardId: entry.id, locIdx: bestLoc });
-            slotAdds[bestLoc]++;
-            rem -= entry.st.energy;
-            usedHandIdx.add(entry.idx);
-        }
+        // une carte qui dessert son camp reste en main
+        if (!best || best.real < now - (C.turn >= TCG_CLASH_TURNS ? 0.001 : 0.08) - slip / 4) break;
+        plays.push(best.play);
+        rem -= best.energy;
+        now = best.real;
     }
-    C.oHand = C.oHand.filter((_, idx) => !usedHandIdx.has(idx));
+    C.oHand = C.oHand.filter((_, i) => !plays.some(p => p.idx === i));
     return plays;
 }
 
@@ -489,13 +510,14 @@ function resolvePlayedCard(C, T, side, play, sidePlayedCount, log) {
         const oppHasShield = oppCards.some(x => tcgCardClashStats(TCG_CARD_BY_ID[x.id]).ability.id === 'shield');
         if (oppCards.length && !oppHasShield) {
             const target = [...oppCards].sort((a, b) => b.base + b.bonus - (a.base + a.bonus))[0];
-            const dmg = 2 * mult;
+            const dmg = 3 * mult;
             target.malus = (target.malus || 0) + dmg;
             combos++;
             log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `−${dmg}`, kind: 'hit' });
         }
     } else if (ab.id === 'energy') {
         const gain = 1 * mult;
+        cardObj.bonus += gain;
         if (side === 'p') C.pBonusEnergy = (C.pBonusEnergy || 0) + gain;
         else C.oBonusEnergy = (C.oBonusEnergy || 0) + gain;
         combos++;
@@ -535,7 +557,7 @@ function resolvePlayedCard(C, T, side, play, sidePlayedCount, log) {
     return combos;
 }
 
-function resolvePlays(C, T, pPlays, oPlays, log) {
+export function tcgClashResolve(C, T, pPlays, oPlays, log) {
     let combos = 0;
     // Résoudre terrain par terrain (0 -> 1 -> 2)
     for (let li = 0; li < 3; li++) {
@@ -564,7 +586,7 @@ function resolvePlays(C, T, pPlays, oPlays, log) {
 // 1.249 : le plateau qu'on aurait avec les cartes posées ce tour (et celle qu'on tient), sans compter ce que l'adversaire jouera
 export function tcgClashPreview(C, extra = null) {
     const sim = JSON.parse(JSON.stringify(C));
-    resolvePlays(sim, ensureTcg(), extra ? [...sim.staged, extra] : sim.staged, [], []);
+    tcgClashResolve(sim, ensureTcg(), extra ? [...sim.staged, extra] : sim.staged, [], []);
     return tcgClashEvalBoard(sim);
 }
 
@@ -575,10 +597,10 @@ export function tcgClashEndTurn() {
 
     const pPlays = [...C.staged];
     C.staged = [];
-    const oPlays = chooseAiPlays(C);
+    const oPlays = tcgClashAiPlays(C);
 
     const log = [];
-    const combos = resolvePlays(C, T, pPlays, oPlays, log);
+    const combos = tcgClashResolve(C, T, pPlays, oPlays, log);
 
     C.lastLog = log.slice(-6);
     C.comboCount = combos;
@@ -732,7 +754,7 @@ export function tcgArenaFreeReady() {
     return day > (T.arenaFreeDay || 0);
 }
 
-function makeDraftChoices(pickIdx, alreadyPicked) {
+export function tcgDraftChoices(pickIdx, alreadyPicked) {
     // Courbe de draft super fun : 1-2 C/U, 3-5 R/F, 6-7 F/L, 8 L/S !
     const rarSets = [
         ['C', 'U'],
@@ -825,7 +847,7 @@ export function tcgArenaStart() {
     T.arena = {
         phase: 'draft',
         deck: [],
-        choices: makeDraftChoices(0, []),
+        choices: tcgDraftChoices(0, []),
         wins: 0,
         losses: 0,
         oppIds,
@@ -846,7 +868,7 @@ export function tcgArenaPick(choiceIdx) {
         sfx('tcgRare');
         toast('Deck d’Arène prêt (8 cartes) ! Lancez votre 1er match !', ['ui', 'tcgArena']);
     } else {
-        A.choices = makeDraftChoices(A.deck.length, A.deck);
+        A.choices = tcgDraftChoices(A.deck.length, A.deck);
         sfx('pop');
     }
     return true;

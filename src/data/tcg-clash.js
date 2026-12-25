@@ -182,24 +182,24 @@ export const TCG_ABILITIES = {
         id: 'sabotage',
         name: 'Sabotage',
         kind: 'Révélation',
-        short: '−2 ennemi ici',
-        desc: 'Révélation : retire −2 à la carte adverse la plus forte sur ce terrain.',
+        short: '−3 ennemi ici',
+        desc: 'Révélation : retire 3 à la carte adverse la plus forte sur ce terrain.',
         col: '#c93b4b',
     },
     solo: {
         id: 'solo',
         name: 'Solitaire',
         kind: 'Continu',
-        short: '+4 si seule',
-        desc: 'Continu : +4 si c’est votre seule carte sur ce terrain.',
+        short: '+5 si seule',
+        desc: 'Continu : +5 si c’est votre seule carte sur ce terrain.',
         col: '#3b73c9',
     },
     swarm: {
         id: 'swarm',
         name: 'Troupeau',
         kind: 'Continu',
-        short: '+2 / même fam.',
-        desc: 'Continu : +2 par autre carte de sa famille sur ce terrain.',
+        short: '+3 / même fam.',
+        desc: 'Continu : +3 par autre carte de sa famille sur ce terrain.',
         col: '#c47b33',
     },
     adjacent: {
@@ -214,8 +214,8 @@ export const TCG_ABILITIES = {
         id: 'energy',
         name: 'Récolte',
         kind: 'Révélation',
-        short: '+1 Énergie',
-        desc: 'Révélation : +1 Énergie au tour suivant.',
+        short: '+1 Énergie, +1',
+        desc: 'Révélation : +1 Énergie au tour suivant, et la carte gagne +1.',
         col: '#1f9aa8',
     },
     mirror: {
@@ -230,8 +230,8 @@ export const TCG_ABILITIES = {
         id: 'finisher',
         name: 'Apothéose',
         kind: 'Continu',
-        short: '+4 au Tour 4',
-        desc: 'Continu : gagne +4 si jouée au dernier tour (Tour 4).',
+        short: '+5 au Tour 4',
+        desc: 'Continu : gagne +5 si jouée au dernier tour (Tour 4).',
         col: '#b8326a',
     },
     feast: {
@@ -300,11 +300,16 @@ export function tcgCardAbility(card) {
 
 const RARITY_ENERGY = { C: 1, U: 2, R: 2, F: 3, L: 4, S: 4 };
 
+// 1.261 : réglé sur des centaines de milliers de parties simulées (tools/dev/check-tcg.mjs).
+// Une Légendaire coûtait autant qu'une Secrète sans en avoir l'Aura : c'était la pire carte à 4 énergies.
+const CLASH_FLOOR = { 1: 3, 2: 5, 3: 8, 4: 10 };
+const CLASH_LEGEND = 3;
+
 export function tcgCardClashStats(card) {
     if (!card) return { energy: 1, power: 3, ability: TCG_ABILITIES.reveal_buff };
     const energy = RARITY_ENERGY[card.rarity] || 1;
     const avg = Math.round((card.stats[0] + card.stats[1] + card.stats[2]) / 3);
-    const power = Math.max(2, avg);
+    const power = Math.max(CLASH_FLOOR[energy], avg) + (card.rarity === 'L' ? CLASH_LEGEND : 0);
     const ability = tcgCardAbility(card);
     return { energy, power, ability };
 }

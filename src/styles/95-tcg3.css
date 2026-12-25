@@ -615,30 +615,6 @@
     border-radius: 13px;
     border-width: 2.5px;
 }
-.tc2-clash-box,
-.tcg-card.big .tcg-pow-box {
-    display: block;
-    width: auto;
-    margin: 0 7px 5px;
-    padding: 5px 7px;
-    border: 1.5px solid rgba(58, 38, 24, 0.3);
-    border-radius: 8px;
-    background: rgba(58, 38, 24, 0.06);
-    color: inherit;
-    font-size: 0.72rem;
-    font-weight: 700;
-    line-height: 1.25;
-    text-align: left;
-}
-.tc2-clash-box {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-.tc2-clash-box > span {
-    flex: 1;
-    min-width: 0;
-}
 .tcg-card.big .tcg-flavor {
     padding: 1px 10px 3px;
     font-size: 0.72rem;
@@ -647,13 +623,6 @@
     padding: 0 6px 6px;
     font-size: 0.68rem;
 }
-.tcg-card.var-gold .tc2-clash-box,
-.tcg-card.var-gold .tcg-pow-box {
-    border-color: rgba(240, 189, 63, 0.5);
-    background: rgba(240, 189, 63, 0.1);
-    color: #ffeebd;
-}
-
 /* ==================== POCHETTES ==================== */
 .tcg-pouch {
     position: relative;

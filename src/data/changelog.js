@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.261",
+  "title": "MeuhCG remis d’aplomb",
+  "date": "25 décembre 2026",
+  "items": [
+   "MeuhCG : les 29 cartes Secrètes ont chacune leur dessin et leur décor. Elles se reconnaissent aussi dans la main, au deck et sur le plateau.",
+   "Une carte agrandie ne montre plus qu’une chose à la fois : En duel, avec ses pouvoirs et vos decks, ou Éditions.",
+   "Clash : les pouvoirs sont mieux dosés et les Légendaires gagnent en puissance. Les adversaires ont de vrais decks, plus variés, et leur niveau suit enfin leur étiquette, de Facile à Maître.",
+   "Classique : Récolte donne +3, et le pouvoir Horizons annule la synergie adverse sans autre bonus. Les adversaires Facile et Moyen font moins d’erreurs.",
+   "Pour débuter, l’onglet Duels propose d’abord les règles et trois adversaires faciles. Le reste s’affiche après la première partie.",
+   "La Pioche Miracle et les filtres du Classeur se déplient d’un toucher, et les boosters sont visibles tout de suite."
+  ]
+ },
+ {
   "v": "1.260",
   "title": "Une série 11 au MeuhCG",
   "date": "25 décembre 2026",

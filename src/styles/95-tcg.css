@@ -274,12 +274,156 @@
     padding: 16px;
 }
 .tcg-zoom-box {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    max-width: 300px;
+    gap: 14px;
+    max-width: 340px;
     width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 4px 0;
+}
+.tcg-zbtn {
+    position: absolute;
+    top: 4px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 2px solid var(--wood-d);
+    border-radius: 50%;
+    background: var(--paper);
+    cursor: pointer;
+}
+.tcg-zbtn.close {
+    right: 0;
+}
+.tcg-zbtn.fav {
+    left: 0;
+}
+.tcg-zbtn .tcg-ico {
+    width: 20px;
+    height: 20px;
+}
+.tcg-zbtn.fav:not(.on) .tcg-ico {
+    filter: grayscale(1);
+    opacity: 0.55;
+}
+.tcg-zoom-panel {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 11px 11px;
+    border: 2px solid var(--wood);
+    border-radius: 14px;
+    background: var(--card, var(--paper));
+    color: var(--ink);
+}
+.tcg-zoom-body {
+    min-height: 208px;
+    margin-top: 9px;
+}
+.tcg-zoom-body h5 {
+    margin: 0 0 3px;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+}
+.tcg-zrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 9px;
+}
+.tcg-zrow-txt {
+    flex: 1;
+    min-width: 0;
+}
+.tcg-zrow-top {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.86rem;
+}
+.tcg-zrow-top .tc2-energy,
+.tcg-zrow-top .tc2-pwr {
+    min-width: 22px;
+    height: 22px;
+    font-size: 0.78rem;
+}
+.tcg-zcost {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-style: normal;
+    font-weight: 900;
+}
+.tcg-zrow p {
+    margin: 2px 0 0;
+    font-size: 0.76rem;
+    line-height: 1.3;
+    color: var(--ink-soft);
+}
+.tcg-zrow .btn {
+    flex: 0 0 78px;
+}
+.tcg-zmast {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1.5px solid var(--paper-d);
+    font-size: 0.74rem;
+}
+.tcg-zmast .tcg-prog {
+    --pc1: #e5a51e;
+    --pc2: #ffd23f;
+}
+.tcg-zmast small {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+}
+.tcg-zedits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+.tcg-zedit {
+    display: grid;
+    gap: 1px;
+    min-height: 46px;
+    padding: 5px 9px;
+    border: 2px solid var(--wood);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8rem;
+    text-align: left;
+    cursor: pointer;
+}
+.tcg-zedit small {
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+}
+.tcg-zedit.on {
+    border-color: #3e8e41;
+    box-shadow: inset 0 0 0 1px #3e8e41;
+}
+.tcg-zedit.locked {
+    border-style: dashed;
+}
+.tcg-zedit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.tcg-zhint {
+    margin: 9px 0 0;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
 }
 .tcg-tilt-wrap {
     perspective: 720px;
@@ -298,12 +442,6 @@
     font-size: 0.64rem;
     font-weight: 800;
     color: var(--ink-soft);
-}
-.tcg-zoom-meta {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #fff6e5;
-    text-align: center;
 }
 
 /* Forge, Paliers, Deck & Filtres */
@@ -702,17 +840,6 @@
     border-radius: 99px;
     padding: 0 6px;
 }
-.tcg-pow-box {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    font-size: 0.68rem;
-    line-height: 1.25;
-    padding: 4px 6px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(58, 38, 24, 0.14);
-}
 .tcg-tags {
     display: flex;
     flex-wrap: wrap;
@@ -907,46 +1034,6 @@
 
 /* 4. OR GRAVÉ (Ébène & Or 24 carats) */
 
-/* Sélecteur de finition dans le Zoom 3D */
-.tcg-var-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    width: 100%;
-}
-.tcg-var-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 4px 8px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(255, 240, 210, 0.45);
-    background: rgba(38, 25, 15, 0.85);
-    color: #fff6e5;
-    font: inherit;
-    font-size: 0.68rem;
-    font-weight: 800;
-    cursor: pointer;
-}
-.tcg-var-btn.on {
-    border-color: #ffd84d;
-    background: linear-gradient(135deg, #f5b301, #ffd866);
-    color: #362000;
-    box-shadow: 0 0 10px rgba(255, 210, 60, 0.55);
-}
-.tcg-var-btn.locked {
-    opacity: 0.55;
-    border-style: dashed;
-    cursor: not-allowed;
-}
-.tcg-var-btn.locked.can {
-    opacity: 0.96;
-    border-color: #e6a817;
-    background: rgba(88, 56, 12, 0.92);
-    color: #ffe799;
-    cursor: pointer;
-}
 
 @keyframes tcg-float {
     0%,
@@ -1312,30 +1399,6 @@ html.calm .tcg-sparks > i {
 }
 
 /* Troc du jour avec les villageois */
-.tcg-trades-box {
-    margin: 6px 0 8px;
-    padding: 7px 10px;
-    border-radius: 12px;
-    background: var(--paper-d, #f3e8d2);
-    border: 1.5px solid var(--wood-d);
-    font-size: 0.78rem;
-}
-.tcg-trades-box summary {
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-.tcg-trade-badge {
-    margin-left: auto;
-    padding: 1px 7px;
-    border-radius: 99px;
-    background: #2e7d32;
-    color: #fff;
-    font-size: 0.66rem;
-    font-weight: 800;
-}
 .tcg-trades {
     display: flex;
     flex-direction: column;
@@ -1619,29 +1682,20 @@ html.calm .tcg-sparks > i {
 }
 
 /* Pioche Miracle du jour */
-.tcg-wonder-box {
-    margin: 8px 0 12px;
-    padding: 10px;
-    border-radius: 14px;
-    border: 2px solid var(--wood);
-    background: linear-gradient(180deg, #fffdf4, #f7edd6);
-    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.16);
-}
-.tcg-wonder-title {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-bottom: 8px;
-}
-.tcg-wonder-title b {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.88rem;
-}
-.tcg-wonder-title small {
-    font-size: 0.72rem;
+.tcg-wonder-hint {
+    margin: 0 0 8px;
+    font-size: 0.74rem;
     color: var(--ink-soft);
+}
+.tcg-view > .fold-card {
+    margin: 0 0 10px;
+}
+.tcg-view > .fold-card:first-child {
+    margin-top: 10px;
+}
+.tcg-pack-list + .fold-card,
+.tcg-opp-list + .fold-card {
+    margin-top: 12px;
 }
 .tcg-wonder-list {
     display: flex;

@@ -473,7 +473,7 @@ const artJs = buildSync({
 
 // la carte MeuhCG prend les styles du jeu, clairs et sombres : seulement les règles dont toutes les classes servent ici
 const CARD_CLASS =
-    /^(tcg-(card|ico|holo|glare|sparks|top|top-l|top-r|fam|cost|rar|gem|art|art-bg|art-foil|art-spr|foot-glass|name|stats|st|flavor|meta|pow-box)|tc2-(fullart-bg|clash-box|energy|pwr)|rar-[A-Z]|is-(fullart|break)|big|xs|gold|gl|dark)$/;
+    /^(tcg-(card|ico|holo|glare|sparks|top|top-l|top-r|fam|cost|rar|gem|art|art-bg|art-foil|art-spr|foot-glass|name|stats|st|flavor|meta)|tc2-(fullart-bg|energy|pwr)|rar-[A-Z]|is-(fullart|break)|big|xs|gold|gl|dark)$/;
 const cardSelector = sel =>
     /\.t(cg|c2)-/.test(sel) && [...sel.replace(/:not\([^)]*\)/g, '').matchAll(/\.([\w-]+)/g)].every(m => CARD_CLASS.test(m[1]));
 const cardRules = [];

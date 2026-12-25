@@ -1305,10 +1305,6 @@ function evalCard(
             tags.push(`+${herd} Troupeau`);
         }
     }
-    if (c.family === 'horizons' && terrain && terrain !== 'horizons') {
-        total += 1;
-        tags.push('+1 Aventure');
-    }
     if (c.family === 'terroir' && statIdx === 1) {
         total += 1;
         tags.push('+1 Festin');
@@ -1486,6 +1482,9 @@ export function tcgDuelBoost() {
     return true;
 }
 
+// 1.261 : la part des manches où l'adversaire joue sa meilleure carte ; le reste du temps, il joue au hasard
+const DUEL_CARE = { 1: 0.4, 2: 0.9, 3: 1, 4: 1 };
+
 export function tcgPlayDuelCard(handIdx) {
     const T = ensureTcg();
     const D = T.duel;
@@ -1504,7 +1503,7 @@ export function tcgPlayDuelCard(handIdx) {
 
     // Choix IA selon difficulté (tient compte du terrain, météo, Orage Inversé, synergie, duos et pouvoirs)
     let oPick = 0;
-    if (D.oppDiff >= 3 || (D.oppDiff === 2 && Math.random() < 0.6)) {
+    if (Math.random() < DUEL_CARE[D.oppDiff]) {
         let best = inverted ? Infinity : -1;
         D.oHand.forEach((cid, i) => {
             const others = D.oHand.filter((_, j) => j !== i);
@@ -1624,15 +1623,15 @@ export function tcgPlayDuelCard(handIdx) {
         D.pScore += pts;
         if (pts === 2) notes.unshift('Manche double (×2) : +2 points !');
         if (pCard.family === 'potager') {
-            D.pNextBonus = 2;
-            notes.push('Récolte : +2 sur votre prochaine carte !');
+            D.pNextBonus = 3;
+            notes.push('Récolte : +3 sur votre prochaine carte !');
         }
     } else if (outcome === 'lose') {
         D.oScore += pts;
         if (pts === 2) notes.unshift('Manche double (×2) : +2 points adverses !');
         if (oCard.family === 'potager') {
-            D.oNextBonus = 2;
-            notes.push('Récolte adverse : +2 au prochain tour.');
+            D.oNextBonus = 3;
+            notes.push('Récolte adverse : +3 au prochain tour.');
         }
     }
     if (pCard.family === 'village' && D.pHand.length) {
