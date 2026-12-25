@@ -165,7 +165,7 @@ export function goalGo(kind, id) {
     }
     if (kind === 'work') {
         closeAll();
-        return go(G.STAR_WORKS[id].go);
+        return go(G.WORKS[id].go);
     }
     if (kind === 'hive') {
         closeAll();

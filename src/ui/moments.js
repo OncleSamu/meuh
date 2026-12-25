@@ -25,9 +25,12 @@ const burst = (icon, num = '') =>
 
 const BUILD = {
     level: l => {
-        const un = G.unlocksAt(l);
+        // 1.263 : les trois plus utiles seulement ; la liste entière est dans Menu, Niveaux
+        const un = G.topUnlocks(l),
+            more = G.unlocksAt(l).length - un.length;
+        const rest = more > 0 ? `<p class="sub">Et ${more} autre${more > 1 ? 's' : ''} à découvrir dans Menu, Niveaux.</p>` : '';
         return {
-            html: `${burst(['ui', 'star'], l)}<h2>Niveau ${l} !</h2><p>${un.length ? 'Nouveautés débloquées :' : 'Votre ferme grandit. Continuez comme ça !'}</p>${lines(un.map(u => [u.icon, u.name]))}`,
+            html: `${burst(['ui', 'star'], l)}<h2>Niveau ${l} !</h2><p>${un.length ? 'Nouveautés débloquées :' : 'Votre ferme grandit. Continuez comme ça !'}</p>${lines(un.map(u => [u.icon, u.name]))}${rest}`,
             ok: 'Continuer',
             party: true,
         };
@@ -228,9 +231,10 @@ export function setupMoments(onClose) {
     on('levelUp', l => pushMoment('level', l));
     on('celebrate', c => pushMoment('celebrate', c));
     // 1.137 : le premier cœur d'un villageois est un simple message (six fenêtres identiques dans les dix premières minutes, c'était trop)
+    // 1.263 : du deuxième au quatrième aussi ; seul le cinquième, meilleurs amis, garde sa fenêtre
     on('friend', f => {
-        if (f.h > 1) return pushMoment('friend', f);
-        toast(`${VILLAGERS[f.vid].name} vous apprécie : ${G.rewardLines(f.r).map(l => l[1]).join(', ')}`, ['villager', f.vid]);
+        if (f.h >= 5) return pushMoment('friend', f);
+        toast(`${VILLAGERS[f.vid].name} vous apprécie (${f.h} cœur${f.h > 1 ? 's' : ''}) : ${G.rewardLines(f.r).map(l => l[1]).join(', ')}`, ['villager', f.vid]);
         emit('sfx', 'level');
     });
     on('story', s => pushMoment('story', s));

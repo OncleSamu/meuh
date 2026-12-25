@@ -75,6 +75,18 @@ export const STAR_WORKS = {
     fish: { n: 10, icon: ['ui', 'rod'], go: 'farm/pond', text: 'Pêcher 10 poissons' },
     mined: { n: 20, icon: ['ui', 'pickaxe'], go: 'farm/nature#deep', text: 'Creuser 20 cases à la mine' },
 };
+// 1.263 : les petites tâches qui complètent les trois objectifs du début de partie
+export const EARLY_WORKS = {
+    chopped: { icon: ['item', 'wood'], go: 'farm/nature', text: n => `Abattre ${n} arbres dans la forêt` },
+    pets: { icon: ['ui', 'heart'], go: 'animals/pasture', text: n => (n > 1 ? `Câliner ${n} bêtes (gardez le doigt dessus)` : 'Câliner une bête (gardez le doigt dessus)') },
+};
+export const WORKS = { ...STAR_WORKS, ...EARLY_WORKS };
+export const EARLY_TO = 10; // trois objectifs par niveau jusque-là, deux ensuite
+const EARLY_FILL = {
+    3: [{ kind: 'work', id: 'chopped', n: 3 }],
+    5: [{ kind: 'work', id: 'pets', n: 1 }, { kind: 'orders', n: 5 }],
+    7: [{ kind: 'orders', n: 5 }, { kind: 'work', id: 'pets', n: 2 }],
+};
 const RECIPE_FROM = 40; // des recettes de la deuxième moitié du jeu
 const PICKS = 12; // tirage parmi les moins maîtrisées, pour faire découvrir
 
@@ -134,7 +146,8 @@ export function makeGoals(L, prev) {
     if (L >= MAX_LEVEL) return setBases(starGoals(prev));
     if (L < GOALS_FROM) return [];
     const out = [];
-    const push = g => out.length < 2 && !out.some(x => x.kind === g.kind && x.id === g.id) && out.push(g);
+    const early = L <= EARLY_TO;
+    const push = g => out.length < (early ? 3 : 2) && !out.some(x => x.kind === g.kind && x.id === g.id) && out.push(g);
     // 1.68 : l'hydromel s'ouvre à la brasserie
     if (L === MEAD.lvl && projectDone('brewhall')) push({ kind: 'mead', n: 1 });
     // 1.69 : le rucher d'une contrée déjà ouverte
@@ -163,6 +176,16 @@ export function makeGoals(L, prev) {
         x => x.lvl === L && owns(x.machine) && !x.teacher && !x.fete && !x.holiday && x.machine !== 'counter' && x.machine !== 'emballerie' && ingOk(x),
     );
     if (rec) push({ kind: 'make', id: rec.id, n: 1 });
+    if (early) {
+        // sans bête à câliner (défi « Sans animaux », ou toutes déjà au mieux), la tâche suivante prend la place
+        const ok = g => g.id !== 'pets' || state.animals.filter(a => a.love < 4).length >= g.n;
+        for (const g of EARLY_FILL[L] || []) if (ok(g)) push(g);
+        push({ kind: 'orders', n: 3 });
+        if (L >= NATURE.forest.lvl) push({ kind: 'work', id: 'chopped', n: 3 });
+        // la récolte d'abord : elle paie la machine qui vient après
+        const isCrop = g => g.kind === 'make' && ITEMS[g.id].type === 'crop';
+        out.sort((a, b) => isCrop(b) - isCrop(a));
+    }
     if (!out.length) push({ kind: 'orders', n: 2 });
     return setBases(out);
 }
@@ -220,7 +243,10 @@ export function lvGoalText(g) {
     if (g.kind === 'animal') return `Avoir un animal : ${ANIMALS[g.id].name.toLowerCase()}`;
     if (g.kind === 'tree') return `Planter : ${ITEMS[g.id].seedName.toLowerCase()}`;
     if (g.kind === 'orders') return `Livrer ${g.n} commandes du village${cnt}`;
-    if (g.kind === 'work') return STAR_WORKS[g.id].text + cnt;
+    if (g.kind === 'work') {
+        const t = WORKS[g.id].text;
+        return (typeof t === 'function' ? t(g.n) : t) + cnt;
+    };
     if (g.kind === 'mead') return 'Mettre en bouteille un hydromel à la brasserie';
     if (g.kind === 'hive') return `Poser une ruche : ${APIARY[g.id].name.toLowerCase()}`;
     const d = ITEMS[g.id];
@@ -234,7 +260,7 @@ export const lvGoalIcon = g =>
           : g.kind === 'orders'
             ? ['ui', 'scroll']
             : g.kind === 'work'
-              ? STAR_WORKS[g.id].icon
+              ? WORKS[g.id].icon
               : g.kind === 'mead'
                 ? ['item', 'mead']
                 : g.kind === 'hive'

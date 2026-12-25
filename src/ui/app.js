@@ -586,6 +586,7 @@ export function setupApp() {
     });
     actions({
         go: (el, d) => {
+            if (d.disc) G.seeDiscover(d.disc); // 1.263 : l'activité proposée par la ligne de but est vue
             go(d.path, { ...d }); // une copie : le dataset du bouton transforme tout en texte
             save(false);
             return QUIET;
