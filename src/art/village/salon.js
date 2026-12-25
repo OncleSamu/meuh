@@ -1,6 +1,6 @@
 // 1.76 : le salon du comptoir, vu de l'intérieur. Il s'agrandit avec son niveau (2 à 5 places)
 // et montre les décors posés : plantes, lanternes, tapis, guirlande, enseigne.
-// salonScene(lvl, decor) renvoie un <svg> 320 × 180 ; les cinq décors ont aussi leur icône (ui.decoPlant…).
+// salonScene(lvl, decor, { seats, guests }) renvoie un <svg> 320 × 180, avec les clients assis à leur place ; les cinq décors ont aussi leur icône (ui.decoPlant…).
 import { ui, P, C, E, R, L, F, FC, HL, SHADOW, svg } from '../kit.js';
 
 const WOOD = '#b9774a',
@@ -84,6 +84,13 @@ const table = (x, y) =>
     E(x + 8, y - 8, 7, 5, '#5aa9e6', 0, 1.4) +
     L(`M${x + 15} ${y - 9} L${x + 19} ${y - 13}`, 1.6) +
     C(x + 8, y - 13.5, 1.6, '#5aa9e6', 1.2);
+// un client assis : son portrait (cadre 64 × 64), posé sur le siège, et ses jambes
+const guest = (cx, seatY, portrait) =>
+    R(cx - 8, seatY - 3, 6.5, 14, 2, '#5b6785', 1.6) +
+    R(cx + 1.5, seatY - 3, 6.5, 14, 2, '#5b6785', 1.6) +
+    R(cx - 10, seatY + 9, 9, 4.5, 2, '#6a4326', 1.6) +
+    R(cx + 1, seatY + 9, 9, 4.5, 2, '#6a4326', 1.6) +
+    at(portrait, cx - 20, seatY - 40, 0.625);
 const stool = x =>
     SHADOW(x, 160, 9, 2) +
     E(x, 128, 9, 3, '#e0384a', 0, 1.8) +
@@ -111,17 +118,19 @@ const bar = () =>
         )
         .join('');
 
-// les places : [table x, côté] ; la cinquième est un tabouret au comptoir
-const SEATS = [
-    [160, -1],
-    [160, 1],
-    [260, -1],
-    [260, 1],
-    ['stool', 0],
+// les places : [milieu du siège, hauteur du siège, table (0 : tabouret au comptoir), côté]
+export const SALON_SPOTS = [
+    [119, 155, 160, -1],
+    [187, 155, 160, 1],
+    [219, 155, 260, -1],
+    [287, 155, 260, 1],
+    [82, 126, 0, 0],
+    [40, 126, 0, 0],
 ];
 
-export function salonScene(lvl = 0, decor = {}) {
-    const seats = Math.min(5, 2 + lvl);
+// guests : les portraits des clients, rangés par place (rien : la place est libre)
+export function salonScene(lvl = 0, decor = {}, { seats = Math.min(5, 2 + lvl), guests = [] } = {}) {
+    seats = Math.min(SALON_SPOTS.length, seats);
     const tables = seats >= 3 ? [160, 260] : [160];
     let s =
         // le mur, la boiserie, le parquet
@@ -137,15 +146,17 @@ export function salonScene(lvl = 0, decor = {}) {
         F('M200 64 Q230 48 268 60 L268 74 L200 74Z', '#9bd96f') +
         L('M234 22 L234 78 M196 50 L272 50', 2) +
         R(192, 76, 84, 6, 2, WOOD, 2) +
-        HL(210, 34, 6, 2, -20, 0.6);
+        HL(210, 34, 6, 2, -20, 0.6) +
+        // la nuit tombe derrière la vitre
+        `<g class="sal-night">${F('M198 24 H233 V49 H198Z M235 24 H270 V49 H235Z M198 51 H233 V75 H198Z M235 51 H270 V75 H235Z', '#1d2b52', 0.86)}${FC(254, 36, 5.5, '#fff3c4')}${FC(257, 34, 4.6, '#26345c')}${FC(208, 34, 1.1, '#fff')}${FC(222, 42, 0.9, '#fff')}${FC(243, 44, 0.9, '#fff')}</g>`;
     if (decor.rug) s += at(rug(), 212, 162, 1.25);
     if (decor.sign) s += at(sign(), 56, 30, 1);
     s += bar();
-    tables.forEach(x => (s += table(x, 132)));
-    SEATS.slice(0, seats).forEach(([x, side]) => {
-        if (x === 'stool') s += stool(94);
-        else s += chair(x + side * 34 - (side > 0 ? 0 : 14), 160, side > 0);
+    SALON_SPOTS.slice(0, seats).forEach(([cx, y, tx, side], k) => {
+        s += tx ? chair(tx + side * 34 - (side > 0 ? 0 : 14), 160, side > 0) : stool(cx);
+        if (guests[k]) s += guest(cx, y, guests[k]);
     });
+    tables.forEach(x => (s += table(x, 132)));
     if (decor.plant) s += at(plant(), 306, 134, 0.8) + at(plant(), 128, 70, 0.6);
     if (decor.lamp) s += at(lantern(), 156, 44, 1) + at(lantern('#e8885c'), 296, 40, 0.95) + at(lantern(), 124, 30, 0.8);
     if (decor.garland) s += at(bunting(300), 10, 8, 1);

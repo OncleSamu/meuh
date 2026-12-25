@@ -1,6 +1,20 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.265",
+  "title": "Du monde au salon",
+  "date": "26 décembre 2026",
+  "items": [
+   "Comptoir : les clients s’assoient dans la salle, leur commande au-dessus de la tête. Touchez-en un pour la voir et le servir. La nuit tombe aussi derrière la fenêtre.",
+   "Une boisson manque ? « Infuser » la lance depuis le salon, et « Tout infuser » lance celles de tous les clients. Une fois prête, elle se sert sans passer par les Recettes.",
+   "Dans les Recettes, restez appuyé sur « Infuser » pour remplir la file.",
+   "Les clients ne s’impatientent plus pendant une préparation à la main, ni quand vous regardez les Recettes, la Table ou le Bâtiment.",
+   "À la main, le client attend de l’autre côté du comptoir, et le résultat dit ce qu’il va payer.",
+   "« Tout servir » laisse les boissons et les douceurs verrouillées ou gardées pour une commande.",
+   "Bâtiment : une page presque deux fois plus courte. « Les goûts de chacun » dit si un habitant préfère un thé, un café, ou une tisane ou un lait."
+  ]
+ },
+ {
   "v": "1.264",
   "title": "Viser un caractère au jardin",
   "date": "25 décembre 2026",

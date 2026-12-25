@@ -6,16 +6,19 @@ import { ITEMS } from '../../data/items.js';
 import { MACHINES, RECIPES } from '../../data/machines.js';
 import { toast } from '../../core/bus.js';
 import { VILLAGERS } from '../../data/village.js';
-import { AUTO_BREW, DECORS, DECOR_COST, DECOR_PATIENCE, DECOR_FX, SALON, FAVORITE, CARTE, SALON_DAILY_TIERS, FAV_MILESTONES, TREAT_MULT } from '../../data/counter.js';
-import { salonScene } from '../../art/village/salon.js';
+import { AUTO_BREW, DECORS, DECOR_COST, DECOR_PATIENCE, DECOR_FX, SALON, FAVORITE, CARTE, SALON_DAILY_TIERS, FAV_MILESTONES, CLIENT_LINES } from '../../data/counter.js';
+import { salonScene, SALON_SPOTS } from '../../art/village/salon.js';
+import { sprite } from '../../art/index.js';
+import { setView } from '../../core/view.js';
+import { longPress } from '../longpress.js';
 import { epicerieSvg } from '../../art/epicerie.js';
 import { patisserieSvg } from '../../art/patisserie.js';
 import * as G from '../../systems/index.js';
-import { blocks, actions, esc } from '../dom.js';
+import { blocks, actions, esc, byId } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
 import { btn, bar, hint, segmented, section, hearts, costRow, timer } from '../kit.js';
-import { defineView, defineLive, ui } from '../app.js';
+import { defineView, defineLive, refresh, ui } from '../app.js';
 import { openBrew } from '../brew.js';
 import { openSheet, closeSheet, defineSheet } from '../sheets.js';
 import { page, searchBox, queryOf, matchQ } from '../pager.js';
@@ -60,12 +63,22 @@ const stockQ = id => {
 // ---------------- le salon ----------------
 // 1.208 : chaque façon de servir porte son prix
 const serveLbl = (label, price) => `<span class="cs-lbl">${label}<b>${fmt(price)}${COIN()}</b></span>`;
+const CATEGORY = { tea: 'un thé', coffee: 'un café', other: 'une tisane ou un lait' };
+// la phrase du client : toujours la même tant qu'il est assis
+function clientLine(s, fav) {
+    const kind = s.left / G.patienceMax() < 0.25 ? 'late' : fav ? 'fav' : s.treat ? 'treat' : 'plain';
+    const list = CLIENT_LINES[kind];
+    const seed = [...(s.vid + s.drink)].reduce((a, c) => a + c.charCodeAt(0), 0);
+    return list[seed % list.length];
+}
 function seatCard(s, i) {
     const v = VILLAGERS[s.drink && s.vid];
-    const have = state.inventory[s.drink] || 0;
-    const ok = G.counterCanBrew(s.drink);
+    const have = G.counterDrinkHave(s.drink);
+    const cook = G.canCook(s.drink);
+    const rest = G.counterCooldown();
+    const eta = have ? null : G.autoBrewEta(s.drink);
+    const full = G.ensureCounter().queue.length >= G.autoBrewSlots();
     const fav = G.counterFavorite(s.vid) === s.drink;
-    const sp = G.counterSpice();
     const thBoost = G.themeBoostsDrink(s.drink);
     const treatHave = G.seatTreatHave(s);
     const sq = have ? stockQ(s.drink) : 0;
@@ -75,26 +88,59 @@ function seatCard(s, i) {
     const treatRow = s.treat
         ? `<div class="cs-treat">${s.treat === 'confiserie' ? ico(['ui', 'confiserie']) : ico(['item', s.treat])}<span><b>Pause gourmande</b> : ${
               s.treat === 'confiserie' ? 'une boîte de Confiserie' : ITEMS[s.treat].name
-          } ${treatHave ? `<em class="ok">en stock · ×${String(TREAT_MULT).replace('.', ',')}</em>` : '<em class="short">optionnel</em>'}</span></div>`
+          } ${treatHave ? `<em class="ok">en stock</em>` : '<em>si vous en avez</em>'}</span></div>`
         : '';
-    const canCookNow = G.canCook(s.drink);
-    const showHandBtn = ok || have || canCookNow;
+    // sans stock : la boisson s'infuse d'ici, et le bouton montre l'attente
+    const brewBtn = have
+        ? ''
+        : eta !== null
+          ? btn(`<span class="cs-lbl">En infusion<b>${timer(now() + eta * 1000)}</b></span>`, { act: 'autoBrew', data: { id: s.drink }, size: 'sm', disabled: true })
+          : cook
+            ? btn(`<span class="cs-lbl">Infuser<b>${full ? 'file pleine' : formatDuration(G.autoBrewTime(s.drink))}</b></span>`, { act: 'autoBrew', data: { id: s.drink }, kind: 'green', size: 'sm', disabled: full })
+            : '';
     return `<div class="cseat${s.treat ? ' gourmand' : ''}">
         <div class="avatar sm">${art('villager', s.vid)}</div>
         <div class="card-main">
-            <div class="cs-name"><b>${v.name}</b>${hearts(G.heartsOf(s.vid))}${fav ? `<span class="cs-fav" title="Sa boisson préférée">${ico(['ui', 'heart'])}</span>` : ''}${thBoost ? '<span class="chip ok">Thème</span>' : ''}</div>
+            <div class="cs-name"><b>${v.name}</b>${hearts(G.heartsOf(s.vid))}</div>
+            <div class="cs-say">« ${clientLine(s, fav)} »</div>
             <div class="cs-order">${ico(['item', s.drink])}<span>${ITEMS[s.drink].name}</span>${have ? `<small>×${have}${sq ? ` ${qStar(sq)}` : ''}</small>` : ''}</div>
+            ${fav || thBoost || G.counterSpice() ? `<div class="cs-tags">${fav ? `<span class="chip">${ico(['ui', 'heart'])}Sa préférée</span>` : ''}${thBoost ? '<span class="chip ok">Thème du jour</span>' : ''}${G.counterSpice() ? '<span class="chip">Assaisonné</span>' : ''}</div>` : ''}
             ${treatRow}
             ${bar(0, 'thin cs-pat', `seat:${i}`)}
-            ${sp ? '<small>Assaisonné</small>' : ''}
             <div class="cs-acts">
                 ${have && treatHave ? btn(serveLbl('Formule', priceFormula), { act: 'seatTreat', data: { i }, kind: 'gold', size: 'sm' }) : ''}
                 ${have ? btn(serveLbl('Du stock', priceStock), { act: 'seatStock', data: { i }, kind: treatHave ? '' : 'green', size: 'sm' }) : ''}
-                ${showHandBtn ? btn(serveLbl('À la main', priceHand), { act: 'seatBrew', data: { id: s.drink, vid: s.vid }, kind: have ? '' : 'gold', size: 'sm', disabled: !ok }) : ''}
+                ${brewBtn}
+                ${cook ? btn(rest ? `<span class="cs-lbl">À la main<b>${timer(now() + rest)}</b></span>` : serveLbl('À la main', priceHand), { act: 'seatBrew', data: { id: s.drink, vid: s.vid }, kind: have ? '' : 'gold', size: 'sm', disabled: !!rest }) : ''}
                 ${btn('', { act: 'seatAway', data: { i }, size: 'sm', icon: ['ui', 'cross'], kind: 'ghost', title: 'Renvoyer' })}
             </div>
-            ${ok || have ? '' : canCookNow ? '<small class="cs-rest">Le comptoir se repose…</small>' : `<button class="cs-miss" data-act="needs" data-id="${s.drink}"><span><b>Manque :</b> ${G.missingFor(s.drink).join(', ')}</span><em>Voir ›</em></button>`}
+            ${have || cook || eta !== null ? '' : `<button class="cs-miss" data-act="needs" data-id="${s.drink}"><span><b>Manque :</b> ${G.missingFor(s.drink).join(', ')}</span><em>Voir ›</em></button>`}
         </div></div>`;
+}
+// 1.265 : la salle, avec les clients assis ; on en touche un pour voir sa commande
+const portrait = vid => sprite('villager', vid).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+function pickedSeat(seats) {
+    if (!seats.length) return -1;
+    const k = seats.findIndex(s => s.vid === ui.sel.salonSeat);
+    if (k >= 0) return k;
+    // le suivant : d'abord un client qu'on peut servir tout de suite
+    const n = Math.max(0, seats.findIndex(s => G.counterDrinkHave(s.drink) > 0));
+    ui.sel.salonSeat = seats[n].vid;
+    return n;
+}
+function roomHtml(seats, picked) {
+    const C = G.ensureCounter();
+    const guests = [];
+    seats.forEach(s => (guests[s.pos] = portrait(s.vid)));
+    const hits = seats
+        .map((s, i) => {
+            const [cx, y] = SALON_SPOTS[s.pos] || SALON_SPOTS[0];
+            const ready = G.counterDrinkHave(s.drink) > 0;
+            const brewing = !ready && G.autoBrewEta(s.drink) !== null;
+            return `<button class="sal-hit${i === picked ? ' on' : ''}" data-act="salonSeat" data-i="${i}" data-v="${s.vid}" aria-pressed="${i === picked}" aria-label="${VILLAGERS[s.vid].name} : ${ITEMS[s.drink].name}" style="left:${((cx - 17) / 3.2).toFixed(2)}%;top:${((y - 70) / 1.8).toFixed(2)}%"><span class="sal-bub${ready ? ' ready' : brewing ? ' brew' : ''}">${ico(['item', s.drink])}${ready ? `<em>${ico(['ui', 'check'])}</em>` : brewing ? `<em>${ico(['ui', 'clock'])}</em>` : ''}</span>${bar(0, 'thin sal-pat', `seat:${i}`)}</button>`;
+        })
+        .join('');
+    return `<div class="salon-art sal-room">${salonScene(C.lvl, C.decor, { seats: G.salonDef().seats, guests })}${hits}</div>`;
 }
 // 1.118 : la carte du salon · 1.191 : 4 à 6 boissons + bouton Infuser la carte
 const fansOf = id => Object.keys(FAVORITE).filter(v => FAVORITE[v] === id && (G.ensureCounter().favs || {})[v]);
@@ -179,7 +225,7 @@ function dailyTiersHtml() {
                 : btn(ready ? 'Réclamer' : `${pts}/${t.pts}`, { act: 'claimSalonDaily', data: { idx }, kind: ready ? 'gold' : '', size: 'sm', disabled: !ready })
         }</div>`;
     }).join('');
-    return `<div class="sl-daily"><div class="sl-daily-head"><b>Service du jour · ${pts}/${maxPts} pts</b><small>1 pt / client · 2 pts en Pause gourmande</small></div>${bar(Math.min(1, pts / maxPts), 'thin good')}<div class="sl-tiers">${tiers}</div></div>`;
+    return `<div class="sl-daily"><div class="sl-daily-head"><b>${pts} / ${maxPts} pts</b><small>1 pt par client, 2 avec une Pause gourmande</small></div>${bar(Math.min(1, pts / maxPts), 'thin good')}<small class="sl-tips">Pourboires du jour : ${G.ensureCounter().tips} / ${G.salonTipMax()}</small><div class="sl-tiers">${tiers}</div></div>`;
 }
 function patVitrineHtml() {
     if (!G.patisserieOpen()) return '';
@@ -190,30 +236,38 @@ function patVitrineHtml() {
         : '';
     return `<div class="card carte-card"><div class="cut-row"><div class="card-head" style="margin:0">${ico(['ui', 'patisserie'], 'ico big')}<div class="card-main"><div class="card-title">Vitrine Haute Pâtisserie${pct ? ` <span class="chip ok">+${pct} %</span>` : ''}</div><div class="card-sub">${shown.length ? `${shown.length}/3 créations exposées · booste toutes les Pauses gourmandes du Salon` : 'Exposez jusqu’à 3 gâteaux depuis Atelier › Créations › Pâtisserie pour doper les Pauses gourmandes.'}</div></div></div>${btn('Gérer', { act: 'go', data: { path: 'machines/patisserie#vitrine' }, size: 'sm', kind: shown.length ? '' : 'gold' })}</div>${thumbs}</div>`;
 }
-function salonHtml() {
+function salonBlocks() {
     const C = G.ensureCounter(),
-        d = G.salonDef(),
         th = G.salonTheme(),
+        seats = G.counterSeats(),
+        picked = pickedSeat(seats),
         servable = G.counterServableCount(),
-        outN = G.autoBrewOutCount();
-    const seats = C.seats;
-    const rows = seats.map(seatCard);
-    for (let k = seats.length; k < d.seats; k++) rows.push('<div class="cseat empty"><span>Place libre. Un client arrive bientôt.</span></div>');
-    const quickBar =
-        servable > 0 || outN > 0
-            ? `<div class="actions sl-quick">${servable > 0 ? btn(`Tout servir (${servable})`, { act: 'serveAll', kind: 'gold', size: 'sm', icon: ['ui', 'coin'] }) : ''}${outN > 0 ? btn(`Récupérer infuseur (${outN})`, { act: 'autoBrewCollect', kind: 'green', size: 'sm', icon: ['ui', 'basket'] }) : ''}</div>`
-            : '';
-    return `<div class="card"><div class="card-main">
-        <div class="card-title">Salon · ${d.seats} places <small>standing ×${G.salonStandingMult().toFixed(2).replace('.', ',')}</small></div>
-        <div class="card-sub">Clients servis : ${C.served}/${G.salonDailyMax()} · pourboires ${C.tips}/${G.salonTipMax()}</div>
-        <div class="sl-theme">${ico(['ui', 'sparkle'])}<span><b>Thème du jour : ${th.name}</b> · ${th.txt}</span></div>
-        ${quickBar}</div></div>
-        ${rows.join('')}
-        ${foldCard('slDaily', ['ui', 'trophy'], 'Service du jour', `${G.salonServicePts()} / ${SALON_DAILY_TIERS[SALON_DAILY_TIERS.length - 1].pts} pts`, dailyTiersHtml(), G.salonDailyClaimableCount() > 0)}
-        ${foldWrap('slCarte', ['item', 'coffee'], 'La carte du salon', `${G.counterCarte().length} / ${G.carteMax()} boissons`, carteHtml())}
-        ${foldWrap('slSpice', ['ui', 'epicerie'], 'Assaisonnement', G.counterSpice() ? `${G.counterSpice().left} service${G.counterSpice().left > 1 ? 's' : ''}` : 'Aucun pot posé', spiceHtml()) || ''}
-        ${foldWrap('slVitrine', ['ui', 'patisserie'], 'Vitrine de pâtisserie', `${G.salonPatShowcase().filter(Boolean).length} / 3 gâteaux`, patVitrineHtml()) || ''}
-        ${hint('Servez vite du stock (ou avec le Percolateur auto dans Recettes), ou préparez « À la main » dans le mini-jeu pour ×1,75 paiement et ×2 pourboires !')}`;
+        toBrew = G.counterToInfuse().length,
+        outN = G.autoBrewOutCount(),
+        left = G.dailyLeft();
+    const quick = [
+        servable > 1 ? btn(`Tout servir (${servable})`, { act: 'serveAll', kind: 'gold', size: 'sm', icon: ['ui', 'coin'] }) : '',
+        toBrew > 1 ? btn(`Tout infuser (${toBrew})`, { act: 'infuseWanted', kind: 'green', size: 'sm', icon: ['ui', 'loop'] }) : '',
+        outN > 0 && !(servable > 1 && toBrew > 1) ? btn(`Récupérer (${outN})`, { act: 'autoBrewCollect', kind: 'green', size: 'sm', icon: ['ui', 'basket'] }) : '',
+    ].join('');
+    const nobody =
+        left > 0
+            ? 'La salle est vide. Un client arrive bientôt.'
+            : 'Le salon a fait le plein pour aujourd’hui. Les clients reviennent demain.';
+    const max = SALON_DAILY_TIERS[SALON_DAILY_TIERS.length - 1].pts;
+    return [
+        ['room', roomHtml(seats, picked)],
+        [
+            'day',
+            `<div class="card sal-day"><div class="card-main"><div class="sal-day-row">${ico(['ui', 'sparkle'])}<div><b>${th.name}</b><small>${th.txt}</small></div><span class="chip">${C.served} / ${G.salonDailyMax()} clients</span></div>${quick ? `<div class="actions sl-quick">${quick}</div>` : ''}</div></div>`,
+        ],
+        ['seat', picked >= 0 ? seatCard(seats[picked], picked) : `<div class="cseat empty"><span>${nobody}</span></div>`],
+        ['daily', foldCard('slDaily', ['ui', 'trophy'], 'Service du jour', `${G.salonServicePts()} / ${max} pts`, dailyTiersHtml(), G.salonDailyClaimableCount() > 0)],
+        ['carte', foldWrap('slCarte', ['item', 'coffee'], 'La carte du salon', `${G.counterCarte().length} / ${G.carteMax()} boissons`, carteHtml())],
+        ['spice', foldWrap('slSpice', ['ui', 'epicerie'], 'Assaisonnement', G.counterSpice() ? `${G.counterSpice().left} service${G.counterSpice().left > 1 ? 's' : ''}` : 'Aucun pot posé', spiceHtml())],
+        ['vitrine', foldWrap('slVitrine', ['ui', 'patisserie'], 'Vitrine de pâtisserie', `${G.salonPatShowcase().filter(Boolean).length} / 3 gâteaux`, patVitrineHtml())],
+        ['hint', hint('Touchez un client pour voir sa commande. Une boisson préparée à la main se paie ×1,75, avec un pourboire doublé.')],
+    ];
 }
 
 // ---------------- l'atelier (Percolateur auto + Recettes au doigt) ----------------
@@ -259,7 +313,7 @@ function atelierBlocks() {
         .filter(r => (kind === 'all' ? true : kind === 'ready' ? ready(r) : G.drinkCategory(r.id) === kind))
         .filter(r => matchQ(q, ITEMS[r.id].name, ...Object.keys(r.ing).map(k => (ITEMS[k] ? ITEMS[k].name : k))))
         .sort((a, b) => !!waiting[b.id] - !!waiting[a.id] || (G.themeBoostsDrink(b.id) ? 1 : 0) - (G.themeBoostsDrink(a.id) ? 1 : 0) || G.recipeUnlocked(b.id) - G.recipeUnlocked(a.id) || ready(b) - ready(a) || a.lvl - b.lvl);
-    const pg = page('counterR:' + kind, list, 15);
+    const pg = page('counterR:' + kind, list, 12, { foot: true });
     const rows = pg.items
         .map(r => {
             const open = G.recipeUnlocked(r.id),
@@ -303,7 +357,7 @@ function atelierBlocks() {
         [
             'hint',
             hint(
-                '« Infuser » prépare automatiquement en file (sans mini-jeu). « À la main » lance le mini-jeu barista pour garantir une belle qualité et un bonus ×1,75 au salon.',
+                '« Infuser » prépare automatiquement en file (sans mini-jeu). « À la main » lance le mini-jeu : une belle qualité, et ×1,75 au salon. Restez appuyé sur « Infuser » pour remplir la file.',
             ),
         ],
     ];
@@ -318,15 +372,13 @@ function batHtml() {
     const up = n
         ? `<div class="salon-up">${costRow(G.costParts(n.cost))}${btn(`Agrandir : ${n.seats} places`, { act: 'upSalon', kind: 'green', size: 'sm', disabled: !G.salonCanUp() })}</div>`
         : '';
-    const levels = SALON.map(
-        (l, k) =>
-            `<div class="hlvl${k <= C.lvl ? ' on' : ''}"><b>${k + 1}</b><span>${l.seats} places · ${AUTO_BREW_SLOTS(k)} infuseurs${k >= 2 ? ' · carte à 6' : ''}</span>${k <= C.lvl ? ico(['ui', 'check']) : ''}</div>`,
-    ).join('');
+    const lvLine = (k, tag) =>
+        `<div class="hlvl${k <= C.lvl ? ' on' : ''}"><b>${k + 1}</b><span>${tag}${SALON[k].seats} places · ${AUTO_BREW_SLOTS(k)} infuseurs${k >= 2 ? ' · carte à 6' : ''}</span>${k <= C.lvl ? ico(['ui', 'check']) : ''}</div>`;
+    const levels = lvLine(C.lvl, '') + (n ? lvLine(C.lvl + 1, 'Ensuite : ') : '');
     const decors = Object.entries(DECORS)
         .map(([k, name]) => {
             const own = !!C.decor[k];
-            const fxTxt = DECOR_FX[k] ? `${DECOR_FX[k].label} · +${Math.round(DECOR_PATIENCE * 100)} % patience` : `+${Math.round(DECOR_PATIENCE * 100)} % de patience`;
-            return `<div class="deco-card${own ? ' own' : ''}"><span class="dc-art">${art('ui', DECOR_ICON[k])}</span><b>${name}</b><small>${fxTxt}</small>${
+            return `<div class="deco-card${own ? ' own' : ''}"><span class="dc-art">${art('ui', DECOR_ICON[k])}</span><b>${name}</b><small>${DECOR_FX[k] ? DECOR_FX[k].label : ''}</small>${
                 own
                     ? `<span class="chip ok">${ico(['ui', 'check'])}posé</span>`
                     : btn(`${fmt(DECOR_COST[k])}${COIN()}`, {
@@ -344,24 +396,26 @@ function batHtml() {
         .filter(v => VILLAGERS[v])
         .map(
             v =>
-                `<span class="fav${favs[v] ? ' on' : ''}" title="${VILLAGERS[v].name}${favs[v] ? ` : ${ITEMS[FAVORITE[v]].name}` : ''}"><i>${art('villager', v)}</i>${favs[v] ? `<em>${art('item', FAVORITE[v])}</em>` : '<em class="q">?</em>'}</span>`,
+                `<div class="fav-cell"><span class="fav${favs[v] ? ' on' : ''}"><i>${art('villager', v)}</i>${favs[v] ? `<em>${art('item', FAVORITE[v])}</em>` : '<em class="q">?</em>'}</span><b>${VILLAGERS[v].name.split(' ').pop()}</b><small>${favs[v] ? ITEMS[FAVORITE[v]].name : CATEGORY[G.drinkCategory(FAVORITE[v])]}</small></div>`,
         )
         .join('');
     const nf = G.favDiscoveredCount();
-    const milestones = FAV_MILESTONES.map(m => {
-        const claimed = G.favMilestoneClaimed(m.n);
+    // les paliers à réclamer et le prochain ; les autres sont comptés
+    const open = FAV_MILESTONES.filter(m => !G.favMilestoneClaimed(m.n));
+    const shown = open.filter((m, k) => k === 0 || G.favMilestoneClaimable(m.n) || G.favMilestoneClaimable(open[k - 1].n));
+    const later = open.length - shown.length;
+    const milestones = shown.map(m => {
         const ready = G.favMilestoneClaimable(m.n);
         const rew = `${fmt(m.coins)}${COIN()} · +${m.renom} Renom${m.ruban ? ' · +1 Ruban de Prestige' : ''}`;
-        return `<div class="fm-ms${claimed ? ' done' : ready ? ' ready' : ''}"><div><b>${m.n} préférées · ${m.name}</b><small>${rew}</small></div>${
-            claimed
-                ? '<span class="chip ok">Reçu</span>'
-                : btn(ready ? 'Réclamer' : `${nf}/${m.n}`, { act: 'claimFavMs', data: { n: m.n }, kind: ready ? 'gold' : '', size: 'sm', disabled: !ready })
+        return `<div class="fm-ms${ready ? ' ready' : ''}"><div><b>${m.n} préférées · ${m.name}</b><small>${rew}</small></div>${
+            btn(ready ? 'Réclamer' : `${nf}/${m.n}`, { act: 'claimFavMs', data: { n: m.n }, kind: ready ? 'gold' : '', size: 'sm', disabled: !ready })
         }</div>`;
     }).join('');
-    return `<div class="salon-art">${salonScene(C.lvl, C.decor)}</div>
+    return `<div class="salon-art">${salonScene(C.lvl, C.decor, { seats: G.salonDef().seats })}</div>
         <div class="card salon-lv"><div class="card-title">Salon niveau ${C.lvl + 1} · standing ×${G.salonStandingMult().toFixed(2).replace('.', ',')}</div>
         <div class="hlevels">${levels}</div>${up}</div>
         ${section('Décors & ambiance', `<small>${G.decorCount()} / ${Object.keys(DECORS).length}</small>`)}
+        <div class="card-sub sal-note">Chacun rend aussi les clients ${Math.round(DECOR_PATIENCE * 100)} % plus patients.</div>
         <div class="deco-grid">${decors}</div>
         ${section('Le carnet du salon')}
         <div class="card salon-book"><div class="tiles">${[
@@ -371,15 +425,16 @@ function batHtml() {
         ]
             .map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`)
             .join('')}</div>
-        <div class="card-sub">Boissons préférées découvertes : ${nf} / ${Object.keys(FAVORITE).length}. Servez à chacun sa préférée pour débloquer les paliers :</div>
-        <div class="fm-ms-list">${milestones}</div>
-        <div class="fav-grid">${fav}</div></div>`;
+        <div class="card-sub">Boissons préférées découvertes : ${nf} / ${Object.keys(FAVORITE).length}. ${open.length ? 'Servez à chacun sa préférée pour atteindre le palier suivant.' : 'Tous les paliers sont réclamés.'}</div>
+        ${milestones ? `<div class="fm-ms-list">${milestones}</div>` : ''}${later ? `<div class="card-sub">Encore ${later} palier${later > 1 ? 's' : ''} ensuite.</div>` : ''}</div>
+        ${foldCard('slFavs', ['ui', 'heart'], 'Les goûts de chacun', `${nf} / ${Object.keys(FAVORITE).length} découverts`, `<div class="fav-grid">${fav}</div>`)}`;
 }
 const AUTO_BREW_SLOTS = k => AUTO_BREW.baseSlots + k;
 
 function renderCounter(el) {
     if (!G.counterOwned()) return blocks(el, [['closed', closedCard()]]);
     const t = tab();
+    setView({ salon: t === 'salon' });
     const salonDot = G.counterSeats().length + G.salonDailyClaimableCount();
     const tableDot = G.tableWaiting();
     const recDot = G.autoBrewOutCount();
@@ -398,13 +453,17 @@ function renderCounter(el) {
                 'counterTab',
             ),
         ],
-        ...(t === 'atelier' ? atelierBlocks() : [['body', t === 'salon' ? salonHtml() : t === 'table' ? tableHtml() : batHtml()]]),
+        ...(t === 'atelier' ? atelierBlocks() : t === 'salon' ? salonBlocks() : [['body', t === 'table' ? tableHtml() : batHtml()]]),
     ]);
 }
 defineView('machines/counter', renderCounter);
 
 export function setupCounter() {
     setupTableActions();
+    // 1.265 : rester appuyé sur « Infuser » remplit la file de cette boisson
+    longPress(byId('view-machines') || document.body, '[data-act="autoBrew"]:not([disabled])', el => {
+        if (G.autoBrewFill(el.dataset.id, el)) refresh();
+    });
     actions({
         counterTab: (el, d) => {
             ui.sel.counterTab = d.v;
@@ -423,6 +482,8 @@ export function setupCounter() {
         seatBrew: (el, d) => (G.canCook(d.id) ? openBrew(d.id, d.vid) : openSheet('needs', { id: d.id })),
         seatStock: (el, d) => G.counterServe(+d.i, el, false),
         seatTreat: (el, d) => G.counterServe(+d.i, el, true),
+        salonSeat: (el, d) => (ui.sel.salonSeat = d.v),
+        infuseWanted: el => G.counterInfuseWanted(el),
         serveAll: el => G.counterServeAll(el),
         seatAway: (el, d) => G.counterSendAway(+d.i),
         claimSalonDaily: (el, d) => G.claimSalonDaily(+d.idx, el),

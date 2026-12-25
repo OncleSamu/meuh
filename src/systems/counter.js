@@ -4,7 +4,7 @@ import { state, skill } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
 import { emit, toast, sfx, buzz, burst, float } from '../core/bus.js';
-import { pickRand } from '../core/format.js';
+import { pickRand, fmt } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { VILLAGERS } from '../data/village.js';
@@ -39,7 +39,8 @@ import { addMastery } from './mastery.js';
 import { collect } from './book.js';
 import { eventProgress } from './events.js';
 import { rollRare, barnBlocked } from './barn.js';
-import { sellPrice } from './market.js';
+import { sellPrice, reservedQty } from './market.js';
+import { isLocked } from './stall.js';
 import { mExtraYield } from './buildings.js';
 import { domStepSum } from './estate.js';
 import { talentFx } from './friends.js';
@@ -240,6 +241,23 @@ function autoBrewAdvance(dt) {
     if (!C.queue.length) C.prog = 0;
     return done;
 }
+// 1.265 : dans combien de secondes une boisson en file sera prête (null : elle n'est pas en file)
+export function autoBrewEta(id) {
+    const C = ensureCounter();
+    let t = -(C.prog || 0);
+    for (const job of C.queue) {
+        t += autoBrewTime(job.id);
+        if (job.id === id) return Math.max(0, Math.ceil(t));
+    }
+    return null;
+}
+// remplir la file d'une même boisson (appui long)
+export function autoBrewFill(id, at) {
+    let n = 0;
+    while (ensureCounter().queue.length < autoBrewSlots() && canCook(id) && autoBrewQueue(id, at)) n++;
+    if (n > 1 && view.started) toast(`${ITEMS[id].name} : ${n} en infusion`, ['item', id]);
+    return n;
+}
 export function autoBrewCollect(at) {
     const C = ensureCounter();
     if (!autoBrewOutCount()) return 0;
@@ -338,6 +356,13 @@ function consumeTreat(t) {
     return true;
 }
 
+// 1.265 : chaque client garde sa place dans la salle, même quand un autre s'en va
+const freeSpot = () => {
+    const taken = ensureCounter().seats.map(s => s.pos);
+    let k = 0;
+    while (taken.includes(k)) k++;
+    return k;
+};
 function newClient() {
     const C = ensureCounter();
     const here = C.seats.map(s => s.vid);
@@ -349,7 +374,7 @@ function newClient() {
     const vid = fans.length && Math.random() < CARTE.fans ? fans[Math.floor(Math.random() * fans.length)] : cands[Math.floor(Math.random() * cands.length)];
     const drink = pickDrink(vid);
     if (!drink) return false;
-    const seat = { vid, drink, left: patienceMax() };
+    const seat = { vid, drink, left: patienceMax(), pos: freeSpot() };
     const treat = pickTreat();
     if (treat) seat.treat = treat;
     C.seats.push(seat);
@@ -390,8 +415,13 @@ export function counterTick(dt = 1) {
 }
 // un client déçu ne retire rien : il revient plus tard
 const addFriendshipMiss = () => {};
-const viewOpen = () => view.tab === 'machines' && view.sub === 'counter' && !view.hidden;
-export const counterSeats = () => ensureCounter().seats;
+// 1.265 : ils patientent aussi pendant une préparation à la main, et quand vous êtes aux Recettes, à la Table ou au Bâtiment
+const viewOpen = () => view.tab === 'machines' && view.sub === 'counter' && view.salon !== false && !view.brewing && !view.hidden;
+export function counterSeats() {
+    const seats = ensureCounter().seats;
+    for (const s of seats) if (!(s.pos >= 0)) s.pos = freeSpot();
+    return seats;
+}
 // 1.43 : pourboire ×1,1 par boisson parfaite d'affilée après la première (×1,5 au plus)
 export const streakMult = () => 1 + 0.1 * Math.min(5, Math.max(0, (ensureCounter().streak || 0) - 1));
 export const counterWaiting = () =>
@@ -488,7 +518,10 @@ export function counterQuote(s, { tier = 0, hand = false, withTreat = false } = 
 export function counterServe(seat, at, withTreat = false) {
     const C = ensureCounter(),
         s = C.seats[seat];
-    if (!s || !(state.inventory[s.drink] > 0)) return false;
+    if (!s) return false;
+    // 1.265 : la boisson attend au percolateur : on la récupère, puis on la sert
+    if (!(state.inventory[s.drink] > 0) && C.out[s.drink] > 0) autoBrewCollect(at);
+    if (!(state.inventory[s.drink] > 0)) return false;
     const q = qual(s.drink);
     let tier = 0;
     for (const [r, f] of [
@@ -507,17 +540,45 @@ export function counterServe(seat, at, withTreat = false) {
     return true;
 }
 
-export const counterServableCount = () => ensureCounter().seats.filter(s => (state.inventory[s.drink] || 0) > 0).length;
+// ce qu'on peut servir à un client : le stock, et ce que le percolateur a fini
+export const counterDrinkHave = id => (state.inventory[id] || 0) + (ensureCounter().out[id] || 0);
+// 1.265 : « Tout servir » laisse les produits verrouillés et ceux gardés pour une commande ou un plan
+const spareQty = id => (isLocked(id) ? 0 : Math.max(0, (state.inventory[id] || 0) - reservedQty(id)));
+function servableSeats() {
+    const C = ensureCounter();
+    const left = {};
+    return counterSeats().filter(s => {
+        if (left[s.drink] === undefined) left[s.drink] = isLocked(s.drink) ? 0 : spareQty(s.drink) + (C.out[s.drink] || 0);
+        return left[s.drink]-- > 0;
+    });
+}
+export const counterServableCount = () => servableSeats().length;
 export function counterServeAll(at) {
     const C = ensureCounter();
     let n = 0;
-    for (let i = C.seats.length - 1; i >= 0; i--) {
-        const s = C.seats[i];
-        if (s && (state.inventory[s.drink] || 0) > 0) {
-            if (counterServe(i, at, !!seatTreatHave(s))) n++;
-        }
+    for (const s of servableSeats()) {
+        const t = seatTreatHave(s);
+        const treat = !!t && (t.kind !== 'item' || spareQty(t.id) > 0);
+        if (counterServe(C.seats.indexOf(s), at, treat)) n++;
     }
-    if (n > 1 && view.started) toast(`${n} clients servis au salon !`, ['machine', 'counter']);
+    if (n > 1 && view.started) toast(`${n} clients servis au salon`, ['machine', 'counter']);
+    return n;
+}
+// 1.265 : les boissons attendues au salon, qui ne sont ni en stock ni en file, et qu'on peut infuser
+export function counterToInfuse() {
+    const C = ensureCounter();
+    const left = {};
+    return counterSeats()
+        .map(s => s.drink)
+        .filter(id => {
+            if (left[id] === undefined) left[id] = counterDrinkHave(id) + C.queue.filter(j => j.id === id).length;
+            return left[id]-- <= 0 && recipeUnlocked(id) && canCook(id);
+        })
+        .slice(0, Math.max(0, autoBrewSlots() - C.queue.length));
+}
+export function counterInfuseWanted(at) {
+    let n = 0;
+    for (const id of counterToInfuse()) if (canCook(id) && autoBrewQueue(id, at)) n++;
     return n;
 }
 
@@ -555,7 +616,7 @@ function serve(seat, id, tier, stars, at, { hand = false, withTreat = false } = 
     C.total++;
     state.stats.clients = (state.stats.clients || 0) + 1;
     toast(
-        `${VILLAGERS[s.vid].name} paie ${price}${tip ? ` + ${tip} de pourboire` : ''}${treatObj ? ' · pause gourmande' : ''}${hand ? ' · à la main' : ''}${fav ? ' (sa préférée !)' : ''}${sp ? ' · assaisonné' : ''}`,
+        `${VILLAGERS[s.vid].name} paie ${fmt(price)}${tip ? ` + ${fmt(tip)} de pourboire` : ''}${treatObj ? ' · pause gourmande' : ''}${hand ? ' · à la main' : ''}${fav ? ' (sa préférée !)' : ''}${sp ? ' · assaisonné' : ''}`,
         ['villager', s.vid],
     );
     emit('counterServed', { seat });
