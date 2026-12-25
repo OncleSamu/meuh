@@ -2914,6 +2914,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Choisissez deux plantes ; la pollinisation dure environ 10 minutes, en temps réel.',
                     'Elle donne une portée de jeunes plants (3, 4 avec le laboratoire) : vous en gardez un. Entre deux espèces, chaque jeune plant tient plus de l’une ou de l’autre.',
+                    'Visez un caractère (pousse, rendement, chance, un goût, une couleur) : les jeunes plants le reçoivent plus souvent, et gagnent parfois un point. « Meilleur partenaire » trouve la seconde plante. La portée montre par une flèche (↑) ce qui dépasse les deux parents.',
                     'Chaque gène peut muter (5 %, 9 % avec la ruche de sélection).',
                     'Deux espèces différentes donnent plus souvent des graines stériles.',
                     'La fiche d’une variété ou d’une bête montre sa lignée : sous chaque ancêtre, ses deux meilleurs caractères. Touchez un ancêtre pour voir tous ses caractères, ceux de ses parents, et ce qu’il a gagné sur eux (↑).',
@@ -2965,6 +2966,7 @@ export const GUIDE_PAGES = [
                     'Onglet Élever du labo : associez deux parents, la naissance prend environ 15 minutes, en temps réel. « Meilleur partenaire » trouve le second.',
                     'Visez un caractère : chaque parent transmet plus souvent sa meilleure version, et le petit gagne parfois un point de plus. Visez la robe pour voir naître plus de couleurs et de motifs.',
                     'Les mutations y sont plus fréquentes qu’au jardin (15 %, 25 % avec la ruche de sélection). L’auréole et les finitions restent les plus rares.',
+                    'Les dernières naissances sont listées sous les enclos, avec ce que chaque petit a gagné sur ses parents (↑).',
                     'Les bêtes dont tous les gènes sont stables sont listées sous les enclos, prêtes à fixer.',
                     'Les petits héritent de leurs traits : cornes, oreilles, toison, plumage des oiseaux (huppé ou frisé), essaim des abeilles, lait plus riche… et, chez le cheval, la détente et la docilité qui fixent ses plafonds aux écuries.',
                     'Jumeaux dans 15 % des naissances.',

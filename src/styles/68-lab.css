@@ -521,6 +521,20 @@ html.calm .gp-4 {
 .seedling .chip {
     font-size: 0.7rem;
 }
+/* 1.264 : les progrès sur les parents, et le but du croisement */
+.lab-ups {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+}
+.lab-ups .chip {
+    padding: 1px 6px;
+}
+.row.lab-aim {
+    width: 100%;
+    margin: 8px 0;
+}
 .lab-run {
     display: flex;
     flex-wrap: wrap;

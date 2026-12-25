@@ -21,10 +21,10 @@ export const PLANT_TRAITS = [
     { id: 'bitter', name: 'Amer', icon: ['item', 'greenCoffee'], flavor: true },
     { id: 'spicy', name: 'Épicé', icon: ['item', 'pepper'], flavor: true },
     { id: 'umami', name: 'Umami', icon: ['item', 'cepe'], flavor: true },
-    { id: 'speed', name: 'Pousse rapide', icon: ['ui', 'clock'] },
-    { id: 'drought', name: 'Résiste à la soif', icon: ['ui', 'drop'] },
-    { id: 'hardy', name: 'Rusticité', icon: ['ui', 'w_snow'] },
-    { id: 'yield', name: 'Rendement', icon: ['ui', 'basket'] },
+    { id: 'speed', name: 'Pousse rapide', icon: ['ui', 'clock'], hint: 'pousse plus vite à chaque point au-dessus de 2' },
+    { id: 'drought', name: 'Résiste à la soif', icon: ['ui', 'drop'], hint: 's’arrose parfois toute seule, boit moins à l’oasis' },
+    { id: 'hardy', name: 'Rusticité', icon: ['ui', 'w_snow'], hint: 'pousse mieux hors saison et au Grand Nord' },
+    { id: 'yield', name: 'Rendement', icon: ['ui', 'basket'], hint: 'donne plus souvent une unité de plus' },
     // 1.22 : caractères discrets, à 0 chez les espèces sauvages (sauf quelques-unes), qui se cultivent par croisement
     { id: 'regrow', name: 'Repousse', icon: ['ui', 'loop'], extra: true, hint: 'la plante repousse après la récolte' },
     { id: 'late', name: 'Maturation lente', icon: ['ui', 'gLate'], extra: true, hint: 'plus longue à pousser, plus souvent en argent ou en or' },
@@ -411,6 +411,8 @@ export const GENETICS = {
     breedMutationHive: 0.25,
     goalBest: 0.85, // chance que chaque parent transmette sa meilleure version du caractère visé
     goalUp: 0.15, // chance que le petit gagne un point de plus sur ce caractère
+    // 1.264 : au jardin aussi. La portée compte quatre plants : chacun gagne un point un peu moins souvent qu'un petit
+    goalUpPlant: 0.08,
     goalRobe: 0.15, // chance d'une couleur ou d'un motif nouveau quand on vise la robe
     sterileSame: 0.05, // graines stériles (même espèce)
     sterileCross: 0.3, // graines stériles (deux espèces)

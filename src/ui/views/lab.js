@@ -105,11 +105,14 @@ function crossCard() {
     if (!G.crossFree()) return `<div class="card lab-card">${head}${running}</div>`;
     const sel = (ui.sel.cross = ui.sel.cross || {});
     const ready = sel.a && sel.b && G.parentGenome(sel.a) && G.parentGenome(sel.b);
+    // 1.264 : le but du croisement, gardé d'une fois sur l'autre, et le partenaire qui va avec
+    const aim = plantAim();
+    const one = !sel.a !== !sel.b && G.parentGenome(sel.a || sel.b);
     let preview = '';
     if (ready) {
-        const P = G.crossPreview(G.parentGenome(sel.a), G.parentGenome(sel.b), 'plant', 200);
+        const P = G.crossPreview(G.parentGenome(sel.a), G.parentGenome(sel.b), 'plant', 200, aim);
         const forms = Object.keys(P.forms);
-        preview = `<div class="lab-odds">${chance(sel.a === sel.b ? 'Différent du parent' : 'Nouvel hybride', P.hybrid, 'ok')}${chance('Meilleur goût', P.better, 'now')}${chance('Retour vers un parent', P.back)}${chance('Mutation', P.mutation, 'stock')}${chance('Gènes tous stables', P.stable)}${chance('Graines stériles', P.sterile, 'bad')}</div>
+        preview = `<div class="lab-odds">${aim && aim !== 'robe' ? chance(`${G.plantAimName(aim)} en progrès`, P.aimed, 'ok') : ''}${aim === 'robe' ? chance('Couleur ou motif', P.robe, 'ok') : ''}${chance(sel.a === sel.b ? 'Différent du parent' : 'Nouvel hybride', P.hybrid, 'ok')}${chance('Meilleur goût', P.better, 'now')}${chance('Retour vers un parent', P.back)}${chance('Mutation', P.mutation, 'stock')}${chance('Gènes tous stables', P.stable)}${chance('Graines stériles', P.sterile, 'bad')}</div>
             ${forms.length > 1 ? `<p class="card-sub">Forme : ${forms.map(f => `${ITEMS[f].name.toLowerCase()} ${pct(P.forms[f])}`).join(' ou ')}</p>` : ''}
             <div class="lab-ranges">${PLANT_TRAITS.filter(t => t.flavor)
                 .map(t => {
@@ -120,7 +123,8 @@ function crossCard() {
     }
     return `<div class="card lab-card">${head}${running}
         <div class="lab-pair">${parentSlot('a', sel.a, 'plant')}<span class="lab-x">×</span>${parentSlot('b', sel.b, 'plant')}</div>
-        ${preview}
+        ${one && aim ? btn('Meilleur partenaire', { act: 'bestPlant', kind: 'gold', size: 'sm', wide: true, icon: ['ui', 'heart'] }) : ''}
+        ${aimRow(aim)}${preview}
         ${
             // 1.75.2 : on dit d'avance pourquoi le croisement est impossible
             G.openVarieties().length >= GX.maxVarieties
@@ -134,23 +138,56 @@ function crossCard() {
         }</div>`;
 }
 
+// ---------------- 1.264 : viser un caractère au jardin ----------------
+const plantAim = () => (G.plantAims().includes(state.genetics.paim) ? state.genetics.paim : null);
+const aimIcon = k => (k === 'robe' ? ['ui', 'flowers'] : PLANT_TRAITS.find(t => t.id === k).icon);
+const aimHint = k =>
+    k === 'robe' ? 'une apparence nouvelle, plus souvent' : PLANT_TRAITS.find(t => t.id === k).hint || 'de meilleurs plats, et une meilleure revente';
+const aimRow = aim =>
+    `<button class="row lab-aim" data-act="open" data-sheet="aimPick">${ico(aim ? aimIcon(aim) : ['ui', 'search'])}<span class="row-main"><span>${aim ? `But : ${G.plantAimName(aim).toLowerCase()}` : 'Viser un caractère'}</span><small>${aim ? aimHint(aim) : 'il passe plus souvent aux jeunes plants, et gagne parfois un point'}</small></span><b>›</b></button>`;
+defineSheet('aimPick', {
+    title: 'Viser un caractère',
+    render() {
+        const cur = plantAim();
+        const row = k =>
+            `<button class="row${cur === k ? ' on' : ''}" data-act="plantAim" data-k="${k}">${ico(aimIcon(k))}<span class="row-main"><span>${G.plantAimName(k)}</span><small>${aimHint(k)}</small></span>${cur === k ? '<b>✓</b>' : ''}</button>`;
+        const of = f => PLANT_TRAITS.filter(f).map(t => row(t.id));
+        return `${cur ? btn('Ne rien viser', { act: 'plantAim', data: { k: '' }, wide: true }) : ''}
+            ${section('Culture')}<div class="list">${of(t => !t.flavor).join('')}</div>
+            ${section('Goût')}<div class="list">${of(t => t.flavor).join('')}</div>
+            ${section('Apparence')}<div class="list">${row('robe')}</div>`;
+    },
+});
+// les progrès d'un petit ou d'un jeune plant sur ses deux parents : l'icône et la nouvelle valeur
+const gainChips = (g, ups, traits, max = 3) =>
+    ups
+        .slice(0, max)
+        .map(k => traits.find(t => t.id === k))
+        .map(t => `<span class="chip ok" title="${t.name}">${ico(t.icon)}${G.traitOf(g, t.id)} ↑</span>`)
+        .join('');
+
 // ---------------- 1.7 : la portée ----------------
 function littersHtml() {
     const L = state.genetics.litters;
     if (!L.length) return '';
     return L.map(l => {
-        const best = G.goalOf() ? Math.max(...l.kids.map(k => G.goalScore(k.g))) : -1;
+        // le but du chef ou du concours passe devant, sauf si le croisement visait autre chose
+        const byGoal = G.goalOf() && (!l.aim || l.aim in G.goalOf().need);
+        const note = g => (byGoal ? G.goalScore(g) : G.aimScore(g, l.aim));
+        const best = byGoal || l.aim ? Math.max(...l.kids.map(k => note(k.g))) : -1;
         const cells = l.kids
             .map((k, j) => {
-                const top = best >= 0 && G.goalScore(k.g) === best && best > 0;
+                const top = best > 0 && note(k.g) === best;
+                // le caractère visé d'abord, puis les autres progrès
+                const ups = G.gainsOver(k.g, l.top, G.PLANT_IDS).sort((x, y) => (y === l.aim) - (x === l.aim));
                 return `<div class="seedling${top ? ' top' : ''}${k.mut ? ' mut' : ''}"><span class="v-art">${genWrap(art('item', k.g.form), k.g)}</span>
                     <b>${ITEMS[k.g.form].name}</b>${flavorMini(k.g)}
-                    <small>${pct(G.stability(k.g))} stable${k.mut ? ' · mutation' : ''}</small>${goalPct(k.g)}${top ? '<span class="chip ok">le plus proche</span>' : ''}
+                    <small>${pct(G.stability(k.g))} stable${k.mut ? ' · mutation' : ''}</small>${ups.length ? `<span class="lab-ups">${gainChips(k.g, ups, PLANT_TRAITS)}</span>` : ''}${byGoal ? goalPct(k.g) : ''}${top ? `<span class="chip ok">${byGoal ? 'le plus proche' : 'le meilleur'}</span>` : ''}
                     ${btn('Garder', { act: 'keepSeedling', data: { l: l.id, k: j }, kind: top ? 'green' : '', size: 'sm' })}</div>`;
             })
             .join('');
         return `<div class="card lab-card litter"><div class="card-head">${ico(['ui', 'flowers'], 'ico big')}<div class="card-main"><div class="card-title">La portée : ${esc(l.auto)}</div>
-            <div class="card-sub">${G.parentName(l.a)} × ${G.parentName(l.b)} · génération ${l.gen}. Gardez-en un, les autres vont au compost.</div></div></div>
+            <div class="card-sub">${G.parentName(l.a)} × ${G.parentName(l.b)} · génération ${l.gen}${l.aim ? ` · but : ${G.plantAimName(l.aim).toLowerCase()}` : ''}. Gardez-en un, les autres vont au compost.</div></div></div>
             <div class="seedlings">${cells}</div>
             <div class="row-btns">${btn('Tout composter', { act: 'dropLitter', data: { l: l.id }, kind: 'ghost', size: 'sm' })}</div></div>`;
     }).join('');
@@ -259,6 +296,17 @@ function breedCard() {
                       disabled: !ready,
                   })
         }</div>`;
+}
+// 1.264 : les dernières naissances, et ce que chaque petit a gagné sur ses parents
+function bornCard() {
+    const list = G.lastBorn();
+    if (!list.length) return '';
+    return `${section('Dernières naissances')}<div class="list">${list
+        .map(
+            ({ a, up }) =>
+                `<button class="row" data-act="open" data-sheet="animal" data-i="${state.animals.indexOf(a)}"><span class="ico">${animalArt(a.type, a.g, '', G.isAdult(a) ? undefined : 0)}</span><span class="row-main"><span>${esc(a.name)}</span><small>${ANIMALS[a.type].name} · gén. ${a.gen}${up.length ? '' : ' · rien de plus que ses parents'}</small></span>${gainChips(a.g, up, ANIMAL_TRAITS)}</button>`,
+        )
+        .join('')}</div>`;
 }
 // 1.230 : les bêtes dont tous les gènes sont stables, prêtes à devenir une race
 function raceReadyCard() {
@@ -409,6 +457,7 @@ function renderLab(el) {
         ['chef', t === 'cross' ? chefCard() : ''],
         ['cross', t === 'cross' ? crossCard() : ''],
         ['breed', t === 'breed' ? breedCard() : ''],
+        ['born', t === 'breed' ? bornCard() : ''],
         ['raceReady', t === 'breed' ? raceReadyCard() : ''],
         [
             'races',
@@ -612,7 +661,13 @@ defineSheet('variety', {
             seeds || (vk !== 'crop' && v.fixed && G.seedbankOpen())
                 ? btn(sowLabel, { act: 'sowVariety', data: { id: v.id }, kind: 'green', icon: ['ui', 'packet'] })
                 : '',
-            !v.fixed && G.crossFree() ? btn('Recroiser avec elle-même', { act: 'selfCross', data: { id: v.id }, icon: ['ui', 'loop'] }) : '',
+            !v.fixed && G.crossFree()
+                ? btn(plantAim() ? `Recroiser · ${G.plantAimName(plantAim()).toLowerCase()}` : 'Recroiser avec elle-même', {
+                      act: 'selfCross',
+                      data: { id: v.id },
+                      icon: ['ui', 'loop'],
+                  })
+                : '',
             (!dBase.island || vk === 'tree' || vk === 'champi') && (seeds || (v.fixed && G.seedbankOpen()))
                 ? btn(G.preferOf(v.base) === v.id ? 'Ne plus utiliser par défaut' : `Par défaut pour ${dBase.name.toLowerCase()}`, {
                       act: 'preferVar',
@@ -790,7 +845,17 @@ export function setupLab() {
         },
         startCross: el => {
             const s = ui.sel.cross || {};
-            if (G.startCross(s.a, s.b, el)) ui.sel.cross = {};
+            if (G.startCross(s.a, s.b, el, plantAim())) ui.sel.cross = {};
+        },
+        plantAim: (el, d) => {
+            state.genetics.paim = d.k || null;
+            closeSheet('aimPick');
+        },
+        bestPlant: () => {
+            const s = ui.sel.cross || {};
+            const slot = s.a ? 'b' : 'a';
+            const m = G.bestPlantMate(s.a || s.b, plantAim());
+            if (m) s[slot] = m;
         },
         finishCross: el => G.finishCross(el),
         keepSeedling: (el, d) => {
@@ -807,7 +872,7 @@ export function setupLab() {
         },
         planCross: el => {
             const p = G.goalPlan();
-            if (p && p.a && G.startCross(p.a, p.b, el)) ui.sel.cross = {};
+            if (p && p.a && G.startCross(p.a, p.b, el, p.aim)) ui.sel.cross = {};
         },
         compostJunk: el => {
             if (!confirmTap('compostJunk', el, 'Touchez encore pour composter')) return QUIET;
@@ -830,7 +895,7 @@ export function setupLab() {
             openSheet('creations');
         },
         selfCross: (el, d) => {
-            if (G.startCross(d.id, d.id, el)) {
+            if (G.startCross(d.id, d.id, el, plantAim())) {
                 closeSheet('variety');
                 go('machines/lab');
             }
