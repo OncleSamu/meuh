@@ -9,7 +9,7 @@ export const TCG_RARITIES = {
     R: { id: 'R', name: 'Rare', short: 'R', cost: 3, weight: 11.5, dust: 25, craft: 110, col: '#2b7de0', bg: '#e6f2ff' },
     F: { id: 'F', name: 'Holo', short: 'Holo', cost: 4, weight: 4.3, dust: 60, craft: 240, col: '#8b46d9', bg: '#f3e8ff' },
     L: { id: 'L', name: 'Légendaire', short: 'Lég.', cost: 5, weight: 1.7, dust: 150, craft: 500, col: '#d98a00', bg: '#fff5d6' },
-    S: { id: 'S', name: 'Secrète', short: 'Chroma', cost: 6, weight: 0.5, dust: 300, craft: 950, col: '#d63384', bg: '#ffe8f5' },
+    S: { id: 'S', name: 'Secrète', short: 'Secr.', cost: 6, weight: 0.5, dust: 300, craft: 950, col: '#d63384', bg: '#ffe8f5' },
 };
 export const TCG_RARITY_ORDER = ['C', 'U', 'R', 'F', 'L', 'S'];
 
@@ -31,7 +31,7 @@ export const TCG_FAMILIES = {
         bg1: '#d4f5c4',
         bg2: '#5cb85c',
         power: 'Récolte',
-        powerDesc: 'Si elle gagne, votre prochaine carte reçoit +2.',
+        powerDesc: 'Si elle gagne, votre prochaine carte reçoit +3.',
     },
     elevage: {
         id: 'elevage',
@@ -61,7 +61,7 @@ export const TCG_FAMILIES = {
         bg1: '#c6f4fa',
         bg2: '#2ca9b8',
         power: 'Aventure',
-        powerDesc: 'Annule la synergie adverse et +1 hors de son terrain.',
+        powerDesc: 'Annule la synergie de la carte adverse.',
     },
     atelier: {
         id: 'atelier',
@@ -244,8 +244,8 @@ const RAW_CARDS = [
     ['v21', 'vallee', 'F', 'village', 'Monsieur Paul', ['villager', 'paul'], [7, 8, 7], 'Connaît le juste prix de chaque radis du canton.'],
     ['v22', 'vallee', 'F', 'village', 'Madame Rose', ['villager', 'rose'], [6, 7, 9], 'Fait fleurir jusqu’aux rebords de la mairie.'],
     ['v23', 'vallee', 'L', 'village', 'Mamie Odette', ['villager', 'odette'], [9, 10, 10], '« Un bon champ, c’est comme une bonne soupe : de la patience ! »'],
-    ['v24', 'vallee', 'S', 'elevage', 'Vache Kintsugi', ['animal', 'cow~200'], [10, 9, 12], 'Veines d’or et cornes royales : une légende du pré.', { finish: 8, halo: true }],
-    ['v25', 'vallee', 'S', 'potager', 'Fraise Couronne Nacrée', ['item', 'strawberry'], [9, 12, 10], 'Née au clair de lune dans le labo de la vallée.', { finish: 10, morph: 3, halo: true }],
+    ['v24', 'vallee', 'S', 'elevage', 'Vache Kintsugi', ['ui', 'tcg_v24'], [10, 9, 12], 'Veines d’or et cornes royales : une légende du pré.'],
+    ['v25', 'vallee', 'S', 'potager', 'Fraise Couronne Nacrée', ['ui', 'tcg_v25'], [9, 12, 10], 'Née au clair de lune dans le labo de la vallée.'],
     ['v26', 'vallee', 'C', 'potager', 'Radis Piquant', ['item', 'radish'], [3, 4, 2], 'Prêt en un clin d’œil avec une pointe de sel.'],
     ['v27', 'vallee', 'C', 'potager', 'Salade Croquante', ['item', 'lettuce'], [4, 3, 2], 'Bien fraîche dans la rosée du matin.'],
     ['v28', 'vallee', 'C', 'potager', 'Oignon Doré', ['item', 'onion'], [4, 4, 1], 'Fait pleurer les cuisiniers mais chante dans la poêle.'],
@@ -286,8 +286,8 @@ const RAW_CARDS = [
     ['t21', 'terroir', 'F', 'village', 'Maître Anselme', ['villager', 'anselme'], [8, 8, 8], 'Écoute ses fromages mûrir en silence.'],
     ['t22', 'terroir', 'F', 'village', 'Frère Hugues', ['villager', 'hugues'], [8, 9, 7], 'Brasse l’orge et le houblon avec une précision céleste.'],
     ['t23', 'terroir', 'L', 'terroir', 'Champagne Millésimé', ['item', 'champagne'], [8, 10, 11], 'Des bulles d’or pour célébrer les grandes victoires !'],
-    ['t24', 'terroir', 'S', 'elevage', 'Essaim Royal Solaire', ['animal', 'bees~3'], [10, 11, 11], 'La reine couronnée veille sur le nectar absolu.', { finish: 13, halo: true }],
-    ['t25', 'terroir', 'S', 'potager', 'Potimarron Automnal', ['item', 'potimarron'], [11, 10, 10], 'Double récolte dorée par les feuilles d’octobre.', { color: 14, finish: 12, morph: 2 }],
+    ['t24', 'terroir', 'S', 'elevage', 'Essaim Royal Solaire', ['ui', 'tcg_t24'], [10, 11, 11], 'La reine couronnée veille sur le nectar absolu.'],
+    ['t25', 'terroir', 'S', 'potager', 'Potimarron Automnal', ['ui', 'tcg_t25'], [11, 10, 10], 'Double récolte dorée par les feuilles d’octobre.'],
     ['t26', 'terroir', 'C', 'terroir', 'Baguette Tradition', ['item', 'baguette'], [4, 4, 2], 'Craquante à la sortie du fournil.'],
     ['t27', 'terroir', 'C', 'terroir', 'Croissant au Beurre', ['item', 'croissant'], [3, 5, 3], 'Feuilleté doré qui fond dès le petit-déjeuner.'],
     ['t28', 'terroir', 'C', 'terroir', 'Brioche Tressée', ['item', 'brioche'], [3, 5, 2], 'Moelleuse comme un coussin du dimanche.'],
@@ -328,8 +328,8 @@ const RAW_CARDS = [
     ['h21', 'horizons', 'F', 'village', 'Idris le Caravanier', ['villager', 'idris'], [9, 7, 7], 'Apporte les trésors du désert au coucher du soleil.'],
     ['h22', 'horizons', 'F', 'village', 'Tuomas du Nord', ['villager', 'tuomas'], [9, 6, 8], 'Sait lire la météo dans la neige fraîche.'],
     ['h23', 'horizons', 'L', 'elevage', 'Capybara Zen', ['animal', 'capybara'], [9, 9, 11], 'Ami universel de toute la vallée, imperturbable près de la mare.'],
-    ['h24', 'horizons', 'S', 'elevage', 'Capybara Bioluminescent', ['animal', 'capybara~10'], [10, 10, 12], 'Sa mandarine brille doucement dans la nuit d’été.', { finish: 6, halo: true }],
-    ['h25', 'horizons', 'S', 'elevage', 'Renne Cristallin', ['animal', 'reindeer~300'], [11, 9, 12], 'Ses bois en lyre scintillent comme une aurore boréale.', { color: 13, finish: 7, halo: true }],
+    ['h24', 'horizons', 'S', 'elevage', 'Capybara Bioluminescent', ['ui', 'tcg_h24'], [10, 10, 12], 'Sa mandarine brille doucement dans la nuit d’été.'],
+    ['h25', 'horizons', 'S', 'elevage', 'Renne Cristallin', ['ui', 'tcg_h25'], [11, 9, 12], 'Ses bois en lyre scintillent comme une aurore boréale.'],
     ['h26', 'horizons', 'C', 'horizons', 'Ananas Royal', ['item', 'pineapple'], [4, 5, 2], 'Couronne verte et chair sucrée des tropiques.'],
     ['h27', 'horizons', 'C', 'horizons', 'Noix de Coco', ['item', 'coconut'], [5, 3, 2], 'Coque solide, eau fraîche et lait crémeux.'],
     ['h28', 'horizons', 'C', 'horizons', 'Papaye Douce', ['item', 'papaya'], [3, 5, 2], 'Veloutée sous le soleil de l’île.'],
@@ -370,8 +370,8 @@ const RAW_CARDS = [
     ['p21', 'prestige', 'F', 'village', 'Jules du Haras', ['villager', 'jules'], [9, 6, 9], 'Forge des fers d’argent pour les champions de saut.'],
     ['p22', 'prestige', 'F', 'village', 'Inès la Potière', ['villager', 'ines'], [7, 8, 9], 'Façonne l’argile et connaît tous les secrets du comptoir.'],
     ['p23', 'prestige', 'L', 'elevage', 'Pur-Sang du Haras', ['animal', 'horse'], [10, 8, 11], 'Vole par-dessus les obstacles sous les applaudissements.'],
-    ['p24', 'prestige', 'S', 'elevage', 'Paon Éventail Étoilé', ['animal', 'peacock~3'], [9, 10, 13], 'Sa queue porte les constellations d’une nuit d’été.', { finish: 11, halo: true }],
-    ['p25', 'prestige', 'S', 'potager', 'Orchidée Opale Bonsaï', ['item', 'orchid'], [10, 11, 12], 'Joyau vivant façonné en serre secrète.', { color: 18, finish: 8, morph: 6, halo: true }],
+    ['p24', 'prestige', 'S', 'elevage', 'Paon Éventail Étoilé', ['ui', 'tcg_p24'], [9, 10, 13], 'Sa queue porte les constellations d’une nuit d’été.'],
+    ['p25', 'prestige', 'S', 'potager', 'Orchidée Opale Bonsaï', ['ui', 'tcg_p25'], [10, 11, 12], 'Joyau vivant façonné en serre secrète.'],
     ['p26', 'prestige', 'C', 'elevage', 'Caille Tachetée', ['animal', 'quail'], [3, 4, 4], 'Minuscule mais pond des petits œufs précieux.'],
     ['p27', 'prestige', 'C', 'elevage', 'Pigeon Voyageur', ['animal', 'pigeon'], [4, 2, 5], 'Livre les nouvelles d’un bout à l’autre de la vallée.'],
     ['p28', 'prestige', 'C', 'elevage', 'Pintade Perlée', ['animal', 'guinea'], [5, 3, 3], 'Plumage à pois blancs comme un ciel d’hiver.'],
@@ -421,9 +421,9 @@ const RAW_CARDS = [
     ['f30', 'verger', 'F', 'village', 'Bruno le Berger', ['villager', 'bruno'], [9, 7, 7], 'Garde les alpages là où le miel de montagne est le plus pur.'],
     ['f31', 'verger', 'F', 'village', 'Léa la Guide', ['villager', 'lea'], [8, 6, 9], 'Connaît tous les sentiers fleuris jusqu’aux sommets.'],
     ['f32', 'verger', 'L', 'potager', 'Greffon Éternel', ['item', 'graftEternal'], [10, 9, 10], 'Donne aux arbres du verger une vigueur sans limite.'],
-    ['f33', 'verger', 'S', 'potager', 'Cerises Jumeaux Cœurs', ['item', 'cherry'], [9, 12, 11], 'Saison des amours au verger, reflets de rosée.', { pattern: 13, finish: 9, morph: 2 }],
-    ['f34', 'verger', 'S', 'potager', 'Pomme Kintsugi Vrilles', ['item', 'apple'], [11, 10, 11], 'Fruit doré ceint de vrilles vivantes.', { finish: 8, morph: 4, halo: true }],
-    ['f35', 'verger', 'S', 'terroir', 'Miel d’Or Solaire', ['item', 'honey_thyme'], [10, 12, 11], 'Nectar incandescent des plus belles floraisons.', { finish: 13, halo: true }],
+    ['f33', 'verger', 'S', 'potager', 'Cerises Jumeaux Cœurs', ['ui', 'tcg_f33'], [9, 12, 11], 'Saison des amours au verger, reflets de rosée.'],
+    ['f34', 'verger', 'S', 'potager', 'Pomme Kintsugi Vrilles', ['ui', 'tcg_f34'], [11, 10, 11], 'Fruit doré ceint de vrilles vivantes.'],
+    ['f35', 'verger', 'S', 'terroir', 'Miel d’Or Solaire', ['ui', 'tcg_f35'], [10, 12, 11], 'Nectar incandescent des plus belles floraisons.'],
 
     // ==================== SÉRIE 6 : MER, ÉTANG & FORÊT (35) ====================
     ['n01', 'nature', 'C', 'horizons', 'Gardon Argenté', ['item', 'roach'], [4, 3, 2], 'Premier poisson de chaque pêcheur débutant.'],
@@ -458,9 +458,9 @@ const RAW_CARDS = [
     ['n30', 'nature', 'F', 'village', 'Gaspard le Bûcheron', ['villager', 'gaspard'], [10, 5, 7], 'Connaît l’âge de chaque chêne rien qu’au bruit de la hache.'],
     ['n31', 'nature', 'F', 'village', 'Yann le Poissonnier', ['villager', 'yann'], [7, 9, 7], 'Toujours frais du matin sur la glace de la criée.'],
     ['n32', 'nature', 'L', 'horizons', 'Esturgeon Mythique', ['item', 'sturgeon'], [10, 9, 11], 'Le souverain silencieux des grands fonds.'],
-    ['n33', 'nature', 'S', 'horizons', 'Poisson Doré Bioluminescent', ['item', 'goldfish'], [9, 9, 13], 'Éclaire toute la mare de lucioles émeraude.', { finish: 6, halo: true }],
-    ['n34', 'nature', 'S', 'horizons', 'Homard Cristallin', ['item', 'lobster'], [11, 11, 10], 'Carapace taillée comme un prisme de mer.', { color: 13, finish: 7, halo: true }],
-    ['n35', 'nature', 'S', 'atelier', 'Fossile Kintsugi', ['item', 'fossil'], [12, 8, 12], 'Soudé d’or pur au cœur de la montagne.', { finish: 8, halo: true }],
+    ['n33', 'nature', 'S', 'horizons', 'Poisson Doré Bioluminescent', ['ui', 'tcg_n33'], [9, 9, 13], 'Éclaire toute la mare de lucioles émeraude.'],
+    ['n34', 'nature', 'S', 'horizons', 'Homard Cristallin', ['ui', 'tcg_n34'], [11, 11, 10], 'Carapace taillée comme un prisme de mer.'],
+    ['n35', 'nature', 'S', 'atelier', 'Fossile Kintsugi', ['ui', 'tcg_n35'], [12, 8, 12], 'Soudé d’or pur au cœur de la montagne.'],
 
     // ==================== SÉRIE 7 : ATELIERS & MÉTIERS (35) ====================
     ['a01', 'ateliers', 'C', 'atelier', 'Cuisine de Ferme', ['machine', 'kitchen'], [4, 5, 2], 'Là où les récoltes deviennent des festins.'],
@@ -495,9 +495,9 @@ const RAW_CARDS = [
     ['a30', 'ateliers', 'F', 'village', 'Agnès la Malteuse', ['villager', 'agnes'], [8, 8, 7], 'Transforme l’orge dorée en malts parfumés.'],
     ['a31', 'ateliers', 'F', 'village', 'Ingrid du Grand Nord', ['villager', 'ingrid'], [8, 9, 7], 'Ses pains chauds réchauffent tout le cercle polaire.'],
     ['a32', 'ateliers', 'L', 'atelier', 'Comptoir de la Vallée', ['machine', 'counter'], [9, 10, 10], 'Le cœur vivant où se croisent tous les gourmets !'],
-    ['a33', 'ateliers', 'S', 'atelier', 'Lingot d’Or Étoilé', ['item', 'goldIngot'], [11, 8, 13], 'Forgé sous une pluie d’étoiles filantes.', { finish: 11, halo: true }],
-    ['a34', 'ateliers', 'S', 'atelier', 'Parfumerie Nacrée', ['machine', 'perfumery'], [9, 11, 12], 'Reflets d’opale sur l’orgue aux 81 essences.', { finish: 10, halo: true }],
-    ['a35', 'ateliers', 'S', 'atelier', 'Alambic Solaire', ['machine', 'still'], [11, 11, 11], 'Cuivre incandescent distillant l’élixir suprême.', { finish: 13, halo: true }],
+    ['a33', 'ateliers', 'S', 'atelier', 'Lingot d’Or Étoilé', ['ui', 'tcg_a33'], [11, 8, 13], 'Forgé sous une pluie d’étoiles filantes.'],
+    ['a34', 'ateliers', 'S', 'atelier', 'Parfumerie Nacrée', ['ui', 'tcg_a34'], [9, 11, 12], 'Reflets d’opale sur l’orgue aux 81 essences.'],
+    ['a35', 'ateliers', 'S', 'atelier', 'Alambic Solaire', ['ui', 'tcg_a35'], [11, 11, 11], 'Cuivre incandescent distillant l’élixir suprême.'],
 
     // ==================== SÉRIE 8 : LÉGENDES & CHROMAS (35) ====================
     ['g01', 'legendes', 'C', 'atelier', 'Pépite d’Or', ['item', 'nugget'], [4, 2, 5], 'Trouvée dans le sable brillant du ruisseau.'],
@@ -532,9 +532,9 @@ const RAW_CARDS = [
     ['g30', 'legendes', 'L', 'elevage', 'Vache Vairons Opale', ['animal', 'cow~311'], [11, 10, 11], 'Yeux vairons bleu et or, robe d’opale irisée.', { color: 18, finish: 10, halo: true }],
     ['g31', 'legendes', 'L', 'elevage', 'Capybara Moustaches d’Or', ['animal', 'capybara~32'], [10, 10, 12], 'Moustaches de gentleman et regard doré légendaire.', { color: 14, finish: 3, halo: true }],
     ['g32', 'legendes', 'L', 'atelier', 'Statue de la Vache d’Or', ['ui', 'meuhStatue'], [11, 9, 12], 'Le monument suprême de la vallée de Meuh !'],
-    ['g33', 'legendes', 'S', 'elevage', 'Paon Collerette Bioluminescent', ['animal', 'peacock~4'], [11, 10, 13], 'Fait briller toute la nuit d’une aura turquoise.', { color: 13, finish: 6, halo: true }],
-    ['g34', 'legendes', 'S', 'elevage', 'Renne Obsidienne Étoilé', ['animal', 'reindeer~312'], [12, 10, 13], 'Galope dans la nuit polaire entre les constellations.', { color: 16, finish: 11, halo: true }],
-    ['g35', 'legendes', 'S', 'potager', 'Safran Couronne Solaire', ['item', 'saffron'], [11, 13, 12], 'L’essence ultime née de toutes les saisons réunies.', { finish: 13, morph: 3, halo: true }],
+    ['g33', 'legendes', 'S', 'elevage', 'Paon Collerette Bioluminescent', ['ui', 'tcg_g33'], [11, 10, 13], 'Fait briller toute la nuit d’une aura turquoise.'],
+    ['g34', 'legendes', 'S', 'elevage', 'Renne Obsidienne Étoilé', ['ui', 'tcg_g34'], [12, 10, 13], 'Galope dans la nuit polaire entre les constellations.'],
+    ['g35', 'legendes', 'S', 'potager', 'Safran Couronne Solaire', ['ui', 'tcg_g35'], [11, 13, 12], 'L’essence ultime née de toutes les saisons réunies.'],
 
     // ==================== SÉRIE 9 : TERRES D'ASIE (35) ====================
     ['z01', 'asie', 'C', 'potager', 'Fleur de Lotus', ['item', 'lotus'], [4, 4, 4], 'S’ouvre à l’aube sur les bassins calmes des terrasses.'],
@@ -569,9 +569,9 @@ const RAW_CARDS = [
     ['z30', 'asie', 'L', 'village', 'Mei des Terrasses', ['villager', 'mei'], [11, 10, 10], '« Quand l’eau chante de terrasse en terrasse, toute la vallée sourit. »'],
     ['z31', 'asie', 'L', 'village', 'Kenji le Charpentier', ['villager', 'kenji'], [11, 9, 11], 'Assemble bambou, jonques et pavillons sans un seul clou de trop.'],
     ['z32', 'asie', 'L', 'atelier', 'Ombrelle de Soie Dorée', ['item', 'goldenSilkParasol'], [9, 9, 13], 'Tissée de fils d’or et montée sur baleines de bambou verni.'],
-    ['z33', 'asie', 'S', 'elevage', 'Sika Fleur de Cerisier', ['animal', 'sika~322'], [11, 10, 13], 'Robe rosée et bois nacrés aperçus dans la brume des terrasses.', { color: 7, finish: 10, halo: true }],
-    ['z34', 'asie', 'S', 'elevage', 'Poule Soie Lune d’Or', ['animal', 'silkie~4'], [10, 11, 13], 'Plumage auréolé d’or qui éclaire le pavillon de bambou la nuit.', { color: 14, finish: 13, halo: true }],
-    ['z35', 'asie', 'S', 'horizons', 'Lotus Impérial Doré', ['item', 'lotus'], [11, 12, 13], 'Fleur légendaire qui n’éclot qu’au sommet des Terres d’Asie.', { finish: 13, morph: 3, halo: true }],
+    ['z33', 'asie', 'S', 'elevage', 'Sika Fleur de Cerisier', ['ui', 'tcg_z33'], [11, 10, 13], 'Robe rosée et bois nacrés aperçus dans la brume des terrasses.'],
+    ['z34', 'asie', 'S', 'elevage', 'Poule Soie Lune d’Or', ['ui', 'tcg_z34'], [10, 11, 13], 'Plumage auréolé d’or qui éclaire le pavillon de bambou la nuit.'],
+    ['z35', 'asie', 'S', 'horizons', 'Lotus Impérial Doré', ['ui', 'tcg_z35'], [11, 12, 13], 'Fleur légendaire qui n’éclot qu’au sommet des Terres d’Asie.'],
 
     // ==================== SÉRIE 10 : MINE, MUSÉE & ÉQUIPE (35) ====================
     ['m01', 'profondeurs', 'C', 'atelier', 'Géode Grise', ['ui', 'geodeStone'], [5, 2, 5], 'Un caillou discret qui cache parfois un éclat de cristal.'],
@@ -606,9 +606,9 @@ const RAW_CARDS = [
     ['m30', 'profondeurs', 'L', 'village', 'Lina des Prés', ['villager', 'lina'], [11, 10, 10], 'Nourrit, ramasse et soigne chaque bête du domaine avec le sourire.'],
     ['m31', 'profondeurs', 'L', 'village', 'Henri de l’Atelier', ['villager', 'henri'], [10, 11, 10], 'Veille sur tes stocks et relance tes machines au moment exact.'],
     ['m32', 'profondeurs', 'L', 'village', 'Milo de la Nature', ['villager', 'milo'], [11, 9, 11], 'Relève les nasses, cueille le verger et revient les bras chargés.'],
-    ['m33', 'profondeurs', 'S', 'village', 'Professeur Anatole', ['villager', 'anatole'], [11, 10, 13], '« Chaque fossile raconte une histoire : voici la plus belle de ma vitrine ! »', { finish: 13, halo: true }],
-    ['m34', 'profondeurs', 'S', 'horizons', 'Drake des Cavernes Étoilé', ['ui', 'msDrake'], [13, 9, 13], 'Pièce maîtresse du Musée, illuminée comme une constellation souterraine.', { finish: 11, halo: true }],
-    ['m35', 'profondeurs', 'S', 'atelier', 'Cœur de Diamant Brut', ['ui', 'msDiamantBrut'], [12, 10, 14], 'Le joyau absolu arraché aux abysses de la mine.', { finish: 10, halo: true }],
+    ['m33', 'profondeurs', 'S', 'village', 'Professeur Anatole', ['ui', 'tcg_m33'], [11, 10, 13], '« Chaque fossile raconte une histoire : voici la plus belle de ma vitrine ! »'],
+    ['m34', 'profondeurs', 'S', 'horizons', 'Drake des Cavernes Étoilé', ['ui', 'tcg_m34'], [13, 9, 13], 'Pièce maîtresse du Musée, illuminée comme une constellation souterraine.'],
+    ['m35', 'profondeurs', 'S', 'atelier', 'Cœur de Diamant Brut', ['ui', 'tcg_m35'], [12, 10, 14], 'Le joyau absolu arraché aux abysses de la mine.'],
 
     // ==================== SÉRIE 11 : CLAIRIÈRE & ALIZÉS (35) ====================
     ['c01', 'clairiere', 'C', 'potager', 'Champignon de Paris', ['item', 'parisMush'], [4, 4, 2], 'Pousse dans le noir et ne s’en plaint jamais.'],
@@ -643,9 +643,9 @@ const RAW_CARDS = [
     ['c30', 'clairiere', 'L', 'potager', 'Butternut Géant', ['item', 'butternut'], [11, 10, 8], 'Il faut une brouette, deux voisins et un dos solide.', { size: 3, color: 2 }],
     ['c31', 'clairiere', 'L', 'village', 'Couronne de Blé en Or', ['ui', 'msCouronneBle'], [10, 8, 11], 'Portée à la première moisson de la vallée.'],
     ['c32', 'clairiere', 'L', 'elevage', 'Œuf de Pierre Dorée', ['ui', 'msOeufOr'], [9, 9, 11], 'La poule n’a jamais voulu s’expliquer.'],
-    ['c33', 'clairiere', 'S', 'elevage', 'Flamant de l’Aurore', ['animal', 'flamingo~3'], [9, 10, 13], 'Il a pris la couleur du ciel et ne l’a pas rendue.', { color: 17, finish: 10, halo: true }],
-    ['c34', 'clairiere', 'S', 'elevage', 'Crabe Cristallin', ['animal', 'coconutCrab'], [13, 9, 11], 'Ses pinces sonnent comme des verres à pied.', { color: 13, finish: 7, halo: true }],
-    ['c35', 'clairiere', 'S', 'potager', 'Reishi Bioluminescent', ['item', 'reishi'], [11, 10, 12], 'Éclaire la champignonnière quand la lampe s’éteint.', { finish: 6, halo: true }],
+    ['c33', 'clairiere', 'S', 'elevage', 'Flamant de l’Aurore', ['ui', 'tcg_c33'], [9, 10, 13], 'Il a pris la couleur du ciel et ne l’a pas rendue.'],
+    ['c34', 'clairiere', 'S', 'elevage', 'Crabe Cristallin', ['ui', 'tcg_c34'], [13, 9, 11], 'Ses pinces sonnent comme des verres à pied.'],
+    ['c35', 'clairiere', 'S', 'potager', 'Reishi Bioluminescent', ['ui', 'tcg_c35'], [11, 10, 12], 'Éclaire la champignonnière quand la lampe s’éteint.'],
 ];
 
 export const TCG_CARDS = RAW_CARDS.map(([id, series, rarity, family, name, spr, stats, flavor, look], idx) => ({
@@ -726,7 +726,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Voyons si ton deck vaut son pesant de potimarrons. »',
         winQuote: '« Belle affaire, je m’incline devant un tel étal ! »',
         loseQuote: '« Le commerce, c’est aussi l’art de garder un as sous le comptoir. »',
-        deck: ['v11', 't05', 't10', 't13', 'v21'],
+        deck: ['v11', 't05', 't10', 't39', 'v21'],
     },
     {
         id: 'v_odile',
@@ -742,7 +742,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Mes fruits et mes miels de fleurs font des merveilles en combo ! »',
         winQuote: '« Quelle récolte ! Tes cartes ont mûri à point. »',
         loseQuote: '« Rien ne résiste à une bonne greffe du verger ! »',
-        deck: ['f14', 'f16', 'f22', 'f24', 'f29'],
+        deck: ['f14', 'f16', 'f22', 'f32', 'f29'],
     },
     {
         id: 'v_gaston',
@@ -758,7 +758,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Mon deck mijote depuis ce matin : prépare tes papilles ! »',
         winQuote: '« Chapeau bas, chef ! Un assemblage parfaitement assaisonné. »',
         loseQuote: '« Impossible de résister à mon velouté et ma boulangerie ! »',
-        deck: ['t10', 't34', 't18', 't37', 't20'],
+        deck: ['t10', 't34', 'p17', 't37', 't20'],
     },
     {
         id: 'v_ines',
@@ -774,7 +774,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Patience et finesse : mes cartes sont tournées à la main. »',
         winQuote: '« Quelle harmonie dans ton jeu, bravo ! »',
         loseQuote: '« Chaque carte a trouvé sa juste place. »',
-        deck: ['p01', 'a18', 'p13', 'p18', 'p22'],
+        deck: ['a18', 'p14', 'p13', 'p18', 'p22'],
     },
     {
         id: 'v_jules',
@@ -790,7 +790,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Mes montures et mes ateliers ont du souffle. En selle ! »',
         winQuote: '« Un saut sans faute ! Tu mérites le ruban du concours. »',
         loseQuote: '« Mes chevaux galopent trop vite pour ce tour ! »',
-        deck: ['p15', 'p36', 'a17', 'p21', 'p23'],
+        deck: ['p40', 'p36', 'a17', 'p21', 'p23'],
     },
     {
         id: 'v_morgane',
@@ -806,7 +806,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« J’ai ramené ces cartes des quatre coins de l’océan ! »',
         winQuote: '« Tonnerre ! Tu navigues mieux que mon second ! »',
         loseQuote: '« Les vagues des Grands Horizons t’ont submergé ! »',
-        deck: ['h16', 'n24', 'n25', 'h19', 'h20'],
+        deck: ['n05', 'n24', 'n18', 'h19', 'h20'],
     },
     {
         id: 'v_idris',
@@ -822,7 +822,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Les cartes du désert cachent toujours un mirage tactique. »',
         winQuote: '« Tu as traversé mes dunes avec brio, voyageur ! »',
         loseQuote: '« La caravane passe… et emporte la manche ! »',
-        deck: ['h13', 'f27', 'g23', 'h39', 'h21'],
+        deck: ['h13', 'h40', 'g23', 'h39', 'h21'],
     },
     {
         id: 'v_tuomas',
@@ -854,7 +854,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« L’eau coule calmement de terrasse en terrasse… jusqu’à ma victoire ! »',
         winQuote: '« Quelle maîtrise ! Tes cartes fleurissent comme un lotus d’aube. »',
         loseQuote: '« Patience et équilibre : les terrasses finissent toujours par l’emporter. »',
-        deck: ['z01', 'z14', 'z20', 'z24', 'z30'],
+        deck: ['z11', 'z14', 'z20', 'z24', 'z30'],
     },
     {
         id: 'v_agathe',
@@ -870,7 +870,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« J’ai calculé 412 synergies optimales. En garde ! »',
         winQuote: '« Fascinant ! Une anomalie statistique magnifique ! »',
         loseQuote: '« La science, avec un peu de chance, triomphe toujours. »',
-        deck: ['p18', 'a26', 'p20', 'v25', 'a34'],
+        deck: ['p18', 'a26', 'p20', 'p14', 'a34'],
     },
     {
         id: 'v_kenji',
@@ -886,7 +886,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Un deck solide se bâtit comme une jonque : chaque pièce à sa juste place ! »',
         winQuote: '« Magnifique assemblage ! Tu navigues comme un vrai capitaine d’Asie. »',
         loseQuote: '« Le bambou plie mais ne rompt jamais : belle manche ! »',
-        deck: ['z21', 'z25', 'z26', 'z31', 'z33'],
+        deck: ['a03', 'z25', 'z26', 'z31', 'z33'],
     },
     {
         id: 'v_lina',
@@ -902,7 +902,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Entre deux tournées aux prés, voyons si ton deck a du cœur ! »',
         winQuote: '« Bravo ! Même mes bêtes applaudissent tes combos. »',
         loseQuote: '« Douceur et ténacité : l’Équipe du Domaine répond toujours présente ! »',
-        deck: ['m08', 'v16', 'm30', 'm31', 'z20'],
+        deck: ['m08', 'v16', 'm30', 'g20', 'z20'],
     },
     {
         id: 'v_anatole',
@@ -918,7 +918,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Mes cartes sont toutes des pièces rares dûment cataloguées ! »',
         winQuote: '« Remarquable ! Ton jeu mérite sa propre vitrine au Musée ! »',
         loseQuote: '« Ah ! L’histoire et la géologie ont encore le dernier mot ! »',
-        deck: ['m20', 'm27', 'm29', 'm33', 'm34'],
+        deck: ['m02', 'm20', 'm17', 'm33', 'm34'],
     },
     {
         id: 'v_duval',
@@ -950,7 +950,7 @@ export const TCG_VILLAGER_DUELS = [
         quote: '« Tu crois battre ta vieille Mamie ? J’ai des cartes depuis 1972 ! »',
         winQuote: '« Quel talent ! Tu es officiellement le champion de la vallée ! »',
         loseQuote: '« Héhé ! Reviens après avoir ouvert quelques boosters, mon trésor ! »',
-        deck: ['v23', 't23', 'h24', 'g30', 'g35'],
+        deck: ['v23', 't23', 'h24', 't01', 'g35'],
     },
 ];
 

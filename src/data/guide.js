@@ -2804,6 +2804,7 @@ export const GUIDE_PAGES = [
                     `Départ : 2 boosters gratuits et 120 jetons, puis ${TCG_DAILY.packs} boosters et ${TCG_DAILY.tokens} jetons chaque jour. Ici, un jour est un vrai jour : tout revient à minuit.`,
                     'Boosters : 5 cartes dont 1 Rare+ et 1 édition spéciale garanties ; Légendaire/Secrète garantie au plus tous les 10 boosters.',
                     'Une série complète offre une décoration pour la ferme.',
+                    'Votre première partie se joue en Clash, contre un adversaire facile. L’Arène, le Classique et les autres adversaires s’affichent ensuite.',
                 ],
             },
             {
@@ -2865,7 +2866,7 @@ export const GUIDE_PAGES = [
                 h: 'Éditions spéciales et dos de cartes',
                 b: [
                     '4 éditions : Inversée, Croquis, Pleine image (déjà celle des Légendaires et des Secrètes) et Or Gravé.',
-                    'Touchez une carte du Classeur pour changer d’édition ou en forger une.',
+                    'Touchez une carte du Classeur, puis Éditions, pour changer d’édition ou en forger une.',
                     'Dos de cartes : ils se débloquent avec votre collection et vos coupes de tournoi (onglet Boosters).',
                 ],
             },
