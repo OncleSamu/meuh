@@ -6,11 +6,12 @@ import { ITEMS } from '../../data/items.js';
 import { LOVES } from '../../data/friends.js';
 import { FAMILY, DATES, FOYER, KIDS, TASKS, KID_WED, KID_METIER, MEAL, FEAST, FAMILY_MILESTONES } from '../../data/family.js';
 import { METIERS } from '../../data/metiers.js';
-import { defineSheet } from '../sheets.js';
+import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { renameBtn } from '../sheets/rename.js';
 import * as G from '../../systems/index.js';
 import { actions, blocks, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
+import { gardenBg, houseSvg, ROOMS, HOUSE_W, HOUSE_H } from '../../art/foyer.js';
 import { btn, bar, timer, hearts, costRow, section, hint, empty, dot } from '../kit.js';
 import { foldCard } from '../fold.js';
 import { innerTabs } from '../innertabs.js';
@@ -25,19 +26,74 @@ const need = obj =>
         .map(([id, n]) => `<span class="${(state.inventory[id] || 0) >= n ? 'ok' : 'short'}">${ico(['item', id])}${n}</span>`)
         .join('');
 
+// ---------------- 1.266 : la maison en coupe ----------------
+// chaque pièce s'ouvre d'un appui ; chacun est là où on l'attend : le bébé dans sa chambre, l'enfant à la salle de jeux…
+const pos = (x, y, w, h) => `left:${((x / HOUSE_W) * 100).toFixed(2)}%;top:${((y / HOUSE_H) * 100).toFixed(2)}%;width:${((w / HOUSE_W) * 100).toFixed(2)}%${h ? `;height:${((h / HOUSE_H) * 100).toFixed(2)}%` : ''}`;
+const firstRoom = ids => ids.find(id => G.roomLvl(id) > 0);
+function houseScene() {
+    const F = G.ensureFamily();
+    const levels = Object.fromEntries(FOYER.map(r => [r.id, G.roomLvl(r.id)]));
+    const rooms = FOYER.map(r => {
+        const b = ROOMS[r.id];
+        const l = levels[r.id];
+        const can = G.roomCan(r.id);
+        const mark = !l ? `<span class="cm-bub plus${can ? ' can' : ''}">+</span>` : G.roomNext(r.id) && can ? '<span class="fh-up" aria-hidden="true"></span>' : '';
+        return `<button class="fh-room" style="${pos(b.x, b.y, b.w, b.h)}" data-act="open" data-sheet="famRoom" data-id="${r.id}" aria-label="${r.name}${l ? '' : ', à construire'}">${mark}</button>`;
+    }).join('');
+    // qui est où
+    const seats = {};
+    const put = (where, html) => (seats[where] = seats[where] || []).push(html);
+    const who = (pic, name, bub, act, data = '') => `data-act="${act}"${data} aria-label="${esc(name)}"><span class="cm-av">${art('villager', pic)}</span>${bub}`;
+    const home = firstRoom(['salon', 'kitchen', 'bedroom']) || 'garden';
+    put(home, who(G.meLook(), 'Vous', '', 'open', ' data-sheet="famTree"'));
+    if (F.spouse) {
+        const b = G.basketLeft() === 0 ? ico(['ui', 'basket']) : G.wordLeft() === 0 && G.affection() < FAMILY.aff.max - 10 ? ico(['ui', 'heart']) : '';
+        put(home, who(G.artId(F.spouse), G.vName(F.spouse), b ? `<span class="cm-bub ready">${b}</span>` : '', b && G.basketLeft() === 0 ? 'fmBasket' : b ? 'fmWord' : 'open', b ? '' : ' data-sheet="famTree"'));
+    }
+    for (const k of F.kids) {
+        const st = G.stageOf(k);
+        const where = [firstRoom(['nursery']), firstRoom(['playroom', 'kidsroom']), firstRoom(['study', 'kidsroom'])][st] || 'garden';
+        const n = G.kidReady(k);
+        put(where, who(kidPic(k), k.name, n ? `<span class="cm-bub ready">${G.bdayToday(k) ? ico(['ui', 'cake']) : G.askOf(k) ? '?' : G.findReady(k) ? ico(['ui', 'basket']) : ico(['ui', 'heart'])}</span>` : '', 'fmKidGo', ` data-id="${k.id}"`));
+    }
+    const people = Object.entries(seats)
+        .map(([where, list]) => {
+            const b = where === 'garden' ? { x: 270, y: 200, w: 84, h: 62 } : ROOMS[where];
+            const S = 28;
+            // dans le salon, on se tient devant le canapé ; ailleurs, au milieu de la pièce
+            const mid = where === 'salon' ? b.x + 60 : b.x + b.w / 2;
+            return list.map((h, i) => `<button class="fh-who" style="${pos(mid + (i - (list.length - 1) / 2) * (S + 3) - S / 2, b.y + b.h - S + 1, S)}" ${h}</button>`).join('');
+        })
+        .join('');
+    const bed = F.baby ? `<span class="fh-note" style="${pos(ROOMS.nursery.x, ROOMS.nursery.y + 4, ROOMS.nursery.w)}">${timer(Date.now() + G.babyLeft())}</span>` : '';
+    return `<div class="cm-scene fh-scene">${gardenBg()}<div class="cm-night"></div>${houseSvg(levels)}${rooms}${people}${bed}</div>`;
+}
+defineSheet('famRoom', {
+    title: o => (FOYER.find(r => r.id === o.id) || {}).name || 'Une pièce',
+    render(o) {
+        const r = FOYER.find(x => x.id === o.id);
+        return r ? roomCard(r) : '';
+    },
+});
+
 // ---------------- le cœur ----------------
 function suitorGrid() {
     const F = G.ensureFamily();
     const list = G.suitors()
         .map(vid => ({ vid, h: G.heartsOf(vid), r: G.rosesOf(vid) }))
+        .filter(x => x.vid !== F.court)
         .sort((a, b) => b.r - a.r || b.h - a.h);
-    return `<div class="fm-grid">${list
+    // 1.266 : d'abord ceux qu'on peut courtiser ; les autres se déplient, avec ce qu'il leur manque
+    const grid = l => `<div class="fm-grid">${l
         .map(({ vid, h, r }) => {
             const ok = G.canCourt(vid);
             const on = F.court === vid;
             return `<button class="fm-suitor${on ? ' on' : ''}${ok ? '' : ' locked'}" data-act="fmCourt" data-id="${vid}" ${ok ? '' : 'disabled'}>${portrait(vid)}<b>${esc(VILLAGERS[vid].name)}</b>${r ? roses(r) : hearts(Math.min(5, h))}<small>${on ? 'Votre cœur' : ok ? 'Faire la cour' : `${FAMILY.hearts} cœurs d’amitié`}</small></button>`;
         })
         .join('')}</div>`;
+    const near = list.filter(x => G.canCourt(x.vid));
+    const far = list.filter(x => !G.canCourt(x.vid));
+    return `${near.length ? grid(near) : ''}${far.length ? foldCard('famFar', ['ui', 'heartOff'], 'À mieux connaître', `${far.length} villageois`, `<p class="card-sub">Il faut ${FAMILY.hearts} cœurs d’amitié : un cadeau par jour, dans Village, Villageois.</p>${grid(far)}`) : ''}`;
 }
 function courtCard() {
     const F = G.ensureFamily();
@@ -96,10 +152,10 @@ function spouseCard() {
     return `<div class="card fm-court fm-spouse"><div class="fm-head">${portrait(G.artId(vid), 'big')}<div><div class="card-title">${esc(G.vName(vid))}</div><div class="card-sub">Votre ${G.isShe(vid) ? 'épouse' : 'époux'} · ${days ? `mariés depuis ${days} jour${days > 1 ? 's' : ''}` : 'jeunes mariés'}</div>
         <div class="fm-aff">${ico(['ui', a >= FAMILY.aff.keep ? 'heart' : 'heartOff'])}${bar(a / 100, a >= FAMILY.aff.keep ? 'good' : 'bad')}<small>${a} %</small></div></div></div>
         ${feastBanner}
-        <div class="fm-acts">
-            ${careN > 1 ? btn(`Tout choyer (${careN})`, { act: 'fmCareAll', kind: 'gold', size: 'sm', icon: ['ui', 'heart'] }) : ''}
+        ${careN > 1 ? btn(`Tout choyer (${careN})`, { act: 'fmCareAll', kind: 'gold', wide: true, size: 'sm', icon: ['ui', 'heart'] }) : ''}
+        <div class="fm-acts two">
             ${btn(wl ? `Mot doux · ${timer(Date.now() + wl)}` : 'Un mot doux', { act: 'fmWord', kind: wl ? '' : 'green', size: 'sm', disabled: !!wl, icon: ['ui', 'heart'] })}
-            ${btn(bl ? `Panier · ${timer(Date.now() + bl)}` : `Son panier (${G.basketQty()} × 3)`, { act: 'fmBasket', kind: bl ? '' : 'gold', size: 'sm', disabled: !!bl, icon: ['ui', 'basket'] })}
+            ${btn(bl ? `Panier · ${timer(Date.now() + bl)}` : 'Son panier', { act: 'fmBasket', kind: bl ? '' : 'gold', size: 'sm', disabled: !!bl, icon: ['ui', 'basket'] })}
         </div>
         ${
             typeof vid === 'string'
@@ -107,9 +163,9 @@ function spouseCard() {
                 : '<p class="card-sub">Venu du camping, il ou elle n’a pas de talent d’ami, mais ses paniers sont plus garnis (+30 %).</p>'.replace('il ou elle', G.ilElle(vid))
         }
         ${mealCard()}
-        <div class="fm-acts">
-            ${btn(mClaim ? `Album de famille (${mClaim})` : 'Album de famille', { act: 'open', data: { sheet: 'famAlbum' }, kind: mClaim ? 'gold' : '', size: 'sm', icon: ['ui', 'book'] })}
-            ${btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, size: 'sm', icon: ['ui', 'fmHome'] })}
+        <div class="fm-acts two">
+            ${btn(mClaim ? `Album (${mClaim})` : 'Album', { act: 'open', data: { sheet: 'famAlbum' }, kind: mClaim ? 'gold' : '', size: 'sm', icon: ['ui', 'book'] })}
+            ${btn('L’arbre', { act: 'open', data: { sheet: 'famTree' }, size: 'sm', icon: ['ui', 'fmHome'] })}
         </div>
         ${hint(`La tendresse baisse un peu chaque jour. Au-dessus de ${FAMILY.aff.keep} %, le talent de votre ${G.isShe(vid) ? 'épouse' : 'époux'} monte d’un cran et ses paniers sont pleins. Un mot doux toutes les quatre heures suffit.`)}</div>
         ${outingsCard()}`;
@@ -155,25 +211,38 @@ function outingsCard() {
 }
 function heartTab() {
     const F = G.ensureFamily();
-    if (F.spouse) return spouseCard();
+    if (F.spouse) return `${houseScene()}${spouseCard()}`;
     if (F.engaged) return engagedCard();
     return `${F.court ? courtCard() : `<div class="card fm-intro">${ico(['ui', 'fmHome'], 'ico big')}<div><div class="card-title">Fonder une famille</div><div class="card-sub">Choisissez à qui faire la cour parmi les villageois. Il faut ${FAMILY.hearts} cœurs d’amitié : les cadeaux du village les font monter.</div></div></div>`}
         ${section(F.court ? 'Les autres villageois' : 'À qui faire la cour ?')}${suitorGrid()}${(F.elders || []).length ? btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, wide: true, icon: ['ui', 'fmHome'] }) : ''}`;
 }
 
 // ---------------- le foyer ----------------
+// 1.266 : une pièce, ce qu'elle donne et ce que donnera la suite (dans son tiroir)
+function roomCard(r) {
+    const l = G.roomLvl(r.id);
+    const nx = G.roomNext(r.id);
+    return `<div class="card fm-room"><div class="card-head">${ico(r.icon, 'ico big')}<div class="card-main"><div class="card-title">${l ? `Niveau ${l} sur ${r.lv.length}` : 'À construire'}</div><div class="card-sub">${r.desc}</div></div></div>
+        <div class="fm-steps">${r.lv.map((v, i) => `<div class="${i < l ? 'on' : i === l ? 'next' : ''}"><i>${i < l ? ico(['ui', 'check']) : i + 1}</i><span>${v.fx}</span></div>`).join('')}</div>
+        ${nx ? `<div class="fm-next">${costRow(G.costParts(nx.cost))}${btn(l ? 'Agrandir' : 'Construire', { act: 'fmRoom', data: { id: r.id }, kind: 'green', size: 'sm', disabled: !G.roomCan(r.id) })}</div>` : '<p class="card-sub">Cette pièce est terminée.</p>'}</div>`;
+}
+// les pièces, une ligne chacune : ce qu'on peut faire d'abord, ce qui est terminé à la fin
 function foyerTab() {
-    const done = FOYER.filter(r => !G.roomNext(r.id));
-    return `${hint('Le foyer s’agrandit pièce par pièce. Chaque pièce a son effet, et quelques-unes sont nécessaires : la chambre des époux avant la noce.')}
-    ${FOYER.filter(r => G.roomNext(r.id))
+    const rank = r => (!G.roomNext(r.id) ? 2 : G.roomCan(r.id) ? 0 : 1);
+    const rows = FOYER.slice()
+        .sort((a, b) => rank(a) - rank(b))
         .map(r => {
             const l = G.roomLvl(r.id);
             const nx = G.roomNext(r.id);
-            return `<div class="card fm-room${l ? ' built' : ''}"><div class="card-head">${ico(r.icon, 'ico big')}<div class="card-main"><div class="card-title">${r.name}${r.lv.length > 1 ? ` <small>${l}/${r.lv.length}</small>` : ''}</div><div class="card-sub">${r.desc}</div>${l ? `<div class="card-sub"><b>${r.lv[l - 1].fx}</b></div>` : ''}</div></div>
-            <div class="fm-next"><small>${l ? 'Ensuite' : 'Effet'} : ${nx.fx}</small>${costRow(G.costParts(nx.cost))}${btn(l ? 'Agrandir' : 'Construire', { act: 'fmRoom', data: { id: r.id }, kind: 'green', size: 'sm', disabled: !G.roomCan(r.id) })}</div></div>`;
+            const pips = r.lv.length > 1 ? `<span class="fm-pips">${r.lv.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span>` : '';
+            return `<div class="vl-row fm-rrow" data-act="open" data-sheet="famRoom" data-id="${r.id}" role="button" tabindex="0">${ico(r.icon, 'ico big')}<div class="vl-main"><b>${r.name}</b><small class="vl-job">${pips}${nx ? `${l ? 'Ensuite' : 'Effet'} : ${nx.fx}` : r.lv[l - 1].fx}</small>${nx ? costRow(G.costParts(nx.cost)) : ''}</div>${
+                nx ? btn(l ? 'Agrandir' : 'Construire', { act: 'fmRoom', data: { id: r.id }, kind: G.roomCan(r.id) ? 'green' : '', size: 'sm', disabled: !G.roomCan(r.id) }) : ico(['ui', 'check'])
+            }</div>`;
         })
-        .join('')}
-    ${done.length ? `${section(`Pièces terminées (${done.length})`)}<div class="card cl-list">${done.map(r => `<div class="cl-row"><span class="cl-art">${ico(r.icon, 'ico big')}</span><div class="cl-txt"><b>${r.name}</b><small>${r.lv[r.lv.length - 1].fx}</small></div>${ico(['ui', 'check'])}</div>`).join('')}</div>` : ''}
+        .join('');
+    const F = G.ensureFamily();
+    return `${F.spouse ? '' : houseScene()}<div class="card"><div class="vl-list fm-rooms">${rows}</div></div>
+    ${hint('Le foyer s’agrandit pièce par pièce. Chaque pièce a son effet, et quelques-unes sont nécessaires : la chambre des époux avant la noce.')}
     <p class="card-sub center fair-foot">Déjà investi dans le foyer : ${fmt(G.foyerSpent())}${COIN()}</p>`;
 }
 
@@ -198,10 +267,10 @@ function kidCard(k) {
         st === 1
             ? `<div class="fm-find">${ico(['ui', 'basket'])}<span>${G.findReady(k) ? `${esc(k.name)} a ramassé des choses pour vous` : `${esc(k.name)} ramasse de petites choses… ${timer(Date.now() + G.findLeft(k))}`}</span>${G.findReady(k) ? btn('Voir', { act: 'fmFind', data: { id: k.id }, kind: 'gold', size: 'sm' }) : ''}</div>`
             : '';
+    const t = TASKS.find(x => x.id === k.task);
     const tasks =
         st >= 2
-            ? `<div class="fm-tasks">${TASKS.map(t => `<button class="fm-task${k.task === t.id ? ' on' : ''}" data-act="fmTask" data-id="${k.id}" data-t="${t.id}" title="${t.text}">${ico(t.icon)}<small>${t.name}</small></button>`).join('')}</div>
-               <p class="card-sub">${k.task ? `${esc(TASKS.find(t => t.id === k.task).text[0].toUpperCase() + TASKS.find(t => t.id === k.task).text.slice(1))} : +${String(Math.round(G.kidHelp(k) * 1000) / 10).replace('.', ',')} %` : 'Choisissez où il ou elle donne un coup de main.'}</p>`
+            ? pickLine(k, 'task', 'Son coup de main', t, t ? `${t.text[0].toUpperCase()}${t.text.slice(1)} : +${String(Math.round(G.kidHelp(k) * 1000) / 10).replace('.', ',')} %` : `Choisissez où ${k.girl ? 'elle' : 'il'} donne un coup de main`)
             : '';
     const adult = st >= KIDS.ages.length ? adultHtml(k) : '';
     const life = kidLife(k);
@@ -210,6 +279,29 @@ function kidCard(k) {
         <div class="fm-aff">${ico(['ui', joy >= KIDS.joy.keep ? 'heart' : 'heartOff'])}${bar(joy / 100, joy >= KIDS.joy.keep ? 'good' : 'bad')}<small>${joy} %</small></div>${grow}</div></div>
         ${life}<div class="fm-cares">${cares}</div>${find}${tasks}${adult}</div>`;
 }
+// 1.266 : ce que l'enfant fait, en une ligne ; la liste des choix s'ouvre dans un tiroir
+function pickLine(k, what, title, cur, text) {
+    return `<div class="fm-choice${cur ? '' : ' todo'}">${ico(cur ? cur.icon : ['ui', 'gear'])}<span><small>${title}</small>${cur ? `<b>${cur.name}</b>` : ''}<small>${text}</small></span>${btn(cur ? 'Changer' : 'Choisir', { act: 'fmPickOpen', data: { id: k.id, what }, kind: cur ? '' : 'green', size: 'sm' })}</div>`;
+}
+defineSheet('famPick', {
+    title: o => {
+        const k = G.kids().find(x => x.id === o.id);
+        return `${o.what === 'task' ? 'Le coup de main' : 'Le métier'} ${k ? `de ${esc(k.name)}` : ''}`;
+    },
+    render(o) {
+        const k = G.kids().find(x => x.id === o.id);
+        if (!k) return '';
+        const job = o.what !== 'task';
+        const list = job ? Object.entries(METIERS).map(([id, m]) => ({ id, name: m.name, icon: m.icon, text: `ses produits se vendent ${Math.round(KID_METIER.price * 100)} % plus cher` })) : TASKS;
+        const cur = job ? k.metier : k.task;
+        return `<div class="vl-list">${list
+            .map(
+                x =>
+                    `<button class="vl-row fm-opt${cur === x.id ? ' on' : ''}" data-act="${job ? 'fmMetier' : 'fmTask'}" data-id="${k.id}" ${job ? `data-m="${x.id}"` : `data-t="${x.id}"`}>${ico(x.icon, 'ico big')}<span class="vl-main"><b>${x.name}</b><small class="vl-job">${x.text[0].toUpperCase()}${x.text.slice(1)}</small></span>${cur === x.id ? ico(['ui', 'check']) : ''}</button>`,
+            )
+            .join('')}</div>`;
+    },
+});
 // 1.127 : l'anniversaire et le cadeau préféré
 function kidLife(k) {
     const fav = G.favOf(k);
@@ -239,9 +331,8 @@ function askHtml(k) {
 }
 // 1.125 : l'enfant adulte : son métier, son mariage, ses enfants
 function adultHtml(k) {
-    const met = `${section('Son métier')}<div class="fm-metiers">${Object.entries(METIERS)
-        .map(([id, m]) => `<button class="fm-task${k.metier === id ? ' on' : ''}" data-act="fmMetier" data-id="${k.id}" data-m="${id}">${ico(m.icon)}<small>${m.name}</small></button>`)
-        .join('')}</div><p class="card-sub">${k.metier ? `Les produits ${METIERS[k.metier].name === 'Cuisinier' ? 'du cuisinier' : 'de ce métier'} se vendent ${Math.round(KID_METIER.price * 100)} % plus cher.` : 'Choisissez son métier : ses produits se vendront un peu plus cher.'}</p>`;
+    const M = METIERS[k.metier];
+    const met = pickLine(k, 'metier', 'Son métier', M, M ? `Ses produits se vendent ${Math.round(KID_METIER.price * 100)} % plus cher` : 'Ses produits se vendront un peu plus cher');
     if (k.spouse) {
         const gk = (k.gk || [])
             .map(g =>
@@ -353,7 +444,6 @@ function kidsTab() {
     const max = G.kidsMax();
     const left = G.babyLeft();
     const careN = G.careAllFamilyCount();
-    const mClaim = G.milestoneClaimableCount();
     const careBar = careN ? `<div class="fm-acts">${btn(`Tout choyer (${careN})`, { act: 'fmCareAll', kind: 'gold', wide: true, size: 'sm', icon: ['ui', 'heart'] })}</div>` : '';
     const head = F.baby
         ? `<div class="card fm-intro">${ico(['ui', 'fmCradle'], 'ico big')}<div><div class="card-title">Un heureux événement</div><div class="card-sub">Le bébé arrive dans ${timer(Date.now() + left)}.</div></div></div>`
@@ -366,8 +456,7 @@ function kidsTab() {
                       : `${G.vName(F.spouse)} doit se sentir aimé${G.eFem(F.spouse)} (tendresse au-dessus de ${FAMILY.aff.keep} %).`
             }</div></div>${btn('Un bébé', { act: 'fmExpect', kind: 'gold', size: 'sm', disabled: !G.canExpect() })}</div>`
           : '';
-    const foot = `<div class="fm-acts">${btn(mClaim ? `Album de famille (${mClaim})` : 'Album de famille', { act: 'open', data: { sheet: 'famAlbum' }, kind: mClaim ? 'gold' : '', size: 'sm', icon: ['ui', 'book'] })}${F.kids.length || (F.elders || []).length ? btn('L’arbre de la famille', { act: 'open', data: { sheet: 'famTree' }, kind: 'gold', size: 'sm', icon: ['ui', 'fmHome'] }) : ''}</div>`;
-    return `${careBar}${head}${kidPick(F.kids)}${F.kids.length ? kidCard(kidCur(F.kids)) : ''}${legacyCard()}${foot}
+    return `${careBar}${head}${kidPick(F.kids)}${F.kids.length ? kidCard(kidCur(F.kids)) : ''}${legacyCard()}
         ${F.kids.length ? hint(`Le bonheur baisse chaque jour : au-dessous de ${KIDS.joy.keep} %, un enfant grandit deux fois moins vite et aide moitié moins. Chaque soin donne du bonheur et fait grandir un peu.`) : ''}`;
 }
 
@@ -407,7 +496,12 @@ export function setupFamily() {
         fmCare: (el, d) => G.careKid(d.id, d.c, el),
         fmPick: (el, d) => (ui.sel.fmKid = d.id),
         fmFind: (el, d) => G.kidFind(d.id, el),
-        fmTask: (el, d) => G.setTask(d.id, d.t),
+        fmTask: (el, d) => (G.setTask(d.id, d.t), closeSheet('famPick')),
+        fmPickOpen: (el, d) => openSheet('famPick', { id: d.id, what: d.what }),
+        fmKidGo: (el, d) => {
+            ui.sel.fmKid = d.id;
+            ui.sel['it:fam'] = 'kids';
+        },
         fmGift: (el, d) => G.giveKidGift(d.id, el),
         fmAsk: (el, d) => G.answerAsk(d.id, el),
         fmAskNo: (el, d) => G.refuseAsk(d.id),
@@ -417,7 +511,7 @@ export function setupFamily() {
         fmMealFeast: el => G.familyMeal(el, true),
         fmOuting: (el, d) => G.goOuting(d.id, el),
         fmMilestone: (el, d) => G.claimMilestone(d.id, el),
-        fmMetier: (el, d) => G.setKidMetier(d.id, d.m),
+        fmMetier: (el, d) => (G.setKidMetier(d.id, d.m), closeSheet('famPick')),
         fmKidWed: (el, d) => G.kidWed(d.id, +d.r, el),
         fmLegate: (el, d) => {
             if (ui.sel.fmLegate !== d.id) return void (ui.sel.fmLegate = d.id);

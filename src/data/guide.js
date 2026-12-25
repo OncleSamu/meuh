@@ -1268,7 +1268,7 @@ export const GUIDE_PAGES = [
         secs: [
             {
                 h: 'La carte du salon',
-                t: 'Au salon, dépliez « La carte du salon » sous les clients, puis touchez « Composer » : jusqu’à quatre boissons. Les clients y commandent sept fois sur dix, et elles se paient 10 % plus cher. Un cœur marque la boisson préférée d’un habitué que vous connaissez : quand elle est à la carte, il vient plus souvent. Pendant votre absence, trois clients au plus s’installent et vous attendent ; ils ne s’impatientent que lorsque vous êtes au salon.',
+                t: 'Au salon, dépliez « La carte du salon » sous les clients, puis touchez « Composer » : jusqu’à quatre boissons. Les clients y commandent sept fois sur dix, et elles se paient 10 % plus cher. Un cœur marque la boisson préférée d’un habitué que vous connaissez : quand elle est à la carte, il vient plus souvent. Pendant votre absence, trois clients au plus s’installent et vous attendent ; ils ne s’impatientent que lorsque la salle est à l’écran.',
             },
             {
                 h: 'L’atelier de boissons',
@@ -1283,7 +1283,9 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le salon',
                 b: [
-                    'Les villageois arrivent dès que le jeu est ouvert (une pastille prévient), mais ils ne s’impatientent que lorsque vous êtes au comptoir.',
+                    'Les villageois arrivent dès que le jeu est ouvert (une pastille prévient), mais ils ne s’impatientent que lorsque la salle est à l’écran, jamais pendant une préparation à la main.',
+                    'Touchez un client dans la salle pour voir sa commande. Une coche : la boisson est prête. Une horloge : elle infuse. S’il n’y en a pas, « Infuser » la lance sans quitter le salon.',
+                    '« Tout servir » laisse ce qui est verrouillé ou gardé pour une commande ou un plan.',
                     'Ils paient plus que le marché, font monter l’amitié (plus pour leur boisson préférée) et laissent un pourboire pour 3 étoiles. Une série de boissons parfaites d’affilée fait monter le pourboire (+10 % par boisson, jusqu’à +50 %).',
                     'Garde-fous : 8 secondes de repos entre deux boissons, clients et pourboires limités par jour.',
                 ],
@@ -1292,8 +1294,8 @@ export const GUIDE_PAGES = [
                 h: 'Le bâtiment',
                 b: [
                     '4 niveaux de salon (2 à 5 places) et 5 décors (+10 % de patience chacun). Le salon dessiné grandit avec son niveau et montre chaque décor posé. Le domaine ajoute un siège de plus (branche « Annexes des métiers »).',
-                    'Le carnet du salon compte les clients servis et les boissons parfaites ; la boisson préférée de chaque villageois s’y révèle quand vous la lui avez servie.',
-                    'Onglet Recettes : « Prêtes » montre ce que vous pouvez préparer tout de suite ; une boisson qu’un client attend passe en tête, et son bouton doré la lui sert directement.',
+                    'Le carnet du salon compte les clients servis et les boissons parfaites ; la boisson préférée de chaque villageois s’y révèle quand vous la lui avez servie. En attendant, « Les goûts de chacun » dit s’il préfère un thé, un café, ou une tisane ou un lait.',
+                    'Onglet Recettes : « Prêtes » montre ce que vous pouvez préparer tout de suite ; une boisson qu’un client attend passe en tête, et son bouton doré la lui sert directement. Restez appuyé sur « Infuser » pour remplir la file.',
                 ],
             },
         ],
@@ -2216,7 +2218,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Le foyer',
-                t: 'Les pièces s’ajoutent à la maison, avec des pièces d’or et des matériaux : la chambre des époux, le grand salon (paniers plus garnis), la chambre de bébé, la chambre des enfants (deuxième et troisième enfant), la salle de jeux (on grandit plus vite, le bonheur dure) et le bureau des grands (coups de main plus forts).',
+                t: 'Sur le dessin de la maison (onglet Mon foyer), touchez une pièce pour voir ce qu’elle apporte et l’agrandir, ou quelqu’un pour s’en occuper. Les pièces s’ajoutent avec des pièces d’or et des matériaux : la chambre des époux, le grand salon (paniers plus garnis), la chambre de bébé, la chambre des enfants (deuxième et troisième enfant), la salle de jeux (on grandit plus vite, le bonheur dure) et le bureau des grands (coups de main plus forts).',
             },
             {
                 h: 'Les enfants',
@@ -2224,7 +2226,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Bonheur, soins et coups de main',
-                t: 'Le bonheur baisse chaque jour ; au-dessous de 50 %, un enfant grandit deux fois moins vite et aide moitié moins. Chaque soin (biberon, câlin, jeux, goûter, discussion, argent de poche) donne du bonheur et fait grandir un peu. L’enfant ramasse de petites choses toutes les six heures ; l’ado et l’adulte choisissent où aider : au potager, avec les bêtes, à l’atelier ou au marché.',
+                t: 'Le bonheur baisse chaque jour ; au-dessous de 50 %, un enfant grandit deux fois moins vite et aide moitié moins. Chaque soin (biberon, câlin, jeux, goûter, discussion, argent de poche) donne du bonheur et fait grandir un peu. L’enfant ramasse de petites choses toutes les six heures ; l’ado et l’adulte ont un coup de main à donner : touchez « Changer » pour choisir où, parmi sept postes.',
             },
             {
                 h: 'Les enfants adultes',
@@ -2248,7 +2250,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'L’arbre et le village',
-                t: 'Le bouton « L’arbre de la famille » (onglet Enfants) montre toutes les générations. Toute la famille vit au village : enfants, leurs époux, petits-enfants, frères et sœurs, anciens. On les retrouve dans Village › Village › Villageois, avec le filtre « Famille ».',
+                t: 'Le bouton « L’arbre » (onglet Mon foyer) montre toutes les générations. Toute la famille vit au village : enfants, leurs époux, petits-enfants, frères et sœurs, anciens. On les retrouve dans Village › Village › Villageois, avec le filtre « Famille ».',
             },
         ],
         see: ['village'],
@@ -2996,6 +2998,7 @@ export const GUIDE_PAGES = [
                 b: [
                     `Dès le niveau ${CAMPING.lvl}, aménagez le camping (3 emplacements au départ, jusqu’à 12). Un campeur arrive toutes les 3 à 6 heures pour un séjour de 10 à 30 heures.`,
                     'Chaque campeur achète 2 ou 3 lots de produits au double de leur valeur. Tout vendu : il repart ravi et laisse un pourboire ; un lot entamé suffit pour qu’il reparte content.',
+                    'La tente dit qui est là : dôme pour un randonneur, tente à auvent pour une famille, caravane pour un gourmet, canadienne pour un pêcheur, tipi pour un artiste, tente ronde pour un couple. La liste sous la carte montre ce que chacun cherche.',
                     'Les habitués reviennent avec un pourboire plus gros, les campeurs remarquables demandent au moins la qualité argent et paient 1,5 fois plus, et la soirée du jour bonifie une famille de produits de 30 %.',
                 ],
             },
@@ -3009,7 +3012,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Aménagements, réputation et fête de la vallée',
                 b: [
-                    'Cinq améliorations (point d’eau, sanitaires, salle commune, terrain de jeux et épicerie dont la caisse se remplit même hors ligne) renforcent le terrain.',
+                    'Huit aménagements renforcent le terrain : point d’eau, sanitaires, salle commune, terrain de jeux, épicerie dont la caisse se remplit même hors ligne, Chalets des Terroirs, Brasero et Guinguette, Comptoir des Terroirs. Ceux qui manquent se voient en transparence sur la carte.',
                     'La réputation du camping (de Nouveau à Légendaire) augmente les pourboires et les visites de campeurs remarquables. Quand le camping, les résidents et la Maison atteignent les cinq buts de la grande tente, dressez la table de la fête de la vallée.',
                 ],
             },

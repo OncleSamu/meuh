@@ -7,6 +7,8 @@ export const view = {
     hidden: false, // application en arrière-plan
     modal: false, // une fenêtre recouvre le jeu
     started: false, // la partie est lancée (pas de messages pendant le chargement)
+    salon: true, // Comptoir : la salle est à l'écran (et non les Recettes, la Table ou le Bâtiment)
+    brewing: false, // une boisson se prépare à la main, en plein écran
     wide: false, // grand écran : le champ reste toujours visible
 };
 

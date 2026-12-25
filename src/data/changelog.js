@@ -3,7 +3,7 @@ export const CHANGELOG = [
  {
   "v": "1.267",
   "title": "Les 100 niveaux remis au propre",
-  "date": "25 décembre 2026",
+  "date": "26 décembre 2026",
   "items": [
    "Chaque niveau ouvre désormais autre chose que des recettes, et une recette arrive près de sa machine et de ses ingrédients. La durée de la partie ne change pas.",
    "Dans votre partie, tout ce qui était déjà ouvert le reste.",
@@ -11,6 +11,33 @@ export const CHANGELOG = [
    "Un cadeau à chaque niveau : des pièces et une chose utile. Tous les dix niveaux, une décoration, deux boosters MeuhCG et bien plus de pièces.",
    "Menu, Niveaux : les quatre prochaines étapes se lisent d’un coup d’œil, avec le cadeau du niveau et l’avancée de vos objectifs.",
    "S’ouvrent plus tôt : le style de la ferme (5), le marché des voisins (11), la ferme d’un jour (17), la floraison du verger (21), la famille (27), l’avion-cargo (29) et la Fromagerie d’Artisan (34)."
+  ]
+ },
+ {
+  "v": "1.266",
+  "title": "Le camping et la maison de famille",
+  "date": "26 décembre 2026",
+  "items": [
+   "Camping : le terrain est redessiné, avec sa rivière, sa lisière et sa place du feu. Il grandit avec vos emplacements et change avec les saisons.",
+   "Chaque type de campeur a sa tente, et les Chalets des Terroirs, le Brasero et le Comptoir des Terroirs ont enfin leur place sur la carte.",
+   "Sous la carte, chaque campeur tient sur une ligne : ce qu’il cherche, ce que vous avez déjà, et un bouton pour lui vendre.",
+   "Famille : la maison se voit en coupe, avec ses huit pièces qui se meublent et toute la famille dedans. Touchez une pièce pour l’agrandir, ou quelqu’un pour s’en occuper.",
+   "Enfants : le coup de main et le métier tiennent sur une ligne chacun, et les pièces du foyer sont en liste.",
+   "Concours de la semaine : les portraits des fermes voisines et l’écart entre elles."
+  ]
+ },
+ {
+  "v": "1.265",
+  "title": "Du monde au salon",
+  "date": "26 décembre 2026",
+  "items": [
+   "Comptoir : les clients s’assoient dans la salle, leur commande au-dessus de la tête. Touchez-en un pour la voir et le servir. La nuit tombe aussi derrière la fenêtre.",
+   "Une boisson manque ? « Infuser » la lance depuis le salon, et « Tout infuser » lance celles de tous les clients. Une fois prête, elle se sert sans passer par les Recettes.",
+   "Dans les Recettes, restez appuyé sur « Infuser » pour remplir la file.",
+   "Les clients ne s’impatientent plus pendant une préparation à la main, ni quand vous regardez les Recettes, la Table ou le Bâtiment.",
+   "À la main, le client attend de l’autre côté du comptoir, et le résultat dit ce qu’il va payer.",
+   "« Tout servir » laisse les boissons et les douceurs verrouillées ou gardées pour une commande.",
+   "Bâtiment : une page presque deux fois plus courte. « Les goûts de chacun » dit si un habitant préfère un thé, un café, ou une tisane ou un lait."
   ]
  },
  {

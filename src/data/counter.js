@@ -280,6 +280,14 @@ export const SALON_THEMES = [
     { id: 'world', name: 'Saveurs des Contrées', mult: 2.0, txt: 'Boissons de l’Île, Oasis, Nord & Asie ×2 au salon' },
 ];
 
+// 1.265 : ce que dit un client en commandant (le premier cas qui convient ; les autres phrases tournent)
+export const CLIENT_LINES = {
+    late: ['Je ne vais pas pouvoir rester bien longtemps.', 'On m’attend au village, vous savez.'],
+    fav: ['Comme d’habitude, s’il vous plaît.', 'Ma préférée ! Vous y avez pensé.'],
+    treat: ['Avec un petit quelque chose à grignoter ?', 'Et une douceur à côté, si vous avez.'],
+    plain: ['Ça sent bon, chez vous.', 'Une bonne tasse et la journée repart.', 'Je me pose un moment, si vous voulez bien.', 'On est bien, ici.', 'J’en ai rêvé tout le chemin.'],
+};
+
 // Accompagnements « Pause gourmande » (optionnels sur les clients)
 export const TREAT_POOL = ['crepes', 'cookies', 'waffles', 'pie', 'spongeCake', 'strawberryCake', 'chocCake', 'peachTart', 'apricotTart', 'vanillaIce', 'croissant', 'brioche'];
 export const TREAT_MULT = 2.4; // multiplicateur total quand on sert boisson + douceur
