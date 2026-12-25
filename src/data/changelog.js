@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.263",
+  "title": "Un but à chaque instant",
+  "date": "25 décembre 2026",
+  "items": [
+   "Du niveau 2 au niveau 10, trois petits objectifs par niveau, présentés l’un après l’autre au-dessus du champ.",
+   "Quand ils sont faits, la ligne au-dessus du champ propose toujours quelque chose : une activité à découvrir, la maison à agrandir, un bâtiment à rénover ou des commandes à livrer.",
+   "Un nouveau niveau montre ses trois nouveautés principales. La liste entière reste dans Menu, Niveaux.",
+   "Les cœurs 2 à 4 d’un villageois arrivent en message bref, avec leur cadeau. Le cinquième garde sa fenêtre."
+  ]
+ },
+ {
   "v": "1.262",
   "title": "Jour et Nuit et L’Irrigation",
   "date": "25 décembre 2026",

@@ -322,6 +322,41 @@ export function xpToLevel(L) {
 }
 
 // Ce que débloque un niveau : [{ icon: [sorte, id], name }]
+// 1.263 : les nouveautés à montrer au passage du niveau, trois au plus. Les grandes étapes et les machines d'abord,
+// puis les bêtes et les cultures, enfin les activités ; les recettes, les décorations et le point de compétence en dernier.
+const unlockRank = u => {
+    if (u.big) return 0;
+    const k = ['machine', 'animal', 'seed'].indexOf(u.icon[0]);
+    if (k >= 0) return k + 1;
+    if (u.icon[1] === 'skillbook') return 6;
+    return /^Décoration|nouvelles? recettes? :|\(au magasin\)$/.test(u.name) ? 5 : 4;
+};
+export const topUnlocks = (lvl, n = 3) =>
+    unlocksAt(lvl)
+        .map((u, i) => [unlockRank(u), i, u])
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+        .slice(0, n)
+        .map(x => x[2]);
+
+// 1.263 : les activités du début de partie, proposées dans la ligne de but quand les objectifs du niveau sont faits.
+// Une seule par niveau, celle du niveau en cours : on ne rattrape pas toute la liste d'un coup.
+export const DISCOVER = [
+    { id: 'skills', lvl: 2, icon: ['ui', 'skillbook'], text: 'votre premier point de compétence', go: 'sheet:progress', done: () => skillsSpent() > 0 },
+    { id: 'metier', lvl: 3, icon: ['ui', 'star'], text: 'le métier de votre ferme', go: 'sheet:metier', done: () => !!(state.metier && state.metier.id) },
+    { id: 'contest', lvl: 4, icon: ['ui', 'podium'], text: 'le concours de la semaine', go: 'village/village#contest' },
+    { id: 'puzzles', lvl: 5, icon: ['ui', 'whitefence'], text: 'les casse-tête du jour', go: 'sheet:enclos' },
+    { id: 'neighbors', lvl: 6, icon: ['ui', 'heart'], text: 'les fermes voisines', go: 'village/orders' },
+    { id: 'dog', lvl: 7, icon: ['ui', 'dog'], text: 'un chien de ferme à adopter', go: 'market/shop#decos', done: () => state.dog.owned },
+    { id: 'museum', lvl: 8, icon: ['ui', 'museum'], text: 'le Musée de la vallée', go: 'sheet:museum' },
+    { id: 'pond', lvl: 9, icon: ['ui', 'rod'], text: 'la pêche à l’étang', go: 'farm/pond', done: () => state.stats.fish > 0 },
+    { id: 'orchard', lvl: 10, icon: ['item', 'apple'], text: 'le verger', go: 'farm/orchard' },
+];
+export function nextDiscover() {
+    const d = DISCOVER.find(x => x.lvl === state.level);
+    return d && !state.tips['voir_' + d.id] && !(d.done && d.done()) ? d : null;
+}
+export const seeDiscover = id => (state.tips['voir_' + id] = true);
+
 export function unlocksAt(lvl) {
     if (!(lvl >= 1)) return [];
     if (lvl === 1) return [{ icon: ['seed', 'wheat'], name: 'Graines de blé, le champ et le magasin', go: 'market/shop#seeds' }];

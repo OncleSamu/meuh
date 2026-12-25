@@ -288,6 +288,11 @@ function nextGoal() {
     }
     const ready = Object.values(PROJECTS).find(p => G.projectOpen(p.id) && G.projectComplete(p.id));
     if (ready) return { icon: ['ui', 'village'], text: `Terminez la rénovation : ${ready.name.toLowerCase()}`, go: 'village/village#story' };
+    // 1.263 : au début de partie, une activité à découvrir par niveau, puis la maison
+    const early = state.level <= G.EARLY_TO;
+    const disc = early && G.nextDiscover();
+    if (disc) return { icon: disc.icon, text: `À découvrir : ${disc.text}`, go: disc.go, disc: disc.id };
+    if (early && G.houseCanUp()) return { icon: ['ui', 'house'], text: 'Agrandissez la maison de la ferme', go: 'sheet:house' };
     const open = Object.values(PROJECTS).find(p => G.projectOpen(p.id));
     if (open) {
         const tot = Object.values(open.need).reduce((a, b) => a + b, 0),
@@ -298,6 +303,8 @@ function nextGoal() {
             go: 'village/village#story',
         };
     }
+    // 1.263 : au début, toujours quelque chose à faire (avant : « Chapitre 2 au niveau 7 »)
+    if (early) return { icon: ['ui', 'scroll'], text: `Livrez des commandes pour passer au niveau ${state.level + 1}`, go: 'village/orders' };
     const c = G.currentChapter();
     if (c && state.level < c.lvl)
         return { icon: ['ui', 'village'], text: `Chapitre ${G.chapterNum(c.n)} au niveau ${c.lvl} : « ${c.name} »`, go: 'sheet:levels' };
@@ -314,7 +321,7 @@ function nextGoal() {
 function goalHtml() {
     const g = nextGoal();
     if (!g) return '';
-    return `<button class="goal-line${g.urgent ? ' urgent' : ''}" data-act="go" data-path="${g.go}"${g.sec ? ` data-sec="${g.sec}"` : ''}>${g.icon[0] === 'building' ? `<i class="ico">${artImg('building', g.icon[1])}</i>` : ico(g.icon)}<span>${g.text}</span><b>›</b></button>`;
+    return `<button class="goal-line${g.urgent ? ' urgent' : ''}" data-act="go" data-path="${g.go}"${g.disc ? ` data-disc="${g.disc}"` : ''}${g.sec ? ` data-sec="${g.sec}"` : ''}>${g.icon[0] === 'building' ? `<i class="ico">${artImg('building', g.icon[1])}</i>` : ico(g.icon)}<span>${g.text}</span><b>›</b></button>`;
 }
 
 // ce qui attend, en puces qu'on fait défiler du doigt
