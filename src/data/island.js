@@ -12,7 +12,7 @@ export const ISLAND = {
     rate: 1.15, // vitesse de pousse sous les tropiques (cultures et arbres)
     // verger des îles
     slotsBase: 4,
-    slotsMax: 12,
+    slotsMax: 16, // une place par arbre des îles, et trois de plus
     slotCost: 20000, // 5e place, puis ×slotMult
     slotMult: 1.3,
 };

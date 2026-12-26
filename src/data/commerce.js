@@ -193,7 +193,7 @@ export const ARMAND = {
 export const NMARKET = {
     lvl: 11,
     every: 4 * 3600 * 1000, // les étals se renouvellent toutes les 4 heures réelles
-    price: [2.4, 2.2, 2.2, 1.9, 1.9, 1.6], // × la valeur du produit, selon les cœurs (jamais sous 1,6 : pas d'achat-revente)
+    price: [1.8, 1.7, 1.6, 1.5, 1.4, 1.3], // × la valeur du produit pour la ferme (neighborValue), selon les cœurs : toujours au-dessus du grossiste
     offers: [2, 3, 3, 4, 5, 6],
     qty: [0.4, 0.6, 0.6, 0.8, 0.9, 1.2], // part de la quantité de base
     base: lvl => 500 + lvl * 110, // valeur d'une offre « pleine », en pièces de valeur
@@ -231,7 +231,16 @@ export const NMARKET = {
         'hempRope',
     ],
     // la demande d'achat : le prix choisi règle le délai de livraison
-    ask: { min: 1.2, max: 2.5, slow: 180, fast: 15, heartCut: 0.05, slots: [2, 2, 2, 3, 3, 4], maxQty: h => 10 + 6 * h },
+    ask: {
+        min: 1.2,
+        max: 2.5,
+        slow: 180,
+        fast: 15,
+        heartCut: 0.05,
+        slots: [2, 2, 2, 3, 3, 4],
+        // quantité par demande : les cœurs, puis le niveau (à 100, quatre fois plus qu'à l'ouverture), par 5
+        maxQty: (h, lvl) => Math.max(10, Math.round(((10 + 6 * h) * (1 + Math.max(0, lvl - 11) / 30)) / 5) * 5),
+    },
 };
 
 // ---------------- 1.27 : des demandes plus variées quand l'amitié monte, et la commande spéciale de la semaine ----------------

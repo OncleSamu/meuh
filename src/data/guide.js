@@ -325,7 +325,7 @@ export const GUIDE_PAGES = [
         cat: 'trade',
         name: 'Le marché des voisins',
         icon: ['ui', 'nmEtal'],
-        lvl: 12,
+        lvl: 11,
         go: 'market/place',
         intro: 'Les quatre fermes voisines vendent leurs produits au marché, et livrent sur commande ce qu’il vous manque.',
         secs: [
@@ -333,14 +333,14 @@ export const GUIDE_PAGES = [
                 h: 'Les étals',
                 b: [
                     'Marché › Place. Hortense (les Tilleuls) vend légumes et fruits ; Bastien (Bellevue) lait, œufs, laine et miel ; Yvette (les Trois Chênes) poissons et viandes ; Firmin (le Moulin Rouge) farine, huile, sucre et tissu. Seulement des produits que vous avez déjà débloqués.',
-                    'Les étals changent toutes les 4 heures. Plus un voisin a de cœurs, plus il propose d’offres (de 2 à 6), de quantité, et moins c’est cher (de 2,4 fois la valeur du produit à 1,6 fois). À 5 cœurs, sa première offre est un coup de cœur en qualité or.',
+                    'Les étals changent toutes les 4 heures. Plus un voisin a de cœurs, plus il propose d’offres (de 2 à 6), de quantité, et moins c’est cher (de 1,8 fois la valeur du produit à 1,3 fois). À 5 cœurs, sa première offre est un coup de cœur en qualité or.',
                 ],
             },
             {
                 h: 'La demande d’achat',
                 b: [
-                    'L’étal à l’envers : choisissez un produit, une quantité et votre prix (de 1,2 à 2,5 fois la valeur). Plus vous payez, plus il livre vite : 3 heures au prix le plus bas, 15 minutes au plus haut. Chaque cœur de la voisine raccourcit le délai de 5 %.',
-                    'Vous ne payez qu’à la livraison, et vous pouvez annuler avant. 2 demandes en même temps, puis 3 et 4 avec l’amitié ; la quantité maximale grandit aussi avec les cœurs.',
+                    'En haut de la Place : cherchez un produit, choisissez une quantité et votre prix (de 1,2 à 2,5 fois la valeur). Plus vous payez, plus il livre vite : 3 heures au prix le plus bas, 15 minutes au plus haut. Chaque cœur de la voisine raccourcit le délai de 5 %.',
+                    'Vous ne payez qu’à la livraison, et vous pouvez annuler avant. 2 demandes en même temps, puis 3 et 4 avec l’amitié ; la quantité maximale grandit avec les cœurs et avec votre niveau.',
                 ],
             },
             {
@@ -627,7 +627,7 @@ export const GUIDE_PAGES = [
                 b: [
                     '6 parcelles offertes, jusqu’à 18. Jamais d’arrosage, toujours de saison.',
                     'Ananas, patate douce, fruit de la passion, manioc, gingembre, fleur de tiaré, puis (1.32) taro, curcuma, arachide, haricot rouge, piment des îles, aloe vera, hibiscus et patchouli : quatorze cultures, trente-trois recettes de plus.',
-                    'Un verger des îles : 4 places jusqu’à 12, pas d’hiver. Bananier, cocotier, manguier, papayer, citronnier vert, avocatier, goyavier, caféier, litchi.',
+                    'Un verger des îles : 4 places jusqu’à 16, pas d’hiver. Bananier, cocotier, manguier, papayer, citronnier vert, avocatier, goyavier, caféier, litchi.',
                 ],
             },
             {
@@ -720,7 +720,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le verger de l’oasis',
                 b: [
-                    'Un verger à part, comme celui des îles : 4 places jusqu’à 12 (2 millions la cinquième, puis un tiers de plus à chaque place).',
+                    'Un verger à part, comme celui des îles : 4 places jusqu’à 12 (500 000 pièces la cinquième, puis 30 % de plus à chaque place).',
                     'Neuf arbres : dattier, jujubier, oranger amer, tamarinier, caroubier, arganier, mûrier blanc, figuier de Barbarie et cédratier.',
                     'Chaque arbre boit 4 L/h à la citerne tant qu’il pousse ou porte des fruits, le double aux heures chaudes. Sans eau, il attend.',
                     'Les arbres plantés dans les cases avant la 1.58 ont déménagé au verger.',
@@ -782,7 +782,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le verger du Grand Nord',
                 b: [
-                    'Un verger à part, comme celui des îles : 4 places jusqu’à 12 (2 millions la cinquième, puis un tiers de plus à chaque place).',
+                    'Un verger à part, comme celui des îles : 4 places jusqu’à 12 (500 000 pièces la cinquième, puis 30 % de plus à chaque place).',
                     'Neuf arbres : argousier, épicéa, sorbier, pommettier, merisier à grappes, pin cembro, genévrier, sureau noir et aronia.',
                     'Ils sont rustiques : pas besoin de poêle. La nuit de gel ils poussent deux fois moins vite, l’aurore les accélère.',
                     'Les arbres plantés dans les cases avant la 1.58 ont déménagé au verger.',

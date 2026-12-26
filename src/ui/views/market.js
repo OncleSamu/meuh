@@ -22,7 +22,7 @@ import { RIVALS } from '../../data/village.js';
 import { PASSERS, REPUTATION } from '../../data/elevage.js';
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap, genHasLook, animalKey, looksText } from '../genlook.js';
-import { page, queryOf, matchQ, sortOf, listBar } from '../pager.js';
+import { page, queryOf, matchQ, sortOf, listBar, searchBox } from '../pager.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const matChips = m =>
@@ -423,8 +423,9 @@ function decos() {
 }
 
 // ---------------- 1.26 : les étals des voisins et la demande d'achat ----------------
-function neighborsList() {
-    if (!G.nmarketOpen()) return empty(`Les fermes voisines ouvrent leurs étals au niveau ${NMARKET.lvl}.`);
+// 1.268 : la demande d'achat et ses livraisons, en haut de la Place
+function asksList() {
+    if (!G.nmarketOpen()) return '';
     G.nmarketTick();
     const m = G.ensureNMarket();
     const askCard = (a, n) =>
@@ -442,6 +443,12 @@ function neighborsList() {
         .map((a, n) => (!a.ready ? askCard(a, n) : ''))
         .filter(Boolean)
         .join('');
+    const askHead = `<div class="card nm-askhead"><span class="offer-art">${artImg('ui', 'nmDemande')}</span><div class="card-main"><div class="card-title">Demande d’achat</div><div class="card-sub">Un voisin vous livre ce qui vous manque · ${m.asks.length}/${G.askSlots()}&nbsp;en&nbsp;cours</div></div>${btn('Demander', { act: 'open', data: { sheet: 'nmAsk' }, kind: 'gold', size: 'sm', disabled: m.asks.length >= G.askSlots() })}</div>`;
+    return (readyAsks ? section('Livraisons prêtes') + readyAsks : '') + askHead + pendingAsks;
+}
+function neighborsList() {
+    if (!G.nmarketOpen()) return empty(`Les fermes voisines ouvrent leurs étals au niveau ${NMARKET.lvl}.`);
+    const m = G.ensureNMarket();
     const head = `<div class="card nm-head"><div class="card-main"><div class="card-title">Le marché des voisins</div><div class="card-sub">Nouveaux étals dans ${timer(G.nmarketRenewAt(), 'b')} · plus d’offres et de meilleurs prix avec l’amitié</div></div></div>`;
     const stalls = m.stalls
         .map(st => {
@@ -470,8 +477,7 @@ function neighborsList() {
                 <div class="offers">${offers || (beastOffer(st.k) ? '' : '<small>Rien à vendre pour l’instant : débloquez ses produits.</small>')}${beastOffer(st.k)}</div></div>`;
         })
         .join('');
-    const askHead = `<div class="card nm-askhead"><span class="offer-art">${artImg('ui', 'nmDemande')}</span><div class="card-main"><div class="card-title">Demande d’achat</div><div class="card-sub">L’étal à l’envers : vous fixez votre prix, un voisin livre d’autant plus vite. ${m.asks.length}/${G.askSlots()} demandes.</div></div>${btn('Demander', { act: 'open', data: { sheet: 'nmAsk' }, kind: 'gold', size: 'sm', disabled: m.asks.length >= G.askSlots() })}</div>`;
-    return (readyAsks ? section('Livraisons prêtes') + readyAsks : '') + head + stalls + askHead + pendingAsks;
+    return head + stalls;
 }
 
 // 1.45 : la bête de choix du jour de chaque voisin
@@ -523,6 +529,7 @@ function renderPlace(el) {
     const mHere = G.merchantOpen() && state.merchant.status === 'here';
     blocks(el, [
         ['pin', pinBar()],
+        ['asks', asksList()],
         ['merchantTop', mHere ? merchantCard() : ''],
         ['night', nightMarketCard()],
         ['neighbors', neighborsList()],
@@ -806,26 +813,32 @@ defineSheet('nmAsk', {
     open(o) {
         o.qty = 10;
         o.mult = 1.5;
+        if (ui.sel.q) ui.sel.q.nmAsk = '';
     },
     render(o) {
         const ks = [0, 1, 2, 3].filter(k => G.specialtyOf(k).length);
         if (!ks.includes(o.k)) o.k = ks[0];
-        const ids = G.specialtyOf(o.k);
-        const groups = `<div class="chips-row wrap nm-who">${ks.map(k => `<button class="pick-chip${o.k === k ? ' on' : ''}" data-act="nmWho" data-k="${k}"><i class="avatar xs">${artImg('villager', RIVALS[k].avatar)}</i>${RIVALS[k].owner}</button>`).join('')}</div>
-            <small class="nm-spec">${NMARKET.specs[o.k]}</small>
-            <div class="barn-goods">${ids.map(id => `<button class="bgood${o.id === id ? ' sel' : ''}" data-act="nmPick" data-id="${id}" title="${ITEMS[id].name}">${ico(['item', id])}<b>${state.inventory[id] || 0}</b></button>`).join('')}</div>`;
-        if (!o.id) return groups + '<p class="card-sub center">Choisissez le produit qu’il vous manque.</p>';
+        // une recherche regarde chez les quatre voisins à la fois
+        const q = queryOf('nmAsk');
+        const ids = (q ? ks.flatMap(k => G.specialtyOf(k)) : G.specialtyOf(o.k)).filter(id => matchQ(q, ITEMS[id].name));
+        const search = ['search', searchBox('nmAsk', 'Chercher un produit')];
+        const grid = `<div class="chips-row wrap nm-who">${ks.map(k => `<button class="pick-chip${!q && o.k === k ? ' on' : ''}" data-act="nmWho" data-k="${k}"><i class="avatar xs">${artImg('villager', RIVALS[k].avatar)}</i>${RIVALS[k].owner}</button>`).join('')}</div>
+            <small class="nm-spec">${q ? 'Chez tous les voisins' : NMARKET.specs[o.k]}</small>
+            ${ids.length ? '' : empty(`Aucun produit ne correspond à « ${esc(ui.sel.q.nmAsk)} ».`)}<div class="barn-goods">${ids.map(id => `<button class="bgood${o.id === id ? ' sel' : ''}" data-act="nmPick" data-id="${id}" title="${ITEMS[id].name}">${ico(['item', id])}<b>${state.inventory[id] || 0}</b></button>`).join('')}</div>`;
+        if (!o.id) return [search, ['grid', grid + (ids.length ? '<p class="card-sub center">Choisissez le produit qu’il vous manque.</p>' : '')], ['form', '']];
         const k = G.sellerOf(o.id);
         const max = G.askMaxQty(k);
         o.qty = Math.max(1, Math.min(o.qty, max));
         const price = G.askPrice(o.id, o.qty, o.mult);
         const delay = G.askDelay(k, o.mult);
-        return `${groups}<div class="stall-form">
-            <div class="card-head">${ico(['item', o.id], 'ico big')}<div class="card-main"><div class="card-title">${ITEMS[o.id].name}</div><div class="card-sub">valeur ${fmt(ITEMS[o.id].sell)} · ${state.inventory[o.id] || 0} en stock · livré par ${RIVALS[k].owner}</div></div></div>
-            <div class="form-row"><span>Quantité</span><div class="stepper">${btn('', { act: 'nmQty', data: { d: -5 }, size: 'sm', icon: ['ui', 'minus'], title: 'Moins' })}<b>${o.qty}</b>${btn('', { act: 'nmQty', data: { d: 5 }, size: 'sm', icon: ['ui', 'plus'], title: 'Plus' })}${btn('Max', { act: 'nmQty', data: { d: 999 }, size: 'sm' })}</div></div>
-            <div class="form-row"><span>Votre prix</span><div class="chips-row nm-mult">${ASK_MULTS.map(m => `<button class="pick-chip${o.mult === m ? ' on' : ''}" data-act="nmMult" data-m="${m}">${String(m).replace('.', ',')} ×</button>`).join('')}</div></div>
+        const step = max > 80 ? 10 : 5;
+        const form = `<div class="stall-form">
+            <div class="card-head">${ico(['item', o.id], 'ico big')}<div class="card-main"><div class="card-title">${ITEMS[o.id].name}</div><div class="card-sub">valeur ${fmt(G.neighborValue(o.id))} · ${state.inventory[o.id] || 0} en stock · livré par ${RIVALS[k].owner}</div></div></div>
+            <div class="form-row"><span>Quantité</span><div class="stepper">${btn('', { act: 'nmQty', data: { d: -step }, size: 'sm', icon: ['ui', 'minus'], title: 'Moins' })}<b>${o.qty}</b>${btn('', { act: 'nmQty', data: { d: step }, size: 'sm', icon: ['ui', 'plus'], title: 'Plus' })}${btn('Max', { act: 'nmQty', data: { d: 999 }, size: 'sm' })}</div></div>
+            <div class="form-row"><span>Prix</span><div class="chips-row nm-mult">${ASK_MULTS.map(m => `<button class="pick-chip${o.mult === m ? ' on' : ''}" data-act="nmMult" data-m="${m}">${String(m).replace('.', ',')} ×</button>`).join('')}</div></div>
             <div class="stall-sum"><span><b>${fmt(price)}${COIN()}</b> à la livraison (max ${max})</span><small>Livraison dans ${delay >= 60 ? `${Math.floor(delay / 60)} h ${String(delay % 60).padStart(2, '0')}` : `${delay} min`} environ${G.nHearts(k) ? ` · amitié de ${RIVALS[k].owner} : −${Math.round(NMARKET.ask.heartCut * G.nHearts(k) * 100)} %` : ''}</small></div>
         </div>`;
+        return [search, ['grid', grid], ['form', form]];
     },
     foot: o => (o.id ? btn('Envoyer la demande', { act: 'nmSend', kind: 'gold', wide: true, size: 'lg' }) : ''),
 });
@@ -915,7 +928,10 @@ export function setupMarket() {
         nmCollect: (el, d) => G.collectAsk(+d.n, el),
         nmCancel: (el, d) => G.cancelAsk(+d.n),
         nmPick: (el, d) => (sheetOpts('nmAsk').id = d.id),
-        nmWho: (el, d) => (sheetOpts('nmAsk').k = +d.k),
+        nmWho: (el, d) => {
+            sheetOpts('nmAsk').k = +d.k;
+            if (ui.sel.q) ui.sel.q.nmAsk = '';
+        },
         nmQty: (el, d) => {
             const o = sheetOpts('nmAsk');
             const max = G.askMaxQty(G.sellerOf(o.id));

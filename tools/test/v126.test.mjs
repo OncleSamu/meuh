@@ -54,7 +54,7 @@ test('1.26 : offres, quantités et prix selon les cœurs', () => {
             assert.ok(st.offers.length <= NMARKET.offers[h]);
             for (const o of st.offers) {
                 const per = Math.max(1, ITEMS[o.id].sell);
-                assert.ok(o.price >= per * o.qty * 1.5, `${o.id} trop bon marché`);
+                assert.ok(o.price >= per * o.qty * 1.2, `${o.id} trop bon marché`);
                 assert.equal(o.gold, h >= 5 && st.offers.indexOf(o) === 0);
             }
         }

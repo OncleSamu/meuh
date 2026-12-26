@@ -54,7 +54,7 @@ export const ASIE_TREES = [
     ['ginkgo', 'Noix de ginkgo', 'Ginkgo biloba', 80, 6200, 420, 1950, 14, '10202'],
 ];
 // le verger des Terres d'Asie : 4 places, jusqu'à 12 ; les arbres prospèrent au calme (la floraison hanami les accélère)
-export const ASIE_GROVE = { base: 4, max: 12, cost: 2200000, mult: 1.35 };
+export const ASIE_GROVE = { base: 4, max: 12, cost: 550000, mult: 1.3 };
 export const ASIE_IDS = [...ASIE_CROPS, ...ASIE_TREES].map(r => r[0]);
 
 // ================= Le pavillon de bambou et les bêtes d'Asie =================

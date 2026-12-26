@@ -55,7 +55,7 @@ export const NORD_TREES = [
     ['aronia', 'Baies d’aronia', 'Aronia', 64, 5200, 360, 1600, 12, '11200'],
 ];
 // 1.58 : le verger du Grand Nord : 4 places, jusqu'à 12 ; la nuit de gel les arbres poussent deux fois moins vite, sans poêle
-export const NORD_GROVE = { base: 4, max: 12, cost: 2000000, mult: 1.35, frost: 0.5, offline: 0.8 };
+export const NORD_GROVE = { base: 4, max: 12, cost: 500000, mult: 1.3, frost: 0.5, offline: 0.8 };
 export const NORD_IDS = [...NORD_CROPS, ...NORD_TREES].map(r => r[0]);
 
 // ================= 1.52 : l'étable de rondins et les bêtes du Nord =================

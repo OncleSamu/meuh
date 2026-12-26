@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.268",
+  "title": "La Place et les vergers des îles",
+  "date": "26 décembre 2026",
+  "items": [
+   "Demande d’achat : elle passe en haut de la Place, avec ses livraisons. Un champ de recherche trouve le produit chez les quatre voisins à la fois.",
+   "Les voisins livrent de plus grandes quantités quand votre niveau monte : au niveau 100, quatre fois plus qu’à l’ouverture du marché.",
+   "Les étals des voisins sont moins chers : de 1,8 fois la valeur du produit à 1,3 fois avec cinq cœurs.",
+   "Les voisins suivent vos propres prix de vente : si le grossiste vous paie mieux, ils demandent un peu plus.",
+   "Le verger des îles peut accueillir 16 arbres, au lieu de 12.",
+   "Oasis, Terres du Nord et Terres d’Asie : agrandir le verger coûte près de cinq fois moins cher."
+  ]
+ },
+ {
   "v": "1.267",
   "title": "Les 100 niveaux remis au propre",
   "date": "26 décembre 2026",

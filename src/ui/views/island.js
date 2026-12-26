@@ -178,7 +178,7 @@ export function renderIsland(el) {
             'orchard',
             !on2
                 ? ''
-                : `<div class="orchard island">${slots
+                : `<div class="orchard dense island">${slots
                 .map((sl, k) =>
                     spot(
                         sl,
