@@ -20,11 +20,11 @@ const farm = (lvl = 30, hearts = 0) => {
     G.nmarketTick();
 };
 
-test('1.26 : le marché ouvre au niveau 12', () => {
-    farm(11);
+test('1.26 : le marché ouvre au niveau 11', () => {
+    farm(10);
     assert.equal(G.nmarketOpen(), false);
     assert.equal(state.nmarket, null);
-    farm(12);
+    farm(11);
     assert.equal(state.nmarket.stalls.length, 4);
 });
 

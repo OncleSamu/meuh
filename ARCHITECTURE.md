@@ -48,7 +48,10 @@ Auparavant, les niveaux étaient réécrits au chargement par cinq passes succes
    - `items.js`, `animals.js`, `farm.js` et `machines.js` ont tous leurs niveaux inline alignés sur `levels.js` et appellent chacun `applyLevels(...)` à la fin de leur propre module : l’ordre d’import n’a plus aucun effet de bord caché.
 2. **Les anciens seuils de migration sont isolés dans [`src/data/legacy-levels.js`](src/data/legacy-levels.js)** (`lvOld`, `lv17`, `lv135`, `lv155`, `lv108`).
    - Ils servent uniquement à `migrateLevels*()` (`src/systems/player.js`, `src/systems/game.js`) pour qu’une ancienne sauvegarde garde ce qu’elle avait ouvert (`state.lvKeep`).
-3. **Pour modifier un niveau**, il suffit d’éditer `src/data/levels.js` puis de lancer :
+   - `LATER_1267` y garde l’ancien niveau de ce que la grille de la 1.267 a retardé : rien ne se referme dans une partie en cours.
+3. **Ce qui rythme les niveaux est dans [`src/data/niveaux.js`](src/data/niveaux.js)** : la visite de chaque grande étape (`STEPS`), l’activité du niveau (`LEVEL_TASKS`) et le cadeau de passage (`LEVEL_GIFTS`, `LEVEL_DECOS`). `makeGoals` (`src/systems/goals.js`) en tire trois objectifs par niveau. Une nouvelle grande étape s’ajoute à `STEPS`.
+4. `check-levels.mjs` refuse un niveau fait seulement de recettes, et une recette qui arrive plus de 17 niveaux après sa machine et ses ingrédients.
+5. **Pour modifier un niveau**, il suffit d’éditer `src/data/levels.js` puis de lancer :
    ```bash
    npm run check
    ```

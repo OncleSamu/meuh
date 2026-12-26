@@ -987,30 +987,40 @@ svg.chart .bar:hover path {
 }
 
 .lv-miles {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
 }
 
 .lv-mile {
-    flex-shrink: 0;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 7px;
+    min-height: 44px;
     padding: 4px 9px;
-    border-radius: 999px;
+    border-radius: 12px;
     border: 2px solid var(--ink);
     background: var(--paper-l, #fff);
     font: inherit;
     font-size: 0.75rem;
+    line-height: 1.15;
+    text-align: left;
     color: var(--ink);
     cursor: pointer;
 }
 
 .lv-mile .ico {
-    width: 18px;
-    height: 18px;
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+.lv-mile > span {
+    min-width: 0;
+}
+
+.lv-mile b {
+    display: block;
 }
 
 .lv-mile.on {

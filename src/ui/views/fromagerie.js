@@ -47,7 +47,7 @@ const REGION_LABEL = {
     asie: 'Asie',
 };
 
-// ---------------- Fermé avant niveau 36 ----------------
+// ---------------- Fermé avant le niveau 34 ----------------
 function closedCard() {
     const hero = fromageSvg(
         { milk: 'alpineMilk', rind: 'pressee', heart: 'truffle', shape: 'meule', board: 'cloche', seal: 'royal', classic: true },

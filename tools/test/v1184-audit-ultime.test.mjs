@@ -65,9 +65,9 @@ test('Phase 1 : Mine étage 5/40 empêche le farm infini de coffre le même jour
     assert.equal(D.grid.some(c => c.kind === 'chest'), false);
 });
 
-test('Phase 2 : Pot de peinture fabricable dès niv. 18, Défis dès niv. 75, 7e Métier Artisan', () => {
+test('Phase 2 : Pot de peinture fabricable dès niv. 17, Défis dès niv. 75, 7e Métier Artisan', () => {
     assert.ok(RECIPES.paint);
-    assert.equal(RECIPES.paint.lvl, 18);
+    assert.equal(RECIPES.paint.lvl, 17);
     assert.equal(RECIPES.paint.machine, 'marmite');
     assert.equal(DEFI.lvl, 75);
     assert.equal(METIER_IDS.length, 7);

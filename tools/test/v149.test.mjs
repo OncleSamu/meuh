@@ -20,7 +20,7 @@ function oasis({ pen = true } = {}) {
     setStore(memStore());
     G.loadGame();
     setView({ started: false, tab: 'farm' });
-    state.level = 80;
+    state.level = 81; // le zébu arrive au 81 depuis la 1.267
     state.money = 100_000_000;
     state.gameTimeMinutes = 8 * 60;
     state.projects.oasisWell = { given: {}, done: true };

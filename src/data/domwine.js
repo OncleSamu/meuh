@@ -2,7 +2,7 @@
 // assemblage jusqu'à 3 composantes avec dosage %, vinification, fûts, Studio Bouteille & Étiquette SVG,
 // Œnothèque permanente et 18 Grands Crus.
 
-export const DOMWINE_LVL = 25; // ouvre en même temps que Le Domaine
+export const DOMWINE_LVL = 26; // 1.267 : juste après le domaine (25 avant ; une partie qui l’avait ouvert le garde, lvKeep.domwine)
 export const DOMWINE_BATCH = 4; // 4 bouteilles par cuvée (2 pour un Magnum)
 export const DOMWINE_MAX_CREATIONS = 32;
 export const DOMWINE_CARE_REDUCE = 0.15; // -15 % de temps restant au geste du chai

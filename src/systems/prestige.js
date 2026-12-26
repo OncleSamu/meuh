@@ -221,7 +221,7 @@ export function doPrestige(challenge, theme) {
         weather: state.weather,
         nextWeather: state.nextWeather,
     };
-    setState({ ...newState(), ...keep, skills161: true, lv14: true, lv18: true, lv136: true, lv156: true, lv1109: true, lv1174: true });
+    setState({ ...newState(), ...keep, skills161: true, lv14: true, lv18: true, lv136: true, lv156: true, lv1109: true, lv1174: true, lv1267: true });
     fillGrid();
     ensurePastures();
     ensureOrchard();

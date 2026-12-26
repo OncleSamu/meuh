@@ -132,6 +132,8 @@ function farm() {
     const best = crops()
         .sort((a, b) => (b.sell - b.cost) / b.time - (a.sell - a.cost) / a.time)
         .slice(0, 4);
+    // 1.267 : la serre est un objectif du niveau 15 ; ses plantes à elle (wasabi…) n'y poussent que si une demande les attend
+    const under = Object.values(ITEMS).filter(i => i.type === 'crop' && i.ghOnly && !i.exotic && G.storyOk(i) && state.level >= i.reqLvl);
     const wanted = crops().filter(c => (nd[c.id] || 0) > state.inventory[c.id]);
     let k = 0;
     // le verger : un arbre quand un fruit est demandé et qu'aucun ne pousse ; ramasser ; débiter les morts
@@ -163,7 +165,7 @@ function farm() {
                 G.rollRare(BALANCE.rareDrop);
             });
         if (!p.itemId && !p.deco) {
-            const pick = wanted.length ? wanted[k % wanted.length] : best[k % best.length];
+            const pick = (i >= 1000 && under.find(c => (nd[c.id] || 0) > state.inventory[c.id])) || (wanted.length ? wanted[k % wanted.length] : best[k % best.length]);
             k++;
             if (pick && state.money > pick.cost + 50) G.plantSeed(p, pick.id);
         }
@@ -650,6 +652,11 @@ function goals() {
     if (state.lvGoals && state.lvGoals.list.some(g => g.kind === 'make' && farAway(g.id))) state.lvGoals.list = state.lvGoals.list.filter(g => !(g.kind === 'make' && farAway(g.id)));
     G.levelGoals().forEach(g => {
         if (G.goalDone(g)) return;
+        if (g.kind === 'see') {
+            if (g.id !== 'greenhouse') g.seen = true;
+            else if (G.canBuildGreenhouse()) G.buildGreenhouse();
+        }
+        if (g.kind === 'work' && g.id === 'pets') state.animals.forEach((a, k) => G.petAnimal(k));
         if (g.kind === 'machine' && state.money > MACHINES[g.id].cost && G.hasMats(G.matCost('machine', g.id))) G.buy('machine', g.id, 1);
         if (g.kind === 'animal') {
             if (G.herdFull() && state.money > G.pastureCost()) G.buyPasture();

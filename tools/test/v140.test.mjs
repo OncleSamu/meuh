@@ -139,8 +139,8 @@ test('fiche des niveaux : chaque ligne mène quelque part', () => {
             assert.ok(u.go, `niveau ${l} : ${u.name}`);
             assert.match(u.go, ok, `niveau ${l} : ${u.go}`);
         }
-    assert.ok(G.unlocksAt(25).some(u => u.go === 'village/domaine#vignoble'));
-    assert.ok(G.unlocksAt(36).some(u => u.go === 'machines/fromagerie'));
+    assert.ok(G.unlocksAt(26).some(u => u.go === 'village/domaine#vignoble'));
+    assert.ok(G.unlocksAt(34).some(u => u.go === 'machines/fromagerie'));
     assert.ok(G.unlocksAt(38).some(u => u.go === 'machines/counter#table'));
     assert.ok(G.unlocksAt(42).some(u => u.go === 'machines/patisserie'));
     assert.ok(G.unlocksAt(46).some(u => u.go === 'machines/epicerie'));

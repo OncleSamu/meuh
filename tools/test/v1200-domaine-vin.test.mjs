@@ -60,7 +60,7 @@ test('v1.200 Domaine Viticole : zéro émoji et 100 % des ingrédients valides d
         const txt = readFileSync(new URL(rel, import.meta.url), 'utf8');
         assert.equal(emojiRe.test(txt), false, `Aucun émoji dans ${rel}`);
     }
-    assert.equal(DOMWINE_LVL, 25);
+    assert.equal(DOMWINE_LVL, 26);
     assert.equal(VINE_TERROIRS.length, 5);
     assert.equal(VINE_AGES.length, 4);
     assert.equal(HARVEST_STAGES.length, 3);

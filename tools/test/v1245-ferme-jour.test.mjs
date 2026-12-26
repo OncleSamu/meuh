@@ -408,11 +408,11 @@ test('le carnet garde la meilleure partie de chaque ferme', () => {
     assert.deepEqual(fromSave(JSON.parse(serializeState(state))).jour, state.jour);
 });
 
-test('elle s’ouvre au niveau 20 et s’annonce', () => {
-    state.level = 19;
+test('elle s’ouvre au niveau 17 et s’annonce', () => {
+    state.level = 16;
     assert.equal(G.jourOpen(), false);
-    state.level = 20;
+    state.level = 17;
     assert.equal(G.jourOpen(), true);
-    assert.ok(G.unlocksAt(20).some(u => u.go === 'sheet:jour'));
+    assert.ok(G.unlocksAt(17).some(u => u.go === 'sheet:jour'));
     assert.ok(Object.keys(MACHINES).length);
 });

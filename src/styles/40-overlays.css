@@ -205,6 +205,7 @@
 }
 .burst {
     position: relative;
+    flex: none; /* petit écran : la carte défile, l'étoile ne s'écrase pas sur le titre */
     width: 120px;
     height: 120px;
     /* la carte défile (overflow) : le dessin reste à l'intérieur, sinon il est coupé */

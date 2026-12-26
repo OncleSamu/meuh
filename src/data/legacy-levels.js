@@ -1052,3 +1052,46 @@ export const LEGACY_LEVELS = {
         plan: { lvOld: 28 },
     },
 };
+
+// 1.267 : ce qui s’ouvre plus tard depuis la nouvelle grille, avec son niveau d’avant (migrateLevels1267 : rien ne se referme)
+export const LATER_1267 = {
+    items: {
+        artichoke: 30, mandarin: 35, sugarcane: 37, blackberry: 40, walnut: 40, pomegranate: 49, cassava: 52, guava: 64, kaki: 76,
+        bitterOrange: 78, rowan: 86, seaBuckthorn: 86, bokChoy: 91, kumquat: 93, nashi: 93, longan: 95, ginkgo: 96, nutmeg: 52,
+    },
+    animals: {
+        mohairGoat: 41, peacock: 52, pearlOyster: 54, zebu: 80,
+    },
+    recipes: {
+        smokedSquab: 17, lemonade: 19, garlicSoup: 18, birchGingerbread: 18, burbotCider: 20, thymeTea: 19, pochouse: 20, shallotButter: 21, quailGalette: 22,
+        salmonTartare: 21, poachedPigeonEggs: 21, spinachQuiche: 21, pondTerrine: 23, spinachGalette: 22, lemonTart: 21, whitefishLeek: 23, crayfishGratin: 23, squabPeas: 22,
+        caviar: 25, quiche: 24, catfishBeurreBlanc: 25, friedBleak: 26, oatFlour: 26, oatGalette: 26, fennelBass: 20, cauliflowerPie: 24,
+        saffronRisotto: 27, royalCandy: 26, porridge: 26, goldfishMobile: 26, oatBread: 26, candyApple: 26, pigeonPie: 28, rhubarbJam: 27, lambLasagna: 27,
+        broccoliPasta: 27, chickenCream: 28, fruitCandy: 28, marshmallow: 30, hempRope: 29, espadrilles: 29, hempOil: 29, plumJam: 29, magretPlums: 29,
+        hempBread: 29, hempSoap: 29, cressButter: 34, drySausage: 34, ravioli: 33, mintIce: 30, tofu: 30, hazelnutIce: 30, quartzPendant: 30,
+        silverCutlery: 34, goldenBell: 35, rubyRing: 35, wheyBread: 32, chocMandarins: 35, chicoryCake: 32, tableWine: 32, calvados: 37, sapphireRing: 35,
+        mandarinCake: 36, sheepTomme: 37, mandarinMarmalade: 36, piccalilli: 33, shallotConfit: 33, pickles: 34, frisee: 34, lilySoap: 34, raspberryTea: 35,
+        orangeTea: 35, cannedBeans: 36, blackberryTart: 41, hempTisane: 36, fossilBrooch: 36, blackberryJuice: 41, radishPickles: 39, blackberryIce: 41, mushroomOmelette: 39,
+        coppa: 41, pizzaGoatHoney: 42, butternutCompote: 37, mintTea: 38, lemonTea: 38, asparagusJar: 42, pondRillettes: 44, apricotTea: 39, milkTea: 39,
+        whiteTea: 44, lavenderTea: 45, icedTea: 45, redInfusion: 40, wasabiTartare: 41, arrangedRum: 46, limoncello: 42, spreadCrepe: 43, magretFigs: 48,
+        quinceRatafia: 43, mohairScarf: 43, mohairSweater: 43, hornCardigan: 44, plumBrandy: 46, blackcurrantTart: 49, pinkBoa: 45, mandarinJuice: 48, blackberryLiqueur: 46,
+        mohairPlaid: 46, socca: 46, pistachioIce: 51, pistachioFinancier: 51, lemongrassSoap: 47, pheasantPate: 48, chocAlmonds: 48, cassisCream: 49, copraSoap: 50,
+        alizeCake: 51, nacreComb: 54, nacreBox: 54, vanillaSpinyLobster: 54, walnutCake: 55, cinnamonCocoa: 51, cinnamonRum: 51, octopusProvencale: 54, nicoise: 56,
+        oliveSoap: 57, garlicBread: 57, garlicPasta: 57, pesto: 57, pissaladiere: 58, turkeyChestnut: 58, pearlNecklace: 55, nacreChimes: 57, carnivalMask: 56,
+        vase: 56, dyedWool: 56, woolHat: 56, colorSweater: 56, ossobuco: 58, dyedMohair: 57, summerPerfume: 59, paintedVase: 62, lemongrassBroth: 60,
+        vitello: 58, vanillaPerfume: 59, cassavaCakes: 62, caprese: 62, nutmegElixir: 60, grandParfum: 60, gingerTea: 64, camembert: 62, bubbleTea: 64,
+        royalCream: 61, tunaPoke: 64, taroFritters: 66, taroCoconut: 66, genepiTea: 67, ostrichQuiche: 66, ostrichCarpaccio: 66, zanderWine: 69, cognac: 71,
+        beefBourguignon: 71, orchidDried: 68, dragonSmoothie: 68, yakTomme: 69, kir: 72, cashewRice: 70, peanutOil: 70, pralines: 71, creoleSnapper: 72,
+        spicedRum: 72, swordfishCarpaccio: 74, bitterMarmalade: 78, orangeBlossomWater: 78, redBeanRice: 76, canRedBeans: 77, dorayaki: 78, royalYarn: 75, alpacaScarf: 75,
+        cottonCandy: 80, boxCaisse: 78, saffronMilk: 81, camelCheese: 81, boxTonnelet: 78, patchouliPerfume: 77, patchouliCandle: 81, rasElHanout: 79, vegTajine: 79,
+        harissa: 79, batbout: 82, boxCloche: 83, clayTench: 80, ryeCoffee: 84, boxMalle: 80, clayBurbot: 80, msemen: 80, boxEcrin: 85,
+        claySturgeon: 84, antlerKnife: 86, antlerPendant: 86, camelCouscous: 82, dateTajine: 82, couscous: 82, loukoum: 83, qiviutHat: 87, camelRug: 85,
+        berberRug: 84, seedRye: 88, pastilla: 85, ryeKvas: 84, lambApricot: 85, barbaryShawl: 87, couscousRoyal: 85, nordicFlat: 86, ryeCookies: 86,
+        camelBurnous: 87, kingCrabSalad: 89, bambooStirFry: 91, butterPotatoes: 87, halibutButter: 87, halibutCloudberry: 87, kalakukko: 87, lotusInfusion: 91, reindeerCheese: 90,
+        fiveSpiceBeef: 91, nashiCider: 93, kingCrabBisque: 88, eggPie: 88, tundraStew: 88, ptarmiganCloudberry: 89, lingonStew: 88, ptarmiganSoup: 89, nashiSteamPear: 94,
+        spruceTea: 90, kumquatIcedTea: 93, grilledCheese: 90, qiviutBlanket: 93, yuzuSorbet: 93, reindeerKefir: 93, shiitakeTofuWok: 91, lotusDimSum: 94, lingonJelly: 92,
+        bokChoyWok: 91, yuzuFishSteam: 94, koiGrilled: 94, silkieQuilt: 95, longanSteamedBun: 95, longanPudding: 97, kumquatConfit: 97, buckthornLozenges: 93, goldenSilkParasol: 95,
+        fuguHotpot: 97, velvetElixir: 96, ginkgoRice: 96, rowanJelly: 96, ginkgoBroth: 96, ginkgoSweetSoup: 97, silkKimono: 98, kumquatMochi: 97, umeOnigiri: 94,
+        nashiTart: 97, yuzuMochi: 98, unagiSteamed: 95, custardSilkie: 95, koiSteamed: 95, fuguSteamed: 98,
+    },
+};
