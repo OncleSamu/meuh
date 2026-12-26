@@ -1,5 +1,5 @@
 // Le prestige : vendre la ferme, rubans et défis.
-import { ensureOrchard } from './orchard.js';
+import { ensureOrchard, newOrchard } from './orchard.js';
 import { ensurePastures } from './pastures.js';
 import { ensureIsland } from './island.js';
 import { ensureOasis } from './oasis.js';
@@ -185,6 +185,18 @@ export function doPrestige(challenge, theme) {
         tcg: state.tcg,
         jour: state.jour,
         museum: state.museum,
+        // 1.277 : les trophées des fêtes et les carnets (bûcheron et mineur, verger, potager) restent acquis, avec leurs paliers déjà réclamés
+        trophies: state.trophies || {},
+        nat: state.nat ? { log: state.nat.log || {}, logClaimed: state.nat.logClaimed || {} } : null,
+        orchard: state.orchard
+            ? {
+                  ...newOrchard(),
+                  log: state.orchard.log || {},
+                  logClaimed: state.orchard.logClaimed || {},
+                  ...(state.orchard.greffes ? { greffes: state.orchard.greffes } : {}),
+              }
+            : null,
+        compan: state.compan ? { ...state.compan, defi: null } : null,
         mineDeep: state.mineDeep ? { ...state.mineDeep, floor: 1, grid: null, sonarUsed: false } : null,
         champi: state.champi
             ? {

@@ -12,6 +12,16 @@ export const CHANGELOG = [
   ]
  },
  {
+  "v": "1.277",
+  "title": "Les carnets suivent la ferme",
+  "date": "27 décembre 2026",
+  "items": [
+   "Vendre la ferme n’efface plus les trophées des fêtes.",
+   "Le carnet du potager, celui du verger (avec ses greffes et ses mélanges) et celui du bûcheron et du mineur restent acquis eux aussi. Leurs récompenses déjà réclamées le restent.",
+   "L’écran de vente et le Guide du fermier le disent."
+  ]
+ },
+ {
   "v": "1.276",
   "title": "La Ferme d’un jour voit grand",
   "date": "26 décembre 2026",
