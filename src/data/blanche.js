@@ -4,8 +4,8 @@ import { ISLAND } from './island.js';
 export const BLANCHE = {
     lvl: ISLAND.lvl, // avec le volet Voyages
     N: 9, // cases par côté
-    walk: 8, // les pas du départ, sans rien manger
-    away: 19, // la merveille est au moins à tant de pas
+    walk: 7, // les pas du départ, sans rien manger
+    away: 21, // la merveille est au moins à tant de pas
     bag: 4, // places dans le sac
     easy: 5, // cases faciles après un plat
     see: 2, // portée du regard après une boisson
@@ -339,7 +339,7 @@ export const REGIONS = [
         wonders: ['pierres', 'epave'],
         more: 'S',
         names: ['La lande aux Courlis', 'Les bruyères du Bout', 'Le pays mauve'],
-        daily: { honey: 4, blueberry: 5 },
+        daily: { honey: 2, blueberry: 4 },
         say: {},
     },
     {
@@ -375,7 +375,7 @@ export const REGIONS = [
         wonders: ['champignon', 'lanternes'],
         more: 'F',
         names: ['Le bois des Brumes', 'La forêt rousse', 'Le pays d’Octobre'],
-        daily: { chanterelle: 3, truffle: 1 },
+        daily: { chanterelle: 3, chestnut: 4 },
         say: { P: 'La clairière', S: 'L’étang' },
     },
 ];

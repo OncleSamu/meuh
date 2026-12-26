@@ -1,16 +1,18 @@
 // Ferme | Voyages | La carte blanche : une terre inconnue par semaine. On touche une case au bord de la carte pour y entrer.
 import { fmt, pct, s } from '../../core/format.js';
 import { buzz, burst, emit, sfx } from '../../core/bus.js';
-import { BLANCHE, FOODS, LANDS, MEETS, WONDERS } from '../../data/blanche.js';
+import { BLANCHE, BLESS, FOODS, MEETS, REGIONS, TALENTS, WONDERS } from '../../data/blanche.js';
 import { ITEMS } from '../../data/items.js';
-import { landBoardArt, mapArt } from '../../art/blanche.js';
+import { state } from '../../core/state.js';
+import { landBoardArt, mapArt, sceneArt } from '../../art/blanche.js';
+import { randomId } from '../../art/habitants.js';
 import * as G from '../../systems/index.js';
 import { actions, blocks, esc } from '../dom.js';
 import { art, ico } from '../icons.js';
-import { btn, empty, hint } from '../kit.js';
-import { foldCard } from '../fold.js';
+import { btn, chip, empty, hint, section } from '../kit.js';
+import { animalArt } from '../genlook.js';
 import { filterChips, filterOf, matchQ, page, queryOf, searchBox } from '../pager.js';
-import { defineSheet, closeSheet } from '../sheets.js';
+import { defineSheet, closeSheet, openSheet } from '../sheets.js';
 import { save } from '../app.js';
 
 const { N } = BLANCHE;
@@ -20,38 +22,67 @@ const cases = n => `${n} case${s(n)}`;
 const nameOf = id => ITEMS[id].name;
 const GIFT = { pain: '', plat: 'facile', boisson: 'voir' };
 
+// la bête : son portrait à elle, robe et tout
+function beast(c) {
+    if (!c) return '';
+    if (c.type === 'dog') return art('ui', 'dog');
+    const a = state.animals.find(b => b.uid === c.id);
+    return a ? animalArt(a.type, a.g) : art('animal', c.type);
+}
+const place = (land, c) => G.placeName(land, land.t[c]);
+
 function board({ D, land }) {
     const seen = new Set(D.seen),
         edge = new Set(G.mapEdge()),
         known = c => (seen.has(c) ? 'seen' : D.peek.includes(c) ? 'peek' : edge.has(c) ? 'edge' : ''),
-        spot = c => `left:${((c % N) / N) * 100}%;top:${(Math.floor(c / N) / N) * 100}%`;
-    let o = landBoardArt(land, N, known, G.mapGuess());
+        spot = c => `left:${((c % N) / N) * 100}%;top:${(Math.floor(c / N) / N) * 100}%`,
+        here = spot(D.at),
+        wet = D.seen[D.seen.length - 1];
+    let o = landBoardArt(land, N, known, { guess: G.mapGuess(), road: D.road, season: G.season().id });
+    // le dernier lavis sèche : la case neuve sort du papier
+    o += `<i class="bl-wet" style="${spot(wet)}"></i>`;
+    o += `<span class="bl-pal" style="${here}">${D.trip && D.trip.comp ? `<i>${beast(D.trip.comp)}</i>` : ''}</span><span class="bl-me" style="${here}"><i>${art('villager', G.meLook())}</i></span>`;
     for (let c = 0; c < N * N; c++) {
         const k = known(c),
-            it = land.obj[c],
-            took = D.took.includes(c);
-        if (!k) continue;
+            it = G.mapObj(c),
+            nose = D.nose.includes(c) && it;
+        if (!k && !nose) continue;
         // une case au bord de la carte cache ce qu'elle contient, sauf si on l'a vue de loin
-        const pic = !it || took ? '' : k === 'edge' ? 'inconnu' : it.k === 'merveille' ? it.id : it.k;
+        const pic = D.holes.includes(c)
+            ? 'trou'
+            : !it
+              ? ''
+              : !k || (k === 'edge' && nose)
+                ? 'trace'
+                : k === 'edge'
+                  ? 'inconnu'
+                  : it.k === 'merveille'
+                    ? it.id
+                    : it.k;
         const cost = edge.has(c) ? G.mapCost(c) : 0,
             can = D.trip && cost && D.trip.steps >= cost;
-        const inside = `${pic && c !== D.at ? `<i class="bl-pic${pic === 'inconnu' ? ' q' : ''}${it.k === 'merveille' ? ' big' : ''}">${mapArt(pic)}</i>` : ''}${
+        const inside = `${pic && c !== D.at ? `<i class="bl-pic${pic === 'inconnu' || pic === 'trace' || pic === 'trou' ? ' q' : ''}${it && it.k === 'merveille' && k !== 'edge' ? ' big' : ''}">${mapArt(pic)}</i>` : ''}${
             D.trip && cost ? `<b class="${can ? '' : 'far'}">${cost}</b>` : ''
         }`;
         if (seen.has(c) || (D.trip && edge.has(c)))
-            o += `<button class="bl-cell${can ? ' can' : ''}" style="${spot(c)}" data-act="mapStep" data-c="${c}" data-anchor="map:${c}" aria-label="${LANDS[land.t[c]].name}${cost ? `, ${pas(cost)}` : ''}">${inside}</button>`;
+            o += `<button class="bl-cell${can ? ' can' : ''}" style="${spot(c)}" data-act="mapStep" data-c="${c}" data-anchor="map:${c}" aria-label="${place(land, c)}${cost ? `, ${pas(cost)}` : ''}">${inside}</button>`;
         else if (inside) o += `<span class="bl-cell" style="${spot(c)}">${inside}</span>`;
     }
-    return `<div class="bl-board" style="--n:${N};--bl-ink:#3a2618;--bl-paper:#fffaf0;--bl-gold:#f2c14e"><div class="bl-in">${o}<span class="bl-me" style="${spot(D.at)}"><i>${art('villager', G.meLook())}</i></span></div></div>`;
+    return `<div class="bl-board" style="--n:${N};--bl-ink:#3a2618;--bl-paper:#fffaf0;--bl-gold:#f2c14e"><div class="bl-in">${o}</div><i class="bl-cloud"></i><i class="bl-cloud two"></i><i class="bl-night"></i></div>`;
 }
 
-function headCard({ D }) {
-    const left = G.mapDaysLeft(),
-        goal = D.won ? WONDERS[D.won].name : 'Merveille à trouver';
+const stars = n =>
+    `<span class="bl-stars" aria-label="${n} étoile${s(n)} sur 3">${[0, 1, 2].map(i => ico(['ui', 'star'], `ico${i < n ? '' : ' off'}`)).join('')}</span>`;
+function headCard({ D, land }) {
+    const left = G.mapDaysLeft();
     return `<div class="card bl-head"><div class="card-main">
         <div class="card-title">${D.name ? esc(D.name) : 'Une terre inconnue'}</div>
-        <div class="card-sub">${goal} · ${pct(G.mapPart())} · ${left > 1 ? `reste ${left} jours` : 'dernier jour'}</div></div>
-        ${D.trip ? `<span class="bl-steps${D.trip.steps < 3 ? ' low' : ''}">${ico(['ui', 'bl_pas'])}<b>${D.trip.steps}</b></span>` : ''}</div>`;
+        <div class="card-sub">${D.trip ? '' : `${land.region.name} · `}${pct(G.mapPart())} · ${left > 1 ? `reste ${left} jours` : 'dernier jour'}</div></div>
+        ${
+            D.trip
+                ? `<span class="bl-steps${D.trip.steps < 3 ? ' low' : ''}">${ico(['ui', 'bl_pas'])}<b>${D.trip.steps}</b></span>${btn('Rentrer', { act: 'mapBack', size: 'sm', icon: ['ui', 'house'] })}`
+                : `<button class="bl-goals" data-act="open" data-sheet="mapGoals" aria-label="Les trois étoiles de cette terre">${stars(G.mapStars())}</button>`
+        }</div>`;
 }
 
 // la personne de la case, tant qu'elle attend quelque chose
@@ -70,6 +101,29 @@ function meetCard({ D, land }) {
     }</div>`;
 }
 
+// une petite histoire, et ses choix
+const COND = { any: 'une provision', plat: FOODS.plat.one, pain: FOODS.pain.one, boisson: FOODS.boisson.one };
+function taleCard({ D }) {
+    const e = G.mapTale();
+    if (!e) return '';
+    const face = e.who ? art('villager', randomId(e.who, e.who === 41 ? { female: 1 } : {})) : art(e.icon[0], e.icon[1]);
+    const opts = e.opts
+        .map((o, k) => {
+            const ok = D.trip && (!o.need || G.taleFood(o.need).length) && (!o.pas || D.trip.steps >= o.pas),
+                sub = o.need ? COND[o.need] : o.pas ? pas(o.pas) : '';
+            return `<button class="btn ${ok ? 'gold' : ''} bl-opt" data-act="mapChoose" data-k="${k}"${ok ? '' : ' disabled'}><span>${o.t}</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
+        })
+        .join('');
+    return `<div class="card bl-meet"><div class="speech"><div class="avatar sm${e.who ? '' : ' thing'}">${face}</div><div class="card-main"><div class="card-title">${e.title}</div><p>${e.text}</p></div></div><div class="bl-opts">${opts}</div>${D.trip ? '' : '<p class="card-sub">Repartez en expédition pour choisir.</p>'}</div>`;
+}
+function riddleCard({ D, land }) {
+    if (!G.hasRiddle()) return '';
+    const dug = D.holes.includes(D.at) || land.t[D.at] === 'W';
+    return `<div class="card bl-riddle">${ico(['ui', 'bl_parchemin'], 'ico big')}<div class="card-main"><div class="card-title">Le parchemin</div><p>« Creusez ${land.riddle.join(', ')}. »</p></div>${
+        D.trip ? btn('Creuser', { act: 'mapDig', kind: 'gold', size: 'sm', icon: ['ui', 'bl_pelle'], disabled: dug }) : ''
+    }</div>`;
+}
+
 function sayLine({ D, land }) {
     if (note && note.seed === undefined) note.seed = D.seed; // la remarque ne vaut que pour cette terre
     if (note && note.seed === D.seed && (D.trip || note.bad || !G.mapCanGo())) return note;
@@ -79,11 +133,11 @@ function sayLine({ D, land }) {
         if (low && G.mapPart() < 1)
             return { t: D.trip.bag.length ? 'Plus assez de pas : mangez quelque chose.' : 'Plus assez de pas : il est temps de rentrer.' };
         if (D.trip.easy) return { t: `Bien nourri : encore ${cases(D.trip.easy)} à un pas.` };
-        return { t: 'Touchez une case au bord de la carte. Le chiffre dit combien de pas elle demande.' };
+        return { t: 'Touchez une case au bord de la carte : le chiffre dit combien de pas elle demande.' };
     }
     if (G.mapCanGo())
         return {
-            t: D.seen.length > 1 ? 'La carte reste comme vous l’avez laissée. On repart ?' : 'Personne n’a dessiné cette terre. Remplissez le sac et partez.',
+            t: D.road.length ? 'La carte reste comme vous l’avez laissée. On repart ?' : 'Personne n’a dessiné cette terre. Remplissez le sac et partez.',
         };
     return { t: 'Vous êtes rentré pour aujourd’hui. On repart demain.' };
 }
@@ -93,11 +147,23 @@ function foodTile(id, attrs) {
     const k = G.foodKind(id);
     return `<button class="bl-food" ${attrs} aria-label="${nameOf(id)}, ${G.foodSteps(id)} pas"><span class="bl-food-art">${art('item', id)}</span><b>+${G.foodSteps(id)}</b>${GIFT[k] ? `<small>${GIFT[k]}</small>` : ''}</button>`;
 }
-function bagRow({ D }) {
-    const list = D.trip ? D.trip.bag : D.bag,
-        go = G.mapCanGo();
+function compTile({ D }) {
+    const c = G.mapComp();
+    if (!c) return '';
+    const T = TALENTS[c.talent];
+    if (!D.trip)
+        return `<button class="bl-food pal" data-act="open" data-sheet="mapComp" aria-label="${esc(c.name)} vous accompagne">${beast(c)}<small>${T.name}</small></button>`;
+    return D.trip.uses
+        ? `<button class="bl-food pal can" data-act="mapScout" aria-label="Envoyer ${esc(c.name)} en éclaireur">${beast(c)}<b>×${D.trip.uses}</b><small>${T.name}</small></button>`
+        : `<span class="bl-food pal">${beast(c)}<small>${T.name}</small></span>`;
+}
+function bagRow(g) {
+    const { D } = g,
+        list = D.trip ? D.trip.bag : D.bag,
+        go = G.mapCanGo(),
+        size = G.bagSize();
     if (!D.trip && !go) return '';
-    const tiles = Array.from({ length: BLANCHE.bag }, (_, i) =>
+    const tiles = Array.from({ length: Math.max(size, list.length) }, (_, i) =>
         list[i]
             ? foodTile(list[i], D.trip ? `data-act="mapEat" data-i="${i}"` : `data-act="bagDrop" data-i="${i}"`)
             : D.trip
@@ -105,26 +171,59 @@ function bagRow({ D }) {
               : `<button class="bl-food add" data-act="open" data-sheet="mapBag" aria-label="Ajouter une provision">${ico(['ui', 'plus'])}</button>`,
     ).join('');
     const acts = D.trip
-        ? btn('Rentrer', { act: 'mapBack', size: 'sm', icon: ['ui', 'house'] })
-        : `${btn('Remplir', { act: 'bagFill', kind: 'gold', size: 'sm', disabled: list.length >= BLANCHE.bag })}${btn('Partir', { act: 'mapGo', kind: 'green', size: 'sm', icon: ['ui', 'bl_pas'] })}`;
-    return `<div class="card bl-bag"><div class="bl-foods">${tiles}</div><div class="bl-acts">${acts}</div></div>`;
+        ? ''
+        : `<div class="bl-acts">${btn('Remplir', { act: 'bagFill', kind: 'gold', size: 'sm', disabled: list.length >= size })}${btn('Partir', { act: 'mapGo', kind: 'green', size: 'sm', icon: ['ui', 'bl_pas'] })}</div>`;
+    return `<div class="card bl-bag"><div class="bl-foods">${compTile(g)}${tiles}</div>${acts}</div>`;
 }
-function atlasCard({ D }) {
-    const n = D.atlas.length;
-    const body = n
-        ? D.atlas
-              .map(
-                  a =>
-                      `<div class="line">${ico(['ui', a.id ? 'bl_' + a.id : 'bl_carte'])}<div><b>${esc(a.name || 'Terre sans nom')}</b><br><small>${WONDERS[a.id].name}${a.full ? ' · carte entière' : ''}</small></div></div>`,
-              )
-              .join('')
-        : empty('Trouvez la merveille de la semaine : vous donnerez son nom à la terre, et elle sera gardée ici.');
-    return foldCard('atlas', ['ui', 'bl_carte'], 'Vos terres', n ? `${n} découverte${s(n)}` : 'Aucune pour l’instant', body);
+const goods = items =>
+    Object.entries(items)
+        .map(([id, q]) => chip(`+${fmt(q)}`, ['item', id]))
+        .join('');
+function landsCard() {
+    const l = G.mapLands(),
+        b = G.mapBasket();
+    return `<div class="card bl-lands${b.days ? ' ready' : ''}">${ico(['ui', 'bl_carte'], 'ico big')}<div class="card-main"><div class="card-title">Vos terres</div><div class="card-sub">${
+        l.length
+            ? `${l.length} découverte${s(l.length)}${b.days ? ' · le panier vous attend' : ' · le panier revient demain'}`
+            : 'Chaque merveille trouvée aide toute la ferme, pour de bon.'
+    }</div></div>${b.days ? btn('Ramasser', { act: 'mapBasket', kind: 'gold', size: 'sm' }) : ''}${btn('L’atlas', { act: 'open', data: { sheet: 'mapAtlas' }, size: 'sm' })}</div>`;
+}
+
+// le plateau est redessiné à chaque pas : ce qui bouge repart d'où il en était
+let last = null; // { seed, at, n } : où l'on était, et combien de cases étaient peintes
+function moves(el, { D }) {
+    const was = last;
+    last = { seed: D.seed, at: D.at, n: D.seen.length };
+    if (document.documentElement.classList.contains('calm') || !el.animate) return;
+    const box = el.querySelector('.bl-in');
+    if (!box || box._ran) return;
+    box._ran = true;
+    el.querySelectorAll('.bl-cloud').forEach(
+        c => c.getAnimations && c.getAnimations().forEach(a => (a.currentTime = performance.now() + (c.classList.contains('two') ? 24000 : 0))),
+    );
+    if (!was || was.seed !== D.seed) return;
+    if (was.at !== D.at) {
+        const from = `translate(${((was.at % N) - (D.at % N)) * 100}%, ${(Math.floor(was.at / N) - Math.floor(D.at / N)) * 100}%)`;
+        [
+            ['.bl-me', 0],
+            ['.bl-pal', 90],
+        ].forEach(([q, delay]) =>
+            box.querySelector(q).animate([{ transform: from }, { transform: 'none' }], { duration: 260, delay, fill: 'backwards', easing: 'ease-in-out' }),
+        );
+    }
+    if (was.n < D.seen.length)
+        box.querySelector('.bl-wet').animate(
+            [
+                { opacity: 1, transform: 'scale(1.12)' },
+                { opacity: 0, transform: 'none' },
+            ],
+            { duration: 750, easing: 'ease-out' },
+        );
 }
 
 export function renderBlanche(el) {
     const g = G.mapGame(),
-        meet = meetCard(g),
+        meet = taleCard(g) || meetCard(g),
         say = sayLine(g);
     blocks(
         el,
@@ -135,20 +234,82 @@ export function renderBlanche(el) {
                 'say',
                 meet && !note
                     ? ''
-                    : `<div class="pen-say bl-say${say.bad ? ' bad' : ''}" role="status">${say.icon ? ico(say.icon) : ''}<span>${say.t}</span></div>`,
+                    : `<div class="pen-say bl-say${say.bad ? ' bad' : ''}" role="status">${say.icon ? ico(say.icon) : ''}<span>${say.t}${say.chips ? `<span class="bl-chips">${say.chips}</span>` : ''}</span></div>`,
             ],
             ['meet', meet],
             ['bag', bagRow(g)],
+            ['riddle', riddleCard(g)],
+            ['lands', g.D.trip ? '' : landsCard()],
             [
                 'hint',
                 hint(
                     'Une expédition par jour. Revenir sur vos pas ne coûte rien, et ce qui reste dans le sac retourne à la grange. Les bornes donnent la distance de la merveille : les croix rouges montrent où elle peut être.',
                 ),
             ],
-            ['atlas', atlasCard(g)],
         ].map(b => [...b, 'bl-b']),
     );
+    moves(el, g);
 }
+
+// ---------------- les étoiles, l'atlas, la bête ----------------
+defineSheet('mapGoals', {
+    title: 'Les trois étoiles',
+    render() {
+        const { D } = G.mapGame();
+        const row = (ok, icon, t, sub) =>
+            `<div class="line${ok ? '' : ' bl-todo'}">${ico(icon)}<div><b>${t}</b><br><small>${sub}</small></div>${ico(['ui', 'star'], `ico${ok ? '' : ' off'}`)}</div>`;
+        return `<div class="lines bl-goal-list">${row(D.won, ['ui', D.won ? 'bl_' + D.won : 'bl_inconnu'], D.won ? WONDERS[D.won].name : 'La merveille', D.won ? WONDERS[D.won].text : 'Suivez les bornes. Elle aidera toute la ferme.')}${row(D.treasure, ['ui', 'bl_tresor'], 'Le trésor', 'Trouvez le parchemin, déchiffrez-le, creusez au bon endroit.')}${row(D.full, ['ui', 'bl_carte'], 'La carte entière', 'Peignez toutes les cases, sauf la rivière.')}</div>
+            <p class="card-sub">${D.deco ? 'La merveille est dans vos décorations, prête à poser dans le champ.' : 'Avec les trois étoiles, la merveille devient une décoration à poser dans le champ.'}</p>`;
+    },
+});
+const view = (w, night) => sceneArt(w, G.regionOf(w).id, { season: G.season().id, night });
+defineSheet('mapAtlas', {
+    title: 'Votre atlas',
+    render() {
+        const lands = G.mapLands(),
+            b = G.mapBasket(),
+            sum = {};
+        for (const w in WONDERS) if (G.wonderLvl(w)) sum[WONDERS[w].bless] = G.blessing(WONDERS[w].bless);
+        const found = new Set(lands.map(l => l.id));
+        const cards = REGIONS.flatMap(r => r.wonders.map(w => [r, w])).map(([r, w]) => {
+            const l = lands.filter(x => x.id === w),
+                W = WONDERS[w];
+            if (!l.length) return `<div class="bl-post none"><div class="bl-frame">${mapArt('inconnu')}</div><b>${r.name}</b><small>À découvrir</small></div>`;
+            return `<div class="bl-post"><div class="bl-frame">${view(w)}</div><b>${esc(l[0].name || W.name)}</b><small>${BLESS[W.bless].name} +${W.pct * G.wonderLvl(w)} %</small>${stars(Math.max(...l.map(x => x.stars)))}</div>`;
+        });
+        return [
+            [
+                'basket',
+                lands.length
+                    ? `<div class="card bl-basket">${ico(['ui', 'bl_cueille'], 'ico big')}<div class="card-main"><div class="card-title">${b.days ? `Le panier de ${b.days > 1 ? b.days + ' jours' : 'la journée'}` : 'Chaque jour, vos terres envoient'}</div><div class="chips-row wrap">${goods(b.items)}</div></div>${b.days ? btn('Ramasser', { act: 'mapBasket', kind: 'gold', size: 'sm' }) : ''}</div>`
+                    : '<p class="card-sub">Chaque merveille trouvée donne un bienfait à toute la ferme, et sa terre envoie un petit panier tous les jours.</p>',
+            ],
+            [
+                'sum',
+                Object.keys(sum).length
+                    ? `${section('Leurs bienfaits')}<div class="chips-row wrap">${Object.entries(sum)
+                          .map(([k, v]) => chip(`${BLESS[k].name} +${Math.round(v * 100)} %`, BLESS[k].icon))
+                          .join('')}</div>`
+                    : '',
+            ],
+            ['cards', `${section(`${found.size} merveille${s(found.size)} sur 12`)}<div class="bl-posts">${cards.join('')}</div>`],
+        ];
+    },
+});
+defineSheet('mapComp', {
+    title: 'Qui vous accompagne ?',
+    render() {
+        const cur = G.mapComp(),
+            list = G.mapComps();
+        if (!list.length) return empty('Il faut un chien ou une bête adulte pour vous accompagner.');
+        return `<p class="card-sub">Chacune a son talent. Une journée dehors ensemble, et elle vous aime un peu plus.</p><div class="rneeds">${list
+            .map(
+                a =>
+                    `<div class="rneed"><span class="rneed-art">${beast(a)}</span><span class="row-main"><b>${esc(a.name || a.sort)}</b><small>${TALENTS[a.talent].name} : ${TALENTS[a.talent].text}</small></span>${cur && cur.id === a.id ? `<span class="chip">${ico(['ui', 'check'])}Choisie</span>` : btn('Choisir', { act: 'mapComp', data: { id: a.id }, kind: 'green', size: 'sm' })}</div>`,
+            )
+            .join('')}</div>`;
+    },
+});
 
 // ---------------- le sac ----------------
 defineSheet('mapBag', {
@@ -162,11 +323,11 @@ defineSheet('mapBag', {
         const kind = filterOf('mapBag', opts),
             list = all.filter(id => G.foodKind(id) === kind && matchQ(q, nameOf(id))),
             pg = page('mapBag', list, 12, { foot: true }),
-            full = D.bag.length >= BLANCHE.bag;
+            full = D.bag.length >= G.bagSize();
         return [
             [
                 'bag',
-                `<div class="bl-foods">${Array.from({ length: BLANCHE.bag }, (_, i) => (D.bag[i] ? foodTile(D.bag[i], `data-act="bagDrop" data-i="${i}"`) : '<span class="bl-food none"></span>')).join('')}</div>`,
+                `<div class="bl-foods">${Array.from({ length: G.bagSize() }, (_, i) => (D.bag[i] ? foodTile(D.bag[i], `data-act="bagDrop" data-i="${i}"`) : '<span class="bl-food none"></span>')).join('')}</div>`,
             ],
             ['kinds', `${filterChips('mapBag', opts, kind)}<p class="card-sub">${FOODS[kind].name} : ${FOODS[kind].text}.</p>`],
             ['search', all.length > 12 ? searchBox('mapBag', 'Chercher une provision') : ''],
@@ -200,7 +361,7 @@ function tell(r, c, land) {
     if (r.why)
         return {
             t: {
-                water: 'La rivière est trop profonde. Il y a un gué quelque part, ou quelqu’un avec une barque.',
+                water: 'La rivière est trop profonde. Il y a un gué quelque part, ou quelqu’un avec une barque. Un bon nageur passerait.',
                 steps: `Il faut ${pas(r.need)} : mangez quelque chose ou rentrez.`,
                 far: 'Avancez case par case, depuis le bord de la carte.',
             }[r.why],
@@ -211,6 +372,7 @@ function tell(r, c, land) {
     if (o.k === 'borne') return stone(c, land);
     if (o.k === 'coffre') return { t: `Un vieux coffre : ${fmt(r.coins)} pièces.`, icon: ['ui', 'bl_coffre'] };
     if (o.k === 'vue') return { t: `Du haut du belvédère, vous découvrez ${cases(r.saw)}.`, icon: ['ui', 'bl_vue'] };
+    if (o.k === 'parchemin') return { t: 'Un vieux parchemin, glissé sous une pierre. Il parle d’un trésor.', icon: ['ui', 'bl_parchemin'] };
     if (o.k === 'cueille')
         return {
             t: `Trouvé en chemin : ${r.qty} ${nameOf(o.id).toLowerCase()}${r.qty > 1 && !/s$|x$/.test(nameOf(o.id)) && !/ |bois|miel|résine|menthe|lavande|charbon/i.test(nameOf(o.id)) ? 's' : ''}.`,
@@ -218,6 +380,48 @@ function tell(r, c, land) {
         };
     return null;
 }
+
+// la troisième étoile : la merveille à poser chez soi
+function crowned(id) {
+    if (!id) return;
+    emit('celebrate', {
+        icon: ['ui', id],
+        title: 'Trois étoiles',
+        sub: 'La merveille, le trésor et la carte entière : vous connaissez cette terre par cœur.',
+        lines: [[['ui', id], `${WONDERS[id.slice(3)].name}, en décoration à poser dans le champ`]],
+    });
+}
+// ce qu'a donné un choix
+function told(r, el) {
+    if (!r || r.why) return void sfx('error');
+    const g = r.gain,
+        l = [];
+    if (g.steps) l.push(chip(`${g.steps > 0 ? '+' : ''}${pas(g.steps)}`, ['ui', 'bl_pas']));
+    if (g.easy) l.push(chip(`${cases(g.easy)} à un pas`, ['ui', 'bl_pas']));
+    if (g.see) l.push(chip(`${cases(g.see)} de plus`, ['ui', 'bl_vue']));
+    if (g.coins) l.push(chip(`+${fmt(g.coins)}`, ['ui', 'coin']));
+    if (g.chest) l.push(chip('un coffre montré', ['ui', 'bl_coffre']));
+    if (g.item) l.push(chip(`+${g.item[1]}`, ['item', g.item[0]]));
+    if (g.food) l.push(chip('+1', ['item', g.food]));
+    note = { t: r.t, chips: l.join('') };
+    if (el) burst(el, 'sparkle', 7);
+    sfx(g.steps < 0 ? 'click' : g.coins ? 'coin' : 'pop');
+    save();
+}
+defineSheet('mapGift', {
+    title: 'Que donner ?',
+    render(o) {
+        const e = G.mapTale(),
+            opt = e && e.opts[o.k];
+        if (!opt || !opt.need) return '';
+        return `<div class="rneeds">${G.taleFood(opt.need)
+            .map(
+                id =>
+                    `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${nameOf(id)}</b><small>+${pas(G.foodSteps(id))} si vous la gardez</small></span>${btn('Donner', { act: 'mapGift', data: { id, k: o.k }, kind: 'green', size: 'sm' })}</div>`,
+            )
+            .join('')}</div>`;
+    },
+});
 
 export function setupBlanche() {
     actions({
@@ -232,14 +436,23 @@ export function setupBlanche() {
             sfx(o && o.k === 'coffre' ? 'coin' : o ? 'pop' : land.t[c] === 'W' || land.t[c] === 'G' || land.t[c] === 'S' ? 'splash' : 'click');
             if (o) burst(el, 'sparkle', 9);
             if (o && o.k === 'merveille') {
+                const W = WONDERS[o.id],
+                    comp = G.mapGame().D.trip.comp;
                 buzz(40);
                 emit('celebrate', {
                     icon: ['ui', 'bl_' + o.id],
-                    title: WONDERS[o.id].name,
-                    sub: `${WONDERS[o.id].text} Cette terre n’attend plus que son nom.`,
+                    scene: `${view(o.id, G.isNight())}<i class="bl-snap">${art('villager', G.meLook())}</i>${comp ? `<i class="bl-snap pal">${beast(comp)}</i>` : ''}`,
+                    title: W.name,
+                    sub: `${W.text} Cette terre n’attend plus que son nom.`,
                     lines: [
-                        [['ui', 'coin'], `${fmt(r.coins)} pièces`],
-                        [['ui', 'star'], `${fmt(r.xp)} points d’expérience`],
+                        [BLESS[W.bless].icon, `<b>${BLESS[W.bless].name} : +${W.pct * G.wonderLvl(o.id)} %</b>, pour de bon`],
+                        [
+                            ['ui', 'bl_cueille'],
+                            `Un panier tous les jours : ${Object.keys(land.region.daily)
+                                .map(id => nameOf(id).toLowerCase())
+                                .join(' et ')}`,
+                        ],
+                        [['ui', 'coin'], `${fmt(r.coins)} pièces et ${fmt(r.xp)} points d’expérience`],
                     ],
                 });
             }
@@ -253,6 +466,69 @@ export function setupBlanche() {
                         [['ui', 'star'], `${fmt(r.full.xp)} points d’expérience`],
                     ],
                 });
+            crowned(r.deco);
+            save();
+        },
+        mapScout: el => {
+            const c = G.mapComp(),
+                r = G.mapScout();
+            if (!r) return;
+            note = {
+                t: r.saw
+                    ? `${esc(c.name || c.sort)} fait un grand tour et revient : ${cases(r.saw)} de plus sur la carte.`
+                    : `${esc(c.name || c.sort)} n’a rien vu de neuf d’ici.`,
+                icon: ['ui', 'bl_vue'],
+            };
+            burst(el, 'sparkle', 6);
+            sfx('pop');
+            save();
+        },
+        mapComp: (el, d) => {
+            G.pickComp(d.id);
+            closeSheet('mapComp');
+            sfx('pop');
+            save();
+        },
+        mapChoose: (el, d) => {
+            const o = G.mapTale().opts[+d.k],
+                food = o.need && G.taleFood(o.need),
+                r = food && food.length > 1 ? null : G.mapChoose(+d.k, food && food[0], el);
+            if (food && food.length > 1) return void openSheet('mapGift', { k: +d.k });
+            told(r, el);
+        },
+        mapGift: (el, d) => {
+            closeSheet('mapGift');
+            told(G.mapChoose(+d.k, d.id));
+        },
+        mapDig: el => {
+            const r = G.mapDig(el);
+            if (!r) return;
+            if (r.why) note = { t: `Il faut ${pas(r.need)} pour creuser : mangez quelque chose.`, bad: true };
+            else if (r.no) note = { t: 'De la terre, des cailloux, et rien d’autre. Relisez le parchemin.', icon: ['ui', 'bl_trou'] };
+            else {
+                note = { t: 'Le parchemin disait vrai.', icon: ['ui', 'bl_tresor'] };
+                buzz(40);
+                emit('celebrate', {
+                    icon: ['ui', 'bl_tresor'],
+                    title: 'Le trésor !',
+                    sub: 'La pelle a tapé sur du bois. Il était là, exactement où le parchemin le disait.',
+                    lines: [
+                        [['ui', 'coin'], `${fmt(r.coins)} pièces`],
+                        [['item', 'nugget'], '3 pépites d’or'],
+                        [['ui', 'star'], `${fmt(r.xp)} points d’expérience`],
+                    ],
+                });
+                crowned(r.deco);
+            }
+            sfx(r.why ? 'error' : r.no ? 'pop' : 'coin');
+            save();
+        },
+        mapBasket: el => {
+            const got = G.mapBasketTake();
+            if (!got) return;
+            note = { t: 'Le panier de vos terres est à la grange.', icon: ['ui', 'bl_cueille'], chips: goods(got) };
+            burst(el, 'sparkle', 9);
+            sfx('pop');
             save();
         },
         mapEat: (el, d) => {
@@ -287,7 +563,7 @@ export function setupBlanche() {
             const r = G.mapBack();
             if (!r) return;
             note = {
-                t: `De retour à la ferme${r.found ? `, avec ${r.found} découverte${s(r.found)}` : ''}.${r.left ? ` ${r.left} provision${s(r.left)} de nouveau à la grange.` : ''} On repart demain.`,
+                t: `De retour à la ferme${r.found ? `, avec ${r.found} découverte${s(r.found)}` : ''}.${r.left ? ` ${r.left} provision${s(r.left)} de nouveau à la grange.` : ''} On repart demain.${r.closer ? ` ${esc(r.comp.name || r.comp.sort)} a adoré la journée.` : ''}`,
             };
             sfx('click');
             save();

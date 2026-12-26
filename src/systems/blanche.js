@@ -216,7 +216,7 @@ export function newLand(seed, wk = mapWeek(), k = Math.floor(dayNo(wk) / 7)) {
         k,
         seed,
         at: land.start,
-        seen: [land.start],
+        seen: [land.start, ...mapNear(land.start).filter(c => land.t[c] !== 'W')], // les abords du camp sont déjà peints
         peek: [],
         nose: [],
         took: [],

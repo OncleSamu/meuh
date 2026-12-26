@@ -123,7 +123,7 @@ const LOOK = {
 };
 // l'hiver blanchit les prés du val, de la lande et des brumes ; l'automne roussit les bois du val
 const SEASON = {
-    winter: {
+    hiver: {
         val: {
             P: '#e3efe6',
             P2: '#f4faf5',
@@ -161,7 +161,7 @@ const SEASON = {
             cap: true,
         },
     },
-    autumn: { val: { P: '#c3d67c', P2: '#d3e294', F: '#b9b25e', leaf: ['#e09a3c', '#cf6f38', '#7faa4a'] } },
+    automne: { val: { P: '#c3d67c', P2: '#d3e294', F: '#b9b25e', leaf: ['#e09a3c', '#cf6f38', '#7faa4a'] } },
 };
 const lookFor = (id, season) => ({ ...LOOK[id], ...((SEASON[season] || {})[id] || {}) });
 
@@ -833,7 +833,7 @@ export function landBoardArt(land, N, known, o = {}) {
         .map(l => l[1])
         .join('');
     if (trail)
-        out += `<path d="${trail}" fill="none" stroke="#fff7e0" stroke-width="7" stroke-linecap="round" opacity=".6"/><path d="${trail}" fill="none" stroke="#9a5b34" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="1 9"/>`;
+        out += `<path d="${trail}" fill="none" stroke="#fff7e0" stroke-width="6" stroke-linecap="round" opacity=".32"/><path d="${trail}" fill="none" stroke="#9a5b34" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="1 9"/>`;
     out += `</g><path d="${edge}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
     return `<svg class="pen-lay" viewBox="0 0 ${W} ${W}">${out}${pencil}</svg>`;
 }
