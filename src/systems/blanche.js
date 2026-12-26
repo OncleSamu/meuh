@@ -13,6 +13,7 @@ import { isAway } from './port.js';
 import { addXp, earn } from './player.js';
 import { orderTarget, payItems } from './orders.js';
 import { puzzleRand } from './puzzles.js';
+import { fait } from './faits.js';
 
 const { N } = BLANCHE;
 const X = c => c % N,
@@ -517,6 +518,7 @@ export function mapStep(c, at, free = false) {
     const from = near.includes(D.at) ? D.at : near[0];
     D.road.push([from, c]);
     D.seen.push(c);
+    fait('blanche');
     D.at = c;
     sniff();
     const o = land.obj[c],

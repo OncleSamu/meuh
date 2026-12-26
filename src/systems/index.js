@@ -122,3 +122,5 @@ export * from './bienfaits.js';
 export * from './blanche.js';
 export * from './sentiers.js';
 export * from './levain.js';
+export * from './faits.js';
+export * from './projets.js';

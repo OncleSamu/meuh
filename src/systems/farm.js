@@ -36,6 +36,7 @@ import { ghExtra, ghPaid, ghExtraPlots } from './buildings.js';
 import { kidFx } from './family.js';
 import { compSpeed, plotFx, compHarvest } from './companions.js';
 import { scentMult } from './lantern.js';
+import { fait } from './faits.js';
 
 const COIN = ['ui', 'coin'];
 
@@ -644,6 +645,7 @@ export function harvestPlot(plot) {
     plot.lastAt = now();
     state.inventory[plot.itemId] += qty;
     state.stats.harvested += qty;
+    fait(plot && inGreenhouse(plot) ? 'serre' : 'champ', qty);
     addMastery(d.id, qty);
     const quality = ascend(d.id, rollQuality(plot));
     addQuality(d.id, quality, qty);

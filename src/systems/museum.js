@@ -11,6 +11,7 @@ import { addRenom } from './renom.js';
 import { addPhoto } from './style.js';
 import { tip } from './tips.js';
 import { blessing } from './bienfaits.js';
+import { fait } from './faits.js';
 
 const COIN = ['ui', 'coin'];
 
@@ -139,6 +140,7 @@ export function museumDonate(id, at = null, quiet = false) {
     M.bag[id]--;
     if (!M.bag[id]) delete M.bag[id];
     M.donated[id] = now();
+    fait('musee');
     state.stats.museumDonated = museumDonatedCount();
     addXp(ex.xp, at);
     const wingAfter = museumWingBonusPct(ex.wing);

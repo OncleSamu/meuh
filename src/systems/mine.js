@@ -12,6 +12,7 @@ import { addXp, earn } from './player.js';
 import { collect } from './book.js';
 import { museumBonus, museumAddSpecimen, rollMuseumSpecimen } from './museum.js';
 import { tip } from './tips.js';
+import { fait } from './faits.js';
 
 export const mineDeepOpen = () => state.level >= MINE_DEEP.lvl;
 export const mineUp = id => !!(state.mineDeep && state.mineDeep.ups && state.mineDeep.ups[id]);
@@ -359,6 +360,7 @@ export function mineUseStairs(at = null) {
         return false;
     }
     D.floor = nextFloor;
+    fait('mine');
     const isNewMax = nextFloor > D.maxFloor;
     if (isNewMax) D.maxFloor = nextFloor;
     D.grid = mineGenerateFloor(D.floor);

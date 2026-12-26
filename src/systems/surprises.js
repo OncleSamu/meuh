@@ -28,6 +28,7 @@ import { heartsOf } from './village.js';
 import { villagerHere } from './home.js';
 import { DUO_STORIES, DUO_REWARD } from '../data/friends.js';
 import { duoState, duoOpen } from './friends.js';
+import { fait } from './faits.js';
 
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 export const starAnimalMult = a => (a && a.star ? STAR_ANIMAL_SPEED : 1);
@@ -217,6 +218,7 @@ export function giveContract(at) {
     state.inventory[c.item] -= n;
     clampQuality(c.item);
     c.given += n;
+    fait('contrat');
     float(at, [`+${n}`, ['item', c.item]], '', -20);
     sfx('load');
     if (c.given >= c.qty) {

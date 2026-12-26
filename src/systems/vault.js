@@ -16,6 +16,7 @@ import { takePerfumeForVault, restorePerfumeFromVault } from './perfume.js';
 import { takeConfForVault, restoreConfFromVault } from './confiserie.js';
 import { takeBeerForVault, restoreBeerFromVault } from './brewery.js';
 import { takeEpicerieForVault, restoreEpicerieFromVault } from './epicerie.js';
+import { fait } from './faits.js';
 
 export const vaultOpen = () => state.level >= VAULT.lvl;
 export const vaultLvl = () => (state.vault && state.vault.lvl) || 0;
@@ -127,6 +128,7 @@ export function vaultPut(id, q, n, v = null) {
     state.inventory[id] -= n;
     clampQuality(id);
     sfx('load');
+    fait('coffre');
     return n;
 }
 
@@ -144,6 +146,7 @@ export function vaultPutLot(uid) {
     }
     state.vault.slots[f] = { kind: 'lot', lot: c.reserve.splice(k, 1)[0] };
     sfx('load');
+    fait('coffre');
     return true;
 }
 export const vaultLots = () => ((state.vault && state.vault.slots) || []).filter(s => s && s.kind === 'lot').map(s => s.lot);
@@ -162,6 +165,7 @@ export function vaultPutPerfume(pid) {
     if (!pf) return false;
     state.vault.slots[f] = { kind: 'perfume', pf };
     sfx('load');
+    fait('coffre');
     return true;
 }
 
@@ -179,6 +183,7 @@ export function vaultPutConf(cid) {
     if (!cf) return false;
     state.vault.slots[f] = { kind: 'confiserie', cf };
     sfx('load');
+    fait('coffre');
     return true;
 }
 
@@ -196,6 +201,7 @@ export function vaultPutBeer(bid) {
     if (!br) return false;
     state.vault.slots[f] = { kind: 'beer', br };
     sfx('load');
+    fait('coffre');
     return true;
 }
 
@@ -213,6 +219,7 @@ export function vaultPutEpicerie(cid) {
     if (!ep) return false;
     state.vault.slots[f] = { kind: 'epicerie', ep };
     sfx('load');
+    fait('coffre');
     return true;
 }
 

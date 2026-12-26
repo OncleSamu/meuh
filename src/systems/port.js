@@ -43,6 +43,7 @@ import { talentFx } from './friends.js';
 import { addRenom } from './renom.js';
 import { ptTransportOk, ptReq, ptEstimate, ptHave, pullPt } from './patisserie.js';
 import { dwTransportOk, dwReq, dwEstimate, dwHave, pullDw } from './domwine.js';
+import { fait } from './faits.js';
 
 // ---------------- pêche en mer (1.187 : 3 zones de profondeur + 2 équipements + Carnet) ----------------
 export const netOpen = () => projectDone('lighthouse');
@@ -329,6 +330,7 @@ export function loadBoatCrate(k, at) {
     consumeBoatCrate(cr);
     const pay = boatCratePay(cr);
     const xp = boatCrateXp(cr);
+    fait('bateau');
     earn(pay, at);
     addXp(xp, at);
     state.income.orders += pay;
@@ -345,6 +347,7 @@ export function sendBoat(at) {
     const todo = b.items.map((cr, k) => [cr, k]).filter(([cr]) => !cr.loaded);
     if (!todo.length || !todo.every(([cr]) => boatCrateHave(cr) >= cr.qty)) return false;
     for (const [cr] of todo) {
+        fait('bateau');
         consumeBoatCrate(cr);
         const pay = boatCratePay(cr);
         const xp = boatCrateXp(cr);

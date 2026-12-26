@@ -31,6 +31,7 @@ import {
     TCG_WEATHERS,
     TCG_WONDER_COST,
 } from '../data/tcg.js';
+import { fait } from './faits.js';
 
 // 1.220 : le jour du MeuhCG est le vrai jour, à l'heure du téléphone
 export const tcgDay = () => {
@@ -1768,6 +1769,7 @@ export function tcgPlayDuelCard(handIdx) {
             T.tokens += D.gainTokens;
         }
     }
+    if (D.result) fait('meuhcg');
     return true;
 }
 

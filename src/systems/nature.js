@@ -10,6 +10,7 @@ import { addXp, speedMult } from './player.js';
 import { collect } from './book.js';
 import { museumBonus, museumAddSpecimen } from './museum.js';
 import { scentFx, scentMult } from './lantern.js';
+import { fait } from './faits.js';
 
 // l'état de la nature (1.11) : profondeur de la mine, équipement, charbonnière, ouvriers, carnet, défi de Gaspard
 export function ensureNat() {
@@ -184,6 +185,7 @@ export function hitSlot(kind, k, at) {
     // 1.61 : « Bras solides » : une prise de plus, parfois
     const stoneQty = 2 + Math.floor(Math.random() * 2) + (sl.big ? 3 : 0) + tl + bonus + (Math.random() < 0.1 * skill('lumber') ? 1 : 0);
     state.stats[kind === 'forest' ? 'chopped' : 'mined']++;
+    if (kind === 'mine') fait('carriere');
     if (kind === 'mine' && ensureNat().depth !== 'quarry') state.stats.deepMined = (state.stats.deepMined || 0) + 1;
     let xp = kind === 'forest' ? 4 : 6;
     if (kind === 'forest') {

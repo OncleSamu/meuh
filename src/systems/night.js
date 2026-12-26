@@ -11,6 +11,7 @@ import { isNight, hour, season } from './world.js';
 import { earn, addXp, spend } from './player.js';
 import { storyOk } from './story.js';
 import { ambOn } from './lantern.js';
+import { fait } from './faits.js';
 
 export function ensureNight() {
     const N = (state.night = state.night || {});
@@ -94,6 +95,7 @@ export function catchFly(id, at) {
 function addFly(at) {
     const N = ensureNight();
     N.jar++;
+    fait('nuit');
     state.stats.flies = (state.stats.flies || 0) + 1;
     addXp(NIGHT.flyXp, at);
     burst(at, 'sparkle', 6);
@@ -165,6 +167,7 @@ export function buyNight(k, at) {
     }
     spend(o.price);
     o.sold = true;
+    fait('nuit');
     if (o.kind === 'deco') state.decorInv[o.id] = (state.decorInv[o.id] || 0) + 1;
     else state.seeds[o.id] = (state.seeds[o.id] || 0) + o.n;
     sfx('coin');

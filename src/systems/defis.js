@@ -35,6 +35,7 @@ import { addPhoto } from './style.js';
 import { tip } from './tips.js';
 import { cupOnMedal } from './cup.js';
 import { defiThemed } from './port.js';
+import { fait } from './faits.js';
 
 const DAY = 24 * 3600 * 1000;
 
@@ -330,6 +331,7 @@ export function giveDefi(k, at) {
         return false;
     }
     sfx('coin');
+    fait('defi');
     if (st.items.every(x => x.got >= x.n)) finishStep(st, at);
     return true;
 }
@@ -457,6 +459,7 @@ export function claimMini(at) {
     addXp(Math.round(DEFI.stepXp * defiScale() * MINI.coins), at);
     D.miniLog = [...(D.miniLog || []), { id: m.id, at: now(), days: Math.max(1, Math.ceil((now() - m.start) / DAY)) }].slice(-100);
     D.mini = null;
+    fait('defi');
     const n = D.miniLog.length;
     if (MINI.milestones.includes(n)) addPhoto('ui', 'cupGold', 'Défis éclair', `${n} réussis`);
     if (view.started) {

@@ -225,3 +225,10 @@ html.dark .tcg-playing .tcg-tl-step.dbl {
 html.dark .tcg-playing .tcg-lg-gain {
     color: #cdb4ff;
 }
+
+/* « Tout voir » : l'encre reste foncée sur l'or */
+html.dark .menu-tile.lieu .lieu-new,
+html.dark .sub-all.on,
+html.dark .sub-all .dot {
+    color: #3a2618;
+}

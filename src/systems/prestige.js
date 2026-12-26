@@ -140,6 +140,10 @@ export function doPrestige(challenge, theme) {
         defis: state.defis ? { ...state.defis, cur: null, mini: null, offer: null } : null,
         // 1.270 : la carte blanche garde tout : terres, bienfaits, bêtes apprivoisées et rang ; l'expédition en cours et le sac s'arrêtent là
         blanche: state.blanche ? { ...state.blanche, trip: null, wild: null, bag: [], comp: '' } : null,
+        // 1.274 : les projets de la vallée restent ouverts, avec leurs bonus, et les lieux déjà visités le restent
+        projets: state.projets,
+        faits: state.faits,
+        lieux: state.lieux,
         levain: state.levain, // 1.272 : le levain suit la nouvelle ferme, avec son âge, son goût et son nom
         night: state.night,
         // les chapitres gardés à la conversion 1.4 ne survivent pas à une nouvelle ferme

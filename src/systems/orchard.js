@@ -29,6 +29,7 @@ import { tip } from './tips.js';
 import { orchardLife, orchardRate, ladderBonus, basketBonus } from './buildings.js';
 import { turnId, varOf, blendFx, branchLife, groundOf, branchFell, returnBranches } from './branches.js';
 import { MATURE, GRAFTS, CARE, TREE_SEASON, SEASON_IN, SEASON_OUT, BLOOM, REMARK } from '../data/orchard.js';
+import { fait } from './faits.js';
 
 const COIN = ['ui', 'coin'];
 const GROVE = { oasisV: OASIS_GROVE, nordV: NORD_GROVE, asieV: ASIE_GROVE };
@@ -338,6 +339,7 @@ function pickFruit(t, id, n, z) {
         qty = n + (v ? varExtra(v) : 0);
     state.inventory[id] += qty;
     state.stats.harvested += qty;
+    fait('verger', qty);
     const sk = HARVEST_STAT[z];
     state.stats[sk] = (state.stats[sk] || 0) + qty;
     addMastery(id, qty);

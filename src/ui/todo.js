@@ -369,6 +369,7 @@ export function todoList() {
     add('sheet:book', ['ui', 'book'], 'Page du livre complète', bookCounts().pages, { cat: 'daily' });
     if (G.legendReady()) add('sheet:book', ['ui', 'goldCow'], 'Ferme légendaire !', 1, { cat: 'daily' });
     for (const t of list) if (!t.cat) t.cat = todoCat(t);
+    if (G.projetReady()) add('sheet:vallee', ['ui', 'village'], 'Un projet de la vallée à inaugurer');
     return list;
 }
 

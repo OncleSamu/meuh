@@ -65,6 +65,7 @@ import { ensureCepage, cepCount, cepPutQuality, cepRanks } from './cepage.js';
 import { epicerieOpen, epicerieOf, epicerieStock, epiceriePrice, epicerieQual, myEpiceries, takeEpicerieUnitsForUse } from './epicerie.js';
 import { domWineOpen, domWineOf, domWineStock, domWinePrice, domWineQual, myDomWines, takeDomWineUnitsForUse, updateDomWineLabel } from './domwine.js';
 import { talentFx } from './friends.js';
+import { fait } from './faits.js';
 
 // 1.15 : millésimes. L'année de jeu donne à chaque vin une qualité (0 à 3), la même pour tout le monde.
 export const gameYear = () => Math.floor((state.day - 1) / (DAYS_PER_SEASON * 4)) + 1;
@@ -236,6 +237,7 @@ export function careLot(i, at) {
     const lot = state.cave.slots[i];
     if (!lot || !careNeeded(lot)) return false;
     lot.care = now();
+    fait('cave');
     sfx('pop');
     buzz(8);
     burst(at, 'sparkle', 6);
@@ -247,6 +249,7 @@ export function careLot(i, at) {
 export function careAll(at) {
     const list = state.cave.slots.filter(l => l && careNeeded(l));
     if (!list.length) return false;
+    fait('cave', list.length);
     list.forEach(l => (l.care = now()));
     sfx('pop');
     burst(at, 'sparkle', 10);
@@ -545,6 +548,7 @@ export function putInCave(slot, id, n, at) {
     n = Math.max(1, Math.min(Math.floor(n) || 1, caveLotMax()));
     if (!id || !CAVE_ITEMS[id] || id === 'beer' || id === 'epicerieVin' || id === 'domWine' || c.slots[slot] || !(state.inventory[id] >= n)) return false;
     c.seen[id] = true;
+    fait('cave');
     // les produits de qualité partent en premier : un lot tout en or (ou en argent) vieillit mieux
     const lq = putQuality(id, n);
     if (lq) state.quality[id][QX.keys[lq]] -= n;
@@ -783,6 +787,7 @@ export function depositLot(uid) {
     const lot = c.reserve.splice(k, 1)[0];
     a.deposits.push({ lot, reserve: Math.round((lotValue(lot) * 0.8) / 10) * 10 });
     sfx('click');
+    fait('encheres');
     tip('auction');
     return true;
 }
@@ -987,6 +992,7 @@ export function playerBid(k, at) {
     l.price = ask;
     l.leader = 'you';
     l.bids++;
+    fait('encheres');
     l.flash = t;
     l.next = t + 1500 + Math.random() * 2500;
     if (l.end - t < 8000) l.end = t + 8000;

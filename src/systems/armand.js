@@ -22,6 +22,7 @@ import { myConfs, confOf, confStock, confQual, confPrice } from './confiserie.js
 import { myPerfumes, perfumeOf, perfumeStock, perfumeQual, perfumePrice } from './perfume.js';
 import { myDomWines, domWineOf, domWineStock, domWinePrice, takeDomWineUnitsForUse } from './domwine.js';
 import { myPatisseries, patOf, patStock, patPrice, takePatUnitsForUse } from './patisserie.js';
+import { fait } from './faits.js';
 
 export const armandOpen = () => state.level >= ARMAND.lvl;
 const V = visitor(ARMAND.every, () => stayOf(ARMAND.stay, ARMAND.every));
@@ -377,6 +378,7 @@ export function deliverArmand(at, slot = 0, n) {
     const can = Math.min(armandStock(o.id), o.qty - o.got, n || Infinity);
     if (can <= 0 || !takeArmandUnits(o.id, can)) return false;
     o.got += can;
+    fait('armand');
     const gold = armandPay(o, can);
     earn(gold, at);
     armandXp(gold * ARMAND.xp, at);

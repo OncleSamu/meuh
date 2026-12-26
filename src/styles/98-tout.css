@@ -1,0 +1,186 @@
+/* « Tout voir » : tous les lieux d'un onglet */
+.lieu-head {
+    display: block;
+}
+.lieu-count {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+}
+.lieu-count b {
+    font-size: 1rem;
+    font-weight: 900;
+}
+.lieu-count span {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+}
+.lieu-head > .card-sub {
+    margin-top: 8px;
+}
+.lieu-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1.5px dashed rgba(138, 92, 36, 0.3);
+}
+.lieu-pick > .ico.big {
+    flex: none;
+    width: 44px;
+    height: 44px;
+}
+.lieu-board {
+    display: block;
+}
+.menu-tile.lieu {
+    min-height: 92px;
+}
+.menu-tile.lieu .ico.big {
+    width: 40px;
+    height: 40px;
+}
+.menu-tile.lieu.fresh {
+    border-color: var(--gold-d);
+    background: #fff3c9;
+}
+.menu-tile.lieu .lieu-new {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #3a2618;
+    font-weight: 800;
+}
+.menu-tile.lieu.later {
+    border-style: dashed;
+    box-shadow: none;
+    background: transparent;
+}
+.menu-tile.lieu.later .ico {
+    opacity: 0.5;
+}
+.menu-tile.lieu.later b {
+    color: var(--ink-soft);
+}
+.sub-all {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 38px;
+    height: 44px;
+    padding: 0;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    background: var(--paper-l);
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.55);
+}
+.sub-all svg {
+    width: 20px;
+    height: 20px;
+}
+.sub-all.on {
+    background: var(--gold);
+}
+.sub-all .dot {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+    background: var(--gold);
+    color: #3a2618;
+}
+
+/* les projets de la vallée */
+.vallee-card {
+    width: 100%;
+    text-align: left;
+}
+.vallee-card .bar {
+    margin: 5px 0;
+}
+.vallee-card.ready {
+    border-color: var(--gold-d);
+    background: #fff3c9;
+}
+.vallee-pts {
+    flex: none;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.vallee-say {
+    margin: 8px 0 10px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+}
+.menu-tile.lieu.wanted {
+    border-color: var(--leaf-d);
+    background: #e9f7d2;
+}
+.menu-tile.lieu .lieu-step {
+    font-weight: 800;
+    color: var(--ink);
+}
+.vsc-obj {
+    position: absolute;
+    width: 17%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    opacity: 0.3;
+    filter: brightness(0) blur(0.4px);
+}
+.vsc-obj.vsc-main {
+    left: 50%;
+    top: 52%;
+    width: 31%;
+}
+.vsc-obj .ico,
+.vsc-obj .spr {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.vsc-obj.on {
+    opacity: 1;
+    filter: none;
+}
+.vsc-obj.on .spr {
+    animation: grow 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.vmap.vsc .bunting {
+    z-index: 1;
+}
+.vstep .bar {
+    margin-top: 6px;
+}
+.vstep .chip {
+    display: inline-flex;
+    width: fit-content;
+    margin-top: 5px;
+    background: var(--gold);
+    color: #3a2618;
+}
+.vstep .card-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.videa {
+    align-items: flex-start;
+}
+.videa-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0;
+}
+.videa-row .ico {
+    width: 26px;
+    height: 26px;
+}
+.videa .btn {
+    margin-top: 8px;
+}

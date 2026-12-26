@@ -13,6 +13,7 @@ import { ASSOCS, ASSOC, COMP_LVL, COMP_FX, COMP_CAP, COMP_TIERS, MAMIE, isBad } 
 import { earn, addXp } from './player.js';
 import { tip } from './tips.js';
 import { ecoLvl } from '../core/state.js';
+import { fait } from './faits.js';
 
 export const compOpen = () => state.level >= COMP_LVL;
 export function ensureComp() {
@@ -140,6 +141,7 @@ export function compHarvest(i) {
     if (!compOpen()) return [];
     const list = plotAssocs(i);
     if (!list.length) return [];
+    fait('compagnes');
     const c = ensureComp();
     const fresh = list.filter(a => !c.seen[a.id]);
     fresh.forEach(a => (c.seen[a.id] = 1));
