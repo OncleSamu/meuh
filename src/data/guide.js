@@ -33,6 +33,8 @@ import { HARAS_LVL } from './haras.js';
 import { FAMILY } from './family.js';
 import { CAMPING } from './camping.js';
 import { MAX_LEVEL, HOUSE } from './progress.js';
+import { ACHIEVEMENTS, BOOK_PAGES } from './meta.js';
+import { DEFI } from './defis.js';
 import { LEAGUES } from './commerce.js';
 import { TCG_CARDS, TCG_DAILY, TCG_FAMILIES, TCG_QUEST, TCG_RARITIES, TCG_SET_IDS, TCG_VILLAGER_DUELS } from './tcg.js';
 
@@ -1970,8 +1972,9 @@ export const GUIDE_PAGES = [
                 h: 'Le Musée de la vallée (Menu › Musée)',
                 b: [
                     'Quatre ailes de 8 pièces : Paléontologie (+5 % / +10 % XP), Minéralogie (+10 % / +20 % gemmes & géodes), Reliques (+3 % / +6 % prix de vente) et Trésors naturels (+10 % / +20 % forêt, mine, pêche).',
-                    'Atelier de géodes : brisez vos géodes au Musée pour découvrir de nouveaux spécimens (forte priorité aux pièces manquantes) ou des gemmes rares. Les doublons se vendent directement en un clic.',
+                    'Atelier de géodes : brisez vos géodes au Musée pour découvrir de nouveaux spécimens (forte priorité aux pièces manquantes) ou des gemmes rares. Les doublons se vendent d’un appui.',
                     'Paliers de dons (tous les 4 dons jusqu’à 32) : pièces, XP, rubans de prestige et trois décorations exclusives.',
+                    'Expéditions (dès 16 pièces données) : confiez à Anatole des minerais et une géode. Il revient après 2, 4 ou 6 heures avec des pièces, de l’expérience, du renom et des gemmes, et parfois des paquets MeuhCG ou un ruban. Une seule expédition à la fois.',
                 ],
             },
         ],
@@ -2727,10 +2730,11 @@ export const GUIDE_PAGES = [
             {
                 h: 'Les cinq sections',
                 b: [
-                    'Collection : l’étagère de 18 pages (potager, verger, poissons, élevage, plats, fromagerie, boissons, bières, cuvées, mines et gemmes, races…). Chaque page donne des récompenses à 25, 50, 75 et 100 % (un ruban au complet).',
-                    'Maîtrise : les étoiles de chaque produit.',
-                    'Exploits : 39 succès en trois médailles (bronze, argent, or). La récompense suit votre niveau : des pièces, une part du niveau en expérience, et des rubans en argent (1) et en or (2). Tri En cours / Terminés ; ceux à réclamer passent en premier.',
+                    `Collection : l’étagère de ${BOOK_PAGES.length} pages (potager, verger, poissons, élevage, plats, fromagerie, boissons, bières, parfums, cuvées, mines et gemmes, races…). Chaque page a quatre paliers à réclamer : 25, 50, 75 et 100 %. Le dernier donne un ruban.`,
+                    'Les pages de vos créations comptent un nombre : bières, parfums et confiseries fabriqués, variétés et races fixées au labo.',
+                    `Exploits : ${ACHIEVEMENTS.length} succès en trois médailles (bronze, argent, or). La récompense suit votre niveau : des pièces, une part du niveau en expérience, et des rubans en argent (1) et en or (2). Tri En cours / Terminés ; ceux à réclamer passent en premier. En bas, les trophées des fêtes.`,
                     'Légende : le chemin vers la Ferme légendaire.',
+                    `Défis : dès le niveau ${DEFI.lvl}, une feuille par grand défi avec le résultat de vos parties, et vos saisons de la ferme.`,
                     'Album : les photos de vos grands moments.',
                 ],
             },
@@ -3198,7 +3202,7 @@ export const GUIDE_PAGES = [
                 h: 'Vendre la ferme (Prestige & Boutique des Rubans)',
                 b: [
                     'Conservé pour toujours : rubans, succès, amitiés, chien, décorations, village rénové, grange, livre, maîtrise, métier, haras, domaine, Maison, cave, famille, génétique, équipe et collection MeuhCG.',
-                    'Rubans : chacun booste durablement vos ventes et votre vitesse (rendement doux au-delà de 15 rubans), et vos rubans en trop s’échangent dans la Boutique des Rubans contre des thèmes, cadres et conforts permanents.',
+                    'Rubans : chacun booste durablement vos ventes et votre vitesse (rendement doux au-delà de 15 rubans), et vos rubans en trop s’échangent dans la Boutique des Rubans contre des conforts permanents : places au coffre et à l’étal, recette de plus pour Henri, expérience.',
                     'Thème de ferme : choisissez une spécialité (+15 % cultures, +20 % bêtes, +30 % arbres ou filet de mer doublé).',
                 ],
             },

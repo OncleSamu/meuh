@@ -794,15 +794,17 @@ export function dailyExtra(r, ahead = 0) {
     return feed;
 }
 
-// le cadeau du jour s'il n'a pas encore été ouvert : { today, streak }
+// le cadeau du jour s'il n'a pas encore été ouvert : { today, streak (la case de la semaine, 1 à 7), run (la vraie série) }
 export function dailyDue() {
     const t = today(),
         d = dateKey(t);
     if (state.daily.last === d) return null;
     const y = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
     const yesterday = dateKey(y);
-    const streak = state.daily.last === yesterday ? (state.daily.streak % 7) + 1 : 1;
-    return { today: d, streak };
+    const follows = state.daily.last === yesterday;
+    const streak = follows ? (state.daily.streak % 7) + 1 : 1;
+    const run = follows ? (state.daily.run || state.daily.streak) + 1 : 1;
+    return { today: d, streak, run };
 }
 
 export function claimDaily(at) {
@@ -813,8 +815,8 @@ export function claimDaily(at) {
     const x = dailyExtra(r);
     x.give();
     toast(`Cadeau du jour : ${x.name}${x.n > 1 ? ` ×${x.n}` : ''}`, x.icon);
-    state.daily = { last: d.today, streak: d.streak };
-    record('streak', d.streak);
+    state.daily = { last: d.today, streak: d.streak, run: d.run };
+    record('streak', d.run);
     sfx('level');
     buzz(20);
     burst(at, 'sparkle', 16, -20);

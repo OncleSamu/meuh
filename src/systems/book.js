@@ -25,6 +25,7 @@ import { CONF_KINDS, CONF_CLASSICS } from '../data/confiserie.js';
 import { confOf, confPrice, confIngName, confBaseDef, confQual } from './confiserie.js';
 import { flavorGain, stability } from './genetics.js';
 import { addPhoto } from './style.js';
+import { museumDonatedCount } from './museum.js';
 
 export const entryReward = () => Math.round(40 + scaleLvl() * 10);
 export const pageReward = () => Math.round((1500 * (1 + scaleLvl() * 0.2)) / 10) * 10;
@@ -210,6 +211,8 @@ export function pageReadyCount(p) {
 // Cache léger invalidé dès que la collection, les paliers ou les créations dynamiques changent
 let bookVer = 0;
 const bumpBook = () => ++bookVer;
+// une création n'a sa fiche qu'une fois fabriquée
+const madeCount = list => (list ? Object.values(list).filter(c => (c.made || 0) > 0).length : 0);
 let progCache = null;
 let claimCache = null;
 
@@ -225,9 +228,9 @@ function collectionSig() {
         col ? Object.keys(col).length : 0,
         g && g.vars ? Object.keys(g.vars).length : 0,
         g && g.races ? Object.keys(g.races).length : 0,
-        bw && bw.beers ? Object.keys(bw.beers).length : 0,
-        pf && pf.list ? Object.keys(pf.list).length : 0,
-        cf && cf.list ? Object.keys(cf.list).length : 0,
+        madeCount(bw && bw.beers),
+        madeCount(pf && pf.creations),
+        madeCount(cf && cf.creations),
     ];
 }
 function sameSig(a, b) {
@@ -533,7 +536,12 @@ export function statsData() {
             (inc.counter || 0) +
             (inc.haras || 0) +
             (inc.camping || 0) +
-            (inc.maison || 0);
+            (inc.maison || 0) +
+            (inc.epicerie || 0) +
+            (inc.fromagerie || 0) +
+            (inc.patisserie || 0) +
+            (inc.domwine || 0) +
+            (inc.mamie || 0);
     const sources = [
         ['Étal', inc.stall || 0],
         ['Grossiste', inc.market],
@@ -549,8 +557,14 @@ export function statsData() {
         ['Haras', inc.haras || 0],
         ['Camping', inc.camping || 0],
         ['La Maison', inc.maison || 0],
+        // 1.273 : les ateliers récents
+        ['Fromagerie', inc.fromagerie || 0],
+        ['Épicerie fine', inc.epicerie || 0],
+        ['Pâtisserie', inc.patisserie || 0],
+        ['Grand Domaine', inc.domwine || 0],
+        ['Mamie Odette', inc.mamie || 0],
         ['Autres', Math.max(0, (S.earned || 0) - known)],
-    ];
+    ].filter(([, v]) => v > 0);
     // 1.74.2 : toute la ferme, rangée par coin (seuls les chiffres non nuls)
     const n = k => S[k] || 0;
     const GR = [
@@ -568,6 +582,7 @@ export function statsData() {
             [
                 ['Cultures récoltées', n('harvested'), ['item', 'wheat']],
                 ['Fruits du verger', n('orchardFruits'), ['item', 'apple']],
+                ['Géants pesés', Object.values((S.giants && S.giants.best) || {}).reduce((a, b) => a + (b.n || 0), 0), ['ui', 'giant']],
                 ['Récoltes des contrées', n('islandHarvest') + n('oasisHarvest') + n('nordHarvest') + n('asieHarvest'), ['item', 'coconut']],
                 ['Gestes de Théo', n('handWork'), ['ui', 'basket']],
             ],
@@ -607,6 +622,11 @@ export function statsData() {
                 ['Bougies allumées', n('candlesLit'), ['ui', 'bougie']],
                 ['Commandes gourmandes', n('confOrders'), ['ui', 'confiserie']],
                 ['Confiseries offertes', n('confGifts'), ['ui', 'confiserie']],
+                // 1.273 : la fromagerie et l'épicerie fine
+                ['Fromages affinés', n('fromages'), ['ui', 'fromagerie']],
+                ['Commandes de fromage', n('fromageOrders'), ['ui', 'fromagerie']],
+                ['Pots d’épicerie fine', n('epiceries'), ['ui', 'epicerie']],
+                ['Commandes d’épicerie', n('epicerieOrders'), ['ui', 'epicerie']],
                 ['Boissons servies', n('drinks'), ['ui', 'beer']],
                 ['Clients du comptoir', n('clients'), ['ui', 'heart']],
                 ['Variétés fixées', state.genetics ? Object.values(state.genetics.vars || {}).filter(v => v && v.fixed).length : 0, ['ui', 'flowers']],
@@ -619,6 +639,9 @@ export function statsData() {
                 ['Bois coupé', n('chopped'), ['item', 'wood']],
                 ['Pierres minées', n('mined'), ['item', 'stone']],
                 ['Pots de miel', n('honey'), ['item', 'honey']],
+                ['Pièces au Musée', museumDonatedCount(), ['ui', 'museum']],
+                ['Géodes ouvertes', n('geodesCracked'), ['ui', 'geodeCrystal']],
+                ['Expéditions du Musée', n('museumExpeds'), ['ui', 'pickaxe']],
             ],
         ],
         [
@@ -630,6 +653,7 @@ export function statsData() {
                 ['Montgolfières', n('balloons'), ['ui', 'balloon']],
                 ['Cœurs d’amitié', n('hearts'), ['ui', 'heart']],
                 ['Chantiers', n('projects'), ['ui', 'crate']],
+                ['Grands défis médaillés', n('defis'), ['ui', 'cupGold']],
             ],
         ],
         // 1.139 : le camping, la Maison et la famille avaient leurs compteurs, mais pas de place ici

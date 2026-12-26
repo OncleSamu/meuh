@@ -287,6 +287,10 @@
     .seg.n5:has(> button > .ico) > button.on {
         flex: 3.2 1 0;
     }
+    /* le livre : la pastille reste sur l'icône des onglets fermés */
+    .book-seg .seg.n5 > button:not(.on):has(> .ico) span.dot {
+        display: inline-flex;
+    }
 }
 /* 1.208 : chaque coin a son paysage, dans un cadre droit */
 .pond-card .pond {

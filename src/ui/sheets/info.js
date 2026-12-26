@@ -87,7 +87,7 @@ defineSheet('stats', {
             : d.sources
                   .map(
                       ([l, v]) =>
-                          `<div class="hbar"><span class="hname wide">${l}</span><div class="htrack"><i style="width:${Math.max(v ? 2 : 0, (v / tot) * 100)}%"></i></div><span class="hval">${Math.round((v / tot) * 100)} %</span></div>`,
+                          `<div class="hbar"><span class="hname wide">${l}</span><div class="htrack"><i style="width:${Math.max(v ? 2 : 0, (v / tot) * 100)}%"></i></div><span class="hval">${v / tot < 0.005 ? '&lt; 1' : Math.round((v / tot) * 100)} %</span></div>`,
                   )
                   .join('');
         const r = state.records || {};
@@ -104,7 +104,7 @@ defineSheet('stats', {
             ['days', t === 'coins' ? block('Pièces gagnées par jour de jeu', chart) : ''],
             [
                 'src',
-                t === 'coins' ? block('D’où viennent vos pièces', src + '<p class="card-sub">« Autres » : succès, cadeaux, chien, fêtes et contrats.</p>') : '',
+                t === 'coins' ? block('D’où viennent vos pièces', src + '<p class="card-sub">« Autres » : succès, cadeaux, récompenses, chien, fêtes et contrats.</p>') : '',
             ],
             ['top', t === 'coins' ? block('Ce qui rapporte le plus à la vente', top) : ''],
             ['rec', t === 'rec' ? `<div class="list">${recs}</div>` : ''],

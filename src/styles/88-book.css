@@ -50,13 +50,13 @@
 }
 .bk-pips span {
     flex: 1;
-    height: 14px;
+    height: 20px;
     border: 2px solid #3a2618;
     border-radius: 5px;
     background: #e9dcc0;
-    font-size: 8px;
+    font-size: 0.7rem;
     font-weight: 900;
-    line-height: 10px;
+    line-height: 16px;
     text-align: center;
     color: #7a5a3a;
 }
@@ -66,7 +66,7 @@
 }
 .bk-pips span.rdy {
     background: #8fd45a;
-    color: #fff;
+    color: #3a2618;
 }
 .bk-new {
     position: absolute;

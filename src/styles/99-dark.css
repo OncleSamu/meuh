@@ -119,7 +119,8 @@ html.dark .tcg-god-banner,
 html.dark .tcg-var-pill.v-gold,
 html.dark .sh-badge.champ,
 html.dark .defi-card.won,
-html.dark .bk-pips span.on {
+html.dark .bk-pips span.on,
+html.dark .bk-pips span.rdy {
     color: #2c1a0a;
     --ink: #2c1a0a;
     --ink-soft: rgba(44, 26, 10, 0.78);

@@ -64,13 +64,15 @@ export const museumHasDonated = id => !!(state.museum && state.museum.donated &&
 export const museumDonateReadyList = () => MUSEUM_EXHIBIT_IDS.filter(id => !museumHasDonated(id) && museumBagCount(id) > 0);
 export const museumDonateReady = () => museumDonateReadyList().length;
 
+// Ce que vaut un doublon à la revente (doublé par l'Archéologue chevronné)
+export const museumDupePrice = id => MUSEUM_EXHIBITS[id].sell * (skill('archMaster') ? 2 : 1);
+
 // Doublons vendables (déjà donnés au Musée, ou exemplaires au-delà du premier non donné)
 export const museumDupeList = () =>
     MUSEUM_EXHIBIT_IDS.map(id => {
         const have = museumBagCount(id);
         const dupes = museumHasDonated(id) ? have : Math.max(0, have - 1);
-        const mult = skill('archMaster') ? 2 : 1;
-        return dupes > 0 ? { id, n: dupes, value: dupes * MUSEUM_EXHIBITS[id].sell * mult } : null;
+        return dupes > 0 ? { id, n: dupes, value: dupes * museumDupePrice(id) } : null;
     }).filter(Boolean);
 
 export const museumDupeValue = () => museumDupeList().reduce((a, x) => a + x.value, 0);
@@ -217,6 +219,7 @@ export function museumClaimMilestone(atCount, at = null) {
 }
 
 // ---------------- Atelier de géodes du Musée ----------------
+const geodeName = (g, n) => (n > 1 ? g.many : g.name).toLowerCase();
 const pickWeighted = list => {
     const tot = list.reduce((a, [, w]) => a + w, 0);
     let r = Math.random() * tot;
@@ -289,13 +292,13 @@ export function museumCrackAllGeodes(geodeId, at = null) {
         sfx(newFound ? 'level' : 'rock');
         buzz(16);
         burst(at, 'sparkle', 12);
-        toast(`${opened} ${gDef.name.toLowerCase()}${s(opened)} ouverte${s(opened)}${newFound ? ` · ${newFound} nouveau${newFound > 1 ? 'x' : ''} spécimen${s(newFound)} !` : ''}`, [
+        toast(`${opened} ${geodeName(gDef, opened)} ouverte${s(opened)}${newFound ? ` · ${newFound} nouveau${newFound > 1 ? 'x' : ''} spécimen${s(newFound)} !` : ''}`, [
             'ui',
             gDef.icon,
         ]);
         changed('museum');
     } else if (bag[geodeId] > 0) {
-        toast(`Pas assez de pièces pour ouvrir les ${gDef.name.toLowerCase()}s`, COIN);
+        toast(`Pas assez de pièces pour ouvrir vos ${geodeName(gDef, 2)}`, COIN);
         sfx('error');
     }
     return opened;

@@ -1,6 +1,20 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.273",
+  "title": "Le menu remis au net",
+  "date": "26 décembre 2026",
+  "items": [
+   "Livre de la ferme : la page Variétés du labo ne compte plus que les variétés fixées, et ses boutons « Réclamer » répondent tous. Les paliers se lisent mieux.",
+   "Sur téléphone, une pastille signale les récompenses qui attendent dans les autres onglets du livre. Un parfum, une bière ou une confiserie qui atteint un palier la fait apparaître tout de suite.",
+   "Statistiques : la fromagerie, l’épicerie fine, la pâtisserie, le Grand Domaine et les plats de Mamie ont leur ligne dans l’origine des pièces, et les lignes vides sont cachées. Les Géants, le Musée et les grands défis ont leurs chiffres.",
+   "Le record de cadeaux du jour suivis peut enfin dépasser sept jours.",
+   "Les lots légendaires de la cave ont rejoint la Salle des trophées.",
+   "Musée : le nombre de pièces à donner ne cache plus le nom des ailes, et le prix d’un doublon tient compte de l’Archéologue chevronné.",
+   "Guide du fermier : la page du livre est à jour, et les expéditions du Musée sont expliquées."
+  ]
+ },
+ {
   "v": "1.272",
   "title": "Le levain",
   "date": "26 décembre 2026",

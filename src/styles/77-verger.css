@@ -144,7 +144,7 @@
 .log-page.ready {
     background: #e4f5cf;
 }
-.log-page .spr {
+.log-page > .spr {
     width: 40px;
     height: 40px;
 }

@@ -53,8 +53,7 @@ const starsOf = n => (n ? `<span class="bk-star">${'★'.repeat(n)}${'☆'.repea
 function shelf() {
     const cards = G.BOOK.map(p => {
         const list = p.entries();
-        let n = 0;
-        for (let i = 0; i < list.length; i++) if (G.isFound(list[i])) n++;
+        const n = G.pageCount(p);
         const tot = p.abs ? p.abs[3] : list.length;
         const got = [0, 1, 2].map(k => (state.bookTiers[p.id] || [])[k]);
         got[3] = state.pagesDone[p.id];
@@ -74,8 +73,7 @@ function shelf() {
 
 function pageView(page) {
     const list = page.entries();
-    let n = 0;
-    for (let i = 0; i < list.length; i++) if (G.isFound(list[i])) n++;
+    const n = G.pageCount(page);
     const tot = page.abs ? page.abs[3] : list.length;
     const ladder = [0, 1, 2, 3]
         .map(k => {
@@ -83,7 +81,7 @@ function pageView(page) {
             const got = k < 3 ? (state.bookTiers[page.id] || [])[k] : state.pagesDone[page.id];
             const goal = page.abs ? page.abs[k] : k < 3 ? Math.max(1, Math.ceil(tot * BOOK_QUARTERS[k])) : tot;
             const ready = tot > 0 && n >= goal && !got;
-            const lab = page.abs ? `${goal} ${page.unit || ''}${goal > 1 ? 's' : ''}` : pct(BOOK_QUARTERS[k]);
+            const lab = page.abs ? `${goal} ${goal > 1 ? page.unit.replace(/(?= |$)/g, 's') : page.unit}` : pct(BOOK_QUARTERS[k]);
             const rew = k < 3 ? `${fmt(r.coins)}${r.item ? ` + ${r.item[1]} ${ITEMS[r.item[0]].name.toLowerCase()}` : ''}` : `${fmt(G.pageReward())} + 1 ruban`;
             const action = ready
                 ? btn('Réclamer', { act: k < 3 ? 'bookTier' : 'claimPage', data: k < 3 ? { p: page.id, k } : { p: page.id }, kind: 'gold', size: 'sm' })
@@ -211,7 +209,7 @@ function exploits() {
         const n = state.trophies[sv.id] || 0;
         return `<div class="trophy-slot${n ? '' : ' empty'}"><span class="t-ico">${art('ui', 'trophy')}<span class="t-season">${art('ui', sv.icon)}</span></span><small>${EVENTS[sv.id].name}</small><b>${n ? '×' + n : '—'}</b></div>`;
     }).join('')}</div>`;
-    // 1.71 : 39 succès : à réclamer d'abord, par filtre et par pages
+    // 1.71 : les succès : à réclamer d'abord, par filtre et par pages
     const can0 = ACHIEVEMENTS.filter(G.achClaimable),
         todo = ACHIEVEMENTS.filter(a => G.achClaimed(a) < 3 && !G.achClaimable(a)),
         full = ACHIEVEMENTS.filter(a => G.achClaimed(a) >= 3);
