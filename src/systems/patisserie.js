@@ -692,6 +692,7 @@ export function sellPat(cid, n = 1, at) {
     const gain = unit * qty;
     takePatUnitsForUse(cid, qty);
     earn(gain, at);
+    state.income.patisserie = (state.income.patisserie || 0) + gain;
     P.sold = (P.sold || 0) + qty;
     const prev = P.demand[cid];
     const curDrop = prev ? 1 - patDemandMult(cid) : 0;
@@ -883,6 +884,7 @@ export function deliverPatOrder(oid, cid, at) {
     takePatUnitsForUse(cid, o.qty);
     const pay = patOrderPay(o, cid);
     earn(pay, at);
+    state.income.patisserie = (state.income.patisserie || 0) + pay;
     addXp(65 + o.qty * 18, at);
     addFriendship(o.vid, 3);
     addRenom(o.renom || 1);

@@ -1100,6 +1100,7 @@ export function sellDomWine(cid, n = 1, at) {
     const gain = unit * qty;
     takeDomWineUnitsForUse(cid, qty);
     earn(gain, at);
+    state.income.domwine = (state.income.domwine || 0) + gain;
     D.sold = (D.sold || 0) + qty;
     const prev = D.demand[cid];
     const curDrop = prev ? (1 - domWineDemandMult(cid)) : 0;
@@ -1322,6 +1323,7 @@ export function deliverDomWineOrder(oid, cid, at) {
     const pay = domWineOrderPay(o, cid);
     takeDomWineUnitsForUse(cid, o.qty);
     earn(pay, at);
+    state.income.domwine = (state.income.domwine || 0) + pay;
     addXp(55 + o.qty * 15, at);
     addFriendship(o.vid, 2);
     addRenom(1);

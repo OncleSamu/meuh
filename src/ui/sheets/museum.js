@@ -86,7 +86,7 @@ function wingsTab() {
                 <p class="card-sub">${known ? `« ${ex.note} », Prof. Anatole` : 'Creusez la mine ou ouvrez des géodes pour la découvrir.'}</p>
                 <div class="actions wrap ap-acts">
                     ${!donated && bag > 0 ? btn(`Donner au Musée (+${ex.xp} XP)`, { act: 'msDonate', data: { id: selId }, kind: 'green', size: 'sm', icon: ['ui', 'museum'] }) : ''}
-                    ${donated ? `<span class="chip ok">Exposé · doublon vaut ${fmt(ex.sell)} p.</span>` : ''}
+                    ${donated ? `<span class="chip ok">Exposé · doublon vaut ${fmt(G.museumDupePrice(selId))} p.</span>` : ''}
                 </div>
             </div>
         </div></div>`;
@@ -122,9 +122,10 @@ function geodesTab() {
         : '';
 
     const dupes = G.museumDupeList();
+    const dupeN = dupes.reduce((a, x) => a + x.n, 0);
     const dupeVal = G.museumDupeValue();
     const dupeCard = `<div class="card"><div class="card-title">Doublons en poche</div>
-        <div class="card-sub">${dupes.length ? `${dupes.reduce((a, x) => a + x.n, 0)} spécimen(s) en double d’une valeur totale de <b>${fmt(dupeVal)} pièces</b>.` : 'Aucun doublon à revendre pour l’instant.'}</div>
+        <div class="card-sub">${dupes.length ? `${dupeN} doublon${dupeN > 1 ? 's' : ''} à revendre, pour <b>${fmt(dupeVal)} pièces</b>.` : 'Aucun doublon à revendre pour l’instant.'}</div>
         ${dupes.length ? `<div class="actions wrap ap-acts">${btn(`Vendre les doublons (+${fmt(dupeVal)} p.)`, { act: 'msSellDupes', kind: 'gold', size: 'sm', icon: ['ui', 'coin'] })}</div>` : ''}</div>`;
 
     const shopId = G.museumShopGeodeId();
@@ -169,7 +170,7 @@ function bonusesTab() {
         return `<div class="ms-mile${claimed ? ' done' : ''}${ready ? ' ready' : ''}">
             ${ico(['ui', m.deco || 'museum'], 'ico big')}
             <div class="card-main"><b>${m.at} pièces · ${m.label}</b><div class="card-sub">${rew}</div></div>
-            ${claimed ? '<span class="chip">Reçu</span>' : ready ? btn('Prendre', { act: 'msClaim', data: { at: m.at }, kind: 'green', size: 'sm' }) : `<span class="chip">${done}/${m.at}</span>`}
+            ${claimed ? '<span class="chip">Reçu</span>' : ready ? btn('Réclamer', { act: 'msClaim', data: { at: m.at }, kind: 'gold', size: 'sm' }) : `<span class="chip">${done}/${m.at}</span>`}
         </div>`;
     }).join('');
 
@@ -192,7 +193,7 @@ function expedTab() {
                       <b>${def ? def.name : 'Expédition en cours'}${ready ? ' · Terminée !' : ''}</b>
                       <div class="card-sub">${ready ? 'Anatole est rentré avec le butin !' : `Retour dans ${timer(active.back, 'b')}`}</div>
                   </div>
-                  ${ready ? btn('Récolter', { act: 'msClaimExped', kind: 'gold', size: 'sm', icon: ['ui', 'star'] }) : ''}
+                  ${ready ? btn('Récupérer', { act: 'msClaimExped', kind: 'gold', size: 'sm', icon: ['ui', 'star'] }) : ''}
               </div>`;
           })()
         : '';

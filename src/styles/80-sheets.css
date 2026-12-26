@@ -1275,6 +1275,7 @@ svg.chart .bar:hover path {
     display: none;
 }
 .guide-cats-bar .chip {
+    min-height: 34px;
     flex: 0 0 auto;
     white-space: nowrap;
 }

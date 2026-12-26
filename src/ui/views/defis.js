@@ -202,7 +202,7 @@ defineSheet('defiPick', {
                     c =>
                         `<button class="pick-cell${c.score >= st.n ? ' ok' : ' short'}" data-act="presentDefi" data-k="${o.k}" data-id="${c.v.id}"><span class="pc-art">${varArt(c.v)}</span><b>${esc(G.varName(c.v))}</b><span class="pc-cost">${String(c.score).replace('.', ',')} pts</span></button>`,
                 )
-                .join('')}</div>${caveTrophies()}`;
+                .join('')}</div>`;
     },
 });
 
@@ -212,7 +212,7 @@ function caveTrophies() {
     const L = (state.cave && state.cave.legends) || {};
     const fams = Object.keys(CAVE_FAMILIES).filter(f => f !== 'beer' || G.cellarOpen() || L.beer);
     const won = fams.filter(f => L[f]).length;
-    return `${section('Lots légendaires de la cave', `<small>${won} / ${fams.length}</small>`)}<p class="card-sub">Le premier lot légendaire de chaque famille rapporte un ruban.</p>
+    return `${section('Lots légendaires de la cave', `<small class="o-count small">${won} / ${fams.length}</small>`)}<p class="card-sub">Le premier lot légendaire de chaque famille rapporte un ruban.</p>
         <div class="trophy-grid">${fams.map(f => (L[f] ? legendCell(f, L[f]) : `<div class="trophy none">${ico(['ui', 'cave'], 'ico big')}<b>???</b><small>${CAVE_FAMILIES[f].name}</small></div>`)).join('')}</div>`;
 }
 
@@ -230,7 +230,7 @@ defineSheet('trophies', {
                     const now = cur && cur.id === id;
                     return `<div class="trophy${t.gold ? '' : t.best ? ' part' : ' none'}${now ? ' now' : ''}">${art('ui', def.deco)}<b>${def.name}</b><small>${now ? 'En cours' : t.n ? `${t.n} fois · ${DEFI.medals[t.best - 1].name.toLowerCase()}` : 'Pas encore joué'}</small>${t.best ? `<span class="trophy-cup">${art('ui', CUPS[t.best])}</span>` : ''}</div>`;
                 })
-                .join('')}</div>`;
+                .join('')}</div>${caveTrophies()}`;
     },
 });
 

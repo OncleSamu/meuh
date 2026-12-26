@@ -112,6 +112,7 @@ export const GEODES = {
     geodeStone: {
         id: 'geodeStone',
         name: 'Géode grise',
+        many: 'Géodes grises',
         stratum: 0,
         icon: 'geodeStone',
         crackCost: 150,
@@ -121,6 +122,7 @@ export const GEODES = {
     geodeAmethyst: {
         id: 'geodeAmethyst',
         name: 'Géode d’améthyste',
+        many: 'Géodes d’améthyste',
         stratum: 1,
         icon: 'geodeAmethyst',
         crackCost: 450,
@@ -130,6 +132,7 @@ export const GEODES = {
     geodeCrystal: {
         id: 'geodeCrystal',
         name: 'Géode de cristal',
+        many: 'Géodes de cristal',
         stratum: 2,
         icon: 'geodeCrystal',
         crackCost: 1200,
@@ -139,6 +142,7 @@ export const GEODES = {
     geodeAbyss: {
         id: 'geodeAbyss',
         name: 'Géode abyssale',
+        many: 'Géodes abyssales',
         stratum: 3,
         icon: 'geodeAbyss',
         crackCost: 3000,
