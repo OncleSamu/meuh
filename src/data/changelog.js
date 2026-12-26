@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.279",
+  "title": "Les plats se reconnaissent",
+  "date": "26 décembre 2026",
+  "items": [
+   "150 produits redessinés, surtout des plats : chacun a sa vaisselle et montre ses ingrédients, pour ne plus les confondre dans la Grange ou au marché.",
+   "Les soupes, les poêlées et les tajines ont leur marmite, leur wok ou leur plat en terre. Les tartares, les magrets et les volailles sont plus généreux.",
+   "De nouveaux dessins aussi pour des pains, des glaces, des fumaisons, trois savons et la couverture de caravane."
+  ]
+ },
+ {
   "v": "1.278",
   "title": "La Table d’hôtes reconnaît ses plats",
   "date": "27 décembre 2026",
