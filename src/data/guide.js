@@ -182,8 +182,8 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Tout voir',
-                t: 'Le bouton à gauche des onglets du haut montre tous les lieux de l’onglet : ouverts, à découvrir ou à venir. Ceux dont le projet a besoin sont en vert. « Tout Meuh », dans le menu, les réunit tous.',
+                h: 'Tout Meuh',
+                t: 'Dans le menu, « Tout Meuh » montre tous les lieux du jeu, onglet par onglet : ouverts, à découvrir ou à venir. Ceux dont le projet a besoin sont en vert.',
             },
         ],
         see: ['village'],

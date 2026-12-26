@@ -1,6 +1,15 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.275",
+  "title": "Tout Meuh dans le menu",
+  "date": "26 décembre 2026",
+  "items": [
+   "La liste des lieux quitte les onglets : elle est maintenant dans le menu, à « Tout Meuh », avec le projet en cours et un lieu à découvrir en tête.",
+   "Toucher un onglet ouvre de nouveau l’écran où vous l’aviez laissé."
+  ]
+ },
+ {
   "v": "1.274",
   "title": "Les projets de la vallée",
   "date": "26 décembre 2026",
