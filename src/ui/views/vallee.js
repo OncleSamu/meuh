@@ -115,7 +115,7 @@ defineSheet('vallee', {
             : '';
         if (p) return [...current(p), ['album', album]];
         return [
-            ['album', seen ? album : ''],
+            ['album', ui.sel.valJust ? album : ''],
             [
                 'intro',
                 ideas.length
@@ -124,7 +124,7 @@ defineSheet('vallee', {
             ],
             ['ideas', ideas.map(ideaCard).join('')],
             ['next', next ? `<p class="empty">Une autre idée viendra au niveau ${next.lvl}.</p>` : ''],
-            ['album2', seen ? '' : album],
+            ['album2', ui.sel.valJust ? '' : album],
         ];
     },
 });
@@ -132,12 +132,14 @@ defineSheet('vallee', {
 export function setupVallee() {
     actions({
         valStart: (el, d) => {
-            if (G.startProjet(d.id)) ui.sel.valScene = null;
+            if (G.startProjet(d.id)) ui.sel.valScene = ui.sel.valJust = null;
         },
         valOpen: el => {
             const p = G.projetCur();
             if (!G.openProjet(el)) return QUIET;
+            // juste après l'inauguration, le décor fini passe en premier
             ui.sel.valScene = p.id;
+            ui.sel.valJust = true;
         },
         valScene: (el, d) => (ui.sel.valScene = ui.sel.valScene === d.id ? null : d.id),
     });
