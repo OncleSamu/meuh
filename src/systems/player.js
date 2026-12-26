@@ -59,6 +59,7 @@ import { STALL_LEVELS } from './stall.js';
 import { lv80, oldLvl } from '../data/lv80.js';
 import { lv100, oldLvl80 } from '../data/lv100.js';
 import { ambShare } from './lantern.js';
+import { blessing } from './bienfaits.js';
 
 // ---------------- argent ----------------
 export function earn(amount, at) {
@@ -93,8 +94,8 @@ const feastMult = () => {
     const f = state.family;
     return f && f.feastUntil && now() < f.feastUntil ? 1 + (f.feastLvl >= 2 ? 0.25 : 0.15) : 1;
 };
-export const speedMult = () => (1 + state.upgrades.speed * 0.1) * (1 + effectiveRubans() * 0.03) * feastMult();
-export const priceMult = () => (1 + state.upgrades.price * 0.1) * (1 + effectiveRubans() * 0.05) * (1 + rank('gab') * 0.04) * (1 + msBonus('sell'));
+export const speedMult = () => (1 + state.upgrades.speed * 0.1) * (1 + effectiveRubans() * 0.03) * feastMult() * (1 + blessing('speed'));
+export const priceMult = () => (1 + state.upgrades.price * 0.1) * (1 + effectiveRubans() * 0.05) * (1 + rank('gab') * 0.04) * (1 + msBonus('sell') + blessing('sell'));
 export const rollYield = kind =>
     Math.random() < state.upgrades.yield * 0.1 + (kind === 'crop' ? rank('bounty') * 0.04 : kind === 'animal' ? rank('pasture') * 0.05 : 0) ? 2 : 1;
 
@@ -268,7 +269,7 @@ export function migrateLevels1267() {
 
 export function addXp(amount, at) {
     if (!Number.isFinite(amount)) return;
-    amount = Math.floor(amount * (1 + msBonus('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0) + 0.03 * ambShare('fete')));
+    amount = Math.floor(amount * (1 + msBonus('xp') + blessing('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0) + 0.03 * ambShare('fete')));
     if (!Number.isFinite(amount) || amount <= 0) return;
     state.xp += amount;
     if (at !== undefined) emit('float', { at, parts: [`+${fmt(amount)}`, ['ui', 'xp']], cls: 'xp', dy: 0, dx: 18 });

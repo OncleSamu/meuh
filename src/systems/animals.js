@@ -1,4 +1,5 @@
 // Le pâturage : production, bébés, câlins et mangeoires.
+import { blessing } from './bienfaits.js';
 import { state, scaleLvl } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { viewShown } from '../core/view.js';
@@ -59,7 +60,7 @@ export const animalMult = a =>
     scentMult('boreal') * // 1.236 : la bougie de la lanterne
     comiceAnimalMult(a) * // 1.179 : bête primée, aura de championne, Palmarès et Foin d'or
     showHorseAnimalMult(a); // 1.180 : cheval titré et Palmarès hippique
-export const animalTime = a => ANIMALS[a.type].time / (speedMult() * animalMult(a) * masterySpeed(ANIMALS[a.type].prodId));
+export const animalTime = a => ANIMALS[a.type].time / (speedMult() * (1 + blessing('beasts')) * animalMult(a) * masterySpeed(ANIMALS[a.type].prodId));
 export const growLeft = a => Math.max(0, (GROW[a.type] - (a.age || 0)) / (rank('nursery') ? 2 : 1) / speedMult());
 export const growPct = a => Math.min(1, (a.age || 0) / GROW[a.type]);
 export const prodPct = a => Math.min(1, (a.prodProgress || 0) / animalTime(a));

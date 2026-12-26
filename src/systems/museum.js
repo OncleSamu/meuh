@@ -10,6 +10,7 @@ import { addXp, earn, spend } from './player.js';
 import { addRenom } from './renom.js';
 import { addPhoto } from './style.js';
 import { tip } from './tips.js';
+import { blessing } from './bienfaits.js';
 
 const COIN = ['ui', 'coin'];
 
@@ -53,7 +54,7 @@ export const museumWingBonusPct = wingId => {
 // Renvoie le multiplicateur additionnel (ex: 0.05 pour +5 %) d'un bonus d'aile : 'xp' | 'mineDrop' | 'sell' | 'nature'
 export const museumBonus = key => {
     const w = MUSEUM_WINGS.find(x => x.bonusKey === key);
-    return w ? museumWingBonusPct(w.id) / 100 : 0;
+    return (w ? museumWingBonusPct(w.id) / 100 : 0) + (key === 'nature' || key === 'mineDrop' ? blessing(key) : 0);
 };
 
 export const museumBagCount = id => (state.museum && state.museum.bag && state.museum.bag[id]) || 0;

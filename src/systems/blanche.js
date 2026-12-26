@@ -1,11 +1,15 @@
 // La carte blanche : une terre par semaine, tirée au sort et la même chez tout le monde.
-// Partie rangée dans state.blanche : { wk, seed, at, seen, peek, took, gave, boat, won, full, name, day, bag, trip, atlas }.
+// Partie rangée dans state.blanche : { wk, k, seed, at, seen, peek, nose, took, gave, road, done, holes, boat, won, treasure, full, name, day, bag, comp, trip },
+// et ce qui reste d'une semaine à l'autre : { atlas, bless, basket }.
 import { state } from '../core/state.js';
 import { today } from '../core/clock.js';
 import { dateKey } from '../core/format.js';
-import { BLANCHE, FOODS, FOOD_TIERS, FORAGE, LANDS, MEETS, REGIONS } from '../data/blanche.js';
+import { ANIMALS } from '../data/animals.js';
+import { BLANCHE, EVENTS, FOODS, FOOD_TIERS, FORAGE, LANDS, MEETS, ORDER, REGIONS, TALENTS } from '../data/blanche.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
+import { isAdult } from './animals.js';
+import { isAway } from './port.js';
 import { addXp, earn } from './player.js';
 import { orderTarget, payItems } from './orders.js';
 import { puzzleRand } from './puzzles.js';
@@ -22,10 +26,9 @@ const hash = t => {
 };
 
 // ---------------- la terre ----------------
-function tryLand(rnd) {
+function tryLand(rnd, region, wonder) {
     const int = n => Math.floor(rnd() * n),
         pick = l => l[int(l.length)],
-        region = pick(REGIONS),
         t = Array(N * N).fill('P');
     // les terrains, par taches
     const blob = (k, size) => {
@@ -53,13 +56,13 @@ function tryLand(rnd) {
     t[ford] = 'G';
     t[start] = 'P';
     // tout doit s'atteindre à pied, par le gué
-    const reach = (from, ok) => {
-        const got = new Set([from]);
+    const reach = ok => {
+        const got = new Set([start]);
         for (const c of got) for (const n of mapNear(c)) if (ok(t[n])) got.add(n);
         return got;
     };
-    const all = reach(start, k => k !== 'W'),
-        near = reach(start, k => k !== 'W' && k !== 'G');
+    const all = reach(k => k !== 'W'),
+        near = reach(k => k !== 'W' && k !== 'G');
     if (all.size !== t.filter(k => k !== 'W').length || near.size < 24 || mapDist(start, ford) < 4) return null;
     const obj = {},
         left = [...all].filter(c => c !== start && c !== ford && mapDist(c, start) > 1);
@@ -71,7 +74,8 @@ function tryLand(rnd) {
         return c;
     };
     const here = c => near.has(c),
-        there = c => !near.has(c);
+        there = c => !near.has(c),
+        any = () => true;
     // les pas qu'il faut, au mieux, pour aller jusqu'à chaque case : la merveille ne se trouve pas dès le premier matin
     const walk = { [start]: 0 };
     for (let go = true; go; ) {
@@ -85,7 +89,7 @@ function tryLand(rnd) {
                 }
             }
     }
-    const goal = put({ k: 'merveille', id: pick(region.wonders) }, c => there(c) && mapDist(c, start) > 6 && walk[c] >= BLANCHE.away);
+    const goal = put({ k: 'merveille', id: wonder }, c => there(c) && mapDist(c, start) > 6 && walk[c] >= BLANCHE.away);
     const far = c => mapDist(c, goal) > 2;
     const stones = [];
     const apart = c => far(c) && stones.every(s => mapDist(s, c) > 3);
@@ -94,16 +98,70 @@ function tryLand(rnd) {
         put({ k: 'passeuse' }, c => here(c) && mapNear(c).some(n => t[n] === 'W') && mapDist(c, start) > 2),
         put({ k: 'berger' }, c => here(c) && mapDist(c, start) > 2),
         put({ k: 'vue' }, c => far(c) && 'HM'.includes(t[c])),
+        put({ k: 'parchemin' }, here),
         put({ k: 'coffre' }, here),
         put({ k: 'coffre' }, there),
         put({ k: 'coffre' }, there),
     ];
     if (goal < 0 || stones.includes(-1) || rest.includes(-1)) return null;
-    for (let i = 0; i < 8; i++) {
-        const c = put({ k: 'cueille' }, () => true);
-        if (c >= 0) obj[c].id = pick(FORAGE[t[c]].filter(id => ITEMS[id]));
+    // cinq petites histoires, jamais deux fois la même sur une terre
+    const tales = EVENTS.map(e => [rnd(), e.id])
+        .sort((a, b) => a[0] - b[0])
+        .slice(0, 5);
+    tales.forEach(([, id], i) => put({ k: 'histoire', id }, i % 2 ? there : here));
+    for (let i = 0; i < 7; i++) {
+        const c = put({ k: 'cueille' }, any);
+        if (c >= 0) obj[c].id = pick(FORAGE[t[c]]);
     }
-    return { t, obj, start, goal, ford, region };
+    const riddle = makeRiddle(
+        t,
+        ford,
+        near,
+        left.filter(c => !obj[c]),
+        rnd,
+    );
+    return riddle && { t, obj, start, goal, ford, region, wonder, ...riddle };
+}
+
+// le trésor du parchemin : assez d'indices pour qu'une seule case convienne
+const DIGITS = ['', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'];
+const SPOT = { P: 'dans l’herbe rase', F: 'sous les arbres', H: 'sur une hauteur', S: 'les pieds dans l’eau noire', M: 'là où la pierre est nue' };
+const BESIDE = {
+    W: 'à côté de la rivière',
+    G: 'à côté du gué',
+    F: 'à côté d’un bois',
+    H: 'à côté d’une hauteur',
+    S: 'à côté d’un marais',
+    M: 'à côté de la montagne',
+};
+export function riddleHints(t, ford, near, c) {
+    const next = (k, n) => mapNear(n).some(m => t[m] === k);
+    const l = [[SPOT[t[c]], n => t[n] === t[c]]];
+    for (const k in BESIDE) if (next(k, c)) l.push([BESIDE[k], n => next(k, n)]);
+    if (!next('W', c)) l.push(['sans toucher la rivière', n => !next('W', n)]);
+    const side = n => !X(n) || !Y(n) || X(n) === N - 1 || Y(n) === N - 1;
+    l.push(side(c) ? ['tout au bord de la carte', side] : ['pas au bord de la carte', n => !side(n)]);
+    l.push(near.has(c) ? ['de ce côté-ci de la rivière', n => near.has(n)] : ['de l’autre côté de la rivière', n => !near.has(n)]);
+    const d = mapDist(c, ford);
+    if (d > 1 && d < DIGITS.length) l.push([`à ${DIGITS[d]} cases du gué`, n => mapDist(n, ford) === d]);
+    return l;
+}
+function makeRiddle(t, ford, near, spots, rnd) {
+    const land = t.map((k, c) => c).filter(c => t[c] !== 'W' && t[c] !== 'G');
+    for (let i = 0; i < 14 && spots.length; i++) {
+        const c = spots.splice(Math.floor(rnd() * spots.length), 1)[0],
+            hints = riddleHints(t, ford, near, c),
+            used = [hints.shift()];
+        let left = land.filter(used[0][1]);
+        while (left.length > 1 && used.length < 4) {
+            const best = hints.map(h => [left.filter(h[1]).length, h]).sort((a, b) => a[0] - b[0])[0];
+            if (!best || best[0] === left.length) break;
+            used.push(best[1]);
+            left = left.filter(best[1][1]);
+        }
+        if (left.length === 1) return { treasure: c, riddle: used.map(h => h[0]) };
+    }
+    return null;
 }
 // une fois sur deux la terre est retournée : on n'arrive pas toujours du même côté
 function turn(land, rnd) {
@@ -117,68 +175,130 @@ function turn(land, rnd) {
         obj = {};
     land.t.forEach((k, c) => (t[to(c)] = k));
     for (const c in land.obj) obj[to(+c)] = land.obj[c];
-    return { ...land, t, obj, start: to(land.start), goal: to(land.goal), ford: to(land.ford) };
+    return { ...land, t, obj, start: to(land.start), goal: to(land.goal), ford: to(land.ford), treasure: to(land.treasure) };
 }
-export function makeLand(seed) {
-    const rnd = puzzleRand(hash('blanche:' + seed));
+export function makeLand(seed, k = 0) {
+    const rnd = puzzleRand(hash('blanche:' + seed)),
+        n = ((k % 12) + 12) % 12,
+        region = REGIONS[ORDER[n]],
+        wonder = region.wonders[ORDER.indexOf(ORDER[n]) === n ? 0 : 1];
     for (;;) {
-        const l = tryLand(rnd);
-        if (l) return { ...turn(l, rnd), seed };
+        const l = tryLand(rnd, region, wonder);
+        if (l) return { ...turn(l, rnd), seed, k };
     }
 }
 let kept = null;
-const landOf = seed => (kept && kept.seed === seed ? kept : (kept = makeLand(seed)));
+const landOf = (seed, k) => (kept && kept.seed === seed && kept.k === k ? kept : (kept = makeLand(seed, k)));
 
 // ---------------- la partie ----------------
 export const blancheOpen = () => state.level >= BLANCHE.lvl;
-export function mapWeek() {
+const monday = () => {
     const d = today();
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return dateKey(d);
-}
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+};
+export const mapWeek = () => dateKey(monday());
+const dayNo = key => {
+    const [y, m, d] = key.split('-').map(Number);
+    return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+};
 export const mapDaysLeft = () => 7 - ((today().getDay() + 6) % 7);
 const giveBack = D => {
     for (const id of (D.trip && D.trip.bag) || []) state.inventory[id] = (state.inventory[id] || 0) + 1;
 };
-export function newLand(seed, wk = mapWeek()) {
+export function newLand(seed, wk = mapWeek(), k = Math.floor(dayNo(wk) / 7)) {
     const old = state.blanche || {};
     giveBack(old);
-    const land = landOf(seed);
+    const land = landOf(seed, k);
     const atlas = old.atlas || [];
-    if (old.won) atlas.unshift({ wk: old.wk, name: old.name || '', id: old.won, full: !!old.full });
+    if (old.won) atlas.unshift(card(old));
     state.blanche = {
         wk,
+        k,
         seed,
         at: land.start,
         seen: [land.start],
         peek: [],
+        nose: [],
         took: [],
         gave: [],
+        road: [],
+        holes: [],
         boat: false,
         won: '',
+        treasure: false,
         full: false,
         name: '',
         day: '',
         bag: [],
         trip: null,
+        comp: old.comp || '',
         atlas,
+        bless: old.bless || {},
+        basket: old.basket || '',
     };
 }
+const card = D => ({ wk: D.wk, name: D.name || '', id: D.won, stars: stars(D), with: D.wonWith || null });
+const stars = D => (D.won ? 1 : 0) + (D.treasure ? 1 : 0) + (D.full ? 1 : 0);
 export function mapGame() {
     const wk = mapWeek();
     if (!state.blanche || state.blanche.wk !== wk) newLand(wk, wk);
     const D = state.blanche;
-    return { D, land: landOf(D.seed) };
+    return { D, land: landOf(D.seed, D.k) };
 }
+export const mapStars = () => stars(mapGame().D);
 export const mapObj = c => {
     const { D, land } = mapGame();
     return D.took.includes(c) ? null : land.obj[c] || null;
 };
+export const regionOf = id => REGIONS.find(r => r.wonders.includes(id));
+export const placeName = (land, k) => land.region.say[k] || LANDS[k].name;
+
+// ---------------- la bête qui accompagne ----------------
+const TALENT = {};
+for (const k in TALENTS) for (const a of TALENTS[k].by) TALENT[a] = k;
+export const talentOf = type => TALENT[type] || null;
+// le chien, et la bête la plus attachée de chaque espèce qui a un talent
+export function mapComps() {
+    const best = {};
+    for (const a of state.animals)
+        if (TALENT[a.type] && isAdult(a) && !a.sick && !isAway(a) && (!best[a.type] || (a.love || 0) > (best[a.type].love || 0))) best[a.type] = a;
+    const list = Object.values(best).map(a => ({
+        id: a.uid,
+        type: a.type,
+        name: a.name,
+        sort: ANIMALS[a.type].name,
+        talent: TALENT[a.type],
+        love: a.love || 0,
+    }));
+    if (state.dog && state.dog.owned) list.unshift({ id: 'dog', type: 'dog', name: state.dog.name, sort: 'Chien de ferme', talent: 'flair', love: 5 });
+    return list;
+}
+export function mapComp() {
+    const { D } = mapGame();
+    if (D.trip) return D.trip.comp;
+    const list = mapComps();
+    return list.find(a => a.id === D.comp) || list[0] || null;
+}
+export function pickComp(id) {
+    const { D } = mapGame();
+    if (D.trip) return;
+    D.comp = id;
+    while (D.bag.length > bagSize()) D.bag.pop();
+}
+const talent = () => {
+    const c = mapComp();
+    return c ? c.talent : null;
+};
+export const bagSize = () => BLANCHE.bag + (talent() === 'bat' ? TALENTS.bat.bag : 0);
+
 export function mapCost(c) {
     const { D, land } = mapGame(),
-        k = land.t[c];
-    if (k === 'W' && !D.boat) return 0;
-    return D.trip && D.trip.easy ? 1 : LANDS[k].cost;
+        k = land.t[c],
+        T = D.trip ? talent() : null;
+    if (k === 'W' && !D.boat) return T === 'nage' ? (D.trip.easy ? 1 : 2) : 0;
+    if (D.trip && D.trip.easy) return 1;
+    if ((T === 'grimpe' && 'HM'.includes(k)) || (T === 'nage' && k === 'S') || (T === 'bois' && k === 'F')) return 1;
+    return LANDS[k].cost;
 }
 // les cases au bord de ce qu'on connaît
 export function mapEdge() {
@@ -195,12 +315,16 @@ export function mapPart() {
 export function mapGuess() {
     const { D, land } = mapGame();
     if (D.won) return [];
+    if (D.peek.includes(land.goal)) return [land.goal];
     const stones = D.seen.filter(c => land.obj[c] && land.obj[c].k === 'borne');
     if (!stones.length) return [];
     const known = new Set([...D.seen, ...D.peek, ...mapEdge().filter(c => !land.obj[c])]);
-    if (D.peek.includes(land.goal)) return [land.goal];
     return land.t.map((k, c) => c).filter(c => !known.has(c) && stones.every(s => mapDist(s, c) === mapDist(s, land.goal)));
 }
+export const hasRiddle = () => {
+    const { D, land } = mapGame();
+    return !D.treasure && D.seen.some(c => land.obj[c] && land.obj[c].k === 'parchemin');
+};
 
 // ---------------- les provisions ----------------
 const KIND = {};
@@ -224,7 +348,7 @@ export const mapFoods = () =>
         .sort((a, b) => foodSteps(b) - foodSteps(a) || state.inventory[b] - state.inventory[a]);
 export function bagAdd(id) {
     const { D } = mapGame();
-    if (D.trip || D.bag.length >= BLANCHE.bag || !foodKind(id) || bagLeft(id) < 1) return false;
+    if (D.trip || D.bag.length >= bagSize() || !foodKind(id) || bagLeft(id) < 1) return false;
     D.bag.push(id);
     return true;
 }
@@ -238,7 +362,7 @@ export function bagFill() {
         list = mapFoods();
     const best = k => list.filter(id => (!k || foodKind(id) === k) && bagLeft(id) > 0).sort((a, b) => bagLeft(b) - bagLeft(a))[0];
     for (const k of ['pain', 'plat', 'boisson', 'pain', '', '', '', '']) {
-        if (D.bag.length >= BLANCHE.bag) break;
+        if (D.bag.length >= bagSize()) break;
         if (k && D.bag.filter(id => foodKind(id) === k).length >= (k === 'pain' ? 2 : 1)) continue;
         const id = best(k);
         if (id) bagAdd(id);
@@ -253,24 +377,30 @@ export const mapCanGo = () => {
 export function mapGo() {
     const { D } = mapGame();
     if (!mapCanGo()) return false;
-    const bag = [];
+    const bag = [],
+        comp = mapComp();
     for (const id of D.bag) {
         if ((state.inventory[id] || 0) < 1) continue;
         payItems([{ id, qty: 1 }]);
         bag.push(id);
     }
-    D.trip = { steps: BLANCHE.walk, easy: 0, bag, found: 0 };
+    const T = comp && TALENTS[comp.talent];
+    D.trip = { steps: BLANCHE.walk + ((T && T.steps) || 0), easy: 0, bag, found: 0, comp, uses: (T && T.uses) || 0 };
     D.bag = [];
     D.day = dateKey(today());
+    sniff();
     return true;
 }
 export function mapBack() {
     const { D } = mapGame();
     if (!D.trip) return null;
     giveBack(D);
-    const r = { left: D.trip.bag.length, found: D.trip.found };
+    const { comp, bag, found } = D.trip,
+        a = comp && state.animals.find(b => b.uid === comp.id);
+    // une journée dehors ensemble, ça rapproche
+    if (a && found && (a.love || 0) < 5) a.love = (a.love || 0) + 1;
     D.trip = null;
-    return r;
+    return { left: bag.length, found, comp, closer: !!(a && found) };
 }
 const peek = (c, d) => {
     const { D, land } = mapGame();
@@ -278,6 +408,18 @@ const peek = (c, d) => {
     D.peek.push(...add);
     return add.filter(n => !D.seen.includes(n)).length;
 };
+// le chien sent ce qui se cache à deux cases, sans voir le paysage
+function sniff() {
+    const { D, land } = mapGame();
+    if (talent() !== 'flair') return;
+    for (const c in land.obj) if (mapDist(+c, D.at) <= 2 && !D.nose.includes(+c)) D.nose.push(+c);
+}
+export function mapScout() {
+    const { D } = mapGame();
+    if (!D.trip || !D.trip.uses) return null;
+    D.trip.uses--;
+    return { saw: peek(D.at, BLANCHE.see) };
+}
 export function mapEat(i) {
     const { D } = mapGame(),
         id = D.trip && D.trip.bag[i];
@@ -285,7 +427,7 @@ export function mapEat(i) {
     const k = foodKind(id);
     D.trip.bag.splice(i, 1);
     D.trip.steps += foodSteps(id);
-    if (k === 'plat') D.trip.easy = BLANCHE.easy;
+    if (k === 'plat') D.trip.easy += BLANCHE.easy;
     return { id, k, steps: foodSteps(id), saw: k === 'boisson' ? peek(D.at, BLANCHE.see) : 0 };
 }
 const pay = (part, at) => {
@@ -295,6 +437,15 @@ const pay = (part, at) => {
     addXp(xp, at);
     return { coins, xp };
 };
+const giveItem = (id, q) => (state.inventory[id] = (state.inventory[id] || 0) + q);
+// la troisième étoile : la merveille en décoration, à poser dans le champ
+function crown() {
+    const { D } = mapGame();
+    if (stars(D) < 3 || D.deco) return null;
+    D.deco = 'bl_' + D.won;
+    state.decorInv[D.deco] = (state.decorInv[D.deco] || 0) + 1;
+    return D.deco;
+}
 // entrer dans une case : on y va, on regarde, on ramasse
 export function mapStep(c, at) {
     const { D, land } = mapGame();
@@ -308,27 +459,35 @@ export function mapStep(c, at) {
     if (D.trip.steps < cost) return { why: 'steps', need: cost };
     D.trip.steps -= cost;
     if (D.trip.easy) D.trip.easy--;
+    const near = mapNear(c).filter(n => D.seen.includes(n));
+    D.road.push([near.includes(D.at) ? D.at : near[0], c]);
     D.seen.push(c);
     D.at = c;
+    sniff();
     const o = land.obj[c],
         r = { cost, obj: o || null };
     if (o) {
-        const take = { coffre: 'coffre', merveille: 'merveille' }[o.k];
-        if (take) Object.assign(r, pay(BLANCHE.pay[take], at));
-        if (o.k === 'merveille') D.won = o.id;
+        if (BLANCHE.pay[o.k]) Object.assign(r, pay(BLANCHE.pay[o.k], at));
+        if (o.k === 'merveille') {
+            D.won = o.id;
+            D.wonWith = D.trip.comp && { type: D.trip.comp.type, name: D.trip.comp.name };
+            D.bless[o.id] = (D.bless[o.id] || 0) + 1;
+            if (!D.basket) D.basket = dateKey(today());
+        }
         if (o.k === 'borne') r.dist = mapDist(c, land.goal);
         if (o.k === 'vue') r.saw = peek(c, BLANCHE.far);
         if (o.k === 'cueille') {
-            r.qty = o.id === 'amethyst' || o.id === 'quartz' ? 1 : 3;
-            state.inventory[o.id] = (state.inventory[o.id] || 0) + r.qty;
+            r.qty = (o.id === 'amethyst' || o.id === 'quartz' ? 1 : 3) * (talent() === 'truffe' ? 2 : 1);
+            giveItem(o.id, r.qty);
         }
-        if (!MEETS[o.k] && o.k !== 'borne' && o.k !== 'merveille') D.took.push(c);
-        if (!MEETS[o.k]) D.trip.found++;
+        if (['coffre', 'vue', 'cueille', 'parchemin'].includes(o.k)) D.took.push(c);
+        if (!MEETS[o.k] && o.k !== 'histoire') D.trip.found++;
     }
     if (!D.full && mapPart() === 1) {
         D.full = true;
         r.full = pay(BLANCHE.pay.carte, at);
     }
+    r.deco = crown();
     return r;
 }
 // donner une provision à la personne de la case
@@ -340,9 +499,72 @@ export function mapGive(i) {
     if (!M || !id || D.gave.includes(o.k) || foodKind(id) !== M.wants) return null;
     D.trip.bag.splice(i, 1);
     D.gave.push(o.k);
+    D.trip.found++;
     if (o.k === 'passeuse') D.boat = true;
-    else D.peek.push(...land.t.map((k, c) => c).filter(c => land.obj[c] && land.obj[c].k === 'coffre' && !D.peek.includes(c)));
+    else showChests(3);
     return { who: o.k, id };
+}
+function showChests(n) {
+    const { D, land } = mapGame();
+    const l = Object.keys(land.obj)
+        .map(Number)
+        .filter(c => land.obj[c].k === 'coffre' && !D.seen.includes(c) && !D.peek.includes(c));
+    D.peek.push(...l.slice(0, n));
+    return Math.min(n, l.length);
+}
+// l'histoire de la case où l'on est, tant qu'on n'a pas choisi
+export function mapTale() {
+    const { D } = mapGame(),
+        o = mapObj(D.at);
+    return o && o.k === 'histoire' ? EVENTS.find(e => e.id === o.id) : null;
+}
+export const taleFood = need => {
+    const { D } = mapGame();
+    return D.trip ? [...new Set(D.trip.bag)].filter(id => need === 'any' || foodKind(id) === need) : [];
+};
+// choisir : k, le choix ; id, la provision donnée s'il en faut une
+export function mapChoose(k, id, at) {
+    const { D, land } = mapGame(),
+        e = mapTale(),
+        o = e && e.opts[k];
+    if (!o || !D.trip) return null;
+    if (o.pas && D.trip.steps < o.pas) return { why: 'steps', need: o.pas };
+    if (o.need) {
+        if (!taleFood(o.need).includes(id)) return { why: 'food', need: o.need };
+        D.trip.bag.splice(D.trip.bag.indexOf(id), 1);
+    }
+    D.trip.steps -= o.pas || 0;
+    D.took.push(D.at);
+    D.trip.found++;
+    const out = o.out[Math.floor(puzzleRand(hash(`${land.seed}:${e.id}:${k}`))() * o.out.length)],
+        r = { t: out.t, gain: {} };
+    if (out.steps) {
+        r.gain.steps = Math.max(-D.trip.steps, out.steps);
+        D.trip.steps += r.gain.steps;
+    }
+    if (out.easy) D.trip.easy += r.gain.easy = out.easy;
+    if (out.see) r.gain.see = peek(D.at, out.see);
+    if (out.coins) r.gain.coins = pay(out.coins, at).coins;
+    if (out.chest) r.gain.chest = showChests(out.chest);
+    if (out.item) {
+        r.gain.item = [out.item, out.qty];
+        giveItem(out.item, out.qty);
+    }
+    if (out.food) D.trip.bag.push((r.gain.food = 'bread'));
+    return r;
+}
+export function mapDig(at) {
+    const { D, land } = mapGame();
+    if (!D.trip || !hasRiddle() || D.holes.includes(D.at) || land.t[D.at] === 'W') return null;
+    const cost = talent() === 'truffe' ? 0 : BLANCHE.dig;
+    if (D.trip.steps < cost) return { why: 'steps', need: cost };
+    D.trip.steps -= cost;
+    D.holes.push(D.at);
+    if (D.at !== land.treasure) return { no: true };
+    D.treasure = true;
+    D.trip.found++;
+    giveItem('nugget', 3);
+    return { ...pay(BLANCHE.pay.tresor, at), deco: crown() };
 }
 export function nameLand(n) {
     const { D } = mapGame(),
@@ -350,4 +572,26 @@ export function nameLand(n) {
     if (!name || !D.won) return false;
     D.name = name;
     return true;
+}
+
+// ---------------- les terres découvertes ----------------
+export const mapLands = () => {
+    const { D } = mapGame();
+    return D.won ? [card(D), ...D.atlas] : D.atlas;
+};
+// le panier : chaque terre envoie un peu de ce qui pousse chez elle, tous les jours
+export function mapBasket() {
+    const { D } = mapGame(),
+        days = D.basket ? Math.max(0, Math.min(BLANCHE.basketDays, dayNo(dateKey(today())) - dayNo(D.basket))) : 0,
+        items = {};
+    for (const l of mapLands().slice(0, 12)) for (const [id, q] of Object.entries(regionOf(l.id).daily)) items[id] = (items[id] || 0) + q * Math.max(1, days);
+    return { days, items };
+}
+export function mapBasketTake() {
+    const { D } = mapGame(),
+        b = mapBasket();
+    if (!b.days) return null;
+    for (const id in b.items) giveItem(id, b.items[id]);
+    D.basket = dateKey(today());
+    return b.items;
 }

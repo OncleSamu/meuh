@@ -36,7 +36,7 @@ const BUILD = {
         };
     },
     celebrate: c => ({
-        html: `${burst(c.icon, c.num ?? '')}<h2>${c.title}</h2>${c.sub ? `<p>${c.sub}</p>` : ''}${lines(c.lines || [])}`,
+        html: `${c.scene ? `<div class="bl-scene">${c.scene}</div>` : burst(c.icon, c.num ?? '')}<h2>${c.title}</h2>${c.sub ? `<p>${c.sub}</p>` : ''}${lines(c.lines || [])}`,
         ok: 'Continuer',
         party: true,
     }),
