@@ -326,7 +326,7 @@ function projetGoal() {
     if (!p) return G.projetsIdeas().length ? { icon: ['ui', 'village'], text: 'Un villageois a une idée pour la vallée', go } : null;
     if (G.projetReady()) return { icon: ['ui', p.center], text: `${p.name} : tout est prêt, inaugurez !`, go, urgent: true };
     const s = G.stepsLeft(p)[0];
-    return s ? { icon: s.icon, text: `${p.name} (${G.projetPts(p)} / ${p.c.goal}) : ${G.stepActText(s, p.c).replace(/^./, c => c.toLowerCase())}`, go } : null;
+    return s ? { icon: s.icon, text: `${p.name} (${G.projetN(p)} / 8) : ${G.stepActText(s, p.c).replace(/^./, c => c.toLowerCase())}`, go } : null;
 }
 
 const goalHtml = () => [nextGoal(), projetGoal()].map(goalLine).join('');

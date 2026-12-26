@@ -44,11 +44,11 @@ export function valleeCard(tab) {
         if (!n) return '';
         return `<button class="card vallee-card" data-act="open" data-sheet="vallee">${face(G.projetsIdeas()[0].vid)}<div class="card-main"><div class="card-title">Projets de la vallée</div><div class="card-sub">${n > 1 ? `${n} villageois ont une idée. Laquelle choisir ?` : `${VILLAGERS[G.projetsIdeas()[0].vid].name} a une idée.`}</div></div>${dot(1)}</button>`;
     }
-    const pts = G.projetPts(p),
+    const pts = G.projetN(p),
         ready = G.projetReady();
     const here = p.steps.filter(s => lieu(s.lieu).tab === tab && G.stepAt(s.lieu)).length;
     const sub = ready ? 'Tout est prêt : vous pouvez inaugurer !' : here ? `${here} étape${s_(here)} à faire dans cet onglet` : 'La suite se passe dans un autre onglet';
-    return `<button class="card vallee-card${ready ? ' ready' : ''}" data-act="open" data-sheet="vallee">${face(p.vid)}<div class="card-main"><div class="card-title">${p.name}</div>${bar(pts / p.c.goal, 'gold')}<div class="card-sub">${sub}</div></div><b class="vallee-pts">${Math.min(pts, p.c.goal)} / ${p.c.goal}</b></button>`;
+    return `<button class="card vallee-card${ready ? ' ready' : ''}" data-act="open" data-sheet="vallee">${face(p.vid)}<div class="card-main"><div class="card-title">${p.name}</div>${bar(pts / 8, 'gold')}<div class="card-sub">${sub}</div></div><b class="vallee-pts">${pts} / 8</b></button>`;
 }
 
 // ---------------- le tiroir ----------------
@@ -57,9 +57,9 @@ function stepRow(s, c) {
         done = G.stepDone(s, c),
         got = G.stepGot(s, c),
         need = c.need[s.lieu];
-    const two = c.dbl[s.lieu] && !done ? chip('Compte double') : '';
+    const two = c.dbl[s.lieu] && !done ? chip('Délaissé : paie double') : '';
     return `<div class="card vstep${done ? ' done' : ''}"><div class="card-ico">${ico(done ? s.icon : l.icon)}</div><div class="card-main"><div class="card-title">${done ? s.thing : G.stepActText(s, c)}</div><div class="card-sub">${s.why}${s.when && !done ? ` À faire ${s.when}.` : ''}</div>${!done && got ? bar(got / need) : ''}${two}</div><div class="card-side">${
-        done ? ico(['ui', 'check']) : btn('Y aller', { act: 'lieu', data: { id: s.lieu }, kind: 'green', size: 'sm' })
+        done ? ico(['ui', 'check']) : btn('Y aller', { act: s.go ? 'go' : 'lieu', data: s.go ? { path: s.go } : { id: s.lieu }, kind: 'green', size: 'sm' })
     }${!done && need > 1 ? `<small>${got} / ${need}</small>` : ''}</div></div>`;
 }
 const lockOf = s => {
@@ -68,32 +68,34 @@ const lockOf = s => {
 };
 function current(p) {
     const c = p.c,
-        pts = G.projetPts(p),
+        pts = G.projetN(p),
         ready = G.projetReady();
     const open = p.steps.filter(s => G.stepOpen(s) || G.stepDone(s, c)),
         todo = G.stepsLeft(p),
         done = open.filter(s => G.stepDone(s, c)),
         later = p.steps.filter(s => !open.includes(s));
-    const left = p.c.goal - pts;
+    const left = 8 - pts;
     return [
         ['scene', scene(p, s => G.stepDone(s, c), false)],
         ['who', `<div class="proj">${face(p.vid)}<div class="card-main"><div class="card-title">${p.name}</div><div class="card-sub">« ${p.idea} »</div></div></div>`],
         [
             'pts',
-            `<div class="lieu-count"><b>${ready ? 'Prêt à inaugurer' : `Encore ${left} point${s_(left)}`}</b><span>${pts} / ${p.c.goal}</span></div>${bar(pts / p.c.goal, 'gold')}<p class="vallee-say">${
-                ready ? (todo.length ? 'Inaugurez maintenant, ou posez encore quelque chose avant.' : 'Il ne manque plus rien.') : 'Choisissez vos étapes : il n’est pas nécessaire de toutes les faire. Un lieu délaissé compte double.'
+            `<div class="lieu-count"><b>${ready ? 'Prêt à inaugurer' : `Encore ${left} étape${s_(left)}`}</b><span>${pts} / 8</span></div>${bar(pts / 8, 'gold')}<p class="vallee-say">${
+                ready ? 'Il ne manque plus rien.' : 'Les huit étapes sont nécessaires, dans l’ordre que vous voulez. Un lieu délaissé depuis une semaine paie double.'
             }</p>${ready ? btn('Inaugurer', { act: 'valOpen', kind: 'gold', size: 'lg', wide: true }) : ''}`,
         ],
         ['todo', todo.length ? section('À faire') + todo.map(s => stepRow(s, c)).join('') : ''],
         ['done', done.length ? section('Déjà posé') + done.map(s => stepRow(s, c)).join('') : ''],
+        ['pause', ready ? '' : btn('Mettre de côté', { act: 'valPause', wide: true }) + '<p class="vallee-say">Rien n’est perdu : vous le reprendrez là où il en est.</p>'],
         ['later', later.length ? `<p class="empty">Plus tard : ${later.map(lockOf).join(', ')}.</p>` : ''],
     ];
 }
 function ideaCard(p) {
     const n = G.projetTimes(p.id),
         steps = p.steps.filter(G.stepOpen),
-        fresh = G.freshCount(p);
-    return `<div class="card videa">${face(p.vid)}<div class="card-main"><div class="card-title">${p.name}</div><div class="card-sub">« ${p.idea} »</div><div class="videa-row">${steps.map(s => ico(lieu(s.lieu).icon)).join('')}</div><div class="card-sub">${gift(p)}, pour de bon.${fresh ? ` ${fresh === steps.length ? 'Que des lieux délaissés.' : `${fresh} lieu${fresh > 1 ? 'x' : ''} délaissé${s_(fresh)} sur ${steps.length}.`}` : ''}${n ? ` Déjà fait ${n} fois.` : ''}</div>${btn('Commencer', { act: 'valStart', data: { id: p.id }, kind: 'green' })}</div></div>`;
+        fresh = G.freshCount(p),
+        old = G.aside(p.id);
+    return `<div class="card videa">${face(p.vid)}<div class="card-main"><div class="card-title">${p.name}</div><div class="card-sub">« ${p.idea} »</div><div class="videa-row">${steps.map(s => ico(lieu(s.lieu).icon)).join('')}</div><div class="card-sub">${gift(p)}, pour de bon.${fresh ? ` ${fresh === steps.length ? 'Que des lieux délaissés.' : `${fresh} lieu${fresh > 1 ? 'x' : ''} délaissé${s_(fresh)} sur ${steps.length}.`}` : ''}${n ? ` Déjà fait ${n} fois.` : ''}</div>${btn(old ? `Reprendre · ${G.projetN({ ...p, c: old })} / 8` : 'Commencer', { act: 'valStart', data: { id: p.id }, kind: 'green' })}</div></div>`;
 }
 defineSheet('vallee', {
     title: 'Projets de la vallée',
@@ -104,13 +106,14 @@ defineSheet('vallee', {
         const fini = Object.keys(V.fini).filter(id => PROJETS[id]);
         const ideas = G.projetsIdeas();
         const next = Object.values(PROJETS)
-            .filter(x => !G.projetOpen(x) && x.lvl > state.level)
+            .filter(x => !G.projetOpen(x))
             .sort((a, b) => a.lvl - b.lvl)[0];
+        const miss = next && next.steps.filter(x => !G.stepOpen(x));
         const album = fini.length
             ? section(`Déjà ouverts · ${fini.length} sur ${Object.keys(PROJETS).length}`) +
               `<div class="chips-row">${fini.map(id => `<button class="pick-chip${seen && seen.id === id ? ' on' : ''}" data-act="valScene" data-id="${id}">${PROJETS[id].name}</button>`).join('')}</div>` +
               (seen
-                  ? `${scene(seen, s => (V.scenes[seen.id] || []).includes(s.lieu), true)}<div class="proj done">${face(seen.vid)}<div class="card-main"><div class="card-title">${seen.name}</div><div class="card-sub">« ${seen.after} » ${BLESS[seen.bless].name} : +${seen.pct * V.fini[seen.id]} %.</div></div></div>`
+                  ? `${scene(seen, () => true, true)}<div class="proj done">${face(seen.vid)}<div class="card-main"><div class="card-title">${seen.name}</div><div class="card-sub">« ${seen.after} » ${BLESS[seen.bless].name} : +${seen.pct * V.fini[seen.id]} %.</div></div></div>`
                   : '')
             : '';
         if (p) return [...current(p), ['album', album]];
@@ -118,12 +121,12 @@ defineSheet('vallee', {
             ['album', ui.sel.valJust ? album : ''],
             [
                 'intro',
-                ideas.length
-                    ? '<p class="vallee-say">Un projet à la fois. Chacun vous emmène dans plusieurs lieux de la ferme, et reste ouvert dans la vallée.</p>'
+                ideas.length || next
+                    ? '<p class="vallee-say">Un projet à la fois. Chacun vous emmène dans huit lieux de la ferme, et reste ouvert dans la vallée.</p>'
                     : '<p class="empty">Tous les projets sont ouverts. La vallée vous doit beaucoup.</p>',
             ],
             ['ideas', ideas.map(ideaCard).join('')],
-            ['next', next ? `<p class="empty">Une autre idée viendra au niveau ${next.lvl}.</p>` : ''],
+            ['next', next ? `<p class="empty">Prochaine idée : « ${next.name} ». Il vous manque ${miss.map(lockOf).join(', ')}.</p>` : ''],
             ['album2', ui.sel.valJust ? '' : album],
         ];
     },
@@ -134,6 +137,7 @@ export function setupVallee() {
         valStart: (el, d) => {
             if (G.startProjet(d.id)) ui.sel.valScene = ui.sel.valJust = null;
         },
+        valPause: () => G.pauseProjet(),
         valOpen: el => {
             const p = G.projetCur();
             if (!G.openProjet(el)) return QUIET;

@@ -1,12 +1,10 @@
 // Les projets de la vallée : un villageois a une idée, et il lui faut un peu de tout ce que la ferme sait faire.
-// Un projet passe par huit lieux (les noms de data/lieux.js). On n'est pas obligé de tous les faire : il suffit d'atteindre VALLEE.goal.
-// Chaque étape faite pose un objet dans le décor du projet.
+// Un projet passe par huit lieux (les noms de data/lieux.js), et il faut les huit étapes pour l'inaugurer.
+// Il ne s'ouvre donc que quand les huit lieux sont ouverts. Chaque étape faite pose un objet dans son décor.
 export const VALLEE = {
     lvl: 8,
-    goal: 7, // les points qu'il faut pour inaugurer, au plus
-    fresh: 2, // un lieu délaissé compte double
     away: 7 * 24 * 3600e3, // délaissé : rien fait dans ce lieu depuis une semaine
-    min: 5, // un projet s'ouvre quand on peut y faire au moins cinq étapes
+    fresh: 2, // un lieu délaissé paie double
     max: 3, // un même projet peut être refait, trois fois au plus pour son bonus
 };
 
@@ -39,7 +37,7 @@ export const PROJETS = {
     },
     sentier: {
         id: 'sentier',
-        lvl: 10,
+        lvl: 14,
         name: 'Le sentier aux lanternes',
         vid: 'gaspard',
         map: 'hamlet',
@@ -54,14 +52,14 @@ export const PROJETS = {
             S('pz_nuit', 1, 'Finir une grille de Jour et Nuit', 'Le lampadaire', 'lantern', 'Savoir où il fait nuit, c’est savoir où éclairer.'),
             S('pz_sentiers', 1, 'Finir une grille de Sentiers', 'La lampe du carrefour', 'ironLamp', 'Il faut d’abord trouver par où passer.'),
             S('decos', 1, 'Poser une décoration dans le champ', 'Le nichoir à chouette', 'owlBox', 'Gaspard a la même idée pour la chouette du chemin.'),
-            S('champi', 6, 'Récolter {n} champignons', 'Le grand champignon', 'bl_champignon', 'Un champignon oublié a poussé, poussé, poussé.'),
+            S('chien', 1, 'Prendre une trouvaille du chien', 'Le vieux nichoir', 'birdhouse', 'C’est lui qui l’a déterré. Il est très fier.'),
             S('montgolfiere', 1, 'Charger la montgolfière', 'Le tour en ballon', 'balloon', 'Vu d’en haut, on voit s’il manque une lumière.', { when: 'quand elle est là' }),
-            S('nuit', 3, 'Attraper {n} lucioles', 'Le bocal de lucioles', 'fireflyJar', 'La plus vieille lampe du monde.', { when: 'les soirs d’été' }),
+            S('nuit', 3, 'Attraper {n} lucioles en récoltant la nuit', 'Le bocal de lucioles', 'fireflyJar', 'La plus vieille lampe du monde.', { when: 'au printemps ou en été', go: 'farm/field' }),
         ],
     },
     ecole: {
         id: 'ecole',
-        lvl: 12,
+        lvl: 17,
         name: 'L’école en plein air',
         vid: 'lucie',
         map: 'hamlet',
@@ -78,12 +76,12 @@ export const PROJETS = {
             S('levain', 1, 'Nourrir le levain', 'Le four de la classe', 'pizzaOven', 'Un peu de levain pour la leçon de cuisine.'),
             S('production', 8, 'Fabriquer {n} produits', 'La cloche', 'copperBell', 'L’atelier tourne, et la cloche sort avec le reste.', big),
             S('jour', 1, 'Finir une Ferme d’un jour', 'Le sablier', 'jour', 'Une journée entière en cinq minutes : la récré, quoi.'),
-            S('famille', 1, 'Passer un moment en famille', 'La mare aux canards', 'duckPond', 'Toute la famille est venue la creuser.'),
+            S('mamie', 1, 'Apporter son plat à Mamie Odette', 'La cloche d’argent', 'tableHotes', 'Mamie fait la cantine, à une condition : goûter d’abord.'),
         ],
     },
     baignade: {
         id: 'baignade',
-        lvl: 14,
+        lvl: 30,
         name: 'La baignade de Marcel',
         vid: 'marcel',
         map: 'port',
@@ -105,7 +103,7 @@ export const PROJETS = {
     },
     pre: {
         id: 'pre',
-        lvl: 15,
+        lvl: 27,
         name: 'Le pré partagé',
         vid: 'bruno',
         map: 'alpine',
@@ -117,17 +115,17 @@ export const PROJETS = {
         steps: [
             S('robes', 1, 'Faire naître un petit', 'La cloche du troupeau', 'cowbell', 'Le premier petit du pré aura sa cloche.'),
             S('foire', 1, 'Vendre une bête à la foire', 'Le chapiteau', 'fair', 'La foire prête son chapiteau à qui y vend.'),
-            S('chien', 1, 'Prendre une trouvaille du chien', 'Le nichoir', 'birdhouse', 'C’est lui qui l’a déterré. Il est très fier.'),
+            S('champi', 6, 'Récolter {n} champignons', 'Le grand champignon', 'bl_champignon', 'Un champignon oublié a poussé, poussé, poussé.'),
             S('compagnes', 3, 'Récolter {n} cultures compagnes', 'Le coin fleuri', 'flowers', 'Ce qui pousse bien ensemble se mange bien ensemble.'),
             S('pz_enclos', 1, 'Finir une grille d’Enclos', 'La clôture', 'whitefence', 'Une clôture bien pensée, c’est la moitié du travail.'),
             S('comice', 1, 'Inscrire une bête au Comice', 'La cocarde géante', 'horseRosette', 'Pour que tout le monde sache où sont les plus belles.'),
-            S('ecuries', 1, 'Entraîner un cheval', 'L’obstacle', 'showjump', 'Un obstacle de trop aux écuries, il fera des heureux.'),
-            S('selection', 1, 'Faire naître un petit à l’étable de sélection', 'La girouette', 'horsevane', 'Le vent tourne, les races aussi.'),
+            S('famille', 1, 'Passer un moment en famille', 'La mare aux canards', 'duckPond', 'Toute la famille est venue la creuser.'),
+            S('concours', 1, 'Prendre un palier du Concours', 'Le podium', 'showpodium', 'Les bêtes montent dessus toutes seules.', { when: 'chaque semaine' }),
         ],
     },
     cabinet: {
         id: 'cabinet',
-        lvl: 20,
+        lvl: 44,
         name: 'Le cabinet de curiosités',
         vid: 'paul',
         map: 'station',
@@ -140,8 +138,8 @@ export const PROJETS = {
             S('geant', 1, 'Semer ou soigner un Géant', 'La citrouille creusée', 'jackLantern', 'Il faut au moins un légume plus gros que Paul.'),
             S('coffre', 1, 'Mettre un produit au coffre-fort', 'Le coffre', 'vault', 'Le public adore ce qu’on ne lui montre pas.'),
             S('encheres', 1, 'Déposer un lot ou enchérir', 'Le marteau', 'gavel', 'Maître Duval prête son marteau aux habitués.'),
-            S('concours', 1, 'Prendre un palier du Concours', 'Le podium', 'showpodium', 'On montera dessus pour la photo.'),
-            S('contrat', 1, 'Livrer au contrat de saison', 'Le grand livre', 'goldenBook', 'Tout ce qui entre s’y écrit à la plume.'),
+            S('selection', 1, 'Faire naître un petit à l’étable de sélection', 'La girouette', 'horsevane', 'Le vent tourne, les races aussi.'),
+            S('contrat', 1, 'Livrer au contrat de saison', 'Le grand livre', 'goldenBook', 'Tout ce qui entre s’y écrit à la plume.', { when: 'quand un contrat est ouvert' }),
             S('blanche', 3, 'Explorer {n} cases de la carte blanche', 'L’œuf de pierre', 'bl_oeuf', 'Personne ne sait ce qu’il y a dedans. C’est parfait.'),
             S('labo', 1, 'Croiser deux plantes', 'La fleur géante', 'bl_fleur', 'Une plante que personne n’a jamais vue.'),
             S('zephyr', 1, 'Acheter à Zéphyr', 'La roulotte', 'merchant', 'La moitié du cabinet vient de sa roulotte.', { when: 'quand il passe' }),
@@ -149,7 +147,7 @@ export const PROJETS = {
     },
     halle: {
         id: 'halle',
-        lvl: 32,
+        lvl: 46,
         name: 'La halle des producteurs',
         vid: 'gaston',
         map: 'domaine',
@@ -159,7 +157,7 @@ export const PROJETS = {
         bless: 'sell',
         pct: 1,
         steps: [
-            S('mamie', 1, 'Apporter son plat à Mamie Odette', 'La cloche d’argent', 'tableHotes', 'Sans son avis, rien n’entre dans la halle.'),
+            S('grange', 1, 'Vendre depuis la grange', 'La réserve', 'appleCart', 'Une halle vide, ça ne trompe personne.'),
             S('serre', 5, 'Récolter {n} cultures sous la serre', 'La verrière', 'greenhouse', 'Du frais, même en plein hiver.', big),
             S('cave', 1, 'Mettre un lot en cave ou le soigner', 'Le casier à bouteilles', 'champagneRack', 'Ce qui a vieilli à la cave se montre.'),
             S('etal', 3, 'Faire {n} ventes à l’étal', 'Le grand panier', ['ui', 'basket'], 'Ce qui part vite à l’étal partira vite ici.'),
@@ -171,7 +169,7 @@ export const PROJETS = {
     },
     vendanges: {
         id: 'vendanges',
-        lvl: 38,
+        lvl: 54,
         name: 'Le bal des vendanges',
         vid: 'margaux',
         map: 'chateau',
@@ -193,7 +191,7 @@ export const PROJETS = {
     },
     monde: {
         id: 'monde',
-        lvl: 62,
+        lvl: 91,
         name: 'Le jardin du bout du monde',
         vid: 'morgane',
         map: 'island',
@@ -228,7 +226,7 @@ export const PROJETS = {
             S('camping', 2, 'Vendre {n} fois aux campeurs', 'La tente', 'tent', 'Les campeurs connaissent toutes les bonnes tentes.'),
             S('defi', 1, 'Avancer dans un grand défi', 'La coupe', 'museumTrophy', 'Pour ceux qui sont montés à pied.'),
             S('fetes', 1, 'Apporter quelque chose à la fête', 'Le sapin', 'xmasTree', 'On le garde décoré toute l’année.', { when: 'les jours de fête' }),
-            S('grange', 1, 'Vendre depuis la grange', 'La réserve', 'appleCart', 'De quoi tenir jusqu’à la fonte.'),
+            S('ecuries', 1, 'Entraîner un cheval', 'L’enclos des chevaux', 'showjump', 'On monte au refuge à cheval, ou pas du tout.'),
             S('magasin', 1, 'Acheter au magasin', 'Les skis', 'northSled', 'Il en restait une paire. Enfin, un traîneau.'),
             S('mine', 5, 'Descendre de {n} étages dans la mine', 'Les cristaux', 'museumCrystal', 'Des étoiles, mais d’en bas.'),
             S('blanche', 5, 'Explorer {n} cases de la carte blanche', 'Le ballon oublié', 'bl_ballon', 'Il attendait quelqu’un. Ce sera vous.'),

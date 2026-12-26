@@ -13,6 +13,8 @@ import { goalReward } from './events.js';
 import { addFriendship } from './village.js';
 import { addPhoto } from './style.js';
 import { projectDone } from './story.js';
+import { BLD_IDS } from '../data/buildings.js';
+import { bldNext } from './buildings.js';
 
 const st = k => (state.stats && state.stats[k]) || 0;
 const len = o => Object.keys(o || {}).length;
@@ -89,7 +91,7 @@ const TRACES = {
 };
 
 export function ensureProjets() {
-    if (!state.projets) state.projets = { cur: null, fini: {}, vu: {}, last: null };
+    if (!state.projets) state.projets = { cur: null, side: {}, fini: {}, vu: {} };
     return state.projets;
 }
 export const projetsOn = () => state.level >= VALLEE.lvl && projetsOpen().length > 0;
@@ -98,14 +100,16 @@ export const stepOpen = s => {
     const l = lieu(s.lieu);
     return state.level >= l.lvl && (!l.need || projectDone(l.need));
 };
-export const projetOpen = p => state.level >= p.lvl && p.steps.filter(s => stepOpen(s) && !s.when).length >= VALLEE.min;
+export const projetOpen = p => state.level >= p.lvl && p.steps.every(stepOpen);
 export const projetsOpen = () => Object.values(PROJETS).filter(projetOpen);
 export const projetTimes = id => ensureProjets().fini[id] || 0;
-// les idées qu'on propose : d'abord celles qu'on n'a pas encore réalisées, trois à la fois
+// un projet mis de côté garde tout ce qu'on a déjà fait
+export const aside = id => ensureProjets().side[id] || null;
+// les idées qu'on propose : les projets commencés, puis ceux qu'on n'a pas encore réalisés, trois à la fois
 export const projetsIdeas = () =>
     projetsOpen()
         .filter(p => projetTimes(p.id) < VALLEE.max)
-        .sort((a, b) => projetTimes(a.id) - projetTimes(b.id) || freshCount(b) - freshCount(a) || a.lvl - b.lvl)
+        .sort((a, b) => !!aside(b.id) - !!aside(a.id) || projetTimes(a.id) - projetTimes(b.id) || freshCount(b) - freshCount(a) || a.lvl - b.lvl)
         .slice(0, 3);
 
 // ---------------- les lieux délaissés ----------------
@@ -124,6 +128,13 @@ export const lieuAway = (id, t = now()) => {
 };
 export const freshCount = p => p.steps.filter(s => stepOpen(s) && lieuAway(s.lieu)).length;
 
+// une ferme d'avant les tableaux : les lieux où elle a déjà fait quelque chose ne sont pas « à découvrir »
+export function knownLieux() {
+    const m = {};
+    for (const l of ALL_LIEUX) if (lieuUsed(l.id) || (TRACES[l.id] && TRACES[l.id]())) m[l.id] = 1;
+    return m;
+}
+
 // ---------------- le projet en cours ----------------
 export const projetCur = () => {
     const c = ensureProjets().cur;
@@ -135,27 +146,38 @@ export function startProjet(id) {
         p = PROJETS[id];
     if (!p || V.cur || !projetOpen(p) || projetTimes(id) >= VALLEE.max) return false;
     lookAround();
-    V.cur = { id, at: now(), base: {}, need: {}, dbl: {}, done: {}, goal: 0 };
-    for (const s of p.steps) {
-        V.cur.base[s.lieu] = lieuUsed(s.lieu);
-        V.cur.need[s.lieu] = stepNeed(s);
-        if (lieuAway(s.lieu)) V.cur.dbl[s.lieu] = 1;
+    if (V.side[id]) {
+        V.cur = V.side[id];
+        delete V.side[id];
+    } else {
+        V.cur = { id, at: now(), base: {}, need: {}, dbl: {}, done: {} };
+        for (const s of p.steps) {
+            V.cur.base[s.lieu] = lieuUsed(s.lieu);
+            V.cur.need[s.lieu] = stepNeed(s);
+            if (lieuAway(s.lieu)) V.cur.dbl[s.lieu] = 1;
+        }
     }
-    // jamais tout à faire : à peu près les deux tiers de ce qui est possible aujourd'hui
-    const all = p.steps.filter(s => stepOpen(s) && !s.when).reduce((a, s) => a + stepPts(s, V.cur), 0);
-    V.cur.goal = Math.min(VALLEE.goal, Math.ceil(all * 0.7));
     sfx('level');
+    emit('changed', 'vallee');
+    return true;
+}
+// une étape qui attend son jour ne bloque pas la vallée : on passe à une autre idée, et on revient
+export function pauseProjet() {
+    const V = ensureProjets();
+    if (!V.cur) return false;
+    V.side[V.cur.id] = V.cur;
+    V.cur = null;
+    sfx('click');
     emit('changed', 'vallee');
     return true;
 }
 export const stepActText = (s, c) => s.act.replace('{n}', fmt(c ? c.need[s.lieu] : stepNeed(s)));
 export const stepDone = (s, c) => !!c.done[s.lieu];
 export const stepGot = (s, c) => (stepDone(s, c) ? c.need[s.lieu] : Math.max(0, Math.min(c.need[s.lieu], lieuUsed(s.lieu) - c.base[s.lieu])));
-export const stepPts = (s, c) => (c.dbl[s.lieu] ? VALLEE.fresh : 1);
-export const projetPts = p => p.steps.reduce((a, s) => a + (stepDone(s, p.c) ? stepPts(s, p.c) : 0), 0);
+export const projetN = p => p.steps.filter(s => stepDone(s, p.c)).length;
 export const projetReady = () => {
     const p = projetCur();
-    return !!p && projetPts(p) >= p.c.goal;
+    return !!p && projetN(p) === p.steps.length;
 };
 // l'étape à montrer dans un lieu : celle du projet en cours qui n'est pas finie
 export const stepAt = id => {
@@ -167,8 +189,19 @@ export const stepAt = id => {
 export const stepsLeft = p =>
     p.steps
         .filter(s => stepOpen(s) && !stepDone(s, p.c))
-        .sort((a, b) => (p.c.dbl[b.lieu] || 0) - (p.c.dbl[a.lieu] || 0) || (a.when ? 1 : 0) - (b.when ? 1 : 0));
-export const stepPay = () => goalReward();
+        .sort((a, b) => (a.when ? 1 : 0) - (b.when ? 1 : 0) || (p.c.dbl[b.lieu] || 0) - (p.c.dbl[a.lieu] || 0));
+export const stepPay = (s, c) => {
+    const r = goalReward(),
+        k = c.dbl[s.lieu] ? VALLEE.fresh : 1;
+    return { coins: r.coins * k, xp: r.xp * k };
+};
+// un lieu où il ne reste vraiment rien à faire ne doit pas bloquer un projet
+const NOTHING = {
+    chantier: () => {
+        const more = n => n && n.lvl <= state.level;
+        return !BLD_IDS.some(id => more(bldNext('b', id))) && !(state.machines || []).some(m => more(bldNext('m', m.type)));
+    },
+};
 export const projetPay = () => ({ coins: goalReward().coins * 8, xp: goalReward().xp * 4 });
 
 export function projetTick() {
@@ -178,15 +211,15 @@ export function projetTick() {
     if (!p) return false;
     let changed = false;
     for (const s of p.steps) {
-        if (stepDone(s, p.c) || !stepOpen(s) || stepGot(s, p.c) < p.c.need[s.lieu]) continue;
-        const was = projetPts(p);
+        // une nouvelle ferme repart de zéro : l'étape en cours aussi
+        if (lieuUsed(s.lieu) < p.c.base[s.lieu]) p.c.base[s.lieu] = lieuUsed(s.lieu);
+        if (stepDone(s, p.c) || !stepOpen(s) || (stepGot(s, p.c) < p.c.need[s.lieu] && !(NOTHING[s.lieu] && NOTHING[s.lieu]()))) continue;
         p.c.done[s.lieu] = now();
-        const r = stepPay();
+        const r = stepPay(s, p.c);
         earn(r.coins);
         addXp(r.xp);
-        const pts = projetPts(p),
-            left = p.c.goal - pts;
-        toast(`${p.name} : ${s.thing.toLowerCase()}, c’est fait. ${left > 0 ? `Encore ${left} point${left > 1 ? 's' : ''}` : was < p.c.goal ? 'Vous pouvez inaugurer !' : 'Encore plus beau !'}`, s.icon);
+        const left = p.steps.length - projetN(p);
+        toast(`${p.name} : ${s.thing.toLowerCase()}, c’est fait. ${left ? `Encore ${left} étape${left > 1 ? 's' : ''}` : 'Vous pouvez inaugurer !'}`, s.icon);
         sfx('level');
         changed = true;
     }
@@ -197,11 +230,7 @@ export function openProjet(at) {
     const V = ensureProjets(),
         p = projetCur();
     if (!p || !projetReady()) return false;
-    const things = p.steps.filter(s => stepDone(s, p.c)).map(s => s.lieu);
     V.fini[p.id] = projetTimes(p.id) + 1;
-    V.scenes = V.scenes || {};
-    V.scenes[p.id] = [...new Set([...(V.scenes[p.id] || []), ...things])];
-    V.last = p.id;
     V.cur = null;
     const r = projetPay();
     earn(r.coins, at);

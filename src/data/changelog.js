@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.274",
+  "title": "Les projets de la vallée",
+  "date": "26 décembre 2026",
+  "items": [
+   "Les projets de la vallée (niveau 8) : un villageois a une idée, et il lui faut l’aide de huit lieux de la ferme. Chaque étape pose un objet dans un décor qui se remplit.",
+   "Dix projets à mener, un à la fois, du jardin de Rose au refuge des étoiles. Une étape doit attendre ? Mettez le projet de côté et reprenez-le plus tard.",
+   "Un lieu délaissé depuis une semaine paie double.",
+   "Un projet inauguré garde son décor et donne un petit bonus à la ferme, pour de bon. Il vous suit au prestige.",
+   "Un bouton à gauche des onglets du haut montre tous les lieux de l’onglet, avec ceux que vous n’avez jamais ouverts et ceux dont le projet a besoin.",
+   "Dans le menu, « Tout Meuh » réunit les 80 lieux du jeu."
+  ]
+ },
+ {
   "v": "1.273",
   "title": "Le menu remis au net",
   "date": "26 décembre 2026",

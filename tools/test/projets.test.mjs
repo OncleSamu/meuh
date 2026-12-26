@@ -54,7 +54,6 @@ test('projets : chaque étape est comptée par une règle du jeu', () => {
         .filter(f => f !== 'projets.js')
         .map(f => readFileSync('src/systems/' + f, 'utf8'))
         .join('\n');
-    const sys = readFileSync('src/systems/projets.js', 'utf8');
     for (const s of steps) {
         const line = sys.match(new RegExp(`^    ${s.lieu}: \\(\\) => (.*),$`, 'm'));
         if (new RegExp(`fait\\([^)]*'${s.lieu}'`).test(src) || s.lieu.startsWith('pz_') || s.lieu === 'jour') continue;
@@ -63,52 +62,86 @@ test('projets : chaque étape est comptée par une règle du jeu', () => {
     }
 });
 
-test('projets : chaque projet s’ouvre à son niveau, même sans l’histoire, et peut se finir ce jour-là', () => {
+const bump = (p, c) => {
+    for (const s of p.steps) {
+        for (let k = 0; k < 200 && G.stepGot(s, c) < c.need[s.lieu]; k++) {
+            G.fait(s.lieu);
+            for (const m of USED_STATS[s.lieu] || []) state.stats[m] = (state.stats[m] || 0) + 1;
+            if (s.lieu.startsWith('pz_')) G.puzzleData(s.lieu.slice(3)).n++;
+            if (s.lieu === 'jour') state.jour = { ...state.jour, n: ((state.jour && state.jour.n) || 0) + 1 };
+            if (s.lieu === 'levain') state.levain = { ...state.levain, n: ((state.levain && state.levain.n) || 0) + 1 };
+            if (s.lieu === 'mamie') state.mamie = { ...state.mamie, n: ((state.mamie && state.mamie.n) || 0) + 1 };
+            if (s.lieu === 'table') state.table = { ...state.table, total: ((state.table && state.table.total) || 0) + 1 };
+            if (s.lieu === 'patisserie') state.patisserie = { ...state.patisserie, total: ((state.patisserie && state.patisserie.total) || 0) + 1 };
+            if (s.lieu === 'vignoble') state.domWine = { ...state.domWine, plots: { a: { harvests: k + 1 } } };
+        }
+        G.projetTick();
+    }
+};
+const sys = readFileSync('src/systems/projets.js', 'utf8');
+const USED_STATS = Object.fromEntries([...sys.matchAll(/^ {4}(\w+): \(\) => (.*),$/gm)].reverse().map(([, id, l]) => [id, [...l.matchAll(/st\('(\w+)'\)/g)].map(m => m[1])]));
+
+test('projets : chacun s’ouvre à son niveau, pas avant, et ses huit étapes mènent à l’inauguration', () => {
     for (const p of Object.values(PROJETS)) {
-        farm(p.lvl, p.lvl > 20);
-        assert.ok(G.projetOpen(p), p.id);
         farm(p.lvl - 1);
         assert.ok(!G.projetOpen(p), p.id);
+        farm(p.lvl);
+        assert.ok(G.projetOpen(p) && G.startProjet(p.id), p.id);
+        assert.ok(!G.openProjet());
+        bump(p, G.projetCur().c);
+        assert.deepEqual(G.stepsLeft(G.projetCur()).map(s => s.lieu), [], p.id);
+        state.level = p.lvl;
+        assert.ok(G.openProjet(), p.id);
     }
     farm(VALLEE.lvl - 1);
     assert.ok(!G.projetsOn());
 });
 
-test('projets : du début à l’inauguration, un lieu délaissé compte double', () => {
-    farm(12, false);
+test('projets : les huit étapes, un lieu délaissé paie double, et on peut mettre de côté', () => {
+    farm(14);
     state.stats.chopped = 40;
     G.projetTick();
     assert.ok(!G.lieuAway('foret') && G.lieuAway('pz_ruches'));
     assert.ok(G.startProjet('jardin') && !G.startProjet('sentier'));
-    let p = G.projetCur();
-    assert.equal(G.stepPts(p.steps[0], p.c), 1);
-    const money = state.money;
-    state.stats.chopped += G.stepNeed(p.steps[0]) - 1;
-    assert.ok(!G.projetTick() && !G.openProjet());
+    const p = G.projetCur();
+    const [foret, , , , ruches] = p.steps;
+    assert.equal(G.stepPay(ruches, p.c).coins, 2 * G.stepPay(foret, p.c).coins);
+    state.stats.chopped += G.stepNeed(foret) - 1;
+    assert.ok(!G.projetTick());
     state.stats.chopped++;
     assert.ok(G.projetTick());
-    assert.ok(state.money > money);
-    assert.equal(G.projetPts(G.projetCur()), 1);
     assert.equal(G.stepAt('foret'), null);
-    // la grille d'un casse-tête, un cadeau : par les vraies règles
     G.puzzleWin('ruches', Object.keys(PUZZLE_SIZES)[0]);
     state.inventory.carrot = 5;
     for (const v of ['rose', 'gaston']) assert.ok(G.giveGift(v, 'carrot'));
     G.projetTick();
-    assert.equal(G.projetPts(G.projetCur()), 5);
-    state.stats.orders = (state.stats.orders || 0) + 3;
+    assert.equal(G.projetN(G.projetCur()), 3);
+    // de côté : rien n'est perdu
+    assert.ok(G.pauseProjet() && !G.projetCur());
+    assert.equal(G.projetsIdeas()[0].id, 'jardin');
+    assert.ok(G.startProjet('sentier') && G.pauseProjet() && G.startProjet('jardin'));
+    assert.equal(G.projetN(G.projetCur()), 3);
+    assert.ok(!G.openProjet());
+    // une nouvelle ferme remet les compteurs à zéro : l'étape reste faisable
+    state.stats.orders = 0;
+    G.projetCur().c.base.commandes = 500;
     G.projetTick();
-    p = G.projetCur();
-    assert.ok(G.projetReady() && G.projetPts(p) >= p.c.goal);
+    state.stats.orders = 3;
+    G.projetTick();
+    assert.equal(G.projetN(G.projetCur()), 4);
+    bump(p, G.projetCur().c);
     const before = G.blessing('crop');
     assert.ok(G.openProjet());
     assert.ok(Math.abs(G.blessing('crop') - before - 0.02) < 1e-9);
-    assert.equal(G.projetCur(), null);
-    // il est gardé, et peut être refait trois fois en tout
     const s = fromSave(JSON.parse(serializeState()));
     assert.equal(s.projets.fini.jardin, 1);
     state.projets.fini.jardin = VALLEE.max;
     assert.ok(!G.startProjet('jardin') && !G.projetsIdeas().some(x => x.id === 'jardin'));
+});
+
+test('projets : au prestige, ils restent ouverts avec leur bonus', () => {
+    const src = readFileSync('src/systems/prestige.js', 'utf8');
+    for (const k of ['projets', 'faits', 'lieux']) assert.ok(src.includes(`${k}: state.${k},`), k);
 });
 
 test('projets : un lieu oublié une semaine redevient délaissé', () => {

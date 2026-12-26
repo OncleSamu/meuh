@@ -21,6 +21,7 @@ import { ITEMS } from './items.js';
 import { OASIS, PEN, CARAVAN } from './oasis.js';
 import { NORD, SLED } from './nord.js';
 import { ASIE, JUNK } from './asie.js';
+import { PROJETS, VALLEE } from './projets.js';
 import { LEVAIN, LEVAIN_TIERS } from './levain.js';
 import { BLANCHE, FOODS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from './blanche.js';
 import { ANIMALS, BIRTHS } from './animals.js';
@@ -149,6 +150,43 @@ export const GUIDE_PAGES = [
         ],
         tips: ['L’almanach (touchez l’horloge) annonce les saisons, la météo et les fêtes à venir.'],
         see: ['seasons', 'agenda'],
+    },
+    {
+        id: 'projets',
+        cat: 'base',
+        name: 'Les projets de la vallée',
+        icon: ['ui', 'village'],
+        lvl: VALLEE.lvl,
+        go: 'sheet:vallee',
+        intro: 'Un villageois a une idée, et il lui faut un peu de tout ce que la ferme sait faire.',
+        facts: [
+            { icon: ['ui', 'village'], v: `${Object.keys(PROJETS).length} projets`, l: 'Un à la fois' },
+            { icon: ['ui', 'check'], v: '8 étapes', l: 'Dans huit lieux' },
+        ],
+        secs: [
+            {
+                h: 'Mener un projet',
+                b: [
+                    'Choisissez une idée, puis faites ses huit étapes dans l’ordre que vous voulez. « Y aller » mène au bon endroit.',
+                    'Chaque étape pose un objet dans le décor du projet et donne des pièces et de l’expérience.',
+                    'Un lieu où vous n’avez rien fait depuis une semaine est délaissé : son étape paie double.',
+                    'Certaines étapes attendent leur moment, comme le bateau à quai. Mettez alors le projet de côté et commencez-en un autre : vous le reprendrez où il en était.',
+                ],
+            },
+            {
+                h: 'Inaugurer',
+                b: [
+                    'Les huit étapes faites, inaugurez : le décor est gardé et la ferme gagne un petit bonus pour de bon.',
+                    `Un projet peut être refait, jusqu’à ${VALLEE.max} fois en tout. Son bonus grandit à chaque fois.`,
+                    'Un projet se propose quand ses huit lieux sont ouverts.',
+                ],
+            },
+            {
+                h: 'Tout voir',
+                t: 'Le bouton à gauche des onglets du haut montre tous les lieux de l’onglet : ouverts, à découvrir ou à venir. Ceux dont le projet a besoin sont en vert. « Tout Meuh », dans le menu, les réunit tous.',
+            },
+        ],
+        see: ['village'],
     },
     {
         id: 'screens',

@@ -13,7 +13,7 @@ import { defineSheet, closeAll } from '../sheets.js';
 import { valleeCard, stepLine } from './vallee.js';
 
 export const TOUT = !globalThis.MEUH_TOUT || globalThis.MEUH_TOUT === 'onglets';
-const seenMap = () => (state.lieux ||= {});
+const seenMap = () => (state.lieux ||= G.knownLieux());
 const ready = l => state.level >= l.lvl && (!l.need || G.projectDone(l.need));
 const fresh = l => ready(l) && !seenMap()[l.id];
 export const freshIn = tab => lieuxOf(tab).filter(fresh).length;
