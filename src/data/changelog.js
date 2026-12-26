@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.270",
+  "title": "La carte blanche",
+  "date": "26 décembre 2026",
+  "items": [
+   "La carte blanche (niveau 40), dans Ferme, Voyages : une terre inconnue chaque semaine, à explorer case par case avec les provisions que vous avez cuisinées. Une expédition par jour.",
+   "Votre chien ou une de vos bêtes vous accompagne, chacune avec son talent : la chèvre grimpe, le canard passe la rivière, la poule part en éclaireuse.",
+   "Six contrées, douze merveilles à trouver en suivant les bornes, un trésor à déchiffrer sur un parchemin et vingt-six rencontres où choisir.",
+   "Chaque merveille donne un bienfait à toute la ferme, pour de bon, et chaque terre découverte envoie un panier tous les jours.",
+   "Une bête sauvage à pister et à apprivoiser dans chaque contrée. Sa statue rejoint ensuite vos décorations.",
+   "Six rangs d’explorateur, un carnet de route au retour et un atlas pour revoir vos terres. Tout est conservé au prestige."
+  ]
+ },
+ {
   "v": "1.269",
   "title": "Les Sentiers, un sixième casse-tête",
   "date": "26 décembre 2026",

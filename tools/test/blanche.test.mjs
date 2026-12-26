@@ -226,6 +226,24 @@ test('carte blanche : les rangs ajoutent des pas, une place et la barque ; l’a
     G.newLand('v');
     assert.ok(G.mapGame().D.boat);
 });
+test('carte blanche : le prestige garde les terres, les bienfaits, les bêtes et le rang', () => {
+    fresh();
+    const { D } = G.mapGame();
+    Object.assign(D, { bless: { moulin: 2 }, friends: { cerf: 1 }, atlas: [{ id: 'moulin', stars: 3, seed: 'a', k: 0, seen: [1], name: 'x' }], comp: 'a1' });
+    bag('bread');
+    G.mapGo();
+    state.level = 100;
+    state.stats.earnedRun = 1e9;
+    assert.ok(G.doPrestige());
+    const E = G.mapGame().D;
+    assert.equal(E.trip, null);
+    assert.deepEqual([E.bless.moulin, E.friends.cerf, E.atlas.length, E.bag.length], [2, 1, 1, 0]);
+    assert.equal(G.mapRank().n, 4);
+    assert.equal(G.blessing('speed'), 0.02);
+    assert.ok(writeSave());
+    G.loadGame();
+    assert.equal(G.mapGame().D.friends.cerf, 1);
+});
 // combien de jours pour un joueur qui suit les bornes ?
 test('carte blanche : la merveille demande plusieurs jours, la semaine suffit', () => {
     const days = [],

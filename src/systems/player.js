@@ -40,6 +40,7 @@ import { CAMPING } from '../data/camping.js';
 import { OASIS } from '../data/oasis.js';
 import { NORD } from '../data/nord.js';
 import { ASIE } from '../data/asie.js';
+import { BLANCHE } from '../data/blanche.js';
 import { MUSEUM_WINGS, MUSEUM_BY_WING } from '../data/museum.js';
 import { CHAMPI_LVL } from '../data/champi.js';
 import { APIARY } from '../data/apiary.js';
@@ -619,6 +620,7 @@ export function unlocksAt(lvl) {
     if (lvl === CAMPING.lvl) bigGo('village/camping', ['ui', 'tent'], 'Grande étape : le camping, la Maison de la ferme et la fête de la vallée (Village › Camping, Atelier › Maison)');
     if (lvl === OASIS.lvl) bigGo('farm/island#oasis', ['ui', 'oaVoyages'], 'Grande étape : l’oasis, après « La source d’Idris » (Ferme › Voyages)');
     if (lvl === NORD.lvl) bigGo('farm/island#nord', ['ui', 'noTraineau'], 'Grande étape : le Grand Nord, après « Le poêle de Tuomas » (Ferme › Voyages)');
+    if (lvl === BLANCHE.lvl) addGo('farm/island#blanche', ['ui', 'bl_carte'], 'La carte blanche : une terre inconnue à explorer chaque semaine (Ferme › Voyages)');
     if (lvl === ASIE.lvl) bigGo('farm/island#asie', ['ui', 'asJonque'], 'Grande étape : les Terres d’Asie, après « Les rizières de Mei » (Ferme › Voyages)');
     if (lvl === ORCHARD.lvl) big(['ui', 'appleCart'], 'Grande étape : le verger');
     if (lvl === GH.lvl) big(['ui', 'greenhouse'], 'Grande étape : la serre');

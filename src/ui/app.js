@@ -228,7 +228,12 @@ function renderHud() {
     // 1.73 : au niveau maximum, la barre dit la renommée en mots (la jauge montre l'avancée vers l'étoile suivante)
     // 1.79 : la réserve pleine se voit (objectifs du niveau à faire)
     const full = G.xpReserveFull();
-    const xpText = state.level >= MAX_LEVEL ? `<span class="rw-long">Renommée</span><span class="rw-short">Renom</span> ${state.renown || 0}` : full ? 'Réserve pleine' : `${fmtK(state.xp)} / ${fmtK(req)}`;
+    const xpText =
+        state.level >= MAX_LEVEL
+            ? `<span class="rw-long">Renommée</span><span class="rw-short">Renom</span> ${state.renown || 0}`
+            : full
+              ? 'Réserve pleine'
+              : `${fmtK(state.xp)} / ${fmtK(req)}`;
     const used = G.barnUsed(),
         cap = G.barnCap();
     const menuN = ui.counts.menu || 0;
@@ -304,19 +309,21 @@ function renderSubnav() {
     el.hidden = false;
     const subs = view.wide && t.id === 'farm' ? t.subs.filter(([id]) => id !== 'field') : t.subs;
     const help =
-        currentPath() === 'farm/island' && ui.sel.island === 'oasis'
-            ? 'oasis'
-            : currentPath() === 'farm/island' && ui.sel.island === 'nord'
-              ? 'nord'
-              : currentPath() === 'farm/island' && ui.sel.island === 'asie'
-                ? 'asie'
-                : currentPath() === 'farm/nature' && ui.sel.natTab === 'deep'
-                  ? 'museum'
-                  : currentPath() === 'farm/nature' && ui.sel.natTab === 'champi'
-                    ? 'champi'
-                    : currentPath() === 'machines/creations'
-                      ? HELP['machines/' + (ui.sel.creations || 'brew')]
-                      : HELP[currentPath()];
+        currentPath() === 'farm/island' && ui.sel.island === 'blanche'
+            ? 'blanche'
+            : currentPath() === 'farm/island' && ui.sel.island === 'oasis'
+              ? 'oasis'
+              : currentPath() === 'farm/island' && ui.sel.island === 'nord'
+                ? 'nord'
+                : currentPath() === 'farm/island' && ui.sel.island === 'asie'
+                  ? 'asie'
+                  : currentPath() === 'farm/nature' && ui.sel.natTab === 'deep'
+                    ? 'museum'
+                    : currentPath() === 'farm/nature' && ui.sel.natTab === 'champi'
+                      ? 'champi'
+                      : currentPath() === 'machines/creations'
+                        ? HELP['machines/' + (ui.sel.creations || 'brew')]
+                        : HELP[currentPath()];
     const prevSeg = el.querySelector('.strip > .seg');
     const prevScroll = prevSeg ? prevSeg.scrollLeft : null;
     // 1.73 : chaque volet garde son nom ; s'ils ne tiennent pas, la bande défile et le volet ouvert se centre
@@ -422,9 +429,7 @@ export const defineLiveText = (kind, fn) => (LIVE_TXT[kind] = fn);
 export function live() {
     const t = now();
     let expired = false;
-    const roots = anySheet()
-        ? document.querySelectorAll('#sheets > .sheet-wrap:not(.under):not(.out)')
-        : document.querySelectorAll('.view.on');
+    const roots = anySheet() ? document.querySelectorAll('#sheets > .sheet-wrap:not(.under):not(.out)') : document.querySelectorAll('.view.on');
     for (const root of roots) {
         root.querySelectorAll('[data-until]').forEach(el => {
             const left = (+el.dataset.until - t) / 1000;

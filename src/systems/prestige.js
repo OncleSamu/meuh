@@ -138,6 +138,8 @@ export function doPrestige(challenge, theme) {
             : null,
         // les grands défis gardent leurs trophées ; le défi en cours, le mini-défi et l'offre sont mis de côté
         defis: state.defis ? { ...state.defis, cur: null, mini: null, offer: null } : null,
+        // 1.270 : la carte blanche garde tout : terres, bienfaits, bêtes apprivoisées et rang ; l'expédition en cours et le sac s'arrêtent là
+        blanche: state.blanche ? { ...state.blanche, trip: null, wild: null, bag: [], comp: '' } : null,
         night: state.night,
         // les chapitres gardés à la conversion 1.4 ne survivent pas à une nouvelle ferme
         story: { ...state.story, keep: {} },
