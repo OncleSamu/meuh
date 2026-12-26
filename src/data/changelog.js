@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.269",
+  "title": "Les Sentiers, un sixième casse-tête",
+  "date": "26 décembre 2026",
+  "items": [
+   "Les Sentiers (niveau 10), dans Menu, Casse-tête : reliez chaque bête à la mangeoire de sa couleur, sans croiser les sentiers.",
+   "Trois grilles par jour, avec 4, 5 ou 7 bêtes, et la même récompense que les autres casse-tête. Ensuite, des grilles à volonté pour le plaisir.",
+   "Chaque grille n’a qu’une solution, et elle passe par toutes les cases du pré.",
+   "Casse-tête : les six jeux se choisissent sur deux rangées, avec des noms plus lisibles."
+  ]
+ },
+ {
   "v": "1.268",
   "title": "La Place et les vergers des îles",
   "date": "26 décembre 2026",
