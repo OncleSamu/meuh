@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.272",
+  "title": "Le levain",
+  "date": "26 décembre 2026",
+  "items": [
+   "Le levain (niveau 12), sur la fiche du four à pain : un bocal à nourrir une fois par jour, avec une farine et, si vous voulez, un peu de miel ou un fruit.",
+   "Son goût dépend de ses repas : doux, corsé, parfumé ou équilibré. Vos pains et vos brioches le prennent et se vendent un peu plus cher.",
+   "Chaque habitant a son goût préféré : un pain qui lui plaît, livré ou offert, vous rapproche de lui.",
+   "Il vieillit en cinq étapes, et son effet grandit avec lui. Donnez-lui un nom.",
+   "Oublié trois jours, il s’endort sans rien perdre. Deux repas le réveillent, ou un seul si une ferme voisine en garde un morceau. Il vous suit au prestige."
+  ]
+ },
+ {
   "v": "1.271",
   "title": "Six contrées de plus",
   "date": "26 décembre 2026",

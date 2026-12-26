@@ -1,0 +1,141 @@
+/* 1.272 : le levain */
+.lv-pic {
+    display: flex;
+    justify-content: center;
+}
+.lv-pic svg {
+    width: 140px;
+    height: 140px;
+}
+.lv-state {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 0 10px;
+}
+.lv-foods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lv-foods .pc-art {
+    width: 40px;
+    height: 40px;
+}
+.lv-extra {
+    margin: 12px 0 6px;
+}
+.lv-say {
+    margin: 0 0 6px;
+}
+.levain-sheet .sheet-foot:empty {
+    display: none;
+}
+.lv-tastes {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 5px 10px;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.lv-tastes .bar {
+    margin: 0;
+}
+.lv-fans {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 5px 0 7px;
+}
+.lv-fans .spr {
+    display: block;
+    width: 28px;
+    height: 28px;
+}
+.lv-call {
+    padding-block: 6px;
+}
+.lv-call .ico.big {
+    width: 40px;
+    height: 40px;
+}
+/* le bocal posé près du four, dans l'Atelier */
+.m-levain {
+    position: absolute;
+    left: -9px;
+    bottom: -3px;
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+}
+.m-levain .ico {
+    width: 100%;
+    height: 100%;
+}
+.m-art.big .m-levain {
+    width: 36px;
+    height: 36px;
+}
+/* il respire, et ses bulles montent */
+.lv-pic .lv-bub,
+.lv-pic .lv-dome,
+.lv-pic .lv-zz {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+.lv-pic.leve .lv-bub,
+.lv-pic.deborde .lv-bub {
+    animation: lvBub 3.2s ease-in-out infinite;
+}
+.lv-pic .lv-bub.b1 {
+    animation-delay: -0.8s;
+}
+.lv-pic .lv-bub.b2 {
+    animation-delay: -1.7s;
+}
+.lv-pic .lv-bub.b3 {
+    animation-delay: -2.5s;
+}
+.lv-pic .lv-dome {
+    animation: lvDome 3.6s ease-in-out infinite;
+}
+.lv-pic .lv-zz {
+    animation: lvZz 3.4s ease-in-out infinite;
+}
+@keyframes lvBub {
+    0%,
+    100% {
+        transform: none;
+    }
+    50% {
+        transform: translateY(-2px) scale(1.18);
+    }
+}
+@keyframes lvDome {
+    0%,
+    100% {
+        transform: none;
+    }
+    50% {
+        transform: scale(1.02, 1.05);
+    }
+}
+@keyframes lvZz {
+    0%,
+    100% {
+        transform: none;
+        opacity: 0.6;
+    }
+    50% {
+        transform: translateY(-1.5px);
+        opacity: 1;
+    }
+}
+html.calm .lv-pic * {
+    animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .lv-pic * {
+        animation: none;
+    }
+}

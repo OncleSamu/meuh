@@ -21,6 +21,7 @@ import { ITEMS } from './items.js';
 import { OASIS, PEN, CARAVAN } from './oasis.js';
 import { NORD, SLED } from './nord.js';
 import { ASIE, JUNK } from './asie.js';
+import { LEVAIN, LEVAIN_TIERS } from './levain.js';
 import { BLANCHE, FOODS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from './blanche.js';
 import { ANIMALS, BIRTHS } from './animals.js';
 import { COVE } from './crique.js';
@@ -1300,6 +1301,17 @@ export const GUIDE_PAGES = [
                     'Vive : ses recettes vont 15 % plus vite. Économe : environ 1 lot sur 8 rend ses ingrédients. Soignée : environ 1 lot sur 6 gagne un rang de qualité (platine et diamant demandent la maîtrise du produit).',
                     'Après 1 500 lots, l’effet grandit (20 %, 1 lot sur 6, 1 lot sur 5) et vous pouvez graver son nom sur la plaque.',
                     'La fournée de nuit cuit à part : elle ne compte pas dans les lots et ne profite pas du caractère.',
+                ],
+            },
+            {
+                h: `Le levain (niv. ${LEVAIN.lvl})`,
+                b: [
+                    `Sur la fiche du four à pain : un bocal à nourrir une fois par jour avec ${LEVAIN.flour} sacs de farine et, si vous voulez, du miel ou un fruit. L’Atelier vous le rappelle quand il a faim.`,
+                    'Son goût suit ses derniers repas : la farine de blé le rend doux, le sarrasin, la fève et le seigle le rendent corsé, le miel et les fruits le rendent parfumé. Sans goût dominant, il est équilibré.',
+                    `Vos pains et vos brioches se vendent de ${LEVAIN_TIERS[0].pct} à ${LEVAIN_TIERS[LEVAIN_TIERS.length - 1].pct} % plus cher selon son âge, compté en repas (${LEVAIN.balanced} % de plus s’il est équilibré). Un habitant qui aime son goût vous donne plus d’amitié pour un pain livré ou offert.`,
+                    'Après trois jours sans repas, il s’endort : ses effets s’arrêtent, mais il garde son âge et son goût. Deux repas, un par jour, le réveillent.',
+                    `À partir de ${LEVAIN_TIERS[LEVAIN.shareTier].at} repas, donnez-en un morceau aux fermes voisines : elles vous apprécient davantage, et un seul repas suffit ensuite à le réveiller.`,
+                    'Au prestige, il vous suit dans la nouvelle ferme.',
                 ],
             },
             {

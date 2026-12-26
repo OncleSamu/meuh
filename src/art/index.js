@@ -153,6 +153,7 @@ import './animaux/troupeau.js';
 import './animaux/lointains.js';
 import './animaux/rivages.js';
 import './blanche.js';
+import './levain.js';
 import { NATIVE, YOUNG } from './animaux/outils.js';
 
 const sprCache = new Map();

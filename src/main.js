@@ -72,6 +72,7 @@ import { setupBook } from './ui/sheets/book.js';
 import { setupInfo } from './ui/sheets/info.js';
 import { setupItem } from './ui/sheets/item.js';
 import { setupSettings } from './ui/sheets/settings.js';
+import { setupLevain } from './ui/sheets/levain.js';
 import { setupRename } from './ui/sheets/rename.js';
 import { randomFace, setupIdentity } from './ui/sheets/identity.js';
 import { setupMetier } from './ui/sheets/metier.js';
@@ -129,6 +130,7 @@ function start() {
     setupGiants();
     setupAnimals();
     setupWorkshop();
+    setupLevain();
     setupCave();
     setupChateau();
     setupCup();
