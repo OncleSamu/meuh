@@ -223,6 +223,15 @@
   .hover\:text-red-500:hover { color: #ef4444; }
   .ring-2 { box-shadow: 0 0 0 2px var(--primary, #3f7a44); }
   .p-0\.5 { padding: .125rem; }
+  .fj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: .625rem; align-items: stretch; }
+  .fj-gen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .fj-locks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .fj-medals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375rem; }
+  .fj-seven { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: .375rem; }
+  .fj-at { width: 4.6rem; }
+  .fj-table { border-collapse: collapse; width: 100%; }
+  .fj-table th, .fj-table td { text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--border, #e2d8c5); vertical-align: top; }
+  @media (min-width: 900px) { .fj-gen { grid-template-columns: 340px minmax(0, 1fr); } }
   @media (min-width: 640px) {
     .sm\:flex-row { flex-direction: row; }
     .sm\:items-start { align-items: flex-start; }
@@ -440,6 +449,7 @@ __CARD_CSS__
               <button data-tab="perfume" class="tab-btn px-3 py-2 cursor-pointer">Parfumerie</button>
               <button data-tab="maison" class="tab-btn px-3 py-2 cursor-pointer">La Maison</button>
               <button data-tab="table" class="tab-btn px-3 py-2 cursor-pointer">Table d’hôtes</button>
+              <button data-tab="jour" class="tab-btn px-3 py-2 cursor-pointer">Ferme d’un jour</button>
               <button data-tab="tcg" class="tab-btn px-3 py-2 cursor-pointer">MeuhCG</button>
               <button data-tab="people" class="tab-btn px-3 py-2 cursor-pointer">Personnages</button>
             </nav>
@@ -560,6 +570,7 @@ const ROBES = {
 };
 // les dessins et calculs du jeu lui-même (tools/codex-art.js), embarqués à la génération sous le nom ART
 __ART_JS__
+__FJ_JS__
 const HGEAR = {
   dress: ['padDress', 'saddleDress', 'stirrup', 'bridle'],
   jump: ['padJump', 'saddleJump', 'stirrup', 'bridle'],
@@ -1005,6 +1016,17 @@ const S = {
   charId: 'h122000102120',
   charTrait: 'hair',
   charCampers: null,
+  fjView: 'gen',
+  fjQ: '',
+  fjFam: '',
+  fjLevel: 1,
+  fjLock: {},
+  fjFarm: null,
+  fjWhy: '',
+  fjCode: '',
+  fjBad: '',
+  fjOpen: false,
+  fjBenchDur: 'm10',
 };
 
 // ---- Modale ----
@@ -3956,6 +3978,172 @@ function renderTcg() {
   if (tq) tq.oninput = e => { S.tcgQ = e.target.value; S.tcgLimit = 60; renderTcg(); $('#tcg-q').focus(); $('#tcg-q').setSelectionRange(S.tcgQ.length, S.tcgQ.length); };
 }
 
+// ---- La ferme d’un jour (FJ : tools/codex-jour.js, les listes et le générateur du jeu) ----
+const FJ_VIEWS = [
+  ['gen', 'Générateur'], ['goals', 'Buts'], ['ground', 'Terrains, départs, ciels'], ['rules', 'Contraintes'], ['luck', 'Coups de pouce et événements'],
+  ['perks', 'Avantages'], ['bench', 'Établi'], ['meets', 'Rencontres'], ['tour', 'Tour de la vallée'], ['run', 'Sept d’affilée'], ['ranks', 'Défis, rangs, exploits'],
+];
+const FJ_DOMS = { field: 'Champ', pen: 'Pré', shop: 'Atelier', money: 'Argent', barn: 'Grange', pace: 'Rythme' };
+const FJ_NEEDS = {
+  field: 'avec un champ', water: 'quand il faut arroser', fert: 'quand l’engrais est permis', seeds: 'quand on achète ses graines', sweep: 'sur un grand champ',
+  tree: 'avec des arbres', grow: 'avec un champ ou des arbres', season: 'hors de la serre', shine: 'pour le but Belle qualité', mach: 'avec un atelier',
+  queue: 'avec un atelier', post: 'avec un atelier', sellCook: 'avec un atelier et le marché', ration: 'quand les rations se paient', beast: 'avec des bêtes',
+  room: 'avec des bêtes', sellBeast: 'avec des bêtes et le marché', sell: 'quand le marché achète', bulk: 'quand le marché achète', buy: 'quand on peut acheter',
+  money: 'quand les pièces servent', coins: 'quand les pièces servent', clients: 'quand des clients peuvent passer', orders: 'pour les buts à clients', bench: 'quand l’établi est ouvert',
+  barn: 'quand la place manque', time: 'sauf dans les courses', clerk: 'avec un champ', again: 'selon le coup de pouce', lift: 'selon la contrainte',
+  loan: 'quand on peut vendre', vow: 'quand on peut vendre', goal: 'sauf si le but est de garder',
+};
+const FJ_RAR = ['', 'Courant', 'Rare', 'Très rare'];
+const FJ_MEDALS = ['medalB', 'medalS', 'medalG', 'medalP'];
+const FJ_MEDAL_NAMES = ['Bronze', 'Argent', 'Or', 'Platine'];
+const fjSvg = ([k, id]) => k === 'item' ? itemSvg(id) : k === 'machine' ? machSvg(id) : k === 'animal' ? animSvg(id) : k === 'villager' ? svgWrap(SPR.people[id] || '') : uiSvg(k === 'q' ? 'star' : id);
+const fjIco = (icon, size = 5) => `<span class="w-${size} h-${size} spr-box inline-block shrink-0" style="vertical-align:middle">${fjSvg(icon)}</span>`;
+const fjFind = (list, id) => list.find(x => x.id === id);
+const fjClock = sec => { sec = Math.round(sec); const h = Math.floor(sec / 3600), d = Math.floor(h / 24), m = Math.floor(sec / 60) % 60; return d ? `${d} j ${h % 24} h` : h ? `${h} h ${String(m).padStart(2, '0')}` : m ? `${m} min ${String(sec % 60).padStart(2, '0')}` : `${sec} s`; };
+const fjTag = t => `<span class="surf rounded px-1.5 py-0.5 text-[10px] font-semibold">${t}</span>`;
+const fjSec = (title, n, body) => `<section class="space-y-2"><h3 class="text-sm font-bold">${title} <span class="muted font-normal">${n}</span></h3>${body}</section>`;
+// une carte : dessin, nom, description, étiquettes
+const fjCard = (icon, name, desc, tags = '') => `<div class="card rounded-xl p-3 flex items-start gap-2.5 text-xs">${fjIco(icon, 10)}<div class="min-w-0 flex-1"><div class="text-sm font-bold leading-tight">${esc(name)}</div><p class="muted mt-0.5">${esc(desc)}</p>${tags ? `<div class="flex flex-wrap gap-1 mt-1.5">${tags}</div>` : ''}</div></div>`;
+const fjGrid = html => `<div class="fj-grid">${html || '<p class="muted text-sm">Rien ne correspond à cette recherche.</p>'}</div>`;
+const fjPlain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'");
+const fjHit = (...t) => { const q = fjPlain(S.fjQ.trim()); return !q || fjPlain(t.join(' ')).includes(q); };
+const fjNew = (list, first) => x => list.indexOf(x) >= first ? fjTag('1.276') : '';
+const FJ_LOCKS = ['dur', 'goal', 'prod', 'terrain', 'start', 'season', 'weather', 'r1', 'r2', 'r3', 'boost', 'event'];
+function fjName(k, id) {
+  if (k === 'prod') return DATA.items[id].name;
+  if (k === 'season') return { printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver' }[id];
+  const L = { dur: FJ.JOUR_DURATIONS, goal: FJ.JOUR_GOALS, terrain: FJ.JOUR_TERRAINS, start: FJ.JOUR_STARTS, weather: FJ.JOUR_WEATHERS, boost: FJ.JOUR_BOOSTS, event: FJ.JOUR_EVENTS };
+  return fjFind(L[k] || FJ.JOUR_RULES, id).name;
+}
+// tire une ferme avec les réglages choisis ; faux, avec la raison, quand ils ne vont pas ensemble
+function fjRoll() {
+  const lock = {};
+  for (const k of FJ.jourRows(S.fjLevel, S.fjLock.goal || 'most')) if (S.fjLock[k]) lock[k] = S.fjLock[k];
+  const x = FJ.jourCompose(lock, S.fjLevel);
+  S.fjWhy = x.why ? `Aucune ferme avec ces choix : ${x.why}.` : '';
+  if (x.code) S.fjFarm = x;
+}
+const fjScore = (c, n) => { const t = FJ.jourTimed(c); if (t === 't') return fjClock(n); const u = fjFind(FJ.JOUR_GOALS, FJ.jourGoalOf(c)).unit; n = t ? Math.floor(n) : n; return u === '%' ? `${n} %` : u ? `${fmt(n)} ${u}${n > 1 ? 's' : ''}` : fmt(n); };
+function fjSteps(c, robot) {
+  const list = FJ.jourSteps(c, robot).map((n, k) => FJ.jourTimed(c) && !k ? 'Au bout' : fjScore(c, n));
+  if (c.v3 && c.goal === 'exact') list.push('Avant les 2/3 du temps');
+  return list;
+}
+const fjMedals = list => `<div class="fj-medals">${list.map((t, k) => `<div class="surf rounded-lg p-1.5 text-center text-xs" title="${FJ_MEDAL_NAMES[k]}">${fjIco(['ui', FJ_MEDALS[k]], 7)}<div class="font-bold">${esc(t)}</div></div>`).join('')}</div>`;
+function fjFarmHtml(x) {
+  const c = x.cfg, get = (l, id) => fjFind(l, id);
+  const part = (kind, o) => `<div class="flex items-start gap-2 text-xs">${fjIco(o.icon, 8)}<div class="min-w-0"><div class="muted text-[10px]">${kind}</div><b>${esc(o.name)}</b><div class="muted">${esc(o.desc)}</div></div></div>`;
+  const evs = c.events || [{ id: c.event, at: c.eventAt }];
+  const perk = id => { const p = FJ.jourPerk(id); return `<span class="surf rounded-lg px-2 py-1 inline-flex items-center gap-1" title="${esc(p.desc)}">${fjIco(p.icon, 5)}${esc(p.name)}</span>`; };
+  const later = [
+    ...(c.asks || []).map(a => ({ at: a.at, html: a.k === 'perk' ? `<b>Trois avantages</b><div class="flex flex-wrap gap-1 mt-1">${a.ids.map(perk).join('')}</div>` : (m => `<b>${esc(DATA.people[m.who])}</b> : ${esc(m.text)}`)(FJ.jourMeet(a.id)) })),
+    ...evs.map(e => ({ at: e.at, html: (v => `<b>Événement : ${esc(v.name)}</b> <span class="muted">${esc(v.desc)}</span>`)(get(FJ.JOUR_EVENTS, e.id)) })),
+  ].sort((a, b) => a.at - b.at);
+  return `<div class="card rounded-xl p-4 space-y-3">
+    <div class="flex items-start gap-3">${fjIco(get(FJ.JOUR_GOALS, c.goal).icon, 14)}<div class="min-w-0 flex-1"><h3 class="text-lg font-bold leading-tight">${esc(FJ.jourTitle(c))}</h3><p class="text-xs muted">${esc(FJ.jourGoalText(c))}</p></div></div>
+    <div class="flex flex-wrap items-center justify-between gap-2 surf rounded-lg px-3 py-2"><div><b>${esc(FJ.jourName(x.code))}</b> <span class="muted text-xs">${get(FJ.JOUR_DURATIONS, c.dur).name}</span><div class="font-mono text-sm">${x.code}</div></div><button data-fj-copy="${x.code}" class="btn-pri rounded-lg px-3 py-1.5 text-xs cursor-pointer">Copier le code</button></div>
+    ${fjMedals(fjSteps(c, x.robot))}
+    ${(c.stars || []).length ? `<div class="flex flex-wrap gap-1.5 text-xs">${c.stars.map(s => `<span class="surf rounded-lg px-2 py-1 inline-flex items-center gap-1">${fjIco(['ui', 'star'], 4)}${esc(FJ.jourStarText(s))}</span>`).join('')}</div>` : ''}
+    <div class="fj-grid">
+      ${part('Terrain', get(FJ.JOUR_TERRAINS, c.terrain))}
+      ${part('Départ', get(FJ.JOUR_STARTS, c.start))}
+      ${part('Ciel, en ' + fjName('season', c.season).toLowerCase(), get(FJ.JOUR_WEATHERS, c.weather))}
+      ${part('Coup de pouce', get(FJ.JOUR_BOOSTS, c.boost))}
+      ${c.rules.map(id => part('Contrainte', get(FJ.JOUR_RULES, id))).join('')}
+      ${c.rival ? part('Rival', { icon: ['villager', c.rival], name: DATA.people[c.rival], desc: 'Joue la même ferme et vise l’or.' }) : ''}
+    </div>
+    ${c.daily ? `<p class="text-xs"><b>Une contrainte de plus chaque jour :</b> ${c.daily.map(id => esc(get(FJ.JOUR_RULES, id).name)).join(', ')}.</p>` : ''}
+    <details class="text-xs" ${S.fjOpen ? 'open' : ''} id="fj-later"><summary class="cursor-pointer font-bold">Ce qui arrivera pendant la partie (dévoile les surprises)</summary><div class="space-y-1.5 mt-2">${later.map(e => `<div class="surf rounded-lg p-2 flex gap-2"><span class="muted shrink-0 fj-at">${e.at ? fjClock(e.at) : 'Au début'}</span><div class="min-w-0">${e.html}</div></div>`).join('')}</div></details>
+  </div>`;
+}
+function fjGen() {
+  if (!S.fjFarm) fjRoll();
+  const rows = FJ.jourRows(S.fjLevel, S.fjLock.goal || 'most');
+  const sel = k => {
+    const f = FJ.JOUR_FIELDS[k], n = k[0] === 'r' && k.length === 2 && S.fjLevel > 1 ? ' ' + k[1] : '';
+    const opts = [...f.list].map(id => [id, fjName(k, id)]);
+    if (k === 'prod') opts.sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+    return `<label class="text-xs block"><span class="muted">${f.name}${n}</span><select data-fj-lock="${k}" class="surf rounded-lg px-2 py-1.5 w-full mt-0.5"><option value="">Au hasard</option>${opts.map(([id, t]) => `<option value="${id}" ${S.fjLock[k] === id ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  };
+  return `<div class="fj-gen">
+    <div class="space-y-3">
+      <div class="card rounded-xl p-4 space-y-3"><h3 class="text-sm font-bold">Composer une ferme</h3>
+        <div class="flex flex-wrap gap-1.5">${FJ.JOUR_LEVELS.map(l => `<button data-fj-level="${l.n}" class="pill ${S.fjLevel === l.n ? 'active' : ''} rounded-full px-3 py-1.5 text-xs cursor-pointer">${l.name}</button>`).join('')}</div>
+        <div class="fj-locks">${rows.map(sel).join('')}</div>
+        <div class="flex flex-wrap gap-2"><button id="fj-roll" class="btn-pri rounded-lg px-3 py-1.5 text-xs cursor-pointer">Tirer une ferme</button><button id="fj-free" class="btn-sec rounded-lg px-3 py-1.5 text-xs cursor-pointer">Tout au hasard</button></div>
+        ${S.fjWhy ? `<p class="text-xs font-bold text-amber-700">${esc(S.fjWhy)}</p>` : ''}</div>
+      <div class="card rounded-xl p-4 space-y-2"><h3 class="text-sm font-bold">Lire un code</h3><div class="flex gap-2"><input id="fj-code" class="surf rounded-lg px-2 py-1.5 text-xs font-mono flex-1 min-w-0" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" aria-label="Code de la ferme" value="${esc(S.fjCode)}"><button id="fj-read" class="btn-sec rounded-lg px-3 py-1.5 text-xs cursor-pointer">Lire</button></div>${S.fjBad ? `<p class="text-xs font-bold text-amber-700">${esc(S.fjBad)}</p>` : ''}<p class="text-xs muted">Dans le jeu : Ferme d’un jour, onglet Nouvelle, « Le code d’un ami ».</p></div>
+    </div>
+    <div class="min-w-0">${S.fjFarm ? fjFarmHtml(S.fjFarm) : ''}</div></div>`;
+}
+const fjList = (list, first, tags = () => '') => { const isNew = fjNew(list, first); return fjGrid(list.filter(x => fjHit(x.name, x.desc)).map(x => fjCard(x.icon, x.name, x.desc, tags(x) + isNew(x))).join('')); };
+const FJ_BODY = {
+  gen: fjGen,
+  goals: () => fjGrid(FJ.JOUR_GOALS.filter(g => fjHit(g.name, FJ.goalHow(g.id), FJ.JOUR_TIPS[g.id])).map(g => fjCard(g.icon, g.name, FJ.goalHow(g.id), (g.prod ? fjTag('un produit tiré au sort') : '') + (g.timed ? fjTag('s’arrête au compte') : '') + (FJ.JOUR_GOALS.indexOf(g) >= 24 ? fjTag('1.276') : '')).replace(/<\/div><\/div>$/, `<p class="mt-1.5"><b>Mamie :</b> ${esc(FJ.JOUR_TIPS[g.id])}</p></div></div>`)).join('')),
+  ground: () => fjSec('Terrains', FJ.JOUR_TERRAINS.length, fjList(FJ.JOUR_TERRAINS, 10, t => (t.pen ? fjTag('pré') : '') + (t.gh ? fjTag('serre') : '')))
+    + fjSec('Départs', FJ.JOUR_STARTS.length, fjList(FJ.JOUR_STARTS, 20))
+    + fjSec('Les lots du grand choix', FJ.JOUR_LOTS.length, `<div class="flex flex-wrap gap-1.5 text-xs">${FJ.JOUR_LOTS.map(l => `<span class="card rounded-lg px-2 py-1 inline-flex items-center gap-1">${fjIco(l.icon, 6)}${esc(l.name)}</span>`).join('')}</div>`)
+    + fjSec('Ciels', FJ.JOUR_WEATHERS.length, fjList(FJ.JOUR_WEATHERS, 6))
+    + fjSec('Durées', FJ.JOUR_DURATIONS.length, `<div class="fj-grid">${FJ.JOUR_DURATIONS.map(d => `<div class="card rounded-xl p-3 text-xs"><div class="text-sm font-bold">${d.name}</div><p class="muted">${d.speed > 1 ? `Tout va ${d.speed} fois plus vite` : 'Au rythme de la vraie ferme'}. ${d.pause ? 'Le temps s’arrête quand on ferme.' : 'Le temps continue jeu fermé.'}</p><p class="mt-1">${d.events || d.events2 || 1} événement${(d.events || d.events2 || 1) > 1 ? 's' : ''}${d.days ? ', une contrainte de plus par jour' : ''}</p></div>`).join('')}</div>`),
+  rules: () => Object.entries(FJ_DOMS).map(([dom, name]) => { const l = FJ.JOUR_RULES.filter(r => r.dom === dom); const hit = l.filter(x => fjHit(x.name, x.desc)); return hit.length ? fjSec(name, l.length, fjGrid(hit.map(x => fjCard(x.icon, x.name, x.desc, (FJ.JOUR_DAILY3.includes(x.id) ? fjTag('peut changer chaque jour') : '') + (FJ.JOUR_RULES.indexOf(x) >= 48 ? fjTag('1.276') : ''))).join(''))) : ''; }).join('') || fjGrid(''),
+  luck: () => fjSec('Coups de pouce', FJ.JOUR_BOOSTS.length, fjList(FJ.JOUR_BOOSTS, 30)) + fjSec('Événements', FJ.JOUR_EVENTS.length, fjList(FJ.JOUR_EVENTS, 30, e => fjTag(e.share ? `dure ${Math.round(e.share * 100)} % de la partie` : 'd’un coup'))),
+  perks: () => `<div class="flex flex-wrap gap-1.5">${[['', 'Toutes les familles'], ...Object.entries(FJ.JOUR_FAMS).map(([k, f]) => [k, f.name])].map(([k, t]) => `<button data-fj-fam="${k}" class="pill ${S.fjFam === k ? 'active' : ''} rounded-full px-3 py-1.5 text-xs cursor-pointer">${t}</button>`).join('')}</div>`
+    + Object.entries(FJ.JOUR_FAMS).filter(([k]) => !S.fjFam || S.fjFam === k).map(([k, f]) => { const l = FJ.JOUR_PERKS.filter(p => p.fam === k), hit = l.filter(p => fjHit(p.name, p.desc, FJ_RAR[p.rar])); return hit.length ? fjSec(`${fjIco(f.icon, 6)} ${f.name}`, l.length, `<p class="text-xs"><b>Trois de la famille :</b> ${esc(f.desc)}</p>` + fjGrid([...hit].sort((a, b) => a.rar - b.rar).map(p => fjCard(p.icon, p.name, p.desc, fjTag(FJ_RAR[p.rar]) + (p.risk ? fjTag('un marché') : '') + (p.keep ? fjTag('se garde dans la série') : '') + (p.need ? fjTag(FJ_NEEDS[p.need]) : ''))).join(''))) : ''; }).join(''),
+  bench: () => { const D = fjFind(FJ.JOUR_DURATIONS, S.fjBenchDur), k = D.k || 1; return `<p class="text-sm">Les pièces de la partie achètent ces améliorations, jusqu’à la fin. Chaque niveau coûte une fois et demie le précédent, et les prix suivent la durée.</p><label class="text-xs flex items-center gap-2 flex-wrap">Prix pour une partie de <select id="fj-bdur" class="surf rounded-lg px-2 py-1.5">${FJ.JOUR_DURATIONS.map(d => `<option value="${d.id}" ${d.id === D.id ? 'selected' : ''}>${d.name}</option>`).join('')}</select></label>` + fjGrid(FJ.JOUR_BENCH.filter(b => fjHit(b.name, b.desc)).map(b => fjCard(b.icon, b.name, b.desc, Array.from({ length: b.max }, (_, n) => fjTag(`${n + 1} : ${fmt(Math.round((b.cost * 1.5 ** n * k) / 5) * 5)} p.`)).join('') + fjTag(FJ_NEEDS[b.need]))).join('')); },
+  meets: () => { const side = x => `<div class="surf rounded-lg p-2"><b>${esc(x.t)}</b>${x.cost ? ` <span class="muted">(${x.cost} pièces)</span>` : ''}<div class="muted">${esc(x.sub)}</div>${x.odds ? `<div class="mt-1">${x.odds.map(o => `Une fois sur deux : ${esc(o.say)}`).join('<br>')}</div>` : ''}</div>`;
+    return '<p class="text-sm">Deux à quatre rencontres par partie, davantage sur 3 et 7 jours. Les sommes sont celles des parties de 5 à 20 minutes : elles montent avec la durée, jusqu’à 12 fois sur 7 jours.</p>' + fjGrid(FJ.JOUR_MEETS.filter(m => fjHit(DATA.people[m.who], m.text, m.a.t, m.a.sub, m.b.t, m.b.sub)).map(m => `<div class="card rounded-xl p-3 text-xs space-y-2"><div class="flex items-start gap-2">${fjIco(['villager', m.who], 10)}<div class="min-w-0"><b class="text-sm">${esc(DATA.people[m.who])}</b><p>${esc(m.text)}</p></div></div>${side(m.a)}${side(m.b)}${m.need ? `<div>${fjTag(FJ_NEEDS[m.need])}</div>` : ''}</div>`).join('')); },
+  tour: () => `<p class="text-sm">Dix lieux de six fermes, toujours les mêmes. Une médaille ouvre l’étape suivante, quatre dans un lieu ouvrent le suivant, et les six donnent ${FJ.JOUR_TOUR_GIFT.rare} matériaux rares et une décoration. Touchez une étape pour voir sa ferme.</p>`
+    + FJ.JOUR_TOUR.map((c, i) => { const steps = c.steps.map((s, k) => ({ s, k, t: DATA.jourTour[c.id][k] })); if (!fjHit(c.name, DATA.people[c.host], ...steps.map(x => x.t.title + ' ' + x.s[3]))) return '';
+      return `<div class="card rounded-xl p-4 space-y-2.5"><div class="flex items-start gap-3">${fjIco(c.icon, 12)}<div class="min-w-0 flex-1"><h3 class="text-base font-bold">${i + 1}. ${esc(c.name)}</h3><p class="text-xs"><b>${esc(DATA.people[c.host])} :</b> ${esc(c.intro)}</p></div>${fjIco(['villager', c.host], 12)}</div>
+      <div class="fj-grid">${steps.map(({ s, k, t }) => `<button data-fj-step="${FJ.JOUR_TOUR_CODES[c.id][k]}" class="surf rounded-lg p-2.5 text-xs text-left cursor-pointer space-y-1.5 flex flex-col"><span class="flex items-start gap-2">${fjIco(fjFind(FJ.JOUR_GOALS, s[0]).icon, 8)}<span class="min-w-0"><b class="text-sm">${k + 1}. ${esc(t.title)}</b><br><span class="muted">${fjFind(FJ.JOUR_DURATIONS, s[1]).name}, ${fjFind(FJ.JOUR_LEVELS.map(l => ({ ...l, id: l.n })), s[2]).name.toLowerCase()}</span></span></span><span class="block">${esc(s[3])}</span><span class="flex flex-wrap gap-1">${t.steps.map((x, m) => `<span class="inline-flex items-center">${fjIco(['ui', FJ_MEDALS[m]], 4)}${esc(x)}</span>`).join('')}</span></button>`).join('')}</div></div>`; }).join(''),
+  run: () => { const r = FJ.JOUR_RUN, kept = FJ.JOUR_PERKS.filter(p => p.keep).length;
+    return `<div class="card rounded-xl p-4 space-y-3 text-sm"><div class="flex items-center gap-3">${fjIco(['ui', 'jSept'], 14)}<p>Sept fermes de 5 ou 10 minutes à la suite, avec trois cœurs. Avant chacune, deux chemins au choix. Une ferme manquée ou abandonnée coûte un cœur.</p></div>
+      <div class="fj-seven">${r.levels.map((l, k) => `<div class="surf rounded-lg p-2 text-center text-xs"><b class="text-base">${k + 1}</b><br>${FJ.JOUR_LEVELS[l - 1].name}<br>${fjIco(['ui', FJ_MEDALS[r.aims[k] - 1]], 7)}<br><span class="muted">${FJ_MEDAL_NAMES[r.aims[k] - 1]} au moins</span></div>`).join('')}</div>
+      <p>Après chaque ferme réussie, un avantage parmi trois reste jusqu’au bout, ou un cœur perdu revient. ${kept} avantages sur ${FJ.JOUR_PERKS.length} peuvent se garder.</p><p>La première série complète de la semaine donne ${r.gift} matériaux rares et une décoration.</p></div>`; },
+  ranks: () => { const J = FJ.JOUR;
+    const feats = [...new Set(FJ.JOUR_FEATS.map(f => f.stat))].map(st => FJ.JOUR_FEATS.filter(f => f.stat === st)).filter(l => fjHit(...l.map(f => f.name + ' ' + f.text)));
+    return fjSec('Médailles', 4, `<div class="card rounded-xl p-4 text-xs"><div class="fj-medals">${FJ_MEDALS.map((m, k) => `<div class="surf rounded-lg p-2 text-center">${fjIco(['ui', m], 10)}<div class="font-bold">${FJ_MEDAL_NAMES[k]}</div><div class="muted">${Math.round([...J.medals, J.platine][k] * 100)} % du score de référence<br>${[1, 2, 4, 6][k]} point${k ? 's' : ''}</div></div>`).join('')}</div></div>`)
+    + fjSec('Cadeaux des fermes du jour', J.today.length, `<div class="card rounded-xl p-3 text-xs" style="overflow-x:auto"><table class="fj-table"><tr><th>Ferme</th>${FJ_MEDAL_NAMES.map(n => `<th>${n}</th>`).join('')}</tr>${J.today.map(t => `<tr><td><b>${t.name}</b><br><span class="muted">${t.durs.map(d => fjFind(FJ.JOUR_DURATIONS, d).name).join(', ')}</span></td>${[0, 1, 2, 3].map(k => `<td>${t.gift + k * Math.ceil(t.gift / 2)}</td>`).join('')}</tr>`).join('')}</table><p class="muted mt-2">En matériaux rares, au total. La grande donne aussi une décoration.</p></div>`)
+    + fjSec('Défis', FJ.JOUR_STARS.length, `<p class="text-xs muted">Jusqu’à trois par ferme, une étoile et un point chacun. Le nombre dépend de la ferme.</p><div class="flex flex-wrap gap-1.5 text-xs">${FJ.JOUR_STARS.map(s => `<span class="card rounded-lg px-2 py-1 inline-flex items-center gap-1">${fjIco(s.icon, 6)}${esc(s.text('…'))}</span>`).join('')}</div>`)
+    + fjSec('Rivaux', FJ.JOUR_RIVALS.length, `<div class="flex flex-wrap gap-1.5 text-xs">${FJ.JOUR_RIVALS.map(id => `<span class="card rounded-lg px-2 py-1 inline-flex items-center gap-1">${fjIco(['villager', id], 7)}${esc(DATA.people[id])}</span>`).join('')}</div>`)
+    + fjSec('Rangs', FJ.JOUR_RANKS.length, `<div class="card rounded-xl p-3 text-xs" style="overflow-x:auto"><table class="fj-table"><tr><th>Rang</th><th>Points</th><th>Cadeau</th></tr>${FJ.JOUR_RANKS.map((r, k) => `<tr><td><b>${k + 1}. ${esc(r.name)}</b></td><td>${fmt(r.pts)}</td><td>${r.gift ? `${r.gift} matériaux${r.deco ? ' et une décoration' : ''}` : 'Aucun'}</td></tr>`).join('')}</table></div>`)
+    + fjSec('Exploits', FJ.JOUR_FEATS.length, fjGrid(feats.map(l => `<div class="card rounded-xl p-3 flex items-start gap-2.5 text-xs">${fjIco(l[0].icon, 10)}<div class="min-w-0 space-y-1">${l.map(f => `<div><b>${esc(f.name)}</b> <span class="muted">+${f.pts} points</span><br>${esc(f.text)}</div>`).join('')}</div></div>`).join(''))); },
+};
+const FJ_COUNT = { goals: () => FJ.JOUR_GOALS.length, rules: () => FJ.JOUR_RULES.length, luck: () => FJ.JOUR_BOOSTS.length + FJ.JOUR_EVENTS.length, ground: () => FJ.JOUR_TERRAINS.length + FJ.JOUR_STARTS.length + FJ.JOUR_WEATHERS.length, perks: () => FJ.JOUR_PERKS.length, bench: () => FJ.JOUR_BENCH.length, meets: () => FJ.JOUR_MEETS.length, tour: () => 60 };
+function renderJour() {
+  const v = S.fjView, find = !['gen', 'run'].includes(v);
+  $('#main').innerHTML = `<div class="space-y-4">
+    <div class="card rounded-xl p-4 flex items-center gap-2.5"><span class="w-10 h-10 spr-box shrink-0">${uiSvg('jour')}</span><div><h2 class="text-base font-bold">La Ferme d’un jour · Niveau ${FJ.JOUR.lvl} (Menu › Collections)</h2><p class="text-xs muted">Une petite partie à part, avec un but, un temps et des règles tirées au sort. Tout ce qui peut y arriver est ici.</p></div></div>
+    <div class="flex flex-wrap gap-1.5">${FJ_VIEWS.map(([k, t]) => `<button data-fj-view="${k}" class="pill ${v === k ? 'active' : ''} rounded-full px-3 py-1.5 text-xs cursor-pointer">${t}${FJ_COUNT[k] ? ` <span class="muted">${FJ_COUNT[k]()}</span>` : ''}</button>`).join('')}</div>
+    ${find ? `<input id="fj-q" class="card rounded-lg px-3 py-2 text-sm w-full" placeholder="Chercher un nom ou un effet" aria-label="Chercher" value="${esc(S.fjQ)}">` : ''}
+    <div id="fj-body" class="space-y-4"></div></div>`;
+  $$('[data-fj-view]').forEach(b => b.onclick = () => { S.fjView = b.dataset.fjView; S.fjQ = ''; renderJour(); });
+  const q = $('#fj-q'); if (q) q.oninput = () => { S.fjQ = q.value; fjBody(); };
+  fjBody();
+}
+function fjShow(code) {
+  const x = FJ.jourFromCode(code);
+  if (x.why) { S.fjBad = x.why; return false; }
+  S.fjBad = S.fjWhy = ''; S.fjFarm = x; S.fjView = 'gen';
+  return true;
+}
+function fjBody() {
+  $('#fj-body').innerHTML = FJ_BODY[S.fjView]();
+  $$('[data-fj-lock]').forEach(e => e.onchange = () => { if (e.value) S.fjLock[e.dataset.fjLock] = e.value; else delete S.fjLock[e.dataset.fjLock]; fjRoll(); fjBody(); });
+  $$('[data-fj-level]').forEach(e => e.onclick = () => { S.fjLevel = +e.dataset.fjLevel; fjRoll(); fjBody(); });
+  $$('[data-fj-fam]').forEach(e => e.onclick = () => { S.fjFam = e.dataset.fjFam; fjBody(); });
+  $$('[data-fj-copy]').forEach(e => e.onclick = () => copyText(e.dataset.fjCopy, 'Code copié !'));
+  $$('[data-fj-step]').forEach(e => e.onclick = () => { if (fjShow(e.dataset.fjStep)) { renderJour(); window.scrollTo(0, 0); } });
+  const on = (id, ev, fn) => { const e = $(id); if (e) e[ev] = fn; };
+  on('#fj-roll', 'onclick', () => { fjRoll(); fjBody(); });
+  on('#fj-free', 'onclick', () => { S.fjLock = {}; fjRoll(); fjBody(); });
+  on('#fj-bdur', 'onchange', e => { S.fjBenchDur = e.target.value; fjBody(); });
+  on('#fj-later', 'ontoggle', e => { S.fjOpen = e.target.open; });
+  const read = () => { S.fjCode = $('#fj-code').value; fjShow(S.fjCode); fjBody(); };
+  on('#fj-read', 'onclick', read);
+  on('#fj-code', 'onkeydown', e => { if (e.key === 'Enter') read(); });
+}
+
 function renderActiveTab() {
   $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === S.tab));
   if (S.tab === 'sprites') renderSprites();
@@ -3969,6 +4157,7 @@ function renderActiveTab() {
   else if (S.tab === 'vignoble') renderVignoble();
   else if (S.tab === 'maison') renderMaison();
   else if (S.tab === 'table') renderTable();
+  else if (S.tab === 'jour') renderJour();
   else if (S.tab === 'tcg') renderTcg();
   else if (S.tab === 'people') renderCharacters();
   else renderBrewery();

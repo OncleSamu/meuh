@@ -8,6 +8,7 @@ import * as DW from '../../src/data/domwine.js';
 import * as PAT from '../../src/data/patisserie.js';
 import * as G from '../../src/systems/index.js';
 import { evalPat, evalWine } from '../codex-art.js';
+import * as FJ from '../codex-jour.js';
 
 const sell = id => ITEMS[id]?.sell || 0;
 // tirage répétable
@@ -83,4 +84,13 @@ test('Vignoble : le Codex calcule comme le chai', () => {
 test('Le Codex n’a pas d’emoji', () => {
     const page = readFileSync(new URL('../codex.template.html', import.meta.url), 'utf8');
     assert.deepEqual(page.match(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{2604}\u{2607}-\u{27BF}]|\u{FE0F}/gu), null);
+});
+
+test('Ferme d’un jour : le Codex explique chaque but et chaque condition', () => {
+    assert.deepEqual(FJ.goalMissing(), []);
+    const page = readFileSync(new URL('../codex.template.html', import.meta.url), 'utf8');
+    const needs = page.slice(page.indexOf('const FJ_NEEDS'), page.indexOf('const FJ_RAR'));
+    for (const x of [...FJ.JOUR_PERKS, ...FJ.JOUR_BENCH, ...FJ.JOUR_MEETS]) if (x.need) assert.match(needs, new RegExp(`\\b${x.need}: '`), x.need);
+    const doms = page.slice(page.indexOf('const FJ_DOMS'), page.indexOf('const FJ_NEEDS'));
+    for (const r of FJ.JOUR_RULES) assert.match(doms, new RegExp(`\\b${r.dom}: '`), r.id);
 });

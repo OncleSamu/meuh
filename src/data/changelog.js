@@ -15,7 +15,8 @@ export const CHANGELOG = [
    "20 rangs et 48 exploits dans le carnet, avec des matériaux rares et des décorations à gagner.",
    "8 buts, 6 terrains, 10 départs, 13 contraintes, 2 ciels, 2 coups de pouce et 15 événements de plus.",
    "Une médaille plus belle donne un plus gros cadeau dans les fermes du jour, et les fermes longues ont des médailles plus justes.",
-   "Le code d’un ami se colle maintenant dans l’onglet Nouvelle. Les anciens codes donnent toujours la même ferme."
+   "Le code d’un ami se colle maintenant dans l’onglet Nouvelle. Les anciens codes donnent toujours la même ferme.",
+   "Le Codex a un onglet Ferme d’un jour : tout ce qui peut y arriver, un générateur sans cartes à gagner et un lecteur de codes."
   ]
  },
  {
