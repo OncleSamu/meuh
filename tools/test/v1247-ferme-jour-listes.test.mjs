@@ -33,6 +33,7 @@ const play = (over = {}) => {
         events: undefined,
         daily: undefined,
         reach: undefined,
+        asks: [],
         crops: ['wheat', 'corn', 'onion', 'carrot', 'tomato'],
         trees: [],
         beasts: ['chicken', 'cow'],
@@ -79,7 +80,7 @@ test('chaque but, départ, contrainte, coup de pouce et événement peut sortir'
     }
     assert.deepEqual(missing(), []);
     assert.deepEqual(
-        [24, 20, 48, 30, 30],
+        [32, 30, 61, 32, 45],
         [J.JOUR_GOALS, J.JOUR_STARTS, J.JOUR_RULES, J.JOUR_BOOSTS, J.JOUR_EVENTS].map(l => l.length),
     );
 });
@@ -393,7 +394,7 @@ test('les nouveaux buts comptent bien', () => {
     assert.equal(R.done, false);
     G.jourSell(R, 'wheat', 1);
     assert.ok(R.done, 'la somme pile arrête la partie');
-    assert.equal(G.jourMedal(R, 100), 3);
+    assert.equal(G.jourMedal(R, 100), 4, 'pile avant les deux tiers : le platine');
     R = play({ goal: 'happy' });
     R.stock.wheat = 50;
     assert.equal(G.jourMood(R, R.orders[0]), 5);
@@ -446,7 +447,7 @@ test('l’objectif secret reste caché jusqu’à mi-temps, sauf avec l’indice
         const y = G.jourRandom('m10', 1, seeded(900 + k));
         if (y.cfg.goal === 'secret' && y.cfg.start !== 'choice') x = y;
     }
-    const R = G.newJour(x.cfg);
+    const R = G.newJour({ ...x.cfg, asks: [] });
     assert.equal(G.jourKnown(R), false);
     assert.ok(x.cfg.trio[x.cfg.real] && x.cfg.trio.length === 3);
     assert.doesNotMatch(G.jourTitle(x.cfg), /undefined/);

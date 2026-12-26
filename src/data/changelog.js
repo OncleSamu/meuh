@@ -1,6 +1,24 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.276",
+  "title": "La Ferme d’un jour voit grand",
+  "date": "26 décembre 2026",
+  "items": [
+   "Des choix pendant la partie : trois avantages proposés au début puis à chaque quart, 60 en tout, et une famille réunie en donne un de plus.",
+   "36 rencontres : un villageois passe avec une proposition, et c’est à vous de répondre. Dans les parties courtes, le temps attend.",
+   "L’établi : vos pièces achètent 14 améliorations qui durent jusqu’à la fin de la partie.",
+   "Un villageois joue la même ferme que vous, et son score avance sur votre jauge. Trois défis par ferme, et une médaille de platine au-dessus de l’or.",
+   "Le bilan raconte la partie : votre courbe et celle du rival, ce qui vous a manqué, et où le temps s’est perdu.",
+   "Le Tour de la vallée : dix lieux, soixante fermes choisies, et les villageois pour vous guider.",
+   "Sept fermes d’affilée : trois cœurs, deux chemins à chaque étape, et un avantage que l’on garde après chaque réussite.",
+   "20 rangs et 48 exploits dans le carnet, avec des matériaux rares et des décorations à gagner.",
+   "8 buts, 6 terrains, 10 départs, 13 contraintes, 2 ciels, 2 coups de pouce et 15 événements de plus.",
+   "Une médaille plus belle donne un plus gros cadeau dans les fermes du jour, et les fermes longues ont des médailles plus justes.",
+   "Le code d’un ami se colle maintenant dans l’onglet Nouvelle. Les anciens codes donnent toujours la même ferme."
+  ]
+ },
+ {
   "v": "1.275",
   "title": "Tout Meuh dans le menu",
   "date": "26 décembre 2026",

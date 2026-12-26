@@ -6,8 +6,10 @@ import { ANIMALS } from './animals.js';
 
 export const JOUR = {
     lvl: 17,
-    version: 2, // la 1.247 a allongé les listes, par la fin : les codes de la version 1 donnent toujours leur ferme
-    v1Events: 10, // la version 1 ne tirait que parmi les dix premiers événements
+    // les listes ne s'allongent que par la fin : les codes des versions 1 (1.245) et 2 (1.247) donnent toujours leur ferme.
+    // la version 3 (1.276) ajoute les avantages, l'établi, les rencontres, le rival et le platine
+    version: 3,
+    vEvents: [0, 10, 30, 99], // les événements que chaque version pouvait tirer
     minGrow: 12, // une culture ou une bête demande au moins 12 vraies secondes
     minLot: 6, // un lot, au moins 6
     yield: 2, // par parcelle et par bête
@@ -19,6 +21,7 @@ export const JOUR = {
     feed: 4, // prix d'une ration, achetée toute seule
     fert: { n: 5, cost: 25 },
     medals: [0.4, 0.7, 1], // bronze, argent, or : la part du score du robot
+    platine: 1.25, // au-dessus de l'or, depuis la version 3
     keep: 12, // parties gardées dans le carnet
     comp: 10, // fermes du jour réussies pour ouvrir le générateur
     favs: 20, // fermes préférées
@@ -34,22 +37,25 @@ export const JOUR = {
 // speed : la vitesse de la ferme ; pause : le temps s'arrête quand on ferme
 // slot : une courte, une longue et une grande peuvent tourner ensemble
 // les longues : turns, les visites du robot ; step, les secondes avancées d'un coup pour rattraper une absence ;
+// turns3, les mêmes depuis la version 3 : celles d'un joueur qui dort la nuit ; k, l'échelle des prix de l'établi et des rencontres ;
 // slots et room, des files et une grange plus grandes ; events, le nombre d'événements ; days, une contrainte de plus par jour
 export const JOUR_DURATIONS = [
     { id: 'm5', name: '5 minutes', sec: 300, speed: 8, pause: true, slot: 'short' },
     { id: 'm10', name: '10 minutes', sec: 600, speed: 6, pause: true, slot: 'short' },
     { id: 'm20', name: '20 minutes', sec: 1200, speed: 4, pause: true, slot: 'short' },
-    { id: 'm45', name: '45 minutes', sec: 2700, speed: 3, slot: 'short' },
-    { id: 'h2', name: '2 heures', sec: 7200, speed: 2, slot: 'short', events2: 2 },
-    { id: 'h4', name: '4 heures', sec: 14400, speed: 2, slot: 'long', turns: 32, step: 2, slots: 8, room: 600, events: 2 },
-    { id: 'h8', name: '8 heures', sec: 28800, speed: 1, slot: 'long', turns: 12, step: 4, slots: 12, room: 800, events: 2 },
-    { id: 'h24', name: '24 heures', sec: 86400, speed: 1, slot: 'long', turns: 14, step: 10, slots: 12, room: 800, events: 3 },
-    { id: 'd3', name: '3 jours', sec: 259200, speed: 1, slot: 'week', turns: 21, step: 30, slots: 12, room: 1500, events: 3, days: 3 },
-    { id: 'd7', name: '7 jours', sec: 604800, speed: 1, slot: 'week', turns: 42, step: 60, slots: 12, room: 1500, events: 7, days: 7 },
+    { id: 'm45', name: '45 minutes', sec: 2700, speed: 3, slot: 'short', k: 1.5 },
+    { id: 'h2', name: '2 heures', sec: 7200, speed: 2, slot: 'short', events2: 2, k: 2 },
+    { id: 'h4', name: '4 heures', sec: 14400, speed: 2, slot: 'long', turns: 32, step: 2, slots: 8, room: 600, events: 2, turns3: 10, k: 3 },
+    { id: 'h8', name: '8 heures', sec: 28800, speed: 1, slot: 'long', turns: 12, step: 4, slots: 12, room: 800, events: 2, turns3: 6, k: 4 },
+    { id: 'h24', name: '24 heures', sec: 86400, speed: 1, slot: 'long', turns: 14, step: 10, slots: 12, room: 800, events: 3, turns3: 6, k: 5 },
+    { id: 'd3', name: '3 jours', sec: 259200, speed: 1, slot: 'week', turns: 21, step: 30, slots: 12, room: 1500, events: 3, days: 3, turns3: 15, k: 8 },
+    { id: 'd7', name: '7 jours', sec: 604800, speed: 1, slot: 'week', turns: 42, step: 60, slots: 12, room: 1500, events: 7, days: 7, turns3: 28, k: 12 },
 ];
 // les contraintes qui peuvent s'ajouter le temps d'une journée, sans rien casser de ce qui est en cours
 export const JOUR_DAILY = ['noSame', 'rest', 'crows', 'leak', 'greedy', 'oneLot', 'slow', 'noSell', 'tax', 'rise'];
 export const JOUR_DAILY2 = [...JOUR_DAILY, 'max3', 'soil', 'noFert', 'nap', 'shift', 'wear', 'byTen', 'swing'];
+
+export const JOUR_DAILY3 = [...JOUR_DAILY2, 'weeds', 'shade', 'lean', 'picky', 'fuel', 'bored', 'noBench'];
 
 // prod : le but porte sur un produit tiré au sort
 export const JOUR_GOALS = [
@@ -78,6 +84,15 @@ export const JOUR_GOALS = [
     { id: 'taps', name: 'Peu de gestes', icon: ['ui', 'hand'], prod: true, unit: 'geste', timed: 'gest' },
     { id: 'frugal', name: 'Rien de trop', icon: ['ui', 'jDose'], prod: true, unit: 'graine', timed: 'used' },
     { id: 'secret', name: 'L’objectif secret', icon: ['ui', 'jSecret'], prod: true, unit: '' },
+    // 1.276
+    { id: 'harvest', name: 'La grande moisson', icon: ['ui', 'jMoisson'], unit: 'récolte' },
+    { id: 'cooks', name: 'Les fourneaux', icon: ['ui', 'jFourneaux'], prod: true, unit: 'lot' },
+    { id: 'reserve', name: 'La grange garnie', icon: ['ui', 'granary'], unit: 'pièce' },
+    { id: 'piles', name: 'Cinq tas égaux', icon: ['ui', 'jPiles'], unit: '' },
+    { id: 'thrift', name: 'Le bas de laine', icon: ['ui', 'jBas'], unit: 'pièce' },
+    { id: 'wave', name: 'Le meilleur quart', icon: ['ui', 'jVague'], prod: true, unit: '' },
+    { id: 'steady', name: 'Quart après quart', icon: ['ui', 'jQuatre'], prod: true, unit: '' },
+    { id: 'sellers', name: 'Tout doit partir', icon: ['ui', 'stall'], unit: 'vente' },
 ];
 // les cinq couleurs de l'arc-en-ciel
 export const JOUR_COLORS = {
@@ -103,6 +118,7 @@ export const JOUR_COLORS = {
     violet: ['eggplant', 'lavender', 'blueberry', 'blackberry', 'blackcurrant', 'beet', 'turnip'],
 };
 
+// shape : les cases cultivables, rangée par rangée (x) ; moist : jamais à arroser ; herd : les places au pré
 // plots : cases ; off : cases inutilisables ; wild : à dégager ; gh : sous verre ; trees : arbres adultes ; pen : un pré
 export const JOUR_TERRAINS = [
     { id: 'garden', name: 'Petit jardin', icon: ['ui', 'jPotager'], plots: 6, desc: '6 parcelles.' },
@@ -115,6 +131,20 @@ export const JOUR_TERRAINS = [
     { id: 'half', name: 'Moitié-moitié', icon: ['ui', 'appleCart'], plots: 6, trees: 4, desc: '6 parcelles et 4 arbres adultes.' },
     { id: 'yard', name: 'Basse-cour', icon: ['animal', 'chicken'], plots: 6, pen: true, desc: 'Un pré et 6 parcelles.' },
     { id: 'stable', name: 'Étable et serre', icon: ['ui', 'barn'], plots: 6, gh: true, pen: true, desc: 'Un pré et 6 parcelles sous verre.' },
+    // 1.276
+    {
+        id: 'cross',
+        name: 'La croix',
+        icon: ['ui', 'jCroix'],
+        plots: 24,
+        shape: 'ooxxoo xxxxxx xxxxxx ooxxoo',
+        desc: 'Seize parcelles en croix, de la pierre dans les coins.',
+    },
+    { id: 'farm', name: 'La petite ferme', icon: ['ui', 'barn'], plots: 12, trees: 2, pen: true, desc: '12 parcelles, 2 arbres adultes et un pré.' },
+    { id: 'alp', name: 'L’alpage', icon: ['ui', 'jAlpage'], plots: 3, pen: true, herd: 12, desc: 'Un grand pré de douze places et 3 parcelles.' },
+    { id: 'bank', name: 'Au bord de l’eau', icon: ['ui', 'jRive'], plots: 12, moist: true, desc: '12 parcelles que la rivière arrose toute seule.' },
+    { id: 'plain', name: 'La plaine', icon: ['ui', 'jPlaine'], plots: 36, desc: '36 parcelles d’un seul tenant.' },
+    { id: 'wood', name: 'Le bois', icon: ['ui', 'jBois'], plots: 6, wild: true, trees: 6, desc: '6 arbres adultes et 6 parcelles à dégager.' },
 ];
 
 export const JOUR_STARTS = [
@@ -143,6 +173,17 @@ export const JOUR_STARTS = [
         desc: 'Vous reprenez une ferme lancée, avec ses erreurs : semis de travers, terre sèche, grange en désordre.',
     },
     { id: 'choice', name: 'Le grand choix', icon: ['ui', 'jChoix'], desc: 'Trois lots à prendre parmi six avant de commencer.' },
+    // 1.276
+    { id: 'gift', name: 'Le don', icon: ['ui', 'jDon'], desc: 'Un avantage de plus à choisir dès le début.' },
+    { id: 'bench', name: 'L’établi garni', icon: ['ui', 'jEtabli'], desc: 'Trois améliorations de l’établi sont déjà faites.' },
+    { id: 'bag', name: 'Le sac de semences', icon: ['ui', 'jSac'], desc: 'Soixante graines et aucune pièce.' },
+    { id: 'ingot', name: 'Le lingot', icon: ['ui', 'jLingot'], desc: 'Cinq cents pièces, mais pas une graine.' },
+    { id: 'dawn', name: 'À l’aube', icon: ['ui', 'jAube'], desc: 'Tout va deux fois plus vite pendant le premier huitième.' },
+    { id: 'late', name: 'Le réveil tardif', icon: ['ui', 'jReveil'], desc: 'La partie dure un dixième de moins, avec 150 pièces de plus.' },
+    { id: 'twins', name: 'Les jumelles', icon: ['ui', 'jJumelles'], desc: 'Chaque machine de votre but est là en double.' },
+    { id: 'credit', name: 'La ferme à crédit', icon: ['ui', 'jCredit'], desc: '300 pièces tout de suite, 400 à rembourser sur vos ventes.' },
+    { id: 'rich2', name: 'Terre grasse', icon: ['ui', 'jGrasse'], desc: 'Vos vingt premiers semis reçoivent de l’engrais.' },
+    { id: 'dishes', name: 'Le panier de Mamie', icon: ['ui', 'jPanier'], desc: 'Huit bons plats, à vendre au bon moment.' },
 ];
 // les lots du grand choix
 export const JOUR_LOTS = [
@@ -163,6 +204,9 @@ export const JOUR_WEATHERS = [
     { id: 'heat', name: 'Canicule', icon: ['ui', 'w_heat'], crop: 1.15, dries: true, desc: 'Tout pousse 15 % plus vite, mais il faut arroser deux fois.' },
     { id: 'snow', name: 'Neige', icon: ['ui', 'w_snow'], crop: 0.8, desc: 'Tout pousse 20 % moins vite.' },
     { id: 'mixed', name: 'Changeante', icon: ['ui', 'w_cloudy'], crop: 1, desc: 'Le temps change à chaque quart de la partie.' },
+    // 1.276
+    { id: 'mist', name: 'Brume', icon: ['ui', 'jBrume'], crop: 0.9, waters: true, desc: 'Tout pousse 10 % moins vite, mais rien n’est à arroser.' },
+    { id: 'breeze', name: 'Petite brise', icon: ['ui', 'jBrise'], crop: 1.05, beast: 1.2, desc: 'Vos bêtes donnent 20 % plus vite.' },
 ];
 
 export const JOUR_RULES = [
@@ -281,6 +325,20 @@ export const JOUR_RULES = [
     { id: 'pause', dom: 'pace', name: 'Des pauses obligées', icon: ['ui', 'jPause'], desc: 'Sept fois dans la partie, on pose les outils un moment.' },
     { id: 'wait', dom: 'pace', name: 'Un geste à la fois', icon: ['ui', 'jAttend'], desc: 'Deux secondes d’attente entre deux gestes.' },
     { id: 'once', dom: 'pace', name: 'Un seul essai', icon: ['ui', 'jUnEssai'], desc: 'Cette ferme ne se joue qu’une fois.' },
+    // 1.276
+    { id: 'weeds', dom: 'field', name: 'Mauvaises herbes', icon: ['ui', 'jHerbes'], desc: 'Dix fois dans la partie, une parcelle vide est à dégager.' },
+    { id: 'shrink', dom: 'field', name: 'Le champ rétrécit', icon: ['ui', 'jRetrecit'], desc: 'À chaque quart, deux parcelles se ferment.' },
+    { id: 'shade', dom: 'field', name: 'À l’ombre', icon: ['ui', 'jOmbre'], desc: 'Les cultures poussent un quart moins vite.' },
+    { id: 'lean', dom: 'field', name: 'Récoltes maigres', icon: ['ui', 'jMaigre'], desc: 'Une parcelle ne donne qu’un produit.' },
+    { id: 'picky', dom: 'pen', name: 'Rations de luxe', icon: ['ui', 'jCaprice'], desc: 'Une ration coûte trois fois plus cher.' },
+    { id: 'fuel', dom: 'shop', name: 'Le bois se paie', icon: ['ui', 'jBuche'], desc: 'Chaque lot lancé coûte 5 pièces.' },
+    { id: 'cap', dom: 'money', name: 'Petite caisse', icon: ['ui', 'jPlafond'], desc: 'La caisse déborde : elle ne garde que 600 pièces.' },
+    { id: 'bored', dom: 'money', name: 'Le marché se lasse', icon: ['ui', 'jLasse'], desc: 'Chaque vente d’un produit fait baisser son prix de 6 %.' },
+    { id: 'noPerk', dom: 'pace', name: 'Aucun avantage', icon: ['ui', 'jSansDon'], desc: 'Personne ne vous en propose.' },
+    { id: 'noBench', dom: 'shop', name: 'L’établi est fermé', icon: ['ui', 'jSansEtabli'], desc: 'Aucune amélioration ne s’achète.' },
+    { id: 'short', dom: 'pace', name: 'Le jour raccourcit', icon: ['ui', 'jCourte'], desc: 'La partie dure 15 % de moins.' },
+    { id: 'blind', dom: 'pace', name: 'Sans montre', icon: ['ui', 'jSansMontre'], desc: 'Le temps qui reste ne se voit pas.' },
+    { id: 'bySix', dom: 'pace', name: 'Six à la fois', icon: ['ui', 'jParSix'], desc: 'Un bouton « Tout » ne touche que six parcelles ou bêtes.' },
 ];
 
 export const JOUR_BOOSTS = [
@@ -320,6 +378,9 @@ export const JOUR_BOOSTS = [
     { id: 'packs', name: 'Un sachet de chaque', icon: ['ui', 'cpGraines'], desc: 'Cinq sachets de graines différentes.' },
     { id: 'clerk', name: 'Un commis', icon: ['villager', 'theo'], desc: 'Théo récolte et arrose pendant un quart de la partie.' },
     { id: 'last', name: 'Les derniers points doublés', icon: ['ui', 'star'], desc: 'Dans le dernier dixième, tout compte double.' },
+    // 1.276
+    { id: 'perk', name: 'Un avantage de plus', icon: ['ui', 'jDon'], desc: 'Trois avantages s’ouvrent, vous en prenez un.' },
+    { id: 'bench', name: 'Deux tours d’établi', icon: ['ui', 'jEtabli'], desc: 'Vos deux prochaines améliorations sont offertes.' },
 ];
 
 // share : la part de la partie que dure l'événement (0 : immédiat)
@@ -367,6 +428,22 @@ export const JOUR_EVENTS = [
     { id: 'goldMach', name: 'Une machine en or', icon: ['ui', 'jMachOr'], share: 0.15, desc: 'Toutes les machines vont deux fois plus vite.' },
     { id: 'bonus', name: 'Un but bonus', icon: ['ui', 'star'], share: 0.25, desc: 'à sortir avant la fin pour gagner la prime.' },
     { id: 'parcel', name: 'Un colis', icon: ['ui', 'packet'], share: 0, desc: 'Dix produits au hasard arrivent en grange.' },
+    // 1.276
+    { id: 'dew', name: 'Une rosée', icon: ['ui', 'drop'], share: 0.15, desc: 'Tout reste arrosé pendant un moment.' },
+    { id: 'harvestMoon', name: 'La lune des moissons', icon: ['ui', 'lune'], share: 0.12, desc: 'Chaque récolte donne un produit de plus.' },
+    { id: 'hail', name: 'La grêle', icon: ['ui', 'w_snow'], share: 0, desc: 'Les jeunes pousses ont perdu la moitié de leur avance.' },
+    { id: 'swallows', name: 'Les hirondelles', icon: ['ui', 'birdhouse'], share: 0.15, desc: 'Vos bêtes donnent une fois et demie plus vite.' },
+    { id: 'ember', name: 'Un bon feu', icon: ['ui', 'jFourneaux'], share: 0.12, desc: 'Un lot sur deux sort en double.' },
+    { id: 'flour', name: 'Un sac oublié', icon: ['ui', 'jSac'], share: 0, desc: 'Vingt graines de votre ferme étaient dans la remise.' },
+    { id: 'taxman', name: 'Le percepteur', icon: ['ui', 'jTaxe'], share: 0, desc: 'Il a pris un dixième de votre caisse.' },
+    { id: 'wedding', name: 'Une noce', icon: ['ui', 'heart'], share: 0, desc: 'Trois clients arrivent, et ils paient double.' },
+    { id: 'strikeEnd', name: 'Le marché de nuit', icon: ['ui', 'lantern'], share: 0.12, desc: 'Tout se vend 40 % plus cher.' },
+    { id: 'mole', name: 'Une taupe', icon: ['ui', 'stump'], share: 0, desc: 'Elle a retourné deux parcelles : elles sont à dégager.' },
+    { id: 'cousin', name: 'Un cousin de passage', icon: ['villager', 'jules'], share: 0.12, desc: 'Il récolte et arrose avec vous.' },
+    { id: 'bargain', name: 'Une braderie', icon: ['ui', 'shop'], share: 0.15, desc: 'L’établi est à moitié prix.' },
+    { id: 'storm', name: 'Un orage', icon: ['ui', 'w_storm'], share: 0, desc: 'Le champ est arrosé, mais une machine est en panne.' },
+    { id: 'windfall', name: 'Une branche chargée', icon: ['item', 'apple'], share: 0, desc: 'Dix produits de votre ferme sont tombés du ciel.' },
+    { id: 'festival', name: 'La fête du village', icon: ['ui', 'balloon'], share: 0.1, desc: 'Tout va un tiers plus vite : le champ, le pré et l’atelier.' },
 ];
 
 export const JOUR_LEVELS = [
@@ -460,6 +537,14 @@ export const JOUR_TIPS = {
     deal: 'Empile un seul produit, et attends un jour de foire.',
     taps: 'Les boutons « Tout » ne comptent que pour un geste.',
     frugal: 'Une récolte rend deux produits. Compte avant de semer.',
+    harvest: 'Prends ce qui pousse le plus vite. Ici, une carotte vaut une asperge.',
+    cooks: 'N’importe quel lot compte. Garde toutes tes machines occupées.',
+    reserve: 'Ne vends que le nécessaire : ce qui dort en grange fait le score.',
+    piles: 'Cinq produits faciles, et pas un de plus. Vends les autres.',
+    thrift: 'Fais ta fortune avant la mi-temps, et n’y touche plus.',
+    wave: 'Prépare tout pendant un quart, et récolte au suivant.',
+    steady: 'Un quart raté gâche les autres. Garde de quoi faire d’avance.',
+    sellers: 'Le prix ne compte pas : vends beaucoup, vends souvent.',
     secret: 'Touche un peu aux trois, tu auras de l’avance quand il se montrera.',
 };
 
