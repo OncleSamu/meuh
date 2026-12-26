@@ -13,6 +13,7 @@ import { giftLove } from './family.js';
 import { isBirthday, loveMachine, partnerOf, talentText } from './friends.js';
 import { giftScent } from './lantern.js';
 import { levainFriend } from './levain.js';
+import { fait } from './faits.js';
 
 export function ensureVillagers() {
     Object.keys(VILLAGERS).forEach(id => {
@@ -112,6 +113,7 @@ export function giveGift(vid, id, at) {
     if (!v || v.giftDay === state.day || !ITEMS[id] || !(state.inventory[id] > 0)) return false;
     state.inventory[id]--;
     v.giftDay = state.day;
+    fait('gens');
     const kind = giftKind(vid, id);
     const bday = isBirthday(vid);
     let pts = kind === 'love' ? GIFT_PTS.love : kind === 'like' ? (ITEMS[id].type === 'artisan' ? GIFT_PTS.likeCraft : GIFT_PTS.likeRaw) : GIFT_PTS.meh;

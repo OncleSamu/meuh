@@ -28,6 +28,7 @@ import { addFriendship } from './village.js';
 import { trapBonus } from './buildings.js';
 import { domStepSum } from './estate.js';
 import { ecoLvl } from '../core/state.js';
+import { fait } from './faits.js';
 
 export const pondOpen = () => state.level >= NATURE.pond.lvl;
 // les noms féminins, pour « une truite » ou « un brochet »
@@ -454,6 +455,7 @@ export function landFish(id, w, at, perfect) {
         p = state.pond;
     const before = bestOf(id); // 1.43 : le record de l'espèce avant cette prise
     state.inventory[id]++;
+    fait('canne');
     // 1.80 : la qualité de la prise (taille, ferrage parfait, poisson doré), puis la maîtrise du poisson
     let q = 0;
     if (!F.junk) {
@@ -618,6 +620,7 @@ export function haulTrap(i, at) {
         return false;
     }
     const got = {};
+    fait('nasses');
     for (let k = 0; k < n; k++) {
         const id = trapPick(t.spot, t.bait);
         got[id] = (got[id] || 0) + 1;
@@ -1020,6 +1023,7 @@ export function vivierHarvest(i, at, quiet = false) {
         }
     }
     s.start = now();
+    fait('vivier');
     addXp(6 * n, at);
     if (at) {
         fly(at, id, n);

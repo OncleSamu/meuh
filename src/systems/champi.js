@@ -20,6 +20,7 @@ import { earn, addXp } from './player.js';
 import { hasCost, payCost } from './home.js';
 import { tip } from './tips.js';
 import { variety, varGrowth, varThirst, varExtra, varQuality, varLuck, varTraitOf, harvestVariety, preferSeed, useVarSeed } from './genetics.js';
+import { fait } from './faits.js';
 
 const HUMIDITY_DROP_PER_H = 12; // -12 % par heure
 
@@ -297,6 +298,7 @@ export function champiHarvest(slotIdx, at, quiet = false) {
     if (q > 0) addQuality(sp.id, q, qty);
     if (sl.v) harvestVariety(sl.v, qty, q);
     addXp(sp.xp);
+    fait('champi', qty);
 
     // Mise à jour du Carnet du myciculteur
     const rec = (c.book[sp.id] ||= { count: 0, bestQ: 0 });

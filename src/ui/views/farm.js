@@ -318,8 +318,19 @@ function nextGoal() {
     return null;
 }
 
-function goalHtml() {
-    const g = nextGoal();
+// le projet de la vallée a sa ligne à lui : prêt à inaugurer, la prochaine étape, ou une idée à choisir
+function projetGoal() {
+    if (!state.tutorial.done || !G.projetsOn()) return null;
+    const go = 'sheet:vallee',
+        p = G.projetCur();
+    if (!p) return G.projetsIdeas().length ? { icon: ['ui', 'village'], text: 'Un villageois a une idée pour la vallée', go } : null;
+    if (G.projetReady()) return { icon: ['ui', p.center], text: `${p.name} : tout est prêt, inaugurez !`, go, urgent: true };
+    const s = G.stepsLeft(p)[0];
+    return s ? { icon: s.icon, text: `${p.name} (${G.projetPts(p)} / ${p.c.goal}) : ${G.stepActText(s, p.c).replace(/^./, c => c.toLowerCase())}`, go } : null;
+}
+
+const goalHtml = () => [nextGoal(), projetGoal()].map(goalLine).join('');
+function goalLine(g) {
     if (!g) return '';
     return `<button class="goal-line${g.urgent ? ' urgent' : ''}" data-act="go" data-path="${g.go}"${g.disc ? ` data-disc="${g.disc}"` : ''}${g.sec ? ` data-sec="${g.sec}"` : ''}>${g.icon[0] === 'building' ? `<i class="ico">${artImg('building', g.icon[1])}</i>` : ico(g.icon)}<span>${g.text}</span><b>›</b></button>`;
 }

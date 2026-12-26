@@ -10,6 +10,7 @@ import { ico } from '../icons.js';
 import { bar, btn, dot } from '../kit.js';
 import { defineView, TABS, ui, go } from '../app.js';
 import { defineSheet, closeAll } from '../sheets.js';
+import { valleeCard, stepLine } from './vallee.js';
 
 export const TOUT = !globalThis.MEUH_TOUT || globalThis.MEUH_TOUT === 'onglets';
 const seenMap = () => (state.lieux ||= {});
@@ -43,8 +44,9 @@ function tile(l) {
     const todo = todoOf(l);
     const n = todo.filter(t => t.n).length;
     const urgent = todo.some(t => t.urgent);
-    const sub = isNew ? '<small class="lieu-new">À découvrir</small>' : todo.length ? `<small>${todo[0].text}</small>` : '';
-    return `<button class="menu-tile lieu${isNew ? ' fresh' : ''}${n ? ' hot' : ''}" data-act="lieu" data-id="${l.id}" aria-label="${l.name}">${ico(l.icon, 'ico big')}<b>${l.name}</b>${sub}${urgent ? dot(n) : n ? '<span class="dot soft"></span>' : ''}</button>`;
+    const step = G.stepAt(l.id); // le projet de la vallée passe par ici
+    const sub = step ? `<small class="lieu-step">${stepLine(step)}</small>` : isNew ? '<small class="lieu-new">À découvrir</small>' : todo.length ? `<small>${todo[0].text}</small>` : '';
+    return `<button class="menu-tile lieu${step ? ' wanted' : isNew ? ' fresh' : ''}${n ? ' hot' : ''}" data-act="lieu" data-id="${l.id}" aria-label="${l.name}">${ico(l.icon, 'ico big')}<b>${l.name}</b>${sub}${urgent ? dot(n) : n ? '<span class="dot soft"></span>' : ''}</button>`;
 }
 function board(tab) {
     const all = lieuxOf(tab),
@@ -68,6 +70,7 @@ function board(tab) {
         .join('');
     const soon = later.length ? `<h4 class="mgroup">Plus tard</h4><div class="menu-tiles">${later.map(tile).join('')}</div>` : '';
     return [
+        ['vallee', valleeCard(tab)],
         ['lhead', head],
         ['lbody', `<div class="card lieu-board">${groups}${soon}</div>`],
     ];

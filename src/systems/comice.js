@@ -29,6 +29,7 @@ import { addPhoto } from './style.js';
 import { tip } from './tips.js';
 import { penKeyOf, pastureFree } from './pastures.js';
 import { ensureTcg } from './tcg.js';
+import { fait } from './faits.js';
 
 const isAdult = a => a && a.adult !== false;
 
@@ -294,6 +295,7 @@ export function comiceEnter(id, who) {
         cat.parade = 0;
     }
     cat.entry = who;
+    fait('comice');
     sfx('pop');
     tip('comice');
     changed('animals');
@@ -402,6 +404,7 @@ export function runComiceExpress(idx, animalUid, paradeScore = 0.5) {
     if (!ev || ev.done || !ev.type) return null;
     const a = state.animals.find(x => x.uid === animalUid && x.type === ev.type && showable(x));
     if (!a) return null;
+    fait('comice');
 
     const pNorm = Math.max(0, Math.min(1, paradeScore));
     const evalRes = animalScore(a, 0.65, ev.jury, null, pNorm);

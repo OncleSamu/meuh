@@ -18,6 +18,7 @@ import { ensureStall } from './stall.js';
 import { resetPlot, harvestPlot, plotRate } from './farm.js';
 import { barnBlocked, barnSpace } from './barn.js';
 import { mSlotsBonus } from './buildings.js';
+import { fait } from './faits.js';
 
 // ---------------- coûts en pièces et matériaux ----------------
 export const hasCost = c => Object.entries(c).every(([k, n]) => (k === 'coins' ? state.money >= n : (state.inventory[k] || 0) >= n));
@@ -338,6 +339,7 @@ export function claimDomTribute(at) {
     const pv = domTributePreview();
     state.domaine = state.domaine || {};
     state.domaine.tributeDay = state.day || 1;
+    fait('domaine');
     earn(pv.coins, at);
     state.inventory[pv.matId] = (state.inventory[pv.matId] || 0) + pv.matCount;
     if (pv.grapeTerroir && state.domWine && state.domWine.grapes) {

@@ -29,6 +29,7 @@ import { tip } from './tips.js';
 import { ensureTcg } from './tcg.js';
 import { harasOpen, horseByUid, lodged, aptOf, aptCap, rec, startPass, equipApt, equipPres } from './haras.js';
 import { showWinsTotal, showPalmTotals } from './showfx.js';
+import { fait } from './faits.js';
 
 export const showOpen = () => harasOpen();
 export function ensureShow() {
@@ -234,6 +235,7 @@ export function finishExpress(uid, idx, div, passScore, at = null) {
     if (!showOpen() || !ev || ev.done || !a || !divOpen(div)) return null;
 
     const sn = showNote(a, ev.disc, passScore);
+    fait('courses');
     const key = `ex-${s.expressKey}-${idx}`;
     const ranks = ranking(key, div, sn.note, a.name);
     const place = ranks.findIndex(x => x.me) + 1;
@@ -429,6 +431,7 @@ export function enterShow(uid, div, at) {
     else s.entries.push(ne);
     tip('show');
     sfx('pop');
+    fait('courses');
     emit('changed', 'show');
     return true;
 }

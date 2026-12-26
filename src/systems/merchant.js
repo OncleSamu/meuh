@@ -13,6 +13,7 @@ import { isInSeason } from './world.js';
 import { spend } from './player.js';
 import { stayOf } from './estate.js';
 import { ambOnce } from './lantern.js';
+import { fait } from './faits.js';
 
 export const merchantOpen = () => projectDone('fountain');
 
@@ -85,6 +86,7 @@ export function buyMerchant(k, at) {
     }
     spend(o.price);
     o.sold = true;
+    fait('zephyr');
     if (o.kind === 'rare' || o.kind === 'misc') state.inventory[o.id] += o.qty;
     else if (o.kind === 'seed') state.seeds[o.id] += o.qty;
     else state.decorInv[o.id] = (state.decorInv[o.id] || 0) + 1;

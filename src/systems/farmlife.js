@@ -15,6 +15,7 @@ import { barnBlocked } from './barn.js';
 import { butterflyGolden } from './surprises.js';
 import { hiveHoney, addHoney, honeyForecast, HONEYS } from './honey.js';
 import { ecoLvl } from '../core/state.js';
+import { fait } from './faits.js';
 
 // ---------------- le corbeau ----------------
 // Le corbeau est un imprévu (voir incidents) : ici, seulement son compte à rebours.
@@ -134,6 +135,7 @@ export function placeDeco(i, id, at) {
     if (!state.decorInv[id]) return;
     state.decorInv[id]--;
     p.deco = id;
+    fait('decos');
     p.honey = 0;
     zoneFlash(i);
     sfx('buy');

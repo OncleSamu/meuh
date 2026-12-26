@@ -85,6 +85,7 @@ import { epicerieTick, epicerieOffline } from './epicerie.js';
 import { fromagerieTick, fromagerieOffline } from './fromagerie.js';
 import { domWineTick, domWineOffline } from './domwine.js';
 import { patisserieTick, patisserieOffline } from './patisserie.js';
+import { projetTick } from './projets.js';
 
 // ---------------- chargement ----------------
 // Lit la sauvegarde (ou commence une partie neuve) et complète ce qui manque
@@ -378,6 +379,7 @@ function tickDeliveries() {
     if (balloonTick()) changed = true;
     if (incidentTick()) changed = true;
     if (merchantTick()) changed = true;
+    if (projetTick()) changed = true;
     if (stallTick()) changed = true;
     if (neighborTick()) changed = true;
     if (rareTick()) changed = true;

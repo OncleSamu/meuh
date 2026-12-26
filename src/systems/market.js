@@ -33,6 +33,7 @@ import { planReserve } from './plan.js';
 import { cargoHere } from './cargo.js';
 import { armandHere, armandSlots, armandOrder, armandDealt, armandOff, armandInfo } from './armand.js';
 import { ambShare } from './lantern.js';
+import { fait } from './faits.js';
 
 const COIN = ['ui', 'coin'];
 
@@ -213,6 +214,7 @@ export function sellItem(id, qty, at) {
     const r = sellBatch(id, qty || have, true);
     rememberSale([{ id, take: r.take, gain: r.gain, f0, droppedVars: r.droppedVars }]);
     sfx('click');
+    fait('grange');
     buzz(8);
     earn(r.gain, at);
     return r;
@@ -272,6 +274,7 @@ export function sellAll(at, filterFn) {
         return 0;
     }
     emit('marketFx');
+    fait('grange');
     buzz(20);
     earn(total, at);
     return total;
@@ -406,6 +409,7 @@ export function buy(type, id, qty = 1, at) {
     }
     spend(total);
     payMats(mc);
+    fait('magasin');
     if (type === 'feed') state.inventory.feed += qty;
     else if (type === 'compost') state.inventory.fertilizer += qty;
     else if (type === 'ration') state.inventory.ration = (state.inventory.ration || 0) + qty;

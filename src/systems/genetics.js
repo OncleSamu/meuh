@@ -51,6 +51,7 @@ import { HONEYS } from '../data/honey.js';
 import { tip } from './tips.js';
 import { domStepSum } from './estate.js';
 import { season } from './world.js';
+import { fait } from './faits.js';
 
 export const FLAVOR_IDS = PLANT_TRAITS.filter(t => t.flavor).map(t => t.id);
 export const PLANT_IDS = PLANT_TRAITS.map(t => t.id);
@@ -1387,6 +1388,7 @@ function birth(a, b, type, aim = null) {
     if (a.race && a.race === b.race) baby.race = a.race;
     placeAnimal(baby);
     state.animals.push(baby);
+    fait('selection');
     state.stats.births = (state.stats.births || 0) + 1;
     return baby;
 }

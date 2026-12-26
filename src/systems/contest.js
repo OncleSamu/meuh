@@ -22,6 +22,7 @@ import { advanceRivals, rivalBase, rivalEventText, RIVAL_CFG } from './rivals.js
 import { record } from './book.js';
 import { earn, addXp } from './player.js';
 import { oldLvl } from '../data/lv80.js';
+import { fait } from './faits.js';
 
 export const contestOpen = () => state.level >= CONTEST_LVL;
 // 1.4 : le niveau est ramené à l'échelle des 40 niveaux (sinon les rivales grandissent plus vite que vos points)
@@ -145,6 +146,7 @@ export function claimContestTier(k, at) {
     const c = state.contest;
     if (!c || c.tiers[k] || myContestScore().total < contestTiers(c)[k]) return false;
     c.tiers[k] = true;
+    fait('concours');
     const r = tierReward(c);
     sfx('level');
     buzz(20);

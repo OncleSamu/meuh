@@ -20,6 +20,7 @@ import { addQuality } from './farm.js';
 import { tip } from './tips.js';
 import { barnSpace, inBarn } from './barn.js';
 import { unitPrice, demand } from './market.js';
+import { fait } from './faits.js';
 
 export const nmarketOpen = () => state.level >= NMARKET.lvl;
 export const nHearts = k => (state.neighbors && state.neighbors[k] ? state.neighbors[k].hearts || 0 : 0);
@@ -121,6 +122,7 @@ export function buyOffer(k, n, at) {
     if (!roomFor(o.id, o.qty)) return false;
     spend(o.price);
     o.sold = true;
+    fait('place');
     state.inventory[o.id] = (state.inventory[o.id] || 0) + o.qty;
     if (o.gold) addQuality(o.id, 2, o.qty);
     loyalty(k, o.price);
@@ -178,6 +180,7 @@ export function collectAsk(n, at) {
     state.inventory[a.id] = (state.inventory[a.id] || 0) + a.qty;
     loyalty(a.k, a.price);
     m.asks.splice(n, 1);
+    fait('place');
     sfx('coin');
     buzz(12);
     float(at, [`+${a.qty}`, ['item', a.id]], '', -30);

@@ -339,7 +339,7 @@ defineSheet('mapAtlas', {
             rank = G.mapRank(),
             friends = G.mapGame().D.friends,
             sum = {};
-        for (const w in WONDERS) if (G.wonderLvl(w)) sum[WONDERS[w].bless] = G.blessing(WONDERS[w].bless);
+        for (const w in WONDERS) if (G.wonderLvl(w)) sum[WONDERS[w].bless] = G.wonderBonus(WONDERS[w].bless);
         const found = new Set(lands.map(l => l.id));
         const cards = Object.keys(WONDERS)
             .filter(w => found.has(w))

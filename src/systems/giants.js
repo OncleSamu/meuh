@@ -40,6 +40,7 @@ import { presentVillagers } from './home.js';
 import { addFriendship } from './village.js';
 import { addPhoto } from './style.js';
 import { weekKey, weekStart } from './events.js';
+import { fait } from './faits.js';
 
 const DAY = 864e5;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -157,6 +158,7 @@ export function sowGiant(sp, i, seedId = null, at) {
         bonus: seed ? seed.bonus : 0,
     };
     takeCells(F.grow);
+    fait('geant');
     sfx('plant');
     buzz(12);
     burst(at, 'dirt', 8);
@@ -261,6 +263,7 @@ export function careGiant(k, at) {
     const res = k === S.good ? 'good' : k === S.bad ? 'bad' : 'none';
     const pts = { good: 1, none: 0.5, bad: 0 }[res];
     g.good += pts;
+    fait('geant');
     g.total++;
     g.recent = [...g.recent, pts].slice(-4);
     g.tool = res === 'good' && ['paille', 'ombrelle', 'tuteur', 'epouvantail'].includes(k) ? k : null;

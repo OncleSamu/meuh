@@ -23,6 +23,7 @@ import { ptTransportOk, ptReq, ptEstimate, ptHave, pullPt } from './patisserie.j
 import { dwTransportOk, dwReq, dwEstimate, dwHave, pullDw } from './domwine.js';
 import { wagonTarget } from './orders.js';
 import { metierTransportPay } from './metier.js';
+import { fait } from './faits.js';
 
 export const holdCount = () => CARGO.holds + domStepSum('cargo', 'hold');
 export const cargoOpen = () => state.level >= CARGO.lvl;
@@ -194,6 +195,7 @@ export function loadHold(i, at, n) {
         clampQuality(h.id);
     }
     h.got += can;
+    fait('avion');
     // 1.104.5, 1.183 & 1.189 : une soute spécialisée paie selon la valeur réelle des lots chargés
     const gold = h.pk
         ? round5(val * CARGO_PK_PAY * CARGO.pay)

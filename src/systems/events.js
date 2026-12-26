@@ -13,6 +13,7 @@ import { tip } from './tips.js';
 import { clampQuality, qCount } from './farm.js';
 import { earn, addXp } from './player.js';
 import { addPhoto } from './style.js';
+import { fait } from './faits.js';
 
 export const eventActive = sid => !!(state.event && !state.event.ended && (!sid || state.event.season === sid));
 export const eventIcon = sid => EVENTS[sid].icon;
@@ -177,6 +178,7 @@ export function contributeGoal(k, at) {
         return false;
     }
     x.prog += given;
+    fait('fetes');
     sfx('load');
     buzz(12);
     burst(at, 'sparkle', 8);
