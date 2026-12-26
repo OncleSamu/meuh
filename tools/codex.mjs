@@ -1,13 +1,15 @@
 // Génère le Codex interactif autonome de Meuh : dessins, produits, génétique, ateliers de création, vignoble, MeuhCG.
 // Node.js natif (ESM + zlib), et esbuild pour embarquer les dessins du jeu (tools/codex-art.js).
 // Usage : node tools/codex.mjs [--out chemin/vers/codex.html]
-import { buildSync } from 'esbuild';
+import { build, buildSync } from 'esbuild';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import postcss from 'postcss';
 
+import '../src/systems/index.js'; // d'abord : les systèmes s'importent en rond
 import { gameCss } from './css.mjs';
+import { JOUR_TOUR, JOUR_TOUR_CODES, jourFromCode, jourSteps, jourTimed, jourGoalOf, jourTitle, JOUR_GOALS } from './codex-jour.js';
 
 import { SPR } from '../src/art/index.js';
 import { BLD } from '../src/art/kit.js';
@@ -21,7 +23,17 @@ import { HONEYS, HONEY_COL } from '../src/data/honey.js';
 import { CAVE_ITEMS, CAVE_FAMILIES } from '../src/data/cave.js';
 import { PACKS, KIND_NAMES, BOX_VALUE, itemKind } from '../src/data/paquets.js';
 import { packSprite } from '../src/art/paquets.js';
-import { MAISON, MAISON_CLIENTS, EMBLEMS, PALETTES, MAISON_ORDERS, ORDER_KIND_TXT, ORDER_WHO, PRESTIGE_BOX_LVL, PRESTIGE_COFFRETS } from '../src/data/maison.js';
+import {
+    MAISON,
+    MAISON_CLIENTS,
+    EMBLEMS,
+    PALETTES,
+    MAISON_ORDERS,
+    ORDER_KIND_TXT,
+    ORDER_WHO,
+    PRESTIGE_BOX_LVL,
+    PRESTIGE_COFFRETS,
+} from '../src/data/maison.js';
 import { QUALITY } from '../src/data/farm.js';
 import { FIRST_NAMES, ORIGINS, PROFILES } from '../src/data/camping.js';
 import { TRAITS, TRAIT_COUNT, TRAIT_NAMES, TRAIT_LABELS, SKINS, HAIRS, EYES, SHIRTS } from '../src/art/habitants.js';
@@ -117,7 +129,17 @@ import {
 } from '../src/data/fromagerie.js';
 import { TABLE_LVL, TABLE_CFG, TABLE_SLOTS, TABLE_THEMES, TABLE_WISHES, TABLE_TOQUES } from '../src/data/table.js';
 import { TCG_STATS, TCG_RARITIES, TCG_RARITY_ORDER, TCG_FAMILIES, TCG_SERIES, TCG_SET_IDS, TCG_CARDS } from '../src/data/tcg.js';
-import { TCG_CONSOLATION, TCG_STAKE_ARENA, TCG_STAKE_REPLAY, TCG_LOCATIONS, TCG_ABILITIES, TCG_MASTERY_TIERS, TCG_ARENA_REWARDS, tcgCardAbility, tcgCardClashStats } from '../src/data/tcg-clash.js';
+import {
+    TCG_CONSOLATION,
+    TCG_STAKE_ARENA,
+    TCG_STAKE_REPLAY,
+    TCG_LOCATIONS,
+    TCG_ABILITIES,
+    TCG_MASTERY_TIERS,
+    TCG_ARENA_REWARDS,
+    tcgCardAbility,
+    tcgCardClashStats,
+} from '../src/data/tcg-clash.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
@@ -239,10 +261,7 @@ const data = {
         ]),
     ),
     machines: Object.fromEntries(
-        Object.values(MACHINES).map(m => [
-            m.id,
-            { id: m.id, name: m.name, reqLvl: m.reqLvl || 1, ...(m.needProject ? { needProject: m.needProject } : {}) },
-        ]),
+        Object.values(MACHINES).map(m => [m.id, { id: m.id, name: m.name, reqLvl: m.reqLvl || 1, ...(m.needProject ? { needProject: m.needProject } : {}) }]),
     ),
     recipes: Object.fromEntries(
         Object.values(RECIPES).map(r => [
@@ -414,7 +433,10 @@ const data = {
         rarityOrder: TCG_RARITY_ORDER,
         families: TCG_FAMILIES,
         series: Object.fromEntries(
-            Object.entries(TCG_SERIES).map(([k, s]) => [k, { id: s.id, name: s.name, sub: s.sub || '', col: s.col || '#d99a1c', price: s.price || 0, lvl: s.lvl || 1 }]),
+            Object.entries(TCG_SERIES).map(([k, s]) => [
+                k,
+                { id: s.id, name: s.name, sub: s.sub || '', col: s.col || '#d99a1c', price: s.price || 0, lvl: s.lvl || 1 },
+            ]),
         ),
         setIds: TCG_SET_IDS,
         cards: TCG_CARDS.map(c => {
@@ -455,6 +477,25 @@ const data = {
     },
 };
 
+// les soixante fermes du Tour de la vallée : leur titre et leurs quatre médailles, calculés une fois pour toutes
+const clock = n => `${Math.floor(Math.round(n) / 60)} min ${String(Math.round(n) % 60).padStart(2, '0')}`;
+const stepText = (cfg, n, k) => {
+    const timed = jourTimed(cfg),
+        { unit } = JOUR_GOALS.find(g => g.id === jourGoalOf(cfg));
+    if (timed && !k) return 'Au bout';
+    return timed === 't' ? clock(n) : `${Math.floor(n).toLocaleString('fr-FR')}${unit === '%' ? ' %' : ''}`;
+};
+data.jourTour = Object.fromEntries(
+    JOUR_TOUR.map(c => [
+        c.id,
+        JOUR_TOUR_CODES[c.id].map(code => {
+            const { cfg, robot } = jourFromCode(code);
+            return { title: jourTitle(cfg), steps: jourSteps(cfg, robot).map((n, k) => stepText(cfg, n, k)) };
+        }),
+    ]),
+);
+data.people = Object.fromEntries(Object.values(VILLAGERS).map(v => [v.id, v.name]));
+
 const raw = JSON.stringify({ sprites, data });
 const gzB64 = zlib.gzipSync(raw, { level: 9 }).toString('base64');
 
@@ -471,11 +512,36 @@ const artJs = buildSync({
     globalName: 'ART',
 }).outputFiles[0].text;
 
+// la ferme d'un jour : le vrai générateur, sans la sauvegarde ni le calendrier du joueur
+const blank = {
+    name: 'page-blanche',
+    setup(b) {
+        const STUB = {
+            events: "export const weekKey = () => '';",
+            jourplay: 'const J = { hist: [], favs: [], cards: {}, gifts: 0 }; export const ensureJour = () => J;',
+        };
+        b.onResolve({ filter: /\/(events|jourplay)\.js$/ }, a =>
+            /[\\/]systems[\\/]jour/.test(a.importer) ? { path: path.basename(a.path, '.js'), namespace: 'blank' } : null,
+        );
+        b.onLoad({ filter: /.*/, namespace: 'blank' }, a => ({ contents: STUB[a.path] }));
+    },
+};
+const jourJs = (
+    await build({
+        entryPoints: [path.join(root, 'tools/codex-jour.js')],
+        bundle: true,
+        write: false,
+        minify: true,
+        format: 'iife',
+        globalName: 'FJ',
+        plugins: [blank],
+    })
+).outputFiles[0].text;
+
 // la carte MeuhCG prend les styles du jeu, clairs et sombres : seulement les règles dont toutes les classes servent ici
 const CARD_CLASS =
     /^(tcg-(card|ico|holo|glare|sparks|top|top-l|top-r|fam|cost|rar|gem|art|art-bg|art-foil|art-spr|foot-glass|name|stats|st|flavor|meta)|tc2-(fullart-bg|energy|pwr)|rar-[A-Z]|is-(fullart|break)|big|xs|gold|gl|dark)$/;
-const cardSelector = sel =>
-    /\.t(cg|c2)-/.test(sel) && [...sel.replace(/:not\([^)]*\)/g, '').matchAll(/\.([\w-]+)/g)].every(m => CARD_CLASS.test(m[1]));
+const cardSelector = sel => /\.t(cg|c2)-/.test(sel) && [...sel.replace(/:not\([^)]*\)/g, '').matchAll(/\.([\w-]+)/g)].every(m => CARD_CLASS.test(m[1]));
 const cardRules = [];
 postcss.parse(gameCss(root)).walkRules(rule => {
     if (rule.parent.type !== 'root') return;
@@ -486,8 +552,10 @@ if (cardRules.length < 40) throw new Error('Styles des cartes MeuhCG introuvable
 
 const html = tpl
     .replace('__ART_JS__', () => artJs)
+    .replace('__FJ_JS__', () => jourJs)
     .replace('__CARD_CSS__', () => cardRules.join('\n'))
-    .replaceAll('__VERSION__', () => version).replace('__DATA_GZ__', () => gzB64);
+    .replaceAll('__VERSION__', () => version)
+    .replace('__DATA_GZ__', () => gzB64);
 
 const outIdx = process.argv.indexOf('--out');
 const publish = process.argv.includes('--publish');

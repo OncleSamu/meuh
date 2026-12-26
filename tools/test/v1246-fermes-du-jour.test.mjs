@@ -205,11 +205,12 @@ test('soixante jours de fermes du jour, toutes jouables', () => {
 
 test('le cadeau vient une seule fois, avec la première médaille', () => {
     fresh();
+    G.ensureJour().rank = 99; // les rangs ont leurs propres cadeaux
     const rare = () => RARE.reduce((a, id) => a + (state.inventory[id] || 0), 0),
         decos = () => Object.values(state.decorInv).reduce((a, b) => a + b, 0);
     const end = (kind, medal) => {
         const x = G.jourToday(kind),
-            p = G.jourStart({ ...x, day: x.day, cfg: { ...x.cfg, goal: 'most', prod: 'wheat', list: ['wheat'], rules: [] }, robot: 100 });
+            p = G.jourStart({ ...x, day: x.day, cfg: { ...x.cfg, goal: 'most', prod: 'wheat', list: ['wheat'], rules: [], asks: [] }, robot: 100 });
         p.R.made = { wheat: [0, 40, 70, 100][medal] };
         p.R.t = p.R.dur - 1;
         T += 1000;
@@ -226,8 +227,13 @@ test('le cadeau vient une seule fois, avec la première médaille', () => {
         assert.equal(rare(), n + t.gift);
         assert.equal(decos(), d + (t.deco ? 1 : 0));
         assert.ok(p.gift.every(g => g.n > 0 && g.name));
-        assert.equal(end(t.id, 3).gift, undefined, 'pas deux fois');
+        assert.equal(end(t.id, 1).gift, undefined, 'pas deux fois');
         assert.equal(rare(), n + t.gift);
+        // l'or donne la différence, une seule fois lui aussi
+        end(t.id, 3);
+        assert.equal(rare(), n + G.jourGiftSize(t, 3));
+        assert.equal(end(t.id, 3).gift, undefined);
+        assert.equal(rare(), n + G.jourGiftSize(t, 3));
         assert.equal(G.jourDayMedal(G.jourTodayKey(t.id)), 3);
     }
     assert.equal(state.jour.gifts, 4);

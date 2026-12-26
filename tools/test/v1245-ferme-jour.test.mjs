@@ -38,6 +38,7 @@ const farm = (over = {}, rnd = 5) => {
         crops: ['wheat', 'corn', 'onion'],
         trees: [],
         need,
+        asks: [],
         ...over,
     };
 };
@@ -53,6 +54,7 @@ const play = over => {
 const calm = (dur, level, n) => {
     for (;;) {
         const x = G.jourRandom(dur, level, seeded(n++));
+        x.cfg.asks = [];
         if (x.cfg.start !== 'choice') return x;
     }
 };
@@ -64,7 +66,7 @@ test('la version des codes suit la liste des produits', () => {
     // si ce nombre change, un ancien code donnerait une autre ferme : augmenter JOUR.version, puis ce test
     let h = 5381;
     for (const ch of JSON.stringify([J.JOUR_PRODUCTS, J.JOUR_SOURCE])) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
-    assert.equal(`${J.JOUR.version}:${h}`, '2:413930791');
+    assert.equal(`${J.JOUR.version}:${h}`, '3:413930791');
     assert.ok(J.JOUR_PRODUCTS.length <= 512);
     for (const [l, n] of [
         [J.JOUR_DURATIONS, 16],
@@ -322,7 +324,8 @@ test('les médailles suivent le score du robot, et le temps à la course', () =>
     run(C, 14);
     G.jourHarvestAll(C);
     assert.ok(C.done, 'la course s’arrête dès que le compte y est');
-    assert.equal(G.jourMedal(C, 20), 3);
+    assert.equal(G.jourMedal(C, 20), 4, 'le platine, un cinquième plus vite que le robot');
+    assert.equal(G.jourMedal(C, 15), 3);
     assert.equal(G.jourMedal(C, 11), 2);
     assert.equal(G.jourMedal(C, 5), 1);
 });
@@ -392,7 +395,7 @@ test('le carnet garde la meilleure partie de chaque ferme', () => {
     const x = G.jourRandom('m5', 1, seeded(12));
     const end = made => {
         G.jourForget();
-        const p = G.jourStart({ ...x, cfg: { ...x.cfg, goal: 'most', prod: 'wheat', list: ['wheat'], rules: [] } });
+        const p = G.jourStart({ ...x, cfg: { ...x.cfg, goal: 'most', prod: 'wheat', list: ['wheat'], rules: [], asks: [] } });
         p.R.made = { wheat: made };
         p.R.t = p.R.dur - 1;
         T += 1000;

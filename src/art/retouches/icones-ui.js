@@ -86,6 +86,7 @@ Object.assign(ui, {
     medalG: medal('#f6c838', '#cc8e12', '#fff4a4', '#d83434'),
     medalS: medal('#dce4ec', '#9ea8b4', '#ffffff', '#3874c2'),
     medalB: medal('#d88c4a', '#a45e24', '#f6c492', '#469644'),
+    medalP: medal('#9fe0de', '#3f8f9c', '#f4ffff', '#7a4fa0'),
 
     // =============== NAVIGATION & BÂTIMENTS MINIATURES ===============
     shop: () =>

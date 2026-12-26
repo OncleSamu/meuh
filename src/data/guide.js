@@ -2,7 +2,9 @@
 // Une page : { id, cat, name, icon, lvl, go, intro, secs: [{ h, t | b }], tips, see }
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
-import { JOUR } from './jour.js';
+import { JOUR, JOUR_GOALS, JOUR_RULES } from './jour.js';
+import { JOUR_FEATS, JOUR_MEETS, JOUR_PERKS, JOUR_RANKS, JOUR_RUN } from './jour3.js';
+import { JOUR_TOUR_GIFT } from './jourtour.js';
 import { PEN_BEASTS } from './enclos.js';
 import { PUZZLES } from './puzzles.js';
 import { BLENDS } from './branches.js';
@@ -723,7 +725,9 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'La bête qui vous accompagne',
-                b: Object.values(TALENTS).map(t => `${t.name} (${t.by.map(a => (a === 'dog' ? 'chien' : ANIMALS[a].name.toLowerCase())).join(', ')}) : ${t.text}.`),
+                b: Object.values(TALENTS).map(
+                    t => `${t.name} (${t.by.map(a => (a === 'dog' ? 'chien' : ANIMALS[a].name.toLowerCase())).join(', ')}) : ${t.text}.`,
+                ),
             },
             {
                 h: 'Les trois étoiles',
@@ -754,7 +758,10 @@ export const GUIDE_PAGES = [
                 b: RANKS.slice(1).map(r => `${r.name} (${r.at} points) : ${r.gift[0].toLowerCase()}${r.gift.slice(1)}.`),
             },
         ],
-        tips: ['Une étoile ou une nouvelle bête apprivoisée vaut un point de rang.', 'Vos terres, vos bienfaits, vos bêtes et votre rang survivent au prestige.'],
+        tips: [
+            'Une étoile ou une nouvelle bête apprivoisée vaut un point de rang.',
+            'Vos terres, vos bienfaits, vos bêtes et votre rang survivent au prestige.',
+        ],
         see: ['island', 'workshop'],
     },
     {
@@ -2792,14 +2799,14 @@ export const GUIDE_PAGES = [
         cat: 'grow',
         name: 'La ferme d’un jour',
         icon: ['ui', 'jour'],
-        lvl: 20,
+        lvl: JOUR.lvl,
         go: 'sheet:jour',
         intro: 'Une petite partie à part, avec un but, un temps et des règles tirées au sort. Votre vraie ferme n’y risque rien.',
         facts: [
             { icon: ['ui', 'clock'], v: '5 min à 7 jours', l: 'dix durées' },
-            { icon: ['ui', 'jBingo'], v: '24 buts', l: 'du panier à l’arc-en-ciel' },
-            { icon: ['ui', 'jSansMachine'], v: '48 contraintes', l: 'de 1 à 3 à la fois' },
-            { icon: ['ui', 'medalG'], v: '3 médailles', l: 'bronze, argent, or' },
+            { icon: ['ui', 'jBingo'], v: `${JOUR_GOALS.length} buts`, l: 'du panier à l’arc-en-ciel' },
+            { icon: ['ui', 'jSansMachine'], v: `${JOUR_RULES.length} contraintes`, l: 'de 1 à 3 à la fois' },
+            { icon: ['ui', 'medalP'], v: '4 médailles', l: 'bronze, argent, or, platine' },
         ],
         secs: [
             {
@@ -2814,13 +2821,49 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Ce qui se choisit en route',
+                b: [
+                    `Au début, puis à chaque quart, trois avantages sont proposés et vous en prenez un. Il y en a ${JOUR_PERKS.length}, dans cinq familles : trois de la même famille en donnent un de plus.`,
+                    'Un cadre en pointillé est un marché : il donne beaucoup, et coûte quelque chose. « En voir trois autres » ne sert qu’une fois par ferme.',
+                    `${JOUR_MEETS.length} rencontres : un villageois passe avec une proposition, et vous choisissez entre deux réponses.`,
+                    'L’établi, dans l’onglet Atelier, change vos pièces en améliorations jusqu’à la fin de la partie. Des pièces qui dorment ne font pas de médaille.',
+                    'Jusqu’à 2 heures, le temps attend votre réponse. Au-delà, elle attend votre visite.',
+                ],
+            },
+            {
+                h: 'Le rival, les étoiles et les rangs',
+                b: [
+                    'Un villageois joue la même ferme que vous. Son score avance sur la jauge : le dépasser à la fin, c’est l’or.',
+                    'Chaque ferme a jusqu’à trois défis. Un défi réussi donne une étoile.',
+                    `Médailles et étoiles donnent des points. Il y a ${JOUR_RANKS.length} rangs et ${JOUR_FEATS.length} exploits, à lire dans le carnet, et chaque nouveau rang offre des matériaux rares.`,
+                    'Le bilan montre votre partie à côté de celle du rival, et ce qui vous a coûté le plus de temps.',
+                ],
+            },
+            {
+                h: 'Le Tour de la vallée',
+                b: [
+                    'Onglet Aventures : dix lieux et soixante fermes choisies, chacune avec le conseil de celui qui vous reçoit.',
+                    'Une médaille ouvre l’étape suivante, quatre dans un lieu ouvrent le suivant.',
+                    `Les six d’un lieu donnent ${JOUR_TOUR_GIFT.rare} matériaux rares et une décoration.`,
+                ],
+            },
+            {
+                h: 'Sept fermes d’affilée',
+                b: [
+                    'Sept fermes de 5 ou 10 minutes, de plus en plus dures, avec trois cœurs. Avant chacune, choisissez entre deux chemins.',
+                    'Le bronze suffit aux trois premières, puis il faut l’argent, et l’or à la dernière. En manquer une, ou l’abandonner, coûte un cœur.',
+                    'Après chaque ferme réussie, vous gardez un avantage pour toutes les suivantes, ou vous reprenez un cœur perdu.',
+                    `La première série complète de la semaine donne ${JOUR_RUN.gift} matériaux rares et une décoration.`,
+                ],
+            },
+            {
                 h: 'Les fermes du jour',
                 b: [
                     'Onglet Aujourd’hui : une courte, une moyenne et une longue chaque jour, une grande chaque semaine. Elles sont les mêmes pour tout le monde.',
                     `La première médaille de chacune offre des matériaux rares à votre vraie ferme : ${JOUR.today
                         .map(t => t.gift)
                         .join(', ')
-                        .replace(/, (?=\d+$)/, ' ou ')}, plus une décoration pour la grande.`,
+                        .replace(/, (?=\d+$)/, ' ou ')}, plus une décoration pour la grande. L’argent, l’or et le platine ajoutent chacun la moitié du cadeau.`,
                     'On peut recommencer autant qu’on veut. Une ferme commencée se finit même si le jour a changé.',
                 ],
             },
@@ -2828,9 +2871,11 @@ export const GUIDE_PAGES = [
                 h: 'Des buts à part',
                 b: [
                     'Le menu, peu de gestes et rien de trop : la partie s’arrête dès que le compte y est, et le plus petit résultat gagne.',
-                    'Le compte juste : tomber pile sur la somme arrête la partie et donne l’or. À 80 % c’est le bronze, à 95 % l’argent.',
+                    'Le compte juste : tomber pile sur la somme arrête la partie et donne l’or, ou le platine avant les deux tiers du temps. À 80 % c’est le bronze, à 95 % l’argent.',
                     'Clients contents : chacun arrive avec cinq cœurs et en perd en attendant. Servez vite.',
                     'L’objectif secret : trois buts sont possibles, le bon se montre à mi-temps.',
+                    'La grange garnie et cinq tas égaux : ce qui reste en grange à la fin fait le score, il ne faut donc pas tout vendre.',
+                    'Quart après quart : le premier quart ne compte pas, puis c’est le plus faible des trois autres qui fait le score.',
                     'Le grand choix : prenez trois lots parmi six. Le temps ne part qu’au troisième.',
                 ],
             },
@@ -2846,16 +2891,16 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le coup de pouce et l’événement',
                 b: [
-                    'Trente coups de pouce existent, un seul par ferme. Il ne sert qu’une fois : gardez-le pour le bon moment.',
-                    'Un événement sur trente arrive en cours de route, et plusieurs à partir de 4 heures. Leur heure dépend du code : la même pour tous ceux qui jouent cette ferme.',
+                    'Trente-deux coups de pouce existent, un seul par ferme. Il ne sert qu’une fois : gardez-le pour le bon moment.',
+                    'Un événement sur quarante-cinq arrive en cours de route, et plusieurs à partir de 4 heures. Leur heure dépend du code : la même pour tous ceux qui jouent cette ferme.',
                 ],
             },
             {
                 h: 'Les médailles et les codes',
                 b: [
-                    'Le jeu joue lui-même chaque ferme avant vous : 40 % de son score donne le bronze, 70 % l’argent, 100 % l’or.',
+                    'Le jeu joue lui-même chaque ferme avant vous : 40 % de son score donne le bronze, 70 % l’argent, 100 % l’or, et un quart de mieux le platine.',
                     'À la course, finir donne le bronze, et le temps décide du reste.',
-                    'Le code décrit toute la ferme. Collez celui d’un ami dans l’onglet Code pour jouer la même que lui.',
+                    'Le code décrit toute la ferme. Collez celui d’un ami dans l’onglet Nouvelle pour jouer la même que lui.',
                     'Compétences, rubans et améliorations n’y comptent pas : tout le monde joue à armes égales. On peut y cuisiner des recettes pas encore ouvertes.',
                 ],
             },

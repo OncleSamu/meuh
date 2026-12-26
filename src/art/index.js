@@ -108,6 +108,7 @@ ui.bougie = bougieIcon;
 ui.senteurs = () => senteursIcon(perfumeUiIcon());
 import './jour.js';
 import './jour2.js';
+import './jour3.js';
 import { giantIcons } from './geants.js';
 Object.assign(ui, giantIcons);
 import { confUiIcon } from './confiserie.js';

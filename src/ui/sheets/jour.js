@@ -29,6 +29,23 @@ import { closeSheet, defineSheet, render as renderSheets, sheetOpts, topSheet } 
 import { confirmTap } from '../confirm.js';
 import { defineLive, defineLiveText, live, save, ui } from '../app.js';
 import { innerTabs } from '../innertabs.js';
+import {
+    MEDAL,
+    MEDAL_NAMES,
+    adventureTab,
+    askBanner,
+    askNow,
+    benchHint,
+    benchHtml,
+    perkChips,
+    rankCard,
+    reportFoot,
+    reportHtml,
+    rivalHtml,
+    setupJourPlus,
+    starsHtml,
+    starsList,
+} from './jourplus.js';
 import { matchQ, page, queryOf, searchBox } from '../pager.js';
 import { longPress } from '../longpress.js';
 
@@ -36,9 +53,7 @@ const low = t => t.charAt(0).toLowerCase() + t.slice(1);
 const find = (list, id) => list.find(x => x.id === id);
 const R = () => G.jourPlay() && G.jourPlay().R;
 const dur = cfg => find(JOUR_DURATIONS, cfg.dur);
-const MEDAL = ['medalOff', 'medalB', 'medalS', 'medalG'];
-const MEDAL_NAMES = ['Pas de médaille', 'Médaille de bronze', 'Médaille d’argent', 'Médaille d’or'];
-const goalIcon = cfg => (['most', 'race'].includes(cfg.goal) ? ['item', cfg.prod] : find(JOUR_GOALS, cfg.goal).icon);
+const goalIcon = cfg => (['most', 'race', 'wave', 'steady'].includes(cfg.goal) ? ['item', cfg.prod] : find(JOUR_GOALS, cfg.goal).icon);
 const seasonOf = id => find(SEASONS, id);
 // le score, en mots : « 12 », « 3 paniers », « 4 min 10 » à la course
 function scoreText(cfg, n) {
@@ -63,7 +78,8 @@ const medalLine = ({ cfg, robot }, told = false) => {
         : cfg.goal === 'secret' && !told
           ? JOUR.medals.map(m => `${pct(m)} du jeu`)
           : all.map(n => scoreText(cfg, n));
-    return `<div class="jr-medals">${steps.map((t, k) => `<span>${ico(['ui', MEDAL[k + 1]])}<b>${t}</b></span>`).join('')}</div>`;
+    if (cfg.v3 && cfg.goal === 'exact') steps.push('Avant les deux tiers du temps');
+    return `<div class="jr-medals${steps.length > 3 ? ' four' : ''}">${steps.map((t, k) => `<span>${ico(['ui', MEDAL[k + 1]])}<b>${t}</b></span>`).join('')}</div>`;
 };
 const para = (icon, name, sub, kind = '') => `<div class="jr-para">${ico(icon)}<span><small>${kind}</small><b>${name}</b><em>${sub}</em></span></div>`;
 // ce qu'il faut pour le but, quand il se cuisine
@@ -83,7 +99,8 @@ const heart = o => {
     const on = G.jourIsFav(o.code);
     return `<button class="jr-heart" data-act="jourFav" data-code="${o.code}" data-title="${esc(o.title || G.jourTitle(o.cfg))}" data-dur="${o.dur || o.cfg.dur}" aria-pressed="${on}" aria-label="${on ? 'Ne plus garder cette ferme' : 'Garder cette ferme'}">${ico(['ui', on ? 'heart' : 'heartOff'])}</button>`;
 };
-function farmCard(o) {
+// brief : la carte d'un chemin à choisir, sans le détail de chaque réglage
+function farmCard(o, brief = false) {
     const c = o.cfg,
         T = find(JOUR_TERRAINS, c.terrain),
         S = find(JOUR_STARTS, c.start),
@@ -91,22 +108,29 @@ function farmCard(o) {
         B = find(JOUR_BOOSTS, c.boost),
         Z = seasonOf(c.season);
     const bulk = c.start === 'full' ? ` Ici : ${G.jourPlural(c.bulk)}.` : '';
+    const paras = brief
+        ? `<div class="jr-list">${chip(T.name, T.icon)}${chip(S.name, S.icon)}${chip(`${Z.name}, ${W.name.toLowerCase()}`, ['ui', Z.icon])}${chip(B.name, B.icon)}</div>`
+        : '';
     return `<div class="card jr-farm"><div class="jr-farm-top"><span class="jr-big">${ico(goalIcon(c), 'ico big')}</span><div class="card-main"><div class="card-title">${G.jourTitle(c)}</div><div class="card-sub">${G.jourGoalText(c)}</div></div></div>
         ${needHtml(c)}${['bingo', 'menu'].includes(c.goal) ? `<div class="jr-bingo small">${c.list.map(id => `<span title="${ITEMS[id].name}">${ico(['item', id])}</span>`).join('')}</div>` : ''}
         ${medalLine(o)}
-        <div class="jr-paras">${para(T.icon, T.name, T.desc, 'Terrain')}${para(S.icon, S.name, S.desc + bulk, 'Départ')}${para(
-            ['ui', Z.icon],
-            `${Z.name}, ${W.name.toLowerCase()}`,
-            W.desc,
-            'Ciel',
-        )}${para(B.icon, B.name, B.desc, 'Coup de pouce')}</div>
+        ${brief ? paras : starsList(c)}${
+            brief
+                ? ''
+                : `<div class="jr-paras">${para(T.icon, T.name, T.desc, 'Terrain')}${para(S.icon, S.name, S.desc + bulk, 'Départ')}${para(
+                      ['ui', Z.icon],
+                      `${Z.name}, ${W.name.toLowerCase()}`,
+                      W.desc,
+                      'Ciel',
+                  )}${para(B.icon, B.name, B.desc, 'Coup de pouce')}</div>`
+        }
         <div class="jr-rules">${c.rules
             .map(id => find(JOUR_RULES, id))
             .map(r => para(r.icon, r.name, r.desc, 'Contrainte'))
             .join(
                 '',
             )}${c.daily ? para(['ui', 'calendar'], 'Et une de plus chaque jour', c.daily.map((id, k) => (k ? low(find(JOUR_RULES, id).name) : find(JOUR_RULES, id).name)).join(', puis ') + '.', 'Contrainte') : ''}</div>
-        <div class="jr-code-line"><span><b>${G.jourName(o.code)}</b><small>Code ${codeText(o.code)}</small></span>${heart(o)}</div></div>`;
+        ${brief ? '' : `<div class="jr-code-line"><span><b>${G.jourName(o.code)}</b><small>Code ${codeText(o.code)}</small></span>${heart(o)}</div>`}</div>`;
 }
 // ce que la première médaille d'une ferme du jour rapporte
 const giftText = t => `${t.gift} matériaux rares${t.deco ? ' et une décoration' : ''}`;
@@ -161,7 +185,7 @@ function todayTab() {
         ['week', `${section('Jusqu’à dimanche')}${list[3][1]}`],
         [
             'help',
-            '<p class="card-sub center">Les mêmes pour tout le monde. Le cadeau et les cartes viennent avec la première médaille, et on peut recommencer autant qu’on veut.</p>',
+            '<p class="card-sub center">Les mêmes pour tout le monde. Le cadeau et les cartes viennent avec la première médaille, les plus belles en donnent davantage. On peut recommencer autant qu’on veut.</p>',
         ],
     ];
 }
@@ -175,7 +199,7 @@ defineSheet('jourFarm', {
         return [
             [
                 'gift',
-                `<div class="jr-gift">${ico(medal ? ['ui', MEDAL[medal]] : ['ui', 'yield'], 'ico big')}<span><b>${dur(x.cfg).name}, ${levelOf(x.cfg).toLowerCase()}</b><small>${medal ? `${MEDAL_NAMES[medal]} déjà gagnée, le cadeau est donné` : `À la première médaille : ${giftText(t)}`}</small></span></div>`,
+                `<div class="jr-gift">${ico(medal ? ['ui', MEDAL[medal]] : ['ui', 'yield'], 'ico big')}<span><b>${dur(x.cfg).name}, ${levelOf(x.cfg).toLowerCase()}</b><small>${medal ? `${MEDAL_NAMES[medal]} ${medal < 4 ? 'gagnée, chaque médaille au-dessus donne le reste' : 'gagnée, tout le cadeau est donné'}` : `À la première médaille : ${giftText(t)}. Plus la médaille est belle, plus il y en a.`}</small></span></div>`,
             ],
             ['farm', farmCard(x)],
         ];
@@ -206,6 +230,16 @@ function drawTab() {
             ),
         ],
         ['comp', compDoor()],
+        [
+            'code',
+            card({
+                icon: ['ui', 'share'],
+                title: 'Le code d’un ami',
+                sub: 'Seize signes, et vous jouez exactement la même ferme.',
+                side: btn('Entrer', { act: 'open', data: { sheet: 'jourCodeIn' }, size: 'sm' }),
+                cls: 'jr-hist',
+            }),
+        ],
         ['farm', offer ? farmCard(offer) : empty('Aucune ferme ne convient : essayez une autre durée.')],
     ];
 }
@@ -227,19 +261,27 @@ const foundFarm = () => {
     const o = pick();
     return o.found && G.jourClean(o.found.code) === G.jourClean(o.code) ? o.found : null;
 };
-function codeTab() {
-    const o = pick();
-    const got = foundFarm();
-    return [
-        [
-            'code',
-            `<div class="card jr-enter"><div class="card-title">Le code d’un ami</div><div class="card-sub">Le même code donne toujours la même ferme : même terrain, mêmes contraintes, même événement au même moment.</div>
+defineSheet('jourCodeIn', {
+    title: 'Le code d’un ami',
+    cls: 'sheet-jour',
+    render() {
+        const o = pick(),
+            got = foundFarm();
+        return [
+            [
+                'code',
+                `<div class="card jr-enter"><div class="card-sub">Le même code donne toujours la même ferme : même terrain, mêmes contraintes, mêmes rencontres au même moment.</div>
             <input class="text-input jr-input" data-input="jourCode" value="${esc(o.code || '')}" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code de la ferme">
             ${btn('Lire ce code', { act: 'jourRead', kind: 'green', wide: true })}${o.why ? `<p class="state-line">${o.why}</p>` : ''}</div>`,
-        ],
-        ['farm', got ? farmCard(got) : ''],
-    ];
-}
+            ],
+            ['farm', got ? farmCard(got) : ''],
+        ];
+    },
+    foot() {
+        const got = foundFarm();
+        return got ? startFoot(got, { act: 'jourStart', data: { from: 'code' } }) : '';
+    },
+});
 function bookTab() {
     const J = G.ensureJour();
     const cards = [
@@ -268,12 +310,19 @@ function bookTab() {
                   .join('')}`
             : '',
     ];
-    if (!J.n) return [['none', empty('Aucune partie finie pour l’instant. Vos médailles et vos meilleurs scores s’écriront ici.')], cards, favs];
+    if (!J.n)
+        return [
+            ['none', empty('Aucune partie finie pour l’instant. Vos médailles et vos meilleurs scores s’écriront ici.')],
+            ['rank', rankCard()],
+            cards,
+            favs,
+        ];
     return [
         [
             'medals',
-            `<div class="jr-medals big">${[3, 2, 1].map(k => `<span>${ico(['ui', MEDAL[k]])}<b>${J.medals[k - 1]}</b></span>`).join('')}</div><p class="card-sub center">${J.n} partie${s(J.n)} finie${s(J.n)}${J.gifts ? `, ${J.gifts} cadeau${J.gifts > 1 ? 'x' : ''} reçu${s(J.gifts)}` : ''}</p>`,
+            `<div class="jr-medals big four">${[4, 3, 2, 1].map(k => `<span>${ico(['ui', MEDAL[k]])}<b>${J.medals[k - 1]}</b></span>`).join('')}</div><p class="card-sub center">${J.n} partie${s(J.n)} finie${s(J.n)}${J.gifts ? `, ${J.gifts} cadeau${J.gifts > 1 ? 'x' : ''} reçu${s(J.gifts)}` : ''}</p>`,
         ],
+        ['rank', rankCard()],
         cards,
         favs,
         [
@@ -422,6 +471,20 @@ function goalHtml(r) {
     if (c.goal === 'rainbow') return list(L.map((id, k) => chip(`${G.jourColor(r, k)} <small>${COLORS[k]}</small>`, ['item', id])).join(''));
     if (c.goal === 'menu')
         return `<div class="jr-bingo six">${L.map(id => `<span class="${made(id) ? 'on' : ''}" title="${ITEMS[id].name}">${ico(['item', id])}</span>`).join('')}</div>`;
+    if (['wave', 'steady'].includes(c.goal)) {
+        const q = G.quarter(r);
+        return `<div class="jr-quarters">${r.qs.map((n, k) => `<span class="${k === q ? 'now' : k > q ? 'off' : ''}"><small>${c.goal === 'steady' && !k ? 'Pour rien' : `${k + 1}${k ? 'e' : 'er'} quart`}</small><b>${fmt(n)}</b></span>`).join('')}</div>`;
+    }
+    if (c.goal === 'piles')
+        return list(
+            Object.keys(r.stock)
+                .filter(id => id !== 'fertilizer' && r.stock[id] > 0)
+                .sort((a, b) => r.stock[b] - r.stock[a])
+                .slice(0, 6)
+                .map(id => chip(fmt(r.stock[id]), ['item', id]))
+                .join(''),
+        );
+    if (c.goal === 'thrift') return list(chip(r.low == null ? 'Compte à partir de la mi-temps' : 'Ne descendez pas plus bas', ['ui', 'jBas']));
     if (c.goal === 'taps') return list(chip(`${r.gest} geste${s(r.gest)}`, ['ui', 'hand']));
     if (c.goal === 'frugal') return list(chip(`${r.used} graine${s(r.used)} semée${s(r.used)}`, ['ui', 'jDose']));
     if (c.goal === 'secret' && !G.jourKnown(r))
@@ -460,14 +523,15 @@ function headHtml(p) {
     const known = G.jourKnown(r),
         timed = !!G.jourTimed(c),
         steps = timed ? [] : G.jourSteps(c, p.robot);
-    const next = timed ? (c.goal === 'menu' ? c.list.length : c.n) : steps.find(x => x > n) || steps[2];
-    const k = timed ? 3 : Math.min(3, steps.filter(x => n >= x).length + 1);
+    const next = timed ? (c.goal === 'menu' ? c.list.length : c.n) : steps.find(x => x > n) || steps[steps.length - 1];
+    const k = timed ? 3 : Math.min(steps.length, steps.filter(x => n >= x).length + 1);
+    const his = timed ? { mark: '', line: '' } : rivalHtml(p, next);
     const text = x => (c.goal === 'exact' ? pct(x / 100) : fmt(x));
     const score = known
-        ? `${text(n)}${timed || n < steps[2] ? ` <small>sur ${text(next)}</small>` : ''}${ico(['ui', MEDAL[k]])}`
+        ? `${text(n)}${timed || n < steps[steps.length - 1] ? ` <small>sur ${text(next)}</small>` : ''}${ico(['ui', MEDAL[k]])}`
         : '<small>Il se montre à mi-temps</small>';
     const title = c.goal === 'secret' && known ? secretTitle(c) : G.jourTitle(c);
-    return `<div class="jr-head"><div class="jr-goal">${c.goal === 'bingo' ? bingoHtml(r) : ico(goalIcon(c), 'ico big')}<div><b>${title}</b><span class="jr-score">${score}</span></div><span class="jr-time" data-live-t="jourLeft">${formatDuration(G.jourLeftNow())}</span></div>${bar(known && next ? n / next : 0, 'gold')}${goalHtml(r)}${ordersHtml(r)}</div>`;
+    return `<div class="jr-head"><div class="jr-goal">${c.goal === 'bingo' ? bingoHtml(r) : ico(goalIcon(c), 'ico big')}<div><b>${title}</b><span class="jr-score">${score}</span></div>${G.jourHas(r, 'blind') ? `<span class="jr-time">${ico(['ui', 'jSansMontre'])}</span>` : '<span class="jr-time" data-live-t="jourLeft">' + formatDuration(G.jourLeftNow()) + '</span>'}</div><div class="jr-gauge">${bar(known && next ? n / next : 0, 'gold')}${his.mark}</div>${his.line}${goalHtml(r)}${ordersHtml(r)}</div>`;
 }
 const secretTitle = c => `Le secret : ${low(G.jourTitle({ ...c, goal: G.jourGoalOf(c) }))}`;
 // ce qu'une contrainte dit de plus en cours de partie
@@ -486,6 +550,8 @@ function ruleText(r, x) {
             return `${r.recs.length} recette${s(r.recs.length)} sur 3`;
         case 'kinds':
             return `${kinds} sorte${s(kinds)} sur 5`;
+        case 'cap':
+            return r.money >= 600 ? 'La caisse est pleine' : `${fmt(600 - r.money)} avant le bord`;
     }
     return x.name;
 }
@@ -504,7 +570,7 @@ function newsHtml(r) {
         fresh = e && (on || r.t - r.ev.at < Math.max(15, r.dur / 30));
     const B = find(JOUR_BOOSTS, r.cfg.boost),
         soon = G.jourNext(r);
-    return `<div class="jr-tools">${
+    return `<div class="jr-tools">${starsHtml(r)}${r.perks.length ? `<div class="jr-perkline"><small>Vos avantages</small>${perkChips(r.perks)}</div>` : ''}${
         r.boost
             ? ''
             : `<button class="jr-boost" data-act="jourBoost" aria-label="${B.name}">${ico(B.icon)}<span><b>${B.name}</b><small>${B.desc}</small></span><em>Utiliser</em></button>`
@@ -542,7 +608,7 @@ function plotHtml(r, p, i) {
               : p.rest
                 ? 'La terre se repose'
                 : 'Semer';
-    const cls = p.wild || !open ? 'grass' : `plowed${p.wet || gh ? ' watered' : ''}${gh ? ' gh' : ''}`;
+    const cls = p.wild || !open ? 'grass' : `plowed${p.wet || G.jourMoist(r) ? ' watered' : ''}${gh ? ' gh' : ''}`;
     const inner = p.wild
         ? `<div class="jr-wild">${artImg('ui', i % 2 ? 'stump' : 'rock')}</div>`
         : p.id && fog && !p.ready
@@ -594,7 +660,7 @@ function fieldTab(r) {
             'acts',
             noAll(r)
                 ? ''
-                : `<div class="row-btns jr-acts">${r.plots.length ? btn('Semer' + cnt(free), { act: 'jourSowAll', size: 'sm', disabled: !free || !r.sel || r.sel === 'fert' }) + (G.jourTerrain(r).gh ? '' : btn('Arroser' + cnt(dry), { act: 'jourWaterAll', kind: 'blue', size: 'sm', disabled: !dry })) : ''}${btn('Récolter' + cnt(ripe), { act: 'jourHarvestAll', kind: 'green', size: 'sm', disabled: !ripe })}</div>`,
+                : `<div class="row-btns jr-acts">${r.plots.length ? btn('Semer' + cnt(free), { act: 'jourSowAll', size: 'sm', disabled: !free || !r.sel || r.sel === 'fert' }) + (G.jourMoist(r) ? '' : btn('Arroser' + cnt(dry), { act: 'jourWaterAll', kind: 'blue', size: 'sm', disabled: !dry })) : ''}${btn('Récolter' + cnt(ripe), { act: 'jourHarvestAll', kind: 'green', size: 'sm', disabled: !ripe })}</div>`,
         ],
         [
             'plots',
@@ -627,12 +693,13 @@ function penTab(r) {
         ['pen', r.beasts.length ? `<div class="jr-pen">${r.beasts.map(tile).join('')}</div>` : empty('Aucune bête au pré. Le marché en vend.')],
         [
             'sub',
-            `<p class="card-sub center">${r.beasts.length} bête${s(r.beasts.length)} sur ${G.jourPen(r)}. ${G.jourHas(r, 'noBuy') ? 'Les rations sont offertes.' : r.hay > 0 ? `Encore ${r.hay} ration${s(r.hay)} offerte${s(r.hay)}.` : `Une ration coûte ${JOUR.feed} pièces, payées en nourrissant.`}</p>`,
+            `<p class="card-sub center">${r.beasts.length} bête${s(r.beasts.length)} sur ${G.jourPen(r)}. ${G.jourHas(r, 'noBuy') ? 'Les rations sont offertes.' : r.hay > 0 ? `Encore ${r.hay} ration${s(r.hay)} offerte${s(r.hay)}.` : G.jourFx(r, 'ration') > 0 ? 'Les rations sont offertes.' : `Une ration coûte ${G.jourFeedPrice(r)} pièces, payées en nourrissant.`}</p>`,
         ],
     ];
 }
 function shopTab(r) {
-    if (G.jourHas(r, 'noMach')) return [['none', empty('L’atelier est fermé dans cette ferme.')]];
+    const bench = ['bench', `<div class="jr-bench">${benchHtml(r)}</div>`];
+    if (G.jourHas(r, 'noMach')) return [['none', empty('Pas de machines dans cette ferme.')], bench];
     const out = r.machs.filter(m => Object.keys(m.out).length).length;
     const tile = (m, k) => {
         const got = Object.entries(m.out);
@@ -650,6 +717,7 @@ function shopTab(r) {
                 : `<div class="row-btns jr-acts">${btn(`Tout récupérer${out ? ` (${out})` : ''}`, { act: 'jourTakeAll', kind: 'gold', size: 'sm', disabled: !out })}</div>`,
         ],
         ['machs', r.machs.length ? `<div class="mgrid">${r.machs.map(tile).join('')}</div>` : empty('Aucune machine pour l’instant. Le marché en vend.')],
+        bench,
     ];
 }
 function marketTab(r) {
@@ -730,10 +798,11 @@ function chooseView(p) {
             `<div class="jr-lots">${r.choose.map(id => lot(find(JOUR_LOTS, id))).join('')}</div><p class="card-sub center">Le temps part dès que vous avez pris le troisième.</p>`,
         ],
         ['news', newsHtml(r)],
-        ['quit', quitHtml()],
+        ['quit', quitHtml(p)],
     ];
 }
-const quitHtml = () => `<div class="jr-quit">${btn('Abandonner cette ferme', { act: 'jourQuit', kind: 'ghost', size: 'sm' })}</div>`;
+const quitHtml = p =>
+    `<div class="jr-quit">${btn(p.run ? 'Abandonner, un cœur de moins' : 'Abandonner cette ferme', { act: 'jourQuit', kind: 'ghost', size: 'sm' })}</div>`;
 function playView(p) {
     if (p.R.choose) return chooseView(p);
     const r = p.R,
@@ -754,15 +823,16 @@ function playView(p) {
     const body = { field: fieldTab, pen: penTab, shop: shopTab, market: marketTab }[it.cur](r);
     return [
         ['head', headHtml(p), 'jr-sticky'],
+        ['asks', askBanner(r)],
         ['tabs', it.html],
         [
             'purse',
-            `<div class="jr-purse"><span class="coins">${fmt(r.money)}${COIN()}</span>${ico(night ? ['ui', 'lune'] : G.jourWeather(r).icon)}<span>${night ? 'Nuit' : G.jourWeather(r).name}</span>${ico(['ui', seasonOf(r.cfg.season).icon])}<span>${seasonOf(r.cfg.season).name}</span></div>`,
+            `<div class="jr-purse"><span class="coins">${fmt(r.money)}${COIN()}</span>${ico(night ? ['ui', 'lune'] : G.jourWeather(r).icon)}<span>${night ? 'Nuit' : G.jourWeather(r).name}</span>${ico(['ui', seasonOf(r.cfg.season).icon])}<span>${seasonOf(r.cfg.season).name}</span>${benchHint(r)}</div>`,
         ],
         ['break', G.jourBreak(r) ? '<p class="state-line">C’est la pause : les outils sont posés un moment.</p>' : ''],
         ...body.map(([k, h]) => [`${it.cur}-${k}`, h]),
         ['news', newsHtml(r)],
-        ['quit', quitHtml()],
+        ['quit', quitHtml(p)],
     ];
 }
 
@@ -782,9 +852,10 @@ function endView(p) {
             'top',
             `<div class="card jr-end"><span class="jr-end-medal m${medal}">${ico(['ui', MEDAL[medal]], 'ico big')}</span><div class="card-title">${MEDAL_NAMES[medal]}</div><div class="jr-end-score">${ok ? scoreText(c, n) : `${fmt(G.jourScore(r))} sur ${fmt(c.goal === 'menu' ? c.list.length : c.n)}`}</div><div class="card-sub">${c.goal === 'secret' ? secretTitle(c) : G.jourTitle(c)} · ${dur(c).name}</div>${p.record ? '<div class="chip jr-rec">Votre meilleur score sur cette ferme</div>' : ''}</div>`,
         ],
+        ...reportHtml(p, medal).filter(x => x[0] === 'run' || x[0] === 'tour'),
         [
             'gift',
-            p.gift
+            p.gift && p.gift.length
                 ? `<div class="jr-gift">${ico(['ui', 'yield'], 'ico big')}<span><b>Votre cadeau</b><small>Rangé dans votre vraie ferme</small></span></div><div class="jr-list">${p.gift.map(g => chip(`${g.name} ×${g.n}`, g.icon)).join('')}</div>`
                 : '',
         ],
@@ -795,6 +866,7 @@ function endView(p) {
                 : '',
         ],
         ['medals', medalLine({ cfg: c, robot: p.robot }, true)],
+        ...reportHtml(p, medal).filter(x => x[0] !== 'run' && x[0] !== 'tour'),
         [
             'made',
             best.length
@@ -813,25 +885,23 @@ function endView(p) {
 const at = () => (ui.sel.jourAt && ui.sel.jourAt !== 'home' && G.jourPlay(ui.sel.jourAt) ? ui.sel.jourAt : 'home');
 const HOME = [
     ['today', 'Aujourd’hui', ['ui', 'calendar']],
+    ['adv', 'Aventures', ['ui', 'jTourVal']],
     ['draw', 'Nouvelle', ['ui', 'jour']],
-    ['code', 'Code', ['ui', 'share']],
     ['book', 'Carnet', ['ui', 'medalG']],
 ];
+// le pied d'une ferme prête à jouer
+const startFoot = (o, x, left = '') =>
+    `${busyLine(o)}<div class="row-btns jr-go">${left}${btn('Commencer', { ...x, kind: 'green', disabled: !o || stuck(o) })}</div>`;
 function footHtml() {
     if (!G.jourOpen()) return '';
-    const p = at() !== 'home' && G.jourPlay(),
-        tab = ui.sel['it:jour'] || 'today';
+    const p = at() !== 'home' && G.jourPlay();
     if (p && !p.R.done) return '';
-    const two = (a, b) => `<div class="row-btns jr-go">${a}${b}</div>`;
     if (p)
-        return two(
-            btn('Rejouer', { act: 'jourAgain', data: { code: p.code }, disabled: p.R.cfg.rules.includes('once') }),
-            btn('Une autre ferme', { act: 'jourDone', kind: 'green' }),
+        return (
+            reportFoot(p) ||
+            `<div class="row-btns jr-go">${btn('Rejouer', { act: 'jourAgain', data: { code: p.code }, disabled: p.R.cfg.rules.includes('once') })}${btn('Une autre ferme', { act: 'jourDone', kind: 'green' })}</div>`
         );
-    const start = (o, data = {}) => btn('Commencer', { act: 'jourStart', data, kind: 'green', disabled: !o || stuck(o) });
-    if (tab === 'draw') return busyLine(offer) + two(btn('Une autre', { act: 'jourRoll', icon: ['ui', 'turn'] }), start(offer));
-    const found = tab === 'code' && foundFarm();
-    return found ? busyLine(found) + two('', start(found, { from: 'code' })) : '';
+    return (ui.sel['it:jour'] || 'today') === 'draw' ? startFoot(offer, { act: 'jourStart' }, btn('Une autre', { act: 'jourRoll', icon: ['ui', 'turn'] })) : '';
 }
 defineSheet('jour', {
     foot: footHtml,
@@ -861,7 +931,7 @@ defineSheet('jour', {
             return endView(p);
         }
         const it = innerTabs('jour', HOME);
-        return [['tabs', it.html], ...{ today: todayTab, draw: drawTab, code: codeTab, book: bookTab }[it.cur]().map(([k, h]) => [`${it.cur}-${k}`, h])];
+        return [['tabs', it.html], ...{ today: todayTab, adv: adventureTab, draw: drawTab, book: bookTab }[it.cur]().map(([k, h]) => [`${it.cur}-${k}`, h])];
     },
 });
 // passer d'une partie à l'autre, ou revenir à l'accueil
@@ -956,6 +1026,7 @@ function beat(on) {
         const changed = G.jourSync(open);
         const note = p && G.jourNote(p.R);
         if (note) toast(note, ['ui', 'info']);
+        if (p) starNews(p.R);
         if (p && p.R.done && !was) return finish();
         if (++beats % 5 === 0) G.jourWrite();
         if (!open) {
@@ -963,14 +1034,19 @@ function beat(on) {
             return;
         }
         if (!p || p.R.done) return;
+        askNow();
         // un doigt posé : on ne redessine pas sous lui, l'appui serait perdu
         if (changed) holding ? (late = true) : redraw();
         live();
     }, 1000);
 }
+// un défi réussi se dit une fois
+function starNews(r) {
+    const x = !r.done && G.jourStarNews(r);
+    if (x) toast(`Défi réussi : ${low(G.jourStarText(x))}`, ['ui', 'star']);
+}
 function finish() {
-    const top = topSheet();
-    if (top && (top.name === 'jourMach' || top.name === 'jourSeeds')) closeSheet(top.name);
+    for (let top = topSheet(); top && ['jourMach', 'jourSeeds', 'jourAsk'].includes(top.name); top = topSheet()) closeSheet(top.name);
     sfx(G.jourMedal(R(), G.jourPlay().robot) ? 'level' : 'click');
     save();
     renderSheets();
@@ -991,17 +1067,29 @@ const play = fn => (el, d) => {
     if (ok) sfx('click');
     G.jourSettle();
     if (r.done) return finish();
+    starNews(r);
     setTimeout(live, 0);
 };
-const begin = o => {
-    G.jourStart(o);
+// go : une autre façon de commencer (la série)
+const begin = (o, go) => {
+    if (go) go();
+    else G.jourStart(o);
     ui.sel['it:jourPlay'] = 'field';
-    for (const k of ['jourFarm', 'jourComp']) if (sheetOpts(k)) closeSheet(k);
+    ui.sel.jourShut = null;
+    for (const k of ['jourFarm', 'jourComp', 'jourCodeIn', 'jourStep', 'jourPlace', 'jourTour', 'jourRun']) if (sheetOpts(k)) closeSheet(k);
     show(G.jourCur());
     beat(true);
+    setTimeout(askNow, 0);
+};
+// quitter le bilan pour un onglet de l'accueil
+const leave = tab => {
+    G.jourQuit();
+    ui.sel['it:jour'] = tab;
+    show('home');
 };
 
 export function setupJour() {
+    setupJourPlus({ begin, farmCard, goalIcon, redraw, show, leave, startFoot });
     actions({
         jourDur: (el, d) => (pick().dur = d.v),
         jourLevel: (el, d) => (pick().level = +d.v),
@@ -1063,7 +1151,7 @@ export function setupJour() {
             if (got.code) o.code = got.code;
         },
         jourStart: (el, d) => {
-            const o = d.from === 'comp' ? made : d.from === 'code' ? pick().found : d.from ? G.jourToday(d.from) : offer;
+            const o = d.from === 'comp' ? made : d.from === 'code' ? foundFarm() : d.from ? G.jourToday(d.from) : offer;
             if (o && !stuck(o)) begin(o);
         },
         jourAgain: (el, d) => {
@@ -1086,6 +1174,8 @@ export function setupJour() {
             G.jourSync(false);
             show(d.slot);
             ui.sel['it:jourPlay'] = 'field';
+            ui.sel.jourShut = null;
+            setTimeout(askNow, 0);
         },
         jourQuit: el => {
             if (!confirmTap('jourQuit', el, 'Touchez encore pour abandonner')) return;
@@ -1121,6 +1211,7 @@ export function setupJour() {
         jourTakeAll: play(r => G.jourTakeAll(r)),
         jourRepair: play((r, d) => G.jourRepair(r, +d.k)),
         jourCook: play((r, d) => G.jourCook(r, +d.k, d.id)),
+        jourBench: play((r, d) => G.jourBenchBuy(r, d.id)),
         jourSell: play((r, d) => G.jourSell(r, d.id, +d.n)),
         jourServe: play((r, d) => G.jourServe(r, +d.k)),
         jourBuyMach: play((r, d) => G.jourBuyMach(r, d.id)),

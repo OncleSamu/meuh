@@ -76,7 +76,7 @@ test('les choix impossibles sont grisés, avec la raison', () => {
 test('une carte se gagne avec la première médaille d’une ferme du jour', () => {
     fresh();
     assert.equal(G.jourCardCount(), 0);
-    assert.equal(G.JOUR_CARD_MAX, 24 + 10 + 20 + 48 + 30 + 30);
+    assert.equal(G.JOUR_CARD_MAX, 32 + 16 + 30 + 61 + 32 + 45);
     const x = G.jourToday('short');
     const end = (o, medal) => {
         const p = G.jourStart(o);
