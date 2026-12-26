@@ -167,7 +167,7 @@ export function compHarvest(i) {
 // ---------------- le carnet ----------------
 export const seenCount = () => Object.keys(ensureComp().seen).length;
 export const compNextTier = () => COMP_TIERS[ensureComp().tiers] || null;
-export const tierReady = () => !!compNextTier() && seenCount() >= compNextTier().n;
+export const tierReady = () => compOpen() && !!compNextTier() && seenCount() >= compNextTier().n;
 export function claimTier() {
     const c = ensureComp(),
         t = compNextTier();
