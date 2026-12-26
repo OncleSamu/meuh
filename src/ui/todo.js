@@ -42,7 +42,10 @@ export function todoList() {
         add('farm/island#isle-field', ['item', 'pineapple'], `${r} récolte${s(r)} sur l’île`, r);
         const isl = G.slotsOf('island').filter(x => x.tree && x.tree.ground > 0);
         const fr = isl.reduce((a, x) => a + x.tree.ground, 0);
-        if (fr) add('farm/island#isle-grove', ['item', isl[0].tree.id], `${fr} fruit${s(fr)} sur l’île`, isl.length, { urgent: isl.some(x => G.groundFull(x.tree)) });
+        if (fr)
+            add('farm/island#isle-grove', ['item', isl[0].tree.id], `${fr} fruit${s(fr)} sur l’île`, isl.length, {
+                urgent: isl.some(x => G.groundFull(x.tree)),
+            });
         const dd = G.deadTrees('island');
         add('farm/island#isle-grove', ['item', 'wood'], `${dd} arbre${s(dd)} mort${s(dd)} sur l’île`, dd);
         if (G.schoonerBack()) add('farm/island#isle-trade', ['ui', 'schooner'], 'La goélette des îles est rentrée !', 1, { urgent: true });
@@ -73,6 +76,8 @@ export function todoList() {
         if (G.sledBack()) add('farm/island#nord-trade', ['ui', 'noTraineau'], 'Le traîneau du Grand Nord est rentré !', 1, { urgent: true });
     }
     // 1.171 : les Terres d'Asie : récoltes, boue, bassin, roue à eau, jonque
+    // la carte blanche : le panier des terres découvertes
+    if (state.blanche && G.blancheOpen() && G.mapBasket().days) add('farm/island#blanche', ['ui', 'bl_cueille'], 'Le panier de vos terres est plein');
     if (state.asie && G.asieOpen()) {
         const r = G.asieToPick();
         add('farm/island#asie-field', ['ui', 'asAsie'], `${r} récolte${s(r)} aux Terres d’Asie`, r);
@@ -251,7 +256,8 @@ export function todoList() {
     if (G.caveOpen()) {
         const care = G.caveCareCount();
         if (care) push('machines/cave#lots', ['ui', 'turn'], `${care} lot${s(care)} à soigner`, care);
-        if (!G.climOk() && !state.cave.gear.hygro && state.cave.slots.some(Boolean)) push('machines/cave#lots', ['ui', 'thermo'], 'Climat de la cave à régler', 1);
+        if (!G.climOk() && !state.cave.gear.hygro && state.cave.slots.some(Boolean))
+            push('machines/cave#lots', ['ui', 'thermo'], 'Climat de la cave à régler', 1);
         const co = G.caveOrdersReady();
         if (co) push('machines/cave#orders', ['ui', 'cave'], `${co} commande${s(co)} de cave à livrer`, co);
         const a = state.cave.auction;
@@ -320,7 +326,8 @@ export function todoList() {
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
     if (G.vendReady()) push('farm/orchard', ['item', 'grape'], 'Les vendanges sont finies', 1);
     if (G.feteReady()) push('farm/orchard', ['item', 'cider'], 'La pressée est prête', 1);
-    if (G.logReady()) push('farm/orchard', ['ui', 'orchardBook'], G.logIds().some(G.logCan) ? 'Une médaille du carnet du verger' : 'Une récompense du carnet du verger', 1);
+    if (G.logReady())
+        push('farm/orchard', ['ui', 'orchardBook'], G.logIds().some(G.logCan) ? 'Une médaille du carnet du verger' : 'Une récompense du carnet du verger', 1);
     if (G.basketResultReady()) push('farm/orchard', ['item', 'apple'], 'Résultats du concours du panier', 1);
     if (G.frostStatus() === 'warn' && G.torchNeed() && !(state.orchard.frost && state.orchard.frost.lit))
         push('farm/orchard', ['item', 'pineTorch'], 'Gelée en vue : torches !', 1);
@@ -347,10 +354,8 @@ export function todoList() {
     if (neigh) push('village/orders#give', ['ui', 'heart'], `${neigh} voisin${s(neigh)} à aider`, neigh);
     if (G.specialReady()) push('village/orders#give', ['ui', 'star'], 'Commande spéciale des voisins', 1);
 
-    if (G.harasOpen() && G.expressLeft() > 0)
-        push('animals/haras', ['ui', 'hCup2'], `Haras : ${G.expressLeft()} concours express`, 0, { cat: 'daily' });
-    if (G.mineDeepOpen() && G.mineEnergy() >= G.mineMaxEnergy())
-        push('farm/nature#deep', ['ui', 'lantern'], 'Lanterne de la mine pleine', 0, { cat: 'daily' });
+    if (G.harasOpen() && G.expressLeft() > 0) push('animals/haras', ['ui', 'hCup2'], `Haras : ${G.expressLeft()} concours express`, 0, { cat: 'daily' });
+    if (G.mineDeepOpen() && G.mineEnergy() >= G.mineMaxEnergy()) push('farm/nature#deep', ['ui', 'lantern'], 'Lanterne de la mine pleine', 0, { cat: 'daily' });
     const jourN = G.jourEnded().length;
     if (jourN) push('sheet:jour', ['ui', 'jour'], jourN > 1 ? `${jourN} fermes d’un jour finies` : 'Ferme d’un jour finie', jourN, { cat: 'daily' });
     const tcgN = G.tcgBadge();

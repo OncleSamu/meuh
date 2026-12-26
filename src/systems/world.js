@@ -1,4 +1,5 @@
 // Le monde : saisons, météo et passage des jours.
+import { blessing } from './bienfaits.js';
 import { state, lvOk } from '../core/state.js';
 import { emit, toast, sfx } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
@@ -37,7 +38,7 @@ export function cropRate(id) {
     if (d.type === 'tree')
         f = 1; // 1.13 : la saison de l'espèce joue (treeSeasonMult, systems/orchard.js)
     else f = isInSeason(id) ? 1.3 : sid === 'hiver' ? 0.6 + 0.2 * ambShare('gel') : 1; // 1.236 : Premier gel
-    return f * weather().crop * (1 + rank('green') * 0.05) * themeCropMult(id);
+    return f * weather().crop * (1 + rank('green') * 0.05) * themeCropMult(id) * (1 + blessing('crop'));
 }
 
 export function seasonCrops(sid = season().id) {

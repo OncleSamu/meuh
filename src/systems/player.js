@@ -40,6 +40,7 @@ import { CAMPING } from '../data/camping.js';
 import { OASIS } from '../data/oasis.js';
 import { NORD } from '../data/nord.js';
 import { ASIE } from '../data/asie.js';
+import { BLANCHE } from '../data/blanche.js';
 import { MUSEUM_WINGS, MUSEUM_BY_WING } from '../data/museum.js';
 import { CHAMPI_LVL } from '../data/champi.js';
 import { APIARY } from '../data/apiary.js';
@@ -59,6 +60,7 @@ import { STALL_LEVELS } from './stall.js';
 import { lv80, oldLvl } from '../data/lv80.js';
 import { lv100, oldLvl80 } from '../data/lv100.js';
 import { ambShare } from './lantern.js';
+import { blessing } from './bienfaits.js';
 
 // ---------------- argent ----------------
 export function earn(amount, at) {
@@ -93,8 +95,8 @@ const feastMult = () => {
     const f = state.family;
     return f && f.feastUntil && now() < f.feastUntil ? 1 + (f.feastLvl >= 2 ? 0.25 : 0.15) : 1;
 };
-export const speedMult = () => (1 + state.upgrades.speed * 0.1) * (1 + effectiveRubans() * 0.03) * feastMult();
-export const priceMult = () => (1 + state.upgrades.price * 0.1) * (1 + effectiveRubans() * 0.05) * (1 + rank('gab') * 0.04) * (1 + msBonus('sell'));
+export const speedMult = () => (1 + state.upgrades.speed * 0.1) * (1 + effectiveRubans() * 0.03) * feastMult() * (1 + blessing('speed'));
+export const priceMult = () => (1 + state.upgrades.price * 0.1) * (1 + effectiveRubans() * 0.05) * (1 + rank('gab') * 0.04) * (1 + msBonus('sell') + blessing('sell'));
 export const rollYield = kind =>
     Math.random() < state.upgrades.yield * 0.1 + (kind === 'crop' ? rank('bounty') * 0.04 : kind === 'animal' ? rank('pasture') * 0.05 : 0) ? 2 : 1;
 
@@ -268,7 +270,7 @@ export function migrateLevels1267() {
 
 export function addXp(amount, at) {
     if (!Number.isFinite(amount)) return;
-    amount = Math.floor(amount * (1 + msBonus('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0) + 0.03 * ambShare('fete')));
+    amount = Math.floor(amount * (1 + msBonus('xp') + blessing('xp') + (state.ribbonShop && state.ribbonShop.xpBoost ? 0.1 : 0) + 0.03 * ambShare('fete')));
     if (!Number.isFinite(amount) || amount <= 0) return;
     state.xp += amount;
     if (at !== undefined) emit('float', { at, parts: [`+${fmt(amount)}`, ['ui', 'xp']], cls: 'xp', dy: 0, dx: 18 });
@@ -618,6 +620,7 @@ export function unlocksAt(lvl) {
     if (lvl === CAMPING.lvl) bigGo('village/camping', ['ui', 'tent'], 'Grande étape : le camping, la Maison de la ferme et la fête de la vallée (Village › Camping, Atelier › Maison)');
     if (lvl === OASIS.lvl) bigGo('farm/island#oasis', ['ui', 'oaVoyages'], 'Grande étape : l’oasis, après « La source d’Idris » (Ferme › Voyages)');
     if (lvl === NORD.lvl) bigGo('farm/island#nord', ['ui', 'noTraineau'], 'Grande étape : le Grand Nord, après « Le poêle de Tuomas » (Ferme › Voyages)');
+    if (lvl === BLANCHE.lvl) addGo('farm/island#blanche', ['ui', 'bl_carte'], 'La carte blanche : une terre inconnue à explorer chaque semaine (Ferme › Voyages)');
     if (lvl === ASIE.lvl) bigGo('farm/island#asie', ['ui', 'asJonque'], 'Grande étape : les Terres d’Asie, après « Les rizières de Mei » (Ferme › Voyages)');
     if (lvl === ORCHARD.lvl) big(['ui', 'appleCart'], 'Grande étape : le verger');
     if (lvl === GH.lvl) big(['ui', 'greenhouse'], 'Grande étape : la serre');

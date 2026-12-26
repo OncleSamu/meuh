@@ -21,6 +21,7 @@ import { ITEMS } from './items.js';
 import { OASIS, PEN, CARAVAN } from './oasis.js';
 import { NORD, SLED } from './nord.js';
 import { ASIE, JUNK } from './asie.js';
+import { BLANCHE, FOODS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from './blanche.js';
 import { ANIMALS, BIRTHS } from './animals.js';
 import { COVE } from './crique.js';
 import { FAIR, REPUTATION, REP_BONUS, COMICE, ROBEBOOK, ASSOC_LVL } from './elevage.js';
@@ -158,7 +159,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Les cinq onglets',
                 b: [
-                    'Ferme : le champ et la serre, le verger, la nature (forêt, mine et champignonnière), la pêche et les voyages (l’île, l’oasis, le Grand Nord, l’Asie, chacune avec ses onglets : cultures, verger, bêtes, transport).',
+                    'Ferme : le champ et la serre, le verger, la nature (forêt, mine et champignonnière), la pêche et les voyages (l’île, l’oasis, le Grand Nord, l’Asie, chacune avec ses onglets : cultures, verger, bêtes, transport, et la carte blanche).',
                     'Animaux : les prés (l’étable, la transhumance), le Comice et le haras (écuries, concours, élevage).',
                     'Atelier : la production (les machines), le comptoir et sa Table d’hôtes, la cave, les créations (brasserie, fromagerie, épicerie, confiserie, parfums, pâtisserie), le labo et votre marque, la Maison.',
                     'Village : les commandes et les transports, le village (chapitres, villageois, concours), le domaine (vignoble, chai, caveau, bâtiments), le camping et la famille.',
@@ -651,6 +652,65 @@ export const GUIDE_PAGES = [
             },
         ],
         see: ['village', 'workshop', 'oasis'],
+    },
+    {
+        id: 'blanche',
+        cat: 'farm',
+        name: 'La carte blanche',
+        icon: ['ui', 'bl_carte'],
+        lvl: BLANCHE.lvl,
+        go: 'farm/island#blanche',
+        intro: 'Dans le volet Voyages : une terre inconnue par semaine, à explorer case par case avec les provisions que vous avez cuisinées.',
+        facts: [
+            { icon: ['ui', 'bl_pas'], v: '1 par jour', l: 'Expédition' },
+            { icon: ['ui', 'bl_vue'], v: `${REGIONS.length} contrées`, l: `${Object.keys(WONDERS).length} merveilles` },
+            { icon: ['ui', 'bl_cerf'], v: `${Object.keys(WILD).length} bêtes`, l: 'À apprivoiser' },
+            { icon: ['ui', 'star'], v: '3 étoiles', l: 'Par terre' },
+        ],
+        secs: [
+            {
+                h: 'Partir',
+                b: [
+                    `On part avec ${BLANCHE.walk} pas, un sac de ${BLANCHE.bag} provisions et une bête de la ferme. Le chiffre d’une case dit combien de pas elle demande.`,
+                    'Revenir sur ses pas ne coûte rien. La carte reste comme on l’a laissée jusqu’au lundi suivant.',
+                    'Ce qui reste dans le sac au retour revient à la grange.',
+                ],
+            },
+            {
+                h: 'Les provisions',
+                b: Object.values(FOODS).map(f => `${f.name} : ${f.text}.`),
+            },
+            {
+                h: 'La bête qui vous accompagne',
+                b: Object.values(TALENTS).map(t => `${t.name} (${t.by.map(a => (a === 'dog' ? 'chien' : ANIMALS[a].name.toLowerCase())).join(', ')}) : ${t.text}.`),
+            },
+            {
+                h: 'Les trois étoiles',
+                b: [
+                    'La merveille : chaque borne donne sa distance en cases, et les croix rouges montrent où elle peut être.',
+                    'Le trésor : trouvez le parchemin, lisez ses indices et creusez sur la seule case qui convient.',
+                    'La carte entière : peignez toutes les cases, sauf la rivière.',
+                    'Avec les trois étoiles, la merveille devient une décoration à poser dans le champ.',
+                ],
+            },
+            {
+                h: 'Ce qu’on y gagne',
+                b: [
+                    `Chaque merveille trouvée donne un bienfait à toute la ferme, pour de bon. La retrouver le renforce, ${BLANCHE.blessMax} fois au plus.`,
+                    `Chaque terre découverte envoie un panier tous les jours, gardé ${BLANCHE.basketDays} jours au plus.`,
+                ],
+            },
+            {
+                h: 'Les bêtes sauvages',
+                t: 'Une par contrée, ailleurs à chaque expédition. Suivez ses empreintes, puis tendez-lui la provision qu’elle aime, ou approchez sans bruit avec une chance sur deux. La première fois, sa statue rejoint vos décorations.',
+            },
+            {
+                h: 'Les rangs d’explorateur',
+                b: RANKS.slice(1).map(r => `${r.name} (${r.at} points) : ${r.gift[0].toLowerCase()}${r.gift.slice(1)}.`),
+            },
+        ],
+        tips: ['Une étoile ou une nouvelle bête apprivoisée vaut un point de rang.', 'Vos terres, vos bienfaits, vos bêtes et votre rang survivent au prestige.'],
+        see: ['island', 'workshop'],
     },
     {
         id: 'oasis',

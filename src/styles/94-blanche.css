@@ -1,0 +1,633 @@
+/* La carte blanche : le papier, les cases qu'on touche, le sac. Le papier reste clair dans le thème sombre, comme les autres plateaux. */
+.bl-b + .bl-b {
+    margin-top: 8px;
+}
+.card.bl-head {
+    display: flex;
+    align-items: center;
+    padding: 5px 12px;
+}
+.bl-head .card-sub {
+    line-height: 1.25;
+}
+.bl-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 11px 3px 6px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    background: var(--paper-l);
+    border: 2.5px solid var(--line);
+    border-radius: 99px;
+}
+.bl-steps.low {
+    background: #ffd9cf;
+}
+.bl-steps .ico {
+    width: 28px;
+    height: 28px;
+}
+.bl-board {
+    position: relative;
+    width: min(100%, max(290px, calc(100vh - 496px)));
+    aspect-ratio: 1;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fbf1d8;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--wood-d);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.bl-in {
+    position: absolute;
+    inset: 6px;
+}
+.bl-in > svg {
+    pointer-events: none;
+}
+.bl-cell,
+.bl-me {
+    position: absolute;
+    width: calc(100% / var(--n));
+    height: calc(100% / var(--n));
+    padding: 0;
+    background: none;
+    border: 0;
+}
+.bl-cell b {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    min-width: 1.5em;
+    padding: 0 0.2em;
+    text-align: center;
+    font: 900 0.72rem / 1.4 var(--display);
+    color: var(--bl-ink);
+    background: var(--bl-paper);
+    border: 1.8px solid var(--bl-ink);
+    border-radius: 99px;
+}
+.bl-cell.can b {
+    background: var(--bl-gold);
+}
+.bl-cell b.far {
+    opacity: 0.55;
+}
+.bl-pic {
+    position: absolute;
+    inset: 6%;
+}
+.bl-pic.q {
+    inset: 16%;
+}
+.bl-pic.big {
+    inset: -9%;
+}
+.bl-pic svg,
+.bl-me svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-me i {
+    position: absolute;
+    inset: -4%;
+    overflow: hidden;
+    background: var(--bl-paper);
+    border: 2.4px solid var(--bl-ink);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 2px var(--bl-paper),
+        0 3px 4px rgba(58, 38, 24, 0.45);
+}
+.bl-me,
+.bl-pal {
+    z-index: 3;
+    pointer-events: none;
+}
+.bl-pal {
+    position: absolute;
+    z-index: 4;
+    width: calc(100% / var(--n));
+    height: calc(100% / var(--n));
+}
+.bl-pal i {
+    position: absolute;
+    left: 62%;
+    top: 34%;
+    width: 84%;
+    height: 84%;
+    filter: drop-shadow(0 0 1.5px var(--bl-paper)) drop-shadow(0 0 1.5px var(--bl-paper));
+}
+.bl-pal svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+/* la case qui vient d'être peinte : le papier s'efface */
+.bl-wet {
+    position: absolute;
+    width: calc(100% / var(--n));
+    height: calc(100% / var(--n));
+    background: #fbf1d8;
+    border-radius: 30%;
+    opacity: 0;
+    pointer-events: none;
+}
+/* l'ombre de deux nuages passe sur la terre */
+.bl-cloud {
+    position: absolute;
+    left: 0;
+    top: 14%;
+    width: 38%;
+    height: 17%;
+    background: radial-gradient(closest-side, rgba(40, 60, 90, 0.2), rgba(40, 60, 90, 0.12) 60%, transparent);
+    pointer-events: none;
+    animation: bl-drift 38s linear infinite;
+}
+.bl-cloud.two {
+    top: 60%;
+    width: 52%;
+    animation-duration: 55s;
+    animation-delay: -24s;
+}
+@keyframes bl-drift {
+    0% {
+        transform: translateX(-110%);
+    }
+    100% {
+        transform: translateX(290%);
+    }
+}
+html.calm .bl-cloud {
+    display: none;
+}
+.bl-night {
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 26, 70, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2s;
+}
+html.night .bl-night {
+    opacity: 1;
+}
+.bl-say {
+    gap: 7px;
+    margin: 0;
+    line-height: 1.25;
+}
+.bl-say .ico {
+    flex: none;
+    width: 28px;
+    height: 28px;
+}
+.bl-meet p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.3;
+}
+.bl-meet {
+    display: block;
+}
+.bl-meet .actions,
+.bl-meet > .card-sub {
+    margin-top: 8px;
+}
+.bl-meet .btn {
+    white-space: normal;
+}
+.card.bl-bag {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+}
+.bl-foods {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+    max-width: 440px;
+    gap: 6px;
+}
+.bl-food {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    max-width: 64px;
+    padding: 3px;
+    background: var(--paper-l);
+    border: 2.5px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.35);
+}
+.bl-food:active:not(.none) {
+    transform: translateY(2px);
+}
+.bl-food.none,
+.bl-food.add {
+    background: rgba(122, 74, 42, 0.12);
+    border-style: dashed;
+    box-shadow: none;
+}
+.bl-food.add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.bl-food-art,
+.bl-food-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-food b,
+.bl-food small {
+    position: absolute;
+    right: -3px;
+    bottom: -4px;
+    padding: 0 5px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    line-height: 1.45;
+    color: var(--line);
+    background: var(--gold);
+    border: 1.8px solid var(--line);
+    border-radius: 99px;
+}
+.bl-food small {
+    right: auto;
+    left: -4px;
+    top: -5px;
+    bottom: auto;
+    font-size: 0.68rem;
+    background: var(--blue-l);
+}
+.bl-acts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 96px;
+}
+.bl-acts .btn {
+    width: 100%;
+}
+.bl-names {
+    margin-top: 12px;
+}
+.bl-stars {
+    display: inline-flex;
+    gap: 1px;
+}
+.bl-stars .ico {
+    width: 24px;
+    height: 24px;
+}
+.bl-goal-list .off,
+.bl-stars .off {
+    opacity: 0.28;
+    filter: grayscale(1);
+}
+.bl-goals {
+    padding: 6px 4px;
+    background: none;
+    border: 0;
+}
+.bl-goal-list .line > .ico:last-child {
+    margin-left: auto;
+}
+.bl-head {
+    gap: 8px;
+}
+.bl-food.pal {
+    background: #dff0c8;
+}
+.bl-food.pal.can {
+    background: var(--gold);
+}
+.bl-food.pal svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-food.pal small {
+    top: auto;
+    left: 50%;
+    bottom: -7px;
+    padding: 0 4px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+.bl-food.pal b {
+    top: -6px;
+    bottom: auto;
+}
+.avatar.thing svg {
+    transform: scale(0.86);
+}
+.bl-opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+.btn.bl-opt {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 46px;
+    white-space: normal;
+    line-height: 1.15;
+}
+.bl-opt small {
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.card.bl-riddle,
+.card.bl-lands,
+.card.bl-basket {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 8px 10px;
+}
+.bl-riddle p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.25;
+}
+.bl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+}
+/* l'atlas : une carte postale par merveille */
+.bl-posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px 10px;
+}
+.bl-post {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 6px 7px;
+    text-align: center;
+    background: var(--paper-l);
+    border: 2.5px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.35);
+}
+.bl-post b {
+    margin-top: 5px;
+    font-size: 0.88rem;
+    line-height: 1.15;
+}
+.bl-post small {
+    font-size: 0.72rem;
+    line-height: 1.25;
+}
+.bl-frame {
+    width: 100%;
+    aspect-ratio: 1.6;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+}
+.bl-frame svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-post.none {
+    background: rgba(122, 74, 42, 0.08);
+    border-style: dashed;
+    box-shadow: none;
+}
+.bl-post.none .bl-frame {
+    background: #fbf1d8;
+    border-style: dashed;
+}
+/* le grand moment : la merveille en vrai, et vous devant */
+.bl-scene {
+    position: relative;
+    margin: 0 0 10px;
+    overflow: hidden;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+}
+.bl-scene > svg {
+    display: block;
+    width: 100%;
+}
+.bl-snap {
+    position: absolute;
+    left: 5%;
+    bottom: -5%;
+    width: 25%;
+}
+.bl-snap.pal {
+    left: auto;
+    right: 5%;
+    bottom: 1%;
+    width: 24%;
+}
+.bl-snap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.bl-head .card-main {
+    min-width: 0;
+}
+.bl-head .card-title,
+.bl-head .card-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* la bête sauvage : elle ne tient pas en place */
+.bl-wild {
+    z-index: 2;
+    pointer-events: none;
+}
+.bl-wild .bl-pic {
+    inset: -6%;
+    animation: bl-breathe 1.6s ease-in-out infinite;
+    transform-origin: 50% 100%;
+}
+@keyframes bl-breathe {
+    50% {
+        transform: scale(1.07, 0.95);
+    }
+}
+/* un vol d'oiseaux, et les lucioles la nuit */
+.bl-birds {
+    position: absolute;
+    left: 0;
+    top: 30%;
+    width: 13%;
+    opacity: 0.55;
+    pointer-events: none;
+    animation: bl-flight 47s linear infinite;
+}
+.bl-birds svg {
+    display: block;
+    width: 100%;
+}
+@keyframes bl-flight {
+    0%,
+    55% {
+        transform: translate(-130%, 160%);
+    }
+    100% {
+        transform: translate(830%, -260%);
+    }
+}
+html.night .bl-birds {
+    display: none;
+}
+.bl-night i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: radial-gradient(circle, #fff6b8 20%, rgba(255, 226, 122, 0.55) 45%, transparent 70%);
+    border-radius: 50%;
+    animation: bl-firefly 3.4s ease-in-out infinite;
+}
+@keyframes bl-firefly {
+    0%,
+    100% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+    50% {
+        opacity: 1;
+        transform: translate(14px, -12px);
+    }
+}
+/* les grands paysages bougent : ailes, eau, vapeur, lumières, nuages */
+.bl-scene .bl-m-spin {
+    animation: bl-spin 14s linear infinite;
+}
+.bl-scene .bl-m-fall {
+    animation: bl-fall 1.1s linear infinite;
+}
+.bl-scene .bl-m-steam {
+    animation: bl-steam 3s ease-in-out infinite;
+}
+.bl-scene .bl-m-glow {
+    animation: bl-glow 2.6s ease-in-out infinite;
+}
+.bl-scene .bl-m-wind {
+    animation: bl-wind 2.8s ease-in-out infinite;
+}
+.bl-scene .bl-m-sky {
+    animation: bl-sky 24s ease-in-out infinite alternate;
+}
+@keyframes bl-spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+@keyframes bl-fall {
+    0% {
+        opacity: 0.5;
+        transform: translateY(-2px);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.5;
+        transform: translateY(4px);
+    }
+}
+@keyframes bl-steam {
+    50% {
+        opacity: 0.6;
+        transform: translateY(-3px);
+    }
+}
+@keyframes bl-glow {
+    50% {
+        opacity: 0.45;
+    }
+}
+@keyframes bl-wind {
+    0% {
+        opacity: 0;
+        transform: translateX(-5px);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(6px);
+    }
+}
+@keyframes bl-sky {
+    100% {
+        transform: translateX(26px);
+    }
+}
+html.calm .bl-wild .bl-pic,
+html.calm .bl-birds,
+html.calm .bl-night i,
+html.calm .bl-scene g {
+    animation: none;
+}
+/* le carnet, les pages de l'atlas, les rangs, les bêtes */
+.bl-mini {
+    position: relative;
+    aspect-ratio: 1;
+    width: min(100%, 300px);
+    margin: 4px auto 10px;
+    overflow: hidden;
+    background: #fbf1d8;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+}
+.bl-mini svg {
+    display: block;
+    width: 100%;
+}
+.bl-notes p {
+    margin: 0 0 6px;
+    line-height: 1.3;
+}
+.bl-legend {
+    margin: 0 0 6px;
+    line-height: 1.35;
+}
+.bl-rank .card-main {
+    width: 100%;
+}
+.bl-rank .bar {
+    margin: 6px 0;
+}
+.bl-herd {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+}
+.bl-beast svg {
+    display: block;
+    width: 64px;
+    height: 64px;
+}
+.bl-beast.shade {
+    filter: brightness(0);
+    opacity: 0.22;
+}
+button.bl-post {
+    font: inherit;
+    color: inherit;
+}

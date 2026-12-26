@@ -21,6 +21,7 @@ import { renderIsland } from './island.js';
 import { renderNord } from './nord.js';
 import { NORD } from '../../data/nord.js';
 import { renderAsie } from './asie.js';
+import { renderBlanche } from './blanche.js';
 import { ASIE } from '../../data/asie.js';
 import { apiaryHtml } from './apiary.js';
 import { innerTabs } from '../innertabs.js';
@@ -36,9 +37,10 @@ const PICKS = [
     ['oasis', 'L’oasis', ['ui', 'oaOasis']],
     ['nord', 'Le Nord', ['ui', 'noNord']],
     ['asie', 'L’Asie', ['ui', 'asAsie']],
+    ['blanche', 'La carte', ['ui', 'bl_carte']],
 ];
 function renderVoyages(el) {
-    const cur = ui.sel.island === 'oasis' || ui.sel.island === 'nord' || ui.sel.island === 'asie' ? ui.sel.island : 'isle';
+    const cur = PICKS.some(p => p[0] === ui.sel.island) ? ui.sel.island : 'isle';
     const locked = id => (id === 'oasis' && !G.oasisLvlOk()) || (id === 'nord' && !G.nordLvlOk()) || (id === 'asie' && !G.asieLvlOk());
     const pick = segmented(
         PICKS.map(([id, name, icon]) => [id, name, locked(id) ? ['ui', 'lock'] : icon, 0, locked(id)]),
@@ -49,7 +51,7 @@ function renderVoyages(el) {
         ['vpick', pick],
         ['vbody-' + cur, '<div class="voy-body"></div>'],
     ]);
-    (cur === 'oasis' ? renderOasis : cur === 'nord' ? renderNord : cur === 'asie' ? renderAsie : renderIsland)(el.querySelector('.voy-body'));
+    (cur === 'oasis' ? renderOasis : cur === 'nord' ? renderNord : cur === 'asie' ? renderAsie : cur === 'blanche' ? renderBlanche : renderIsland)(el.querySelector('.voy-body'));
 }
 defineView('farm/island', renderVoyages);
 
