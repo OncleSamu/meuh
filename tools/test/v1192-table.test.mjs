@@ -7,8 +7,10 @@ import { state } from '../../src/core/state.js';
 import { setView } from '../../src/core/view.js';
 import * as G from '../../src/systems/index.js';
 import { PROJECTS } from '../../src/data/village.js';
-import { TABLE_LVL, TABLE_SLOTS, TABLE_THEMES, TABLE_TOQUES } from '../../src/data/table.js';
+import { TABLE_LVL, TABLE_SLOTS, TABLE_THEMES, TABLE_TOQUES, TABLE_MACHINE_REGION } from '../../src/data/table.js';
 import { sprite } from '../../src/art/index.js';
+import { ITEMS } from '../../src/data/items.js';
+import { RECIPES } from '../../src/data/machines.js';
 
 function bootTable(lvl = 80) {
     G.loadGame();
@@ -151,4 +153,50 @@ test('synergie dépendance Domaine La table d’hôtes et 5 Toques du Livre d’
     assert.equal(state.prestige.rubans, rub0 + 1, '+1 Ruban de Prestige à la 4e Toque');
     assert.equal(G.tableToquesPermBonus(), 0.4, '+40 % bonus permanent à la 4e Toque');
     assert.equal(G.tableToqueLevel(), 4);
+});
+
+test('1.278 : les plats des contrées comptent pour leur contrée, thèmes compris', () => {
+    bootTable(100);
+    const plats = {
+        oasis: ['harissa', 'vegTajine', 'halva', 'dateTea'],
+        nord: ['smokedArcticCod', 'salmonSoup', 'karelianPie', 'spruceTea'],
+        asie: ['shiitakeBao', 'shiitakeNoodles', 'yuzuMochi', 'yuzuTea'],
+    };
+    for (const [reg, ids] of Object.entries(plats)) for (const id of ids) {
+        assert.ok(ITEMS[id], id);
+        assert.equal(G.itemRegion(id), reg, id);
+    }
+    for (const [m, reg] of Object.entries(TABLE_MACHINE_REGION)) for (const r of Object.values(RECIPES)) if (r.machine === m) assert.equal(G.itemRegion(r.id), reg, r.id);
+    assert.equal(G.itemRegion('pie'), 'valley');
+    assert.equal(G.itemRegion('unagiSushi'), 'asie', 'l’anguille passe avant le sésame');
+    for (const id of ['shiitakeBao', 'shiitakeNoodles', 'yuzuMochi']) state.inventory[id] = 5;
+    while (G.tableTheme().id !== 'asie') clock.t += 86400000;
+    const pv = G.tablePreview({ starter: 'item:shiitakeBao', main: 'item:shiitakeNoodles', dessert: 'item:yuzuMochi' });
+    assert.ok(pv.themeHit, 'un menu d’Asie réussit le thème Asie');
+    assert.ok(pv.tags.some(t => t.id === 'terroir'), 'et fait un accord de terroir');
+});
+
+test('1.278 : « Meilleur accord » trouve le menu qui rapporte le plus, chaque jour, et laisse ce qui est verrouillé', () => {
+    bootTable(100);
+    const ids = ['salad', 'smokedArcticCod', 'shiitakeBao', 'ratatouille', 'salmonSoup', 'shiitakeNoodles', 'grilledSardines', 'pie', 'halva', 'yuzuMochi', 'greenTea', 'dateTea'];
+    for (const id in state.inventory) state.inventory[id] = 0;
+    for (const id of ids) state.inventory[id] = 40;
+    for (let d = 0; d < 6; d++) {
+        clock.t += 86400000;
+        G.tableAutoCompose();
+        const got = G.tablePreview().coins;
+        let best = 0;
+        for (const a of G.tableCandidates('starter'))
+            for (const b of G.tableCandidates('main'))
+                for (const c of G.tableCandidates('dessert'))
+                    for (const k of G.tableCandidates('drink')) best = Math.max(best, G.tablePreview({ starter: a.ref, main: b.ref, dessert: c.ref, drink: k.ref }).coins);
+        assert.ok(best > 0);
+        assert.equal(got, best, G.tableTheme().id);
+    }
+    const first = G.ensureTable().draft.main.slice(5);
+    G.toggleLock(first);
+    assert.ok(G.isLocked(first));
+    G.tableAutoCompose();
+    assert.notEqual(G.ensureTable().draft.main, 'item:' + first);
+    G.toggleLock(first);
 });

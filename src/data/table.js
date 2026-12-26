@@ -86,6 +86,39 @@ export const TABLE_EXCLUDE = new Set([
     'cocoaButter',
 ]);
 
+// 1.278 : la contrée d'un plat. Les machines des terres lointaines ne cuisinent que des plats de chez elles…
+export const TABLE_MACHINE_REGION = {
+    islandBakery: 'island',
+    rumDistillery: 'island',
+    earthOven: 'oasis',
+    tajine: 'oasis',
+    orientalSweets: 'oasis',
+    tiledStove: 'nord',
+    taigaPot: 'nord',
+    berryKettle: 'nord',
+    wok: 'asie',
+    steamer: 'asie',
+    wagashi: 'asie',
+};
+// … les autres (Comptoir, Alambic, Poissonnerie…) suivent leurs ingrédients : une culture ou un produit ouvert par un chantier de là-bas,
+export const TABLE_PROJECT_REGION = [
+    ['asia', 'asie'],
+    ['north', 'nord'],
+    ['oasis', 'oasis'],
+];
+// et les poissons, que rien d'autre ne rattache à leurs eaux
+export const TABLE_FISH_REGION = {
+    koi: 'asie',
+    unagi: 'asie',
+    fugu: 'asie',
+    sweetfish: 'asie',
+    arcticChar: 'nord',
+    arcticCod: 'nord',
+    halibut: 'nord',
+    kingCrab: 'nord',
+};
+export const TABLE_REGION_NAMES = { valley: 'Vallée', island: 'Île', oasis: 'Oasis', nord: 'Grand Nord', asie: 'Asie' };
+
 // 6 thèmes gastronomiques en rotation quotidienne (filtrés aux contrées déjà ouvertes par le joueur)
 export const TABLE_THEMES = [
     {

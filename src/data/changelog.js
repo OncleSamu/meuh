@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.278",
+  "title": "La Table d’hôtes reconnaît ses plats",
+  "date": "27 décembre 2026",
+  "items": [
+   "Les plats de l’Oasis, du Grand Nord et de l’Asie comptent enfin pour leur contrée à la Table d’hôtes : les thèmes du jour et les accords de terroir fonctionnent avec eux.",
+   "« Meilleur accord » compare vraiment les menus : il tient compte du thème, du souhait et des accords, et laisse ce qui est verrouillé ou gardé pour une commande ou un plan.",
+   "La liste des plats montre la contrée de chacun, avec une recherche, des filtres et des pages.",
+   "La Table d’hôtes a sa place dans le guide, et le Domaine dit ce que sa dépendance apporte aux services."
+  ]
+ },
+ {
   "v": "1.277",
   "title": "Les carnets suivent la ferme",
   "date": "27 décembre 2026",

@@ -232,9 +232,13 @@ export const WORKS = {
     table: {
         name: 'La table d’hôtes',
         mats: ['plank', 'paint'],
-        desc: 'On y reçoit toute l’année : le renom du domaine ne retombe jamais à zéro',
+        desc: 'On y reçoit toute l’année : le renom ne retombe jamais à zéro, et les services de la Table (Atelier › Comptoir) paient mieux',
         fx: [2, 4, 6],
-        steps: ['Le renom ne descend jamais sous 2 %', 'Le renom ne descend jamais sous 4 %', 'Le renom ne descend jamais sous 6 %'],
+        steps: [
+            'Le renom ne descend jamais sous 2 % ; à la Table, 1 convive de plus, +15 % de gains et 10 % de temps en moins',
+            'Le renom ne descend jamais sous 4 % ; à la Table, 1 service de plus par jour, +30 % de gains et 20 % de temps en moins',
+            'Le renom ne descend jamais sous 6 % ; à la Table, +50 % de gains et 30 % de temps en moins',
+        ],
     },
     pigeon: {
         name: 'Le pigeonnier',

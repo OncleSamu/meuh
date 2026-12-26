@@ -1,12 +1,13 @@
 // 1.192 : Atelier | Comptoir › Table — La Table d'hôtes (menus gastronomiques complets, tablées, Livre d'Or aux 5 Toques).
 import { fmt, formatDuration } from '../../core/format.js';
 import { VILLAGERS } from '../../data/village.js';
-import { TABLE_LVL, TABLE_SLOTS, TABLE_TOQUES, TABLE_THEMES } from '../../data/table.js';
+import { TABLE_LVL, TABLE_SLOTS, TABLE_TOQUES, TABLE_THEMES, TABLE_REGION_NAMES } from '../../data/table.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, timer } from '../kit.js';
 import { defineLive } from '../app.js';
+import { filterChips, filterOf, matchQ, page, queryOf, searchBox } from '../pager.js';
 import { openSheet, closeSheet, defineSheet } from '../sheets.js';
 
 const COIN = () => ico(['ui', 'coin']);
@@ -41,13 +42,30 @@ defineSheet('tablePick', {
             return `<p class="empty">Aucun produit disponible en stock pour « ${sl.name} ».<br><small>${sl.hint}</small></p>`;
         }
         const clearBtn = cur ? btn('Retirer de ce service', { act: 'tablePickSet', data: { slot: slotId, ref: '' }, kind: 'ghost', size: 'sm', wide: true }) : '';
-        return `${hint(sl.hint)}${clearBtn}<div class="pick-grid th-pick-grid">${list
-            .slice(0, 60)
+        // 1.278 : la contrée de chaque plat, et toute la liste, page par page
+        const key = 'tablePick:' + slotId;
+        const opts = [
+            ['all', 'Tout', list.length],
+            ...Object.entries(TABLE_REGION_NAMES).map(([r, name]) => [r, name, list.filter(c => c.region === r).length]),
+            ['sea', 'Mer', list.filter(c => c.sea).length],
+        ];
+        const many = opts.filter(o => o[2] > 0).length > 2;
+        const f = many ? filterOf(key, opts) : 'all';
+        const q = queryOf(key);
+        const shown = list.filter(c => (f === 'all' || (f === 'sea' ? c.sea : c.region === f)) && matchQ(q, c.name));
+        const pg = page(key, shown, 15, { foot: true });
+        const cells = pg.items
             .map(
                 c =>
-                    `<button class="pick-cell${cur === c.ref ? ' on' : ''}" data-act="tablePickSet" data-slot="${slotId}" data-ref="${esc(c.ref)}">${ico(c.icon, 'ico big')}<b>${esc(c.name)}</b><small>${fmt(c.value)}${COIN()} · ${esc(c.sub)}</small></button>`,
+                    `<button class="pick-cell${cur === c.ref ? ' on' : ''}" data-act="tablePickSet" data-slot="${slotId}" data-ref="${esc(c.ref)}">${ico(c.icon, 'ico big')}<b>${esc(c.name)}</b><small>${fmt(c.value)}${COIN()} · ${TABLE_REGION_NAMES[c.region]} · ${esc(c.sub)}</small></button>`,
             )
-            .join('')}</div>`;
+            .join('');
+        return [
+            ['hint', `${hint(sl.hint)}${clearBtn}`],
+            ['search', list.length > 12 ? searchBox(key, 'Chercher un produit') : ''],
+            ['chips', many ? filterChips(key, opts, f) : ''],
+            ['cells', shown.length ? `${pg.top}<div class="pick-grid th-pick-grid">${cells}</div>${pg.more}` : '<p class="empty">Aucun produit ne correspond.</p>'],
+        ];
     },
 });
 
@@ -94,7 +112,7 @@ function composerCard(T) {
     const wishBox = wish && VILLAGERS[wish.vid]
         ? `<div class="th-wish${pv.wishHit ? ' hit' : ''}">
             <span class="th-wish-art">${art('villager', wish.vid)}</span>
-            <div><b>Souhait d’honneur · ${VILLAGERS[wish.vid].name}</b><small>${wish.label} ${pv.wishHit ? '<em class="ok">· Comblé !</em>' : '· optionnel (+35 % & +1 Renom)'}</small></div>
+            <div><b>Souhait d’honneur · ${VILLAGERS[wish.vid].name}</b><small>${wish.label} ${pv.wishHit ? '<em class="ok">· Comblé !</em>' : `· optionnel (+${Math.round((wish.mult - 1) * 100)} % & +1 Renom)`}</small></div>
         </div>`
         : '';
 
