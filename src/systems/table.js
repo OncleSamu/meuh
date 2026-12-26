@@ -9,11 +9,11 @@ import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { VILLAGERS } from '../data/village.js';
 import { QUALITY } from '../data/farm.js';
-import { TABLE_LVL, TABLE_CFG, TABLE_SLOTS, TABLE_EXCLUDE, TABLE_THEMES, TABLE_WISHES, TABLE_TOQUES } from '../data/table.js';
+import { TABLE_LVL, TABLE_CFG, TABLE_SLOTS, TABLE_EXCLUDE, TABLE_THEMES, TABLE_WISHES, TABLE_TOQUES, TABLE_MACHINE_REGION, TABLE_PROJECT_REGION, TABLE_FISH_REGION } from '../data/table.js';
 import { counterOwned, salonLvl, salonStandingMult } from './counter.js';
 import { presentVillagers } from './home.js';
 import { addFriendship } from './village.js';
-import { sellPrice } from './market.js';
+import { sellPrice, sellableQty } from './market.js';
 import { qual } from './farm.js';
 import { earn, addXp, speedMult } from './player.js';
 import { addRenom } from './renom.js';
@@ -132,14 +132,31 @@ function itemBestTier(id) {
     return q.d > 0 ? 4 : q.p > 0 ? 3 : q.g > 0 ? 2 : q.s > 0 ? 1 : 0;
 }
 
-function itemRegion(id) {
+const FAR = ['asie', 'nord', 'oasis'];
+const farOf = id => {
     const it = ITEMS[id];
-    if (!it) return 'valley';
-    if (it.asie) return 'asie';
-    if (it.nord) return 'nord';
-    if (it.oasis) return 'oasis';
-    if (it.island) return 'island';
-    return 'valley';
+    if (!it) return null;
+    const own = FAR.find(r => it[r]) || TABLE_FISH_REGION[id];
+    if (own) return own;
+    const p = TABLE_PROJECT_REGION.find(([k]) => it.needProject && it.needProject.startsWith(k));
+    return p ? p[1] : null;
+};
+const REGION = new Map();
+// 1.278 : la contrée d'un plat, d'après lui-même, sa machine, puis ses ingrédients (tout ce qui venait de loin comptait comme « Vallée »)
+export function itemRegion(id) {
+    if (REGION.has(id)) return REGION.get(id);
+    const it = ITEMS[id],
+        r = RECIPES[id];
+    let reg = farOf(id) || (it && it.island ? 'island' : null);
+    if (!reg && r) {
+        reg = TABLE_MACHINE_REGION[r.machine];
+        if (!reg) {
+            const from = Object.keys(r.ing || {}).map(farOf);
+            reg = FAR.find(x => from.includes(x));
+        }
+    }
+    REGION.set(id, reg || 'valley');
+    return REGION.get(id);
 }
 
 function caveAllLots() {
@@ -444,37 +461,53 @@ function matchesTheme(entries, theme) {
     return false;
 }
 
+// Les plats qui valent la peine d'être essayés : le plus cher de chaque sorte (contrée, mer, atelier…), puis les plus chers tout court
+function shortList(cands, max, sameKind) {
+    const best = [],
+        rest = [],
+        seen = new Set();
+    for (const c of cands) {
+        const k = sameKind(c);
+        if (seen.has(k)) rest.push(c);
+        else {
+            seen.add(k);
+            best.push(c);
+        }
+    }
+    return [...best, ...rest].slice(0, Math.max(max, best.length));
+}
+
+// 1.278 : « Meilleur accord » essaie les menus et garde celui qui rapporte le plus, thème, souhait et accords compris.
+// Il laisse ce qui est verrouillé ou gardé pour une commande ou un plan.
 export function tableAutoCompose() {
     const T = ensureTable();
-    const theme = tableTheme();
-    const wish = tableWishDef(T.wish);
-    const used = new Set();
+    const ctx = menuCtx(T);
+    const free = {};
+    for (const slot of TABLE_SLOTS) free[slot.id] = tableCandidates(slot.id).filter(c => c.kind !== 'item' || sellableQty(c.id) > 0);
+    const dish = c => [c.region, c.sea, c.kind === 'item' ? c.machine : c.kind].join();
+    const starters = shortList(free.starter, 14, dish);
+    const mains = shortList(free.main, 14, dish);
+    const desserts = shortList(free.dessert, 14, dish);
+    const drinks = shortList(free.drink, 6, c => [c.kind, c.region, c.sea, c.rank, (c.harmony || 0) >= 85, c.axes && (c.axes.fresh || 0) >= 3, c.axes && (c.axes.body || 0) >= 3].join());
+    const spices = shortList(free.spice, 4, c => c.bonus);
+    let menu = {};
+    if (starters.length && mains.length && desserts.length) {
+        let top = -1;
+        const tryMenu = items => {
+            const v = scoreMenu(items, ctx).gain;
+            if (v > top) {
+                top = v;
+                menu = items;
+            }
+        };
+        const spice = spices[0];
+        for (const starter of starters)
+            for (const main of mains)
+                for (const dessert of desserts) for (const drink of drinks.length ? drinks : [undefined]) tryMenu({ starter, main, dessert, drink, spice });
+        for (const sp of spices) tryMenu({ ...menu, spice: sp });
+    } else for (const id in free) menu[id] = free[id][0];
     const next = {};
-
-    const scoreFor = (slotId, c, picked) => {
-        let s = c.value * (1 + 0.12 * c.quality);
-        if (theme.region && c.region === theme.region) s *= 1.6;
-        else if (theme.id === 'sea' && c.sea) s *= 1.6;
-        else if (theme.id === 'valley' && c.region === 'valley') s *= 1.25;
-        if (picked.every(p => p.machine !== c.machine)) s *= 1.15;
-        if (wish) {
-            if (wish.id === 'cave' && c.kind === 'cave') s *= 2.2;
-            if (wish.id === 'brew' && c.kind === 'beer') s *= 2.2;
-            if (wish.id === 'conf' && c.kind === 'conf') s *= 2.2;
-            if (wish.id === 'epicerie' && c.kind === 'ep') s *= 2.2;
-        }
-        return s;
-    };
-
-    const picked = [];
-    for (const slot of TABLE_SLOTS) {
-        const cands = tableCandidates(slot.id).filter(c => !used.has(c.ref));
-        if (!cands.length) continue;
-        cands.sort((a, b) => scoreFor(slot.id, b, picked) - scoreFor(slot.id, a, picked));
-        next[slot.id] = cands[0].ref;
-        used.add(cands[0].ref);
-        picked.push(cands[0]);
-    }
+    for (const slot of TABLE_SLOTS) if (menu[slot.id]) next[slot.id] = menu[slot.id].ref;
     T.draft = next;
     sfx('pop');
     return Object.keys(next).length;
@@ -495,24 +528,27 @@ export function tableToqueLevel() {
     return n;
 }
 
-export function tablePreview(draft = ensureTable().draft) {
-    const T = ensureTable();
-    const theme = tableTheme();
-    const wish = tableWishDef(T.wish);
-    const items = {};
-    const list = [];
-    for (const slot of TABLE_SLOTS) {
-        const info = tableEntryInfo(slot.id, draft[slot.id]);
-        if (info && info.have > 0) {
-            items[slot.id] = info;
-            list.push(info);
-        }
-    }
+// Ce qui ne dépend pas du menu : le thème, le souhait, et tout ce qui multiplie le gain
+function menuCtx(T) {
+    const guests = T.guests;
+    const nGuests = Math.max(TABLE_CFG.baseGuests, guests.length || tableGuestsCount());
+    return {
+        theme: tableTheme(),
+        wish: tableWishDef(T.wish),
+        nGuests,
+        base:
+            (1 + TABLE_CFG.perGuestMult * Math.max(0, nGuests - 3)) *
+            TABLE_CFG.domainePay[tableDomLvl()] *
+            (1 + tableToquesPermBonus()) *
+            salonStandingMult(),
+    };
+}
+
+// La note d'un menu, ses accords et son gain (le même calcul pour l'aperçu et pour « Meilleur accord »)
+function scoreMenu(items, { theme, wish, base }) {
+    const list = TABLE_SLOTS.map(sl => items[sl.id]).filter(Boolean);
     const core = [items.starter, items.main, items.dessert].filter(Boolean);
     const ready = core.length === 3;
-    const guests = T.guests.length ? T.guests : [];
-    const nGuests = Math.max(TABLE_CFG.baseGuests, guests.length || tableGuestsCount());
-
     const tags = [];
     let mult = TABLE_CFG.basePayMult;
     let score = 1; // base 1 Toque dès que les 3 plats sont présents
@@ -636,12 +672,21 @@ export function tablePreview(draft = ensureTable().draft) {
     }
 
     const rawSum = list.reduce((a, x) => a + x.value, 0);
-    const guestMult = 1 + TABLE_CFG.perGuestMult * Math.max(0, nGuests - 3);
-    const toqueMult = toques ? TABLE_CFG.toquePayMult[toques - 1] : 1;
-    const domMult = TABLE_CFG.domainePay[tableDomLvl()];
-    const permMult = 1 + tableToquesPermBonus();
-    const standing = salonStandingMult();
-    const coins = ready ? Math.round(rawSum * mult * guestMult * toqueMult * domMult * permMult * standing) : 0;
+    const gain = ready ? rawSum * mult * (toques ? TABLE_CFG.toquePayMult[toques - 1] : 1) * base : 0;
+    return { list, ready, tags, toques, themeHit, wishHit, gain };
+}
+
+export function tablePreview(draft = ensureTable().draft) {
+    const T = ensureTable();
+    const ctx = menuCtx(T);
+    const { theme, wish, nGuests } = ctx;
+    const items = {};
+    for (const slot of TABLE_SLOTS) {
+        const info = tableEntryInfo(slot.id, draft[slot.id]);
+        if (info && info.have > 0) items[slot.id] = info;
+    }
+    const { list, ready, tags, toques, themeHit, wishHit, gain } = scoreMenu(items, ctx);
+    const coins = Math.round(gain);
     const xp = ready ? Math.round(120 + toques * 60 + nGuests * 25) : 0;
     const renom = ready ? Math.min(3, (toques >= 4 ? 2 : 1) + (wishHit ? 1 : 0)) : 0;
     const friendPts = ready ? 3 + toques + (wishHit ? 2 : 0) : 0;

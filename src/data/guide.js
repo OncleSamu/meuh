@@ -1421,6 +1421,18 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: `La Table d’hôtes (niveau ${TABLE_LVL})`,
+                b: [
+                    'Onglet Table : composez un menu avec une entrée, un plat et un dessert, plus une boisson et une touche d’Épicerie fine si vous en avez. Chaque choix prend un seul produit dans vos réserves, quel que soit le nombre de convives.',
+                    'Le menu est noté de 1 à 5 Toques : une meilleure note paie plus. Ce qui la fait monter : trois ateliers différents, des plats d’une même contrée lointaine ou de contrées différentes, une bonne boisson, une épice et de belles qualités.',
+                    'Le thème du jour et le souhait de l’invité d’honneur augmentent encore le gain. Dans la liste des plats, chaque produit indique sa contrée.',
+                    'La contrée d’un plat est celle de sa machine (le tajine pour l’Oasis, le wok pour l’Asie) ou de ses ingrédients : une glace au chicoutai vient du Grand Nord.',
+                    '« Meilleur accord » compose le menu qui rapporte le plus avec vos réserves. Il laisse ce qui est verrouillé ou gardé pour une commande ou un plan.',
+                    'Trois services par jour, même jeu fermé. Chacun donne des pièces, du renom et de l’amitié avec chaque convive.',
+                    'Le Livre d’Or compte vos points : ses cinq Toques augmentent les gains de la Table pour toujours, même après un Prestige.',
+                ],
+            },
+            {
                 h: 'Le bâtiment',
                 b: [
                     '4 niveaux de salon (2 à 5 places) et 5 décors (+10 % de patience chacun). Le salon dessiné grandit avec son niveau et montre chaque décor posé. Le domaine ajoute un siège de plus (branche « Annexes des métiers »).',
@@ -2698,7 +2710,7 @@ export const GUIDE_PAGES = [
                 h: `Les dépendances (niveau ${WORKS_LVL})`,
                 b: [
                     'Six bâtiments d’apparat, trois niveaux chacun : 15, 40 puis 100 millions de pièces.',
-                    'La table d’hôtes : le renom du domaine ne descend jamais sous 2, 4 puis 6 %.',
+                    'La table d’hôtes : le renom du domaine ne descend jamais sous 2, 4 puis 6 %. Les services de la Table paient 15, 30 puis 50 % de plus et vont plus vite, avec un convive de plus dès le niveau 1 et un service de plus par jour dès le niveau 2.',
                     'Le pigeonnier : le renom du domaine monte jusqu’à 14, 16 puis 18 % (au lieu de 12).',
                     'La tour de l’horloge : le renom baisse toutes les 5, 6 puis 8 heures (au lieu de 4).',
                     'La bibliothèque : +5, +10 puis +15 % d’expérience des commandes et des transports.',
