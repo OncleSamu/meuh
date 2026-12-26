@@ -701,6 +701,10 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Les règles des contrées',
+                b: REGIONS.map(r => `${r.name}, ${r.rule.name[0].toLowerCase()}${r.rule.name.slice(1)} : ${r.rule.text}.`),
+            },
+            {
                 h: 'Les bêtes sauvages',
                 t: 'Une par contrée, ailleurs à chaque expédition. Suivez ses empreintes, puis tendez-lui la provision qu’elle aime, ou approchez sans bruit avec une chance sur deux. La première fois, sa statue rejoint vos décorations.',
             },

@@ -164,7 +164,8 @@ function sayLine({ D, land }) {
     }
     if (G.mapCanGo())
         return {
-            t: D.road.length ? 'La carte reste comme vous l’avez laissée. On repart ?' : 'Personne n’a dessiné cette terre. Remplissez le sac et partez.',
+            t: D.road.length ? 'La carte reste comme vous l’avez laissée. On repart ?' : `${land.region.rule.name} : ${land.region.rule.text}.`,
+            icon: D.road.length ? null : ['ui', 'bl_t_' + land.region.id],
         };
     return { t: 'Vous êtes rentré pour aujourd’hui. On repart demain.' };
 }
@@ -282,10 +283,10 @@ export function renderBlanche(el) {
 defineSheet('mapGoals', {
     title: 'Les trois étoiles',
     render() {
-        const { D } = G.mapGame();
+        const { D, land } = G.mapGame();
         const row = (ok, icon, t, sub) =>
             `<div class="line${ok ? '' : ' bl-todo'}">${ico(icon)}<div><b>${t}</b><br><small>${sub}</small></div>${ico(['ui', 'star'], `ico${ok ? '' : ' off'}`)}</div>`;
-        return `<div class="lines bl-goal-list">${row(D.won, ['ui', D.won ? 'bl_' + D.won : 'bl_inconnu'], D.won ? WONDERS[D.won].name : 'La merveille', D.won ? WONDERS[D.won].text : 'Suivez les bornes. Elle aidera toute la ferme.')}${row(D.treasure, ['ui', 'bl_tresor'], 'Le trésor', 'Trouvez le parchemin, déchiffrez-le, creusez au bon endroit.')}${row(D.full, ['ui', 'bl_carte'], 'La carte entière', 'Peignez toutes les cases, sauf la rivière.')}</div>
+        return `<div class="bl-land">${mapArt('t_' + land.region.id)}<div><b>${land.region.name}</b><p>${land.region.rule.name} : ${land.region.rule.text}.</p></div></div><div class="lines bl-goal-list">${row(D.won, ['ui', D.won ? 'bl_' + D.won : 'bl_inconnu'], D.won ? WONDERS[D.won].name : 'La merveille', D.won ? WONDERS[D.won].text : 'Suivez les bornes. Elle aidera toute la ferme.')}${row(D.treasure, ['ui', 'bl_tresor'], 'Le trésor', 'Trouvez le parchemin, déchiffrez-le, creusez au bon endroit.')}${row(D.full, ['ui', 'bl_carte'], 'La carte entière', 'Peignez toutes les cases, sauf la rivière.')}</div>
             <p class="card-sub">${D.deco ? 'La merveille est dans vos décorations, prête à poser dans le champ.' : 'Avec les trois étoiles, la merveille devient une décoration à poser dans le champ.'}</p>`;
     },
 });
@@ -340,11 +341,17 @@ defineSheet('mapAtlas', {
             sum = {};
         for (const w in WONDERS) if (G.wonderLvl(w)) sum[WONDERS[w].bless] = G.blessing(WONDERS[w].bless);
         const found = new Set(lands.map(l => l.id));
-        const cards = REGIONS.flatMap(r => r.wonders.map(w => [r, w])).map(([r, w]) => {
-            const l = lands.filter(x => x.id === w),
-                W = WONDERS[w];
-            if (!l.length) return `<div class="bl-post none"><div class="bl-frame">${mapArt('inconnu')}</div><b>${r.name}</b><small>À découvrir</small></div>`;
-            return `<button class="bl-post" data-act="open" data-sheet="mapPage" data-i="${lands.indexOf(l[0])}"><div class="bl-frame">${view(w)}</div><b>${esc(l[0].name || W.name)}</b><small>${BLESS[W.bless].name} +${W.pct * G.wonderLvl(w)} %</small>${stars(Math.max(...l.map(x => x.stars)))}</button>`;
+        const cards = Object.keys(WONDERS)
+            .filter(w => found.has(w))
+            .map(w => {
+                const l = lands.filter(x => x.id === w),
+                    W = WONDERS[w];
+                return `<button class="bl-post" data-act="open" data-sheet="mapPage" data-i="${lands.indexOf(l[0])}"><div class="bl-frame">${view(w)}</div><b>${esc(l[0].name || W.name)}</b><small>${BLESS[W.bless].name} +${W.pct * G.wonderLvl(w)} %</small>${stars(Math.max(...l.map(x => x.stars)))}</button>`;
+            });
+        const lairs = REGIONS.map(r => {
+            const n = r.wonders.filter(w => found.has(w)).length,
+                id = G.wildOf(r);
+            return `<div class="bl-post bl-region${n || friends[id] ? '' : ' none'}"><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small><span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></div>`;
         });
         return [
             [
@@ -375,17 +382,15 @@ defineSheet('mapAtlas', {
                           .join('')}</div>`
                     : '',
             ],
-            ['cards', `${section(`${found.size} merveille${s(found.size)} sur 12`)}<div class="bl-posts">${cards.join('')}</div>`],
+            [
+                'cards',
+                cards.length
+                    ? `${section(`${found.size} merveille${s(found.size)} sur ${Object.keys(WONDERS).length}`)}<div class="bl-posts">${cards.join('')}</div>`
+                    : '',
+            ],
             [
                 'wild',
-                `${section(`${Object.keys(friends).length} bête${s(Object.keys(friends).length)} sauvage${s(Object.keys(friends).length)} sur 6`)}<div class="bl-herd">${Object.entries(
-                    WILD,
-                )
-                    .map(
-                        ([id, W]) =>
-                            `<div class="bl-post${friends[id] ? '' : ' none'}"><div class="bl-beast${friends[id] ? '' : ' shade'}">${mapArt(id)}</div><b>${friends[id] ? W.name : '…'}</b><small>${REGIONS.find(x => x.id === W.in).name}</small></div>`,
-                    )
-                    .join('')}</div>`,
+                `${section(`${REGIONS.length} contrées, ${Object.keys(friends).length} bête${s(Object.keys(friends).length)} apprivoisée${s(Object.keys(friends).length)} sur ${Object.keys(WILD).length}`)}<div class="bl-herd">${lairs.join('')}</div>`,
             ],
         ];
     },
@@ -455,13 +460,16 @@ function tell(r, c, land) {
     if (r.why)
         return {
             t: {
-                water: 'La rivière est trop profonde. Il y a un gué quelque part, ou quelqu’un avec une barque. Un bon nageur passerait.',
+                water: land.region.deep || 'La rivière est trop profonde. Il y a un gué quelque part, ou quelqu’un avec une barque. Un bon nageur passerait.',
                 steps: `Il faut ${pas(r.need)} : mangez quelque chose ou rentrez.`,
                 far: 'Avancez case par case, depuis le bord de la carte.',
             }[r.why],
             bad: true,
         };
     const o = r.obj;
+    if (r.boost && !o) return { t: `Le geyser vous soulève : ${r.boost} pas de rendus.`, icon: ['ui', 'bl_pas'] };
+    if (r.lit && !o) return { t: `Le cristal s’allume : ${cases(r.lit)} de plus sur la carte.`, icon: ['ui', 'bl_t_cristal'] };
+    if (r.slid && !o) return { t: 'Et hop, une glissade : une case offerte.', icon: ['ui', 'bl_t_banquise'] };
     if (!o || r.again) return null;
     if (o.k === 'borne') return stone(c, land);
     if (o.k === 'coffre') return { t: `Un vieux coffre : ${fmt(r.coins)} pièces.`, icon: ['ui', 'bl_coffre'] };

@@ -5,7 +5,7 @@ import { state } from '../core/state.js';
 import { today } from '../core/clock.js';
 import { dateKey } from '../core/format.js';
 import { ANIMALS } from '../data/animals.js';
-import { BLANCHE, EVENTS, FOODS, FOOD_TIERS, FORAGE, LANDS, MEETS, ORDER, RANKS, REGIONS, TALENTS, WILD } from '../data/blanche.js';
+import { BLANCHE, EVENTS, FOODS, FOOD_TIERS, FORAGE, LANDS, MEETS, NEW_WEEK, ORDER, ORDER12, RANKS, REGIONS, TALENTS, WILD } from '../data/blanche.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { isAdult } from './animals.js';
@@ -110,7 +110,7 @@ function tryLand(rnd, region, wonder) {
     tales.forEach(([, id], i) => put({ k: 'histoire', id }, i % 2 ? there : here));
     for (let i = 0; i < 7; i++) {
         const c = put({ k: 'cueille' }, any);
-        if (c >= 0) obj[c].id = pick(FORAGE[t[c]]);
+        if (c >= 0) obj[c].id = pick((region.forage || FORAGE)[t[c]] || FORAGE[t[c]] || FORAGE.P);
     }
     const riddle = makeRiddle(
         t,
@@ -178,9 +178,10 @@ function turn(land, rnd) {
 }
 export function makeLand(seed, k = 0) {
     const rnd = puzzleRand(hash('blanche:' + seed)),
-        n = ((k % 12) + 12) % 12,
-        region = REGIONS[ORDER[n]],
-        wonder = region.wonders[ORDER.indexOf(ORDER[n]) === n ? 0 : 1];
+        order = k >= NEW_WEEK ? ORDER12 : ORDER,
+        n = (((k >= NEW_WEEK ? k - NEW_WEEK : k) % order.length) + order.length) % order.length,
+        region = REGIONS[order[n]],
+        wonder = region.wonders[order.indexOf(order[n]) === n ? 0 : 1];
     for (;;) {
         const l = tryLand(rnd, region, wonder);
         if (l) return { ...turn(l, rnd), seed, k };
@@ -316,14 +317,19 @@ const talent = () => {
 };
 export const bagSize = () => BLANCHE.bag + perk(mapGame().D, 'bag') + (talent() === 'bat' ? TALENTS.bat.bag : 0);
 
+// la règle propre à chaque contrée
+const rule = id => mapGame().land.region.rule.id === id;
 export function mapCost(c) {
     const { D, land } = mapGame(),
         k = land.t[c],
         T = D.trip ? talent() : null;
-    if (k === 'W' && !D.boat) return T === 'nage' ? (D.trip.easy ? 1 : 2) : 0;
+    if (k === 'W' && !D.boat && T !== 'nage' && !rule('maree')) return 0;
     if (D.trip && D.trip.easy) return 1;
     if ((T === 'grimpe' && 'HM'.includes(k)) || (T === 'nage' && k === 'S') || (T === 'bois' && k === 'F')) return 1;
-    return LANDS[k].cost;
+    if (k === 'W' && !D.boat) return T === 'nage' ? 2 : 3;
+    if (k === 'F' && rule('lianes') && land.t[D.at] === 'F') return 1;
+    if (k === 'S' && rule('planches')) return 2;
+    return rule('legerete') ? Math.min(2, LANDS[k].cost) : LANDS[k].cost;
 }
 // les cases au bord de ce qu'on connaît
 export function mapEdge() {
@@ -410,7 +416,14 @@ export function mapGo() {
         bag.push(id);
     }
     const T = comp && TALENTS[comp.talent];
-    D.trip = { steps: BLANCHE.walk + perk(D, 'steps') + ((T && T.steps) || 0), easy: 0, bag, found: 0, comp, uses: (T && T.uses) || 0 };
+    D.trip = {
+        steps: BLANCHE.walk + perk(D, 'steps') + ((T && T.steps) || 0) + (rule('airvif') ? 2 : 0),
+        easy: 0,
+        bag,
+        found: 0,
+        comp,
+        uses: (T && T.uses) || 0,
+    };
     D.bag = [];
     D.day = dateKey(today());
     D.trips++;
@@ -456,9 +469,10 @@ export function mapEat(i) {
     if (!id) return null;
     const k = foodKind(id);
     D.trip.bag.splice(i, 1);
-    D.trip.steps += foodSteps(id);
+    const steps = foodSteps(id) + (k === 'boisson' && rule('soif') ? 3 : 0);
+    D.trip.steps += steps;
     if (k === 'plat') D.trip.easy += BLANCHE.easy;
-    return { id, k, steps: foodSteps(id), saw: k === 'boisson' ? peek(D.at, BLANCHE.see + perk(D, 'see')) : 0 };
+    return { id, k, steps, saw: k === 'boisson' ? peek(D.at, BLANCHE.see + perk(D, 'see')) : 0 };
 }
 const pay = (part, at) => {
     const coins = Math.max(20, Math.round((orderTarget() * part) / 10) * 10),
@@ -486,25 +500,31 @@ function crown() {
     return D.deco;
 }
 // entrer dans une case : on y va, on regarde, on ramasse
-export function mapStep(c, at) {
+// free : la case offerte au bout d'une glissade
+export function mapStep(c, at, free = false) {
     const { D, land } = mapGame();
     if (D.seen.includes(c)) {
         D.at = c;
         return { again: true, obj: mapObj(c) };
     }
     if (!D.trip || !mapEdge().includes(c)) return { why: D.trip ? 'far' : 'home' };
-    const cost = mapCost(c);
-    if (!cost) return { why: 'water' };
+    const cost = free ? 0 : mapCost(c);
+    if (!cost && !free) return { why: 'water' };
     if (D.trip.steps < cost) return { why: 'steps', need: cost };
     D.trip.steps -= cost;
-    if (D.trip.easy) D.trip.easy--;
+    if (D.trip.easy && !free) D.trip.easy--;
     const near = mapNear(c).filter(n => D.seen.includes(n));
-    D.road.push([near.includes(D.at) ? D.at : near[0], c]);
+    const from = near.includes(D.at) ? D.at : near[0];
+    D.road.push([from, c]);
     D.seen.push(c);
     D.at = c;
     sniff();
     const o = land.obj[c],
         r = { cost, obj: o || null };
+    if (free) r.slid = true;
+    if (rule('horizon')) peek(c, 1);
+    if (rule('lueur') && land.t[c] === 'M') r.lit = peek(c, 2);
+    if (rule('geyser') && land.t[c] === 'S') D.trip.steps += r.boost = 5;
     if (o) {
         if (BLANCHE.pay[o.k]) Object.assign(r, pay(BLANCHE.pay[o.k], at));
         if (o.k === 'merveille') {
@@ -517,7 +537,7 @@ export function mapStep(c, at) {
         if (o.k === 'borne') r.dist = mapDist(c, land.goal);
         if (o.k === 'vue') r.saw = peek(c, BLANCHE.far);
         if (o.k === 'cueille') {
-            r.qty = (o.id === 'amethyst' || o.id === 'quartz' ? 1 : 3) * (talent() === 'truffe' ? 2 : 1);
+            r.qty = (o.id === 'amethyst' || o.id === 'quartz' ? 1 : 3) * (talent() === 'truffe' ? 2 : 1) * (rule('genereuse') ? 2 : 1);
             giveItem(o.id, r.qty);
         }
         if (['coffre', 'vue', 'cueille', 'parchemin'].includes(o.k)) D.took.push(c);
@@ -528,6 +548,10 @@ export function mapStep(c, at) {
         r.full = pay(BLANCHE.pay.carte, at);
     }
     r.deco = crown();
+    // la glisse : tout droit, une case de plus, si la voie est libre
+    const next = 2 * c - from;
+    if (!free && !o && !r.full && rule('glisse') && land.t[c] === 'P' && mapNear(c).includes(next) && land.t[next] === 'P' && !D.seen.includes(next))
+        return mapStep(next, at, true);
     return r;
 }
 // la bête sauvage de la contrée : chaque matin ailleurs, jamais loin de là où l'on part
@@ -638,6 +662,10 @@ export function mapChoose(k, id, at) {
     if (out.steps) {
         r.gain.steps = Math.max(-D.trip.steps, out.steps);
         D.trip.steps += r.gain.steps;
+    }
+    if (rule('veillees')) {
+        D.trip.steps += 2;
+        r.gain.steps = (r.gain.steps || 0) + 2;
     }
     if (out.easy) D.trip.easy += r.gain.easy = out.easy;
     if (out.see) r.gain.see = peek(D.at, out.see);
