@@ -1,7 +1,7 @@
 // Ferme | Voyages | La carte blanche : une terre inconnue par semaine. On touche une case au bord de la carte pour y entrer.
 import { fmt, pct, s } from '../../core/format.js';
 import { buzz, burst, emit, sfx } from '../../core/bus.js';
-import { BLANCHE, BLESS, FOODS, MEETS, REGIONS, TALENTS, WONDERS } from '../../data/blanche.js';
+import { BLANCHE, BLESS, FOODS, MEETS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from '../../data/blanche.js';
 import { ITEMS } from '../../data/items.js';
 import { state } from '../../core/state.js';
 import { landBoardArt, mapArt, sceneArt } from '../../art/blanche.js';
@@ -9,7 +9,7 @@ import { randomId } from '../../art/habitants.js';
 import * as G from '../../systems/index.js';
 import { actions, blocks, esc } from '../dom.js';
 import { art, ico } from '../icons.js';
-import { btn, chip, empty, hint, section } from '../kit.js';
+import { bar, btn, chip, empty, hint, section } from '../kit.js';
 import { animalArt } from '../genlook.js';
 import { filterChips, filterOf, matchQ, page, queryOf, searchBox } from '../pager.js';
 import { defineSheet, closeSheet, openSheet } from '../sheets.js';
@@ -29,19 +29,34 @@ function beast(c) {
     const a = state.animals.find(b => b.uid === c.id);
     return a ? animalArt(a.type, a.g) : art('animal', c.type);
 }
+const nameComp = c => esc(c.name || c.sort);
 const place = (land, c) => G.placeName(land, land.t[c]);
 
+const BIRDS =
+    '<svg viewBox="0 0 60 30"><path d="M4 12 q5 -7 9 0 q4 -7 9 0 M26 22 q4 -6 8 0 q4 -6 8 0 M40 8 q4 -6 8 0 q4 -6 8 0" fill="none" stroke="#3a2618" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const FLIES = [
+    [18, 24],
+    [66, 16],
+    [44, 52],
+    [80, 62],
+    [26, 78],
+]
+    .map(([x, y], i) => `<i style="left:${x}%;top:${y}%;animation-delay:-${i * 0.7}s"></i>`)
+    .join('');
 function board({ D, land }) {
     const seen = new Set(D.seen),
         edge = new Set(G.mapEdge()),
         known = c => (seen.has(c) ? 'seen' : D.peek.includes(c) ? 'peek' : edge.has(c) ? 'edge' : ''),
         spot = c => `left:${((c % N) / N) * 100}%;top:${(Math.floor(c / N) / N) * 100}%`,
         here = spot(D.at),
+        wild = G.mapWild(),
         wet = D.seen[D.seen.length - 1];
     let o = landBoardArt(land, N, known, { guess: G.mapGuess(), road: D.road, season: G.season().id });
     // le dernier lavis sèche : la case neuve sort du papier
     o += `<i class="bl-wet" style="${spot(wet)}"></i>`;
     o += `<span class="bl-pal" style="${here}">${D.trip && D.trip.comp ? `<i>${beast(D.trip.comp)}</i>` : ''}</span><span class="bl-me" style="${here}"><i>${art('villager', G.meLook())}</i></span>`;
+    // la bête sauvage ne se montre que de tout près
+    if (wild && wild.dist < 2) o += `<span class="bl-cell bl-wild" style="${spot(wild.at)}"><i class="bl-pic">${mapArt(wild.id)}</i></span>`;
     for (let c = 0; c < N * N; c++) {
         const k = known(c),
             it = G.mapObj(c),
@@ -68,7 +83,7 @@ function board({ D, land }) {
             o += `<button class="bl-cell${can ? ' can' : ''}" style="${spot(c)}" data-act="mapStep" data-c="${c}" data-anchor="map:${c}" aria-label="${place(land, c)}${cost ? `, ${pas(cost)}` : ''}">${inside}</button>`;
         else if (inside) o += `<span class="bl-cell" style="${spot(c)}">${inside}</span>`;
     }
-    return `<div class="bl-board" style="--n:${N};--bl-ink:#3a2618;--bl-paper:#fffaf0;--bl-gold:#f2c14e"><div class="bl-in">${o}</div><i class="bl-cloud"></i><i class="bl-cloud two"></i><i class="bl-night"></i></div>`;
+    return `<div class="bl-board" style="--n:${N};--bl-ink:#3a2618;--bl-paper:#fffaf0;--bl-gold:#f2c14e"><div class="bl-in">${o}</div><i class="bl-cloud"></i><i class="bl-cloud two"></i><i class="bl-birds">${BIRDS}</i><i class="bl-night">${FLIES}</i></div>`;
 }
 
 const stars = n =>
@@ -116,6 +131,15 @@ function taleCard({ D }) {
         .join('');
     return `<div class="card bl-meet"><div class="speech"><div class="avatar sm${e.who ? '' : ' thing'}">${face}</div><div class="card-main"><div class="card-title">${e.title}</div><p>${e.text}</p></div></div><div class="bl-opts">${opts}</div>${D.trip ? '' : '<p class="card-sub">Repartez en expédition pour choisir.</p>'}</div>`;
 }
+// la bête sauvage, quand on est sur sa case
+function wildCard({ D }) {
+    const w = G.mapWild();
+    if (!w || w.dist) return '';
+    const W = WILD[w.id],
+        ok = G.taleFood(W.likes).length > 0,
+        walk = D.trip.steps >= BLANCHE.stalk;
+    return `<div class="card bl-meet"><div class="speech"><div class="avatar sm thing">${mapArt(w.id)}</div><div class="card-main"><div class="card-title">${W.name}</div><p>${W.text}</p></div></div><div class="bl-opts"><button class="btn ${ok ? 'gold' : ''} bl-opt" data-act="mapTame" data-food="1"${ok ? '' : ' disabled'}><span>Lui tendre à manger</span><small>${FOODS[W.likes].one}, et c’est gagné</small></button><button class="btn ${walk ? 'gold' : ''} bl-opt" data-act="mapTame"${walk ? '' : ' disabled'}><span>S’approcher sans bruit</span><small>${pas(BLANCHE.stalk)}, une chance sur deux</small></button></div></div>`;
+}
 function riddleCard({ D, land }) {
     if (!G.hasRiddle()) return '';
     const dug = D.holes.includes(D.at) || land.t[D.at] === 'W';
@@ -132,6 +156,9 @@ function sayLine({ D, land }) {
         const low = !G.mapEdge().some(c => G.mapCost(c) && G.mapCost(c) <= D.trip.steps);
         if (low && G.mapPart() < 1)
             return { t: D.trip.bag.length ? 'Plus assez de pas : mangez quelque chose.' : 'Plus assez de pas : il est temps de rentrer.' };
+        const w = G.mapWild();
+        if (w && w.dist === 1) return { t: 'Quelque chose vous observe, tout près. Avancez doucement.', icon: ['ui', 'bl_trace'] };
+        if (w && w.dist > 1 && w.dist < 4) return { t: `Des empreintes fraîches ! Elles vont vers ${w.way}.`, icon: ['ui', 'bl_trace'] };
         if (D.trip.easy) return { t: `Bien nourri : encore ${cases(D.trip.easy)} à un pas.` };
         return { t: 'Touchez une case au bord de la carte : le chiffre dit combien de pas elle demande.' };
     }
@@ -182,7 +209,7 @@ const goods = items =>
 function landsCard() {
     const l = G.mapLands(),
         b = G.mapBasket();
-    return `<div class="card bl-lands${b.days ? ' ready' : ''}">${ico(['ui', 'bl_carte'], 'ico big')}<div class="card-main"><div class="card-title">Vos terres</div><div class="card-sub">${
+    return `<div class="card bl-lands${b.days ? ' ready' : ''}">${ico(['ui', 'bl_carte'], 'ico big')}<div class="card-main"><div class="card-title">Vos terres · ${G.mapRank().now.name}</div><div class="card-sub">${
         l.length
             ? `${l.length} découverte${s(l.length)}${b.days ? ' · le panier vous attend' : ' · le panier revient demain'}`
             : 'Chaque merveille trouvée aide toute la ferme, pour de bon.'
@@ -223,7 +250,7 @@ function moves(el, { D }) {
 
 export function renderBlanche(el) {
     const g = G.mapGame(),
-        meet = taleCard(g) || meetCard(g),
+        meet = wildCard(g) || taleCard(g) || meetCard(g),
         say = sayLine(g);
     blocks(
         el,
@@ -262,12 +289,54 @@ defineSheet('mapGoals', {
             <p class="card-sub">${D.deco ? 'La merveille est dans vos décorations, prête à poser dans le champ.' : 'Avec les trois étoiles, la merveille devient une décoration à poser dans le champ.'}</p>`;
     },
 });
+const low = t => t[0].toLowerCase() + t.slice(1);
+const mini = (land, seen, road) => {
+    const set = new Set(seen);
+    return `<div class="bl-mini">${landBoardArt(land, N, c => (set.has(c) ? 'seen' : ''), { road, season: G.season().id })}</div>`;
+};
+// une page de l'atlas : le paysage, et la carte comme on l'a laissée
+defineSheet('mapPage', {
+    title: o => esc((G.mapPage(+o.i) || {}).name || 'Terre sans nom'),
+    render(o) {
+        const p = G.mapPage(+o.i);
+        if (!p) return '';
+        const W = WONDERS[p.id];
+        return `<div class="bl-scene">${view(p.id, G.isNight())}</div><p class="bl-legend"><b>${W.name}.</b> ${W.text}${p.with && p.with.name ? ` Vous y étiez avec ${esc(p.with.name)}.` : ''}</p>${stars(p.stars)}${mini(p.land, p.seen)}`;
+    },
+});
+// le carnet de route : ce que la journée a donné
+defineSheet('mapTrip', {
+    title: 'Le carnet de route',
+    render(o) {
+        const { D, land } = G.mapGame(),
+            l = D.log;
+        if (!l || l.to === undefined) return '';
+        const n = l.to - l.from,
+            say = [];
+        say.push(n ? `${cases(n)} de plus sur la carte.` : 'Pas une case de plus, mais de bonnes jambes.');
+        if (l.tales.length) say.push(`En chemin : ${l.tales.map(low).join(', ')}.`);
+        if (l.friend) say.push(`${WILD[l.friend].name} est maintenant votre ami${/^La /.test(WILD[l.friend].name) ? 'e' : ''}.`);
+        if (o.closer) say.push(`${esc(o.closer)} a adoré la journée.`);
+        if (+o.left) say.push(`${o.left} provision${s(+o.left)} de retour à la grange.`);
+        const got = `${l.coins ? chip(`+${fmt(l.coins)}`, ['ui', 'coin']) : ''}${l.xp ? chip(`+${fmt(l.xp)}`, ['ui', 'star']) : ''}${goods(l.items)}`,
+            next = !D.won
+                ? 'Demain, on cherche la merveille.'
+                : G.hasRiddle()
+                  ? 'Demain, on relit le parchemin.'
+                  : D.full
+                    ? 'Cette terre n’a plus de secret pour vous.'
+                    : 'Demain, on finit la carte.';
+        return `${mini(land, D.seen, D.road)}<div class="bl-notes">${say.map(t => `<p>${t}</p>`).join('')}</div>${got ? `<div class="chips-row wrap">${got}</div>` : ''}<p class="card-sub">${next}</p>${btn('Refermer', { act: 'tripDone', kind: 'gold', wide: true })}`;
+    },
+});
 const view = (w, night) => sceneArt(w, G.regionOf(w).id, { season: G.season().id, night });
 defineSheet('mapAtlas', {
     title: 'Votre atlas',
     render() {
         const lands = G.mapLands(),
             b = G.mapBasket(),
+            rank = G.mapRank(),
+            friends = G.mapGame().D.friends,
             sum = {};
         for (const w in WONDERS) if (G.wonderLvl(w)) sum[WONDERS[w].bless] = G.blessing(WONDERS[w].bless);
         const found = new Set(lands.map(l => l.id));
@@ -275,7 +344,7 @@ defineSheet('mapAtlas', {
             const l = lands.filter(x => x.id === w),
                 W = WONDERS[w];
             if (!l.length) return `<div class="bl-post none"><div class="bl-frame">${mapArt('inconnu')}</div><b>${r.name}</b><small>À découvrir</small></div>`;
-            return `<div class="bl-post"><div class="bl-frame">${view(w)}</div><b>${esc(l[0].name || W.name)}</b><small>${BLESS[W.bless].name} +${W.pct * G.wonderLvl(w)} %</small>${stars(Math.max(...l.map(x => x.stars)))}</div>`;
+            return `<button class="bl-post" data-act="open" data-sheet="mapPage" data-i="${lands.indexOf(l[0])}"><div class="bl-frame">${view(w)}</div><b>${esc(l[0].name || W.name)}</b><small>${BLESS[W.bless].name} +${W.pct * G.wonderLvl(w)} %</small>${stars(Math.max(...l.map(x => x.stars)))}</button>`;
         });
         return [
             [
@@ -283,6 +352,20 @@ defineSheet('mapAtlas', {
                 lands.length
                     ? `<div class="card bl-basket">${ico(['ui', 'bl_cueille'], 'ico big')}<div class="card-main"><div class="card-title">${b.days ? `Le panier de ${b.days > 1 ? b.days + ' jours' : 'la journée'}` : 'Chaque jour, vos terres envoient'}</div><div class="chips-row wrap">${goods(b.items)}</div></div>${b.days ? btn('Ramasser', { act: 'mapBasket', kind: 'gold', size: 'sm' }) : ''}</div>`
                     : '<p class="card-sub">Chaque merveille trouvée donne un bienfait à toute la ferme, et sa terre envoie un petit panier tous les jours.</p>',
+            ],
+            [
+                'rank',
+                `<div class="card bl-rank"><div class="card-main"><div class="card-title">${rank.now.name}</div>${
+                    rank.next
+                        ? `${bar((rank.n - rank.now.at) / (rank.next.at - rank.now.at))}<div class="card-sub">Encore ${rank.next.at - rank.n} point${s(rank.next.at - rank.n)} pour devenir ${rank.next.name} : ${low(rank.next.gift)}.</div>`
+                        : '<div class="card-sub">Aucun chemin ne vous résiste.</div>'
+                }<div class="card-sub">Une étoile ou une bête apprivoisée vaut un point.</div></div></div>${
+                    rank.i
+                        ? `<div class="chips-row wrap">${RANKS.slice(1, rank.i + 1)
+                              .map(x => chip(x.gift, ['ui', 'check']))
+                              .join('')}</div>`
+                        : ''
+                }`,
             ],
             [
                 'sum',
@@ -293,6 +376,17 @@ defineSheet('mapAtlas', {
                     : '',
             ],
             ['cards', `${section(`${found.size} merveille${s(found.size)} sur 12`)}<div class="bl-posts">${cards.join('')}</div>`],
+            [
+                'wild',
+                `${section(`${Object.keys(friends).length} bête${s(Object.keys(friends).length)} sauvage${s(Object.keys(friends).length)} sur 6`)}<div class="bl-herd">${Object.entries(
+                    WILD,
+                )
+                    .map(
+                        ([id, W]) =>
+                            `<div class="bl-post${friends[id] ? '' : ' none'}"><div class="bl-beast${friends[id] ? '' : ' shade'}">${mapArt(id)}</div><b>${friends[id] ? W.name : '…'}</b><small>${REGIONS.find(x => x.id === W.in).name}</small></div>`,
+                    )
+                    .join('')}</div>`,
+            ],
         ];
     },
 });
@@ -391,6 +485,43 @@ function crowned(id) {
         lines: [[['ui', id], `${WONDERS[id.slice(3)].name}, en décoration à poser dans le champ`]],
     });
 }
+// un rang de plus
+function ranked(was) {
+    const { i, now } = G.mapRank();
+    if (i > was)
+        emit('celebrate', {
+            icon: ['ui', 'bl_pas'],
+            title: now.name,
+            sub: 'Vos semelles s’usent, votre nom voyage.',
+            lines: [[['ui', 'check'], `${now.gift}, pour de bon`]],
+        });
+}
+function tamed(food, el) {
+    const { land } = G.mapGame(),
+        was = G.mapRank().i,
+        r = G.mapTame(food, el);
+    if (!r) return;
+    const W = WILD[r.id];
+    if (r.why) note = { t: `Il faut ${pas(r.need)} : mangez quelque chose.`, bad: true };
+    else if (r.fled) note = { t: 'Une brindille craque, et plus personne. Ses traces reprendront demain, ailleurs.', icon: ['ui', 'bl_trace'] };
+    else {
+        note = { t: W.met, icon: ['ui', 'bl_' + r.id] };
+        buzz(40);
+        emit('celebrate', {
+            icon: ['ui', 'bl_' + r.id],
+            scene: `${sceneArt(r.id, land.region.id, { season: G.season().id, night: G.isNight() })}<i class="bl-snap">${art('villager', G.meLook())}</i>`,
+            title: W.name,
+            sub: W.met,
+            lines: [
+                ...(r.first ? [[['ui', 'bl_' + r.id], 'Sa statue rejoint vos décorations, à poser dans le champ']] : []),
+                [['ui', 'coin'], `${fmt(r.coins)} pièces et ${fmt(r.xp)} points d’expérience`],
+            ],
+        });
+        ranked(was);
+    }
+    sfx(r.why || r.fled ? 'error' : 'level');
+    save();
+}
 // ce qu'a donné un choix
 function told(r, el) {
     if (!r || r.why) return void sfx('error');
@@ -412,12 +543,13 @@ defineSheet('mapGift', {
     title: 'Que donner ?',
     render(o) {
         const e = G.mapTale(),
-            opt = e && e.opts[o.k];
-        if (!opt || !opt.need) return '';
-        return `<div class="rneeds">${G.taleFood(opt.need)
+            w = o.wild && G.mapWild(),
+            need = w ? WILD[w.id].likes : e && e.opts[o.k] && e.opts[o.k].need;
+        if (!need) return '';
+        return `<div class="rneeds">${G.taleFood(need)
             .map(
                 id =>
-                    `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${nameOf(id)}</b><small>+${pas(G.foodSteps(id))} si vous la gardez</small></span>${btn('Donner', { act: 'mapGift', data: { id, k: o.k }, kind: 'green', size: 'sm' })}</div>`,
+                    `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${nameOf(id)}</b><small>+${pas(G.foodSteps(id))} si vous la gardez</small></span>${btn('Donner', { act: 'mapGift', data: w ? { id, wild: 1 } : { id, k: o.k }, kind: 'green', size: 'sm' })}</div>`,
             )
             .join('')}</div>`;
     },
@@ -428,6 +560,7 @@ export function setupBlanche() {
         mapStep: (el, d) => {
             const c = +d.c,
                 { land } = G.mapGame(),
+                was = G.mapRank().i,
                 r = G.mapStep(c, el);
             if (r.why === 'home') return void (note = null);
             note = tell(r, c, land);
@@ -467,16 +600,22 @@ export function setupBlanche() {
                     ],
                 });
             crowned(r.deco);
+            ranked(was);
             save();
+        },
+        tripDone: () => closeSheet('mapTrip'),
+        mapTame: (el, d) => {
+            const w = G.mapWild(),
+                food = d.food ? G.taleFood(WILD[w.id].likes) : null;
+            if (food && food.length > 1) return void openSheet('mapGift', { wild: 1 });
+            tamed(food && food[0], el);
         },
         mapScout: el => {
             const c = G.mapComp(),
                 r = G.mapScout();
             if (!r) return;
             note = {
-                t: r.saw
-                    ? `${esc(c.name || c.sort)} fait un grand tour et revient : ${cases(r.saw)} de plus sur la carte.`
-                    : `${esc(c.name || c.sort)} n’a rien vu de neuf d’ici.`,
+                t: r.saw ? `${nameComp(c)} fait un grand tour et revient : ${cases(r.saw)} de plus sur la carte.` : `${nameComp(c)} n’a rien vu de neuf d’ici.`,
                 icon: ['ui', 'bl_vue'],
             };
             burst(el, 'sparkle', 6);
@@ -498,10 +637,12 @@ export function setupBlanche() {
         },
         mapGift: (el, d) => {
             closeSheet('mapGift');
+            if (d.wild) return tamed(d.id);
             told(G.mapChoose(+d.k, d.id));
         },
         mapDig: el => {
-            const r = G.mapDig(el);
+            const was = G.mapRank().i,
+                r = G.mapDig(el);
             if (!r) return;
             if (r.why) note = { t: `Il faut ${pas(r.need)} pour creuser : mangez quelque chose.`, bad: true };
             else if (r.no) note = { t: 'De la terre, des cailloux, et rien d’autre. Relisez le parchemin.', icon: ['ui', 'bl_trou'] };
@@ -519,6 +660,7 @@ export function setupBlanche() {
                     ],
                 });
                 crowned(r.deco);
+                ranked(was);
             }
             sfx(r.why ? 'error' : r.no ? 'pop' : 'coin');
             save();
@@ -562,9 +704,8 @@ export function setupBlanche() {
         mapBack: () => {
             const r = G.mapBack();
             if (!r) return;
-            note = {
-                t: `De retour à la ferme${r.found ? `, avec ${r.found} découverte${s(r.found)}` : ''}.${r.left ? ` ${r.left} provision${s(r.left)} de nouveau à la grange.` : ''} On repart demain.${r.closer ? ` ${esc(r.comp.name || r.comp.sort)} a adoré la journée.` : ''}`,
-            };
+            note = null;
+            openSheet('mapTrip', { left: r.left, closer: r.closer ? r.comp.name || r.comp.sort : '' });
             sfx('click');
             save();
         },

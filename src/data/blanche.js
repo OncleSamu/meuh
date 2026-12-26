@@ -10,8 +10,9 @@ export const BLANCHE = {
     easy: 5, // cases faciles après un plat
     see: 2, // portée du regard après une boisson
     far: 3, // portée depuis un belvédère
+    stalk: 2, // les pas pour s'approcher d'une bête sauvage les mains vides
     dig: 2, // les pas d'un coup de pelle
-    pay: { coffre: 0.6, merveille: 4, tresor: 2.5, carte: 3 }, // en part d'une commande du tableau
+    pay: { coffre: 0.6, merveille: 4, tresor: 2.5, carte: 3, bete: 1.5 }, // en part d'une commande du tableau
     xp: 0.16,
     nameMax: 24,
     basketDays: 3, // le panier des terres se remplit pendant trois jours au plus
@@ -295,6 +296,234 @@ export const EVENTS = [
             { t: 'Suivre leur sente', out: [{ see: 3, t: 'Les cerfs connaissent les bons chemins. Vous les notez.' }] },
         ],
     },
+    {
+        id: 'charbonnier',
+        in: 'val',
+        icon: ['villager', 'b1'],
+        who: 58,
+        title: 'La meule du charbonnier',
+        text: 'Une butte de terre fume doucement entre les arbres. « Trois jours que je la veille. Vous me relayez une heure ? »',
+        opts: [
+            { t: 'Veiller une heure', pas: 2, out: [{ item: 'coal', qty: 8, t: 'Il dort comme une souche. Au réveil, il vous remplit un sac de charbon.' }] },
+            { t: 'Demander son chemin', out: [{ see: 2, t: '« Par là, ça grimpe. Par ici, c’est plat. Et là-bas, je n’y vais plus. »' }] },
+        ],
+    },
+    {
+        id: 'balancoire',
+        in: 'val',
+        icon: ['item', 'hempRope'],
+        title: 'Une balançoire au bout du bois',
+        text: 'Deux cordes, une planche, et la plus haute branche du val. Qui l’a accrochée là ?',
+        opts: [
+            { t: 'Se balancer très haut', out: [{ see: 3, t: 'Tout en haut, on voit par-dessus les arbres. On redescend à regret.' }] },
+            { t: 'Refaire les nœuds', pas: 1, out: [{ steps: 4, t: 'La voilà bonne pour dix ans. Vous repartez en sifflant.' }] },
+        ],
+    },
+    {
+        id: 'feu',
+        in: 'lande',
+        icon: ['ui', 'lantern'],
+        title: 'Les lumières de la lande',
+        text: 'Trois petites flammes bleues dansent au-dessus de l’herbe. Elles s’arrêtent quand vous vous arrêtez.',
+        opts: [
+            {
+                t: 'Les suivre',
+                out: [
+                    { chest: 1, see: 2, t: 'Elles tournent autour d’un point de votre carte, puis s’éteignent. Vous notez l’endroit.' },
+                    { steps: -2, t: 'Elles vous mènent droit dans la vase. On vous avait prévenu, pourtant.' },
+                ],
+            },
+            { t: 'Rester sur le chemin', out: [{ easy: 3, t: 'Le chemin est sec et bien tracé. La sagesse a du bon.' }] },
+        ],
+    },
+    {
+        id: 'tourbe',
+        in: 'lande',
+        icon: ['item', 'fossil'],
+        title: 'Un tronc sorti de la tourbe',
+        text: 'Le marais l’a gardé des milliers d’années. Quelque chose est pris dans les racines.',
+        opts: [
+            { t: 'Dégager les racines', pas: 2, out: [{ item: 'fossil', qty: 3, t: 'Trois fossiles, intacts, noirs comme la nuit.' }] },
+            { t: 'S’asseoir dessus', out: [{ steps: 3, t: 'Le meilleur banc de toute la lande.' }] },
+        ],
+    },
+    {
+        id: 'avalanche',
+        in: 'cimes',
+        icon: ['ui', 'w_cloud'],
+        title: 'La corniche craque',
+        text: 'Un grondement, là-haut. La neige retient son souffle, et vous aussi.',
+        opts: [
+            {
+                t: 'Passer en courant',
+                out: [
+                    { steps: 4, t: 'Vous débouchez de l’autre côté, porté par la frousse.' },
+                    { steps: -2, coins: 0.8, t: 'La neige vous couche dans un trou. Au fond, la bourse d’un autre pressé.' },
+                ],
+            },
+            { t: 'Passer par la crête', pas: 1, out: [{ see: 3, t: 'De la crête, le pays entier tient dans la main.' }] },
+        ],
+    },
+    {
+        id: 'refuge',
+        in: 'cimes',
+        icon: ['ui', 'house'],
+        title: 'Le refuge du col',
+        text: 'La cheminée fume. « Entrez, entrez ! Qui apporte à manger choisit la meilleure place. »',
+        opts: [
+            { t: 'Partager un plat', need: 'plat', out: [{ steps: 10, easy: 4, t: 'On chante, on mange, on dort près du feu. Demain sera facile.' }] },
+            { t: 'Juste se réchauffer', out: [{ steps: 3, t: 'Cinq minutes, les mains sur le poêle, et ça repart.' }] },
+        ],
+    },
+    {
+        id: 'bouteille',
+        in: 'cote',
+        icon: ['item', 'juice'],
+        title: 'Une bouteille à la mer',
+        text: 'Elle roule au bord de l’eau. Dedans, un papier plié en huit.',
+        opts: [
+            {
+                t: 'Lire le message',
+                out: [
+                    { chest: 2, t: '« Si tu lis ceci, je n’ai pas pu revenir les chercher. » Et deux croix sur un croquis.' },
+                    { coins: 0.8, t: '« Bon pour une tournée. » La pièce d’or scotchée au papier dit que c’est vrai.' },
+                ],
+            },
+            { t: 'La renvoyer au large', out: [{ easy: 5, t: 'Vous y glissez un mot à votre tour. Étrange, comme on se sent léger.' }] },
+        ],
+    },
+    {
+        id: 'maree',
+        in: 'cote',
+        icon: ['item', 'sardine'],
+        title: 'La marée descend',
+        text: 'La mer recule d’un coup. Des flaques partout, et dans chacune, quelque chose remue.',
+        opts: [
+            { t: 'Ramasser tout ce qu’on peut', pas: 1, out: [{ item: 'sardine', qty: 14, t: 'Les poches pleines et les bottes trempées.' }] },
+            { t: 'Couper par le sable nu', out: [{ easy: 6, t: 'Le sable dur porte comme une route. Il faut juste ne pas traîner.' }] },
+        ],
+    },
+    {
+        id: 'peinture',
+        in: 'ocre',
+        icon: ['ui', 'bl_vue'],
+        title: 'Des mains sur la roche',
+        text: 'Des dizaines de mains rouges, peintes il y a très longtemps. Au milieu, un dessin qui ressemble à votre carte.',
+        opts: [
+            { t: 'Recopier le dessin', pas: 1, out: [{ see: 4, t: 'La rivière n’a pas bougé. Les collines non plus. Merci, vieux collègue.' }] },
+            { t: 'Ajouter votre main', out: [{ steps: 4, t: 'Elle est à la bonne taille. Vous restez un moment à les regarder.' }] },
+        ],
+    },
+    {
+        id: 'caravane',
+        in: 'ocre',
+        icon: ['animal', 'dromedary'],
+        title: 'Un dromadaire sans maître',
+        text: 'Il mâche, l’air de rien, un coffret attaché sur le dos.',
+        opts: [
+            {
+                t: 'Lui offrir une provision',
+                need: 'any',
+                out: [{ item: 'saffron', qty: 3, coins: 0.6, t: 'Il s’agenouille. Dans le coffret, du safran et quelques pièces.' }],
+            },
+            {
+                t: 'Tirer sur la corde',
+                out: [
+                    { steps: -1, t: 'Il crache. Avec une précision remarquable.' },
+                    { steps: 5, t: 'Contre toute attente, il vous laisse monter un bout de chemin.' },
+                ],
+            },
+        ],
+    },
+    {
+        id: 'sorciere',
+        in: 'brumes',
+        icon: ['villager', 'b1'],
+        who: 93,
+        title: 'La cueilleuse de brume',
+        text: 'Elle remplit des bocaux de brouillard, très sérieusement. « Il m’en faut encore un. Vous tenez le couvercle ? »',
+        opts: [
+            { t: 'Tenir le couvercle', pas: 1, out: [{ see: 4, t: 'Un tour de vis, et la brume se lève sur tout le voisinage.' }] },
+            {
+                t: 'Lui offrir à boire',
+                need: 'boisson',
+                out: [{ item: 'truffle', qty: 3, t: '« Ah, enfin quelqu’un de bien élevé. » Trois truffes, dans un bocal.' }],
+            },
+        ],
+    },
+    {
+        id: 'ronde',
+        in: 'brumes',
+        icon: ['ui', 'bl_champignon'],
+        title: 'Un rond de champignons',
+        text: 'Un cercle parfait. L’herbe, au milieu, est toute piétinée.',
+        opts: [
+            {
+                t: 'Entrer dans le rond',
+                out: [
+                    { steps: 7, t: 'Une musique, un rire, et vous voilà plus loin, sans avoir marché.' },
+                    { easy: 6, t: 'Rien ? Si. Vos bottes ne touchent plus tout à fait le sol.' },
+                ],
+            },
+            { t: 'Cueillir le bord', out: [{ item: 'chanterelle', qty: 6, t: 'Six girolles. Vous refermez le cercle avec des cailloux, par politesse.' }] },
+        ],
+    },
+];
+
+// Les bêtes sauvages, une par contrée : elles changent d'endroit à chaque expédition, on les suit à leurs traces
+export const WILD = {
+    cerf: {
+        in: 'val',
+        name: 'Le cerf blanc',
+        likes: 'pain',
+        text: 'Il ne se montre qu’à ceux qui savent marcher sans bruit.',
+        met: 'Il mange dans votre main, puis pose son front contre le vôtre.',
+    },
+    lievre: {
+        in: 'lande',
+        name: 'Le lièvre d’argent',
+        likes: 'boisson',
+        text: 'On dit qu’il n’a jamais perdu une course.',
+        met: 'Il boit, s’assoit, et vous laisse gagner. Une seule fois.',
+    },
+    marmotte: {
+        in: 'cimes',
+        name: 'La marmotte doyenne',
+        likes: 'pain',
+        text: 'Elle dort huit mois par an, et se plaint les quatre autres.',
+        met: 'Elle emporte tout dans son terrier, revient, et s’endort sur vos genoux.',
+    },
+    tortue: {
+        in: 'cote',
+        name: 'La tortue centenaire',
+        likes: 'plat',
+        text: 'Elle a connu le phare quand il était neuf.',
+        met: 'Elle prend son temps, finit tout, et vous suit. Lentement.',
+    },
+    lezard: {
+        in: 'ocre',
+        name: 'Le lézard soleil',
+        likes: 'boisson',
+        text: 'Là où il dort, la pierre reste chaude toute la nuit.',
+        met: 'Il boit trois gouttes et grimpe sur votre épaule. Il est brûlant.',
+    },
+    chouette: {
+        in: 'brumes',
+        name: 'La chouette lune',
+        likes: 'plat',
+        text: 'La brume s’écarte quand elle passe.',
+        met: 'Elle penche la tête d’un côté, de l’autre, et vous offre une plume.',
+    },
+};
+
+// Les rangs d'explorateur : un point par étoile et par bête apprivoisée ; chaque avantage s'ajoute aux précédents
+export const RANKS = [
+    { at: 0, name: 'Promeneur' },
+    { at: 3, name: 'Randonneur', gift: 'Un pas de plus au départ', steps: 1 },
+    { at: 7, name: 'Pisteur', gift: 'Une place de plus dans le sac', bag: 1 },
+    { at: 12, name: 'Aventurier', gift: 'Deux pas de plus au départ', steps: 2 },
+    { at: 20, name: 'Cartographe', gift: 'Une boisson fait voir une case plus loin', see: 1 },
+    { at: 32, name: 'Légende des chemins', gift: 'La barque de Maëlle vous attend sur chaque terre', boat: 1 },
 ];
 
 // Les merveilles : bless, ce que chacune apporte à toute la ferme, pour toujours (par niveau)

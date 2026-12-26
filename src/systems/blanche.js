@@ -5,7 +5,7 @@ import { state } from '../core/state.js';
 import { today } from '../core/clock.js';
 import { dateKey } from '../core/format.js';
 import { ANIMALS } from '../data/animals.js';
-import { BLANCHE, EVENTS, FOODS, FOOD_TIERS, FORAGE, LANDS, MEETS, ORDER, REGIONS, TALENTS } from '../data/blanche.js';
+import { BLANCHE, EVENTS, FOODS, FOOD_TIERS, FORAGE, LANDS, MEETS, ORDER, RANKS, REGIONS, TALENTS, WILD } from '../data/blanche.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { isAdult } from './animals.js';
@@ -105,9 +105,8 @@ function tryLand(rnd, region, wonder) {
     ];
     if (goal < 0 || stones.includes(-1) || rest.includes(-1)) return null;
     // cinq petites histoires, jamais deux fois la même sur une terre
-    const tales = EVENTS.map(e => [rnd(), e.id])
-        .sort((a, b) => a[0] - b[0])
-        .slice(0, 5);
+    const deck = l => l.map(e => [rnd(), e.id]).sort((a, b) => a[0] - b[0]);
+    const tales = [...deck(EVENTS.filter(e => e.in === region.id)).slice(0, 2), ...deck(EVENTS.filter(e => !e.in)).slice(0, 3)];
     tales.forEach(([, id], i) => put({ k: 'histoire', id }, i % 2 ? there : here));
     for (let i = 0; i < 7; i++) {
         const c = put({ k: 'cueille' }, any);
@@ -159,7 +158,7 @@ function makeRiddle(t, ford, near, spots, rnd) {
             used.push(best[1]);
             left = left.filter(best[1][1]);
         }
-        if (left.length === 1) return { treasure: c, riddle: used.map(h => h[0]) };
+        if (left.length === 1 && used.length > 1) return { treasure: c, riddle: used.map(h => h[0]) };
     }
     return null;
 }
@@ -210,7 +209,10 @@ export function newLand(seed, wk = mapWeek(), k = Math.floor(dayNo(wk) / 7)) {
     giveBack(old);
     const land = landOf(seed, k);
     const atlas = old.atlas || [];
-    if (old.won) atlas.unshift(card(old));
+    if (old.won) {
+        atlas.unshift(card(old));
+        old.won = '';
+    }
     state.blanche = {
         wk,
         k,
@@ -220,10 +222,10 @@ export function newLand(seed, wk = mapWeek(), k = Math.floor(dayNo(wk) / 7)) {
         peek: [],
         nose: [],
         took: [],
-        gave: [],
+        gave: perk(old, 'boat') ? ['passeuse'] : [],
         road: [],
         holes: [],
-        boat: false,
+        boat: perk(old, 'boat') > 0,
         won: '',
         treasure: false,
         full: false,
@@ -235,10 +237,33 @@ export function newLand(seed, wk = mapWeek(), k = Math.floor(dayNo(wk) / 7)) {
         atlas,
         bless: old.bless || {},
         basket: old.basket || '',
+        friends: old.friends || {},
+        met: false,
+        trips: 0,
+        wild: null,
+        log: null,
     };
 }
-const card = D => ({ wk: D.wk, name: D.name || '', id: D.won, stars: stars(D), with: D.wonWith || null });
+const card = D => ({
+    wk: D.wk,
+    seed: D.seed,
+    k: D.k,
+    seen: [...D.seen],
+    day: D.wonDay || '',
+    name: D.name || '',
+    id: D.won,
+    stars: stars(D),
+    with: D.wonWith || null,
+});
 const stars = D => (D.won ? 1 : 0) + (D.treasure ? 1 : 0) + (D.full ? 1 : 0);
+// le rang d'explorateur : les étoiles de toutes les terres, et les bêtes apprivoisées
+const points = D => (D.atlas || []).reduce((a, l) => a + l.stars, 0) + (D.won ? stars(D) : 0) + Object.keys(D.friends || {}).length;
+const perk = (D, k) => RANKS.reduce((a, r) => a + (points(D) >= r.at ? r[k] || 0 : 0), 0);
+export function mapRank() {
+    const n = points(mapGame().D),
+        i = RANKS.filter(r => n >= r.at).length - 1;
+    return { n, i, now: RANKS[i], next: RANKS[i + 1] || null };
+}
 export function mapGame() {
     const wk = mapWeek();
     if (!state.blanche || state.blanche.wk !== wk) newLand(wk, wk);
@@ -289,7 +314,7 @@ const talent = () => {
     const c = mapComp();
     return c ? c.talent : null;
 };
-export const bagSize = () => BLANCHE.bag + (talent() === 'bat' ? TALENTS.bat.bag : 0);
+export const bagSize = () => BLANCHE.bag + perk(mapGame().D, 'bag') + (talent() === 'bat' ? TALENTS.bat.bag : 0);
 
 export function mapCost(c) {
     const { D, land } = mapGame(),
@@ -385,9 +410,12 @@ export function mapGo() {
         bag.push(id);
     }
     const T = comp && TALENTS[comp.talent];
-    D.trip = { steps: BLANCHE.walk + ((T && T.steps) || 0), easy: 0, bag, found: 0, comp, uses: (T && T.uses) || 0 };
+    D.trip = { steps: BLANCHE.walk + perk(D, 'steps') + ((T && T.steps) || 0), easy: 0, bag, found: 0, comp, uses: (T && T.uses) || 0 };
     D.bag = [];
     D.day = dateKey(today());
+    D.trips++;
+    D.log = { from: D.seen.length, coins: 0, xp: 0, items: {}, tales: [], friend: '', part: mapPart() };
+    roam();
     sniff();
     return true;
 }
@@ -400,6 +428,8 @@ export function mapBack() {
     // une journée dehors ensemble, ça rapproche
     if (a && found && (a.love || 0) < 5) a.love = (a.love || 0) + 1;
     D.trip = null;
+    D.wild = null;
+    D.log.to = D.seen.length;
     return { left: bag.length, found, comp, closer: !!(a && found) };
 }
 const peek = (c, d) => {
@@ -428,16 +458,25 @@ export function mapEat(i) {
     D.trip.bag.splice(i, 1);
     D.trip.steps += foodSteps(id);
     if (k === 'plat') D.trip.easy += BLANCHE.easy;
-    return { id, k, steps: foodSteps(id), saw: k === 'boisson' ? peek(D.at, BLANCHE.see) : 0 };
+    return { id, k, steps: foodSteps(id), saw: k === 'boisson' ? peek(D.at, BLANCHE.see + perk(D, 'see')) : 0 };
 }
 const pay = (part, at) => {
     const coins = Math.max(20, Math.round((orderTarget() * part) / 10) * 10),
         xp = Math.round(coins * BLANCHE.xp);
     earn(coins, at);
     addXp(xp, at);
+    const l = state.blanche.trip && state.blanche.log;
+    if (l) {
+        l.coins += coins;
+        l.xp += xp;
+    }
     return { coins, xp };
 };
-const giveItem = (id, q) => (state.inventory[id] = (state.inventory[id] || 0) + q);
+const giveItem = (id, q) => {
+    state.inventory[id] = (state.inventory[id] || 0) + q;
+    const l = state.blanche.trip && state.blanche.log;
+    if (l) l.items[id] = (l.items[id] || 0) + q;
+};
 // la troisième étoile : la merveille en décoration, à poser dans le champ
 function crown() {
     const { D } = mapGame();
@@ -470,6 +509,7 @@ export function mapStep(c, at) {
         if (BLANCHE.pay[o.k]) Object.assign(r, pay(BLANCHE.pay[o.k], at));
         if (o.k === 'merveille') {
             D.won = o.id;
+            D.wonDay = dateKey(today());
             D.wonWith = D.trip.comp && { type: D.trip.comp.type, name: D.trip.comp.name };
             D.bless[o.id] = (D.bless[o.id] || 0) + 1;
             if (!D.basket) D.basket = dateKey(today());
@@ -489,6 +529,62 @@ export function mapStep(c, at) {
     }
     r.deco = crown();
     return r;
+}
+// la bête sauvage de la contrée : chaque matin ailleurs, jamais loin de là où l'on part
+export const wildOf = region => Object.keys(WILD).find(k => WILD[k].in === region.id);
+function roam() {
+    const { D, land } = mapGame();
+    D.wild = null;
+    if (D.met) return;
+    // de notre côté de l'eau : on peut toujours la rejoindre
+    const side = new Set([D.at]);
+    for (const c of side) for (const n of mapNear(c)) if (!'WG'.includes(land.t[n])) side.add(n);
+    const l = land.t
+        .map((k, c) => c)
+        .filter(
+            c =>
+                side.has(c) &&
+                !'WG'.includes(land.t[c]) &&
+                !land.obj[c] &&
+                c !== land.start &&
+                c !== land.treasure &&
+                mapDist(c, D.at) > 2 &&
+                mapDist(c, D.at) < 6,
+        );
+    const rnd = puzzleRand(hash(`${land.seed}:bete:${D.trips}`));
+    if (l.length) D.wild = { at: l[Math.floor(rnd() * l.length)], bold: rnd() < 0.5 };
+}
+export function mapWild() {
+    const { D, land } = mapGame();
+    if (!D.trip || !D.wild) return null;
+    const dist = mapDist(D.at, D.wild.at),
+        dx = X(D.wild.at) - X(D.at),
+        dy = Y(D.wild.at) - Y(D.at);
+    return { id: wildOf(land.region), at: D.wild.at, dist, way: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'l’est' : 'l’ouest') : dy > 0 ? 'le sud' : 'le nord' };
+}
+// l'apprivoiser : avec une provision qu'elle aime, c'est sûr ; les mains vides, une chance sur deux
+export function mapTame(food, at) {
+    const { D } = mapGame(),
+        w = mapWild();
+    if (!w || w.dist) return null;
+    if (food) {
+        if (foodKind(food) !== WILD[w.id].likes || !D.trip.bag.includes(food)) return null;
+        D.trip.bag.splice(D.trip.bag.indexOf(food), 1);
+    } else {
+        if (D.trip.steps < BLANCHE.stalk) return { why: 'steps', need: BLANCHE.stalk };
+        D.trip.steps -= BLANCHE.stalk;
+    }
+    const ok = !!food || D.wild.bold;
+    D.wild = null;
+    if (!ok) return { id: w.id, fled: true };
+    const first = !D.friends[w.id];
+    D.met = true;
+    D.friends[w.id] = (D.friends[w.id] || 0) + 1;
+    D.trip.found++;
+    D.log.friend = w.id;
+    // la première fois, elle vient vivre à la ferme : une décoration à poser dans le champ
+    if (first) state.decorInv['bl_' + w.id] = (state.decorInv['bl_' + w.id] || 0) + 1;
+    return { id: w.id, first, ...pay(BLANCHE.pay.bete, at) };
 }
 // donner une provision à la personne de la case
 export function mapGive(i) {
@@ -535,6 +631,7 @@ export function mapChoose(k, id, at) {
     }
     D.trip.steps -= o.pas || 0;
     D.took.push(D.at);
+    D.log.tales.push(e.title);
     D.trip.found++;
     const out = o.out[Math.floor(puzzleRand(hash(`${land.seed}:${e.id}:${k}`))() * o.out.length)],
         r = { t: out.t, gain: {} };
@@ -566,6 +663,11 @@ export function mapDig(at) {
     giveItem('nugget', 3);
     return { ...pay(BLANCHE.pay.tresor, at), deco: crown() };
 }
+// une terre de l'atlas, telle qu'on l'a laissée ; et la renommer
+export function mapPage(i) {
+    const l = mapLands()[i];
+    return l && l.seed ? { ...l, land: makeLand(l.seed, l.k) } : null;
+}
 export function nameLand(n) {
     const { D } = mapGame(),
         name = String(n).replace(/\s+/g, ' ').trim().slice(0, BLANCHE.nameMax);
@@ -591,7 +693,7 @@ export function mapBasketTake() {
     const { D } = mapGame(),
         b = mapBasket();
     if (!b.days) return null;
-    for (const id in b.items) giveItem(id, b.items[id]);
+    for (const id in b.items) state.inventory[id] = (state.inventory[id] || 0) + b.items[id];
     D.basket = dateKey(today());
     return b.items;
 }

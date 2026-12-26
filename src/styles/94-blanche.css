@@ -452,3 +452,182 @@ html.night .bl-night {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+/* la bête sauvage : elle ne tient pas en place */
+.bl-wild {
+    z-index: 2;
+    pointer-events: none;
+}
+.bl-wild .bl-pic {
+    inset: -6%;
+    animation: bl-breathe 1.6s ease-in-out infinite;
+    transform-origin: 50% 100%;
+}
+@keyframes bl-breathe {
+    50% {
+        transform: scale(1.07, 0.95);
+    }
+}
+/* un vol d'oiseaux, et les lucioles la nuit */
+.bl-birds {
+    position: absolute;
+    left: 0;
+    top: 30%;
+    width: 13%;
+    opacity: 0.55;
+    pointer-events: none;
+    animation: bl-flight 47s linear infinite;
+}
+.bl-birds svg {
+    display: block;
+    width: 100%;
+}
+@keyframes bl-flight {
+    0%,
+    55% {
+        transform: translate(-130%, 160%);
+    }
+    100% {
+        transform: translate(830%, -260%);
+    }
+}
+html.night .bl-birds {
+    display: none;
+}
+.bl-night i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: radial-gradient(circle, #fff6b8 20%, rgba(255, 226, 122, 0.55) 45%, transparent 70%);
+    border-radius: 50%;
+    animation: bl-firefly 3.4s ease-in-out infinite;
+}
+@keyframes bl-firefly {
+    0%,
+    100% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+    50% {
+        opacity: 1;
+        transform: translate(14px, -12px);
+    }
+}
+/* les grands paysages bougent : ailes, eau, vapeur, lumières, nuages */
+.bl-scene .bl-m-spin {
+    animation: bl-spin 14s linear infinite;
+}
+.bl-scene .bl-m-fall {
+    animation: bl-fall 1.1s linear infinite;
+}
+.bl-scene .bl-m-steam {
+    animation: bl-steam 3s ease-in-out infinite;
+}
+.bl-scene .bl-m-glow {
+    animation: bl-glow 2.6s ease-in-out infinite;
+}
+.bl-scene .bl-m-wind {
+    animation: bl-wind 2.8s ease-in-out infinite;
+}
+.bl-scene .bl-m-sky {
+    animation: bl-sky 24s ease-in-out infinite alternate;
+}
+@keyframes bl-spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+@keyframes bl-fall {
+    0% {
+        opacity: 0.5;
+        transform: translateY(-2px);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.5;
+        transform: translateY(4px);
+    }
+}
+@keyframes bl-steam {
+    50% {
+        opacity: 0.6;
+        transform: translateY(-3px);
+    }
+}
+@keyframes bl-glow {
+    50% {
+        opacity: 0.45;
+    }
+}
+@keyframes bl-wind {
+    0% {
+        opacity: 0;
+        transform: translateX(-5px);
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(6px);
+    }
+}
+@keyframes bl-sky {
+    100% {
+        transform: translateX(26px);
+    }
+}
+html.calm .bl-wild .bl-pic,
+html.calm .bl-birds,
+html.calm .bl-night i,
+html.calm .bl-scene g {
+    animation: none;
+}
+/* le carnet, les pages de l'atlas, les rangs, les bêtes */
+.bl-mini {
+    position: relative;
+    aspect-ratio: 1;
+    width: min(100%, 300px);
+    margin: 4px auto 10px;
+    overflow: hidden;
+    background: #fbf1d8;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+}
+.bl-mini svg {
+    display: block;
+    width: 100%;
+}
+.bl-notes p {
+    margin: 0 0 6px;
+    line-height: 1.3;
+}
+.bl-legend {
+    margin: 0 0 6px;
+    line-height: 1.35;
+}
+.bl-rank .card-main {
+    width: 100%;
+}
+.bl-rank .bar {
+    margin: 6px 0;
+}
+.bl-herd {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+}
+.bl-beast svg {
+    display: block;
+    width: 64px;
+    height: 64px;
+}
+.bl-beast.shade {
+    filter: brightness(0);
+    opacity: 0.22;
+}
+button.bl-post {
+    font: inherit;
+    color: inherit;
+}

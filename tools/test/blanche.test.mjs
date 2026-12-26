@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { state, writeSave } from '../../src/core/state.js';
 import * as G from '../../src/systems/index.js';
-import { BLANCHE, EVENTS, LANDS, REGIONS, TALENTS, WONDERS } from '../../src/data/blanche.js';
+import { BLANCHE, EVENTS, LANDS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from '../../src/data/blanche.js';
 import { ANIMALS } from '../../src/data/animals.js';
+import { DECOS } from '../../src/data/farm.js';
 import { ITEMS } from '../../src/data/items.js';
 import { clock } from './helpers.mjs';
 
@@ -181,6 +182,49 @@ test('carte blanche : le trésor, les trois étoiles, la décoration, le bienfai
     G.mapBasketTake();
     assert.equal(state.inventory.hardwood, h + 6);
     assert.equal(G.mapLands()[0].stars, 3);
+});
+test('carte blanche : la bête sauvage se piste, s’apprivoise une fois par terre et devient une décoration', () => {
+    assert.deepEqual(REGIONS.map(r => G.wildOf(r)).sort(), Object.keys(WILD).sort());
+    for (const k of [...Object.keys(WILD), ...Object.keys(WONDERS)]) assert.ok(DECOS['bl_' + k], k);
+    for (let i = 0; i < 12; i++) {
+        fresh();
+        G.newLand('s' + i, undefined, i);
+        const { D, land } = G.mapGame();
+        D.bag = ['bread', 'juice', 'ratatouille'];
+        G.mapGo();
+        const w = G.mapWild();
+        assert.ok(w && w.dist > 2 && w.dist < 6 && !'WG'.includes(land.t[w.at]));
+        assert.equal(G.mapTame('bread'), null);
+        D.at = w.at;
+        const food = D.trip.bag.find(id => G.foodKind(id) === WILD[w.id].likes),
+            r = G.mapTame(food);
+        assert.ok(r.first && !D.trip.bag.includes(food));
+        assert.equal(state.decorInv['bl_' + w.id], 1);
+        assert.equal(G.mapWild(), null);
+        G.mapBack();
+        assert.equal(D.log.friend, w.id);
+        D.day = '';
+        G.mapGo();
+        assert.equal(G.mapWild(), null);
+        G.newLand('u' + i, undefined, i);
+        assert.equal(G.mapGame().D.friends[w.id], 1);
+    }
+});
+test('carte blanche : les rangs ajoutent des pas, une place et la barque ; l’atlas rouvre chaque terre', () => {
+    fresh();
+    const { D } = G.mapGame();
+    assert.equal(G.mapRank().i, 0);
+    for (const r of RANKS) {
+        D.atlas = Array.from({ length: Math.ceil(r.at / 3) }, () => ({ id: 'chene', stars: 3, seed: 'a', k: 0, seen: [1], name: 'x' }));
+        assert.ok(G.mapRank().n >= r.at);
+    }
+    assert.equal(G.mapRank().next, null);
+    assert.equal(G.bagSize(), BLANCHE.bag + 1);
+    assert.equal(G.mapPage(0).land.wonder, 'chene');
+    G.mapGo();
+    assert.equal(D.trip.steps, BLANCHE.walk + 3);
+    G.newLand('v');
+    assert.ok(G.mapGame().D.boat);
 });
 // combien de jours pour un joueur qui suit les bornes ?
 test('carte blanche : la merveille demande plusieurs jours, la semaine suffit', () => {
