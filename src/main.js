@@ -23,6 +23,7 @@ import { setupIsland } from './ui/views/island.js';
 import { setupOasis } from './ui/views/oasis.js';
 import { setupNord } from './ui/views/nord.js';
 import { setupAsie } from './ui/views/asie.js';
+import { setupBlanche } from './ui/views/blanche.js';
 import { setupApiary } from './ui/views/apiary.js';
 import { setupVillagers } from './ui/views/villagers.js';
 import { setupInnerTabs } from './ui/innertabs.js';
@@ -115,6 +116,7 @@ function start() {
     setupOasis();
     setupNord();
     setupAsie();
+    setupBlanche();
     setupApiary();
     setupVillagers();
     setupInnerTabs();

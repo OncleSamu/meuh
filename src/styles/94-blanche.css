@@ -1,0 +1,221 @@
+/* La carte blanche : le papier, les cases qu'on touche, le sac. Le papier reste clair dans le thème sombre, comme les autres plateaux. */
+.bl-b + .bl-b {
+    margin-top: 8px;
+}
+.card.bl-head {
+    display: flex;
+    align-items: center;
+    padding: 5px 12px;
+}
+.bl-head .card-sub {
+    line-height: 1.25;
+}
+.bl-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 11px 3px 6px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    background: var(--paper-l);
+    border: 2.5px solid var(--line);
+    border-radius: 99px;
+}
+.bl-steps.low {
+    background: #ffd9cf;
+}
+.bl-steps .ico {
+    width: 28px;
+    height: 28px;
+}
+.bl-board {
+    position: relative;
+    width: min(100%, max(290px, calc(100vh - 490px)));
+    aspect-ratio: 1;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fbf1d8;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--wood-d);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.bl-in {
+    position: absolute;
+    inset: 6px;
+}
+.bl-in > svg {
+    pointer-events: none;
+}
+.bl-cell,
+.bl-me {
+    position: absolute;
+    width: calc(100% / var(--n));
+    height: calc(100% / var(--n));
+    padding: 0;
+    background: none;
+    border: 0;
+}
+.bl-cell b {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    min-width: 1.5em;
+    padding: 0 0.2em;
+    text-align: center;
+    font: 900 0.72rem / 1.4 var(--display);
+    color: var(--bl-ink);
+    background: var(--bl-paper);
+    border: 1.8px solid var(--bl-ink);
+    border-radius: 99px;
+}
+.bl-cell.can b {
+    background: var(--bl-gold);
+}
+.bl-cell b.far {
+    opacity: 0.55;
+}
+.bl-pic {
+    position: absolute;
+    inset: 6%;
+}
+.bl-pic.q {
+    inset: 16%;
+}
+.bl-pic.big {
+    inset: -9%;
+}
+.bl-pic svg,
+.bl-me svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-me {
+    z-index: 3;
+    pointer-events: none;
+}
+.bl-me i {
+    position: absolute;
+    inset: -4%;
+    overflow: hidden;
+    background: var(--bl-paper);
+    border: 2.4px solid var(--bl-ink);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 2px var(--bl-paper),
+        0 3px 4px rgba(58, 38, 24, 0.45);
+    animation: bl-hop 0.26s ease-out;
+}
+html.calm .bl-me i {
+    animation: none;
+}
+@keyframes bl-hop {
+    0% {
+        transform: translateY(-14%) scale(1.08);
+    }
+}
+.bl-say {
+    gap: 7px;
+    margin: 0;
+    line-height: 1.25;
+}
+.bl-say .ico {
+    flex: none;
+    width: 28px;
+    height: 28px;
+}
+.bl-meet p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.3;
+}
+.bl-meet {
+    display: block;
+}
+.bl-meet .actions,
+.bl-meet > .card-sub {
+    margin-top: 8px;
+}
+.bl-meet .btn {
+    white-space: normal;
+}
+.card.bl-bag {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+}
+.bl-foods {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: repeat(4, minmax(0, 62px));
+    gap: 6px;
+}
+.bl-food {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    padding: 3px;
+    background: var(--paper-l);
+    border: 2.5px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.35);
+}
+.bl-food:active:not(.none) {
+    transform: translateY(2px);
+}
+.bl-food.none,
+.bl-food.add {
+    background: rgba(122, 74, 42, 0.12);
+    border-style: dashed;
+    box-shadow: none;
+}
+.bl-food.add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.bl-food-art,
+.bl-food-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-food b,
+.bl-food small {
+    position: absolute;
+    right: -3px;
+    bottom: -4px;
+    padding: 0 5px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    line-height: 1.45;
+    color: var(--line);
+    background: var(--gold);
+    border: 1.8px solid var(--line);
+    border-radius: 99px;
+}
+.bl-food small {
+    right: auto;
+    left: -4px;
+    top: -5px;
+    bottom: auto;
+    font-size: 0.68rem;
+    background: var(--blue-l);
+}
+.bl-acts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 96px;
+}
+.bl-acts .btn {
+    width: 100%;
+}
+.bl-names {
+    margin-top: 12px;
+}

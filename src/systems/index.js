@@ -118,3 +118,4 @@ export * from './ruches.js';
 export * from './tournee.js';
 export * from './nuit.js';
 export * from './irrigation.js';
+export * from './blanche.js';
