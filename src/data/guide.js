@@ -3284,7 +3284,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Vendre la ferme (Prestige & Boutique des Rubans)',
                 b: [
-                    'Conservé pour toujours : rubans, succès, amitiés, chien, décorations, village rénové, grange, livre, maîtrise, métier, haras, domaine, Maison, cave, famille, génétique, équipe et collection MeuhCG.',
+                    'Conservé pour toujours : rubans, succès, amitiés, chien, décorations, village rénové, grange, livre, carnets, trophées des fêtes, maîtrise, métier, haras, domaine, Maison, cave, famille, génétique, équipe et collection MeuhCG.',
                     'Rubans : chacun booste durablement vos ventes et votre vitesse (rendement doux au-delà de 15 rubans), et vos rubans en trop s’échangent dans la Boutique des Rubans contre des conforts permanents : places au coffre et à l’étal, recette de plus pour Henri, expérience.',
                     'Thème de ferme : choisissez une spécialité (+15 % cultures, +20 % bêtes, +30 % arbres ou filet de mer doublé).',
                 ],
