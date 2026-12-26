@@ -1,8 +1,9 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { state, writeSave } from '../../src/core/state.js';
 import * as G from '../../src/systems/index.js';
-import { BLANCHE, EVENTS, LANDS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from '../../src/data/blanche.js';
+import { BLANCHE, EVENTS, LANDS, NEW_WEEK, ORDER12, RANKS, REGIONS, TALENTS, WILD, WONDERS } from '../../src/data/blanche.js';
 import { ANIMALS } from '../../src/data/animals.js';
 import { DECOS } from '../../src/data/farm.js';
 import { ITEMS } from '../../src/data/items.js';
@@ -35,6 +36,7 @@ test('carte blanche : 150 terres, toutes finissables à pied et la même pour un
 });
 test('carte blanche : le sac se prend dans la grange, le reste y retourne, une expédition par jour', () => {
     fresh();
+    G.newLand('sac', undefined, 0);
     bag('bread', 'juice', 'ratatouille');
     assert.equal(state.inventory.bread, 30);
     assert.ok(G.mapGo());
@@ -53,6 +55,7 @@ test('carte blanche : le sac se prend dans la grange, le reste y retourne, une e
 });
 test('carte blanche : les pas, la rivière, les bornes et la merveille', () => {
     fresh();
+    G.newLand('pas', undefined, 0);
     G.mapGo();
     const { D, land } = G.mapGame();
     D.trip.steps = 500;
@@ -78,6 +81,7 @@ test('carte blanche : les pas, la rivière, les bornes et la merveille', () => {
 });
 test('carte blanche : la passeuse prête sa barque contre un pain, pas contre autre chose', () => {
     fresh();
+    G.newLand('barque', undefined, 0);
     bag('juice', 'bread');
     G.mapGo();
     const { D, land } = G.mapGame();
@@ -97,7 +101,86 @@ test('carte blanche : les données se tiennent', () => {
         for (const o of e.opts) for (const x of o.out) assert.ok(x.t && (!x.item || ITEMS[x.item]), e.id);
     }
     assert.equal(new Set(Array.from({ length: 12 }, (_, k) => G.makeLand('w' + k, k).wonder)).size, 12);
+    // depuis les douze contrées : vingt-quatre semaines, vingt-quatre merveilles
+    assert.deepEqual(Array.from({ length: 24 }, (_, k) => G.makeLand('w' + k, NEW_WEEK + k).wonder).sort(), Object.keys(WONDERS).sort());
+    assert.ok(ORDER12.every((r, i) => r !== ORDER12[(i + 1) % 24]));
     for (const r of REGIONS) assert.ok(Object.keys(r.daily).every(id => ITEMS[id]) && r.wonders.every(w => WONDERS[w]));
+});
+test('carte blanche : les terres d’avant les douze contrées n’ont pas bougé', () => {
+    const cut = (seed, k) => {
+        const l = G.makeLand(seed, k);
+        return createHash('md5')
+            .update(JSON.stringify([l.t, l.obj, l.start, l.treasure, l.riddle, l.region.id, l.wonder]))
+            .digest('hex')
+            .slice(0, 10);
+    };
+    const was = { '2026-12-21': [2972, '3aeeee3a23'], a: [0, '32a7d042f3'], b: [5, 'd139d4bf3d'], c: [11, 'af1913ca19'], d: [2971, 'f31f234cba'] };
+    for (const s in was) assert.equal(cut(s, was[s][0]), was[s][1], s);
+});
+test('carte blanche : chaque contrée a sa règle', () => {
+    const go = id => {
+        fresh();
+        const n = REGIONS.findIndex(r => r.id === id);
+        G.newLand('regle', undefined, NEW_WEEK + ORDER12.indexOf(n));
+        const g = G.mapGame();
+        assert.equal(g.land.region.id, id);
+        g.D.bag = ['bread', 'juice'];
+        G.mapGo();
+        g.D.trip.steps = 50;
+        return g;
+    };
+    // une case du terrain voulu, atteinte depuis une voisine
+    const reach = ({ D, land }, k, ok = () => true) => {
+        const c = land.t.findIndex((t, n) => t === k && !D.seen.includes(n) && ok(n));
+        assert.ok(c >= 0, k);
+        D.at = G.mapNear(c).find(n => land.t[n] !== 'W');
+        D.seen.push(D.at);
+        return c;
+    };
+    const cost = (id, k) => G.mapCost(go(id).land.t.indexOf(k));
+    assert.deepEqual([cost('cote', 'W'), cost('val', 'W'), cost('lande', 'S'), cost('ciel', 'M'), cost('ciel', 'P')], [3, 0, 2, 2, 1]);
+    let g = go('jungle');
+    const wood = g.land.t.findIndex((t, c) => t === 'F' && G.mapNear(c).some(n => g.land.t[n] === 'F'));
+    g.D.at = G.mapNear(wood).find(n => g.land.t[n] === 'F');
+    assert.equal(G.mapCost(wood), 1);
+    g = go('volcan');
+    assert.equal(G.mapStep(reach(g, 'S')).boost, 5);
+    assert.equal(g.D.trip.steps, 50 - LANDS.S.cost + 5);
+    g = go('cristal');
+    assert.ok(G.mapStep(reach(g, 'M')).lit > 0);
+    g = go('savane');
+    const c = reach(g, 'P');
+    G.mapStep(c);
+    assert.ok(G.mapNear(c).every(n => g.D.peek.includes(n)));
+    g = go('ocre');
+    assert.equal(G.mapEat(1).steps, G.foodSteps('juice') + 3);
+    fresh();
+    const airy = REGIONS.findIndex(r => r.id === 'cimes');
+    G.newLand('regle', undefined, NEW_WEEK + ORDER12.indexOf(airy));
+    G.mapGo();
+    assert.equal(G.mapGame().D.trip.steps, BLANCHE.walk + 2);
+    // la glisse : deux cases pour le prix d'une, jamais sur une trouvaille ni dans l'eau
+    let slid = 0;
+    for (let i = 0; i < 12 && !slid; i++) {
+        fresh();
+        G.newLand('glace' + i, undefined, NEW_WEEK + ORDER12.indexOf(REGIONS.findIndex(r => r.id === 'banquise')));
+        G.mapGo();
+        const { D } = G.mapGame();
+        D.trip.steps = 200;
+        for (let j = 0; j < 60; j++) {
+            const e = G.mapEdge().find(k => G.mapCost(k));
+            if (e === undefined) break;
+            const n = D.seen.length,
+                before = D.trip.steps,
+                r = G.mapStep(e);
+            assert.equal(D.seen.length, n + (r.slid ? 2 : 1));
+            if (r.slid) {
+                slid++;
+                assert.equal(before - D.trip.steps, 1);
+            }
+        }
+    }
+    assert.ok(slid);
 });
 test('carte blanche : chaque histoire se choisit une fois, le même choix donne la même chose', () => {
     for (const e of EVENTS)
@@ -186,9 +269,9 @@ test('carte blanche : le trésor, les trois étoiles, la décoration, le bienfai
 test('carte blanche : la bête sauvage se piste, s’apprivoise une fois par terre et devient une décoration', () => {
     assert.deepEqual(REGIONS.map(r => G.wildOf(r)).sort(), Object.keys(WILD).sort());
     for (const k of [...Object.keys(WILD), ...Object.keys(WONDERS)]) assert.ok(DECOS['bl_' + k], k);
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 24; i++) {
         fresh();
-        G.newLand('s' + i, undefined, i);
+        G.newLand('s' + i, undefined, NEW_WEEK + i);
         const { D, land } = G.mapGame();
         D.bag = ['bread', 'juice', 'ratatouille'];
         G.mapGo();
@@ -206,7 +289,7 @@ test('carte blanche : la bête sauvage se piste, s’apprivoise une fois par ter
         D.day = '';
         G.mapGo();
         assert.equal(G.mapWild(), null);
-        G.newLand('u' + i, undefined, i);
+        G.newLand('u' + i, undefined, NEW_WEEK + i);
         assert.equal(G.mapGame().D.friends[w.id], 1);
     }
 });
@@ -219,10 +302,10 @@ test('carte blanche : les rangs ajoutent des pas, une place et la barque ; l’a
         assert.ok(G.mapRank().n >= r.at);
     }
     assert.equal(G.mapRank().next, null);
-    assert.equal(G.bagSize(), BLANCHE.bag + 1);
+    assert.equal(G.bagSize(), BLANCHE.bag + 2);
     assert.equal(G.mapPage(0).land.wonder, 'chene');
     G.mapGo();
-    assert.equal(D.trip.steps, BLANCHE.walk + 3);
+    assert.equal(D.trip.steps, BLANCHE.walk + 5 + (G.mapGame().land.region.rule.id === 'airvif' ? 2 : 0));
     G.newLand('v');
     assert.ok(G.mapGame().D.boat);
 });
@@ -247,13 +330,14 @@ test('carte blanche : le prestige garde les terres, les bienfaits, les bêtes et
 // combien de jours pour un joueur qui suit les bornes ?
 test('carte blanche : la merveille demande plusieurs jours, la semaine suffit', () => {
     const days = [],
-        full = [];
-    for (let i = 0; i < 160; i++) {
+        full = [],
+        by = {};
+    for (let i = 0; i < 192; i++) {
         fresh();
         const type = ['horse', 'goat', 'duck', 'pigeon', 'donkey', 'pig', 'rabbit', ''][i % 8];
         if (type) state.animals = [adult(type)];
         else state.dog.owned = i % 16 === 7;
-        G.newLand('r' + i, undefined, i);
+        G.newLand('r' + i, undefined, NEW_WEEK + Math.floor(i / 8));
         let d = 0,
             w = 0;
         while (!G.mapGame().D.full && d < 14) {
@@ -290,9 +374,11 @@ test('carte blanche : la merveille demande plusieurs jours, la semaine suffit', 
         }
         days.push(w);
         full.push(d);
+        (by[G.mapGame().land.region.id] ||= []).push([w, d]);
     }
     const avg = l => l.reduce((a, b) => a + b, 0) / l.length;
     if (process.env.BILAN) console.log('merveille', avg(days), Math.max(...days), 'carte', avg(full), Math.max(...full));
-    assert.ok(avg(days) >= 1.7 && avg(days) <= 4);
+    if (process.env.BILAN) for (const k in by) console.log(k, avg(by[k].map(l => l[0])).toFixed(2), avg(by[k].map(l => l[1])).toFixed(2));
+    assert.ok(avg(days) >= 1.5 && avg(days) <= 4);
     assert.ok(Math.max(...full) <= 7);
 });

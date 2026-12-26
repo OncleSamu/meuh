@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.271",
+  "title": "Six contrées de plus",
+  "date": "26 décembre 2026",
+  "items": [
+   "La carte blanche compte douze contrées : la savane, la jungle, la banquise, les terres de feu, le monde d’en bas et les îles du ciel rejoignent les six premières. Elles arrivent à partir du lundi 28 décembre, la banquise d’abord.",
+   "Chaque contrée a sa règle, les anciennes aussi : on glisse sur la glace, les geysers rendent des pas, les cristaux éclairent la carte.",
+   "Douze merveilles à trouver, six bêtes sauvages à apprivoiser et douze histoires de plus.",
+   "Dix-huit nouvelles décorations rares pour le champ et deux rangs d’explorateur de plus.",
+   "L’atlas montre les douze contrées, leurs merveilles et l’ombre des bêtes qu’il reste à rencontrer.",
+   "La carte de cette semaine ne change pas de dessin, et vos terres découvertes restent les mêmes."
+  ]
+ },
+ {
   "v": "1.270",
   "title": "La carte blanche",
   "date": "26 décembre 2026",

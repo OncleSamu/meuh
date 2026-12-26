@@ -631,3 +631,41 @@ button.bl-post {
     font: inherit;
     color: inherit;
 }
+.bl-land {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.bl-land > svg {
+    flex: none;
+    width: 66px;
+    height: 66px;
+}
+.bl-land p {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    line-height: 1.3;
+}
+.bl-region {
+    position: relative;
+}
+.bl-region.none .bl-beast {
+    opacity: 0.5;
+}
+.bl-pal2 {
+    position: absolute;
+    right: 3px;
+    top: 34px;
+    width: 38px;
+    height: 38px;
+}
+.bl-pal2 svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-pal2.shade {
+    filter: brightness(0);
+    opacity: 0.28;
+}

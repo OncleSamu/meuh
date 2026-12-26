@@ -468,6 +468,187 @@ export const EVENTS = [
             { t: 'Cueillir le bord', out: [{ item: 'chanterelle', qty: 6, t: 'Six girolles. Vous refermez le cercle avec des cailloux, par politesse.' }] },
         ],
     },
+    {
+        id: 'gnous',
+        in: 'savane',
+        icon: ['animal', 'buffalo'],
+        title: 'Le grand troupeau',
+        text: 'La terre tremble avant qu’on les voie. Ils sont mille, peut-être plus, et ils vont dans votre sens.',
+        opts: [
+            {
+                t: 'Courir avec eux',
+                out: [
+                    { steps: 7, t: 'Porté par le bruit et la poussière, vous ne sentez plus vos jambes.' },
+                    { steps: -2, t: 'Ils vont beaucoup trop vite. Il vous reste la poussière.' },
+                ],
+            },
+            { t: 'Monter sur un rocher', pas: 1, out: [{ see: 4, t: 'Le troupeau passe des deux côtés. D’en haut, vous dessinez tout ce que vous voyez.' }] },
+        ],
+    },
+    {
+        id: 'termites',
+        in: 'savane',
+        icon: ['ui', 'bl_rocher'],
+        title: 'La ville des termites',
+        text: 'Des tours de terre plus hautes que vous. À l’oreille, ça travaille.',
+        opts: [
+            {
+                t: 'Laisser une provision au pied',
+                need: 'any',
+                out: [{ chest: 1, coins: 0.8, t: 'Une heure plus tard, plus une miette. À la place, des pièces bien alignées et une flèche dans le sable.' }],
+            },
+            { t: 'Suivre une colonne', pas: 1, out: [{ item: 'sorghum', qty: 5, t: 'Elle mène à une réserve de sorgho. Vous n’en prenez qu’un peu.' }] },
+        ],
+    },
+    {
+        id: 'lianes',
+        in: 'jungle',
+        icon: ['item', 'hempRope'],
+        title: 'La liane qui dépasse',
+        text: 'Elle pend juste à votre hauteur, au-dessus d’un trou dont on ne voit pas le fond.',
+        opts: [
+            {
+                t: 'S’élancer',
+                out: [
+                    { easy: 6, t: 'D’arbre en arbre ! Vous retombez sur vos pieds, très content de vous.' },
+                    { steps: -2, item: 'banana', qty: 8, t: 'Mauvaise liane, bonne chute : vous atterrissez dans un régime de bananes.' },
+                ],
+            },
+            { t: 'Contourner le trou', pas: 1, out: [{ see: 2, t: 'Le bord du trou fait un très beau point de vue.' }] },
+        ],
+    },
+    {
+        id: 'perroquet',
+        in: 'jungle',
+        icon: ['ui', 'bl_toucan'],
+        title: 'L’oiseau qui répète',
+        text: '« À gauche après le gros arbre ! À gauche après le gros arbre ! » Il a dû l’entendre de quelqu’un.',
+        opts: [
+            { t: 'L’écouter', out: [{ chest: 1, t: 'À gauche après le gros arbre. C’était vrai.' }] },
+            {
+                t: 'Lui apprendre votre nom',
+                need: 'pain',
+                out: [{ steps: 6, coins: 0.5, t: 'Toute la forêt le répète. On vous ouvre le passage, et quelqu’un a laissé des pièces.' }],
+            },
+        ],
+    },
+    {
+        id: 'peche',
+        in: 'banquise',
+        icon: ['item', 'salmon'],
+        title: 'Un trou dans la glace',
+        text: 'Une canne plantée là, un tabouret, et personne. Le fil bouge.',
+        opts: [
+            {
+                t: 'Tirer sur le fil',
+                pas: 1,
+                out: [{ item: 'salmon', qty: 6, t: 'Un, deux… six saumons. Le pêcheur avait laissé un mot : « Servez-vous, je suis complet. »' }],
+            },
+            {
+                t: 'Laisser à manger sur le tabouret',
+                need: 'any',
+                out: [{ see: 4, t: 'Quand vous vous retournez, il est assis là. Il vous montre du doigt tout ce qu’il connaît.' }],
+            },
+        ],
+    },
+    {
+        id: 'aurore',
+        in: 'banquise',
+        icon: ['ui', 'wishStar'],
+        title: 'Des rideaux dans le ciel',
+        text: 'Vert, puis rose, puis vert. On entendrait presque un bruit d’étoffe.',
+        opts: [
+            { t: 'S’allonger et regarder', out: [{ steps: 5, t: 'Vous ne savez pas combien de temps. Mais vous êtes reposé.' }] },
+            { t: 'Marcher dessous', out: [{ easy: 5, t: 'La glace brille comme en plein jour. Impossible de se tromper de chemin.' }] },
+        ],
+    },
+    {
+        id: 'forgeron',
+        in: 'volcan',
+        icon: ['villager', 'b1'],
+        who: 64,
+        title: 'Celle qui bat le fer',
+        text: 'Elle a posé son enclume au bord du cratère. « Le feu est gratuit, ici. Le repas, par contre… »',
+        opts: [
+            {
+                t: 'Lui offrir un plat',
+                need: 'plat',
+                out: [{ item: 'ruby', qty: 2, steps: 3, t: 'Elle ferre vos bottes en trois coups, et glisse deux rubis dans votre poche.' }],
+            },
+            { t: 'Tenir le soufflet', pas: 2, out: [{ coins: 1, t: 'Bras en compote, sourcils roussis, mais bien payé.' }] },
+        ],
+    },
+    {
+        id: 'cendre',
+        in: 'volcan',
+        icon: ['ui', 'w_cloud'],
+        title: 'La pluie de cendre',
+        text: 'Elle tombe sans bruit, tiède et grise. Vos traces s’effacent derrière vous.',
+        opts: [
+            {
+                t: 'Continuer tout droit',
+                out: [
+                    { item: 'coal', qty: 14, t: 'Vous butez sur une veine de charbon. Au sens propre.' },
+                    { steps: -1, see: 2, t: 'Tout droit n’existait pas. Mais le détour vous apprend le coin.' },
+                ],
+            },
+            {
+                t: 'S’abriter sous une dalle',
+                pas: 1,
+                out: [{ item: 'ruby', qty: 1, coins: 0.4, t: 'Quelqu’un s’est abrité là avant vous, et il est reparti trop vite.' }],
+            },
+        ],
+    },
+    {
+        id: 'mineurs',
+        in: 'cristal',
+        icon: ['ui', 'mineDeep'],
+        title: 'Trois coups dans la roche',
+        text: 'Toc, toc, toc. Vous répondez. Un silence, puis : toc, toc, toc, toc.',
+        opts: [
+            { t: 'Creuser vers le bruit', pas: 2, out: [{ item: 'emerald', qty: 2, t: 'Personne. Mais deux émeraudes, posées sur une pierre bien plate.' }] },
+            { t: 'Frapper cinq coups', out: [{ chest: 1, see: 2, t: 'Un pan de mur glisse. On vous a laissé regarder, pas entrer.' }] },
+        ],
+    },
+    {
+        id: 'chauvesouris',
+        in: 'cristal',
+        icon: ['ui', 'lantern'],
+        title: 'Votre lampe s’éteint',
+        text: 'Le noir complet. Puis, un par un, des points bleus s’allument au plafond.',
+        opts: [
+            { t: 'Suivre les points bleus', out: [{ easy: 5, t: 'Des vers luisants. Ils vous font une rue, avec ses lampadaires.' }] },
+            { t: 'Attendre sans bouger', out: [{ see: 3, t: 'Les yeux s’habituent. Il n’a jamais fait noir, ici : il fallait du temps.' }] },
+        ],
+    },
+    {
+        id: 'facteur',
+        in: 'ciel',
+        icon: ['animal', 'pigeon'],
+        title: 'Le bureau de poste des nuages',
+        text: 'Des centaines de pigeons, des casiers, et une seule règle au mur : « On ne lit pas les lettres des autres. »',
+        opts: [
+            { t: 'Trier le courrier', pas: 2, out: [{ coins: 1.1, t: 'Vous finissez au crépuscule. On vous paie en pièces et en roucoulements.' }] },
+            { t: 'Envoyer une provision', need: 'any', out: [{ chest: 2, t: 'La réponse arrive avant que le pigeon soit parti : deux croix sur un plan.' }] },
+        ],
+    },
+    {
+        id: 'saut',
+        in: 'ciel',
+        icon: ['item', 'feather'],
+        title: 'Le bord de l’île',
+        text: 'Dessous, rien. En face, une autre île, pas si loin. Le vent souffle dans le bon sens.',
+        opts: [
+            {
+                t: 'Sauter',
+                out: [
+                    { steps: 6, t: 'Vous planez. Vraiment. Personne ne vous croira.' },
+                    { item: 'feather', qty: 9, t: 'Vous rebondissez sur un oiseau énorme. Il est vexé, vous avez des plumes.' },
+                ],
+            },
+            { t: 'Lancer un caillou d’abord', out: [{ see: 3, t: 'Il monte. Vous notez de quel côté va le vent, et tout s’éclaire.' }] },
+        ],
+    },
 ];
 
 // Les bêtes sauvages, une par contrée : elles changent d'endroit à chaque expédition, on les suit à leurs traces
@@ -514,6 +695,48 @@ export const WILD = {
         text: 'La brume s’écarte quand elle passe.',
         met: 'Elle penche la tête d’un côté, de l’autre, et vous offre une plume.',
     },
+    lion: {
+        in: 'savane',
+        name: 'Le lion timide',
+        likes: 'plat',
+        text: 'Il rugit très fort, mais seulement quand il est sûr d’être seul.',
+        met: 'Il mange sans vous quitter des yeux, puis se cache derrière vous.',
+    },
+    toucan: {
+        in: 'jungle',
+        name: 'Le toucan roi',
+        likes: 'pain',
+        text: 'Son bec est plus grand que son royaume, qui tient sur une branche.',
+        met: 'Il goûte, réfléchit, et vous nomme cuisinier de la cour.',
+    },
+    manchot: {
+        in: 'banquise',
+        name: 'Le manchot en écharpe',
+        likes: 'boisson',
+        text: 'Personne ne lui a jamais demandé qui l’avait tricotée.',
+        met: 'Il boit à petites gorgées et vous prête l’écharpe. Cinq minutes.',
+    },
+    phenix: {
+        in: 'volcan',
+        name: 'Le petit phénix',
+        likes: 'plat',
+        text: 'Il vient de renaître. Il a très faim et ne sait pas encore voler.',
+        met: 'Il avale tout, éternue une flamme, et se pose sur votre chapeau.',
+    },
+    taupe: {
+        in: 'cristal',
+        name: 'La taupe étoilée',
+        likes: 'pain',
+        text: 'Elle ne voit rien, mais elle connaît chaque pierre par son nom.',
+        met: 'Elle vous présente ses préférées. Il y en a pour la soirée.',
+    },
+    nuage: {
+        in: 'ciel',
+        name: 'Le mouton-nuage',
+        likes: 'boisson',
+        text: 'Quand il est contrarié, il pleut un peu.',
+        met: 'Il boit, gonfle, flotte, et vous suit au bout d’un fil.',
+    },
 };
 
 // Les rangs d'explorateur : un point par étoile et par bête apprivoisée ; chaque avantage s'ajoute aux précédents
@@ -524,6 +747,8 @@ export const RANKS = [
     { at: 12, name: 'Aventurier', gift: 'Deux pas de plus au départ', steps: 2 },
     { at: 20, name: 'Cartographe', gift: 'Une boisson fait voir une case plus loin', see: 1 },
     { at: 32, name: 'Légende des chemins', gift: 'La barque de Maëlle vous attend sur chaque terre', boat: 1 },
+    { at: 50, name: 'Passeur de mondes', gift: 'Deux autres pas au départ', steps: 2 },
+    { at: 75, name: 'Mémoire du monde', gift: 'Une autre place dans le sac', bag: 1 },
 ];
 
 // Les merveilles : bless, ce que chacune apporte à toute la ferme, pour toujours (par niveau)
@@ -540,6 +765,18 @@ export const WONDERS = {
     visage: { name: 'Le géant endormi', text: 'Un oiseau a fait son nid dans son oreille.', bless: 'xp', pct: 1 },
     champignon: { name: 'Le grand champignon', text: 'Il pleut dessous, et dehors il fait sec.', bless: 'crop', pct: 2 },
     lanternes: { name: 'L’arbre aux lanternes', text: 'Quelqu’un les allume chaque soir. On n’a jamais vu qui.', bless: 'beasts', pct: 2 },
+    baobab: { name: 'Le baobab aux cent portes', text: 'Chaque porte a son verrou. Une seule est ouverte.', bless: 'beasts', pct: 2 },
+    rocher: { name: 'Le rocher du lion', text: 'Au coucher du soleil, on jurerait qu’il bâille.', bless: 'sell', pct: 1 },
+    temple: { name: 'Le temple avalé', text: 'La forêt l’a mangé, sauf les marches.', bless: 'xp', pct: 1 },
+    fleur: { name: 'La fleur géante', text: 'Elle s’ouvre une fois par siècle. C’était ce matin.', bless: 'crop', pct: 2 },
+    palais: { name: 'Le palais de glace', text: 'Il fond chaque été, et quelqu’un le rebâtit.', bless: 'speed', pct: 1 },
+    mammouth: { name: 'Le mammouth endormi', text: 'Pris dans la glace, une fleur encore dans la bouche.', bless: 'nature', pct: 3 },
+    forge: { name: 'La forge du volcan', text: 'L’enclume est encore chaude. Personne à la ronde.', bless: 'mineDrop', pct: 4 },
+    oeuf: { name: 'L’œuf de pierre', text: 'Posez l’oreille dessus : ça ronfle.', bless: 'beasts', pct: 2 },
+    coeur: { name: 'Le cœur de cristal', text: 'Il s’allume et s’éteint, lentement, comme une respiration.', bless: 'mineDrop', pct: 4 },
+    horloge: { name: 'L’horloge d’en bas', text: 'Elle donne l’heure exacte, mais de quel pays ?', bless: 'speed', pct: 1 },
+    ile: { name: 'L’île à l’envers', text: 'Les arbres poussent vers le bas, et la cascade monte.', bless: 'nature', pct: 3 },
+    ballon: { name: 'Le ballon oublié', text: 'Il attend quelqu’un, bien attaché, depuis très longtemps.', bless: 'crop', pct: 2 },
 };
 export const BLESS = {
     nature: { name: 'Forêt, mine et pêche', icon: ['item', 'wood'] },
@@ -557,6 +794,7 @@ export const REGIONS = [
         id: 'val',
         name: 'Le val',
         wonders: ['chene', 'moulin'],
+        rule: { id: 'genereuse', name: 'Terre généreuse', text: 'ce qu’on y cueille compte double' },
         more: 'F',
         names: ['Le val des Fougères', 'Le bois Dormant', 'La combe verte'],
         daily: { hardwood: 2, hazelnut: 4 },
@@ -566,6 +804,7 @@ export const REGIONS = [
         id: 'lande',
         name: 'La lande',
         wonders: ['pierres', 'epave'],
+        rule: { id: 'planches', name: 'Les chemins de planches', text: 'les marais n’y demandent que deux pas' },
         more: 'S',
         names: ['La lande aux Courlis', 'Les bruyères du Bout', 'Le pays mauve'],
         daily: { honey: 2, blueberry: 4 },
@@ -575,6 +814,7 @@ export const REGIONS = [
         id: 'cimes',
         name: 'Les cimes',
         wonders: ['cascade', 'source'],
+        rule: { id: 'airvif', name: 'L’air vif', text: 'deux pas de plus au départ' },
         more: 'M',
         names: ['Les cimes blanches', 'Le col du Matin', 'La vallée haute'],
         daily: { quartz: 1, silverOre: 3 },
@@ -584,6 +824,7 @@ export const REGIONS = [
         id: 'cote',
         name: 'La côte',
         wonders: ['phare', 'baleine'],
+        rule: { id: 'maree', name: 'La marée basse', text: 'l’eau s’y passe à pied, en trois pas' },
         more: 'P',
         names: ['La côte des Goémons', 'Les sables blonds', 'L’anse du Phare'],
         daily: { coconut: 3, sardine: 5 },
@@ -593,6 +834,7 @@ export const REGIONS = [
         id: 'ocre',
         name: 'Les terres rouges',
         wonders: ['arche', 'visage'],
+        rule: { id: 'soif', name: 'La grande soif', text: 'une boisson y rend trois pas de plus' },
         more: 'H',
         names: ['Les terres rouges', 'Le canyon du Lézard', 'Le pays d’Ocre'],
         daily: { copperOre: 5, saffron: 1 },
@@ -602,14 +844,135 @@ export const REGIONS = [
         id: 'brumes',
         name: 'Les brumes',
         wonders: ['champignon', 'lanternes'],
+        rule: { id: 'veillees', name: 'Les veillées', text: 'chaque histoire y rend deux pas' },
         more: 'F',
         names: ['Le bois des Brumes', 'La forêt rousse', 'Le pays d’Octobre'],
         daily: { chanterelle: 3, chestnut: 4 },
         say: { P: 'La clairière', S: 'L’étang' },
     },
+    {
+        id: 'savane',
+        name: 'La savane',
+        wonders: ['baobab', 'rocher'],
+        rule: { id: 'horizon', name: 'L’horizon dégagé', text: 'chaque pas révèle ce que cachent les cases voisines' },
+        more: 'P',
+        names: ['La savane aux Lions', 'Les herbes d’or', 'Le pays du Baobab'],
+        daily: { sorghum: 2, peanut: 4 },
+        say: { P: 'Les hautes herbes', F: 'Les acacias', S: 'Le point d’eau', H: 'La butte', M: 'Les rochers' },
+        forage: {
+            P: ['sorghum', 'peanut', 'honey'],
+            F: ['cashew', 'resin', 'hardwood'],
+            H: ['stone', 'sorghum', 'goldOre'],
+            S: ['peanut', 'mint'],
+            M: ['copperOre', 'goldOre', 'stone'],
+        },
+        deep: 'La rivière est profonde, et les crocodiles attendent. Cherchez le gué, ou quelqu’un avec une barque.',
+    },
+    {
+        id: 'jungle',
+        name: 'La jungle',
+        wonders: ['temple', 'fleur'],
+        rule: { id: 'lianes', name: 'Les lianes', text: 'de forêt en forêt, un seul pas' },
+        more: 'F',
+        names: ['La jungle des Toucans', 'Le grand vert', 'La forêt sans ciel'],
+        daily: { cacao: 3, banana: 2 },
+        say: { P: 'La clairière', F: 'La forêt dense', S: 'La mare aux lotus', M: 'Le piton' },
+        forage: {
+            P: ['banana', 'ginger', 'vanilla'],
+            F: ['cacao', 'mango', 'resin'],
+            H: ['papaya', 'cinnamon', 'stone'],
+            S: ['lotus', 'mint', 'rice'],
+            M: ['emerald', 'stone', 'ironOre'],
+        },
+        deep: 'Le courant est trop fort. Il y a un gué quelque part, ou quelqu’un avec une barque.',
+    },
+    {
+        id: 'banquise',
+        name: 'La banquise',
+        wonders: ['palais', 'mammouth'],
+        rule: { id: 'glisse', name: 'La glisse', text: 'sur la glace, on file tout droit : la case suivante est offerte' },
+        more: 'P',
+        names: ['La banquise bleue', 'Le bout du Nord', 'Les glaces dormantes'],
+        daily: { salmon: 3, silverOre: 3 },
+        say: { P: 'La glace', F: 'Les sapins givrés', H: 'La congère', S: 'La crevasse', M: 'L’iceberg', W: 'L’eau glacée', G: 'Les plaques' },
+        forage: {
+            P: ['salmon', 'cloudberry', 'silverOre'],
+            F: ['wood', 'resin', 'cloudberry'],
+            H: ['silverOre', 'stone', 'quartz'],
+            S: ['salmon', 'blueberry'],
+            M: ['quartz', 'sapphire', 'silverOre'],
+        },
+        deep: 'L’eau est bien trop froide. Cherchez les plaques qui flottent, ou quelqu’un avec une barque.',
+    },
+    {
+        id: 'volcan',
+        name: 'Les terres de feu',
+        wonders: ['forge', 'oeuf'],
+        rule: { id: 'geyser', name: 'Les geysers', text: 'un geyser vous pousse : il rend cinq pas' },
+        more: 'M',
+        names: ['Les terres de feu', 'La montagne qui gronde', 'Le pays de Cendre'],
+        daily: { coal: 10, ruby: 1 },
+        say: { P: 'La cendre', F: 'Le bois brûlé', H: 'La coulée froide', S: 'Le geyser', M: 'Le volcan', W: 'L’eau bouillante' },
+        forage: {
+            P: ['coal', 'stone', 'goldOre'],
+            F: ['coal', 'wood', 'resin'],
+            H: ['ironOre', 'coal', 'copperOre'],
+            S: ['quartz', 'goldOre'],
+            M: ['ruby', 'goldOre', 'ironOre'],
+        },
+        deep: 'L’eau bout à gros bouillons. Il y a un gué quelque part, ou quelqu’un avec une barque.',
+    },
+    {
+        id: 'cristal',
+        name: 'Le monde d’en bas',
+        wonders: ['coeur', 'horloge'],
+        rule: { id: 'lueur', name: 'La lueur', text: 'un cristal éclaire tout, à deux cases à la ronde' },
+        more: 'M',
+        names: ['Le monde d’en bas', 'Les salles bleues', 'La nuit de cristal'],
+        daily: { amethyst: 1, quartz: 3 },
+        say: { P: 'La galerie', F: 'Les champignons bleus', H: 'L’éboulis', S: 'Le lac qui luit', M: 'Les cristaux', W: 'La rivière noire' },
+        forage: {
+            P: ['stone', 'coal', 'quartz'],
+            F: ['chanterelle', 'truffle', 'resin'],
+            H: ['ironOre', 'silverOre', 'coal'],
+            S: ['quartz', 'mint'],
+            M: ['amethyst', 'emerald', 'quartz'],
+        },
+        deep: 'On n’en voit pas le fond. Il y a un gué quelque part, ou quelqu’un avec une barque.',
+    },
+    {
+        id: 'ciel',
+        name: 'Les îles du ciel',
+        wonders: ['ile', 'ballon'],
+        rule: { id: 'legerete', name: 'La légèreté', text: 'aucune case n’y demande plus de deux pas' },
+        more: 'H',
+        names: ['Les îles du ciel', 'Le pays d’au-dessus', 'Les prés suspendus'],
+        daily: { feather: 8, cotton: 6 },
+        say: {
+            P: 'Le pré suspendu',
+            F: 'Les arbres roses',
+            H: 'La colline de nuages',
+            S: 'Le nuage de pluie',
+            M: 'La flèche',
+            W: 'Le vide',
+            G: 'Le pont de nuages',
+        },
+        forage: {
+            P: ['cotton', 'feather', 'lavender'],
+            F: ['apple', 'feather', 'honey'],
+            H: ['cotton', 'feather', 'quartz'],
+            S: ['mint', 'cotton'],
+            M: ['sapphire', 'quartz', 'feather'],
+        },
+        deep: 'Sous vos bottes, rien du tout. Cherchez le pont de nuages, ou quelqu’un avec une barque.',
+    },
 ];
-// une contrée différente chaque semaine ; en douze semaines, on a croisé les douze merveilles
+// une contrée différente chaque semaine ; en douze semaines, on croisait les douze premières merveilles
 export const ORDER = [0, 3, 5, 1, 4, 2, 3, 0, 4, 5, 2, 1];
+// depuis la semaine NEW_WEEK (1.271), les douze contrées tournent sur vingt-quatre semaines.
+// Ne pas changer l'ordre d'une semaine déjà jouée : l'atlas redessine chaque terre à partir de son numéro.
+export const NEW_WEEK = 2973; // le lundi 28 décembre 2026
+export const ORDER12 = [8, 6, 3, 10, 7, 1, 11, 4, 9, 0, 5, 2, 6, 11, 0, 8, 3, 9, 5, 7, 1, 10, 2, 4];
 
 export const FORAGE = {
     P: ['honey', 'lavender', 'strawberry', 'sunflower'],
