@@ -29,7 +29,7 @@ function fence(r) {
     for (let i = 0; i <= r.h * 2; i++) [x0, x1].forEach(x => at.set(`${x},${y0 + (i * U) / 2}`, [x, y0 + (i * U) / 2]));
     return { rail: d, posts: [...at.values()] };
 }
-function ground(g) {
+export function ground(g) {
     const W = g.N * U;
     let h = (g.seed % 9973) + 1,
         o = `<rect width="${W}" height="${W}" fill="#8ccf62"/>`;

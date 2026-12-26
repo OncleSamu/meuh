@@ -129,7 +129,7 @@ const wideFarmSub = () => {
 export function go(path, opts = {}) {
     if (!path) return;
     // 1.259 : les casse-tête partagent un tiroir
-    const pz = path.match(/^sheet:(enclos|ruches|tournee|nuit|irrigation)$/);
+    const pz = path.match(/^sheet:(enclos|ruches|tournee|nuit|irrigation|sentiers)$/);
     if (pz) {
         ui.sel.puzzleKind = pz[1];
         path = 'sheet:puzzles';
