@@ -62,6 +62,11 @@ function canGet(k, depth = 0) {
         return !fishSeasons(k) && state.level >= NATURE.pond.lvl && !!FISH[k] && FISH[k].odds >= 10 && (FISH[k].spots || []).some(sp => sp === 'bank' || sp === 'reeds');
     const r = RECIPES[k];
     if (r) return lvOk(r, r.lvl) && (depth >= 3 || Object.keys(r.ing).every(x => canGet(x, depth + 1)));
+    // 1.267 : le produit d'une bête : elle est à la ferme, ou elle s'achète sans attendre une contrée
+    const from = Object.values(ANIMALS).filter(a => a.prodId === k || a.extra === k);
+    if (from.length) return from.some(a => state.animals.some(x => x.type === a.id) || (lvOk(a) && !a.needProject && !landOf(a) && !a.isle));
+    // ce qui vient d'ailleurs (champignonnière, filet de mer, ruches, alpage, mine) : seulement si l'on en a déjà eu en main
+    if (['product', 'ore', 'ingot'].includes(d.type) && !known(k)) return false;
     return reachable(d) && (!d.ghOnly || hasGreenhouse());
 }
 const ingOk = r => Object.keys(r.ing).every(k => canGet(k));

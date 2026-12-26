@@ -112,3 +112,11 @@ test('un cadeau à chaque niveau, plus beau tous les dix', () => {
     assert.equal(state.money, money + levelCoins(11));
     assert.equal(state.inventory.fertilizer, nails + 3);
 });
+
+test('un objectif ne demande ni champignon ni prise de mer qu’on n’a jamais eus', () => {
+    fresh(54);
+    for (const m of Object.values(MACHINES)) if (m.reqLvl <= 54) state.machines.push(G.newMachine(m.id));
+    assert.ok(!G.makeGoals(54).some(g => g.id === 'pheasantPate'), 'le cèpe demande la champignonnière');
+    state.level = 14;
+    assert.ok(!G.makeGoals(14).some(g => g.kind === 'make' && Object.keys((RECIPES[g.id] || { ing: {} }).ing).some(k => ITEMS[k].type === 'fish')));
+});

@@ -5,7 +5,7 @@ export const CHANGELOG = [
   "title": "Les 100 niveaux remis au propre",
   "date": "26 décembre 2026",
   "items": [
-   "Chaque niveau ouvre désormais autre chose que des recettes, et une recette arrive près de sa machine et de ses ingrédients. La durée de la partie ne change pas.",
+   "Chaque niveau ouvre désormais autre chose que des recettes, et une recette arrive près de sa machine et de ses ingrédients. Il faut autant d’expérience qu’avant pour chacun.",
    "Dans votre partie, tout ce qui était déjà ouvert le reste.",
    "Trois objectifs à chaque niveau, jusqu’au 99. Quand une grande étape s’ouvre, l’un d’eux est d’aller la découvrir.",
    "Un cadeau à chaque niveau : des pièces et une chose utile. Tous les dix niveaux, une décoration, deux boosters MeuhCG et bien plus de pièces.",
