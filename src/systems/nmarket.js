@@ -19,10 +19,14 @@ import { ensureNeighbors, neighborGift } from './stall.js';
 import { addQuality } from './farm.js';
 import { tip } from './tips.js';
 import { barnSpace, inBarn } from './barn.js';
+import { unitPrice, demand } from './market.js';
 
 export const nmarketOpen = () => state.level >= NMARKET.lvl;
 export const nHearts = k => (state.neighbors && state.neighbors[k] ? state.neighbors[k].hearts || 0 : 0);
 const unit = id => ITEMS[id].sell || 0;
+// 1.268 : ce que vaut un produit chez les voisins : sa valeur de base, ou ce que le grossiste en donne à la ferme
+// (négociation, maîtrise, produit du jour…) si c'est plus. Acheter ici pour revendre là-bas ne rapporte donc jamais.
+export const neighborValue = id => Math.max(unit(id), unitPrice(id, 0, Math.max(1, demand(id))));
 
 // ce que chaque voisin peut vendre (seulement ce que le joueur a débloqué)
 export function specialtyOf(k) {
@@ -61,7 +65,7 @@ function makeStall(k) {
         const per = unit(id);
         const qty = Math.max(2, Math.min(80, Math.round((NMARKET.base(scaleLvl()) * NMARKET.qty[h] * (k === 3 ? NMARKET.smallFirmin : 1)) / per)));
         const gold = h >= 5 && n === 0; // le coup de cœur : en qualité or
-        offers.push({ id, qty, price: round5(per * qty * priceMult(k)), gold, sold: false });
+        offers.push({ id, qty, price: Math.max(1, round5(neighborValue(id) * qty * priceMult(k))), gold, sold: false });
     }
     return { k, offers };
 }
@@ -131,7 +135,7 @@ export function buyOffer(k, n, at) {
 
 // ---------------- la demande d'achat ----------------
 export const askSlots = () => NMARKET.ask.slots[Math.max(...[0, 1, 2, 3].map(nHearts))];
-export const askMaxQty = k => NMARKET.ask.maxQty(nHearts(k));
+export const askMaxQty = k => NMARKET.ask.maxQty(nHearts(k), state.level);
 // délai en minutes : de 3 h (prix 1,2 ×) à 15 min (2,5 ×), raccourci par les cœurs du voisin
 export function askDelay(k, mult) {
     const A = NMARKET.ask;
@@ -139,7 +143,7 @@ export function askDelay(k, mult) {
     const min = A.slow * Math.pow(A.fast / A.slow, t);
     return Math.round(min * (1 - A.heartCut * nHearts(k)));
 }
-export const askPrice = (id, qty, mult) => round5(unit(id) * qty * mult);
+export const askPrice = (id, qty, mult) => round5(neighborValue(id) * qty * mult);
 export function placeAsk(id, qty, mult) {
     const m = ensureNMarket();
     const k = sellerOf(id);

@@ -59,7 +59,7 @@ export const OASIS_TREES = [
     ['citron', 'Cédrats', 'Cédratier', 61, 5800, 380, 1800, 13, '03200'],
 ];
 // 1.58 : le verger de l'oasis, à part des cases (comme celui des îles) : 4 places, jusqu'à 12 ; chaque arbre boit dans la citerne
-export const OASIS_GROVE = { base: 4, max: 12, cost: 2000000, mult: 1.35 };
+export const OASIS_GROVE = { base: 4, max: 12, cost: 500000, mult: 1.3 };
 export const OASIS_IDS = [...OASIS_CROPS, ...OASIS_TREES].map(r => r[0]);
 
 // ---------------- 1.49 : l'enclos de la palmeraie, ses bêtes, les caravanes, la tempête ----------------
