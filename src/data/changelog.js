@@ -9,7 +9,7 @@ export const CHANGELOG = [
    "Son goût dépend de ses repas : doux, corsé, parfumé ou équilibré. Vos pains et vos brioches le prennent et se vendent un peu plus cher.",
    "Chaque habitant a son goût préféré : un pain qui lui plaît, livré ou offert, vous rapproche de lui.",
    "Il vieillit en cinq étapes, et son effet grandit avec lui. Donnez-lui un nom.",
-   "Oublié trois jours, il s’endort sans rien perdre. Deux repas le réveillent, ou un seul si une ferme voisine en garde un morceau."
+   "Oublié trois jours, il s’endort sans rien perdre. Deux repas le réveillent, ou un seul si une ferme voisine en garde un morceau. Il vous suit au prestige."
   ]
  },
  {

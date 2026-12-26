@@ -166,3 +166,14 @@ test('levain : une horloge reculée ne bloque rien, et la sauvegarde le garde', 
     assert.equal(s.levain.n, 2);
     assert.equal(fromSave({ level: 3 }).levain, null);
 });
+
+test('levain : il suit la ferme au prestige', () => {
+    fresh();
+    G.feedLevain('flour');
+    G.renameLevain('Germaine');
+    state.level = 100;
+    state.stats.earnedRun = 1e9;
+    const avant = structuredClone(state.levain);
+    assert.ok(G.doPrestige(null, 'none'));
+    assert.deepEqual(state.levain, avant);
+});

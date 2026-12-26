@@ -1311,6 +1311,7 @@ export const GUIDE_PAGES = [
                     `Vos pains et vos brioches se vendent de ${LEVAIN_TIERS[0].pct} à ${LEVAIN_TIERS[LEVAIN_TIERS.length - 1].pct} % plus cher selon son âge, compté en repas (${LEVAIN.balanced} % de plus s’il est équilibré). Un habitant qui aime son goût vous donne plus d’amitié pour un pain livré ou offert.`,
                     'Après trois jours sans repas, il s’endort : ses effets s’arrêtent, mais il garde son âge et son goût. Deux repas, un par jour, le réveillent.',
                     `À partir de ${LEVAIN_TIERS[LEVAIN.shareTier].at} repas, donnez-en un morceau aux fermes voisines : elles vous apprécient davantage, et un seul repas suffit ensuite à le réveiller.`,
+                    'Au prestige, il vous suit dans la nouvelle ferme.',
                 ],
             },
             {
