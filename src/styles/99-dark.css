@@ -226,9 +226,7 @@ html.dark .tcg-playing .tcg-lg-gain {
     color: #cdb4ff;
 }
 
-/* « Tout voir » : l'encre reste foncée sur l'or */
-html.dark .menu-tile.lieu .lieu-new,
-html.dark .sub-all.on,
-html.dark .sub-all .dot {
+/* « Tout Meuh » : l'encre reste foncée sur l'or */
+html.dark .menu-tile.lieu .lieu-new {
     color: #3a2618;
 }

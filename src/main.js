@@ -62,7 +62,7 @@ import { setupFete } from './ui/views/fete.js';
 import './ui/sheets/fete.js';
 import { setupVillage } from './ui/views/village.js';
 import { setupVallee } from './ui/views/vallee.js';
-import { setupTout, freshIn, seeLieu, TOUT } from './ui/views/tout.js';
+import { setupTout, seeLieu } from './ui/views/tout.js';
 import { setupMarket } from './ui/views/market.js';
 import { setupMenu } from './ui/sheets/menu.js';
 import { setupMuseum } from './ui/sheets/museum.js';
@@ -159,7 +159,7 @@ function start() {
     setupMarket();
     setupTout();
     setupVallee();
-    plugTout(() => TOUT, freshIn, seeLieu);
+    plugTout(seeLieu);
     setupMenu();
     setupVault();
     setupHouse();

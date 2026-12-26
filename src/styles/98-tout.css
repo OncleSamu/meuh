@@ -1,7 +1,4 @@
-/* « Tout voir » : tous les lieux d'un onglet */
-.lieu-head {
-    display: block;
-}
+/* « Tout Meuh » : tous les lieux du jeu */
 .lieu-count {
     display: flex;
     justify-content: space-between;
@@ -16,9 +13,6 @@
     font-size: 0.82rem;
     color: var(--ink-soft);
 }
-.lieu-head > .card-sub {
-    margin-top: 8px;
-}
 .lieu-pick {
     display: flex;
     align-items: center;
@@ -31,9 +25,6 @@
     flex: none;
     width: 44px;
     height: 44px;
-}
-.lieu-board {
-    display: block;
 }
 .menu-tile.lieu {
     min-height: 92px;
@@ -64,35 +55,6 @@
 .menu-tile.lieu.later b {
     color: var(--ink-soft);
 }
-.sub-all {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    width: 38px;
-    height: 44px;
-    padding: 0;
-    border: 2.5px solid var(--ink);
-    border-radius: 13px;
-    background: var(--paper-l);
-    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.55);
-}
-.sub-all svg {
-    width: 20px;
-    height: 20px;
-}
-.sub-all.on {
-    background: var(--gold);
-}
-.sub-all .dot {
-    position: absolute;
-    top: -7px;
-    right: -6px;
-    background: var(--gold);
-    color: #3a2618;
-}
-
 /* les projets de la vallée */
 .vallee-card {
     width: 100%;

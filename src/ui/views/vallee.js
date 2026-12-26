@@ -1,4 +1,4 @@
-// Les projets de la vallée : la carte en haut des tableaux, et le tiroir où l'on suit le projet et son décor.
+// Les projets de la vallée : la carte en haut de « Tout Meuh », et le tiroir où l'on suit le projet et son décor.
 import { state } from '../../core/state.js';
 import { ALL_LIEUX } from '../../data/lieux.js';
 import { PROJETS, PROJET_SPOTS } from '../../data/projets.js';
@@ -35,8 +35,8 @@ function scene(p, has, full) {
     return `<div class="vmap vsc">${MAP_BG[p.map]}${full ? '<div class="bunting"></div>' : ''}<div class="vsc-obj vsc-main${full ? ' on' : ''}">${ico(['ui', p.center])}</div>${objs}</div>`;
 }
 
-// ---------------- la carte en haut d'un tableau ----------------
-export function valleeCard(tab) {
+// ---------------- la carte en haut de « Tout Meuh » ----------------
+export function valleeCard() {
     if (!G.projetsOn()) return '';
     const p = G.projetCur();
     if (!p) {
@@ -46,8 +46,8 @@ export function valleeCard(tab) {
     }
     const pts = G.projetN(p),
         ready = G.projetReady();
-    const here = p.steps.filter(s => lieu(s.lieu).tab === tab && G.stepAt(s.lieu)).length;
-    const sub = ready ? 'Tout est prêt : vous pouvez inaugurer !' : here ? `${here} étape${s_(here)} à faire dans cet onglet` : 'La suite se passe dans un autre onglet';
+    const left = G.stepsLeft(p).length;
+    const sub = ready ? 'Tout est prêt : vous pouvez inaugurer !' : `${left} étape${s_(left)} à faire`;
     return `<button class="card vallee-card${ready ? ' ready' : ''}" data-act="open" data-sheet="vallee">${face(p.vid)}<div class="card-main"><div class="card-title">${p.name}</div>${bar(pts / 8, 'gold')}<div class="card-sub">${sub}</div></div><b class="vallee-pts">${pts} / 8</b></button>`;
 }
 

@@ -1,4 +1,4 @@
-// Tous les lieux et toutes les activités de Meuh, rangés par onglet : ce que montre « Tout voir ».
+// Tous les lieux et toutes les activités de Meuh, rangés par onglet : ce que montre « Tout Meuh ».
 // id, nom, dessin, niveau, chantier du village à finir s'il en faut un, chemin (celui de go()), et une phrase qui dit ce qu'on y fait.
 import { ANIMALS } from './animals.js';
 import { MACHINES } from './machines.js';
@@ -207,6 +207,5 @@ export const LIEUX = {
         ],
     ],
 };
-export const TOUT_NAMES = { farm: 'Toute la ferme', animals: 'Tous les animaux', machines: 'Tout l’atelier', village: 'Tout le village', market: 'Tout le marché' };
 export const lieuxOf = tab => LIEUX[tab].flatMap(([, list]) => list);
 export const ALL_LIEUX = Object.keys(LIEUX).flatMap(tab => lieuxOf(tab).map(l => ({ ...l, tab })));
