@@ -300,3 +300,20 @@ html.dark .pen-it.home b {
 .pz-games .seg.n5 > button:not(.on) span {
     display: block;
 }
+
+/* 1.269 : Les Sentiers */
+.pen-it.pz-trail {
+    padding: calc(100% / var(--n) * 0.13);
+}
+/* six jeux : deux rangées de trois, l'icône à côté du nom */
+.pz-games .seg.n6 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+.pz-games .seg.n6 > button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    font-size: clamp(0.74rem, 3.4vw, 0.88rem);
+}
