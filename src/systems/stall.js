@@ -23,6 +23,7 @@ import { makeNeighborReq, reqReady, reqPay, noteServed } from './neighbordish.js
 import { tip } from './tips.js';
 import { lv80 } from '../data/lv80.js';
 import { metierPrice } from './metier.js';
+import { levainPrice } from './levain.js';
 import { scentMult } from './lantern.js';
 
 // ---------------- l'étal ----------------
@@ -36,6 +37,7 @@ export const stallBase = (id, q = 0) =>
     masteryMult(id) *
     priceMult() *
     metierPrice(id) *
+    levainPrice(id) *
     (state.market.hot === id ? HOT_MULT : 1) *
     eventSellMult() *
     (cupHas(5) ? 1.05 : 1);

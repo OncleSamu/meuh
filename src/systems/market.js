@@ -28,6 +28,7 @@ import { talentPrice } from './friends.js';
 import { renomMult } from './renom.js';
 import { kidFx, kidMetierMult } from './family.js';
 import { metierPrice } from './metier.js';
+import { levainPrice } from './levain.js';
 import { planReserve } from './plan.js';
 import { cargoHere } from './cargo.js';
 import { armandHere, armandSlots, armandOrder, armandDealt, armandOff, armandInfo } from './armand.js';
@@ -44,6 +45,7 @@ export const craftMult = id =>
     (ITEMS[id].type === 'artisan' ? 1 + 0.04 * skill('chefPrice') : ITEMS[id].type === 'fish' ? 1 + 0.08 * skill('fishPrice') : 1) *
     talentPrice(id) *
     metierPrice(id) *
+    levainPrice(id) *
     kidMetierMult(id); // 1.114 : le métier de la ferme ; 1.125 : celui d'un enfant
 export const sellPrice = id => Math.floor(ITEMS[id].sell * masteryMult(id) * marketMult() * priceMult() * craftMult(id));
 export const demand = id => (state.market.f[id] === undefined ? 1 : state.market.f[id]);

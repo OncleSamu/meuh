@@ -19,12 +19,15 @@ import { now } from '../../core/clock.js';
 import { bldRow } from '../sheets/upgrades.js';
 import { renameBtn } from '../sheets/rename.js';
 import { askBuy } from '../sheets/askbuy.js';
+import { levainCall, levainRow } from '../sheets/levain.js';
 
 // 1.234 : la plaque de caractère, posée au pied de la machine
 const plaque = m => {
     const k = G.charOf(m);
     return k ? `<span class="m-plaque" title="${MACH_CHAR.kinds[k].name}">${ico(['ui', MACH_CHAR.kinds[k].icon])}</span>` : '';
 };
+// 1.272 : le bocal de levain, à côté du four à pain
+const levainPot = m => (m.type === 'bakery' && G.levainOpen() && G.levain() ? `<span class="m-levain">${ico(G.levainArt())}</span>` : '');
 const puffs = m => (G.machineBusy(m) ? '<i class="puff"></i><i class="puff p2"></i><i class="puff p3"></i>' : '');
 defineLive('mac', i => G.machinePct(state.machines[i] || { queue: [] }));
 defineLive('mac2', i => G.machinePct2(state.machines[i] || { queue: [] }));
@@ -49,7 +52,7 @@ function tile(m, i, wanted) {
         <button class="mtile-fav${m.fav ? ' on' : ''}" data-act="toggleMachineFav" data-i="${i}" aria-label="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}" title="${m.fav ? 'Retirer des favoris' : 'Épingler en favori'}">${ico(['ui', 'star'])}</button>
         ${needN ? `<span class="mtile-need" title="${needN} recette${needN > 1 ? 's' : ''} demandée${needN > 1 ? 's' : ''}">Demandé</span>` : ''}
         <button class="mtile-main" data-act="open" data-sheet="machine" data-i="${i}" data-from="workshop">
-            <span class="m-art">${artImg('machine', m.type)}${puffs(m)}${plaque(m)}</span>
+            <span class="m-art">${artImg('machine', m.type)}${puffs(m)}${plaque(m)}${levainPot(m)}</span>
             <span class="m-name">${esc(G.machineName(m))}${m.loop ? ico(['ui', 'loop'], 'ico m-loop') : ''}</span>
             ${status}
         </button>
@@ -215,6 +218,7 @@ function renderWorkshop(el) {
                   : '',
         ],
         ['night', nightCard()],
+        ['levain', levainCall()],
         ['pin', pinBar()],
         ['wsearch', prod.length >= 12 ? searchBox('workshop', 'Chercher un atelier ou une recette…') : ''],
         [
@@ -374,7 +378,7 @@ defineSheet('machine', {
         return [
             [
                 'head',
-                `<div class="machine-head"><span class="m-art big">${artImg('machine', m.type)}${puffs(m)}${plaque(m)}</span><div class="card-main"><div class="card-sub">${G.machineName(m) !== MACHINES[m.type].name ? `${MACHINES[m.type].name}. ` : ''}${MACHINES[m.type].desc}</div>
+                `<div class="machine-head"><span class="m-art big">${artImg('machine', m.type)}${puffs(m)}${plaque(m)}${levainPot(m)}</span><div class="card-main"><div class="card-sub">${G.machineName(m) !== MACHINES[m.type].name ? `${MACHINES[m.type].name}. ` : ''}${MACHINES[m.type].desc}</div>
                 ${queueSlots(m, i)}<div class="card-sub">${full ? 'La file est pleine : attendez la fin du lot en cours.' : m.queue.length > 1 ? 'Touchez un lot en attente pour l’annuler (ingrédients rendus).' : 'Touchez une recette pour la lancer ou l’ajouter à la file.'}</div></div></div>`,
             ],
             [
@@ -383,6 +387,7 @@ defineSheet('machine', {
                 ${btn(m.loop ? 'En boucle' : 'Boucle', { act: 'toggleLoop', data: { i }, icon: ['ui', 'loop'], cls: m.loop ? 'on' : '', title: 'Relancer automatiquement la dernière recette' })}
                 ${btn(m.fav ? 'Favori' : 'Épingler', { act: 'toggleMachineFav', data: { i }, icon: ['ui', 'star'], cls: m.fav ? 'on' : '', title: 'Garder cette machine en tête de la grille Production' })}</div>`,
             ],
+            ['levain', m.type === 'bakery' ? levainRow() : ''],
             ['cep', cepRow(m, i)],
             ['lane2', lane2Row(m, i)],
             ['up', bldRow('m', m.type)],
