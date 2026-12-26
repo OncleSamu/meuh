@@ -14,8 +14,9 @@ import { ruchesUi } from '../puzzles/ruches.js';
 import { tourneeUi } from '../puzzles/tournee.js';
 import { nuitUi } from '../puzzles/nuit.js';
 import { irrigationUi } from '../puzzles/irrigation.js';
+import { sentiersUi } from '../puzzles/sentiers.js';
 
-const GAMES = { enclos: enclosUi, ruches: ruchesUi, tournee: tourneeUi, nuit: nuitUi, irrigation: irrigationUi };
+const GAMES = { enclos: enclosUi, ruches: ruchesUi, tournee: tourneeUi, nuit: nuitUi, irrigation: irrigationUi, sentiers: sentiersUi };
 let note = null, // { t, bad } : la dernière remarque
     press = null; // le doigt posé sur la grille
 

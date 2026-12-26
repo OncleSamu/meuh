@@ -441,7 +441,9 @@ export const GUIDE_PAGES = [
                 t: 'Le week-end, dans Village › Concours, présentez un Géant entier face aux quatre fermes voisines : le plus lourd, le plus grand ou le plus beau. Le premier gagne des pièces, un ruban et une photo.',
             },
         ],
-        tips: ['Après la première semaine, le garder encore ou le couper pour la pesée : les deux se défendent. À partir du 22e jour, ou du 15e pour un fruité, il grossit peu.'],
+        tips: [
+            'Après la première semaine, le garder encore ou le couper pour la pesée : les deux se défendent. À partir du 22e jour, ou du 15e pour un fruité, il grossit peu.',
+        ],
         see: ['field', 'companions'],
     },
     {
@@ -1141,7 +1143,12 @@ export const GUIDE_PAGES = [
                     { icon: ['ui', 'hGalop'], title: 'Galop', val: 'Gène Vitesse', sub: 'Accélérez en ligne droite, freinez dans le vert avant les virages.' },
                     { icon: ['ui', 'hSaut'], title: 'Saut', val: 'Gène Détente', sub: 'Touchez quand l’anneau atteint la cible (8 obstacles, 3 fautes max).' },
                     { icon: ['ui', 'hDressage'], title: 'Dressage', val: 'Gène Docilité', sub: 'Suivez du doigt 4 figures dans le manège avec régularité.' },
-                    { icon: ['ui', 'hEndurance'], title: 'Endurance', val: 'Gène Robustesse', sub: 'Raid en 3 étapes : adaptez l’allure au terrain sans exploser le pouls.' },
+                    {
+                        icon: ['ui', 'hEndurance'],
+                        title: 'Endurance',
+                        val: 'Gène Robustesse',
+                        sub: 'Raid en 3 étapes : adaptez l’allure au terrain sans exploser le pouls.',
+                    },
                 ],
                 b: [
                     'Plafond d’aptitude : 40 + 12 × le gène (jusqu’à 100 avec un gène 5).',
@@ -1935,7 +1942,9 @@ export const GUIDE_PAGES = [
                 ],
             },
         ],
-        tips: ['L’horloge de la galerie continue pendant votre absence : pensez à brumiser avant de fermer, ou installez le Brumisateur automatique dès le niveau 28 !'],
+        tips: [
+            'L’horloge de la galerie continue pendant votre absence : pensez à brumiser avant de fermer, ou installez le Brumisateur automatique dès le niveau 28 !',
+        ],
         see: ['forest', 'museum', 'workshop', 'house'],
     },
     {
@@ -2084,7 +2093,10 @@ export const GUIDE_PAGES = [
         go: 'village/orders',
         intro: 'Un visiteur rare qui commande votre produit phare en quantités énormes.',
         secs: [
-            { h: 'L’expérience', t: 'Armand paie surtout en pièces. Une visite donne au plus 60 % du niveau en cours en expérience, toutes commandes et bonus compris.' },
+            {
+                h: 'L’expérience',
+                t: 'Armand paie surtout en pièces. Une visite donne au plus 60 % du niveau en cours en expérience, toutes commandes et bonus compris.',
+            },
             { h: 'Les visites', t: 'Une fois par semaine (temps réel, même jeu fermé), il reste 3 jours. Manquer sa visite ne coûte rien.' },
             {
                 h: 'Le produit phare',
@@ -2572,7 +2584,10 @@ export const GUIDE_PAGES = [
             },
         ],
         see: ['house', 'armand', 'cargo', 'trains', 'market'],
-        tips: ['Tout le domaine coûte plus de deux milliards de pièces : c’est fait pour durer.', 'Le pigeonnier, l’horloge et la table d’hôtes vont ensemble : un renom plus haut, qui baisse moins vite et jamais jusqu’à zéro.'],
+        tips: [
+            'Tout le domaine coûte plus de deux milliards de pièces : c’est fait pour durer.',
+            'Le pigeonnier, l’horloge et la table d’hôtes vont ensemble : un renom plus haut, qui baisse moins vite et jamais jusqu’à zéro.',
+        ],
     },
     {
         id: 'skills',
@@ -2583,7 +2598,10 @@ export const GUIDE_PAGES = [
         go: 'sheet:progress',
         intro: 'Chaque niveau gagné (jusqu’au niveau 100) donne un point à placer dans un arbre visuel en 3 grandes voies et 11 branches (108 rangs pour 99 points : choisissez votre spécialisation !).',
         secs: [
-            { h: 'Où et comment', t: 'Menu › Progrès › Compétences. Passez de la Vue globale en constellation au zoom par voie, touchez un nœud pour voir ses effets puis « Apprendre ». Les liens s’illuminent au fil de vos choix.' },
+            {
+                h: 'Où et comment',
+                t: 'Menu › Progrès › Compétences. Passez de la Vue globale en constellation au zoom par voie, touchez un nœud pour voir ses effets puis « Apprendre ». Les liens s’illuminent au fil de vos choix.',
+            },
             {
                 h: 'Voie Terre & Nature (vert)',
                 b: [
@@ -2681,7 +2699,10 @@ export const GUIDE_PAGES = [
                 h: 'Les fermes du jour',
                 b: [
                     'Onglet Aujourd’hui : une courte, une moyenne et une longue chaque jour, une grande chaque semaine. Elles sont les mêmes pour tout le monde.',
-                    `La première médaille de chacune offre des matériaux rares à votre vraie ferme : ${JOUR.today.map(t => t.gift).join(', ').replace(/, (?=\d+$)/, ' ou ')}, plus une décoration pour la grande.`,
+                    `La première médaille de chacune offre des matériaux rares à votre vraie ferme : ${JOUR.today
+                        .map(t => t.gift)
+                        .join(', ')
+                        .replace(/, (?=\d+$)/, ' ou ')}, plus une décoration pour la grande.`,
                     'On peut recommencer autant qu’on veut. Une ferme commencée se finit même si le jour a changé.',
                 ],
             },
@@ -2730,7 +2751,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'whitefence'],
         lvl: PUZZLES.enclos.lvl,
         go: 'sheet:puzzles',
-        intro: 'Cinq jeux calmes, sans chronomètre : Les Enclos, Les Ruches, La Tournée, Jour et Nuit et L’Irrigation.',
+        intro: 'Six jeux calmes, sans chronomètre : Les Enclos, Les Ruches, La Tournée, Jour et Nuit, L’Irrigation et Les Sentiers.',
         facts: [
             { icon: ['ui', 'clock'], v: '3 grilles par jour', l: 'Dans chaque jeu' },
             { icon: ['ui', 'coin'], v: 'Pièces et expérience', l: 'Pour chaque grille du jour' },
@@ -2782,6 +2803,14 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Les Sentiers',
+                b: [
+                    `Accès : Menu › Casse-tête, dès le niveau ${PUZZLES.sentiers.lvl}.`,
+                    'Glissez le doigt d’une bête à la mangeoire de sa couleur, ou l’inverse. Deux sentiers ne se croisent jamais.',
+                    'Touchez un sentier pour le reprendre de cet endroit, ou une bête pour l’effacer. Un sentier tracé par un indice porte des clous dorés et ne bouge plus.',
+                ],
+            },
+            {
                 h: 'Les grilles du jour',
                 b: [
                     'Elles changent à minuit et sont les mêmes pour tout le monde. Chacune n’a qu’une solution.',
@@ -2795,6 +2824,7 @@ export const GUIDE_PAGES = [
             'Aux Ruches, commencez par la plus petite parcelle.',
             'À Jour et Nuit, cherchez d’abord deux cases pareilles côte à côte : leurs voisines sont forcément l’inverse.',
             'À L’Irrigation, commencez par les bords : aucun tuyau ne sort du potager.',
+            'Aux Sentiers, une fois toutes les bêtes servies, il ne reste pas une case d’herbe : un coin vide montre qu’un sentier passe trop court.',
         ],
         see: ['meuhcg', 'jour'],
     },
@@ -3125,9 +3155,7 @@ export const GUIDE_PAGES = [
                     { icon: ['ui', 'star'], title: 'Armand', val: '3 j ici · ttes 7 j', sub: 'Produits de choix' },
                     { icon: ['ui', 'village'], title: 'Fermes voisines', val: '2 h sur place', sub: 'Échanges & bêtes' },
                 ],
-                b: [
-                    'Visiteurs express : Acheteur pressé (10 min), Critique gastronomique (20 min), Foire aux bestiaux (30 min).',
-                ],
+                b: ['Visiteurs express : Acheteur pressé (10 min), Critique gastronomique (20 min), Foire aux bestiaux (30 min).'],
             },
             {
                 h: 'Ce qui tourne jeu fermé',
