@@ -114,6 +114,13 @@ const subLockLvl = (tab, sub) => {
 export const subLocked = (tab, sub) => state.level < subLockLvl(tab, sub);
 export const currentPath = () => (tabDef(ui.tab).subs ? `${ui.tab}/${ui.sub[ui.tab]}` : ui.tab);
 
+// « Tout voir » (views/tout.js) s'y branche
+let TOUT_ON = () => false,
+    freshIn = () => 0,
+    seeLieu = () => {};
+export const plugTout = (on, fresh, see) => ([TOUT_ON, freshIn, seeLieu] = [on, fresh, see]);
+const GRID = '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2.5" y="2.5" width="6" height="6" rx="1.6"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.6"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.6"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.6"/></g></svg>';
+
 // ---------------- les vues ----------------
 const VIEWS = {};
 export const defineView = (path, fn) => (VIEWS[path] = fn);
@@ -260,7 +267,7 @@ function renderTabs() {
             const label = wideFarm ? 'Terres' : t.name;
             const icon = wideFarm ? ['item', 'wood'] : t.icon;
             const n = ui.counts[t.id] || 0;
-            return `<button class="tab${ui.tab === t.id ? ' on' : ''}${locked ? ' locked' : ''}" data-act="go" data-path="${t.id}" data-tab="${t.id}" aria-label="${label}">
+            return `<button class="tab${ui.tab === t.id ? ' on' : ''}${locked ? ' locked' : ''}" data-act="${wideFarm || state.level < 5 || !TOUT_ON() ? 'go' : 'tabGo'}" data-path="${t.id}" data-tab="${t.id}" aria-label="${label}">
                 <span class="tab-ico">${ico(locked ? ['ui', 'lock'] : icon)}</span><span class="tab-name">${label}</span>${locked ? '' : tabDot(n, ui.counts['!' + t.id] || 0)}</button>`;
         }).join(''),
     );
@@ -329,7 +336,8 @@ function renderSubnav() {
     // 1.73 : chaque volet garde son nom ; s'ils ne tiennent pas, la bande défile et le volet ouvert se centre
     const subChanged = patch(
         el,
-        `<div class="subnav-row${subs.length > 2 ? ' strip' : ''}${subs.length >= 4 ? ' stack' : ''}">` +
+        `<div class="subnav-row${TOUT_ON() ? ' has-all' : ''}${subs.length > 2 ? ' strip' : ''}${subs.length >= 4 ? ' stack' : ''}">` +
+            (TOUT_ON() ? `<button class="sub-all${ui.sub[t.id] === 'tout' ? ' on' : ''}" data-act="go" data-path="${t.id}/tout" title="Tout voir" aria-label="Tout voir">${GRID}${dot(freshIn(t.id))}</button>` : '') +
             segmented(
                 subs.map(([id, label, icon]) => {
                     const locked = subLocked(t.id, id);
@@ -402,6 +410,7 @@ export function refresh(fromTick = false) {
     renderTabs();
     renderSubnav();
     const path = currentPath();
+    seeLieu(path);
     const aside = asideShown();
     $$('.view').forEach(v => {
         const on = v.dataset.tab === 'aside' ? aside : (v.dataset.tab === ui.tab && !aside) || (view.wide && v.dataset.tab === 'farm');

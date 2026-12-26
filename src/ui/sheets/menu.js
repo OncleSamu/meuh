@@ -95,8 +95,10 @@ defineSheet('menu', {
             : '';
         const puzzles = Object.keys(PUZZLES).reduce((n, k) => n + (G.puzzleOpen(k) ? G.puzzleTodo(k) : 0), 0);
         const card = `<button class="me-card" data-act="open" data-sheet="identity" aria-label="Votre carte de visite"><span class="avatar">${art('villager', G.meLook())}</span><span class="card-main"><b>${esc(G.farmName())}</b><small>Niveau ${state.level} · toucher pour changer de tête ou de nom</small></span></button><button class="me-card metier-card" data-act="metierOpen" aria-label="Le métier de la ferme"><span class="avatar">${ico(G.metierId() ? METIERS[G.metierId()].icon : ['ui', 'star'], 'ico big')}</span><span class="card-main"><b>${G.metierId() ? G.metierTitle() : 'Choisir un métier'}</b><small>${G.metierId() ? (G.metierCanRank() ? 'Un rang à passer !' : 'Leçons, bonus, changer de métier') : 'La spécialité de votre ferme'}</small></span>${(!G.metierId() && state.level >= 3) || G.metierCanRank() ? '<span class="dot">!</span>' : ''}</button>${todoCard}`;
+        const toutCard = `<button class="me-card" data-act="open" data-sheet="tout" aria-label="Tout Meuh"><span class="avatar">${ico(['ui', 'village'], 'ico big')}</span><span class="card-main"><b>Tout Meuh</b><small>Tous les lieux du jeu, ouverts ou à venir</small></span></button>`;
         return (
             card +
+            toutCard +
             group('Ma ferme', [
                 tile('Progrès', 'progress', ['ui', 'skillbook'], pts, pts ? `${pts} point${pts > 1 ? 's' : ''}` : 'Compétences'),
                 tile('Niveaux', 'levels', ['ui', 'star'], 0, `Niveau ${state.level}`),
