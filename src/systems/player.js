@@ -344,6 +344,11 @@ export function levelGift(lvl) {
     }
     return out;
 }
+// le cadeau sur une ligne : l'icône de la décoration quand il y en a une, et la liste
+export const giftLine = (lvl, list) => [
+    list[lvl % 10 ? 0 : 1].icon,
+    `${lvl % 10 ? 'Cadeau du niveau' : 'Cadeau des dix niveaux'} : ${list.map(x => x.name).join(', ')}`,
+];
 function giveLevelGift(lvl) {
     const list = levelGift(lvl);
     list.forEach(x => x.give());

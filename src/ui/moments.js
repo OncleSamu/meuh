@@ -30,7 +30,7 @@ const BUILD = {
             more = G.unlocksAt(l).length - un.length;
         const rest = more > 0 ? `<p class="sub">Et ${more} autre${more > 1 ? 's' : ''} à découvrir dans Menu, Niveaux.</p>` : '';
         return {
-            html: `${burst(['ui', 'star'], l)}<h2>Niveau ${l} !</h2><p>${un.length ? 'Nouveautés débloquées :' : 'Votre ferme grandit. Continuez comme ça !'}</p>${lines(un.map(u => [u.icon, u.name]))}${rest}${gift.length ? `<p>${l % 10 ? 'Votre cadeau :' : 'Le cadeau des dix niveaux :'}</p>${lines(gift.map(x => [x.icon, x.name]))}` : ''}`,
+            html: `${burst(['ui', 'star'], l)}<h2>Niveau ${l} !</h2><p>${un.length ? 'Nouveautés débloquées :' : 'Votre ferme grandit. Continuez comme ça !'}</p>${lines(un.map(u => [u.icon, u.name]))}${rest}${gift.length ? lines([G.giftLine(l, gift)]) : ''}`,
             ok: 'Continuer',
             party: true,
         };

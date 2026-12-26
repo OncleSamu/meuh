@@ -77,7 +77,8 @@ const ATELIERS = [
 ];
 
 function renderCreations(el) {
-    const def = ATELIERS.find(a => a.id === ui.sel.creations) || ATELIERS[0];
+    // sans choix fait : le premier atelier ouvert
+    const def = ATELIERS.find(a => a.id === ui.sel.creations) || ATELIERS.find(a => state.level >= a.lvl()) || ATELIERS[0];
     const cur = def.id;
     const tiles = ATELIERS.map(a => {
         const req = a.lvl();

@@ -161,8 +161,7 @@ function nextMilestones(limit = 4) {
 // 1.267 : le cadeau de passage du niveau, sur une ligne
 function giftLine(l) {
     const list = G.levelGift(l);
-    if (!list.length) return '';
-    return line(list[list.length > 2 ? 1 : 0].icon, `${l % 10 ? 'Cadeau du niveau' : 'Cadeau des dix niveaux'} : ${list.map(x => x.name).join(', ')}`);
+    return list.length ? line(...G.giftLine(l, list)) : '';
 }
 
 defineSheet('levels', {
