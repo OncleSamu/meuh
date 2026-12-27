@@ -123,10 +123,10 @@ export function render(opts) {
     patch(s.el.querySelector('.sheet-title'), typeof def.title === 'function' ? def.title(s.opts) : def.title || '');
     const body = s.el.querySelector('.sheet-body');
     const content = def.render(s.opts, s);
-    if (Array.isArray(content)) blocks(body, content);
-    else patch(body, content);
+    if (Array.isArray(content)) blocks(body, content, def.keepImg);
+    else patch(body, content, def.keepImg);
     centerMarked(body);
-    patch(s.el.querySelector('.sheet-foot'), def.foot ? def.foot(s.opts) : '');
+    patch(s.el.querySelector('.sheet-foot'), def.foot ? def.foot(s.opts) : '', def.keepImg);
     s.el.querySelector('.sheet-foot').hidden = !def.foot;
 }
 

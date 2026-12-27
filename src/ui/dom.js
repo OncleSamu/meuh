@@ -7,21 +7,35 @@ export const byId = id => document.getElementById(id);
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 // remplace le contenu seulement s'il a changé : pas de clignotement, le défilement et les animations restent
-export function patch(el, html) {
+// keepImg : une image restée la même garde son élément ; recréée, elle clignoterait le temps d'être décodée
+export function patch(el, html, keepImg = false) {
     if (!el || el._html === html) return false;
     // on ne remplace pas une zone où le joueur est en train d'écrire ou de glisser un curseur
     const a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && el.contains(a)) return false;
+    const imgs = keepImg ? $$('img', el) : [];
     el.innerHTML = html;
+    if (imgs.length)
+        for (const img of $$('img', el)) {
+            const i = imgs.findIndex(o => o.isEqualNode(img));
+            if (i >= 0) img.replaceWith(imgs.splice(i, 1)[0]);
+        }
     el._html = html;
     return true;
 }
 
 // Blocs à clé : list = [[clé, html, classe?], …]. Chaque bloc garde son élément tant que sa clé reste ;
 // seul le bloc dont le contenu change est redessiné.
-export function blocks(container, list) {
+export function blocks(container, list, keepImg = false) {
     if (!container) return;
     const old = new Map([...container.children].map(el => [el.dataset.key, el]));
+    // les blocs partis d'abord : sinon ils décalent les suivants, qu'on remettrait en place en relançant leurs animations
+    const keep = new Set(list.filter(([, html]) => html).map(([key]) => key));
+    old.forEach((el, key) => {
+        if (keep.has(key)) return;
+        el.remove();
+        old.delete(key);
+    });
     let prev = null;
     for (const [key, html, cls] of list) {
         if (!html) continue;
@@ -30,15 +44,13 @@ export function blocks(container, list) {
             el = document.createElement('div');
             el.dataset.key = key;
         }
-        old.delete(key);
         const c = 'block ' + (cls || '');
         if (el.className !== c) el.className = c;
-        patch(el, html);
+        patch(el, html, keepImg);
         const want = prev ? prev.nextSibling : container.firstChild;
         if (want !== el) container.insertBefore(el, want);
         prev = el;
     }
-    old.forEach(el => el.remove());
 }
 
 // ---------------- actions ----------------

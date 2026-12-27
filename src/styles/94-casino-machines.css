@@ -10,6 +10,9 @@
     display: flex !important; /* la grille des fenêtres larges couperait la machine en deux */
     flex-direction: column;
     align-items: center;
+    /* la vitre du bas dépasse sur la plupart des téléphones : on y descend du doigt */
+    overflow: hidden auto;
+    overscroll-behavior: contain;
     background: radial-gradient(90% 60% at 50% 20%, #54407c, #2a1c40);
 }
 .sheet-ct.sheet-sl .sheet-body[data-m='recolte'] {
@@ -340,10 +343,8 @@
 }
 /* la vitre du bas : les combinaisons */
 .sl-belly {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-    padding: 0 10px;
+    flex: 1 0 auto;
+    padding: 0 10px 10px;
 }
 .sl-pays {
     display: grid;
@@ -537,21 +538,6 @@
     background: #f6e6c2;
     color: #3a2618;
     font-weight: 900;
-}
-/* petit téléphone : pas de vitre du bas, le fronton se serre */
-@container (max-height: 470px) {
-    .sheet-sl .sheet-body > .sl-belly {
-        padding: 0;
-    }
-    .sl-belly > * {
-        display: none;
-    }
-}
-/* écran large mais bas : la vitre du bas serait coupée */
-@container (max-height: 700px) and (min-width: 461px) {
-    [data-m='recolte'] .sl-belly > * {
-        display: none;
-    }
 }
 html.calm .sl-bulb circle,
 html.calm .sl-hits i svg {
