@@ -9,6 +9,7 @@ import { CHAPTERS, PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { casinoHallScene } from '../../art/casino/casino.js';
 import { hallMachines } from '../../art/casino/machines.js';
+import { gageBlock, galaScene, settleGage } from './gages.js';
 import { actions, QUIET } from '../dom.js';
 import { art, artImg, ico } from '../icons.js';
 import { bar, btn, card, coins, empty, lines, section } from '../kit.js';
@@ -47,12 +48,13 @@ function hallTab() {
     return [
         [
             'scene',
-            `<div class="cas-hall">${casinoHallScene({ roulette: open, cartes: G.blackjackOpen(), machines: G.galerieOpen() ? hallMachines() : '' })}<button class="cas-door mid" data-act="${open ? 'casRoulette' : 'casProject'}" aria-label="La rotonde"><span>La rotonde</span></button>${G.blackjackOpen() ? '<button class="cas-door left open" data-act="open" data-sheet="blackjack" aria-label="Les cartes"><span>Les cartes</span></button>' : '<span class="cas-door left"><span>Les cartes</span></span>'}${G.galerieOpen() ? '<button class="cas-door right open" data-act="open" data-sheet="galerie" aria-label="Les machines"><span>Les machines</span></button>' : '<span class="cas-door right"><span>Les machines</span></span>'}</div>`,
+            `<div class="cas-hall">${casinoHallScene({ roulette: open, cartes: G.blackjackOpen(), machines: G.galerieOpen() ? hallMachines() : '', gala: galaScene() })}<button class="cas-door mid" data-act="${open ? 'casRoulette' : 'casProject'}" aria-label="La rotonde"><span>La rotonde</span></button>${G.blackjackOpen() ? '<button class="cas-door left open" data-act="open" data-sheet="blackjack" aria-label="Les cartes"><span>Les cartes</span></button>' : '<span class="cas-door left"><span>Les cartes</span></span>'}${G.galerieOpen() ? '<button class="cas-door right open" data-act="open" data-sheet="galerie" aria-label="Les machines"><span>Les machines</span></button>' : '<span class="cas-door right"><span>Les machines</span></span>'}</div>`,
         ],
         [
             'host',
             `<div class="card cas-host"><div class="avatar">${artImg('villager', 'celestine')}</div><div class="card-main"><div class="card-title">Célestine</div><p class="card-sub">« ${greeting()} »</p></div>${G.casinoGiftReady() ? btn('Réclamer', { act: 'casGift', kind: 'gold', size: 'sm' }) : ''}</div>`,
         ],
+        ['gala', G.pawned() ? gageBlock() : ''],
         [
             'rooms',
             card({
@@ -90,6 +92,7 @@ function cashTab() {
     const c = G.casino(),
         buy = G.plaqueBuyMax(),
         sell = G.plaqueSellMax(),
+        held = c.gage ? c.gage.n : 0,
         leftB = G.plaqueBuyLimit() - c.bought,
         leftS = G.plaqueSellLimit() - c.sold;
     return [
@@ -103,9 +106,10 @@ function cashTab() {
         [
             'sell',
             `${section('Rendre des plaques')}<div class="card cas-desk"><p class="card-sub">${leftS > 0 ? `La caisse en reprend encore ${fmt(leftS)} aujourd’hui, sur ${fmt(G.plaqueSellLimit())}.` : 'La caisse a repris son compte du jour. Vos plaques restent dans votre bourse.'}</p>${
-                sell ? `<div class="cas-steps">${steps(sell).map(n => btn(`<b>${fmt(n)} plaques</b>${coins(n * PLAQUE)}`, { act: 'casSell', data: { n }, kind: 'gold' })).join('')}</div>` : leftS > 0 ? '<p class="card-sub">Votre bourse est vide.</p>' : ''
+                sell ? `<div class="cas-steps">${steps(sell).map(n => btn(`<b>${fmt(n)} plaques</b>${coins(n * PLAQUE)}`, { act: 'casSell', data: { n }, kind: 'gold' })).join('')}</div>` : leftS > 0 ? `<p class="card-sub">${held && c.purse ? 'L’avance de votre vache se joue, elle ne se revend pas.' : 'Votre bourse est vide.'}</p>` : ''
             }</div>`,
         ],
+        ['gage', `${section('Mettre une vache en gage')}${gageBlock()}`],
         [
             'note',
             lines([
@@ -127,7 +131,7 @@ function lotsTab() {
                     has = c.lots[l.id],
                     ok = G.casinoLotOpen(l);
                 return `<div class="cas-lot${has ? ' has' : ''}${ok ? '' : ' locked'}"><div class="cas-lot-art">${art('ui', l.id)}</div><b>${d.name}</b><small>+${d.charm} de charme</small>${
-                    has ? `<span class="chip">${ico(['ui', 'check'])}Gagné</span>` : !ok ? `<span class="chip">${GRADES[l.grade].name}</span>` : btn(plaques(l.cost), { act: 'casLot', data: { id: l.id }, kind: 'green', size: 'sm', disabled: c.purse < l.cost })
+                    has ? `<span class="chip">${ico(['ui', 'check'])}Gagné</span>` : !ok ? `<span class="chip">${GRADES[l.grade].name}</span>` : btn(plaques(l.cost), { act: 'casLot', data: { id: l.id }, kind: 'green', size: 'sm', disabled: G.purseFree() < l.cost })
                 }</div>`;
             }).join('')}</div>`,
         ],
@@ -139,6 +143,7 @@ defineSheet('casino', {
     title: () => `${ico(['ui', 'casino'])}Le Trèfle d’or`,
     render() {
         if (!G.casinoOpen()) return empty(state.level < CASINO.lvl ? `Le casino s’ouvre au niveau ${CASINO.lvl}, avec son chapitre.` : `Après le chantier « ${PROJECTS[CASINO.hall].name} », au Village.`);
+        settleGage();
         const { cur, html } = innerTabs('casino', [
             ['hall', 'Le hall', ['ui', 'casino'], G.casinoGiftReady() ? 1 : 0],
             ['caisse', 'La caisse', ['ui', 'casCaisse']],
@@ -159,7 +164,7 @@ export function setupCasino() {
         },
         casTab: (el, d) => {
             ui.sel['it:casino'] = d.v;
-            ['roulette', 'blackjack', 'poker', 'bandit', 'galerie'].filter(sheetOpts).forEach(closeSheet);
+            ['roulette', 'blackjack', 'poker', 'bandit', 'galerie', 'plats', 'vaches'].filter(sheetOpts).forEach(closeSheet);
             openSheet('casino');
         },
         casGift: el => G.casinoGift(el),

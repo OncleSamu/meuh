@@ -48,7 +48,7 @@ function freeSpot(self, list = main.els, hOverride = 0) {
 
 const babySpec = a => ['animal', animalKey(a.type, a.g, a.type === 'horse' ? (G.growPct(a) < STUD.stages[0] ? 0 : 1) : 'baby')];
 // le dessin d'une bête, avec l'apparence de ses gènes (robe, taille, motif)
-const bodyOf = a => {
+export const bodyOf = a => {
     const [kind, id] = G.isAdult(a) ? ['animal', animalKey(a.type, a.g)] : babySpec(a);
     return genHasLook(a.g) ? genWrap(art(kind, id), a.g) : artImg(kind, id);
 };
@@ -166,7 +166,7 @@ function transCard() {
     if (!G.transOpen()) return null;
     const t = state.trans;
     if (t.returnAt) {
-        const away = state.animals.filter(G.isAway);
+        const away = state.animals.filter(a => a.away);
         return `<div class="card trans-card"><div class="card-head">${ico(['ui', 'mountain'], 'ico big')}<div class="card-main"><div class="card-title">Transhumance en cours</div>
             <div class="card-sub">${away.map(a => esc(a.name)).join(', ')} profite${away.length > 1 ? 'nt' : ''} de l’herbe des estives.</div></div><span class="timer-pill">${ico(['ui', 'clock'])}${timer(t.returnAt)}</span></div></div>`;
     }
@@ -210,7 +210,7 @@ export function stableTile(a, i, mf) {
           : a.food === 0 && adult
             ? `<span class="st-tag hungry">${ico(['item', 'feed'])}</span>`
             : G.isAway(a)
-              ? `<span class="st-tag">${ico(['ui', 'mountain'])}</span>`
+              ? `<span class="st-tag">${ico(['ui', a.pawn ? 'casGage' : 'mountain'])}</span>`
               : '';
     // 1.81 : une bête qui a sa ration d'engraissement
     const ration = G.meatRationOn(a) ? `<span class="st-ration" title="Ration d’engraissement">${ico(['item', 'ration'])}</span>` : '';

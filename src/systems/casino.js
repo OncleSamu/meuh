@@ -18,7 +18,7 @@ export function casino() {
     for (const k of Object.keys(d)) if (c[k] === undefined || c[k] === null) c[k] = d[k];
     for (const k of Object.keys(d.rl)) if (c.rl[k] === undefined) c.rl[k] = d.rl[k];
     const day = dateKey(today());
-    if (c.day !== day) Object.assign(c, { day, bought: 0, sold: 0, gift: false });
+    if (c.day !== day) Object.assign(c, { day, bought: 0, sold: 0, gift: false, plats: 0, platsWon: 0, gaged: false });
     return c;
 }
 export const casinoOpen = () => projectDone(CASINO.hall);
@@ -34,7 +34,9 @@ const nice = n => Math.round(n / 100) * 100;
 export const plaqueBuyLimit = () => Math.max(100, nice(orderTarget() * CASINO.buyOrders));
 export const plaqueSellLimit = () => plaqueBuyLimit() * CASINO.sellTimes;
 export const plaqueBuyMax = () => Math.max(0, Math.min(plaqueBuyLimit() - casino().bought, Math.floor(state.money / PLAQUE)));
-export const plaqueSellMax = () => Math.max(0, Math.min(plaqueSellLimit() - casino().sold, casino().purse));
+// l'avance d'une vache en gage se joue, mais ne se revend pas et n'achète pas de lot (1.283)
+export const purseFree = () => Math.max(0, casino().purse - (casino().gage ? casino().gage.n : 0));
+export const plaqueSellMax = () => Math.max(0, Math.min(plaqueSellLimit() - casino().sold, purseFree()));
 
 export function buyPlaques(n, at) {
     n = Math.floor(n);
@@ -83,7 +85,7 @@ export const casinoLotOpen = l => casinoGrade() >= l.grade;
 export function takeCasinoLot(id, at) {
     const l = LOTS.find(x => x.id === id),
         c = casino();
-    if (!l || c.lots[id] || !casinoLotOpen(l) || c.purse < l.cost) {
+    if (!l || c.lots[id] || !casinoLotOpen(l) || purseFree() < l.cost) {
         sfx('error');
         return false;
     }

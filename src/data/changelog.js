@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.283",
+  "title": "Un plat sur la table",
+  "date": "27 décembre 2026",
+  "items": [
+   "À court de plaques au poker, posez un plat : Célestine l’estime et vous le reprenez au même prix. Si vous perdez tout, il part avec le gagnant.",
+   "Les villageois posent aussi leurs plats. Prenez-leur un gros pot, et le plat rejoint votre grange.",
+   "À la caisse, une vache peut se porter garante d’une avance de plaques, une fois par jour.",
+   "Si vous perdez l’avance, elle passe la nuit au casino en nœud papillon. Elle rentre toujours, plus tôt si vous apportez un plat."
+  ]
+ },
+ {
   "v": "1.282.1",
   "title": "Les tables au calme",
   "date": "27 décembre 2026",

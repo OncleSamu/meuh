@@ -3,9 +3,12 @@ import { sfx, buzz } from '../../core/bus.js';
 import { s } from '../../core/format.js';
 import { GRADES } from '../../data/casino.js';
 import { PLAYERS, POKER_TABLES } from '../../data/cartes.js';
+import { PLATE } from '../../data/gages.js';
+import { ITEMS } from '../../data/items.js';
 import { VILLAGERS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { buttonChip } from '../../art/casino/cartes.js';
+import { assiette } from '../../art/casino/gages.js';
 import { actions } from '../dom.js';
 import { artImg, ico } from '../icons.js';
 import { btn, card, lines, section } from '../kit.js';
@@ -82,6 +85,15 @@ const BTN = [
     [64, 16],
     [73, 49],
 ];
+// les plats posés, au bord du tapis (1.283)
+const PLAT = [
+    [86, 90],
+    [8, 45],
+    [44, 17],
+    [57, 17],
+    [92, 45],
+];
+const platHtml = (p, i) => `<div class="pk-plat" style="${at(PLAT[i])}">${assiette}${artImg('item', p.id)}${p.n > 1 ? `<b>×${p.n}</b>` : ''}</div>`;
 const at = ([x, y]) => `left:${x}cqw;top:${y}cqh`;
 
 // à l'abattage : les cinq cartes du gagnant s'éclairent, les autres s'éteignent
@@ -105,6 +117,7 @@ function tableBlocks() {
             'seat' + i,
             `<div class="rl-seat pk-seat${on ? ' on' : ''}${here && here.fold ? ' out' : ''}${end && here && here.champ ? ' champ' : ''} p${i}" style="--c:${G.regularColor(seat.id)};${at(SEAT[i])}">${talk}<span class="rl-face">${artImg('villager', seat.id)}</span><small>${NAME(seat.id)}</small><b class="pk-stack">${exact(here ? here.stack : seat.stack)}</b>${what ? `<em>${what}</em>` : ''}</div>`,
         ]);
+        if (seat.plat) out.push(['plat' + i, platHtml(seat.plat, i)]);
         if (here && !here.fold)
             here.c.forEach((c, n) => {
                 const show = end && h.show;
@@ -124,6 +137,7 @@ function tableBlocks() {
         const name = me.fold ? 'Vous êtes couché' : h.board.length ? G.pokerName(G.pokerScore([...me.c, ...h.board])) : me.c[0] % 13 === me.c[1] % 13 ? G.pokerName(16 ** 5 + ((me.c[0] % 13) + 1) * 16 ** 4) : '';
         if (name) out.push(['name', `<span class="${myTurn(h) ? 'on' : ''}">${me.fold ? 'Main rendue' : name}</span>`, 'pk-name']);
     }
+    if (k.plat) out.push(['plat0', platHtml(k.plat, 0)]);
     out.push(['mine', `<small>Votre tapis</small><b>${exact(h ? h.p[0].stack : k.me)}</b>${h && h.p[0].say && !end ? `<em>${h.p[0].say}</em>` : ''}`, 'pk-me']);
     if (end) out.push(['res' + T.n, resultHtml(h), 'ct-res']);
     return out;
@@ -141,7 +155,10 @@ function resultHtml(h) {
         : champs.length > 1
           ? `Pot partagé entre ${champs.map(x => NAME(x.id)).join(' et ')}`
           : `${NAME(top.id)} remporte <b>${exact(top.won)}</b> plaques`;
-    return `<div class="rl-res"><span>${line}<small>${h.grade ? `Votre carte passe à « ${GRADES[h.grade].name} »` : name}</small></span></div>`;
+    const w = G.pokerState().went,
+        d = w && `${ITEMS[w.id].name}${w.n > 1 ? ` ×${w.n}` : ''}`,
+        plat = w ? (w.to === 'me' ? `Le plat de ${NAME(w.from)} est à vous : ${d}` : w.from === 'me' ? `${NAME(w.to)} repart avec votre plat : ${d}` : `${NAME(w.to)} gagne le plat de ${NAME(w.from)}`) : '';
+    return `<div class="rl-res"><span>${line}<small>${h.grade ? `Votre carte passe à « ${GRADES[h.grade].name} »` : name}</small>${plat ? `<small class="pk-went">${ico(['item', w.id])}${plat}</small>` : ''}</span></div>`;
 }
 
 // ---------------- choisir une table ----------------
@@ -155,7 +172,11 @@ const lobby = () => [
                 icon: ['ui', 'casPoker'],
                 title: t.name,
                 sub: ok ? `Blindes ${t.sb} et ${t.bb}, cave de ${exact(t.cave)} plaques` : `Avec la carte « ${GRADES[t.grade].name} »`,
-                side: ok ? btn('S’asseoir', { act: 'pkSit', data: { t: t.id }, kind: 'green', size: 'sm', disabled: G.casino().purse < t.cave }) : '',
+                side: !ok
+                    ? ''
+                    : G.casino().purse >= t.cave || !G.platesLeft()
+                      ? btn('S’asseoir', { act: 'pkSit', data: { t: t.id }, kind: 'green', size: 'sm', disabled: G.casino().purse < t.cave })
+                      : btn('Miser un plat', { act: 'open', data: { sheet: 'plats', t: t.id }, kind: 'green', size: 'sm' }),
                 locked: !ok,
             });
         }).join(''),
@@ -180,7 +201,8 @@ function footHtml() {
     if (!h || h.ph === 'end') {
         const add = G.pokerRefill(),
             t = G.pokerTable();
-        return `<div class="rl-btns">${btn('Les mains', { act: 'open', data: { sheet: 'pkRules' }, cls: 'grow' })}${btn(add ? `Compléter (${exact(add)})` : 'Cave pleine', { act: 'pkAdd', cls: 'grow', disabled: !add })}</div><div class="rl-btns">${btn('Quitter la table', { act: 'pkLeave' })}${btn(k.me < t.bb ? 'Tapis trop court' : h ? 'Main suivante' : 'Donner les cartes', { act: 'pkNew', kind: 'green', cls: 'grow', disabled: !G.pokerCanDeal() })}</div>`;
+        const plat = k.plat ? btn('Reprendre', { act: 'pkPlatBack', icon: ['ui', 'casPlat'], title: 'Reprendre votre plat', cls: 'grow', disabled: !G.pokerPlateCan() }) : btn('Un plat', { act: 'open', data: { sheet: 'plats' }, icon: ['ui', 'casPlat'], title: 'Poser un plat', cls: 'grow', disabled: !G.platesLeft() });
+        return `<div class="rl-btns pk-acts">${btn('Les mains', { act: 'open', data: { sheet: 'pkRules' } })}${plat}${btn(add ? `Compléter (${exact(add)})` : 'Cave pleine', { act: 'pkAdd', cls: 'grow', disabled: !add })}</div><div class="rl-btns">${btn('Quitter la table', { act: 'pkLeave' })}${btn(k.me < t.bb ? 'Tapis trop court' : h ? 'Main suivante' : 'Donner les cartes', { act: 'pkNew', kind: 'green', cls: 'grow', disabled: !G.pokerCanDeal() })}</div>`;
     }
     if (!myTurn(h)) {
         const text = h.ph === 'street' ? BEATS[h.st] || 'Les cartes sont données' : `${h.cur ? NAME(h.p[h.cur].id) : 'Vous'} réfléchit`;
@@ -246,6 +268,8 @@ defineSheet('pkRules', {
             [['ui', 'casPlaques'], 'Les deux joueurs après le bouton posent les blindes. À votre tour : parole, suivre, relancer ou vous coucher.'],
             [['ui', 'star'], 'Si tout le monde se couche, le dernier en lice prend le pot sans montrer ses cartes.'],
             [['ui', 'casCaisse'], 'La maison garde 5 % des pots qui voient le flop, trois grosses blindes au plus.'],
+            [['ui', 'casPlat'], `À court de plaques, posez un plat : Célestine l’estime et vous donne ses plaques. Vous le reprenez au même prix. Tapis vide, il part avec le gagnant. ${PLATE.perDay} plats par jour.`],
+            [['ui', 'casPlat'], 'Les villageois posent aussi les leurs. Prenez-leur un gros pot, et leur plat rejoint votre grange.'],
             [['villager', 'celestine'], 'Les villageois ne voient jamais vos cartes. Ils jouent avec les leurs, le tapis et vos mises.'],
         ])}`,
 });
@@ -257,6 +281,7 @@ export function setupPoker() {
             T.n++;
         },
         pkAdd: () => G.pokerAdd(),
+        pkPlatBack: () => G.pokerPlateBack(),
         pkNew: () => {
             if (!G.pokerNew()) return false;
             T.n++;

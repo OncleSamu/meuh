@@ -121,6 +121,7 @@ export * from './casino.js';
 export * from './blackjack.js';
 export * from './poker.js';
 export * from './cartes.js';
+export * from './gages.js';
 export * from './rouleaux.js';
 export * from './galerie.js';
 export * from './enclos.js';
