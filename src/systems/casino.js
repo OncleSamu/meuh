@@ -146,3 +146,5 @@ export function rouletteSpin(bets, others = [], rand = Math.random) {
     return { n, stake, ret, net: ret - stake, others: res, grade: casinoGrade() > before ? casinoGrade() : 0 };
 }
 export const chipFor = v => [...CHIPS].reverse().find(c => c.v <= v) || CHIPS[0];
+// la couleur d'un habitué, la même à toutes les tables
+export const regularColor = id => REGULARS[id].col;

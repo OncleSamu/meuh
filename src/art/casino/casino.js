@@ -3,6 +3,7 @@ import { BLD, C, E, F, FC, FE, HL, KINDS, L, O, P, R, SHADOW, people, ui } from 
 import { scaffold, grey, greyD } from '../buildings.js';
 import { bust, face } from '../people.js';
 import { MAP_BG, bosquet } from '../maps.js';
+import { pip } from './cartes.js';
 
 const CREAM = '#f6e6c2',
     CREAM_D = '#dcc596',
@@ -114,6 +115,51 @@ KINDS.cas_rotonde = s => {
     return o;
 };
 
+// 1.281 : le salon des cartes, un pavillon de brique dont chaque fenêtre porte une enseigne
+const vitrail = (x, y, w, h, s, ruin) => arch(x, y, w, h, ruin ? '#6e675c' : s % 3 ? '#ffd9c4' : '#d5e6ea', 1.5) + (ruin ? L(`M${x + w / 2} ${y - h + 1} L${x + w / 2} ${y}`, 1) : pip(s, x + w / 2, y - h * 0.46, w * 0.036));
+BLD.casinoSalon = { kind: 'cas_salon' };
+KINDS.cas_salon = s => {
+    const { ruin, w, d, r, v, g, gl } = pal(s),
+        brick = ruin ? grey : '#c4694a';
+    let o = SHADOW(50, 87, 43, 4) + R(12, 46, 76, 40, 1.4, brick, 2);
+    if (!ruin) o += L('M14 58 H86 M14 70 H86 M14 80 H86', 0.9, 'rgba(90,36,20,.35)');
+    // les chaînes d'angle et le toit en pavillon
+    o += [12, 82].map(x => rep(4, i => R(x - (i % 2 ? 0 : 1), 48 + i * 9.6, i % 2 ? 6 : 8, 7.6, 0.8, w, 1.1))).join('');
+    o += P('M8 47 Q18 40 22 25 L78 25 Q82 40 92 47Z', r, 2) + (ruin ? '' : L('M34 26 Q32 38 26 45 M50 26 L50 45 M66 26 Q68 38 74 45', 1, 'rgba(58,38,24,.35)')) + R(20, 21.4, 60, 4.6, 1.2, d, 1.6) + R(8, 45, 84, 4.4, 1.3, d, 1.6);
+    if (!ruin) o += rep(5, i => L(`M${26 + i * 12} 21 L${26 + i * 12} 17`, 1.2, GOLD_D) + FC(26 + i * 12, 16, 1.3, GOLD));
+    // la lucarne à l'as
+    o += P('M40 45 L40 31 Q50 20 60 31 L60 45Z', w, 1.8) + (ruin ? R(45, 32, 10, 11, 1, greyD, 1.2) : R(44.4, 28.6, 11.2, 14.6, 1.6, '#fffdf6', 1.5) + pip(0, 50, 36, 0.5));
+    o += vitrail(20, 74, 11, 20, 1, ruin) + vitrail(33, 74, 8, 18, 3, ruin) + vitrail(59, 74, 8, 18, 0, ruin) + vitrail(69, 74, 11, 20, 2, ruin);
+    o += R(19, 74, 23, 3, 1, d, 1.2) + R(58, 74, 23, 3, 1, d, 1.2);
+    o += arch(43, 86, 14, 27, v, 1.8) + L('M50 60 L50 86', 1.2);
+    if (!ruin) o += R(45, 66, 4, 7, 0.8, gl, 0.9) + R(51, 66, 4, 7, 0.8, gl, 0.9) + FC(48.4, 77, 0.9, g) + FC(51.6, 77, 0.9, g) + P('M41 86 L59 86 L61 89.6 L39 89.6Z', w, 1.4);
+    else o += L('M43 64 L57 84 M57 64 L43 84', 2.4, '#a89a84') + L('M16 52 L21 60 L18 66 M78 50 L74 56', 1.3, '#7a7062') + E(16, 86, 6, 3, '#8da06c', 0, 1.2) + E(83, 86, 6, 3, '#8da06c', 0, 1.2);
+    if (s === 1) o += scaffold(14, 32, 86);
+    return o;
+};
+// le cercle : une petite maison de bois sombre, sa lanterne et sa porte verte, où l'on joue au poker
+BLD.casinoCercle = { kind: 'cas_cercle' };
+KINDS.cas_cercle = s => {
+    const { ruin, w, d, g, gl } = pal(s),
+        wood = ruin ? grey : '#7a4a2c',
+        green = ruin ? greyD : '#2f7d4a',
+        r = ruin ? greyD : '#4a3a4c';
+    let o = SHADOW(50, 87, 41, 4) + R(15, 48, 70, 38, 1.4, wood, 2);
+    if (!ruin) o += L('M24 50 V85 M33 50 V85 M67 50 V85 M76 50 V85', 1, 'rgba(40,18,8,.4)');
+    o += R(70, 20, 9, 18, 1, ruin ? greyD : '#a8553c', 1.7) + R(68.4, 17.6, 12.2, 4, 1, d, 1.5);
+    o += P('M9 50 L30 24 L70 24 L91 50Z', r, 2) + (ruin ? L('M34 30 L44 44 M60 28 L66 40', 1.2, '#7a7062') : L('M22 41 H78 M27.4 34 H72.6', 1, 'rgba(255,255,255,.2)')) + R(8, 47.4, 84, 4.6, 1.4, d, 1.6);
+    // le pignon et ses quatre enseignes
+    o += P('M33 50 L50 27 L67 50Z', w, 1.9) + (ruin ? C(50, 41, 4, greyD, 1.3) : C(50, 41.4, 6.2, '#fffdf6', 1.5) + pip(1, 50, 41.6, 0.42));
+    for (const x of [20, 67]) o += R(x, 58, 13, 15, 1.2, gl, 1.6) + L(`M${x + 6.5} 58 V73 M${x} 65.5 H${x + 13}`, 1.1) + R(x - 1.4, 73, 15.8, 3, 1, d, 1.2) + (ruin ? '' : R(x, 76, 13, 4, 1, '#5b371f', 1.2) + rep(3, i => FC(x + 2.6 + i * 4, 75.6, 1.7, i % 2 ? '#fff3a3' : '#d8455c')));
+    o += R(41, 57, 18, 29, 1.4, green, 1.9);
+    if (!ruin) {
+        o += R(43.6, 60, 5.4, 10, 0.8, '#3f9a5c', 1) + R(51, 60, 5.4, 10, 0.8, '#3f9a5c', 1) + R(43.6, 73, 5.4, 10, 0.8, '#3f9a5c', 1) + R(51, 73, 5.4, 10, 0.8, '#3f9a5c', 1) + FC(57, 72, 1.1, g);
+        o += L('M37 60 L37 55 L39.6 55 M63 60 L63 55 L60.4 55', 1.3) + FC(37, 62, 4.4, '#fff2b0', 0.4) + FC(63, 62, 4.4, '#fff2b0', 0.4) + R(35, 59.4, 4, 5.4, 1, '#ffe08a', 1.2) + R(61, 59.4, 4, 5.4, 1, '#ffe08a', 1.2);
+    } else o += L('M42 62 L58 82 M58 62 L42 82', 2.4, '#a89a84') + E(18, 86, 6, 3, '#8da06c', 0, 1.2) + L('M22 80 L27 84', 1.3, '#7a7062');
+    if (s === 1) o += scaffold(16, 32, 84);
+    return o;
+};
+
 // ======================= la carte : l'allée des tilleuls, le parterre, le bassin =======================
 MAP_BG.casino = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
     <rect width="160" height="110" fill="#cfeaf8"/>
@@ -124,6 +170,7 @@ MAP_BG.casino = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio=
     <path d="M80 110 L80 46" stroke="#fff3d0" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8" fill="none"/>
     <path d="M72 68 Q46 66 30 72 M88 68 Q114 66 130 74" stroke="#f0dcae" stroke-width="7" fill="none" stroke-linecap="round"/>
     <ellipse cx="80" cy="74" rx="15" ry="6.4" fill="#e8dcc0"/><ellipse cx="80" cy="73.4" rx="12" ry="4.6" fill="#7ab8e8"/><ellipse cx="78" cy="72.6" rx="7" ry="2" fill="#a8d6f4"/><path d="M80 73 Q77 65 74 69 M80 73 Q83 65 86 69 M80 73 L80 64" stroke="#e4f5fd" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path d="M74 52 Q50 50 30 44 M86 52 Q110 50 130 44" stroke="#f0dcae" stroke-width="6" fill="none" stroke-linecap="round"/>
     <g fill="#4f9a3c"><ellipse cx="44" cy="92" rx="15" ry="5"/><ellipse cx="116" cy="94" rx="15" ry="5"/></g>
     <g fill="#e8364b"><circle cx="35" cy="91" r="1.3"/><circle cx="41" cy="93.4" r="1.3"/><circle cx="48" cy="90.6" r="1.3"/><circle cx="54" cy="92.6" r="1.3"/><circle cx="107" cy="93" r="1.3"/><circle cx="113" cy="95.6" r="1.3"/><circle cx="120" cy="92.6" r="1.3"/><circle cx="126" cy="95" r="1.3"/></g>
     <g fill="#fff3a3"><circle cx="38" cy="93.6" r="1"/><circle cx="45" cy="91.4" r="1"/><circle cx="51" cy="94" r="1"/><circle cx="110" cy="95.4" r="1"/><circle cx="117" cy="93.6" r="1"/><circle cx="123" cy="95.8" r="1"/></g>${[
@@ -217,6 +264,22 @@ Object.assign(ui, {
         clover(45.6, 34.4, 0.46, '#4fa35c', 2) +
         HL(27, 13.4, 3.6, 1.3, -14, 0.7) +
         C(32, 53.6, 2.4, GOLD, 1.1),
+    // 1.281 : deux lots du salon des cartes
+    casBuis: () =>
+        SHADOW(32, 59, 17, 3) +
+        P('M21 46 L43 46 L40.6 59 L23.4 59Z', '#f2ead6', 2) +
+        L('M22 50 L42 50', 1.6, WINE) +
+        R(29.8, 36, 4.4, 11, 1, '#7a4f2c', 1.7) +
+        P('M32 41 C24 32 9 27 9 15.6 C9 4 25 1.6 32 12 C39 1.6 55 4 55 15.6 C55 27 40 32 32 41Z', '#5aa548', 2.2) +
+        F('M32 41 C40 32 55 27 55 15.6 C55 12 53.6 9.4 51.4 7.6 C52 20 42 28 28 36.4Z', '#3f8f2e', 0.55) +
+        rep(9, i => FC([16, 22, 28, 20, 36, 42, 47, 32, 38][i], [14, 9.6, 17, 22, 13, 9, 17, 27, 23][i], 1.7, i % 2 ? '#7cc05e' : '#e8455c')) +
+        HL(17, 10.6, 3.6, 1.6, -34, 0.5),
+    casAs: () =>
+        SHADOW(32, 60, 24, 2.8) +
+        R(9, 51, 46, 8.6, 2, '#efe6d4', 2) +
+        R(6.6, 48, 50.8, 4.6, 1.6, GOLD, 1.8) +
+        rep(4, i => `<g transform="rotate(${-27 + i * 18} 32 62)">${R(22, 9, 20, 31, 3, '#fffdf6', 2)}${pip([0, 1, 3, 2][i], i < 2 ? 27.6 : 32, 18 + (i === 3 ? 0 : 0), 0.46)}</g>`) +
+        C(32, 55.4, 2, WINE, 1),
     casRoue: () =>
         SHADOW(32, 60, 22, 2.6) +
         P('M20 59 L29 38 L35 38 L44 59 L38 59 L32 46 L26 59Z', '#8e5a2e', 2) +
@@ -269,7 +332,16 @@ export const casinoHallScene = ({ roulette = false, cartes = false, machines = f
         });
     })}</g>
     <path d="M146 168 L214 168 L236 214 L124 214Z" fill="#b32c42" stroke="${O}" stroke-width="2"/><path d="M151 168 L133 214 M209 168 L227 214" stroke="${GOLD}" stroke-width="2.4"/>
-    ${porte(22, 78, 104, 166, cartes ? '' : rideau(20, 58, 82, 112))}
+    ${porte(
+        22,
+        78,
+        104,
+        166,
+        cartes
+            ? `<rect x="20" y="58" width="84" height="112" fill="#24543c"/><path d="M20 118 H104 V170 H20Z" fill="#5b2a1c"/>${rep(3, i => R(26 + i * 25, 82, 19, 25, 1.5, '#f6e6c2', 1.6) + pip([0, 1, 3][i], 35.5 + i * 25, 94.5, 0.62))}
+               <ellipse cx="61" cy="156" rx="38" ry="9" fill="#2a120c" opacity=".5"/><path d="M26 140 Q61 162 96 140 L93 150 Q61 171 29 150Z" fill="#6e3318" stroke="${O}" stroke-width="1.8"/><ellipse cx="61" cy="139" rx="36" ry="12.5" fill="#2f8a50" stroke="${O}" stroke-width="2"/>${[[40, 136, -14], [50, 141, 4], [70, 135, 12]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(1 .62)">${R(-5, -7, 10, 14, 1.4, '#fffdf6', 1.4)}</g>`).join('')}${C(81, 139, 3.2, '#c8453a', 1.2)}${C(81, 136.6, 3.2, '#c8453a', 1.2)}`
+            : rideau(20, 58, 82, 112),
+    )}
     ${porte(260, 78, 104, 166, machines ? '' : rideau(258, 58, 82, 112))}
     ${porte(
         131,

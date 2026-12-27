@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.281",
+  "title": "Les cartes sur table",
+  "date": "27 décembre 2026",
+  "items": [
+   "Un nouveau chapitre au casino, au niveau 57 : le salon des cartes et le cercle.",
+   "Le blackjack de Célestine se joue avec six jeux et les règles des casinos français : doubler, séparer, s’assurer.",
+   "Le poker est un Texas Hold’em sans limite contre quatre villageois. Chacun a sa façon de jouer, et personne ne voit vos cartes.",
+   "Un jeu de 52 cartes dessiné pour Meuh, avec les gens de la vallée en valets, dames et rois.",
+   "Deux nouveaux lots dans la vitrine : le buis taillé en cœur et le carré d’as."
+  ]
+ },
+ {
   "v": "1.280",
   "title": "Le Trèfle d’or",
   "date": "27 décembre 2026",

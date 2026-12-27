@@ -493,13 +493,20 @@ export const CHAPTERS = [
         map: 'casino',
         intro: 'Au bout de l’allée des tilleuls, un casino dort sous ses draps depuis quarante ans. Célestine y lançait la bille à vingt ans, le soir où les lustres se sont éteints. Elle a gardé la clé, et elle vous attend devant la grille.',
     },
+    {
+        n: 28,
+        name: 'Les cartes sur table',
+        lvl: 57,
+        map: 'casino',
+        intro: 'La roue tourne de nouveau, et les habitués demandent déjà les cartes. Célestine a retrouvé les six jeux de sa grand-mère au fond d’un coffre. Il manque un salon pour le blackjack, et un cercle pour le poker.',
+    },
 ];
 
 // 1.4 : les chapitres forment une seule histoire, jouée dans cet ordre (numéros 1 à 16 à l'écran)
 // 1.16 : récompenses des chantiers à l'échelle des 50 niveaux
 // expérience d'un chantier : au moins l'ancienne valeur, sinon une part de ce que coûte le niveau du chapitre
 export const STORY_REWARD = { xpFrac: 0.03, chapterCoins: lvl => 500 + lvl * lvl * 8, chapterRuban: 5 };
-export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 27, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
+export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 27, 28, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
 export const chapterNum = n => CHAPTER_ORDER.indexOf(n) + 1;
 export const chapterAfter = n => CHAPTER_ORDER[CHAPTER_ORDER.indexOf(n) - 1] || 0;
 
@@ -2118,6 +2125,33 @@ Object.assign(PROJECTS, {
         reward: 'La table de roulette de Célestine',
         x: 79,
         y: 62,
+        map: 'casino',
+    },
+    // 1.281 : chapitre 28 « Les cartes sur table »
+    casinoSalon: {
+        id: 'casinoSalon',
+        ch: 28,
+        name: 'Le salon des cartes',
+        vid: 'celestine',
+        need: { stone: 200, hardwood: 40, cloth: 40, paint: 25, candle: 20 },
+        before: 'Quatre fenêtres, quatre enseignes : pique, cœur, carreau, trèfle. Ma grand-mère les avait fait souffler exprès. De la pierre, un peu de peinture, un tapis vert, et je bats les cartes.',
+        after: 'La lumière passe de nouveau par le cœur et par le pique. Asseyez-vous : la banque tire à 16 et reste à 17, comme avant.',
+        reward: 'La table de blackjack de Célestine',
+        x: 17,
+        y: 25,
+        map: 'casino',
+    },
+    casinoCercle: {
+        id: 'casinoCercle',
+        ch: 28,
+        name: 'Le cercle',
+        vid: 'celestine',
+        need: { solidOak: 14, beam: 40, cloth: 50, candle: 40, copperIngot: 10 },
+        before: 'Derrière la porte verte, on jouait au poker jusqu’à l’aube. Odette y a plumé trois notaires, dit-on. Un tapis ovale, de bonnes lampes, et les langues se délieront.',
+        after: 'Le poêle ronfle, les places sont prises, il en reste une. Méfiez-vous d’Odette quand elle sourit, et de Frère Hugues quand il prie.',
+        reward: 'Les tables de poker, avec les villageois',
+        x: 83,
+        y: 25,
         map: 'casino',
     },
 });

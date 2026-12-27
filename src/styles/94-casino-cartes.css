@@ -1,0 +1,517 @@
+/* 1.281 : les deux tables du salon des cartes. Comme la roulette, un décor de salle de jeu que le thème sombre ne retouche pas (tools/dark.mjs). */
+.sheet-ct .sheet-body {
+    --cw: min(17cqw, 10.6cqh);
+    display: block;
+    grid-template-columns: none;
+}
+.sheet-ct .sheet-body > .block + .block {
+    margin-top: 0;
+}
+.sheet-ct .sheet-foot {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 126px;
+}
+.sheet-ct .sheet-foot .rl-rack {
+    justify-content: space-evenly;
+}
+.ct-note {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-height: 44px;
+    color: #ffe9b8;
+    font-size: 0.86rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+}
+/* une carte : --x et --y sa place, --k sa taille, --r son inclinaison, --d son tour dans la donne */
+.pc {
+    position: absolute;
+    z-index: 2;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--cw) * var(--k, 1));
+    aspect-ratio: 60 / 84;
+    transform: rotate(var(--r, 0deg));
+    pointer-events: none;
+    transition: left 0.25s;
+}
+.pc-in {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 2px rgba(6, 24, 14, 0.45));
+    animation: ct-deal 0.36s var(--d, 0ms) cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+}
+.pc-in.flip {
+    animation: ct-flip 0.42s var(--d, 0ms) cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+.pcard {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+@keyframes ct-deal {
+    from {
+        transform: translate(calc(78cqw - var(--x)), calc(4cqh - var(--y))) rotate(-120deg) scale(0.7);
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+    }
+}
+@keyframes ct-flip {
+    from {
+        transform: perspective(500px) rotateY(88deg) translateY(-8px);
+        opacity: 0;
+    }
+}
+.c-on .pc-in {
+    filter: drop-shadow(0 0 5px #ffe07a) drop-shadow(0 2px 2px rgba(6, 24, 14, 0.45));
+}
+.c-dim .pc-in {
+    filter: brightness(0.62) saturate(0.6);
+}
+.c-best .pc {
+    z-index: 3;
+}
+.c-best .pc-in {
+    filter: drop-shadow(0 0 5px #ffd95e) drop-shadow(0 0 2px #ffd95e);
+}
+.ct-pile {
+    display: block;
+    width: 34px;
+    height: 44px;
+}
+.ct-felt svg,
+.pk-felt svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.ct-res {
+    position: absolute;
+    z-index: 6;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+.ct-res .rl-res {
+    padding: 7px 18px;
+    text-align: center;
+}
+.sheet-ct .rl-seat.on .rl-face {
+    box-shadow:
+        0 0 0 2px #2a1210,
+        0 0 0 5px #ffe07a;
+}
+
+/* ---------------- le blackjack ---------------- */
+.ct-felt {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(90% 70% at 50% 34%, #2a8d60, #145437);
+}
+.sheet-bj .sheet-body {
+    --yd: 13cqh;
+    --ys: 50cqh;
+    --ym: 61.5cqh;
+}
+.ct-shoew .ct-shoe {
+    position: absolute;
+    z-index: 1;
+    top: 2cqh;
+    right: 3cqw;
+    width: min(21cqw, 92px);
+}
+.ct-host {
+    position: absolute;
+    z-index: 4;
+    top: 8px;
+    left: 8px;
+    right: 28cqw;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+}
+.ct-host .rl-face {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    margin: 0;
+}
+.ct-host .rl-say {
+    max-width: none;
+    margin: 0;
+}
+.bj-tot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 9px;
+    border: 2px solid #2a1210;
+    border-radius: 99px;
+    background: #fff7e0;
+    color: #3a2618;
+    font-size: 0.92rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.bj-tot small {
+    font-size: 0.7rem;
+}
+.bj-tot.win {
+    background: #ffd95e;
+}
+.bj-tot.lose {
+    background: #d9b8a8;
+}
+.bj-dt .bj-tot {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--yd) + 0.5 * var(--cw));
+    right: calc(50cqw + 0.6 * var(--cw) + var(--md, 0px));
+    transition: right 0.25s;
+}
+.bj-seat {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--ys) - 78px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    pointer-events: none;
+}
+.bj-seat.left {
+    left: 3cqw;
+    align-items: flex-start;
+}
+.bj-seat.right {
+    right: 3cqw;
+    align-items: flex-end;
+}
+.bj-seat > .bj-tot {
+    position: absolute;
+    top: 12px;
+    font-size: 0.78rem;
+}
+.bj-seat.left > .bj-tot {
+    left: 50px;
+}
+.bj-seat.right > .bj-tot {
+    right: 50px;
+}
+.sheet-bj .bj-seat.right .rl-seat p {
+    right: 0;
+    left: auto;
+}
+.bj-box {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: calc(var(--ym) - 4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--cw) * 1.7);
+    aspect-ratio: 1 / 1.16;
+    transform: translateX(-50%);
+    border: 2.5px dashed rgba(243, 223, 168, 0.75);
+    border-radius: 16px;
+    background: rgba(12, 48, 30, 0.35);
+    color: #ffe9b8;
+    font-size: 0.88rem;
+    font-weight: 900;
+}
+.bj-mt > div {
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--ym) + 1.76 * var(--cw));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transform: translateX(-50%);
+}
+.bj-bet {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: #ffe9b8;
+    font-size: 0.86rem;
+    font-weight: 900;
+}
+.bj-bet .ct-pile {
+    width: 28px;
+    height: 36px;
+}
+.bj-ins {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    top: calc(var(--yd) + 1.5 * var(--cw));
+    text-align: center;
+}
+.sheet-bj .ct-res {
+    top: calc(var(--ym) + 1.76 * var(--cw) + 44px);
+}
+
+/* ---------------- le poker ---------------- */
+.pk-felt svg {
+    height: 112%;
+}
+.sheet-pk .sheet-body.lobby {
+    display: block;
+    overflow-y: auto;
+    padding: 12px;
+}
+.sheet-pk .sheet-body.lobby > .block + .block {
+    margin-top: 12px;
+}
+.sheet-pk .lobby .lines,
+.sheet-pk .lobby .card {
+    color: var(--ink);
+}
+.sheet-pk .lobby .card + .card {
+    margin-top: 8px;
+}
+.ct-lead {
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+.sheet-pk .lobby h3,
+.sheet-pk .lobby .section {
+    color: #ffe9b8;
+}
+.sheet-pk .rl-seat {
+    position: absolute;
+    z-index: 3;
+    width: 92px;
+    margin: 0 0 0 -46px;
+    transform: translateY(-23px);
+}
+.sheet-pk .rl-face {
+    width: 46px;
+    height: 46px;
+    position: relative;
+    z-index: 1;
+}
+.sheet-pk .pk-seat:has(p) {
+    z-index: 7;
+}
+.pk-seat.out .rl-face {
+    filter: grayscale(0.85) brightness(0.72);
+}
+.pk-seat.champ .rl-face {
+    box-shadow:
+        0 0 0 2px #2a1210,
+        0 0 0 6px #ffd95e,
+        0 0 16px 6px rgba(255, 217, 94, 0.6);
+}
+.pk-stack {
+    display: inline-block;
+    padding: 0 8px;
+    border: 2px solid #2a1210;
+    border-radius: 99px;
+    background: #3f1019;
+    color: #ffe39a;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+}
+.pk-seat em,
+.pk-me em {
+    display: block;
+    width: max-content;
+    margin: 2px auto 0;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: #ffe07a;
+    color: #3a2618;
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 900;
+}
+.pk-seat.out em {
+    background: #c9b9a4;
+}
+.sheet-pk .rl-seat p {
+    z-index: 5;
+    bottom: calc(100% + 6px);
+    left: 8px;
+    max-width: 150px;
+}
+.sheet-pk .rl-seat.p2 p,
+.sheet-pk .rl-seat.p3 p {
+    top: 100%;
+    bottom: auto;
+}
+.sheet-pk .rl-seat.p3 p,
+.sheet-pk .rl-seat.p4 p {
+    right: 8px;
+    left: auto;
+}
+.pk-bet,
+.pk-pot {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    transform: translate(-50%, -50%);
+    color: #fff3d6;
+    font-size: 0.84rem;
+    font-weight: 900;
+    text-shadow: 0 1px 3px #0c2a18;
+    animation: pk-in 0.25s ease-out;
+}
+.pk-bet .ct-pile {
+    width: 24px;
+    height: 32px;
+}
+@keyframes pk-in {
+    from {
+        opacity: 0;
+        scale: 0.6;
+    }
+}
+.pk-pot {
+    left: 50cqw;
+    top: 31cqh;
+    font-size: 1rem;
+}
+.pk-btn {
+    position: absolute;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+}
+.pk-name {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: calc(2cqh + 1.98 * var(--cw));
+    text-align: center;
+    pointer-events: none;
+}
+.pk-name span {
+    display: inline-block;
+    padding: 1px 12px;
+    border: 2px solid #2a1210;
+    border-radius: 99px;
+    background: #fff7e0;
+    color: #3a2618;
+    font-size: 0.84rem;
+    font-weight: 900;
+}
+.pk-name span.on {
+    background: #ffe07a;
+}
+.pk-me {
+    position: absolute;
+    z-index: 3;
+    left: 5cqw;
+    bottom: 3cqh;
+    width: 25cqw;
+    text-align: center;
+}
+.pk-me small {
+    display: block;
+    font-size: 0.72rem;
+}
+.pk-me b {
+    font-size: 1.1rem;
+    color: #ffe39a;
+    font-variant-numeric: tabular-nums;
+}
+.sheet-pk .ct-res {
+    top: 55cqh;
+}
+.pk-size {
+    display: flex;
+    gap: 5px;
+}
+.pk-size button {
+    display: grid;
+    place-items: center;
+    flex: 1 1 auto;
+    min-width: 38px;
+    height: 44px;
+    padding: 0 6px;
+    border: 2px solid #2a1210;
+    border-radius: 12px;
+    background: #6b3a22;
+    color: #ffe9b8;
+    font-size: 0.8rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.pk-size button.on {
+    background: #ffe07a;
+    color: #3a2618;
+}
+.pk-acts .btn {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+}
+.pk-hands > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1.5px solid rgba(58, 38, 24, 0.16);
+}
+.pk-hands b {
+    font-size: 0.88rem;
+}
+.pk-hands span {
+    display: flex;
+    gap: 3px;
+}
+.pk-hands .pc {
+    position: static;
+    width: 34px;
+}
+.pk-hands .pc-in {
+    animation: none;
+    filter: none;
+}
+/* petit téléphone : le tapis est court, on serre les légendes et les bulles */
+@container (max-height: 470px) {
+    .ct-felt svg {
+        top: 9cqh;
+    }
+    .ct-felt text + text {
+        display: none;
+    }
+    .sheet-bj .rl-seat p {
+        bottom: calc(100% - 4px);
+        max-width: none;
+        white-space: nowrap;
+    }
+    .pk-seat.champ p {
+        display: none;
+    }
+    .sheet-pk .ct-res .rl-res {
+        max-width: 54cqw;
+        padding: 4px 10px;
+        font-size: 0.8rem;
+        line-height: 1.2;
+    }
+}
+html.calm .sheet-ct .pc-in,
+html.calm .sheet-ct .pk-bet {
+    animation: none;
+}

@@ -3,7 +3,8 @@ import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { CASINO, GRADES, LOTS, PLAQUE } from '../../data/casino.js';
 import { DECOS } from '../../data/farm.js';
-import { PROJECTS } from '../../data/village.js';
+import { SALON } from '../../data/cartes.js';
+import { CHAPTERS, PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { casinoHallScene } from '../../art/casino/casino.js';
 import { actions, QUIET } from '../dom.js';
@@ -12,7 +13,7 @@ import { bar, btn, card, coins, empty, lines, section } from '../kit.js';
 import { innerTabs } from '../innertabs.js';
 import { confirmTap } from '../confirm.js';
 import { go, ui } from '../app.js';
-import { closeAll, closeSheet, defineSheet, openSheet } from '../sheets.js';
+import { closeAll, closeSheet, defineSheet, openSheet, sheetOpts } from '../sheets.js';
 
 const plaques = n => `<span class="coins">${fmt(n)}${ico(['ui', 'casPlaques'])}</span>`;
 const greeting = () => {
@@ -22,6 +23,19 @@ const greeting = () => {
     if (G.casinoGiftReady()) return `Bonsoir ! Vos ${GRADES[G.casinoGrade()].gift} plaques du jour vous attendent.`;
     return ['Bonsoir ! La roulette vous attend.', 'Votre place est toujours libre.', 'Marcel a encore demandé le 17.'][c.n % 3];
 };
+// une table du salon des cartes, ou le chantier qui l'ouvre
+const room = (open, icon, title, sub, sheet, project) =>
+    open
+        ? card({ icon: ['ui', icon], title, sub, side: btn('Jouer', { act: 'open', data: { sheet }, kind: 'green', size: 'sm' }) })
+        : card({
+              icon: ['ui', icon],
+              title,
+              sub: G.chapterOpen(SALON.ch) ? `Après le chantier « ${PROJECTS[project].name} »` : `Au niveau ${CHAPTERS[SALON.ch - 1].lvl}, après la rotonde`,
+              side: G.projectOpen(project) ? btn('Y aller', { act: 'casProject', data: { p: project }, size: 'sm' }) : '',
+              locked: !G.projectOpen(project),
+          });
+const blackjackText = () => (G.bjBusy() ? 'Votre main vous attend' : 'Six jeux, et Célestine à la banque');
+const pokerText = () => (G.pokerState() ? `Votre place est gardée, avec ${fmt(G.pokerPlaying() ? G.pokerState().h.p[0].stack : G.pokerState().me)} plaques` : 'Texas Hold’em, avec quatre villageois');
 function hallTab() {
     const open = G.rouletteOpen(),
         c = G.casino(),
@@ -30,7 +44,7 @@ function hallTab() {
     return [
         [
             'scene',
-            `<div class="cas-hall">${casinoHallScene({ roulette: open })}<button class="cas-door mid" data-act="${open ? 'casRoulette' : 'casProject'}" aria-label="La rotonde"><span>La rotonde</span></button><span class="cas-door left"><span>Les cartes</span></span><span class="cas-door right"><span>Les machines</span></span></div>`,
+            `<div class="cas-hall">${casinoHallScene({ roulette: open, cartes: G.blackjackOpen() })}<button class="cas-door mid" data-act="${open ? 'casRoulette' : 'casProject'}" aria-label="La rotonde"><span>La rotonde</span></button>${G.blackjackOpen() ? '<button class="cas-door left open" data-act="open" data-sheet="blackjack" aria-label="Les cartes"><span>Les cartes</span></button>' : '<span class="cas-door left"><span>Les cartes</span></span>'}<span class="cas-door right"><span>Les machines</span></span></div>`,
         ],
         [
             'host',
@@ -44,7 +58,8 @@ function hallTab() {
                 sub: open ? 'Un cylindre européen, trois habitués et un seul zéro' : `Après le chantier « ${PROJECTS[CASINO.room].name} »`,
                 side: open ? btn('Jouer', { act: 'casRoulette', kind: 'green', size: 'sm' }) : btn('Y aller', { act: 'casProject', size: 'sm' }),
             }) +
-                card({ icon: ['ui', 'casCartes'], title: 'Le salon des cartes', sub: 'Célestine y remet les tables en état', locked: true }) +
+                room(G.blackjackOpen(), 'casBlackjack', 'Le blackjack', blackjackText(), 'blackjack', SALON.blackjack) +
+                room(G.pokerOpen(), 'casPoker', 'Le poker', pokerText(), 'poker', SALON.poker) +
                 card({ icon: ['ui', 'casMachine'], title: 'Les machines à sous', sub: 'Encore sous leurs draps', locked: true }),
         ],
         [
@@ -133,15 +148,15 @@ defineSheet('casino', {
 export function setupCasino() {
     actions({
         casRoulette: () => G.rouletteOpen() && openSheet('roulette'),
-        casProject: () => {
+        casProject: (el, d) => {
             closeAll();
             ui.sel.map = 'casino';
-            ui.sel.proj = CASINO.room;
+            ui.sel.proj = d.p || CASINO.room;
             go('village/village#story');
         },
         casTab: (el, d) => {
             ui.sel['it:casino'] = d.v;
-            closeSheet('roulette');
+            ['roulette', 'blackjack', 'poker'].filter(sheetOpts).forEach(closeSheet);
             openSheet('casino');
         },
         casGift: el => G.casinoGift(el),

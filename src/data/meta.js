@@ -586,7 +586,7 @@ export const STORY_MAPS = [
     { id: 'abbey', name: 'L’abbaye', openChapter: 16, party: 'beerfest' },
     { id: 'island', name: 'L’île', openChapter: 12, party: 'carnival' },
     { id: 'station', name: 'La station', openChapter: 14, party: 'salonHall' },
-    { id: 'casino', name: 'Le casino', openChapter: 26, strict: true, party: 'casinoRoulette' },
+    { id: 'casino', name: 'Le casino', openChapter: 26, strict: true, party: 'casinoCercle' },
     { id: 'alpine', name: 'L’alpage', openChapter: 8, party: 'refuge' },
     { id: 'domaine', name: 'Le domaine', openChapter: 10, strict: true, party: 'crayere' },
     { id: 'chateau', name: 'Le château', openChapter: 18, party: 'harvestFest' },
