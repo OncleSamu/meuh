@@ -235,7 +235,8 @@ function settle(h) {
     for (const x of h.p) x.won = 0;
     h.rake = 0;
     if (show) for (const x of alive) x.score = pokerScore([...x.c, ...h.board]);
-    let cap = h.board.length ? RAKE.cap * h.bb : 0;
+    // au tournoi (free), la maison ne garde rien
+    let cap = h.board.length && !h.free ? RAKE.cap * h.bb : 0;
     h.back = 0;
     for (const { n, who } of pokerPots(h.p)) {
         // une mise que personne n'a suivie revient à son joueur, sans prélèvement

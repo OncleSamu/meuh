@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.284",
+  "title": "La coupe du Trèfle",
+  "date": "27 décembre 2026",
+  "items": [
+   "Un tournoi de poker chaque semaine au casino : neuf joueurs, deux tables, puis une table finale à cinq.",
+   "L’inscription est offerte. Les jetons du tournoi ne sortent pas de votre bourse.",
+   "Les trois premiers gagnent des plaques, et votre première victoire donne la coupe du Trèfle, à poser au champ.",
+   "Un tournoi quitté au milieu reprend à la même main."
+  ]
+ },
+ {
   "v": "1.283",
   "title": "Un plat sur la table",
   "date": "27 décembre 2026",

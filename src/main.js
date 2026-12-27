@@ -71,6 +71,7 @@ import { setupRoulette } from './ui/sheets/roulette.js';
 import { setupBlackjack } from './ui/sheets/blackjack.js';
 import { setupPoker } from './ui/sheets/poker.js';
 import { setupGages } from './ui/sheets/gages.js';
+import { setupTournoi } from './ui/sheets/tournoi.js';
 import { setupGalerie } from './ui/sheets/galerie.js';
 import { setupVault } from './ui/sheets/vault.js';
 import { setupHouse } from './ui/sheets/house.js';
@@ -124,6 +125,7 @@ function start() {
     setupBlackjack();
     setupPoker();
     setupGages();
+    setupTournoi();
     setupGalerie();
     setupPond();
     setupOrchard();

@@ -33,6 +33,7 @@ import { ANIMAL_TRAITS } from './genetics.js';
 import { MACHINES, RECIPES } from './machines.js';
 import { CHAPTERS } from './village.js';
 import { CASINO, GRADES } from './casino.js';
+import { TOURNOI } from './tournoi.js';
 import { HARAS_LVL } from './haras.js';
 import { FAMILY } from './family.js';
 import { CAMPING } from './camping.js';
@@ -2043,6 +2044,14 @@ export const GUIDE_PAGES = [
                     'Chaque villageois a son caractère : Odette attend les belles mains, Gaston relance sans rien, Marcel paie pour voir. Ils ne voient jamais vos cartes.',
                     'La maison garde 5 % des pots qui voient le flop, trois grosses blindes au plus.',
                     'Une partie fermée au milieu d’une main reprend au même point.',
+                ],
+            },
+            {
+                h: 'Le tournoi de la semaine',
+                b: [
+                    `Chaque semaine, le poker accueille un tournoi à neuf. L’inscription est offerte et chacun reçoit ${TOURNOI.stack} jetons, qui ne servent que là.`,
+                    `Les blindes montent toutes les ${TOURNOI.every} mains. Un joueur sans jeton sort. À cinq, les deux tables n’en font plus qu’une.`,
+                    `Les trois premiers gagnent ${TOURNOI.prizes.join(', ').replace(/, (\d+)$/, ' et $1')} plaques. La première victoire donne la coupe du Trèfle.`,
                 ],
             },
             {

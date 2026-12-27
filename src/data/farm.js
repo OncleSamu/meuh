@@ -733,6 +733,15 @@ export const DECOS = {
         charm: 60,
         rare: true,
     },
+    casCoupe: {
+        id: 'casCoupe',
+        name: 'La coupe du Trèfle',
+        desc: 'Le trophée du tournoi de poker : +55 de charme au concours',
+        cost: 0,
+        reqLvl: 1,
+        charm: 55,
+        rare: true,
+    },
     casVache: {
         id: 'casVache',
         name: 'Dame Chance',

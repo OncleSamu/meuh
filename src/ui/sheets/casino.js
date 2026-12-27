@@ -38,7 +38,7 @@ const room = (open, icon, title, sub, sheet, project, ch = SALON.ch) =>
               locked: !G.projectOpen(project),
           });
 const blackjackText = () => (G.bjBusy() ? 'Votre main vous attend' : 'Six jeux, et Célestine à la banque');
-const pokerText = () => (G.pokerState() ? `Votre place est gardée, avec ${fmt(G.pokerPlaying() ? G.pokerState().h.p[0].stack : G.pokerState().me)} plaques` : 'Texas Hold’em, avec quatre villageois');
+const pokerText = () => (G.pokerState() ? `Votre place est gardée, avec ${fmt(G.pokerPlaying() ? G.pokerState().h.p[0].stack : G.pokerState().me)} plaques` : G.trnReady() ? 'Le tournoi de la semaine est ouvert' : 'Texas Hold’em, avec quatre villageois');
 const machinesText = () => (G.reelOpen('trefle') ? `Jackpot : ${fmt(G.jackpotNow())} plaques` : 'Un levier, des fruits, et des tours gratuits');
 function hallTab() {
     const open = G.rouletteOpen(),
@@ -164,7 +164,7 @@ export function setupCasino() {
         },
         casTab: (el, d) => {
             ui.sel['it:casino'] = d.v;
-            ['roulette', 'blackjack', 'poker', 'bandit', 'galerie', 'plats', 'vaches'].filter(sheetOpts).forEach(closeSheet);
+            ['roulette', 'blackjack', 'poker', 'bandit', 'galerie', 'plats', 'vaches', 'tournoi'].filter(sheetOpts).forEach(closeSheet);
             openSheet('casino');
         },
         casGift: el => G.casinoGift(el),
