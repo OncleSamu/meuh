@@ -165,6 +165,7 @@ import './casino/cartes.js';
 import './casino/casino.js';
 import './casino/machines.js';
 import './casino/courses.js';
+import './casino/des.js';
 import { NATIVE, YOUNG } from './animaux/outils.js';
 
 const sprCache = new Map();

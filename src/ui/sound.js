@@ -253,6 +253,11 @@ export const SoundEngine = (() => {
             case 'slWin':
                 [76, 79, 84].forEach((n, k) => tone(midi(n), t + k * 0.075, 0.16, { type: 'triangle', vol: 0.12 }));
                 break;
+            // 1.286 : les dés qu'on lance
+            case 'dice':
+                for (let k = 0; k < 5; k++) noise(t + k * 0.05, 0.03, { vol: 0.09, freq: 1500 + (k % 2) * 500, type: 'bandpass', q: 2 });
+                [0.42, 0.56, 0.68, 0.78, 0.86].forEach((d, k) => noise(t + d, 0.035, { vol: 0.2 - k * 0.03, freq: 700 + k * 130, type: 'bandpass', q: 1.8 }));
+                break;
             // 1.285 : la cloche du départ, le galop
             case 'hpBell':
                 [0, 0.17, 0.34].forEach(d => {
