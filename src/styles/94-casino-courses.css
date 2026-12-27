@@ -70,8 +70,11 @@
 .sheet-hp[data-phase='race'] .sheet-body {
     padding: 0;
 }
-.sheet-hp .sheet-body .sec-title {
-    color: #ffe39a;
+.sheet-hp .lines {
+    color: var(--ink);
+}
+.sheet-hp .section-title {
+    color: #ffe9b8;
 }
 /* ---------------- le guichet ---------------- */
 .hp-tabs,

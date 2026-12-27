@@ -2003,12 +2003,13 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'casino'],
         lvl: CASINO.lvl,
         go: 'village/village#story',
-        intro: `Quatre chapitres à partir du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, sa roulette, ses tables de cartes, ses machines à sous, puis son champ de courses.`,
+        intro: `Quatre chapitres à partir du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, sa roulette, ses tables de cartes et de dés, ses machines à sous, puis son champ de courses.`,
         facts: [
             { icon: ['ui', 'casPlaques'], v: '10 pièces', l: 'La valeur d’une plaque' },
             { icon: ['ui', 'casRoulette'], v: '37 cases', l: 'Une roulette européenne' },
             { icon: ['ui', 'casPoker'], v: '4 villageois', l: 'À la table de poker' },
             { icon: ['ui', 'casGalerie'], v: '3 machines', l: 'Dont une à jackpot' },
+            { icon: ['ui', 'casCraps'], v: '2 jeux de dés', l: 'Le craps et le yams' },
             { icon: ['ui', 'casCourses'], v: '6 partants', l: 'Dans chaque course' },
             { icon: ['ui', 'casVache'], v: '9 lots', l: 'Des décorations du champ' },
         ],
@@ -2056,6 +2057,24 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Le craps',
+                b: [
+                    'Misez sur la passe et lancez les deux dés. Au premier lancer, 7 ou 11 gagne, 2, 3 ou 12 perd. Tout autre total devient le point : il doit revenir avant le 7.',
+                    'Une fois le point posé, les cotes ajoutent jusqu’à trois fois la passe, payées sans avantage pour la maison.',
+                    'Les nombres et les doubles restent posés tant que le 7 ne sort pas. Champ, 7, craps et 11 ne jouent que sur un lancer.',
+                    'Vos mises restent sur la table si vous fermez la partie.',
+                ],
+            },
+            {
+                h: 'Le yams',
+                b: [
+                    'Trois joueurs posent la même mise. À chaque tour, trois lancers au plus en gardant les dés de votre choix, puis une case à remplir.',
+                    'À 63 points dans les six cases du haut, un bonus de 35. Full 25, petite suite 30, grande suite 40, yams 50.',
+                    'Le meilleur total emporte le pot, dont la maison garde 5 %. Une partie de yams en vaut cinq sur la carte de membre.',
+                    'Touchez un joueur pour voir sa grille. Une partie fermée reprend au même lancer.',
+                ],
+            },
+            {
                 h: 'Les gages',
                 b: [
                     'Au poker, un plat de votre grange peut compléter votre cave, trois fois par jour. Célestine l’estime à son prix de vente. Vous le reprenez au même prix entre deux mains ou en partant. Tapis vide, il part avec le gagnant.',
@@ -2090,7 +2109,7 @@ export const GUIDE_PAGES = [
                 ],
             },
         ],
-        tips: ['À la roulette, la maison garde un peu plus de deux plaques sur cent. Au blackjack bien joué, à peine une. Aux machines, entre trois et six. Aux courses, à peu près huit, sauf au Grand Prix. Au poker, vous jouez contre les villageois. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
+        tips: ['À la roulette, la maison garde un peu plus de deux plaques sur cent. Au blackjack bien joué, à peine une. Aux machines, entre trois et six. Aux courses, à peu près huit, sauf au Grand Prix. Au craps, moins de deux sur la passe, mais plus de seize sur le 7. Au poker, vous jouez contre les villageois. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
         see: ['village', 'decor'],
     },
     {

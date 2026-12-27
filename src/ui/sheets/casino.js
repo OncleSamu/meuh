@@ -41,6 +41,7 @@ const room = (open, icon, title, sub, sheet, project, ch = SALON.ch) =>
 const blackjackText = () => (G.bjBusy() ? 'Votre main vous attend' : 'Six jeux, et Célestine à la banque');
 const pokerText = () => (G.pokerState() ? `Votre place est gardée, avec ${fmt(G.pokerPlaying() ? G.pokerState().h.p[0].stack : G.pokerState().me)} plaques` : G.trnReady() ? 'Le tournoi de la semaine est ouvert' : 'Texas Hold’em, avec quatre villageois');
 const machinesText = () => (G.reelOpen('trefle') ? `Jackpot : ${fmt(G.jackpotNow())} plaques` : 'Un levier, des fruits, et des tours gratuits');
+const yamsText = () => (G.yamsGame() ? 'Votre grille vous attend' : 'Treize cases, trois joueurs, un pot');
 const coursesText = () => (G.prixReady() ? 'Le Grand Prix du jour attend le départ' : 'Six partants, un guichet et une cloche');
 function hallTab() {
     const open = G.rouletteOpen(),
@@ -67,6 +68,8 @@ function hallTab() {
             }) +
                 room(G.blackjackOpen(), 'casBlackjack', 'Le blackjack', blackjackText(), 'blackjack', SALON.blackjack) +
                 room(G.pokerOpen(), 'casPoker', 'Le poker', pokerText(), 'poker', SALON.poker) +
+                room(G.desOpen(), 'casCraps', 'Le craps', G.crapsTable().point ? `Le point est ${G.crapsTable().point}, les dés vous attendent` : 'Deux dés, et toute la table qui retient son souffle', 'craps', SALON.poker) +
+                room(G.desOpen(), 'casYams', 'Le yams', yamsText(), 'yams', SALON.poker) +
                 room(G.galerieOpen(), 'casGalerie', 'Les machines à sous', machinesText(), 'galerie', GALERIE.room, GALERIE.ch) +
                 room(G.coursesOpen(), 'casCourses', 'Les courses', coursesText(), 'courses', COURSES.room, COURSES.ch),
         ],
@@ -167,7 +170,7 @@ export function setupCasino() {
         },
         casTab: (el, d) => {
             ui.sel['it:casino'] = d.v;
-            ['roulette', 'blackjack', 'poker', 'bandit', 'galerie', 'plats', 'vaches', 'tournoi', 'courses'].filter(sheetOpts).forEach(closeSheet);
+            ['roulette', 'blackjack', 'poker', 'bandit', 'galerie', 'plats', 'vaches', 'tournoi', 'courses', 'craps', 'yams'].filter(sheetOpts).forEach(closeSheet);
             openSheet('casino');
         },
         casGift: el => G.casinoGift(el),

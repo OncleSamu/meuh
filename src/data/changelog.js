@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.286",
+  "title": "Les dés sont jetés",
+  "date": "27 décembre 2026",
+  "items": [
+   "Deux jeux de dés rejoignent le casino, dès que le cercle est rénové.",
+   "Le craps, avec sa passe, son contre, ses cotes et toutes les mises de la vraie table.",
+   "Le yams à trois : treize cases, trois lancers par tour, et le pot à la plus belle grille.",
+   "Aux courses, la liste des dernières arrivées se lit de nouveau en thème clair."
+  ]
+ },
+ {
   "v": "1.285",
   "title": "Le pré aux courses",
   "date": "27 décembre 2026",

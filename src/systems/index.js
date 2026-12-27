@@ -124,6 +124,8 @@ export * from './cartes.js';
 export * from './gages.js';
 export * from './tournoi.js';
 export * from './courses.js';
+export * from './des.js';
+export * from './tabledes.js';
 export * from './rouleaux.js';
 export * from './galerie.js';
 export * from './enclos.js';

@@ -74,6 +74,8 @@ import { setupGages } from './ui/sheets/gages.js';
 import { setupTournoi } from './ui/sheets/tournoi.js';
 import { setupGalerie } from './ui/sheets/galerie.js';
 import { setupCourses } from './ui/sheets/courses.js';
+import { setupCraps } from './ui/sheets/craps.js';
+import { setupYams } from './ui/sheets/yams.js';
 import { setupVault } from './ui/sheets/vault.js';
 import { setupHouse } from './ui/sheets/house.js';
 import { setupUpgrades } from './ui/sheets/upgrades.js';
@@ -129,6 +131,8 @@ function start() {
     setupTournoi();
     setupGalerie();
     setupCourses();
+    setupCraps();
+    setupYams();
     setupPond();
     setupOrchard();
     setupIsland();
