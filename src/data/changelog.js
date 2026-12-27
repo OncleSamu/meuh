@@ -1,6 +1,28 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.285",
+  "title": "Le pré aux courses",
+  "date": "27 décembre 2026",
+  "items": [
+   "Un nouveau chapitre au casino, dès le niveau 61 : une tribune et des écuries à rénover derrière le Trèfle d’or.",
+   "Six partants par course, pris parmi vingt-quatre chevaux qui ont chacun leur nom, leur robe et leur façon de courir.",
+   "Trois paris : gagnant, placé ou couplé. Le rapport est affiché avant le départ.",
+   "Une fois par jour, le Grand Prix du Trèfle : des mises deux fois plus hautes, et le guichet ne garde rien."
+  ]
+ },
+ {
+  "v": "1.284",
+  "title": "La coupe du Trèfle",
+  "date": "27 décembre 2026",
+  "items": [
+   "Un tournoi de poker chaque semaine au casino : neuf joueurs, deux tables, puis une table finale à cinq.",
+   "L’inscription est offerte. Les jetons du tournoi ne sortent pas de votre bourse.",
+   "Les trois premiers gagnent des plaques, et votre première victoire donne la coupe du Trèfle, à poser au champ.",
+   "Un tournoi quitté au milieu reprend à la même main."
+  ]
+ },
+ {
   "v": "1.283",
   "title": "Un plat sur la table",
   "date": "27 décembre 2026",

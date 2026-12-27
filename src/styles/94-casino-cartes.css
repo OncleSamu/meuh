@@ -567,3 +567,179 @@ html.calm .sheet-ct .pc-in,
 html.calm .sheet-ct .pk-bet {
     animation: none;
 }
+
+/* ---------------- le tournoi (1.284) ---------------- */
+.tn-info {
+    position: absolute;
+    z-index: 1;
+    left: 50cqw;
+    top: 6px;
+    transform: translateX(-50%);
+    padding: 3px 9px 4px;
+    border: 2px solid #2a1210;
+    border-radius: 13px;
+    background: #3f1019;
+    color: #ffe39a;
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+}
+.tn-info b,
+.tn-info span,
+.tn-info small {
+    display: block;
+}
+.tn-info b {
+    font-size: 0.88rem;
+}
+.tn-info small {
+    color: #f0dcc0;
+    font-size: 0.7rem;
+}
+.tn-final {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    top: 39cqh;
+    text-align: center;
+    pointer-events: none;
+}
+.tn-final span {
+    display: inline-block;
+    padding: 5px 22px;
+    border: 2.5px solid #2a1210;
+    border-radius: 99px;
+    background: #ffd95e;
+    color: #3a2618;
+    font-size: 1.15rem;
+    font-weight: 900;
+    animation: pk-in 0.3s ease-out;
+}
+.tn-cup {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.tn-cup-art {
+    flex: none;
+    width: 96px;
+    height: 96px;
+}
+.tn-cup-art svg,
+.tn-step-cup svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.tn-cup b {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #ffe39a;
+}
+.tn-cup p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+.tn-prizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.tn-prizes > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 4px;
+    border: 2px solid #2a1210;
+    border-radius: 13px;
+    background: #3f1019;
+}
+.tn-prizes small {
+    font-size: 0.8rem;
+    font-weight: 900;
+}
+.tn-prizes .coins,
+.tn-prize .coins {
+    color: #ffe39a;
+}
+.sheet-tn sup {
+    font-size: 0.65em;
+    line-height: 0;
+}
+.tn-faces {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px 4px;
+    text-align: center;
+}
+.tn-faces small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+.tn-podium {
+    width: min(100%, 380px);
+    margin: 0 auto;
+    padding-top: 74px;
+}
+.tn-podium > div {
+    position: relative;
+    aspect-ratio: 300 / 130;
+}
+.tn-podium > div > svg {
+    display: block;
+    width: 100%;
+}
+.tn-step {
+    position: absolute;
+    width: 33%;
+    text-align: center;
+}
+.tn-step small {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+.tn-step.s1 {
+    left: 33.5%;
+    bottom: 67%;
+}
+.tn-step.s2 {
+    left: 3.2%;
+    bottom: 46%;
+}
+.tn-step.s3 {
+    right: 3.2%;
+    bottom: 36.5%;
+}
+.tn-step-cup {
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 2px;
+}
+.tn-place {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-align: center;
+}
+.tn-prize {
+    margin: 4px 0 0;
+    font-size: 1.1rem;
+    text-align: center;
+}
+@media (max-width: 360px) {
+    .tn-info {
+        padding: 3px 6px;
+        font-size: 0.62rem;
+    }
+    .tn-info small {
+        font-size: 0.62rem;
+    }
+}

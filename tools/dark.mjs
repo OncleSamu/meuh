@@ -7,7 +7,7 @@
 // Le décor (ciel, collines, météo, champ, verger) n'est pas touché : il a déjà sa nuit.
 import postcss from 'postcss';
 
-const SKIP_FILES = ['10-scene.css', '94-casino-table.css', '94-casino-cartes.css', '94-casino-machines.css'];
+const SKIP_FILES = ['10-scene.css', '94-casino-table.css', '94-casino-cartes.css', '94-casino-machines.css', '94-casino-courses.css'];
 const SKIP_SEL =
     /#(sky|hills?|weather|night|sun|moon|scene)\b|\.(cloud(?!-)|orb|hill|rain|snow|leaves|petals|flutter|glint|pbar|soil|sprout)\b|::?(-webkit-)?scrollbar|@keyframes/;
 const PROPS =

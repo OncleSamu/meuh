@@ -507,13 +507,20 @@ export const CHAPTERS = [
         map: 'casino',
         intro: 'Au fond du parc, trois machines à sous dorment sous des draps blancs. La plus vieille a encore son levier, et la dernière affiche un jackpot que personne n’a jamais décroché. Célestine a retrouvé la burette d’huile : il ne manque que la galerie et sa tourelle.',
     },
+    {
+        n: 30,
+        name: 'Le pré aux courses',
+        lvl: 61,
+        map: 'casino',
+        intro: 'Derrière le casino, un grand pré ovale disparaît sous les herbes hautes. Le dimanche, toute la vallée y venait crier le nom d’un cheval. Célestine a retrouvé la cloche du départ et six casaques bien pliées : il manque une tribune, et des écuries.',
+    },
 ];
 
 // 1.4 : les chapitres forment une seule histoire, jouée dans cet ordre (numéros 1 à 16 à l'écran)
 // 1.16 : récompenses des chantiers à l'échelle des 50 niveaux
 // expérience d'un chantier : au moins l'ancienne valeur, sinon une part de ce que coûte le niveau du chapitre
 export const STORY_REWARD = { xpFrac: 0.03, chapterCoins: lvl => 500 + lvl * lvl * 8, chapterRuban: 5 };
-export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 27, 28, 29, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
+export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 27, 28, 29, 30, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
 export const chapterNum = n => CHAPTER_ORDER.indexOf(n) + 1;
 export const chapterAfter = n => CHAPTER_ORDER[CHAPTER_ORDER.indexOf(n) - 1] || 0;
 
@@ -2105,7 +2112,7 @@ Object.assign(PROJECTS, {
         after: 'Les coupoles brillent, la marquise tient, et le trèfle est revenu au fronton. J’ai pleuré un peu, ne le dites à personne.',
         reward: 'Le Trèfle d’or retrouve sa façade',
         x: 50,
-        y: 22,
+        y: 18,
         map: 'casino',
     },
     casinoHall: {
@@ -2118,7 +2125,7 @@ Object.assign(PROJECTS, {
         after: 'Les lustres sont rallumés ! La caisse échange vos pièces contre des plaques, et la vitrine des lots n’attend que vous.',
         reward: 'Le hall ouvre : la caisse, la carte de membre et les lots',
         x: 21,
-        y: 51,
+        y: 41,
         map: 'casino',
     },
     casinoRoulette: {
@@ -2131,7 +2138,7 @@ Object.assign(PROJECTS, {
         after: 'Écoutez-la rouler… Quarante ans de silence, et elle tourne aussi rond qu’avant. Ma table est ouverte : faites vos jeux !',
         reward: 'La table de roulette de Célestine',
         x: 79,
-        y: 51,
+        y: 41,
         map: 'casino',
     },
     // 1.281 : chapitre 28 « Les cartes sur table »
@@ -2145,7 +2152,7 @@ Object.assign(PROJECTS, {
         after: 'La lumière passe de nouveau par le cœur et par le pique. Asseyez-vous : la banque tire à 16 et reste à 17, comme avant.',
         reward: 'La table de blackjack de Célestine',
         x: 17,
-        y: 17,
+        y: 14,
         map: 'casino',
     },
     casinoCercle: {
@@ -2158,7 +2165,7 @@ Object.assign(PROJECTS, {
         after: 'Le poêle ronfle, les places sont prises, il en reste une. Méfiez-vous d’Odette quand elle sourit, et de Frère Hugues quand il prie.',
         reward: 'Les tables de poker, avec les villageois',
         x: 83,
-        y: 17,
+        y: 14,
         map: 'casino',
     },
     // 1.282 : chapitre 29 « Sous les draps »
@@ -2172,7 +2179,7 @@ Object.assign(PROJECTS, {
         after: 'Le levier descend tout seul et la cloche sonne ! Asseyez-vous. Et n’écoutez pas Odette : aucune machine n’est « chaude ».',
         reward: 'Deux machines : Les Trois Cerises et La Grande Récolte',
         x: 20,
-        y: 81,
+        y: 63,
         map: 'casino',
     },
     casinoTourelle: {
@@ -2185,7 +2192,34 @@ Object.assign(PROJECTS, {
         after: 'Regardez, il remonte ! Chaque plaque jouée le fait grimper, même les vôtres. Trois trèfles d’or, et il est à vous.',
         reward: 'Le Grand Trèfle et son jackpot',
         x: 80,
-        y: 81,
+        y: 63,
+        map: 'casino',
+    },
+    // 1.285 : chapitre 30 « Le pré aux courses »
+    casinoTribune: {
+        id: 'casinoTribune',
+        ch: 30,
+        name: 'La tribune',
+        vid: 'celestine',
+        need: { plank: 80, solidOak: 14, ironIngot: 18, cloth: 40, paint: 30 },
+        before: 'De là-haut, on voyait toute la piste, et Odette criait plus fort que la fanfare. L’auvent a cédé un soir de neige. Rendez-moi des gradins, et je sonnerai la cloche moi-même.',
+        after: 'Écoutez cette foule ! Six partants, l’herbe tondue de ce matin, et le guichet est ouvert. Choisissez bien : ils ont tous l’air de gagner, avant le départ.',
+        reward: 'Les courses de chevaux et leur guichet',
+        x: 20,
+        y: 85,
+        map: 'casino',
+    },
+    casinoEcuries: {
+        id: 'casinoEcuries',
+        ch: 30,
+        name: 'Les écuries de course',
+        vid: 'celestine',
+        need: { stone: 180, plank: 60, goldIngot: 3, carrot: 120, wheat: 200 },
+        before: 'Les grands chevaux ne viendront pas dormir dans un courant d’air. Trois box, de la paille fraîche et beaucoup de carottes : alors seulement, nous aurons un Grand Prix.',
+        after: 'Ils sont tous là, brossés comme pour un mariage. Une fois par jour, je sonne deux coups de cloche : c’est le Grand Prix du Trèfle.',
+        reward: 'Le Grand Prix du jour',
+        x: 80,
+        y: 85,
         map: 'casino',
     },
 });

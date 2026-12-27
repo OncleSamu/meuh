@@ -160,9 +160,11 @@ import './blanche.js';
 import './levain.js';
 import './casino/plaques.js';
 import './casino/gages.js';
+import './casino/tournoi.js';
 import './casino/cartes.js';
 import './casino/casino.js';
 import './casino/machines.js';
+import './casino/courses.js';
 import { NATIVE, YOUNG } from './animaux/outils.js';
 
 const sprCache = new Map();

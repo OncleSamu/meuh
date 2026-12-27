@@ -33,6 +33,7 @@ import { ANIMAL_TRAITS } from './genetics.js';
 import { MACHINES, RECIPES } from './machines.js';
 import { CHAPTERS } from './village.js';
 import { CASINO, GRADES } from './casino.js';
+import { TOURNOI } from './tournoi.js';
 import { HARAS_LVL } from './haras.js';
 import { FAMILY } from './family.js';
 import { CAMPING } from './camping.js';
@@ -2002,12 +2003,13 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'casino'],
         lvl: CASINO.lvl,
         go: 'village/village#story',
-        intro: `Trois chapitres à partir du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, sa roulette, ses tables de cartes, puis ses machines à sous.`,
+        intro: `Quatre chapitres à partir du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, sa roulette, ses tables de cartes, ses machines à sous, puis son champ de courses.`,
         facts: [
             { icon: ['ui', 'casPlaques'], v: '10 pièces', l: 'La valeur d’une plaque' },
             { icon: ['ui', 'casRoulette'], v: '37 cases', l: 'Une roulette européenne' },
             { icon: ['ui', 'casPoker'], v: '4 villageois', l: 'À la table de poker' },
             { icon: ['ui', 'casGalerie'], v: '3 machines', l: 'Dont une à jackpot' },
+            { icon: ['ui', 'casCourses'], v: '6 partants', l: 'Dans chaque course' },
             { icon: ['ui', 'casVache'], v: '9 lots', l: 'Des décorations du champ' },
         ],
         secs: [
@@ -2046,6 +2048,14 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Le tournoi de la semaine',
+                b: [
+                    `Chaque semaine, le poker accueille un tournoi à neuf. L’inscription est offerte et chacun reçoit ${TOURNOI.stack} jetons, qui ne servent que là.`,
+                    `Les blindes montent toutes les ${TOURNOI.every} mains. Un joueur sans jeton sort. À cinq, les deux tables n’en font plus qu’une.`,
+                    `Les trois premiers gagnent ${TOURNOI.prizes.join(', ').replace(/, (\d+)$/, ' et $1')} plaques. La première victoire donne la coupe du Trèfle.`,
+                ],
+            },
+            {
                 h: 'Les gages',
                 b: [
                     'Au poker, un plat de votre grange peut compléter votre cave, trois fois par jour. Célestine l’estime à son prix de vente. Vous le reprenez au même prix entre deux mains ou en partant. Tapis vide, il part avec le gagnant.',
@@ -2064,6 +2074,15 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Les courses',
+                b: [
+                    'Gagnant : votre cheval finit premier. Placé : premier ou deuxième. Couplé : vos deux chevaux prennent les deux premières places, dans n’importe quel ordre.',
+                    'Le rapport affiché est ce que le guichet rend pour une plaque misée. Plus un cheval a de chances, plus son rapport est petit.',
+                    'Les partants et les rapports restent les mêmes tant que la course n’est pas partie. L’arrivée est tirée au départ.',
+                    'Une fois les écuries rénovées, un Grand Prix se court chaque jour : des mises deux fois plus hautes, et le guichet ne garde rien.',
+                ],
+            },
+            {
                 h: 'La carte de membre et les lots',
                 b: [
                     `La carte monte avec le nombre de parties, pas avec les sommes misées : ${GRADES.slice(1).map(g => `${g.name} à ${g.n} parties`).join(', ')}.`,
@@ -2071,7 +2090,7 @@ export const GUIDE_PAGES = [
                 ],
             },
         ],
-        tips: ['À la roulette, la maison garde un peu plus de deux plaques sur cent. Au blackjack bien joué, à peine une. Aux machines, entre trois et six. Au poker, vous jouez contre les villageois. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
+        tips: ['À la roulette, la maison garde un peu plus de deux plaques sur cent. Au blackjack bien joué, à peine une. Aux machines, entre trois et six. Aux courses, à peu près huit, sauf au Grand Prix. Au poker, vous jouez contre les villageois. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
         see: ['village', 'decor'],
     },
     {

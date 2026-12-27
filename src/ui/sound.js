@@ -253,6 +253,16 @@ export const SoundEngine = (() => {
             case 'slWin':
                 [76, 79, 84].forEach((n, k) => tone(midi(n), t + k * 0.075, 0.16, { type: 'triangle', vol: 0.12 }));
                 break;
+            // 1.285 : la cloche du départ, le galop
+            case 'hpBell':
+                [0, 0.17, 0.34].forEach(d => {
+                    tone(1245, t + d, 0.5, { type: 'triangle', vol: 0.12 });
+                    tone(3110, t + d, 0.25, { vol: 0.03 });
+                });
+                break;
+            case 'hpHoof':
+                [0, 0.09, 0.17].forEach((d, k) => noise(t + d, 0.045, { vol: 0.11 + k * 0.03, freq: 240 + k * 50, type: 'bandpass', q: 1.6 }));
+                break;
             case 'slFree':
                 [67, 71, 74, 79, 83, 86].forEach((n, k) => tone(midi(n), t + k * 0.1, 0.3, { type: 'triangle', vol: 0.13 }));
                 [79, 83, 86, 91].forEach(n => tone(midi(n), t + 0.66, 0.7, { type: 'triangle', vol: 0.07 }));

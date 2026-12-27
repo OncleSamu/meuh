@@ -161,16 +161,17 @@ KINDS.cas_cercle = s => {
 };
 
 // ======================= la carte : l'allée des tilleuls, le parterre, le bassin =======================
-MAP_BG.casino = `<svg class="vmap-bg" viewBox="0 0 160 130" preserveAspectRatio="none" aria-hidden="true">
-    <rect width="160" height="130" fill="#cfeaf8"/>
+MAP_BG.casino = `<svg class="vmap-bg" viewBox="0 0 160 160" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="160" height="160" fill="#cfeaf8"/>
     <path d="M0 26 Q34 12 74 22 Q118 32 160 14 L160 46 L0 46Z" fill="#a9cf8a"/>
-    <path d="M0 36 Q50 26 100 34 Q136 40 160 30 L160 130 L0 130Z" fill="#a4d870"/>
-    <path d="M0 88 Q50 80 100 90 Q136 96 160 86 L160 130 L0 130Z" fill="#94cf63"/>
-    <path d="M62 130 Q70 98 72 74 L70 44 L90 44 L88 74 Q90 98 98 130Z" fill="#f0dcae"/>
-    <path d="M80 130 L80 50" stroke="#fff3d0" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8" fill="none"/>
+    <path d="M0 36 Q50 26 100 34 Q136 40 160 30 L160 160 L0 160Z" fill="#a4d870"/>
+    <path d="M0 88 Q50 80 100 90 Q136 96 160 86 L160 160 L0 160Z" fill="#94cf63"/>
+    <path d="M64 124 Q70 98 72 74 L70 44 L90 44 L88 74 Q90 98 96 124Z" fill="#f0dcae"/>
+    <path d="M80 122 L80 50" stroke="#fff3d0" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8" fill="none"/>
     <path d="M74 48 Q50 48 30 41 M86 48 Q110 48 130 41" stroke="#f0dcae" stroke-width="6" fill="none" stroke-linecap="round"/>
     <path d="M72 80 Q46 80 30 84 M88 80 Q114 80 130 84" stroke="#f0dcae" stroke-width="7" fill="none" stroke-linecap="round"/>
     <path d="M76 120 Q54 126 34 123 M84 120 Q106 126 128 123" stroke="#f0dcae" stroke-width="6.4" fill="none" stroke-linecap="round"/>
+    <path d="M60 143 a20 14 0 0 1 20 -14 a20 14 0 0 1 0 28 a20 14 0 0 1 -20 -14Z" fill="none" stroke="#fff" stroke-width="9.6"/><path d="M60 143 a20 14 0 0 1 20 -14 a20 14 0 0 1 0 28 a20 14 0 0 1 -20 -14Z" fill="#a9dc7e" stroke="#dcb77a" stroke-width="7.4"/><path d="M80 125.4 V132.6" stroke="#c8303a" stroke-width="1.2" stroke-dasharray="1.4 1.4"/><g fill="#5aa548"><circle cx="74" cy="143" r="2.6"/><circle cx="86" cy="145" r="2.2"/></g>
     <ellipse cx="80" cy="86" rx="15" ry="6.4" fill="#e8dcc0"/><ellipse cx="80" cy="85.4" rx="12" ry="4.6" fill="#7ab8e8"/><ellipse cx="78" cy="84.6" rx="7" ry="2" fill="#a8d6f4"/><path d="M80 85 Q77 77 74 81 M80 85 Q83 77 86 81 M80 85 L80 76" stroke="#e4f5fd" stroke-width="1.3" fill="none" stroke-linecap="round"/>
     <g fill="#4f9a3c"><ellipse cx="58" cy="106" rx="8" ry="3.4"/><ellipse cx="102" cy="106" rx="8" ry="3.4"/></g>
     <g fill="#e8364b">${[53, 58, 63, 97, 102, 107].map((x, i) => `<circle cx="${x}" cy="${i % 3 === 1 ? 107.2 : 105.6}" r="1.3"/>`).join('')}</g>
@@ -181,6 +182,8 @@ MAP_BG.casino = `<svg class="vmap-bg" viewBox="0 0 160 130" preserveAspectRatio=
         [155, 96, 1],
         [5, 124, 0.9],
         [156, 125, 0.9],
+        [4, 154, 0.9],
+        [157, 155, 0.9],
     ]
         .map(([x, y, s]) => bosquet(x, y, s))
         .join('')}
