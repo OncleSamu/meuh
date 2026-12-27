@@ -207,8 +207,8 @@ export function normalizeState() {
         migrateLevels80();
         state.lv1109 = true;
     }
-    // 1.280 à 1.282 : les chapitres du casino arrivent au milieu de l'histoire ; un chapitre déjà commencé plus loin reste ouvert
-    for (const flag of ['ch1280', 'ch1281', 'ch1282']) {
+    // 1.280 à 1.285 : les chapitres du casino arrivent au milieu de l'histoire ; un chapitre déjà commencé plus loin reste ouvert
+    for (const flag of ['ch1280', 'ch1281', 'ch1282', 'ch1285']) {
         if (state[flag]) continue;
         state.story.keep = state.story.keep || {};
         for (const c of CHAPTERS) if (state.story.seen[c.n] && !chapterDone(c.n)) state.story.keep[c.n] = true;

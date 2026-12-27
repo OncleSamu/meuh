@@ -112,7 +112,7 @@ function storyCard() {
           : m === 'island'
             ? '<div class="card-title">L’île est en fête !</div><div class="card-sub">Bac, paillote, four, brûlerie, rhumerie et carnaval : Tiago et Maëva vous remercient.</div>'
             : m === 'casino'
-              ? '<div class="card-title">Le Trèfle d’or a rallumé ses lustres !</div><div class="card-sub">La roulette, les cartes et les machines sont de retour : Célestine vous garde une place à chaque table.</div><div class="actions">' + btn('Entrer au casino', { act: 'open', data: { sheet: 'casino' }, kind: 'green', size: 'sm', icon: ['ui', 'casino'] }) + '</div>'
+              ? '<div class="card-title">Le Trèfle d’or a rallumé ses lustres !</div><div class="card-sub">La roulette, les cartes, les machines et les chevaux sont de retour : Célestine vous garde une place partout.</div><div class="actions">' + btn('Entrer au casino', { act: 'open', data: { sheet: 'casino' }, kind: 'green', size: 'sm', icon: ['ui', 'casino'] }) + '</div>'
             : m === 'asie'
               ? '<div class="card-title">Les Terres d’Asie illuminent la vallée !</div><div class="card-sub">Vanne, roue à eau, verger, pavillon de bambou, jonque de la soie et fête des lanternes : Mei et Kenji vous remercient, et l’eau chante sur chaque terrasse.</div>'
               : m === 'nord'

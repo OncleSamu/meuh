@@ -73,6 +73,7 @@ import { setupPoker } from './ui/sheets/poker.js';
 import { setupGages } from './ui/sheets/gages.js';
 import { setupTournoi } from './ui/sheets/tournoi.js';
 import { setupGalerie } from './ui/sheets/galerie.js';
+import { setupCourses } from './ui/sheets/courses.js';
 import { setupVault } from './ui/sheets/vault.js';
 import { setupHouse } from './ui/sheets/house.js';
 import { setupUpgrades } from './ui/sheets/upgrades.js';
@@ -127,6 +128,7 @@ function start() {
     setupGages();
     setupTournoi();
     setupGalerie();
+    setupCourses();
     setupPond();
     setupOrchard();
     setupIsland();

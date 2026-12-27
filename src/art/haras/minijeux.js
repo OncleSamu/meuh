@@ -52,7 +52,7 @@ export const POSES = {
     ],
 };
 // K (robe), M (crins), G (jambes), marques et gènes de crins suivent le cheval
-export const horsePose = (pose, { K = KB, M = MN, G = '#8b5a2b', rider = null, ...robe } = {}) =>
+export const horsePose = (pose, { K = KB, M = MN, G = '#8b5a2b', rider = null, num = 7, cloth = '#fff', ink = '#c8453a', ...robe } = {}) =>
     rideOf(
         POSES[pose],
         { K, M, G, ...robe },
@@ -60,8 +60,8 @@ export const horsePose = (pose, { K = KB, M = MN, G = '#8b5a2b', rider = null, .
             fast: pose !== 'stand',
             // tapis au dossard et petite selle de course
             pack:
-                P('M19.4 32 Q31 35 42 31 L41.6 45.4 Q31 49 20 46Z', '#fff', 2.2) +
-                `<text x="26" y="44.4" font-size="11" font-weight="900" text-anchor="middle" fill="#c8453a" font-family="Nunito,sans-serif">7</text>` +
+                P('M19.4 32 Q31 35 42 31 L41.6 45.4 Q31 49 20 46Z', cloth, 2.2) +
+                `<text x="26" y="44.4" font-size="11" font-weight="900" text-anchor="middle" fill="${ink}" font-family="Nunito,sans-serif">${num}</text>` +
                 P('M23.6 28.6 Q30 25 37 28 L36 32.6 Q30 35.4 24.6 33Z', MN, 2.2),
             rider: rider ? `<g transform="translate(-6 0)">${jockey(rider)}</g>` : '',
         },
