@@ -213,6 +213,21 @@ export const SoundEngine = (() => {
                     noise(t + d, 0.03, { vol: 0.13, freq: 3600 + i * 200, type: 'bandpass', q: 2.4 });
                 });
                 break;
+            // 1.281 : une carte qui glisse sur le tapis, le paquet qu'on bat, la main frappée sur la table
+            case 'card':
+                noise(t, 0.09, { vol: 0.13, freq: 2300, type: 'bandpass', q: 0.9 });
+                noise(t + 0.075, 0.03, { vol: 0.15, freq: 900, type: 'bandpass', q: 1.4 });
+                break;
+            case 'shuffle':
+                for (let k = 0; k < 13; k++) noise(t + k * 0.034, 0.03, { vol: 0.08 + (k % 3) * 0.02, freq: 1700 + k * 70, type: 'bandpass', q: 1.6 });
+                noise(t + 0.52, 0.1, { vol: 0.14, freq: 1200, type: 'bandpass', q: 0.9 });
+                break;
+            case 'knock':
+                [0, 0.11].forEach(d => {
+                    tone(170, t + d, 0.06, { type: 'sine', vol: 0.16, glide: 110 });
+                    noise(t + d, 0.03, { vol: 0.12, freq: 420, type: 'bandpass', q: 1.2 });
+                });
+                break;
             case 'rlRoll':
                 for (let d = 0, k = 0; d < 6.1; k++) {
                     const u = d / 6.1;

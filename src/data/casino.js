@@ -32,7 +32,9 @@ export const GRADES = [
 export const LOTS = [
     { id: 'casCordon', cost: 3000, grade: 0 },
     { id: 'casGlobes', cost: 8000, grade: 0 },
+    { id: 'casBuis', cost: 12000, grade: 0 },
     { id: 'casEnseigne', cost: 18000, grade: 1 },
+    { id: 'casAs', cost: 28000, grade: 1 },
     { id: 'casVache', cost: 40000, grade: 2 },
     { id: 'casRoue', cost: 90000, grade: 3 },
 ];

@@ -50,7 +50,7 @@
     background: var(--gold);
     font-size: 0.82rem;
 }
-.cas-door:not(.mid) > span {
+.cas-door:not(.mid, .open) > span {
     opacity: 0.86;
 }
 .cas-host .avatar {

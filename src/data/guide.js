@@ -2002,11 +2002,12 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'casino'],
         lvl: CASINO.lvl,
         go: 'village/village#story',
-        intro: `Le chapitre du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, puis sa roulette, sa caisse et ses lots.`,
+        intro: `Deux chapitres à partir du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, sa roulette, puis ses tables de cartes.`,
         facts: [
             { icon: ['ui', 'casPlaques'], v: '10 pièces', l: 'La valeur d’une plaque' },
             { icon: ['ui', 'casRoulette'], v: '37 cases', l: 'Une roulette européenne' },
-            { icon: ['ui', 'casVache'], v: '5 lots', l: 'Des décorations du champ' },
+            { icon: ['ui', 'casPoker'], v: '4 villageois', l: 'À la table de poker' },
+            { icon: ['ui', 'casVache'], v: '7 lots', l: 'Des décorations du champ' },
         ],
         secs: [
             {
@@ -2027,14 +2028,31 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Le blackjack',
+                b: [
+                    'Approchez de 21 sans le dépasser et battez la banque, qui tire à 16 et reste à 17. Un blackjack paie 3 plaques pour 2.',
+                    'Vous pouvez doubler avec vos deux premières cartes, séparer deux cartes de même valeur jusqu’à trois mains, et vous assurer quand la banque montre un as.',
+                    'Célestine joue avec six jeux et les bat quand il en reste moins du quart.',
+                ],
+            },
+            {
+                h: 'Le poker',
+                b: [
+                    'Texas Hold’em sans limite, à cinq. Vous posez une cave sur la table, vous la complétez entre deux mains, et vous reprenez vos plaques en partant.',
+                    'Chaque villageois a son caractère : Odette attend les belles mains, Gaston relance sans rien, Marcel paie pour voir. Ils ne voient jamais vos cartes.',
+                    'La maison garde 5 % des pots qui voient le flop, trois grosses blindes au plus.',
+                    'Une partie fermée au milieu d’une main reprend au même point.',
+                ],
+            },
+            {
                 h: 'La carte de membre et les lots',
                 b: [
                     `La carte monte avec le nombre de parties, pas avec les sommes misées : ${GRADES.slice(1).map(g => `${g.name} à ${g.n} parties`).join(', ')}.`,
-                    'La vitrine échange vos plaques contre cinq décorations. Les deux premières sont ouvertes à tous.',
+                    'La vitrine échange vos plaques contre sept décorations. Les trois premières sont ouvertes à tous.',
                 ],
             },
         ],
-        tips: ['Sur la durée, la maison garde un peu plus de deux plaques sur cent. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
+        tips: ['À la roulette, la maison garde un peu plus de deux plaques sur cent. Au blackjack bien joué, à peine une. Au poker, vous jouez contre les villageois. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
         see: ['village', 'decor'],
     },
     {

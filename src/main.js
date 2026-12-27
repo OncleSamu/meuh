@@ -68,6 +68,8 @@ import { setupMenu } from './ui/sheets/menu.js';
 import { setupMuseum } from './ui/sheets/museum.js';
 import { setupCasino } from './ui/sheets/casino.js';
 import { setupRoulette } from './ui/sheets/roulette.js';
+import { setupBlackjack } from './ui/sheets/blackjack.js';
+import { setupPoker } from './ui/sheets/poker.js';
 import { setupVault } from './ui/sheets/vault.js';
 import { setupHouse } from './ui/sheets/house.js';
 import { setupUpgrades } from './ui/sheets/upgrades.js';
@@ -117,6 +119,8 @@ function start() {
     setupMuseum();
     setupCasino();
     setupRoulette();
+    setupBlackjack();
+    setupPoker();
     setupPond();
     setupOrchard();
     setupIsland();
