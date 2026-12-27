@@ -161,6 +161,7 @@ import './levain.js';
 import './casino/plaques.js';
 import './casino/cartes.js';
 import './casino/casino.js';
+import './casino/machines.js';
 import { NATIVE, YOUNG } from './animaux/outils.js';
 
 const sprCache = new Map();

@@ -500,13 +500,20 @@ export const CHAPTERS = [
         map: 'casino',
         intro: 'La roue tourne de nouveau, et les habitués demandent déjà les cartes. Célestine a retrouvé les six jeux de sa grand-mère au fond d’un coffre. Il manque un salon pour le blackjack, et un cercle pour le poker.',
     },
+    {
+        n: 29,
+        name: 'Sous les draps',
+        lvl: 60,
+        map: 'casino',
+        intro: 'Au fond du parc, trois machines à sous dorment sous des draps blancs. La plus vieille a encore son levier, et la dernière affiche un jackpot que personne n’a jamais décroché. Célestine a retrouvé la burette d’huile : il ne manque que la galerie et sa tourelle.',
+    },
 ];
 
 // 1.4 : les chapitres forment une seule histoire, jouée dans cet ordre (numéros 1 à 16 à l'écran)
 // 1.16 : récompenses des chantiers à l'échelle des 50 niveaux
 // expérience d'un chantier : au moins l'ancienne valeur, sinon une part de ce que coûte le niveau du chapitre
 export const STORY_REWARD = { xpFrac: 0.03, chapterCoins: lvl => 500 + lvl * lvl * 8, chapterRuban: 5 };
-export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 27, 28, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
+export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 27, 28, 29, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
 export const chapterNum = n => CHAPTER_ORDER.indexOf(n) + 1;
 export const chapterAfter = n => CHAPTER_ORDER[CHAPTER_ORDER.indexOf(n) - 1] || 0;
 
@@ -2098,7 +2105,7 @@ Object.assign(PROJECTS, {
         after: 'Les coupoles brillent, la marquise tient, et le trèfle est revenu au fronton. J’ai pleuré un peu, ne le dites à personne.',
         reward: 'Le Trèfle d’or retrouve sa façade',
         x: 50,
-        y: 30,
+        y: 22,
         map: 'casino',
     },
     casinoHall: {
@@ -2111,7 +2118,7 @@ Object.assign(PROJECTS, {
         after: 'Les lustres sont rallumés ! La caisse échange vos pièces contre des plaques, et la vitrine des lots n’attend que vous.',
         reward: 'Le hall ouvre : la caisse, la carte de membre et les lots',
         x: 21,
-        y: 62,
+        y: 51,
         map: 'casino',
     },
     casinoRoulette: {
@@ -2124,7 +2131,7 @@ Object.assign(PROJECTS, {
         after: 'Écoutez-la rouler… Quarante ans de silence, et elle tourne aussi rond qu’avant. Ma table est ouverte : faites vos jeux !',
         reward: 'La table de roulette de Célestine',
         x: 79,
-        y: 62,
+        y: 51,
         map: 'casino',
     },
     // 1.281 : chapitre 28 « Les cartes sur table »
@@ -2138,7 +2145,7 @@ Object.assign(PROJECTS, {
         after: 'La lumière passe de nouveau par le cœur et par le pique. Asseyez-vous : la banque tire à 16 et reste à 17, comme avant.',
         reward: 'La table de blackjack de Célestine',
         x: 17,
-        y: 25,
+        y: 17,
         map: 'casino',
     },
     casinoCercle: {
@@ -2151,7 +2158,34 @@ Object.assign(PROJECTS, {
         after: 'Le poêle ronfle, les places sont prises, il en reste une. Méfiez-vous d’Odette quand elle sourit, et de Frère Hugues quand il prie.',
         reward: 'Les tables de poker, avec les villageois',
         x: 83,
-        y: 25,
+        y: 17,
+        map: 'casino',
+    },
+    // 1.282 : chapitre 29 « Sous les draps »
+    casinoGalerie: {
+        id: 'casinoGalerie',
+        ch: 29,
+        name: 'La galerie',
+        vid: 'celestine',
+        need: { stone: 220, ironIngot: 20, plank: 60, paint: 30, cloth: 30 },
+        before: 'Ma grand-mère graissait ces rouleaux chaque dimanche, avant la messe. Une verrière, des ressorts neufs, et vous entendrez : clac, clac, clac. C’est le bruit de mon enfance.',
+        after: 'Le levier descend tout seul et la cloche sonne ! Asseyez-vous. Et n’écoutez pas Odette : aucune machine n’est « chaude ».',
+        reward: 'Deux machines : Les Trois Cerises et La Grande Récolte',
+        x: 20,
+        y: 81,
+        map: 'casino',
+    },
+    casinoTourelle: {
+        id: 'casinoTourelle',
+        ch: 29,
+        name: 'La tourelle du jackpot',
+        vid: 'celestine',
+        need: { stone: 160, solidOak: 12, copperIngot: 14, goldIngot: 3, candle: 40 },
+        before: 'Là-haut, un compteur montait jour et nuit, et toute la vallée le regardait depuis les champs. Il s’est arrêté le soir où nous avons fermé. Je voudrais le revoir tourner.',
+        after: 'Regardez, il remonte ! Chaque plaque jouée le fait grimper, même les vôtres. Trois trèfles d’or, et il est à vous.',
+        reward: 'Le Grand Trèfle et son jackpot',
+        x: 80,
+        y: 81,
         map: 'casino',
     },
 });

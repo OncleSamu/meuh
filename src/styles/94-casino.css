@@ -198,3 +198,89 @@
     text-align: right;
     white-space: nowrap;
 }
+
+/* 1.282 : le choix de la machine, et ses règles */
+.sl-choice .card {
+    align-items: stretch;
+    gap: 14px;
+}
+.sl-choice .card + .card {
+    margin-top: 10px;
+}
+.sl-choice-art {
+    flex: none;
+    width: 84px;
+}
+.sl-choice-art svg {
+    display: block;
+    width: 100%;
+}
+.sl-choice .locked .sl-choice-art {
+    filter: grayscale(1) opacity(0.55);
+}
+.sl-choice .card-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+}
+.sl-choice .btn {
+    margin-top: 4px;
+}
+.sl-table {
+    display: grid;
+    gap: 3px;
+}
+.sl-table > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 4px;
+    border-bottom: 1.5px solid rgba(58, 38, 24, 0.16);
+}
+.sl-table svg {
+    width: 34px;
+    height: 34px;
+}
+.sl-table em {
+    width: 20px;
+    height: 20px;
+    margin: 7px;
+}
+.sl-odds td:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.sl-odds svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+}
+.sl-maps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+.sl-maps div {
+    text-align: center;
+}
+.sl-maps svg {
+    display: block;
+    width: 100%;
+    max-height: 44px;
+}
+.sl-maps rect {
+    fill: rgba(58, 38, 24, 0.16);
+}
+.sl-maps .on {
+    fill: #c8303a;
+}
+.sl-table em {
+    border-color: rgba(58, 38, 24, 0.4);
+}
+/* sept chantiers : la carte du casino est plus haute que les autres */
+.vmap.casino {
+    aspect-ratio: 16 / 13;
+}
