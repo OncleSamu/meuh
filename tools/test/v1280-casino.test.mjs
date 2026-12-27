@@ -110,3 +110,17 @@ test('1.280 : la carte de membre monte avec les parties et ouvre les lots, une s
     c.n = GRADES[GRADES.length - 1].n;
     assert.ok(G.takeCasinoLot(last.id));
 });
+
+test('1.280 : trois habitués différents s’assoient dès la première ouverture, puis se relaient', () => {
+    const c = hall();
+    c.purse = 1e6;
+    const seen = new Set();
+    for (let i = 0; i < 120; i++) {
+        const others = G.rouletteOthers();
+        assert.equal(new Set(others.map(o => o.id)).size, 3);
+        for (const o of others) seen.add(o.id);
+        const r = G.rouletteSpin({ rouge: 5 }, others);
+        assert.equal(r.others.length, 3);
+    }
+    assert.ok(seen.size > 3);
+});

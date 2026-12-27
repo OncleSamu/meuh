@@ -111,7 +111,7 @@ export const REGULARS = {
         lose: ['C’était statistiquement possible.', 'Le hasard a encore raison.'],
     },
     morgane: {
-        col: '#2f6f9f',
+        col: '#6a5bb5',
         how: 'orphelins',
         bet: ['Les orphelins. En mer, on ne laisse personne.', 'Cap sur les orphelins !', 'Je garde le cap.'],
         win: ['Terre en vue !', 'Belle prise !'],

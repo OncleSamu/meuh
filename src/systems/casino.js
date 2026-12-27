@@ -4,11 +4,11 @@ import { today } from '../core/clock.js';
 import { dateKey } from '../core/format.js';
 import { toast, sfx, burst, buzz } from '../core/bus.js';
 import { CASINO, CHIPS, GRADES, LOTS, PLAQUE, REGULARS, WHEEL } from '../data/casino.js';
-import { VILLAGERS } from '../data/village.js';
 import { DECOS } from '../data/farm.js';
 import { earn, spend } from './player.js';
 import { orderTarget } from './orders.js';
-import { chapterDone, chapterOpen, projectDone } from './story.js';
+import { projectDone } from './story.js';
+import { villagerHere } from './home.js';
 import { betMax, betValid, regularBets, returnOf, stakeOf } from './roulette.js';
 
 export const newCasino = () => ({ purse: 0, day: '', bought: 0, sold: 0, gift: false, n: 0, staked: 0, won: 0, best: 0, lots: {}, rl: { hist: [], last: {}, hits: {}, seats: [], left: 0 } });
@@ -98,12 +98,11 @@ export function takeCasinoLot(id, at) {
 }
 
 // ---------------- la table de roulette ----------------
-const known = id => chapterOpen(VILLAGERS[id].ch) || chapterDone(VILLAGERS[id].ch);
 // trois habitués à la fois ; l'un d'eux laisse sa place de temps en temps
 export function rouletteSeats(rand = Math.random) {
     const rl = casino().rl;
     rl.seats = rl.seats.filter(x => REGULARS[x.id]);
-    const free = () => Object.keys(REGULARS).filter(id => known(id) && !rl.seats.some(x => x.id === id));
+    const free = () => Object.keys(REGULARS).filter(id => villagerHere(id) && !rl.seats.some(x => x.id === id));
     if (rl.seats.length >= 3 && rl.left <= 0) rl.seats.splice(Math.floor(rand() * 3), 1);
     if (rl.left <= 0) rl.left = 5 + Math.floor(rand() * 5);
     while (rl.seats.length < 3 && free().length) {

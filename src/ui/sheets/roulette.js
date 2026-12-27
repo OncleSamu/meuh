@@ -18,6 +18,8 @@ import { defineSheet, openSheet, topSheet } from '../sheets.js';
 const T = { phase: 'bet', bets: {}, undo: [], others: [], res: null, say: '', mood: {}, wrap: null, plan: null, t: 0, last: 0, raf: 0, angle: 0, ball: null };
 const chip = () => (CHIPS.some(c => c.v === ui.sel.rlChip) ? ui.sel.rlChip : 25);
 const pick = list => list[Math.floor(Math.random() * list.length)];
+// à la table, la bourse se lit à la plaque près
+const exact = n => (n < 1e6 ? String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f') : fmt(n));
 const staked = () => G.stakeOf(T.bets);
 // pendant que la bille roule, la bourse ne dit pas encore le résultat
 const shown = () => (T.phase === 'spin' ? G.casino().purse - T.res.ret : G.casino().purse - staked());
@@ -396,7 +398,7 @@ function footHtml() {
 
 defineSheet('roulette', {
     cls: 'sheet-rl',
-    title: () => `${ico(['ui', 'casRoulette'])}<span class="rl-title">La roulette</span><button class="rl-purse" data-act="casTab" data-v="caisse" aria-label="Aller à la caisse">${ico(['ui', 'casPlaques'])}<b>${fmt(shown())}</b></button>`,
+    title: () => `${ico(['ui', 'casRoulette'])}<span class="rl-title">La roulette</span><button class="rl-purse" data-act="casTab" data-v="caisse" aria-label="Aller à la caisse">${ico(['ui', 'casPlaques'])}<b>${exact(shown())}</b></button>`,
     open() {
         if (T.phase !== 'spin') {
             Object.assign(T, { phase: 'bet', bets: {}, undo: [], res: null, say: G.casino().n ? pick(CROUPIER.open) : '' });
