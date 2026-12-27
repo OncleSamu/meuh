@@ -205,6 +205,7 @@ function footHtml() {
 
 defineSheet('poker', {
     cls: 'sheet-rl sheet-ct sheet-pk',
+    keepImg: true,
     title: () => `${ico(['ui', 'casPoker'])}<span class="rl-title">${G.pokerState() ? G.pokerTable().name : 'Le poker'}</span>${purseHtml(G.casino().purse)}`,
     open() {
         T.n++;

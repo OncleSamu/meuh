@@ -13,7 +13,7 @@ import { ui } from '../app.js';
 import { defineSheet } from '../sheets.js';
 import { cardHtml, dealer, exact, pickLine, pileHtml, purseHtml, rackHtml } from './cartes.js';
 
-const T = { bet: 0, say: '', talk: null, n: 0 };
+const T = { bet: 0, say: '', talk: null, n: 0, hands: 0, still: new Set() };
 const chip = () => (CHIPS.some(c => c.v === ui.sel.bjChip) ? ui.sel.bjChip : 25);
 const round = () => G.bjState().r;
 const purse = () => G.casino().purse;
@@ -96,15 +96,21 @@ function tableBlocks() {
     const hands = r ? r.seats[1].hands : [];
     if (!hands.length || !hands[0].c.length)
         out.push(['box', `<button class="bj-box" data-act="bjAdd" aria-label="Poser une plaque"${r && r.ph !== 'end' ? ' disabled' : ''}>${T.bet ? pileHtml(T.bet) : '<span>Votre mise</span>'}</button>`, 'bj-mine']);
-    else
+    else {
+        // une main séparée change la place et la taille des cartes : celles déjà sur le tapis ne sont pas redonnées
+        if (T.hands !== hands.length) {
+            T.hands = hands.length;
+            T.still = new Set(hands.length > 1 ? hands.flatMap((h, i) => h.c.map((c, k) => `${i}_${k}`)) : []);
+        }
         // à trois mains, la place manque : la mise s'efface dès que la main a son résultat
         hands.forEach((h, i) => {
             const x = MINE[hands.length][i],
                 on = G.myTurn(r) && r.cur[1] === i,
                 k0 = SIZE[hands.length];
-            h.c.forEach((c, k) => out.push([`m${T.n}_${hands.length}_${i}_${k}`, cardHtml(c, `--k:${k0};--x:calc(${x}cqw + (${k * 0.36} - .5) * ${k0} * var(--cw) - var(--m${i}, 0px));--y:calc(var(--ym) - ${k * 0.05} * var(--cw))`), on ? 'c-on' : '']));
+            h.c.forEach((c, k) => out.push([`m${T.n}_${hands.length}_${i}_${k}`, cardHtml(c, `--k:${k0};--x:calc(${x}cqw + (${k * 0.36} - .5) * ${k0} * var(--cw) - var(--m${i}, 0px));--y:calc(var(--ym) - ${k * 0.05} * var(--cw))`), (on ? 'c-on' : '') + (T.still.has(`${i}_${k}`) ? ' c-still' : '')]));
             out.push([`mt${i}`, `<div style="left:${x}cqw">${tag(r, h)}${hands.length > 2 && verdict(r, h) ? '' : `<div class="bj-bet${h.dbl ? ' dbl' : ''}">${pileHtml(h.bet)}</div>`}</div>`, 'bj-mt']);
         });
+    }
     if (r && r.ins) out.push(['insb', `<span class="chip">Assurance ${exact(r.ins)}</span>`, 'bj-ins']);
     if (r && r.ph === 'end') {
         const net = r.back - r.stake;
@@ -144,6 +150,7 @@ function deal(bet) {
     }
     T.bet = 0;
     T.n++;
+    T.hands = 0;
     T.talk = null;
     const fresh = G.bjState().fresh;
     T.say = fresh ? DEALER.shuffle : DEALER.deal;
@@ -154,6 +161,7 @@ function deal(bet) {
 
 defineSheet('blackjack', {
     cls: 'sheet-rl sheet-ct sheet-bj',
+    keepImg: true,
     title: () => `${ico(['ui', 'casBlackjack'])}<span class="rl-title">Le blackjack</span>${purseHtml(purse() - (over() ? T.bet : 0))}`,
     open() {
         T.n++;

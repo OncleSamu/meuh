@@ -88,6 +88,8 @@ function launch() {
     });
     sfx('slPull');
     buzz(10);
+    // si on lisait la vitre du bas, on remonte voir les rouleaux
+    if (T.el) T.el.querySelector('.sheet-body').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     startLoop();
     return true;
 }
@@ -283,6 +285,7 @@ function sit(id) {
 }
 defineSheet('bandit', {
     cls: 'sheet-rl sheet-ct sheet-sl',
+    keepImg: true,
     title: o => `<span class="rl-title">${SLOTS[o.m] ? SLOTS[o.m].name : ''}</span>${T.id ? `<button class="icon-btn sl-help" data-act="open" data-sheet="slRules" data-m="${T.id}" aria-label="Les règles">?</button>${purseHtml(purse())}` : ''}`,
     open: o => SLOTS[o.m] && G.reelOpen(o.m) && sit(o.m),
     render(o, sh) {

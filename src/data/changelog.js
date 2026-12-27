@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.282.1",
+  "title": "Les tables au calme",
+  "date": "27 décembre 2026",
+  "items": [
+   "Au poker, les cartes déjà posées ne sont plus redonnées à chaque action.",
+   "Au blackjack, les cartes glissent sans à-coup, les portraits ne clignotent plus et séparer une main ne redonne plus toutes vos cartes.",
+   "Aux machines à sous, on peut descendre pour lire tous les gains en bas de la machine, même sur un petit téléphone."
+  ]
+ },
+ {
   "v": "1.282",
   "title": "Sous les draps",
   "date": "27 décembre 2026",
