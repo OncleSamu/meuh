@@ -2002,12 +2002,13 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'casino'],
         lvl: CASINO.lvl,
         go: 'village/village#story',
-        intro: `Deux chapitres à partir du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, sa roulette, puis ses tables de cartes.`,
+        intro: `Trois chapitres à partir du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, sa roulette, ses tables de cartes, puis ses machines à sous.`,
         facts: [
             { icon: ['ui', 'casPlaques'], v: '10 pièces', l: 'La valeur d’une plaque' },
             { icon: ['ui', 'casRoulette'], v: '37 cases', l: 'Une roulette européenne' },
             { icon: ['ui', 'casPoker'], v: '4 villageois', l: 'À la table de poker' },
-            { icon: ['ui', 'casVache'], v: '7 lots', l: 'Des décorations du champ' },
+            { icon: ['ui', 'casGalerie'], v: '3 machines', l: 'Dont une à jackpot' },
+            { icon: ['ui', 'casVache'], v: '9 lots', l: 'Des décorations du champ' },
         ],
         secs: [
             {
@@ -2045,14 +2046,23 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Les machines à sous',
+                b: [
+                    'Les Trois Cerises : trois rouleaux, une seule ligne au milieu, et un levier à tirer vers le bas.',
+                    'La Grande Récolte : cinq rouleaux et vingt lignes. La vache remplace les autres symboles. Trois soleils donnent dix tours gratuits à gains doublés.',
+                    'Le Grand Trèfle : cinq lignes, et un jackpot qui prend 2 % de chaque mise. Trois trèfles d’or alignés le décrochent.',
+                    'Touchez les rouleaux pour les arrêter plus vite : le résultat est déjà tiré. Quatre tours payés comptent pour une partie.',
+                ],
+            },
+            {
                 h: 'La carte de membre et les lots',
                 b: [
                     `La carte monte avec le nombre de parties, pas avec les sommes misées : ${GRADES.slice(1).map(g => `${g.name} à ${g.n} parties`).join(', ')}.`,
-                    'La vitrine échange vos plaques contre sept décorations. Les trois premières sont ouvertes à tous.',
+                    'La vitrine échange vos plaques contre neuf décorations. Les trois premières sont ouvertes à tous.',
                 ],
             },
         ],
-        tips: ['À la roulette, la maison garde un peu plus de deux plaques sur cent. Au blackjack bien joué, à peine une. Au poker, vous jouez contre les villageois. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
+        tips: ['À la roulette, la maison garde un peu plus de deux plaques sur cent. Au blackjack bien joué, à peine une. Aux machines, entre trois et six. Au poker, vous jouez contre les villageois. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
         see: ['village', 'decor'],
     },
     {

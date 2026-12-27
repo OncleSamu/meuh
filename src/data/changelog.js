@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.282",
+  "title": "Sous les draps",
+  "date": "27 décembre 2026",
+  "items": [
+   "Un nouveau chapitre au casino, au niveau 60 : la galerie des machines et la tourelle du jackpot.",
+   "Trois machines à sous : Les Trois Cerises et leur levier, La Grande Récolte et ses vingt lignes, Le Grand Trèfle et son jackpot.",
+   "Sur La Grande Récolte, trois soleils donnent dix tours gratuits à gains doublés, et la vache remplace les autres symboles.",
+   "Le jackpot du Grand Trèfle monte à chaque tour, et aussi pendant votre absence.",
+   "Chaque machine affiche ce qu’elle rend sur la durée.",
+   "Deux nouveaux lots dans la vitrine : la grosse tirelire et le vieux bandit manchot."
+  ]
+ },
+ {
   "v": "1.281",
   "title": "Les cartes sur table",
   "date": "27 décembre 2026",

@@ -228,6 +228,40 @@ export const SoundEngine = (() => {
                     noise(t + d, 0.03, { vol: 0.12, freq: 420, type: 'bandpass', q: 1.2 });
                 });
                 break;
+            // 1.282 : les machines à sous. Le levier, le cliquetis des bandes, le cran qui les arrête, et les gains.
+            case 'slPull':
+                noise(t, 0.12, { vol: 0.14, freq: 700, type: 'bandpass', q: 1.2 });
+                tone(150, t + 0.09, 0.09, { type: 'square', vol: 0.05, glide: 80 });
+                noise(t + 0.12, 0.05, { vol: 0.2, freq: 1500, type: 'bandpass', q: 1.6 });
+                break;
+            case 'slTick':
+                noise(t, 0.016, { vol: 0.045, freq: 2600, type: 'bandpass', q: 3 });
+                break;
+            case 'slStop':
+                tone(190, t, 0.07, { type: 'triangle', vol: 0.16, glide: 95 });
+                noise(t, 0.035, { vol: 0.17, freq: 1100, type: 'bandpass', q: 1.5 });
+                break;
+            case 'slHot':
+                for (let k = 0; k < 9; k++) tone(330 + k * 36, t + 0.05 + k * 0.12, 0.09, { type: 'triangle', vol: 0.055 });
+                break;
+            case 'slCoin':
+                tone(1500, t, 0.05, { type: 'triangle', vol: 0.05 });
+                tone(2250, t + 0.018, 0.05, { type: 'sine', vol: 0.04 });
+                break;
+            case 'slNone':
+                break;
+            case 'slWin':
+                [76, 79, 84].forEach((n, k) => tone(midi(n), t + k * 0.075, 0.16, { type: 'triangle', vol: 0.12 }));
+                break;
+            case 'slFree':
+                [67, 71, 74, 79, 83, 86].forEach((n, k) => tone(midi(n), t + k * 0.1, 0.3, { type: 'triangle', vol: 0.13 }));
+                [79, 83, 86, 91].forEach(n => tone(midi(n), t + 0.66, 0.7, { type: 'triangle', vol: 0.07 }));
+                break;
+            case 'slJack':
+                for (let k = 0; k < 14; k++) tone(k % 2 ? 1568 : 1318, t + k * 0.11, 0.12, { type: 'square', vol: 0.05 });
+                [60, 64, 67, 72, 76, 79, 84].forEach((n, k) => tone(midi(n), t + 0.1 + k * 0.13, 0.5, { type: 'triangle', vol: 0.13 }));
+                [72, 76, 79, 84].forEach(n => tone(midi(n), t + 1.15, 1.2, { type: 'triangle', vol: 0.08 }));
+                break;
             case 'rlRoll':
                 for (let d = 0, k = 0; d < 6.1; k++) {
                     const u = d / 6.1;

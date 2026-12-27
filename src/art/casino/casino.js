@@ -161,27 +161,26 @@ KINDS.cas_cercle = s => {
 };
 
 // ======================= la carte : l'allée des tilleuls, le parterre, le bassin =======================
-MAP_BG.casino = `<svg class="vmap-bg" viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true">
-    <rect width="160" height="110" fill="#cfeaf8"/>
-    <path d="M0 24 Q34 10 74 20 Q118 30 160 12 L160 44 L0 44Z" fill="#a9cf8a"/>
-    <path d="M0 34 Q50 24 100 32 Q136 38 160 28 L160 110 L0 110Z" fill="#a4d870"/>
-    <path d="M0 74 Q50 66 100 76 Q136 82 160 72 L160 110 L0 110Z" fill="#94cf63"/>
-    <path d="M62 110 Q70 84 72 66 L70 44 L90 44 L88 66 Q90 84 98 110Z" fill="#f0dcae"/>
-    <path d="M80 110 L80 46" stroke="#fff3d0" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8" fill="none"/>
-    <path d="M72 68 Q46 66 30 72 M88 68 Q114 66 130 74" stroke="#f0dcae" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <ellipse cx="80" cy="74" rx="15" ry="6.4" fill="#e8dcc0"/><ellipse cx="80" cy="73.4" rx="12" ry="4.6" fill="#7ab8e8"/><ellipse cx="78" cy="72.6" rx="7" ry="2" fill="#a8d6f4"/><path d="M80 73 Q77 65 74 69 M80 73 Q83 65 86 69 M80 73 L80 64" stroke="#e4f5fd" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-    <path d="M74 52 Q50 50 30 44 M86 52 Q110 50 130 44" stroke="#f0dcae" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <g fill="#4f9a3c"><ellipse cx="44" cy="92" rx="15" ry="5"/><ellipse cx="116" cy="94" rx="15" ry="5"/></g>
-    <g fill="#e8364b"><circle cx="35" cy="91" r="1.3"/><circle cx="41" cy="93.4" r="1.3"/><circle cx="48" cy="90.6" r="1.3"/><circle cx="54" cy="92.6" r="1.3"/><circle cx="107" cy="93" r="1.3"/><circle cx="113" cy="95.6" r="1.3"/><circle cx="120" cy="92.6" r="1.3"/><circle cx="126" cy="95" r="1.3"/></g>
-    <g fill="#fff3a3"><circle cx="38" cy="93.6" r="1"/><circle cx="45" cy="91.4" r="1"/><circle cx="51" cy="94" r="1"/><circle cx="110" cy="95.4" r="1"/><circle cx="117" cy="93.6" r="1"/><circle cx="123" cy="95.8" r="1"/></g>${[
-        [8, 46, 1],
-        [152, 48, 1],
-        [6, 74, 1.1],
-        [155, 82, 1.1],
-        [60, 98, 0.8],
-        [101, 98, 0.8],
-        [20, 104, 0.9],
-        [142, 105, 0.9],
+MAP_BG.casino = `<svg class="vmap-bg" viewBox="0 0 160 130" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="160" height="130" fill="#cfeaf8"/>
+    <path d="M0 26 Q34 12 74 22 Q118 32 160 14 L160 46 L0 46Z" fill="#a9cf8a"/>
+    <path d="M0 36 Q50 26 100 34 Q136 40 160 30 L160 130 L0 130Z" fill="#a4d870"/>
+    <path d="M0 88 Q50 80 100 90 Q136 96 160 86 L160 130 L0 130Z" fill="#94cf63"/>
+    <path d="M62 130 Q70 98 72 74 L70 44 L90 44 L88 74 Q90 98 98 130Z" fill="#f0dcae"/>
+    <path d="M80 130 L80 50" stroke="#fff3d0" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8" fill="none"/>
+    <path d="M74 48 Q50 48 30 41 M86 48 Q110 48 130 41" stroke="#f0dcae" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M72 80 Q46 80 30 84 M88 80 Q114 80 130 84" stroke="#f0dcae" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M76 120 Q54 126 34 123 M84 120 Q106 126 128 123" stroke="#f0dcae" stroke-width="6.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="80" cy="86" rx="15" ry="6.4" fill="#e8dcc0"/><ellipse cx="80" cy="85.4" rx="12" ry="4.6" fill="#7ab8e8"/><ellipse cx="78" cy="84.6" rx="7" ry="2" fill="#a8d6f4"/><path d="M80 85 Q77 77 74 81 M80 85 Q83 77 86 81 M80 85 L80 76" stroke="#e4f5fd" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <g fill="#4f9a3c"><ellipse cx="58" cy="106" rx="8" ry="3.4"/><ellipse cx="102" cy="106" rx="8" ry="3.4"/></g>
+    <g fill="#e8364b">${[53, 58, 63, 97, 102, 107].map((x, i) => `<circle cx="${x}" cy="${i % 3 === 1 ? 107.2 : 105.6}" r="1.3"/>`).join('')}</g>
+    <g fill="#fff3a3">${[55.6, 60.6, 99.6, 104.6].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 105 : 107.2}" r="1"/>`).join('')}</g>${[
+        [8, 54, 1],
+        [152, 56, 1],
+        [6, 92, 1],
+        [155, 96, 1],
+        [5, 124, 0.9],
+        [156, 125, 0.9],
     ]
         .map(([x, y, s]) => bosquet(x, y, s))
         .join('')}
@@ -313,8 +312,8 @@ const porte = (x, w, h, y, inner) => {
 };
 const colonne = (x, y0, y1) => R(x - 6, y0, 12, y1 - y0, 1.5, '#fff6e0', 2) + L(`M${x - 2} ${y0 + 6} L${x - 2} ${y1 - 6} M${x + 2.6} ${y0 + 6} L${x + 2.6} ${y1 - 6}`, 1, '#d6bf92') + R(x - 9, y0 - 5, 18, 7, 2, GOLD, 1.8) + R(x - 9, y1 - 4, 18, 7, 2, GOLD, 1.8);
 const palmier = (x, y) => P(`M${x - 8} ${y - 12} L${x + 8} ${y - 12} L${x + 6} ${y} L${x - 6} ${y}Z`, '#b0693c', 1.8) + [-70, -42, -14, 14, 42, 70].map(a => `<path d="M0 0 Q5 -16 0 -30 Q-6 -16 0 0Z" fill="${a % 28 ? '#4f9a44' : '#66b453'}" stroke="${O}" stroke-width="1.4" transform="translate(${x} ${y - 12}) rotate(${a})"/>`).join('');
-// 360 × 214 : le fond du hall ; ouvert : les salles rénovées
-export const casinoHallScene = ({ roulette = false, cartes = false, machines = false } = {}) =>
+// 360 × 214 : le fond du hall ; ouvert : les salles rénovées (machines : leur dessin, qui vient de machines.js)
+export const casinoHallScene = ({ roulette = false, cartes = false, machines = '' } = {}) =>
     `<svg class="cas-hall-bg" viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <rect width="360" height="214" fill="#7d2136"/>
     <g fill="#8e2c42">${rep(9, i => rep(5, j => `<path d="M${i * 44 + (j % 2) * 22} ${j * 30 + 8} q7 8 0 16 q-7 -8 0 -16Z"/>`))}</g>
@@ -342,7 +341,7 @@ export const casinoHallScene = ({ roulette = false, cartes = false, machines = f
                <ellipse cx="61" cy="156" rx="38" ry="9" fill="#2a120c" opacity=".5"/><path d="M26 140 Q61 162 96 140 L93 150 Q61 171 29 150Z" fill="#6e3318" stroke="${O}" stroke-width="1.8"/><ellipse cx="61" cy="139" rx="36" ry="12.5" fill="#2f8a50" stroke="${O}" stroke-width="2"/>${[[40, 136, -14], [50, 141, 4], [70, 135, 12]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(1 .62)">${R(-5, -7, 10, 14, 1.4, '#fffdf6', 1.4)}</g>`).join('')}${C(81, 139, 3.2, '#c8453a', 1.2)}${C(81, 136.6, 3.2, '#c8453a', 1.2)}`
             : rideau(20, 58, 82, 112),
     )}
-    ${porte(260, 78, 104, 166, machines ? '' : rideau(258, 58, 82, 112))}
+    ${porte(260, 78, 104, 166, machines || rideau(258, 58, 82, 112))}
     ${porte(
         131,
         98,
