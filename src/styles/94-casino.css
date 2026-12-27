@@ -1,0 +1,200 @@
+/* 1.280 : le casino du Trèfle d'or : le hall, la caisse, la carte de membre et les lots */
+.sheet-casino .sheet {
+    height: calc(100dvh - 34px - var(--safe-t));
+}
+.sheet-casino .sheet-foot:empty {
+    display: none;
+}
+.cas-hall {
+    position: relative;
+    border: 3px solid var(--ink);
+    border-radius: var(--r);
+    overflow: hidden;
+    aspect-ratio: 360 / 214;
+}
+.cas-hall-bg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.cas-door {
+    position: absolute;
+    top: 26%;
+    bottom: 6%;
+    width: 23%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.cas-door.left {
+    left: 5.5%;
+}
+.cas-door.right {
+    right: 5.5%;
+}
+.cas-door.mid {
+    left: 35%;
+    width: 30%;
+    top: 12%;
+}
+.cas-door > span {
+    padding: 2px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    background: var(--paper-l);
+    font-size: 0.72rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.cas-door.mid > span {
+    background: var(--gold);
+    font-size: 0.82rem;
+}
+.cas-door:not(.mid) > span {
+    opacity: 0.86;
+}
+.cas-host .avatar {
+    flex: none;
+    width: 58px;
+    height: 58px;
+}
+.sheet-casino .block > .card + .card {
+    margin-top: 8px;
+}
+.cas-card {
+    position: relative;
+    overflow: hidden;
+    padding: 12px 14px;
+    border: 3px solid var(--ink);
+    border-radius: var(--r);
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0 18%, transparent 18.5% 26%, rgba(255, 255, 255, 0.12) 26.5% 32%, transparent 32.5%), #8e2438;
+    color: #fff3d6;
+    box-shadow: 0 4px 0 rgba(58, 38, 24, 0.35);
+}
+.cas-card.g1 {
+    background-color: #2f6b4c;
+}
+.cas-card.g2 {
+    background-color: #5f6b78;
+}
+.cas-card.g3 {
+    background-color: #a3711f;
+}
+.cas-card.g4 {
+    background-color: #2b2431;
+}
+.cas-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.cas-card-name {
+    margin: 6px 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+}
+.cas-card small {
+    display: block;
+    font-size: 0.76rem;
+}
+.cas-card .bar {
+    margin-bottom: 6px;
+}
+.cas-purse .ico.big {
+    flex: none;
+    width: 54px;
+    height: 54px;
+}
+.cas-desk {
+    display: block;
+}
+.cas-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+.cas-steps .btn {
+    min-width: 0;
+    padding: 8px 4px;
+}
+.cas-steps .btn > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.cas-steps .btn b {
+    font-size: 0.8rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+.cas-lots-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.86rem;
+}
+.cas-lots-top .coins {
+    flex: none;
+}
+.cas-lots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+    gap: 10px;
+}
+.cas-lot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 8px;
+    border: 3px solid var(--ink);
+    border-radius: var(--r);
+    background: var(--paper);
+    text-align: center;
+}
+.cas-lot > b {
+    font-size: 0.92rem;
+    line-height: 1.15;
+}
+.cas-lot > small {
+    color: var(--ink-soft);
+}
+.cas-lot > .btn,
+.cas-lot > .chip {
+    margin-top: auto;
+}
+.cas-lot-art {
+    width: 92px;
+    height: 92px;
+}
+.cas-lot.locked .cas-lot-art {
+    filter: grayscale(0.9);
+    opacity: 0.55;
+}
+.cas-lot.has {
+    background: #eaf3cf;
+}
+.rl-odds {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+.rl-odds th {
+    text-align: left;
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+}
+.rl-odds td,
+.rl-odds th {
+    padding: 6px 4px;
+    border-bottom: 1.5px solid rgba(58, 38, 24, 0.16);
+}
+.rl-odds td:not(:first-child),
+.rl-odds th:not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+}

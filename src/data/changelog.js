@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.280",
+  "title": "Le Trèfle d’or",
+  "date": "27 décembre 2026",
+  "items": [
+   "Un nouveau chapitre au niveau 54 : au bout de l’allée des tilleuls, un vieux casino attend qu’on rallume ses lustres. Trois chantiers, et une nouvelle habitante, Célestine, avec son histoire.",
+   "La rotonde ouvre avec une vraie roulette européenne : 37 cases, toutes les mises de la table et les annonces du cylindre.",
+   "Trois habitués jouent à vos côtés, chacun à sa façon. Marcel mise toujours sur le 17.",
+   "La caisse échange vos pièces contre des plaques, et les reprend au même prix. L’achat et la revente ont une limite par jour.",
+   "Des plaques offertes chaque jour, une carte de membre en cinq grades, et cinq décorations à gagner dans la vitrine.",
+   "Le salon des cartes et les machines à sous ouvriront plus tard."
+  ]
+ },
+ {
   "v": "1.279",
   "title": "Les plats se reconnaissent",
   "date": "26 décembre 2026",

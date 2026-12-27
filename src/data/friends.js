@@ -34,6 +34,7 @@ export const LOVES = {
     mei: 'yuzuMochi',
     kenji: 'bambooStirFry',
     duval: 'goldLocket',
+    celestine: 'champagne',
 };
 export const GIFT_PTS = { love: 5, likeRaw: 1, likeCraft: 3, meh: 0, birthday: 3, loveHint: 2 };
 // les répliques d'un cadeau qui ne plaît pas (« bof »), et quand on approche du produit adoré
@@ -84,6 +85,7 @@ export const TALENTS = {
     mei: { m: ['wok', 'wagashi'] },
     kenji: { m: ['steamer'] },
     duval: { m: ['jewelry'] },
+    celestine: { m: ['weaving', 'candy'] },
 };
 
 // ---------------- les duos ----------------
@@ -231,6 +233,16 @@ export const STORIES_170 = {
             ['Ma jonque part bientôt vers le grand port : il me faut de la soie grège et des œufs de poule soie pour l’équipage.', { silkThread: 12, silkieEgg: 15 }],
             ['Pour le voyage, on emporte des bouchées vapeur et un bouillon clair au ginkgo.', { lotusSteamedBuns: 6, ginkgoBroth: 4 }],
             ['Et pour le cadeau au gouverneur du port : un kimono de soie et un obi de soie dorée !', { silkKimono: 2, goldenObi: 2 }],
+        ],
+    },
+    // 1.280
+    celestine: {
+        title: 'La dernière soirée',
+        end: 'La lettre disait : « Rouvre, et ne ferme plus. » C’est promis, grand-mère. Prenez cette plaque : c’est la première de la maison.',
+        steps: [
+            ['J’ai retrouvé le registre du dernier soir. Il manque une page, et l’encre a pâli. Du thé et des biscuits, et je me souviendrai mieux.', { tea: 12, cookies: 8 }],
+            ['Marcel était là ! Il jouait déjà le 17. Il dit que ma grand-mère a caché une lettre sous la grande table. Il me faut de la lumière et des outils.', { candle: 10, tools: 4 }],
+            ['La voilà ! On ne lit pas une telle lettre toute seule. Du cidre pour les amis, et des tartes comme elle les aimait.', { cider: 8, pie: 6 }],
         ],
     },
 };

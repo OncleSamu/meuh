@@ -66,6 +66,8 @@ import { setupTout, seeLieu } from './ui/views/tout.js';
 import { setupMarket } from './ui/views/market.js';
 import { setupMenu } from './ui/sheets/menu.js';
 import { setupMuseum } from './ui/sheets/museum.js';
+import { setupCasino } from './ui/sheets/casino.js';
+import { setupRoulette } from './ui/sheets/roulette.js';
 import { setupVault } from './ui/sheets/vault.js';
 import { setupHouse } from './ui/sheets/house.js';
 import { setupUpgrades } from './ui/sheets/upgrades.js';
@@ -113,6 +115,8 @@ function start() {
     setupMine();
     setupChampi();
     setupMuseum();
+    setupCasino();
+    setupRoulette();
     setupPond();
     setupOrchard();
     setupIsland();

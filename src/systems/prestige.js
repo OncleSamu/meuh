@@ -185,6 +185,7 @@ export function doPrestige(challenge, theme) {
         tcg: state.tcg,
         jour: state.jour,
         museum: state.museum,
+        casino: state.casino, // 1.280 : les salles restent rénovées, la bourse, la carte et les lots suivent
         // 1.277 : les trophées des fêtes et les carnets (bûcheron et mineur, verger, potager) restent acquis, avec leurs paliers déjà réclamés
         trophies: state.trophies || {},
         nat: state.nat ? { log: state.nat.log || {}, logClaimed: state.nat.logClaimed || {} } : null,

@@ -101,6 +101,7 @@ export function todoList() {
         if (ms) add('sheet:museum', ['ui', 'star'], `${ms} récompense${s(ms)} du Musée à prendre`, ms, { urgent: true });
         if (G.museumExpedReady()) add('sheet:museum', ['ui', 'pickaxe'], 'Expédition du Musée terminée !', 1, { urgent: true });
     }
+    if (G.casinoGiftReady()) add('sheet:casino', ['ui', 'casPlaques'], 'Vos plaques du jour vous attendent au casino', 1);
     // 1.69 : les ruchers des contrées
     for (const [land, where, name] of [
         ['island', 'isle', 'sur l’île'],

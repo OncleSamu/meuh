@@ -126,6 +126,7 @@ defineSheet('menu', {
                       )
                     : '',
                 tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
+                G.casinoOpen() ? tile('Le casino', 'casino', ['ui', 'casino'], 0, 'Le Trèfle d’or') : '',
                 tile('Livre de la ferme', 'book', ['ui', 'book'], book),
                 carnetsOpen() ? tile('Carnets', 'carnets', ['ui', 'cpCarnet'], carnetsReady()) : '',
                 G.defiOpen() ? tile('La Coupe', 'cup', ['ui', 'cupRank' + G.cupRank()], 0, G.cupRankName()) : '',

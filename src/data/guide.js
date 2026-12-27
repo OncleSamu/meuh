@@ -32,6 +32,7 @@ import { FAIR, REPUTATION, REP_BONUS, COMICE, ROBEBOOK, ASSOC_LVL } from './elev
 import { ANIMAL_TRAITS } from './genetics.js';
 import { MACHINES, RECIPES } from './machines.js';
 import { CHAPTERS } from './village.js';
+import { CASINO, GRADES } from './casino.js';
 import { HARAS_LVL } from './haras.js';
 import { FAMILY } from './family.js';
 import { CAMPING } from './camping.js';
@@ -1993,6 +1994,48 @@ export const GUIDE_PAGES = [
             { h: 'Au marché', t: 'Bois, pierre, minerais, lingots et pierres précieuses se vendent un par un ; « Tout vendre » garde ce qu’il faut.' },
         ],
         see: ['museum', 'barn', 'workshop', 'domaine'],
+    },
+    {
+        id: 'casino',
+        cat: 'village',
+        name: 'Le casino du Trèfle d’or',
+        icon: ['ui', 'casino'],
+        lvl: CASINO.lvl,
+        go: 'village/village#story',
+        intro: `Le chapitre du niveau ${CASINO.lvl} : un vieux casino à rénover avec Célestine, puis sa roulette, sa caisse et ses lots.`,
+        facts: [
+            { icon: ['ui', 'casPlaques'], v: '10 pièces', l: 'La valeur d’une plaque' },
+            { icon: ['ui', 'casRoulette'], v: '37 cases', l: 'Une roulette européenne' },
+            { icon: ['ui', 'casVache'], v: '5 lots', l: 'Des décorations du champ' },
+        ],
+        secs: [
+            {
+                h: 'La caisse',
+                b: [
+                    'Une plaque vaut 10 pièces, à l’achat comme à la revente. Achats et reventes ont chacun leur limite, remise à zéro chaque vrai jour à minuit. Elles grandissent avec votre niveau.',
+                    'Chaque jour, la maison vous offre des plaques : 100 au début, 500 avec la plus belle carte.',
+                ],
+            },
+            {
+                h: 'La roulette',
+                b: [
+                    'Choisissez une plaque et touchez le tapis. En glissant sur une ligne, vous misez sur deux numéros ; sur un angle, sur quatre ; au bord gauche, sur une rangée entière ou deux.',
+                    'Un numéro seul paie 35 fois la mise, deux numéros 17, trois 11, quatre 8, six 5, une douzaine ou une colonne 2, et les chances simples 1 fois.',
+                    'Au zéro, les chances simples récupèrent la moitié de leur mise.',
+                    'Le bouton « Annonces » montre le cylindre : les voisins du zéro, le tiers, les orphelins, ou un numéro et ses voisins.',
+                    'Le tirage est fait au lancer. Fermer la table pendant que la bille roule ne change ni le numéro, ni votre bourse.',
+                ],
+            },
+            {
+                h: 'La carte de membre et les lots',
+                b: [
+                    `La carte monte avec le nombre de parties, pas avec les sommes misées : ${GRADES.slice(1).map(g => `${g.name} à ${g.n} parties`).join(', ')}.`,
+                    'La vitrine échange vos plaques contre cinq décorations. Les deux premières sont ouvertes à tous.',
+                ],
+            },
+        ],
+        tips: ['Sur la durée, la maison garde un peu plus de deux plaques sur cent. Jouez pour le plaisir, avec des pièces dont la ferme n’a pas besoin.'],
+        see: ['village', 'decor'],
     },
     {
         id: 'museum',
