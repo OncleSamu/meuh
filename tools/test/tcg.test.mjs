@@ -69,6 +69,7 @@ test('1.155 : boosters, pity timer, recyclage, forge, paliers et isolation écon
     assert.equal(G.tcgRevealCard(0), true);
     assert.equal(G.tcgRevealAll(), true);
     assert.ok(T.lastPack.revealed.every(Boolean));
+    assert.equal(T.lastPack.recap, true, '« Tout révéler » mène droit aux cinq cartes');
     assert.equal(G.tcgClosePack(), true);
     assert.equal(T.deck.length, 5, 'le deck de départ se remplit automatiquement');
     assert.ok(G.tcgDeckCost(T.deck) <= TCG_DECK_BUDGET, 'le deck de départ respecte le budget de 16 étoiles');
@@ -442,3 +443,17 @@ test('1.162 : 3 decks, Duos secrets, Manche ×2, Tournoi de la Vallée, Troc du 
     assert.equal(G.tcgCardBack(), 'or24');
 });
 
+
+test('MeuhCG : la dernière carte du booster se montre avant le récapitulatif', () => {
+    const T = G.ensureTcg();
+    T.freePacks = 1;
+    assert.ok(G.tcgOpenPack('vallee'));
+    G.tcgTearPack();
+    for (let i = 0; i < 4; i++) assert.equal(G.tcgRevealCard(i), true);
+    assert.equal(G.tcgShowRecap(), false, 'pas de récapitulatif tant qu’il reste une carte');
+    assert.equal(G.tcgRevealCard(4), true);
+    assert.ok(!T.lastPack.recap, 'la cinquième carte reste à l’écran');
+    assert.equal(G.tcgShowRecap(), true);
+    assert.equal(T.lastPack.recap, true);
+    G.tcgClosePack();
+});
