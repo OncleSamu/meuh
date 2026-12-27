@@ -116,6 +116,8 @@ export * from './jourfx.js';
 export * from './jourplus.js';
 export * from './jourrun.js';
 export * from './puzzles.js';
+export * from './roulette.js';
+export * from './casino.js';
 export * from './enclos.js';
 export * from './ruches.js';
 export * from './tournee.js';

@@ -202,6 +202,42 @@ export const SoundEngine = (() => {
             case 'level':
                 [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, t + i * 0.085, 0.4, { type: 'triangle', vol: 0.13 }));
                 break;
+            // 1.280 : le casino. La bille roule sur le bois de plus en plus lentement, frappe un losange, saute de case en case.
+            case 'chip':
+                tone(2100, t, 0.05, { type: 'triangle', vol: 0.1, glide: 1500 });
+                noise(t, 0.03, { vol: 0.16, freq: 3800, type: 'bandpass', q: 2.4 });
+                break;
+            case 'chips':
+                [0, 0.05, 0.095, 0.15].forEach((d, i) => {
+                    tone(1900 + i * 130, t + d, 0.05, { type: 'triangle', vol: 0.08, glide: 1400 });
+                    noise(t + d, 0.03, { vol: 0.13, freq: 3600 + i * 200, type: 'bandpass', q: 2.4 });
+                });
+                break;
+            case 'rlRoll':
+                for (let d = 0, k = 0; d < 6.1; k++) {
+                    const u = d / 6.1;
+                    noise(t + d, 0.16, { vol: 0.055 * (1 - u * 0.55), freq: 1150 - 620 * u + (k % 2) * 60, type: 'bandpass', q: 1.5 });
+                    d += 0.075 + 0.05 * u;
+                }
+                break;
+            case 'rlTap':
+                tone(1650, t, 0.06, { type: 'square', vol: 0.035, glide: 900 });
+                noise(t, 0.04, { vol: 0.24, freq: 2600, type: 'bandpass', q: 2 });
+                break;
+            case 'rlHop':
+                tone(980, t, 0.05, { type: 'triangle', vol: 0.12, glide: 620 });
+                noise(t, 0.035, { vol: 0.2, freq: 1900, type: 'bandpass', q: 1.8 });
+                break;
+            case 'rlWin':
+                [659, 784, 988, 1319].forEach((f, i) => tone(f, t + i * 0.08, 0.32, { type: 'triangle', vol: 0.12 }));
+                break;
+            case 'rlBig':
+                [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + i * 0.08, 0.5, { type: 'triangle', vol: 0.12 }));
+                [0, 0.12, 0.2, 0.32, 0.4, 0.55].forEach(d => noise(t + 0.4 + d, 0.03, { vol: 0.14, freq: 3900, type: 'bandpass', q: 2.4 }));
+                break;
+            case 'rlLose':
+                tone(330, t, 0.22, { type: 'triangle', vol: 0.07, glide: 262 });
+                break;
             case 'tcgTear':
                 noise(t, 0.22, { vol: 0.26, freq: 2400, type: 'bandpass', q: 1.2 });
                 noise(t + 0.09, 0.14, { vol: 0.22, freq: 3600, type: 'highpass', q: 0.9 });

@@ -50,6 +50,7 @@ export const STEPS = {
     haras: { lvl: HARAS_LVL, icon: ['ui', 'hEcuries'], text: 'le Grand Haras', go: 'animals/haras' },
     confiserie: { lvl: CONF_LVL, icon: ['ui', 'confiserie'], text: 'l’Atelier Confiserie', go: 'machines/confiserie', at: ['creations', 'confiserie'] },
     perfume: { lvl: PERFUME_LVL, icon: ['ui', 'senteurs'], text: 'les Senteurs', go: 'machines/perfume', at: ['creations', 'perfume'] },
+    casino: { lvl: chapterLvl(27), icon: ['ui', 'casino'], text: 'le chapitre du casino', go: 'village/village#story' },
     alpine: { lvl: chapterLvl(9), icon: ['ui', 'mountain'], text: 'le chapitre de l’alpage', go: 'village/village#story' },
     chateau: { lvl: chapterLvl(19), icon: ['ui', 'star'], text: 'le chapitre du château', go: 'village/village#story' },
     camping: { lvl: CAMPING.lvl, icon: ['ui', 'tent'], text: 'le camping', go: 'village/camping' },

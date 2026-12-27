@@ -294,6 +294,13 @@ export const VILLAGERS = {
         ch: 12,
         likes: ['tea', 'cookies', 'honey', 'cider', 'pie', 'jam', 'champagne', 'pommeau'],
     },
+    celestine: {
+        id: 'celestine',
+        name: 'Célestine',
+        role: 'La croupière du Trèfle d’or',
+        ch: 27,
+        likes: ['tea', 'cookies', 'raspberry', 'honey', 'cherry', 'candle', 'cider', 'pear'],
+    },
 };
 
 export const HEART_POINTS = [2, 6, 12, 20, 30];
@@ -479,13 +486,20 @@ export const CHAPTERS = [
         map: 'asie',
         intro: 'L’eau chante de terrasse en terrasse, les cerisiers bourgeonnent : la vallée s’éveille. Kenji veut bâtir le pavillon de bambou pour les bêtes d’Asie, armer la jonque de la soie et ouvrir le marché aux lanternes.',
     },
+    {
+        n: 27,
+        name: 'Le Trèfle d’or',
+        lvl: 54,
+        map: 'casino',
+        intro: 'Au bout de l’allée des tilleuls, un casino dort sous ses draps depuis quarante ans. Célestine y lançait la bille à vingt ans, le soir où les lustres se sont éteints. Elle a gardé la clé, et elle vous attend devant la grille.',
+    },
 ];
 
 // 1.4 : les chapitres forment une seule histoire, jouée dans cet ordre (numéros 1 à 16 à l'écran)
 // 1.16 : récompenses des chantiers à l'échelle des 50 niveaux
 // expérience d'un chantier : au moins l'ancienne valeur, sinon une part de ce que coûte le niveau du chapitre
 export const STORY_REWARD = { xpFrac: 0.03, chapterCoins: lvl => 500 + lvl * lvl * 8, chapterRuban: 5 };
-export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
+export const CHAPTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 13, 14, 15, 16, 27, 9, 10, 11, 12, 19, 20, 21, 22, 23, 24, 25, 26];
 export const chapterNum = n => CHAPTER_ORDER.indexOf(n) + 1;
 export const chapterAfter = n => CHAPTER_ORDER[CHAPTER_ORDER.indexOf(n) - 1] || 0;
 
@@ -2062,6 +2076,49 @@ Object.assign(PROJECTS, {
         x: 64,
         y: 66,
         map: 'asie',
+    },
+});
+
+// ---------------- 1.280 : le casino, chapitre 27 « Le Trèfle d'or » ----------------
+Object.assign(PROJECTS, {
+    casinoFacade: {
+        id: 'casinoFacade',
+        ch: 27,
+        name: 'La façade du casino',
+        vid: 'celestine',
+        need: { stone: 180, beam: 50, plank: 60, paint: 30, ironIngot: 12 },
+        before: 'Ma grand-mère a ouvert le Trèfle d’or avec une seule table et beaucoup de culot. Rendons-lui ses coupoles et sa marquise : un casino, cela commence par une entrée.',
+        after: 'Les coupoles brillent, la marquise tient, et le trèfle est revenu au fronton. J’ai pleuré un peu, ne le dites à personne.',
+        reward: 'Le Trèfle d’or retrouve sa façade',
+        x: 50,
+        y: 30,
+        map: 'casino',
+    },
+    casinoHall: {
+        id: 'casinoHall',
+        ch: 27,
+        name: 'Le hall et la caisse',
+        vid: 'celestine',
+        need: { cloth: 60, candle: 40, copperIngot: 12, plank: 40, paint: 20 },
+        before: 'Il reste le tapis rouge à recoudre, les lustres à garnir et le comptoir de la caisse à remettre d’aplomb. Un casino sans caisse, c’est une salle d’attente.',
+        after: 'Les lustres sont rallumés ! La caisse échange vos pièces contre des plaques, et la vitrine des lots n’attend que vous.',
+        reward: 'Le hall ouvre : la caisse, la carte de membre et les lots',
+        x: 21,
+        y: 62,
+        map: 'casino',
+    },
+    casinoRoulette: {
+        id: 'casinoRoulette',
+        ch: 27,
+        name: 'La rotonde',
+        vid: 'celestine',
+        need: { hardwood: 40, solidOak: 10, cloth: 30, copperIngot: 10, goldIngot: 2 },
+        before: 'Sous cette coupole, il y a la roue de ma grand-mère. Elle s’est arrêtée sur le zéro, le dernier soir. Du chêne, du laiton, un drap neuf, et je relance la bille.',
+        after: 'Écoutez-la rouler… Quarante ans de silence, et elle tourne aussi rond qu’avant. Ma table est ouverte : faites vos jeux !',
+        reward: 'La table de roulette de Célestine',
+        x: 79,
+        y: 62,
+        map: 'casino',
     },
 });
 

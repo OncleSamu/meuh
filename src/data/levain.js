@@ -35,7 +35,7 @@ export const LEVAIN_EXTRAS = {
 export const LEVAIN_KINDS = {
     doux: { name: 'Doux', text: 'Une mie tendre, une croûte blonde.', fans: ['odette', 'paul', 'lucie', 'victor', 'ines', 'lea', 'agnes', 'kenji', 'morgane', 'duval'] },
     corse: { name: 'Corsé', text: 'Une croûte sombre, un goût qui reste.', fans: ['gaston', 'marcel', 'gaspard', 'jules', 'bruno', 'yann', 'anselme', 'hugues', 'tuomas', 'ingrid'] },
-    parfume: { name: 'Parfumé', text: 'Un pain qui sent le miel et le fruit.', fans: ['rose', 'odile', 'margaux', 'octave', 'maeva', 'tiago', 'agathe', 'idris', 'yasmine', 'mei'] },
+    parfume: { name: 'Parfumé', text: 'Un pain qui sent le miel et le fruit.', fans: ['rose', 'odile', 'margaux', 'octave', 'maeva', 'tiago', 'agathe', 'idris', 'yasmine', 'mei', 'celestine'] },
     equilibre: { name: 'Équilibré', text: 'Aucun goût ne couvre les autres.', fans: [] },
 };
 

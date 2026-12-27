@@ -158,6 +158,8 @@ import './retouches/plats-assiettes.js';
 import './retouches/plats-douceurs.js';
 import './blanche.js';
 import './levain.js';
+import './casino/plaques.js';
+import './casino/casino.js';
 import { NATIVE, YOUNG } from './animaux/outils.js';
 
 const sprCache = new Map();

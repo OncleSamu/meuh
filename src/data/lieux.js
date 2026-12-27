@@ -34,6 +34,7 @@ import { FAMILY } from './family.js';
 import { ARMAND, CARGO, CONTEST_LVL, CONTRACT_LVL, NMARKET, VAULT } from './commerce.js';
 import { NEIGHBOR_LVL, CHAPTERS, PROJECTS } from './village.js';
 import { MUSEUM_LVL } from './museum.js';
+import { CASINO } from './casino.js';
 import { MINE_DEEP } from './mine.js';
 import { DEFI } from './defis.js';
 import { JOUR } from './jour.js';
@@ -179,6 +180,7 @@ export const LIEUX = {
                 L('meuhcg', 'MeuhCG', ['ui', 'meuhcg'], 1, 'sheet:tcg', 'Des cartes à collectionner et des duels.'),
                 L('concours', 'Concours', ['ui', 'podium'], CONTEST_LVL, 'village/village#contest', 'Marquer des points et monter de ligue.'),
                 ...Object.entries(PUZZLES).map(([k, d]) => L('pz_' + k, d.name, d.icon, d.lvl, `sheet:${k}`, 'Trois grilles par jour, de la petite à la grande.')),
+                L('casino', 'Le casino', ['ui', 'casino'], CASINO.lvl, 'sheet:casino', 'La roulette de Célestine, la caisse et la vitrine des lots.', { need: CASINO.hall }),
                 L('musee', 'Le Musée', ['ui', 'museum'], MUSEUM_LVL, 'sheet:museum', 'Trente-deux pièces à exposer.'),
                 L('jour', 'Ferme d’un jour', ['ui', 'jour'], JOUR.lvl, 'sheet:jour', 'Une petite partie à part, avec ses règles.'),
                 L('defi', 'Grands défis', ['ui', 'cupGold'], DEFI.lvl, 'village/orders#event', 'Deux semaines pour une médaille.'),

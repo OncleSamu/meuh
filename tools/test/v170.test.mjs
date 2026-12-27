@@ -18,15 +18,15 @@ function village() {
 }
 const toHearts = (vid, h) => G.addFriendship(vid, HEART_POINTS[h - 1] - state.villagers[vid].pts);
 
-test('1.70 : 28 histoires, des anniversaires tous différents, un produit adoré et un talent pour chacun', () => {
+test('1.70 : 31 histoires, des anniversaires tous différents, un produit adoré et un talent pour chacun', () => {
     village();
     const ids = Object.keys(VILLAGERS);
-    assert.equal(ids.length, 30); // 1.171 : Mei et Kenji
+    assert.equal(ids.length, 31); // 1.171 : Mei et Kenji ; 1.280 : Célestine
     for (const v of ids) {
         assert.ok(STORIES[v] && STORIES[v].steps.length === 3 && STORIES[v].end, v);
         assert.ok(LOVES[v] && G.TALENTS[v], v);
     }
-    assert.equal(new Set(ids.map(G.birthdayOf)).size, 30);
+    assert.equal(new Set(ids.map(G.birthdayOf)).size, 31);
     assert.equal(Object.keys(DUO_STORIES).length, 5);
 });
 

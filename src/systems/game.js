@@ -206,6 +206,12 @@ export function normalizeState() {
         migrateLevels80();
         state.lv1109 = true;
     }
+    // 1.280 : le chapitre du casino arrive au milieu de l'histoire ; un chapitre déjà commencé plus loin reste ouvert
+    if (!state.ch1280) {
+        state.story.keep = state.story.keep || {};
+        for (const c of CHAPTERS) if (state.story.seen[c.n] && !chapterDone(c.n)) state.story.keep[c.n] = true;
+        state.ch1280 = true;
+    }
     // 1.174 → 1.184 : préserve en lvKeep ce qu'une sauvegarde pré-1.174 avait déjà débloqué
     if (!state.lv1174) {
         migrateLevels100();

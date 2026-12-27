@@ -244,6 +244,7 @@ export const FAVORITE = {
     hugues: 'barleyLatte',
     agnes: 'milkTea',
     duval: 'viennois',
+    celestine: 'blackTea',
     octave: 'blackTea',
     // 1.75.2 : les villageois de l'oasis et du Grand Nord
     idris: 'desertTea',

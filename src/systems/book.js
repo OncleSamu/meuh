@@ -541,7 +541,8 @@ export function statsData() {
             (inc.fromagerie || 0) +
             (inc.patisserie || 0) +
             (inc.domwine || 0) +
-            (inc.mamie || 0);
+            (inc.mamie || 0) +
+            (inc.casino || 0);
     const sources = [
         ['Étal', inc.stall || 0],
         ['Grossiste', inc.market],
@@ -563,6 +564,7 @@ export function statsData() {
         ['Pâtisserie', inc.patisserie || 0],
         ['Grand Domaine', inc.domwine || 0],
         ['Mamie Odette', inc.mamie || 0],
+        ['Caisse du casino', inc.casino || 0],
         ['Autres', Math.max(0, (S.earned || 0) - known)],
     ].filter(([, v]) => v > 0);
     // 1.74.2 : toute la ferme, rangée par coin (seuls les chiffres non nuls)

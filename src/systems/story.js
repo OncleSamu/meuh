@@ -223,6 +223,7 @@ const MAP_TEASE = {
     station: 'au bout du chemin des vergers, une station de recherche',
     oasis: 'par-delà la mer, une oasis qui a soif',
     nord: 'tout là-haut, un village qui n’a plus de bois',
+    casino: 'au bout de l’allée des tilleuls, un casino endormi',
     asie: 'au bout du fleuve, une vallée de rizières en terrasses',
 };
 
@@ -230,7 +231,7 @@ const MAP_TEASE = {
 export function storyNextText(p) {
     const c = currentChapter();
     if (!c)
-        return 'Village, hameau, port, abbaye, île, station, alpage et domaine : toute l’histoire est écrite. Merci pour tout ! Prochain grand but : la Ferme légendaire (Livre de la ferme).';
+        return 'Village, hameau, port, abbaye, île, station, casino, alpage et domaine : toute l’histoire est écrite. Merci pour tout ! Prochain grand but : la Ferme légendaire (Livre de la ferme).';
     const at = state.level < c.lvl ? ` au niveau ${c.lvl}` : '';
     if (chapterDone(p.ch) && c.map && c.map !== mapOf(p)) return `Ce n’est pas fini : ${MAP_TEASE[c.map]} vous attend${at}.`;
     if (chapterDone(p.ch)) return `Chapitre ${chapterNum(p.ch)} terminé ! Prochain chapitre : « ${c.name} »${at}.`;
