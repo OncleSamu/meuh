@@ -373,10 +373,11 @@ export { BOAT_PORTS, BOAT_PORT_IDS };
 export const transOpen = () => projectDone('sheepfold');
 export const transMax = () => (projectDone('cablecar') ? 8 : 4);
 export const transTime = () => TRANS_TIME / (projectDone('cablecar') ? 2 : 1);
-export const isAway = a => !!(a && a.away);
+// aux estives, ou en gage au casino (1.283)
+export const isAway = a => !!(a && (a.away || a.pawn));
 export const alpineMult = a => (a && a.alpine ? ALPINE_SPEED : 1);
 // les bêtes qui peuvent monter : [animal, index]
-export const transCandidates = () => state.animals.map((a, i) => [a, i]).filter(([a]) => TRANS_KINDS.includes(a.type) && isAdult(a));
+export const transCandidates = () => state.animals.map((a, i) => [a, i]).filter(([a]) => TRANS_KINDS.includes(a.type) && isAdult(a) && !a.pawn);
 
 export function startTrans(picks, at) {
     const pick = (picks || []).filter(i => state.animals[i] && isAdult(state.animals[i]) && !isAway(state.animals[i])).slice(0, transMax());

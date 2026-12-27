@@ -36,6 +36,7 @@ import { handTick, handOffline } from './home.js';
 import { incidentTick } from './incidents.js';
 import { merchantTick } from './merchant.js';
 import { rareTick, ensureContract, rareActive } from './surprises.js';
+import { gageTick } from './gages.js';
 import { boatTick, transTick, ensureFarmSeason, netReady } from './port.js';
 import { ensureHoliday } from './holidays.js';
 import { contestTick } from './contest.js';
@@ -392,6 +393,7 @@ function tickDeliveries() {
     if (rareTick()) changed = true;
     if (boatTick()) changed = true;
     if (transTick()) changed = true;
+    if (gageTick()) changed = true;
     if (ensureFarmSeason()) changed = true;
     if (state.level >= CONTRACT_LVL && ensureContract()) changed = true;
     if (ensureHoliday()) changed = true;
@@ -489,6 +491,7 @@ export function offlineProgress() {
     honeyTick(elapsed);
     growTick(elapsed, true);
     const transBack = transTick();
+    gageTick();
     const caveSum = caveTick();
     const prevSale = caveOpen() ? state.cave.lastSale : null;
     auctionTick();

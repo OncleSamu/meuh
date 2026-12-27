@@ -2046,6 +2046,15 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'Les gages',
+                b: [
+                    'Au poker, un plat de votre grange peut compléter votre cave, trois fois par jour. Célestine l’estime à son prix de vente. Vous le reprenez au même prix entre deux mains ou en partant. Tapis vide, il part avec le gagnant.',
+                    'Un villageois qui perd un gros pot laisse son plat au gagnant. Vous pouvez en gagner trois par jour.',
+                    'À la caisse, quand votre bourse est presque vide, une vache peut se porter garante d’une avance, une fois par jour. L’avance se joue, mais ne se revend pas et n’achète pas de lot.',
+                    'Si vous la perdez, la vache passe la nuit au casino. Elle rentre après minuit, ou dès que vous apportez un plat. Aucune bête ne se perd.',
+                ],
+            },
+            {
                 h: 'Les machines à sous',
                 b: [
                     'Les Trois Cerises : trois rouleaux, une seule ligne au milieu, et un levier à tirer vers le bas.',

@@ -159,6 +159,7 @@ import './retouches/plats-douceurs.js';
 import './blanche.js';
 import './levain.js';
 import './casino/plaques.js';
+import './casino/gages.js';
 import './casino/cartes.js';
 import './casino/casino.js';
 import './casino/machines.js';

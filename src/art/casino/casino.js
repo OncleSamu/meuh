@@ -313,7 +313,7 @@ const porte = (x, w, h, y, inner) => {
 const colonne = (x, y0, y1) => R(x - 6, y0, 12, y1 - y0, 1.5, '#fff6e0', 2) + L(`M${x - 2} ${y0 + 6} L${x - 2} ${y1 - 6} M${x + 2.6} ${y0 + 6} L${x + 2.6} ${y1 - 6}`, 1, '#d6bf92') + R(x - 9, y0 - 5, 18, 7, 2, GOLD, 1.8) + R(x - 9, y1 - 4, 18, 7, 2, GOLD, 1.8);
 const palmier = (x, y) => P(`M${x - 8} ${y - 12} L${x + 8} ${y - 12} L${x + 6} ${y} L${x - 6} ${y}Z`, '#b0693c', 1.8) + [-70, -42, -14, 14, 42, 70].map(a => `<path d="M0 0 Q5 -16 0 -30 Q-6 -16 0 0Z" fill="${a % 28 ? '#4f9a44' : '#66b453'}" stroke="${O}" stroke-width="1.4" transform="translate(${x} ${y - 12}) rotate(${a})"/>`).join('');
 // 360 × 214 : le fond du hall ; ouvert : les salles rénovées (machines : leur dessin, qui vient de machines.js)
-export const casinoHallScene = ({ roulette = false, cartes = false, machines = '' } = {}) =>
+export const casinoHallScene = ({ roulette = false, cartes = false, machines = '', gala = '' } = {}) =>
     `<svg class="cas-hall-bg" viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <rect width="360" height="214" fill="#7d2136"/>
     <g fill="#8e2c42">${rep(9, i => rep(5, j => `<path d="M${i * 44 + (j % 2) * 22} ${j * 30 + 8} q7 8 0 16 q-7 -8 0 -16Z"/>`))}</g>
@@ -354,6 +354,6 @@ export const casinoHallScene = ({ roulette = false, cartes = false, machines = '
     )}
     ${colonne(114, 26, 166)}${colonne(246, 26, 166)}
     ${palmier(10, 178)}${palmier(350, 178)}
-    ${lustre(180, 12, 0.8)}${lustre(61, 8, 0.52)}${lustre(299, 8, 0.52)}
+    ${lustre(180, 12, 0.8)}${lustre(61, 8, 0.52)}${lustre(299, 8, 0.52)}${gala}
     </svg>`;
 export { CREAM, GOLD, WINE, FE };

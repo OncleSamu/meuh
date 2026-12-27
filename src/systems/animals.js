@@ -436,7 +436,9 @@ export function animalSalePrice(a) {
 const horseRec = a => (a && a.type === 'horse' && state.haras && state.haras.h && state.haras.h[a.uid]) || null;
 export const animalSellBlock = a => {
     if (!a) return 'introuvable';
+    if (a.pawn) return 'Elle passe la journée au casino';
     if (isAway(a)) return 'Elle est en transhumance';
+    if (state.casino && state.casino.gage && state.casino.gage.uid === a.uid) return 'Elle est en gage au casino';
     if (a.trip) return 'Il est parti en caravane';
     if (state.genetics && state.genetics.breeds && state.genetics.breeds.some(b => b.a === a.uid || b.b === a.uid))
         return 'Elle fait un petit à l’étable de sélection';
