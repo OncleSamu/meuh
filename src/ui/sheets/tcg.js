@@ -229,12 +229,13 @@ function renderPackOpening(T) {
               ? `${ICO_PACK()} Ouvrir un autre (${T.freePacks} gratuit${T.freePacks > 1 ? 's' : ''})`
               : `Ouvrir un autre (${s.cost} ${ICO_TOK()})`;
 
-    // Mode Pile 1-par-1 plein écran (Pokémon TCG Pocket style) tant que toutes ne sont pas révélées
-    if (!allOpen) {
-        const nextEntry = p.cards[nextIdx];
-        const nextCard = TCG_CARD_BY_ID[nextEntry.id];
+    // Mode Pile 1-par-1 : la dernière carte a aussi son moment, le récapitulatif ne vient qu’à l’appui suivant
+    if (!allOpen || !p.recap) {
+        const nextEntry = allOpen ? null : p.cards[nextIdx];
+        const nextCard = nextEntry && TCG_CARD_BY_ID[nextEntry.id];
         const nextRar = nextCard ? nextCard.rarity : 'C';
-        const nextVar = nextEntry.variant || 'std';
+        const nextVar = (nextEntry && nextEntry.variant) || 'std';
+        const nextAct = allOpen ? 'tcgRecap' : 'tcgReveal';
         const dotsHtml = p.cards
             .map((e, i) => {
                 const c = TCG_CARD_BY_ID[e.id];
@@ -262,11 +263,11 @@ function renderPackOpening(T) {
             centerHtml = `<div class="tc2-stack-focus">
                 ${hitBanner}
                 <div class="tc2-stack-card-wrap">
-                    ${renderCardHtml(curCard, { big: true, variant: curVar, isNew: curEntry.isNew, isNewVar: curEntry.isNewVar, hideQty: true, noDeckBadge: true, act: 'tcgReveal', data: `data-i="${nextIdx}"`, cls: popCls })}
+                    ${renderCardHtml(curCard, { big: true, variant: curVar, isNew: curEntry.isNew, isNewVar: curEntry.isNewVar, hideQty: true, noDeckBadge: true, act: nextAct, data: `data-i="${nextIdx}"`, cls: popCls })}
                 </div>
-                <button type="button" class="tc2-next-edge edge-${nextRar}${nextVar !== 'std' ? ` evar-${nextVar}` : ''}" data-act="tcgReveal" data-i="${nextIdx}">
+                <button type="button" class="tc2-next-edge edge-${nextRar}${nextVar !== 'std' ? ` evar-${nextVar}` : ''}" data-act="${nextAct}" data-i="${nextIdx}">
                     <span class="tc2-edge-bar"></span>
-                    <span><b>Carte suivante (${nextIdx + 1}/5)</b><small>${nextRar === 'S' ? 'Elle brille de toutes les couleurs…' : nextRar === 'L' ? 'Un reflet doré sur la tranche' : nextRar === 'F' ? 'Une tranche qui brille' : nextRar === 'R' ? 'Un reflet bleu' : 'Touchez pour tirer la carte suivante'}</small></span>
+                    <span><b>${allOpen ? 'Voir vos 5 cartes' : `Carte suivante (${nextIdx + 1}/5)`}</b><small>${allOpen ? 'C’était la dernière du booster' : nextRar === 'S' ? 'Elle brille de toutes les couleurs…' : nextRar === 'L' ? 'Un reflet doré sur la tranche' : nextRar === 'F' ? 'Une tranche qui brille' : nextRar === 'R' ? 'Un reflet bleu' : 'Touchez pour tirer la carte suivante'}</small></span>
                 </button>
             </div>`;
         } else {
@@ -286,7 +287,7 @@ function renderPackOpening(T) {
             ${p.godPack ? `<div class="tcg-god-banner">${ti(['ui', 'sparkle'])} <b>Booster royal !</b> <span>5 cartes Holo, Légendaires ou Secrètes</span></div>` : ''}
             <div class="tc2-stack-dots">${dotsHtml}</div>
             ${centerHtml}
-            <div class="tcg-stage-actions">
+            <div class="tcg-stage-actions"${allOpen ? ' style="visibility:hidden"' : ''}>
                 <button type="button" class="btn gold sm" data-act="tcgRevealAll">${ti(['ui', 'sparkle'])} Tout révéler</button>
             </div>
         </div>`;
@@ -1208,6 +1209,7 @@ export function setupTcg() {
         tcgTear: () => G.tcgTearPack(),
         tcgReveal: (el, d) => G.tcgRevealCard(+d.i),
         tcgRevealAll: () => G.tcgRevealAll(),
+        tcgRecap: () => G.tcgShowRecap(),
         tcgClosePack: () => G.tcgClosePack(),
         tcgWonderStart: (el, d) => G.tcgWonderStart(+d.i),
         tcgWonderPick: (el, d) => G.tcgWonderPick(+d.i),

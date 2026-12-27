@@ -1,6 +1,14 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.286.1",
+  "title": "La cinquième carte",
+  "date": "27 décembre 2026",
+  "items": [
+   "Dans un booster MeuhCG, la dernière carte s’affiche en grand comme les autres. Vos cinq cartes côte à côte viennent à l’appui suivant."
+  ]
+ },
+ {
   "v": "1.286",
   "title": "Les dés sont jetés",
   "date": "27 décembre 2026",

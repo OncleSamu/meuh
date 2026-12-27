@@ -90,7 +90,7 @@ export function ensureTcg() {
             trades: null,
             wonder: null,
             wonderPick: null,
-            lastPack: null, // { seriesId, cards: [{ id, isNew, variant, isNewVar }], torn, revealed: [bool...], godPack }
+            lastPack: null, // { seriesId, cards: [{ id, isNew, variant, isNewVar }], torn, revealed: [bool...], recap, godPack }
             duel: null,
             mastery: {}, // 1.193 : { cardId: victoires }
             clashDeck: null, // 1.220 : les 8 cartes du Clash choisies par le joueur
@@ -453,11 +453,21 @@ export function tcgRevealAll() {
     if (!p) return false;
     p.torn = true;
     p.revealed = p.cards.map(() => true);
+    p.recap = true;
     const big = p.cards.some(x => {
         const r = TCG_CARD_BY_ID[x.id]?.rarity;
         return r === 'L' || r === 'S' || x.variant === 'gold' || x.variant === 'fullart';
     });
     sfx(p.godPack || big ? 'tcgRare' : 'tcgTear');
+    return true;
+}
+
+// Après la dernière carte retournée : les cinq cartes côte à côte
+export function tcgShowRecap() {
+    const T = ensureTcg();
+    const p = T.lastPack;
+    if (!p || p.recap || !p.revealed.every(Boolean)) return false;
+    p.recap = true;
     return true;
 }
 
