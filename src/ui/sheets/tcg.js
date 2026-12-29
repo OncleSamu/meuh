@@ -21,6 +21,7 @@ import {
     TCG_VARIANTS,
 } from '../../data/tcg.js';
 import { TCG_CLASH_DECK_SIZE, TCG_MASTERY_TIERS, tcgCardClashStats, tcgSeriesChaseCards } from '../../data/tcg-clash.js';
+import { arenaHall } from '../../art/tcg-arene.js';
 import { tcgCardBackdrop } from '../../art/tcg-bg.js';
 import { TCG_POUCH, tcgBackArt, tcgGem, tcgPouchScene, tcgPouchSvg } from '../../art/tcg-pack.js';
 import { actions, esc, QUIET } from '../dom.js';
@@ -29,11 +30,12 @@ import { art, artImg, ico } from '../icons.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
 import { segmented } from '../kit.js';
-import { defineSheet } from '../sheets.js';
+import { defineSheet, render as renderSheets } from '../sheets.js';
 import { foldCard } from '../fold.js';
 import { page, searchBox } from '../pager.js';
 import { confirmTap } from '../confirm.js';
-import { clashHandCard, renderArenaView, renderClashArena } from './tcg-clash.js';
+import { clashHandCard, renderArenaView } from './tcg-clash.js';
+import { arenaEnter, arenaPlaying, arenaReveal, arenaSkip, arenaStop, renderClashArena, setupArenaDrag } from './tcg-arene.js';
 
 let binderSeries = 'all';
 let binderFam = 'all';
@@ -579,6 +581,7 @@ function renderDuelArena(T) {
                 : `<button type="button" class="btn green sm" data-act="tcgStartDuel" data-id="${esc(D.oppId)}">${ti(['ui', 'loop'])} Revanche</button><button type="button" class="btn sm" data-act="tcgEndDuel">Autres adversaires</button>`;
 
         return `<div class="tcg-arena">
+        <div class="ar-hall">${arenaHall()}</div>
             ${tourneyBanner}
             <div class="tcg-opp-bar">
                 <span class="tcg-opp-av">${art('villager', D.oppArt)}</span>
@@ -613,6 +616,7 @@ function renderDuelArena(T) {
         : '';
 
     return `<div class="tcg-arena">
+        <div class="ar-hall">${arenaHall()}</div>
         ${tourneyBanner}
         <div class="tcg-opp-bar">
             <span class="tcg-opp-av">${art('villager', D.oppArt)}</span>
@@ -1146,6 +1150,7 @@ defineSheet('tcg', {
         deckCostFilter = 0;
         deckEnergy = 0;
     },
+    close: () => arenaStop(),
     render() {
         const T = G.ensureTcg();
         // pendant une partie, rien que la partie
@@ -1230,6 +1235,7 @@ const toTop = () =>
 const firstPage = () => ['tcgBinder', 'tcgDeck5', 'tcgDeck8'].forEach(k => ui.sel.pg && delete ui.sel.pg[k]);
 
 export function setupTcg() {
+    setupArenaDrag();
     actions({
         tcgNoop: () => {},
         tcgClaimDaily: () => G.tcgClaimDaily(),
@@ -1334,7 +1340,7 @@ export function setupTcg() {
         // 1.193 : Clash 3-Terrains & Arène Draft
         tcgStartClash: (el, d) => {
             clashIdle();
-            G.tcgStartClash(d.id);
+            if (G.tcgStartClash(d.id)) arenaEnter();
             toTop();
         },
         tcgClashSelect: (el, d) => {
@@ -1352,6 +1358,11 @@ export function setupTcg() {
             if (clashSelHand == null) return;
             if (G.tcgClashStage(clashSelHand, +d.l)) clashIdle();
         },
+        // la carte glissée jusqu'au terrain
+        tcgClashPut: (el, d) => {
+            clashIdle();
+            G.tcgClashStage(d.i, d.l);
+        },
         tcgClashUnstage: (el, d) => {
             clashIdle();
             G.tcgClashUnstage(+d.i);
@@ -1367,8 +1378,11 @@ export function setupTcg() {
             G.tcgClashRetreat();
         },
         tcgClashEndTurn: () => {
+            const C = G.ensureTcg().clash;
             clashIdle();
-            G.tcgClashEndTurn();
+            // pendant les révélations, le même bouton (et tout l'écran) les passe
+            if (arenaPlaying()) return arenaSkip(C);
+            if (G.tcgClashEndTurn({ hold: true })) arenaReveal(C, renderSheets);
         },
         tcgEndClash: () => {
             clashIdle();
@@ -1382,7 +1396,7 @@ export function setupTcg() {
         tcgArenaPick: (el, d) => G.tcgArenaPick(+d.i),
         tcgArenaNext: () => {
             clashIdle();
-            G.tcgArenaNextMatch();
+            if (G.tcgArenaNextMatch()) arenaEnter();
             toTop();
         },
         tcgArenaClaim: () => G.tcgArenaClaim(),

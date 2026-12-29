@@ -557,15 +557,21 @@ function resolvePlayedCard(C, T, side, play, sidePlayedCount, log) {
     return combos;
 }
 
-export function tcgClashResolve(C, T, pPlays, oPlays, log) {
+// onCard(camp, coup, début du journal) : après chaque carte, pour que l'arène les révèle une à une
+export function tcgClashResolve(C, T, pPlays, oPlays, log, onCard = null) {
     let combos = 0;
+    const put = (side, play, count) => {
+        const from = log.length;
+        combos += resolvePlayedCard(C, T, side, play, count, log);
+        if (onCard) onCard(side, play, from);
+    };
     // Résoudre terrain par terrain (0 -> 1 -> 2)
     for (let li = 0; li < 3; li++) {
         for (const p of pPlays.filter(x => x.locIdx === li)) {
-            combos += resolvePlayedCard(C, T, 'p', p, pPlays.length, log);
+            put('p', p, pPlays.length);
         }
         for (const o of oPlays.filter(x => x.locIdx === li)) {
-            combos += resolvePlayedCard(C, T, 'o', o, oPlays.length, log);
+            put('o', o, oPlays.length);
         }
         // Effet fin de tour : Terre Fertile (+2 à toutes les cartes présentes)
         const loc = C.locs[li];
@@ -590,7 +596,30 @@ export function tcgClashPreview(C, extra = null) {
     return tcgClashEvalBoard(sim);
 }
 
-export function tcgClashEndTurn() {
+// Les sons et messages de fin de tour. L'arène les garde pour la fin des révélations : ils diraient le résultat trop tôt.
+let cues = [];
+const cue = fn => cues.push(fn);
+export function tcgClashCue() {
+    const list = cues;
+    cues = [];
+    list.forEach(fn => fn());
+}
+
+export function tcgClashEndTurn({ hold = false } = {}) {
+    tcgClashCue();
+    const ok = playTurn();
+    if (!hold) tcgClashCue();
+    return ok;
+}
+
+// Ce que l'arène montre après une carte : les totaux, la force de chaque carte et les pouvoirs qui viennent de jouer
+function boardStep(C, side, play, fx) {
+    const { pTotals, oTotals, winners } = tcgClashEvalBoard(C);
+    const force = who => C.locs.map((l, li) => l[`${who}Cards`].map(x => tcgClashCardPower(x, li, who, C)));
+    return { side, l: play.locIdx, pTotals, oTotals, winners, pw: { p: force('p'), o: force('o') }, fx: fx.map(e => `${e.label} ${e.delta.replace(' ×1', '')}`) };
+}
+
+function playTurn() {
     const T = ensureTcg();
     const C = T.clash;
     if (!C || C.done) return false;
@@ -600,7 +629,9 @@ export function tcgClashEndTurn() {
     const oPlays = tcgClashAiPlays(C);
 
     const log = [];
-    const combos = tcgClashResolve(C, T, pPlays, oPlays, log);
+    const steps = [boardStep(C, null, { locIdx: -1 }, [])];
+    const combos = tcgClashResolve(C, T, pPlays, oPlays, log, (side, play, from) => steps.push(boardStep(C, side, play, log.slice(from))));
+    C.show = { turn: C.turn, stake: C.stake, steps };
 
     C.lastLog = log.slice(-6);
     C.comboCount = combos;
@@ -629,18 +660,18 @@ export function tcgClashEndTurn() {
                 C.leagueGain = lg.gain;
                 C.leagueUp = lg.up ? lg.up.name : null;
                 if (T.arena.wins >= TCG_ARENA_MAX_WINS) T.arena.phase = 'done';
-                sfx('tcgSecret');
+                cue(() => sfx('tcgSecret'));
             } else if (result === 'draw') {
                 C.gainTokens = 15;
                 T.tokens += C.gainTokens;
-                sfx('pop');
+                cue(() => sfx('pop'));
             } else {
                 T.losses++;
                 T.arena.losses = (T.arena.losses || 0) + 1;
                 C.gainTokens = lose;
                 T.tokens += C.gainTokens;
                 if (T.arena.losses >= TCG_ARENA_MAX_LOSSES) T.arena.phase = 'done';
-                sfx('error');
+                cue(() => sfx('error'));
             }
             return true;
         }
@@ -684,7 +715,7 @@ export function tcgClashEndTurn() {
             C.leagueGain = lg.gain;
             C.leagueUp = lg.up ? lg.up.name : null;
             C.liveQuote = C.winQuote;
-            sfx(C.stake >= 4 ? 'tcgSecret' : 'tcgRare');
+            cue(() => sfx(C.stake >= 4 ? 'tcgSecret' : 'tcgRare'));
         } else if (result === 'draw') {
             C.gainTokens = Math.round(C.reward * 0.4);
             T.tokens += C.gainTokens;
@@ -692,14 +723,14 @@ export function tcgClashEndTurn() {
             C.leagueGain = lg.gain;
             C.leagueUp = lg.up ? lg.up.name : null;
             C.liveQuote = '« Égalité parfaite sur la vallée ! Quelle tension ! »';
-            sfx('pop');
+            cue(() => sfx('pop'));
         } else {
             T.losses++;
             C.gainTokens = lose;
             T.tokens += C.gainTokens;
             if (!box.lost.includes(C.oppId)) box.lost.push(C.oppId);
             C.liveQuote = C.loseQuote;
-            sfx('error');
+            cue(() => sfx('error'));
         }
         return true;
     }
@@ -711,6 +742,7 @@ export function tcgClashEndTurn() {
     if (C.turn === 3 && C.locs[2]) C.locs[2].revealed = true;
 
     // Pioche de 1 carte pour chaque camp
+    C.show.drew = C.pDraw.length > 0;
     if (C.pDraw.length) C.pHand.push(C.pDraw.shift());
     if (C.oDraw.length) C.oHand.push(C.oDraw.shift());
 
@@ -725,17 +757,18 @@ export function tcgClashEndTurn() {
         C.oSnapped = true;
         C.stake = Math.min(8, C.stake * 2);
         C.liveQuote = `« MEUH ! Je contrôle ${board.oWins} terrains : je passe la mise à ×${C.stake / 2} ! Tu suis ou tu te couches ? »`;
-        sfx('tcgSnap');
-        toast(`${C.oppName} double la mise : ×${C.stake / 2}`, ['ui', 'tcgSnap']);
+        cue(() => sfx('tcgSnap'));
+        const said = `${C.oppName} double la mise : ×${C.stake / 2}`;
+        cue(() => toast(said, ['ui', 'tcgSnap']));
     } else if (combos >= 2) {
         C.liveQuote = '« Ouah, quel enchaînement de combos sur le plateau ! »';
-        sfx('tcgCombo');
+        cue(() => sfx('tcgCombo'));
     } else if (board.pWins >= 2) {
         C.liveQuote = '« Tu prends l’avantage… mais tout peut basculer au prochain tour ! »';
-        sfx('tcgWin');
+        cue(() => sfx('tcgWin'));
     } else {
         C.liveQuote = `« Tour ${C.turn}/${C.maxTurns} ! Un nouveau terrain s’ouvre, prépare tes combos ! »`;
-        sfx('tcgFlip');
+        cue(() => sfx('tcgFlip'));
     }
     return true;
 }

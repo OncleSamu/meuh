@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.288",
+  "title": "Dans l’arène",
+  "date": "29 décembre 2026",
+  "items": [
+   "Le Clash MeuhCG se joue maintenant dans une grange pleine de monde, sur tout l’écran.",
+   "Chaque terrain a son dessin. Ceux qui ne sont pas encore ouverts restent derrière un rideau.",
+   "Une carte se pose en la glissant sur un terrain, ou en touchant la carte puis le terrain comme avant.",
+   "À la fin du tour, les cartes se retournent une à une et les scores suivent. Un appui sur l’écran passe la scène.",
+   "La mise se double en faisant sonner la cloche, en haut au milieu.",
+   "Le duel classique a pris place dans la même grange."
+  ]
+ },
+ {
   "v": "1.287",
   "title": "Des cartes bien rangées",
   "date": "29 décembre 2026",
