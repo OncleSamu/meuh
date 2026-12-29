@@ -47,6 +47,7 @@ test('les icônes écrites dans les écrans ont toutes un dessin', () => {
             if (!ok) missing.push(`${path.basename(f)} ${m[1]}/${m[2]}`);
         }
     assert.deepEqual(missing, []);
+    for (const r of G.RIBBON_SHOP) assert.ok(sprite(r.icon[0], r.icon[1]), r.name);
     for (const d of Object.values(DOMAINE)) assert.ok(sprite(d.icon[0], d.icon[1]), d.name);
 });
 

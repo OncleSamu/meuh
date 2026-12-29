@@ -10,7 +10,7 @@ export const CHANGELOG = [
    "À l’oasis, récolter une case ensablée ne bloque plus l’écran : la case se dégage en même temps.",
    "À la cave, la barre de vieillissement d’un lot est revenue à côté de sa minuterie.",
    "Au vignoble, le prix d’une parcelle à planter se lit en entier, avec ce qui vous manque en rouge.",
-   "Le dessin manquant des Urgences, dans le Journal du matin, et celui d’Armand, à l’achat de sa table au domaine, sont revenus.",
+   "Le dessin manquant des Urgences, dans le Journal du matin, et celui d’Armand, à l’achat de sa table au domaine, sont revenus. Le titre « Baron de la Vallée » a sa couronne.",
    "La serre encore verrouillée se lit sur son propre fond, et les quantités s’accordent : 20 poutres, 12 lingots de fer."
   ]
  },
