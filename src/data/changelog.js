@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.289",
+  "title": "Le classeur s’ouvre",
+  "date": "29 décembre 2026",
+  "items": [
+   "Le classeur MeuhCG est un vrai classeur : un album par série, et des pages de pochettes à tourner du doigt.",
+   "Les cartes qui manquent gardent leur place, avec leur numéro et leur ombre. Touchez-en une pour savoir où la trouver ou la forger.",
+   "Chaque album montre le souvenir qu’il offre une fois complet.",
+   "La carte en grand prend tout l’écran, aux couleurs de sa série.",
+   "Les éditions d’une carte se choisissent en images."
+  ]
+ },
+ {
   "v": "1.288",
   "title": "Dans l’arène",
   "date": "29 décembre 2026",

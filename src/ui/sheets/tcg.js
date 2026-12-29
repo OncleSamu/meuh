@@ -24,6 +24,7 @@ import { TCG_CLASH_DECK_SIZE, TCG_MASTERY_TIERS, tcgCardClashStats, tcgSeriesCha
 import { arenaHall } from '../../art/tcg-arene.js';
 import { tcgCardBackdrop } from '../../art/tcg-bg.js';
 import { TCG_POUCH, tcgBackArt, tcgGem, tcgPouchScene, tcgPouchSvg } from '../../art/tcg-pack.js';
+import { toast } from '../../core/bus.js';
 import { actions, esc, QUIET } from '../dom.js';
 import { refresh, ui } from '../app.js';
 import { art, artImg, ico } from '../icons.js';
@@ -32,6 +33,7 @@ import { innerTabs } from '../innertabs.js';
 import { segmented } from '../kit.js';
 import { defineSheet, render as renderSheets } from '../sheets.js';
 import { foldCard } from '../fold.js';
+import { reduceMotion } from '../fx.js';
 import { page, searchBox } from '../pager.js';
 import { confirmTap } from '../confirm.js';
 import { clashHandCard, renderArenaView } from './tcg-clash.js';
@@ -43,6 +45,7 @@ let binderCost = 0;
 let binderQuery = '';
 let binderMissing = false;
 let binderSpecial = false;
+let binderPanel = false; // les filtres de famille et de coût, dépliés
 let deckFam = 'all';
 let deckCostFilter = 0; // 0 = tous, -1 = <= reste, 1..6 = coût exact
 let deckMode = 'clash'; // 'clash' (8 cartes) | 'classic' (5 cartes)
@@ -861,26 +864,102 @@ function binderCards(T) {
     );
 }
 
+const SILHOUETTE = c => `<span class="tcg-slot-spr">${artImg(c.spr[0], c.spr[1])}</span>`;
+
+/** Une carte dans sa pochette : l'image en grand, le nom et la gemme. Le reste se lit en la touchant. */
+function albumCard(T, c, { variant, act = 'tcgZoom', data = '', cls = '' } = {}) {
+    const r = TCG_RARITIES[c.rarity];
+    const fam = TCG_FAMILIES[c.family];
+    const v = variant || G.tcgCardSkin(c.id);
+    const full = v === 'fullart' || (v === 'std' && (c.rarity === 'L' || c.rarity === 'S'));
+    const qty = T.cards[c.id] || 0;
+    return `<button type="button" class="tcg-card album rar-${c.rarity} var-${v}${full ? ' is-fullart' : ''}${cls}" data-act="${act}" data-id="${c.id}" ${data} aria-label="${esc(c.name)}, ${r.name}" style="--rc:${r.col};--rbg:${r.bg};--fc:${fam.col};--fbg1:${fam.bg1};--fbg2:${fam.bg2}">
+        ${full ? `<span class="tc2-fullart-bg">${tcgCardBackdrop(c, true)}</span>` : ''}
+        <span class="tcg-holo"></span>
+        <span class="tcg-art">${full ? '' : `<span class="tcg-art-bg">${tcgCardBackdrop(c)}</span><span class="tcg-art-foil"></span>`}<span class="tcg-art-spr">${cardSpriteHtml(c)}</span></span>
+        <span class="tcg-name">${esc(c.name)}</span>
+        <i class="tcg-rar">${tcgGem(c.rarity)}</i>
+        ${variant ? '' : `${T.fav === c.id ? `<i class="tcg-pin">${ti(['ui', 'star'], 'tcg-ico xs')}</i>` : ''}${qty > 1 ? `<span class="tcg-qty">×${qty}</span>` : ''}`}
+    </button>`;
+}
+
+/** Une carte qui manque : sa place l'attend, avec son numéro et son ombre. */
+function albumSlot(T, c) {
+    const r = TCG_RARITIES[c.rarity];
+    return `<button type="button" class="tcg-slot" data-act="tcgZoom" data-id="${c.id}" aria-label="${esc(c.name)}, ${r.name}, à trouver">
+        <span class="tcg-slot-num">${c.num}</span><i class="tcg-rar">${tcgGem(c.rarity)}</i>
+        ${SILHOUETTE(c)}
+        <span class="tcg-name">${esc(c.name)}</span>
+        ${T.dust >= r.craft ? `<i class="tcg-slot-dust" title="Assez de poussière pour la forger">${ICO_DUST()}</i>` : ''}
+    </button>`;
+}
+
+const binderPicked = () => binderFam !== 'all' || binderCost > 0;
+const binderFiltered = () => binderPicked() || binderMissing || binderSpecial || !!norm(binderQuery).trim();
+// une page tient dans l'écran : neuf pochettes au téléphone, douze sur grand écran (même seuil que 95-tcg5-classeur.css)
+const binderStep = () => ((globalThis.innerWidth || 390) >= 600 ? 12 : 9);
+
+function binderEmpty() {
+    const [title, text] = norm(binderQuery).trim()
+        ? ['Aucune carte trouvée', binderSeries === 'all' ? 'Essayez un autre mot ou retirez les filtres.' : 'Elle est peut-être dans un autre album.']
+        : binderSpecial
+          ? ['Aucune édition spéciale ici', 'Ouvrez des boosters, ou touchez une carte pour forger une autre édition.']
+          : binderMissing
+            ? ['Il ne manque rien ici', 'Vous avez toutes les cartes de cet album.']
+            : ['Aucune carte dans ce filtre', 'Changez de famille ou de coût.'];
+    return `<div class="tcg-leaf-empty"><b>${title}</b><p>${text}</p>${
+        binderSeries !== 'all' && !binderMissing ? '<button type="button" class="btn sm" data-act="tcgFilterS" data-s="all">Chercher dans toutes les séries</button>' : ''
+    }</div>`;
+}
+
+/** L'album ouvert : son titre, une page de pochettes, et de quoi tourner la page. */
 function renderBinderList(T) {
-    const q = norm(binderQuery).trim();
-    const pg = page('tcgBinder', binderCards(T), 24, { foot: true });
-    const shown = pg.items;
-    const gridHtml = shown.length
-        ? shown
-              .map(c => {
-                  if (T.cards[c.id] > 0) return renderCardHtml(c);
-                  const r = TCG_RARITIES[c.rarity];
-                  const canCraft = T.dust >= r.craft;
-                  return `<div class="tcg-card locked rar-${c.rarity}" style="--rc:${r.col}">
-                      <span class="tcg-top"><i class="tcg-fam">${ti(TCG_FAMILIES[c.family].icon, 'tcg-ico xs')}</i><span class="tcg-lock-num">n° ${c.num}</span><span class="tcg-top-r"><i class="tcg-cost">${r.cost}${ti(['ui', 'star'], 'tcg-ico xs')}</i><i class="tcg-rar" title="${r.name}">${tcgGem(c.rarity)}</i></span></span>
-                      <span class="tcg-art"><span class="tcg-art-spr">${artImg(c.spr[0], c.spr[1])}</span></span>
-                      <span class="tcg-name">${esc(c.name)}</span>
-                      <button type="button" class="tcg-craft-btn${canCraft ? ' ok' : ''}" data-act="tcgCraft" data-id="${c.id}" ${canCraft ? '' : 'disabled'}>Forger · ${r.craft} ${ICO_DUST()}</button>
-                  </div>`;
-              })
-              .join('')
-        : `<div class="tcg-empty"><b>${binderSpecial ? 'Aucune édition spéciale ici' : q ? 'Aucune carte trouvée' : binderMissing ? 'Il ne manque rien ici' : 'Aucune carte dans ce filtre'}</b><p>${binderSpecial ? 'Ouvrez des boosters, ou touchez une carte pour forger ses éditions Inversée, Croquis, Pleine image et Or gravé.' : q ? 'Essayez un autre mot ou retirez les filtres.' : binderMissing ? 'Vous avez toutes les cartes de ce filtre.' : 'Changez de série, de famille ou de coût.'}</p></div>`;
-    return `${pg.top}<div class="tcg-grid">${gridHtml}</div>${pg.more}`;
+    const s = TCG_SERIES[binderSeries === 'all' ? 'gold' : binderSeries];
+    const prog = binderSeries === 'all' ? { have: G.tcgOwnedCount(), total: TCG_CARDS.length } : G.tcgSeriesProgress(binderSeries);
+    const list = binderCards(T);
+    const step = binderStep();
+    const pg = page('tcgBinder', list, step, { foot: true });
+    const left = prog.total - prog.have;
+    const deco = binderSeries === 'all' ? null : G.tcgSeriesDeco(binderSeries);
+    const pockets = pg.items.map(c => `<div class="tcg-pocket">${T.cards[c.id] > 0 ? albumCard(T, c) : albumSlot(T, c)}</div>`).join('') + '<div class="tcg-pocket"></div>'.repeat(Math.max(0, step - pg.items.length));
+
+    // au bout d'un album, la page suivante est la première du suivant
+    const at = TCG_SET_IDS.indexOf(binderSeries);
+    const turn = dir => {
+        const to = pg.cur + dir;
+        const label = dir < 0 ? 'Page précédente' : 'Page suivante';
+        const sign = dir < 0 ? '‹' : '›';
+        if (to >= 0 && to < pg.pages) return `<button type="button" class="tcg-turn" data-act="tcgPage" data-p="${to}" data-dir="${dir}" aria-label="${label}">${sign}</button>`;
+        const next = at >= 0 && !binderFiltered() ? TCG_SET_IDS[at + dir] : null;
+        if (next) return `<button type="button" class="tcg-turn" data-act="tcgPage" data-s="${next}" data-dir="${dir}" aria-label="Album ${esc(TCG_SERIES[next].short)}">${sign}</button>`;
+        return `<button type="button" class="tcg-turn" disabled aria-label="${label}">${sign}</button>`;
+    };
+    return `<div class="tcg-album" style="--c1:${s.col};--c2:${s.col2}">
+        <div class="tcg-album-head">
+            <div class="tcg-album-id"><b>${binderSeries === 'all' ? 'Toutes les séries' : esc(s.short)}</b><small>${left ? `Encore ${left} à trouver` : 'Album complet'}</small></div>
+            <div class="tcg-album-prog"><span>${prog.have}/${prog.total}</span><div class="tcg-prog"><i style="width:${Math.round((prog.have / prog.total) * 100)}%"></i></div></div>
+            ${deco ? `<button type="button" class="tcg-album-gift${left ? '' : ' got'}" data-act="tcgGift" aria-label="Souvenir de l’album : ${esc(deco.name)}">${ico(['ui', deco.id])}${left ? '' : ti(['ui', 'check'], 'tcg-ico xs')}</button>` : ''}
+        </div>
+        <div class="tcg-leaf"><span class="tcg-rings" aria-hidden="true"><i></i><i></i><i></i></span>${list.length ? `<div class="tcg-pockets">${pockets}</div>` : binderEmpty()}</div>
+        <div class="tcg-album-foot">${turn(-1)}<span>${binderFiltered() ? `${list.length} carte${list.length > 1 ? 's' : ''} · ` : ''}Page ${pg.cur + 1} sur ${pg.pages}</span>${turn(1)}</div>
+    </div>`;
+}
+
+/** Les albums sur leur étagère : toucher un dos ouvre l'album. */
+function renderShelf(T) {
+    const cover = id => {
+        const all = id === 'all';
+        const s = TCG_SERIES[all ? 'gold' : id];
+        const p = all ? { have: G.tcgOwnedCount(), total: TCG_CARDS.length } : G.tcgSeriesProgress(id);
+        const on = binderSeries === id;
+        const done = p.have >= p.total;
+        const fav = all && T.cards[T.fav] > 0 && TCG_CARD_BY_ID[T.fav];
+        return `<button type="button" class="tcg-tome${on ? ' on' : ''}${done ? ' done' : ''}" data-act="tcgFilterS" data-s="${id}" aria-pressed="${on}"${on ? ' data-center' : ''} aria-label="${all ? 'Toutes les séries' : esc(s.name)}, ${p.have} cartes sur ${p.total}" style="--c1:${s.col};--c2:${s.col2}">
+            <span class="tcg-tome-cover"><span class="tcg-tome-pic">${fav ? tcgCardBackdrop(fav) : tcgPouchScene(id === 'all' ? 'gold' : id)}</span><span class="tcg-tome-hero">${fav ? cardSpriteHtml(fav) : artImg(s.icon[0], s.icon[1])}</span>${done ? `<i class="tcg-tome-done">${ti(['ui', 'check'], 'tcg-ico xs')}</i>` : ''}<span class="tcg-prog"><i style="width:${Math.round((p.have / p.total) * 100)}%"></i></span></span>
+            <span class="tcg-tome-name">${all ? 'Toutes' : esc(s.short)}</span>
+        </button>`;
+    };
+    return `<div class="tcg-shelf">${['all', ...TCG_SET_IDS].map(cover).join('')}</div>`;
 }
 
 function renderBinderTab(T) {
@@ -908,12 +987,6 @@ function renderBinderTab(T) {
         })
         .join('');
 
-    const seriesPills = [['all', 'Toutes les séries'], ...TCG_SET_IDS.map(id => [id, TCG_SERIES[id].short])]
-        .map(([k, lbl]) => {
-            const p = k === 'all' ? null : G.tcgSeriesProgress(k);
-            return `<button type="button" class="tcg-pill${binderSeries === k ? ' on' : ''}" data-act="tcgFilterS" data-s="${k}"${binderSeries === k ? ' data-center' : ''}>${lbl}${p ? ` <small>${p.have}/${p.total}</small>` : ''}</button>`;
-        })
-        .join('');
     const famPills = [
         `<button type="button" class="tcg-pill sm${binderFam === 'all' ? ' on' : ''}" data-act="tcgFilterFam" data-f="all">Toutes familles</button>`,
         ...Object.entries(TCG_FAMILIES).map(
@@ -932,21 +1005,23 @@ function renderBinderTab(T) {
     const inSerie = TCG_CARDS.filter(c => binderSeries === 'all' || c.series === binderSeries);
     const missN = inSerie.filter(c => !(T.cards[c.id] > 0)).length;
     const specN = inSerie.filter(c => G.tcgHasSpecialVariant(c.id)).length;
-    const famSum = [binderFam !== 'all' ? TCG_FAMILIES[binderFam].name : '', binderCost ? `${binderCost} étoile${binderCost > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') || 'Toutes les cartes';
     return `
-        <div class="tcg-forge-bar">
+        ${renderShelf(T)}
+        <div class="list-bar tcg-find">${searchBox('tcg', 'Chercher…', { input: 'tcgSearch', value: binderQuery })}
+            <button type="button" class="tcg-pill${binderMissing ? ' on' : ''}" data-act="tcgToggleMiss" aria-pressed="${binderMissing}">Manquantes <small>${missN}</small></button>
+            <button type="button" class="tcg-pill${binderPanel || binderPicked() || binderSpecial ? ' on' : ''}" data-act="tcgPanel" aria-expanded="${binderPanel}">Filtres</button>
+        </div>
+        ${
+            binderPanel
+                ? `<div class="tcg-find-more"><div class="tcg-subpills"><button type="button" class="tcg-pill sm${binderSpecial ? ' on' : ''}" data-act="tcgToggleSpec" aria-pressed="${binderSpecial}">${ti(['ui', 'sparkle'], 'tcg-ico xs')} Éditions spéciales <small>${specN}</small></button></div><div class="tcg-subpills">${famPills}</div><div class="tcg-subpills">${costPills}</div></div>`
+                : ''
+        }
+        <div id="tcg-binder-list">${renderBinderList(T)}</div>
+        <div class="tcg-forge-bar" id="tcg-dupes">
             <div><b>${ICO_DUST()} Poussière dorée : ${T.dust}</b><small>${dupes.count ? `${dupes.count} doublon${dupes.count > 1 ? 's' : ''} à recycler (+${dupes.dust} ${ICO_DUST()})` : 'Aucun doublon à recycler'} · ${specCount} édition${specCount > 1 ? 's' : ''} spéciale${specCount > 1 ? 's' : ''}</small></div>
             <button type="button" class="btn sm ${dupes.count ? 'gold' : ''}" data-act="tcgRecycle" ${dupes.count ? '' : 'disabled'}>${ti(['ui', 'loop'])} Recycler</button>
         </div>
         ${foldCard('tcgTrades', ['ui', 'loop'], 'Troc du jour', tradesReady ? `${tradesReady} possible${tradesReady > 1 ? 's' : ''}` : 'Rien à échanger', `<div class="tcg-trades">${tradesHtml}</div>`)}
-        <div class="list-bar">${searchBox('tcg', 'Chercher une carte ou une famille…', { input: 'tcgSearch', value: binderQuery })}</div>
-        <div class="tcg-subpills">${seriesPills}</div>
-        <div class="tcg-subpills">
-            <button type="button" class="tcg-pill${binderMissing ? ' on' : ''}" data-act="tcgToggleMiss" aria-pressed="${binderMissing}">Manquantes <small>${missN}</small></button>
-            <button type="button" class="tcg-pill${binderSpecial ? ' on' : ''}" data-act="tcgToggleSpec" aria-pressed="${binderSpecial}">${ti(['ui', 'sparkle'], 'tcg-ico xs')} Éditions spéciales <small>${specN}</small></button>
-        </div>
-        ${foldCard('tcgFilters', ['ui', 'search'], 'Famille et coût', famSum, `<div class="tcg-subpills">${famPills}</div><div class="tcg-subpills">${costPills}</div>`)}
-        <div id="tcg-binder-list">${renderBinderList(T)}</div>
     `;
 }
 
@@ -1096,38 +1171,79 @@ function zoomEditHtml(T, c) {
     return `<div class="tcg-zedits">${TCG_VARIANT_ORDER.filter(v => !(v === 'fullart' && (c.rarity === 'L' || c.rarity === 'S')))
         .map(v => {
             const info = TCG_VARIANTS[v];
-            if (has.has(v)) return `<button type="button" class="tcg-zedit${cur === v ? ' on' : ''}" data-act="tcgSetSkin" data-id="${c.id}" data-v="${v}" title="${esc(info.desc)}"><b>${esc(info.name)}</b><small>${cur === v ? 'Affichée' : 'Choisir'}</small></button>`;
-            return `<button type="button" class="tcg-zedit locked" data-act="tcgCraftVar" data-id="${c.id}" data-v="${v}" ${T.dust >= info.craft ? '' : 'disabled'} title="${esc(info.desc)}"><b>${esc(info.name)}</b><small>Forger · ${info.craft} ${ICO_DUST()}</small></button>`;
+            const own = has.has(v);
+            const act = own ? 'tcgSetSkin' : 'tcgCraftVar';
+            return `<div class="tcg-zedit${cur === v ? ' on' : ''}${own ? '' : ' locked'}">
+                ${albumCard(T, c, { variant: v, act, data: `data-v="${v}" title="${esc(info.desc)}"${own || T.dust >= info.craft ? '' : ' disabled'}` })}
+                <b>${esc(info.name)}</b><small>${cur === v ? 'Affichée' : own ? 'Choisir' : `${info.craft} ${ICO_DUST()}`}</small>
+            </div>`;
         })
         .join('')}</div>
-        <p class="tcg-zhint">Vous avez ${T.dust} ${ICO_DUST()}. Une édition change l’image, jamais la force.</p>`;
+        <p class="tcg-zhint">Vous avez ${T.dust} ${ICO_DUST()}. Touchez une édition pour l’afficher ou la forger. Elle change l’image, jamais la force.</p>`;
 }
 
-const zoomList = T => (T.lastPack ? [...new Set(T.lastPack.cards.map(e => e.id))] : binderCards(T).filter(c => T.cards[c.id] > 0).map(c => c.id));
+// une carte qui manque : où la trouver, et la forge
+function zoomMissingHtml(T, c) {
+    const s = TCG_SERIES[c.series];
+    const r = TCG_RARITIES[c.rarity];
+    const ok = T.dust >= r.craft;
+    return `<div class="tcg-zrow">
+            <div class="tcg-zfind">${pouchHtml(c.series, { mini: true })}</div>
+            <div class="tcg-zrow-txt"><b>Dans un booster</b><p>${esc(s.name)}, ou le Booster Doré.</p></div>
+            <button type="button" class="btn sm" data-act="tcgGoPacks">Y aller</button>
+        </div>
+        <div class="tcg-zrow">
+            <div class="tcg-zfind">${ico(['ui', 'tcgDust'])}</div>
+            <div class="tcg-zrow-txt"><b>À la forge</b><p>${ok ? `Vous avez ${T.dust} de poussière dorée.` : `Il manque ${r.craft - T.dust} de poussière dorée. Les doublons recyclés en donnent.`}</p></div>
+            <button type="button" class="btn sm${ok ? ' green' : ''}" data-act="tcgCraft" data-id="${c.id}" ${ok ? '' : 'disabled'}>Forger · ${r.craft} ${ICO_DUST()}</button>
+        </div>`;
+}
+
+const bigMissing = c => {
+    const r = TCG_RARITIES[c.rarity];
+    const fam = TCG_FAMILIES[c.family];
+    return `<div class="tcg-card big locked rar-${c.rarity}">
+        <span class="tcg-top"><i class="tcg-fam">${ti(fam.icon, 'tcg-ico xs')}${fam.name}</i><i class="tcg-rar">${tcgGem(c.rarity)}${r.name}</i></span>
+        <span class="tcg-art">${SILHOUETTE(c)}</span>
+        <span class="tcg-foot-glass"><span class="tcg-name">${esc(c.name)}</span><span class="tcg-flavor">Cette carte manque à votre classeur.</span><span class="tcg-meta">#${String(c.num).padStart(3, '0')}/${TCG_CARDS.length} · ${esc(TCG_SERIES[c.series].short)}</span></span>
+    </div>`;
+};
+
+// on feuillette la liste d'où l'on vient : les cartes du booster, l'album avec ses manquantes, ou les cartes qu'on a
+const zoomList = T =>
+    T.lastPack ? [...new Set(T.lastPack.cards.map(e => e.id))] : ui.sel['it:tcg'] === 'binder' ? binderCards(T).map(c => c.id) : TCG_CARDS.filter(c => T.cards[c.id] > 0).map(c => c.id);
 
 function renderZoomOverlay(T) {
-    if (!zoomCardId || !TCG_CARD_BY_ID[zoomCardId] || !(T.cards[zoomCardId] > 0)) return '';
-    const c = TCG_CARD_BY_ID[zoomCardId];
+    const c = zoomCardId && TCG_CARD_BY_ID[zoomCardId];
+    if (!c) return '';
+    const own = T.cards[c.id] > 0;
     const isFav = T.fav === c.id;
+    const s = TCG_SERIES[c.series];
     const tabs = segmented(
         [
             ['duel', 'En duel', ['ui', 'tcgDuel']],
-            ['edit', 'Éditions', ['ui', 'sparkle']],
+            ['edit', `Éditions ${G.tcgCardVariants(c.id).length}/${TCG_VARIANT_ORDER.length - (c.rarity === 'L' || c.rarity === 'S' ? 1 : 0)}`, ['ui', 'sparkle']],
         ],
         zoomTab,
         'tcgZoomTab',
     );
-    // la précédente et la suivante, dans la liste d'où l'on vient (celles qu'on a)
     const list = zoomList(T);
     const at = list.indexOf(c.id);
-    const near = (to, cls, label) => (at >= 0 && list[to] ? `<button type="button" class="tcg-zbtn nav ${cls}" data-act="tcgZoomTo" data-id="${list[to]}" aria-label="${label}">${cls === 'prev' ? '‹' : '›'}</button>` : '');
-    return `<div class="tcg-zoom-back" data-act="tcgCloseZoom">
+    const near = (to, cls, label) =>
+        at >= 0 && list[to] ? `<button type="button" class="tcg-zbtn nav ${cls}" data-act="tcgZoomTo" data-id="${list[to]}" data-dir="${to - at}" aria-label="${label}">${cls === 'prev' ? '‹' : '›'}</button>` : '';
+    return `<div class="tcg-zoom-back rar-${c.rarity}${own ? '' : ' missing'}" data-act="tcgCloseZoom" style="--c1:${s.col};--c2:${s.col2}">
         <div class="tcg-zoom-box" data-act="tcgNoop">
-            <button type="button" class="tcg-zbtn fav${isFav ? ' on' : ''}" data-act="tcgSetFav" data-id="${c.id}" aria-pressed="${isFav}" aria-label="Carte favorite" title="Carte favorite">${ti(['ui', 'star'])}</button>
-            <button type="button" class="tcg-zbtn close" data-act="tcgCloseZoom" aria-label="Fermer">${ti(['ui', 'cross'])}</button>
-            ${near(at - 1, 'prev', 'Carte précédente')}${near(at + 1, 'next', 'Carte suivante')}
-            <div class="tcg-tilt-wrap">${renderCardHtml(c, { big: true, noDeckBadge: true, act: 'tcgNoop' })}</div>
-            <div class="tcg-zoom-panel">${tabs}<div class="tcg-zoom-body">${zoomTab === 'edit' ? zoomEditHtml(T, c) : zoomDuelHtml(T, c)}</div></div>
+            <div class="tcg-zoom-bar">
+                ${own ? `<button type="button" class="tcg-zbtn fav${isFav ? ' on' : ''}" data-act="tcgSetFav" data-id="${c.id}" aria-pressed="${isFav}" aria-label="Carte favorite" title="Carte favorite">${ti(['ui', 'star'])}</button>` : '<span class="tcg-zbtn-gap"></span>'}
+                ${at >= 0 && list.length > 1 ? `<span class="tcg-zoom-at">${at + 1} sur ${list.length}</span>` : ''}
+                <button type="button" class="tcg-zbtn close" data-act="tcgCloseZoom" aria-label="Fermer">${ti(['ui', 'cross'])}</button>
+            </div>
+            <div class="tcg-zoom-stage">
+                <span class="tcg-zoom-rays" aria-hidden="true"></span>
+                ${near(at - 1, 'prev', 'Carte précédente')}${near(at + 1, 'next', 'Carte suivante')}
+                <div class="tcg-tilt-wrap">${own ? renderCardHtml(c, { big: true, noDeckBadge: true, act: 'tcgNoop' }) : bigMissing(c)}</div>
+            </div>
+            <div class="tcg-zoom-panel">${own ? `${tabs}<div class="tcg-zoom-body">${zoomTab === 'edit' ? zoomEditHtml(T, c) : zoomDuelHtml(T, c)}</div>` : `<div class="tcg-zoom-body">${zoomMissingHtml(T, c)}</div>`}</div>
         </div>
     </div>`;
 }
@@ -1146,6 +1262,7 @@ defineSheet('tcg', {
         binderQuery = '';
         binderFam = 'all';
         binderCost = 0;
+        binderPanel = false;
         deckFam = 'all';
         deckCostFilter = 0;
         deckEnergy = 0;
@@ -1164,7 +1281,7 @@ defineSheet('tcg', {
             return `<div class="tcg-view tcg-opening">${renderBoostersTab(T)}</div>${renderZoomOverlay(T)}`;
         }
         const daily = G.tcgDailyReady();
-        const favCard = T.fav && T.cards[T.fav] > 0 ? TCG_CARD_BY_ID[T.fav] : null;
+        const dupesN = G.tcgDupeSummary().count;
         const lg = G.tcgLeagueInfo();
         const boostBadge =
             (daily ? 1 : 0) +
@@ -1183,7 +1300,7 @@ defineSheet('tcg', {
             [
                 ['boosters', 'Boosters', ['ui', 'tcgPack'], boostBadge],
                 ['duels', 'Duels', ['ui', 'tcgDuel'], duelsBadge],
-                ['binder', 'Classeur', ['ui', 'book'], G.tcgDupeSummary().count ? 1 : 0],
+                ['binder', 'Classeur', ['ui', 'book'], dupesN ? 1 : 0],
                 ['deck', 'Mon deck', ['ui', 'meuhcg'], deckBadge],
             ],
             'boosters',
@@ -1206,7 +1323,9 @@ defineSheet('tcg', {
                 ? `${tokens}<span class="tcg-chip" title="Boosters gratuits">${ICO_PACK()} <b>${T.freePacks}</b></span>${T.freeGoldPacks > 0 ? `<span class="tcg-chip tcg-gold-chip" title="Boosters dorés gratuits">${ICO_PACK()} <b>${T.freeGoldPacks}<span class="tcg-word"> doré${T.freeGoldPacks > 1 ? 's' : ''}</span></b></span>` : ''}`
                 : cur === 'duels'
                   ? tokens
-                  : `${owned}${favCard && cur === 'binder' ? `<button type="button" class="tcg-chip tcg-fav" data-act="tcgZoom" data-id="${favCard.id}" title="Carte favorite">${ti(['ui', 'star'], 'tcg-ico xs')} <span>${esc(favCard.name)}</span></button>` : ''}`;
+                  : cur === 'binder'
+                    ? `<span class="tcg-chip" title="Poussière dorée">${ICO_DUST()} <b>${T.dust}</b></span>${dupesN ? `<button type="button" class="tcg-chip tcg-fav" data-act="tcgSeeDupes">${ti(['ui', 'loop'], 'tcg-ico xs')} <span>${dupesN} doublon${dupesN > 1 ? 's' : ''}</span></button>` : ''}`
+                    : owned;
         return `
             <div class="tcg-hud">
                 ${hud}
@@ -1230,6 +1349,14 @@ const toTop = () =>
         const box = document.querySelector('.tcg-view')?.closest('.sheet-body');
         if (box) box.scrollTop = 0;
     });
+
+// la page tournée, ou la carte suivante, arrive du côté où l'on va
+const slide = (sel, dir) =>
+    setTimeout(() => {
+        const el = document.querySelector(sel);
+        if (el && el.animate && !reduceMotion())
+            el.animate([{ transform: `translateX(${dir * 28}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-out' });
+    }, 0);
 
 // une autre recherche ou un autre filtre : on repart de la première page
 const firstPage = () => ['tcgBinder', 'tcgDeck5', 'tcgDeck8'].forEach(k => ui.sel.pg && delete ui.sel.pg[k]);
@@ -1293,6 +1420,34 @@ export function setupTcg() {
         tcgFilterCost: (el, d) => {
             firstPage();
             binderCost = +d.c || 0;
+        },
+        tcgPage: (el, d) => {
+            if (d.s) {
+                binderSeries = d.s;
+                firstPage();
+                // en reculant, on arrive à la dernière page de l'album d'avant
+                if (+d.dir < 0) (ui.sel.pg = ui.sel.pg || {}).tcgBinder = 999;
+            } else (ui.sel.pg = ui.sel.pg || {}).tcgBinder = +d.p;
+            slide('.tcg-pockets', +d.dir);
+        },
+        tcgGift: () => {
+            const d = G.tcgSeriesDeco(binderSeries);
+            const p = G.tcgSeriesProgress(binderSeries);
+            if (d) toast(p.have < p.total ? `Album complet, il offre un souvenir pour la ferme : ${d.name}` : `Souvenir reçu pour cet album : ${d.name}`, ['ui', d.id]);
+            return QUIET;
+        },
+        tcgPanel: () => {
+            binderPanel = !binderPanel;
+        },
+        tcgSeeDupes: () => {
+            const box = document.getElementById('tcg-dupes');
+            if (box) box.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+            return QUIET;
+        },
+        tcgGoPacks: () => {
+            zoomCardId = null;
+            ui.sel['it:tcg'] = 'boosters';
+            toTop();
         },
         tcgToggleMiss: () => {
             firstPage();
@@ -1409,7 +1564,10 @@ export function setupTcg() {
             zoomCardId = d.id || null;
             zoomTab = 'duel';
         },
-        tcgZoomTo: (el, d) => (zoomCardId = d.id),
+        tcgZoomTo: (el, d) => {
+            zoomCardId = d.id;
+            slide('.tcg-tilt-wrap', +d.dir);
+        },
         tcgZoomTab: (el, d) => (zoomTab = d.v),
         tcgCloseZoom: () => (zoomCardId = null),
     });
@@ -1460,6 +1618,24 @@ export function setupTcg() {
         const card = activeTiltCard || (e.target.closest && e.target.closest('.tcg-tilt-wrap .tcg-card.big'));
         if (!card) return;
         applyTilt(card, e.clientX, e.clientY);
+    });
+
+    // 1.289 : au doigt, un glissement de côté tourne la page de l'album ou passe à la carte voisine
+    let swipe = null;
+    document.addEventListener('pointerdown', e => {
+        const zone = e.pointerType !== 'mouse' && e.isPrimary && e.target.closest && e.target.closest('.tcg-album, .tcg-zoom-stage');
+        swipe = zone ? { zone, x: e.clientX, y: e.clientY, at: e.timeStamp } : null;
+    });
+    document.addEventListener('pointercancel', () => (swipe = null));
+    document.addEventListener('pointerup', e => {
+        const sw = swipe;
+        swipe = null;
+        if (!sw) return;
+        const dx = e.clientX - sw.x;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < 2 * Math.abs(e.clientY - sw.y) || e.timeStamp - sw.at > 600) return;
+        const btns = sw.zone.querySelectorAll('[data-dir]:not([disabled])');
+        const go = [...btns].find(b => Math.sign(+b.dataset.dir) === (dx < 0 ? 1 : -1));
+        if (go) go.click();
     });
 
     const endInteractions = () => {

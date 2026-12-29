@@ -281,12 +281,6 @@
 }
 
 
-.tcg-craft-btn.ok {
-    border-color: #c98808;
-    background: linear-gradient(#fff4bf, #ffd866);
-    color: #5c3b00;
-    cursor: pointer;
-}
 
 /* Zoom 3D Holographique */
 .tcg-zoom-back {

@@ -113,7 +113,6 @@ html.dark .tc2-sdot:not(.cur, .rev) {
     border-color: rgba(255, 240, 210, 0.5);
 }
 html.dark .tcg-gold-chip,
-html.dark .tcg-craft-btn.ok,
 html.dark .tcg-tourney-banner,
 html.dark .tcg-god-banner,
 html.dark .tcg-var-pill.v-gold,
@@ -222,4 +221,21 @@ html.dark .tcg-playing .tcg-lg-gain {
 /* « Tout Meuh » : l'encre reste foncée sur l'or */
 html.dark .menu-tile.lieu .lieu-new {
     color: #3a2618;
+}
+/* 1.289 : le classeur MeuhCG */
+html.dark .tcg-card.album .tcg-name {
+    color: #3a2618;
+}
+html.dark .tcg-card.album.var-sketch .tcg-name {
+    background: #f8e9c8;
+}
+html.dark .tcg-slot-spr > img {
+    filter: brightness(0) invert(1);
+    opacity: 0.22;
+}
+html.dark .tcg-card.big.locked .tcg-name {
+    color: var(--ink);
+}
+html.dark .tcg-rings > i {
+    background: linear-gradient(#d8d0c2, #8d867a);
 }
