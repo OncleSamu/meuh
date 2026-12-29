@@ -182,6 +182,7 @@ export const LIEUX = {
                 ...Object.entries(PUZZLES).map(([k, d]) => L('pz_' + k, d.name, d.icon, d.lvl, `sheet:${k}`, 'Trois grilles par jour, de la petite à la grande.')),
                 L('casino', 'Le casino', ['ui', 'casino'], CASINO.lvl, 'sheet:casino', 'La roulette, les cartes, les dés, les machines à sous et les courses de chevaux.', { need: CASINO.hall }),
                 L('musee', 'Le Musée', ['ui', 'museum'], MUSEUM_LVL, 'sheet:museum', 'Trente-deux pièces à exposer.'),
+                L('hist', 'Fermes à histoire', ['ui', 'histLivre'], 1, 'sheet:hist', 'Des fermes à part, avec des choix et plusieurs fins.'),
                 L('jour', 'Ferme d’un jour', ['ui', 'jour'], JOUR.lvl, 'sheet:jour', 'Une petite partie à part, avec ses règles.'),
                 L('defi', 'Grands défis', ['ui', 'cupGold'], DEFI.lvl, 'village/orders#event', 'Deux semaines pour une médaille.'),
                 L('coupe', 'La Coupe', ['ui', 'cupRank0'], DEFI.lvl, 'sheet:cup', 'Le classement des fermes de la vallée.'),

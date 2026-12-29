@@ -519,8 +519,10 @@ const blank = {
         const STUB = {
             events: "export const weekKey = () => '';",
             jourplay: 'const J = { hist: [], favs: [], cards: {}, gifts: 0 }; export const ensureJour = () => J;',
+            // le Codex ne tire que des fermes d'un jour : aucune n'a d'histoire
+            hist: 'export const histStep = () => {}; export const histLack = () => 0; export const histWants = () => [];',
         };
-        b.onResolve({ filter: /\/(events|jourplay)\.js$/ }, a =>
+        b.onResolve({ filter: /\/(events|jourplay|hist)\.js$/ }, a =>
             /[\\/]systems[\\/]jour/.test(a.importer) ? { path: path.basename(a.path, '.js'), namespace: 'blank' } : null,
         );
         b.onLoad({ filter: /.*/, namespace: 'blank' }, a => ({ contents: STUB[a.path] }));

@@ -116,6 +116,8 @@ defineSheet('menu', {
                     G.jourEnded().length,
                     jourSub.text || `<span data-live-t="jourLeft:${jourSub.slot}">${formatDuration(G.jourLeftNow(jourSub.slot))}</span>`,
                 ),
+                // 1.290 : ouvertes dès le premier jour, à qui n'a pas envie d'une ferme neuve
+                tile('Fermes à histoire', 'hist', ['ui', 'histLivre'], 0, G.histBusy() ? 'Une partie en cours' : G.histSub()),
                 G.puzzleOpen('enclos')
                     ? tile(
                           'Casse-tête',

@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.290",
+  "title": "Les fermes à histoire",
+  "date": "29 décembre 2026",
+  "items": [
+   "Dix fermes à histoire, à part de la vôtre : quatre chapitres chacune, des choix qui comptent, et quarante fins à découvrir en tout.",
+   "La ferme à l’envers : trois grands domaines endettés. À chaque échéance, vous décidez quoi vendre et quoi garder.",
+   "L’atelier de fermes : dessinez le terrain, choisissez les bêtes et les machines, écrivez les chapitres, puis envoyez votre ferme à un ami par un lien.",
+   "Treize souvenirs à poser dans votre ferme, un par histoire finie. Les autres fins donnent des matériaux rares.",
+   "En ouvrant le jeu pour la première fois, on choisit maintenant : une ferme neuve, une histoire, un domaine endetté, ou la ferme d’un ami.",
+   "Pour tous les autres : Menu › Collections › Fermes à histoire."
+  ]
+ },
+ {
   "v": "1.289",
   "title": "Le classeur s’ouvre",
   "date": "29 décembre 2026",

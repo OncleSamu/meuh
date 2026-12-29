@@ -2,6 +2,8 @@
 // Une page : { id, cat, name, icon, lvl, go, intro, secs: [{ h, t | b }], tips, see }
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
+import { HISTOIRES, HIST_GIFT } from './histoires.js';
+import { ENVERS } from './envers.js';
 import { JOUR, JOUR_GOALS, JOUR_RULES } from './jour.js';
 import { JOUR_FEATS, JOUR_MEETS, JOUR_PERKS, JOUR_RANKS, JOUR_RUN } from './jour3.js';
 import { JOUR_TOUR_GIFT } from './jourtour.js';
@@ -2923,6 +2925,58 @@ export const GUIDE_PAGES = [
             },
         ],
         see: ['mastery', 'legend', 'decor'],
+    },
+    {
+        id: 'hist',
+        cat: 'grow',
+        name: 'Les fermes à histoire',
+        icon: ['ui', 'histLivre'],
+        lvl: 1,
+        go: 'sheet:hist',
+        intro: 'Une ferme déjà commencée, quelqu’un qui compte sur vous, et une fin qui dépend de vos choix. Votre vraie ferme n’y risque rien.',
+        facts: [
+            { icon: ['ui', 'histLivre'], v: `${HISTOIRES.length} histoires`, l: 'en quatre chapitres' },
+            { icon: ['ui', 'histEnvers'], v: `${ENVERS.length} domaines`, l: 'à l’envers, endettés' },
+            { icon: ['ui', 'check'], v: `${[...HISTOIRES, ...ENVERS].reduce((a, h) => a + h.ends.length, 0)} fins`, l: 'à découvrir' },
+            { icon: ['ui', 'histAtelier'], v: 'Un atelier', l: 'pour écrire la vôtre' },
+        ],
+        secs: [
+            {
+                h: 'Une histoire',
+                b: [
+                    'Accès : Menu › Collections › Fermes à histoire. Les gestes sont ceux de la Ferme d’un jour : semer, arroser, récolter, cuisiner, vendre.',
+                    'Chaque chapitre demande des produits avant une heure précise. « Apporter » donne ce que vous avez en grange, en plusieurs fois si besoin.',
+                    'Tout donné à temps : la suite est la meilleure, avec souvent quelques pièces. En retard, l’histoire continue quand même, autrement.',
+                    'Entre deux chapitres, un choix. Il change la suite, et parfois la fin.',
+                    'Le temps s’arrête pendant les scènes, et dès que vous fermez l’écran. Une seule histoire à la fois.',
+                ],
+            },
+            {
+                h: 'La ferme à l’envers',
+                b: [
+                    'Vous commencez avec un grand domaine et une dette. Quatre échéances, chacune à payer en pièces.',
+                    '« Vendre… » ouvre la liste du domaine : une rangée du champ, une bête, une machine, un arbre, un bien de famille. Ce qui est vendu ne revient pas.',
+                    'Le marché vous sait pressé et paie vos récoltes moitié prix. Une échéance manquée, et l’huissier prend le plus cher, à moitié prix lui aussi.',
+                    'La fin dépend de ce que vous avez gardé.',
+                ],
+            },
+            {
+                h: 'L’atelier de fermes',
+                b: [
+                    'Dessinez le champ case par case, ajoutez arbres, bêtes et machines, puis écrivez jusqu’à trois chapitres.',
+                    'Avant l’envoi, la ferme est essayée pour vous : si un chapitre ne peut pas se finir à temps, on vous dit lequel.',
+                    'Votre ami touche le lien, ou colle le code dans l’onglet Atelier. Toute la ferme tient dedans, avec vos textes.',
+                ],
+            },
+            {
+                h: 'Ce que votre ferme y gagne',
+                b: [
+                    `La première fin d’une histoire offre son souvenir, une décoration à poser. Chaque nouvelle fin donne ${HIST_GIFT.again} matériaux rares.`,
+                    `Avant le niveau ${HIST_GIFT.newbie}, le premier souvenir vient avec ${HIST_GIFT.coins} pièces et ${HIST_GIFT.seeds} graines de blé.`,
+                ],
+            },
+        ],
+        see: ['jour', 'decor'],
     },
     {
         id: 'jour',

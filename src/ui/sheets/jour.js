@@ -49,6 +49,11 @@ import {
 import { matchQ, page, queryOf, searchBox } from '../pager.js';
 import { longPress } from '../longpress.js';
 
+// 1.290 : une ferme à histoire se joue avec ces mêmes écrans, dans son tiroir « histPlay ».
+// sheets/hist.js remplit ici ce qui change : l'en-tête, le pied, et ce qui se passe quand un chapitre finit
+export const histParts = {};
+const inHist = () => !!sheetOpts('histPlay');
+
 const low = t => t.charAt(0).toLowerCase() + t.slice(1);
 const find = (list, id) => list.find(x => x.id === id);
 const R = () => G.jourPlay() && G.jourPlay().R;
@@ -803,7 +808,7 @@ function chooseView(p) {
 }
 const quitHtml = p =>
     `<div class="jr-quit">${btn(p.run ? 'Abandonner, un cœur de moins' : 'Abandonner cette ferme', { act: 'jourQuit', kind: 'ghost', size: 'sm' })}</div>`;
-function playView(p) {
+export function playView(p) {
     if (p.R.choose) return chooseView(p);
     const r = p.R,
         T = G.jourTerrain(r),
@@ -822,7 +827,7 @@ function playView(p) {
     );
     const body = { field: fieldTab, pen: penTab, shop: shopTab, market: marketTab }[it.cur](r);
     return [
-        ['head', headHtml(p), 'jr-sticky'],
+        ['head', r.hist ? histParts.head(p) : headHtml(p), 'jr-sticky'],
         ['asks', askBanner(r)],
         ['tabs', it.html],
         [
@@ -832,7 +837,7 @@ function playView(p) {
         ['break', G.jourBreak(r) ? '<p class="state-line">C’est la pause : les outils sont posés un moment.</p>' : ''],
         ...body.map(([k, h]) => [`${it.cur}-${k}`, h]),
         ['news', newsHtml(r)],
-        ['quit', quitHtml(p)],
+        ['quit', r.hist ? histParts.quit(p) : quitHtml(p)],
     ];
 }
 
@@ -882,7 +887,7 @@ function endView(p) {
 
 // ---------------- le tiroir ----------------
 // l'action reste sous le doigt, au pied du tiroir
-const at = () => (ui.sel.jourAt && ui.sel.jourAt !== 'home' && G.jourPlay(ui.sel.jourAt) ? ui.sel.jourAt : 'home');
+const at = () => (inHist() ? 'hist' : ui.sel.jourAt && ui.sel.jourAt !== 'home' && G.jourPlay(ui.sel.jourAt) ? ui.sel.jourAt : 'home');
 const HOME = [
     ['today', 'Aujourd’hui', ['ui', 'calendar']],
     ['adv', 'Aventures', ['ui', 'jTourVal']],
@@ -1009,8 +1014,8 @@ let pulse = null,
     beats = 0,
     holding = false,
     late = false;
-const shown = () => !!sheetOpts('jour') && !document.hidden && at() !== 'home';
-function beat(on) {
+const shown = () => (inHist() || !!sheetOpts('jour')) && !document.hidden && at() !== 'home';
+export function beat(on) {
     clearInterval(pulse);
     pulse = null;
     if (!on) {
@@ -1034,6 +1039,7 @@ function beat(on) {
             return;
         }
         if (!p || p.R.done) return;
+        if (sceneNow(p.R)) return redraw();
         askNow();
         // un doigt posé : on ne redessine pas sous lui, l'appui serait perdu
         if (changed) holding ? (late = true) : redraw();
@@ -1045,18 +1051,29 @@ function starNews(r) {
     const x = !r.done && G.jourStarNews(r);
     if (x) toast(`Défi réussi : ${low(G.jourStarText(x))}`, ['ui', 'star']);
 }
+const clearTop = () => {
+    for (let top = topSheet(); top && ['jourMach', 'jourSeeds', 'jourAsk', 'histEstate'].includes(top.name); top = topSheet()) closeSheet(top.name);
+};
+// un chapitre vient de finir : la scène passe devant
+function sceneNow(r) {
+    if (!r.hist || !G.histScene(r) || r.hist.scene.shown) return false;
+    r.hist.scene.shown = true;
+    clearTop();
+    histParts.scene(r);
+    return true;
+}
 function finish() {
-    for (let top = topSheet(); top && ['jourMach', 'jourSeeds', 'jourAsk'].includes(top.name); top = topSheet()) closeSheet(top.name);
-    sfx(G.jourMedal(R(), G.jourPlay().robot) ? 'level' : 'click');
+    clearTop();
+    sfx(R().hist || G.jourMedal(R(), G.jourPlay().robot) ? 'level' : 'click');
     save();
     renderSheets();
 }
-const redraw = () => {
+export const redraw = () => {
     renderSheets();
     live();
 };
 // un geste : ce qui le bloque s'affiche en message bref
-const play = fn => (el, d) => {
+export const play = fn => (el, d) => {
     const r = R();
     if (!r || r.done) return;
     G.jourSync(true);
@@ -1067,6 +1084,7 @@ const play = fn => (el, d) => {
     if (ok) sfx('click');
     G.jourSettle();
     if (r.done) return finish();
+    sceneNow(r);
     starNews(r);
     setTimeout(live, 0);
 };
@@ -1245,8 +1263,8 @@ export function setupJour() {
     document.addEventListener('pointerup', up, true);
     document.addEventListener('pointercancel', up, true);
     document.addEventListener('visibilitychange', () => {
-        if (!G.jourPlays().length) return;
-        G.jourSync(!document.hidden && !!sheetOpts('jour') && at() !== 'home');
+        if (!G.jourPlays().length && !G.histPlay()) return;
+        G.jourSync(shown());
         G.jourWrite();
     });
 }

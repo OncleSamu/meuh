@@ -76,6 +76,7 @@ import {
     jourOwn,
     jourTurns,
 } from './jour.js';
+import { histLack, histWants } from './hist.js';
 import { jourBegin, jourPlan, jourRobotAsk, jourRobotBench, jourSetStars, jourTrace } from './jourplus.js';
 
 export const JOUR_SEASONS = ['printemps', 'ete', 'automne', 'hiver'];
@@ -161,7 +162,7 @@ const draw = (rnd, list, n) => {
     while (from.length && out.length < n) out.push(...from.splice(Math.floor(rnd() * from.length), 1));
     return out;
 };
-const merge = list => {
+export const jourMerge = list => {
     const n = { crops: [], trees: [], beasts: [], machines: [], steps: [], first: 0 };
     for (const id of list) {
         const m = jourNeeds(id);
@@ -282,7 +283,7 @@ export function jourCfg(f, code = jourEncode(f)) {
             easy.filter(id => jourNeeds(id).machines.length),
             80,
         );
-        for (const id of dishes) if (list.length < 6 && merge([...list, id]).machines.length <= 3) list.push(id);
+        for (const id of dishes) if (list.length < 6 && jourMerge([...list, id]).machines.length <= 3) list.push(id);
         list = draw(rnd, list, 6);
     }
     if (goal === 'chain') list = chainOf(prod);
@@ -294,11 +295,11 @@ export function jourCfg(f, code = jourEncode(f)) {
             easy.filter(id => jourNeeds(id).machines.length),
             60,
         );
-        for (const id of sweet) if (list.length < 9 && merge([...list, id]).machines.length <= 3) list.push(id);
+        for (const id of sweet) if (list.length < 9 && jourMerge([...list, id]).machines.length <= 3) list.push(id);
         list.push(...others(9 - list.length, raw));
         list = draw(rnd, list, 9);
     }
-    const need = merge(list);
+    const need = jourMerge(list);
     const beasts = need.beasts.length
         ? need.beasts
         : draw(
@@ -690,6 +691,9 @@ export function jourRobot(cfg, wide = 2) {
 const ALIKE = { happy: 'orders', menu: 'bingo', exact: 'fortune', zero: 'fortune', flock: 'fortune', deal: 'fortune', reserve: 'fortune', thrift: 'fortune' };
 // ce qu'il veut faire : des produits et leur poids
 function wants(R, reach) {
+    // une ferme à histoire : ce qu'il reste à apporter
+    const lack = R.hist && histWants(R);
+    if (lack) return lack;
     const m = id => R.made[id] || 0;
     // l'objectif secret : il touche un peu aux trois, puis suit le bon
     const goal = R.cfg.goal === 'secret' ? (jourKnown(R) ? jourGoalOf(R.cfg) : R.cfg.trio[Math.floor(R.t / R.turn) % 3]) : ALIKE[R.cfg.goal] || R.cfg.goal;
@@ -772,7 +776,12 @@ const ripeSeeds = (R, left) =>
         .filter(x => R.seeds[x.id] > 0 || (R.money >= jourSeedPrice(R, x.id) && !jourHas(R, 'noBuy')))
         .sort((a, b) => a.time - b.time)
         .map(x => x.id);
-function robotTurn(R, reach) {
+const cashCrop = (R, left) =>
+    jourSeeds(R)
+        .map(x => x.id)
+        .filter(id => JOUR_SOURCE[id].time < Math.min(left, 240) && (R.seeds[id] > 0 || R.money >= jourSeedPrice(R, id)))
+        .sort((a, b) => jourSellPrice(R, b) - jourSellPrice(R, a))[0];
+export function robotTurn(R, reach) {
     const goal = R.cfg.goal,
         end = R.t > R.dur - 2 * R.turn;
     const noAll = jourHas(R, 'noAll'),
@@ -859,6 +868,8 @@ function robotTurn(R, reach) {
                               : R.stock[id],
                     ];
                 })
+                // une histoire attend sa part : il ne vend que le reste
+                .map(([id, n]) => [id, R.hist && R.hist.ask[id] ? Math.min(n, R.stock[id] - histLack(R, id)) : n])
                 .filter(x => x[1] > 0)
                 .sort((a, b) => b[1] * jourSellPrice(R, b[0]) - a[1] * jourSellPrice(R, a[0]))
                 // la bonne affaire : le plus petit tas dépanne, le plus gros attend la fin
@@ -889,7 +900,9 @@ function robotTurn(R, reach) {
     }
     for (let k = 0; k < 4 && free.length && pool.length; k++) {
         const lack = id => (ask[id] || 1) / ((R.stock[id] || 0) + 1 + JOUR.yield * R.plots.filter(p => p.id === id).length);
-        const id = pool.filter(x => R.seeds[x] > 0 || (R.money >= jourSeedPrice(R, x) && !jourHas(R, 'noBuy'))).sort((a, b) => lack(b) - lack(a))[0];
+        const pick = pool.filter(x => R.seeds[x] > 0 || (R.money >= jourSeedPrice(R, x) && !jourHas(R, 'noBuy'))).sort((a, b) => lack(b) - lack(a))[0];
+        // une histoire réclame plus cher que la bourse : un champ à vendre, le temps d'avoir de quoi
+        const id = pick || (R.hist && cashCrop(R, left));
         if (!id) break;
         R.sel = id;
         const some = (kinds.length < 2 || whole) && !noAll ? 0 : Math.ceil(free.length / Math.max(1, Math.min(4, pool.length) - k));

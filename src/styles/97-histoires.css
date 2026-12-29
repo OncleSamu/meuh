@@ -1,0 +1,397 @@
+/* 1.290 : les fermes à histoire. La partie reprend les styles de la ferme d'un jour (97-epure.css, .jr-…) */
+.hi-cover {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+}
+.hi-cover img,
+.hi-cover svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.hi-cover.big {
+    margin-bottom: 12px;
+    border-width: 3px;
+    border-radius: 16px;
+}
+.hi-intro {
+    margin: 4px 2px 10px;
+}
+.hi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+}
+.hi-tile {
+    display: grid;
+    align-content: start;
+    gap: 3px;
+    padding: 6px 6px 9px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 4px 0 var(--wood-d);
+    text-align: left;
+    line-height: 1.2;
+}
+.hi-tile:active,
+.hi-start button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--wood-d);
+}
+.hi-tile b {
+    margin: 3px 3px 0;
+    font-size: 0.92rem;
+}
+.hi-tile small {
+    margin: 0 3px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.hi-tile .pips {
+    margin: 2px 3px 0;
+}
+
+/* par où commencer */
+.hi-start {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.hi-start button {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 7px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 4px 0 var(--wood-d);
+    text-align: left;
+    line-height: 1.25;
+}
+.hi-start span:last-child {
+    display: grid;
+    gap: 2px;
+}
+.hi-start b {
+    font-size: 1.05rem;
+}
+.hi-start small {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+
+/* les fins */
+.hi-ends,
+.hi-log {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+.hi-end {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 10px;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    background: var(--paper-l);
+    line-height: 1.3;
+}
+.hi-end > .ico {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+}
+.hi-end span {
+    display: grid;
+    gap: 1px;
+}
+.hi-end small {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+.hi-end.miss {
+    border: 2px dashed rgba(58, 38, 24, 0.35);
+    background: none;
+}
+
+/* la partie : ce qu'il faut apporter, sous le nom du chapitre */
+.hi-who {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+.hi-who .ico.big {
+    width: 46px;
+    height: 46px;
+}
+.hi-step {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.hi-need {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+}
+.hi-need .jr-list {
+    margin: 0;
+}
+.hi-need > .btn {
+    flex: 0 0 auto;
+}
+.hi-debt {
+    display: grid;
+    line-height: 1.2;
+}
+.hi-debt small {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.hi-pay {
+    display: flex;
+    gap: 6px;
+}
+.hi-estate {
+    margin-top: 12px;
+}
+.hi-debt b,
+.hi-need .btn {
+    white-space: nowrap;
+}
+.hi-ask small {
+    font-size: 0.72rem;
+}
+
+/* une scène */
+.hi-said {
+    margin: 4px 2px 14px;
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+.hi-q {
+    margin: 4px 2px 10px;
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.35;
+}
+.hi-order {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.hi-order > span {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 8px 4px;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    background: var(--paper-l);
+    text-align: center;
+    line-height: 1.2;
+}
+.hi-order b {
+    font-size: 1.05rem;
+}
+.hi-order small {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.hi-res {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    background: var(--paper-l);
+}
+.hi-res.win {
+    background: #d9f2c4;
+}
+.hi-res.part {
+    background: #fff1b8;
+}
+.hi-res > .ico.big {
+    width: 38px;
+    height: 38px;
+}
+.hi-res span {
+    flex: 1;
+    display: grid;
+    line-height: 1.25;
+}
+.hi-res small {
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.hi-res em {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-style: normal;
+    font-weight: 900;
+}
+.hi-res em .ico {
+    width: 20px;
+    height: 20px;
+}
+.hi-took {
+    margin-bottom: 14px;
+}
+.hi-took .jr-list {
+    margin-top: 6px;
+}
+.hi-final {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+.hi-final > small {
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.hi-final .card-title {
+    font-size: 1.25rem;
+}
+.hi-final p {
+    margin: 2px 0;
+    font-weight: 600;
+    line-height: 1.45;
+}
+.hi-log > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+}
+.hi-log .ico {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+}
+.hi-log small {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+}
+
+/* l'atelier */
+.hi-field {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 10px;
+    font-weight: 800;
+}
+.hi-text,
+textarea.hi-text {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 9px 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 13px;
+    background: #fffdf5;
+    color: #3a2618;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    word-break: normal;
+    resize: none;
+}
+.hi-text::placeholder {
+    color: #8a745c;
+    font-weight: 600;
+}
+textarea.hi-code {
+    font-size: 0.78rem;
+    word-break: break-all;
+}
+.hi-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 7px;
+    margin-bottom: 6px;
+}
+.hi-pick {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 2px;
+    padding: 6px 3px;
+    border: 2.5px solid rgba(58, 38, 24, 0.35);
+    border-radius: 13px;
+    background: var(--paper-l);
+    line-height: 1.1;
+}
+.hi-pick .ico.big {
+    width: 42px;
+    height: 42px;
+}
+.hi-pick small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+}
+.hi-pick.on {
+    border-color: var(--ink);
+    background: #d9f2c4;
+}
+.hi-chap {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 10px;
+}
+.hi-chap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 34px;
+}
+.hi-chap .chips-row {
+    margin: 0;
+}
+.hi-label {
+    font-weight: 800;
+}
+.hi-qty {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 44px 30px 44px;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+}
+.hi-qty > .ico {
+    width: 34px;
+    height: 34px;
+}
+.hi-qty > b {
+    text-align: center;
+}

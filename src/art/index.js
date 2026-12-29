@@ -109,6 +109,7 @@ ui.senteurs = () => senteursIcon(perfumeUiIcon());
 import './jour.js';
 import './jour2.js';
 import './jour3.js';
+import { coverArt } from './hist.js';
 import { giantIcons } from './geants.js';
 Object.assign(ui, giantIcons);
 import { confUiIcon } from './confiserie.js';
@@ -260,6 +261,10 @@ export const SPR = {
     building(id, st = 2) {
         return memoSpr(`bld:${id}:${st}`, () => building(id, st));
     },
+    // 1.290 : la couverture d'une ferme à histoire
+    cover(id) {
+        return svg(coverArt(id), '0 0 160 90', 'cover-spr');
+    },
     // les arbres se montrent en arbre, les graines en produit
     seed(id) {
         return ITEMS[id].type === 'tree' ? svg(cadrePlante(id, 2, tree(id, 2))) : svg(items[id]());
@@ -270,5 +275,5 @@ export const SPR = {
 };
 
 // un dessin par sorte : villager, item, animal, machine, seed, et ui par défaut
-const KIND = { villager: SPR.villager, item: SPR.item, animal: SPR.animal, machine: SPR.machine, seed: SPR.seed };
+const KIND = { villager: SPR.villager, item: SPR.item, animal: SPR.animal, machine: SPR.machine, seed: SPR.seed, cover: SPR.cover };
 export const sprite = (kind, id) => (KIND[kind] || SPR.ui)(id);

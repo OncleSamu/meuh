@@ -23,7 +23,8 @@ import { ui } from '../app.js';
 import { ico } from '../icons.js';
 import { foldCard } from '../fold.js';
 import { btn, segmented } from '../kit.js';
-import { defineSheet, closeSheet, sheetOpts } from '../sheets.js';
+import { defineSheet, closeSheet, openSheet, sheetOpts } from '../sheets.js';
+import { openFriend } from './hist.js';
 import { toast } from '../../core/bus.js';
 import { METIERS, METIER_IDS } from '../../data/metiers.js';
 
@@ -236,6 +237,10 @@ export function setupIdentity() {
             if (me.metier && !G.metierId()) G.chooseMetier(me.metier);
             ui.sel.me = null;
             closeSheet('identity');
+            // 1.290 : une ferme neuve, ou une ferme à histoire ; une ferme reçue par un lien passe devant
+            const friend = ui.sel.friendFarm;
+            ui.sel.friendFarm = null;
+            if (first && !(friend && openFriend(friend))) openSheet('histFirst');
             toast(first ? `Bienvenue à ${G.farmName()} !` : 'Carte de visite enregistrée', ['villager', state.me.look]);
         },
     });

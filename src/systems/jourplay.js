@@ -6,11 +6,14 @@ import { jourExtra, jourGoalOf, jourHeld, jourLeft, jourMedal, jourResult, jourS
 import { jourWinCards } from './jourcomp.js';
 import { jourTitle, jourToday } from './jourgen.js';
 import { jourBegin } from './jourplus.js';
+import { histRecord } from './hist.js';
 import { jourCheck, jourClimb, jourGiveDeco, jourGiveRare, jourRunDrop, jourRunEnd, jourScoreUp, jourTourWin } from './jourrun.js';
 
 // une courte, une longue et une grande peuvent tourner ensemble, chacune sous sa clé
-const KEYS = { short: 'meuhJour', long: 'meuhJourL', week: 'meuhJourS' };
-export const JOUR_SLOTS = Object.keys(KEYS);
+// 1.290 : une ferme à histoire a la sienne, à part de celles d'un jour
+const KEYS = { short: 'meuhJour', long: 'meuhJourL', week: 'meuhJourS', hist: 'meuhHist' };
+const ALL = Object.keys(KEYS);
+export const JOUR_SLOTS = ALL.filter(k => k !== 'hist');
 let plays = {}, // par sorte : { R, robot, code, day, at, saved }
     read = false,
     cur = 'short'; // celle qu'on regarde
@@ -36,11 +39,12 @@ export function ensureJour() {
 }
 
 // ---------------- les parties en cours ----------------
-const slotOf = cfg => JOUR_DURATIONS.find(d => d.id === cfg.dur).slot;
+const slotOf = cfg => (cfg.story ? 'hist' : daySlot(cfg));
+const daySlot = cfg => JOUR_DURATIONS.find(d => d.id === cfg.dur).slot;
 function load() {
     if (read) return;
     read = true;
-    for (const slot of JOUR_SLOTS)
+    for (const slot of ALL)
         try {
             const raw = getStore() && getStore().getItem(KEYS[slot]);
             const p = raw && JSON.parse(raw);
@@ -67,7 +71,7 @@ export function jourWrite() {
     if (!s) return;
     load();
     try {
-        for (const slot of JOUR_SLOTS)
+        for (const slot of ALL)
             if (plays[slot]) s.setItem(KEYS[slot], JSON.stringify(plays[slot]));
             else s.removeItem(KEYS[slot]);
     } catch {
@@ -82,6 +86,14 @@ export const jourBusy = cfg => {
     return !!p && !p.R.done;
 };
 // run : une des sept fermes d'affilée, avec les avantages gardés
+// une partie déjà montée (une ferme à histoire) prend sa place
+export function jourPut(slot, p) {
+    load();
+    cur = slot;
+    plays[slot] = { v: JOUR.version, at: now(), saved: false, ...p };
+    jourWrite();
+    return plays[slot];
+}
 export function jourStart({ cfg, robot, code, day, run = false, perks = [] }) {
     load();
     cur = slotOf(cfg);
@@ -105,7 +117,7 @@ export const jourPaused = R => !!JOUR_DURATIONS.find(d => d.id === R.cfg.dur).pa
 // rattrape le temps passé dans toutes les parties. shown : l'écran de la partie regardée est ouvert
 export function jourSync(shown) {
     let changed = false;
-    for (const slot of JOUR_SLOTS) if (syncOne(jourPlay(slot), shown && slot === cur) && slot === cur) changed = true;
+    for (const slot of ALL) if (syncOne(jourPlay(slot), shown && slot === cur) && slot === cur) changed = true;
     return changed;
 }
 function syncOne(p, shown) {
@@ -130,14 +142,14 @@ function syncOne(p, shown) {
         if (jourStep(p.R, dt)) changed = true;
         sec -= dt;
     }
-    if (jourCheck(p)) changed = true;
+    if (!p.R.hist && jourCheck(p)) changed = true;
     if (p.R.done) record(p);
     return changed;
 }
 // la partie peut aussi se finir sur un geste (la course)
 export function jourSettle() {
     const p = jourPlay();
-    if (p) jourCheck(p);
+    if (p && !p.R.hist) jourCheck(p);
     if (p && p.R.done) record(p);
 }
 // le cadeau de la première médaille : des matériaux rares, et une décoration pour la grande
@@ -164,6 +176,10 @@ function reward(p, medal) {
 function record(p) {
     if (p.saved) return;
     p.saved = true;
+    if (p.R.hist) {
+        histRecord(p);
+        return jourWrite();
+    }
     const J = ensureJour(),
         medal = jourMedal(p.R, p.robot),
         timed = !!jourTimed(p.R.cfg);

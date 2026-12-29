@@ -18,6 +18,7 @@ import {
     jourPrice,
 } from '../data/jour.js';
 import { jourExtra3, jourFx, jourMore } from './jourfx.js';
+import { histStep } from './hist.js';
 
 const by = list => Object.fromEntries(list.map(x => [x.id, x]));
 const DUR = by(JOUR_DURATIONS),
@@ -44,7 +45,8 @@ const pick = (rnd, list) => list[Math.floor(rnd() * list.length)];
 // ---------------- la partie neuve ----------------
 export const plot = x => ({ id: null, prog: 0, wet: false, dry: 0, fert: false, ready: false, rest: 0, ...x });
 export const jourSpeed = R => DUR[R.cfg.dur].speed;
-export const jourTerrain = R => TERRAIN[R.cfg.terrain];
+// land : le terrain dessiné à la main d'une ferme à histoire
+export const jourTerrain = R => R.cfg.land || TERRAIN[R.cfg.terrain];
 // une contrainte tient, sauf la première quand le coup de pouce la lève
 export const jourHas = (R, id) => (jourRules(R).includes(id) && !(R.lift > R.t && jourRules(R)[0] === id)) || jourDayRule(R) === id;
 // les contraintes de la partie : celles du code, sauf si le coup de pouce en a échangé une
@@ -91,7 +93,7 @@ export const jourExtra = () => ({
 
 // cfg vient du code (systems/jourgen.js)
 export function newJour(cfg) {
-    const T = TERRAIN[cfg.terrain],
+    const T = cfg.land || TERRAIN[cfg.terrain],
         rnd = jourRng(cfg.seed * 7919 + 17);
     const R = {
         cfg,
@@ -234,8 +236,8 @@ function asks(R) {
     return any;
 }
 // dans une partie qui s'arrête quand on ferme, le temps attend aussi la réponse
-export const jourHeld = R => !!(R.asks && R.asks.length) && !!DUR[R.cfg.dur].pause;
-const newEvent = e => ({ at: e.at, id: e.id, until: 0, seen: false, item: null });
+export const jourHeld = R => (!!(R.asks && R.asks.length) && !!DUR[R.cfg.dur].pause) || !!(R.hist && R.hist.scene);
+export const newEvent = e => ({ at: e.at, id: e.id, until: 0, seen: false, item: null });
 export const newMach = type => ({ type, q: [], prog: 0, out: {}, broken: false });
 export const newBeast = id => ({ id, fed: false, prog: 0, ready: false });
 const lotOut = (m, id) => {
@@ -245,7 +247,7 @@ const lotOut = (m, id) => {
 export const add = (o, id, n) => (o[id] = (o[id] || 0) + n);
 
 // ---------------- mesures ----------------
-export const jourLeft = R => Math.max(0, R.dur - R.t);
+export const jourLeft = R => Math.max(0, (R.hist ? R.hist.due : R.dur) - R.t);
 export const jourStock = R => Object.values(R.stock).reduce((a, b) => a + b, 0);
 export const jourRoom = R => Math.floor((jourHas(R, 'small') ? 30 : DUR[R.cfg.dur].room || JOUR.room) * (1 + jourFx(R, 'room'))) + R.extra;
 export const jourKinds = R => Object.values(R.stock).filter(n => n > 0).length;
@@ -323,6 +325,7 @@ export function jourStep(R, dt = 1) {
         R.orderAt = R.t + orderGap(R);
         changed = true;
     }
+    if (R.hist) return histStep(R) || changed;
     if (R.t >= R.dur) {
         finish(R);
         changed = true;
@@ -526,7 +529,7 @@ export const jourGrace = R => {
 };
 // un nouveau client : toutes les 3 secondes à toutes les demi-heures
 const orderGap = R => Math.min(1800, Math.max(3, Math.round(R.dur / (queued(R.cfg) ? 100 : 25))));
-function finish(R) {
+export function finish(R) {
     R.done = true;
     R.doneAt = R.t;
 }

@@ -9,7 +9,7 @@ import { setupApp, plugTout, refresh, live, markDirty, saveIfDirty, stopSaving, 
 import { setupSound, SoundEngine } from './ui/sound.js';
 import { setupTypo } from './ui/typo.js';
 import { setupFx } from './ui/fx.js';
-import { setupSheets, openSheet, anySheet } from './ui/sheets.js';
+import { setupSheets, openSheet, anySheet, topSheet } from './ui/sheets.js';
 import { setupMoments, pushMoment, closeMoment } from './ui/moments.js';
 import { setupToolbar } from './ui/toolbar.js';
 import { updateScene } from './ui/scene.js';
@@ -91,6 +91,7 @@ import { setupMetier } from './ui/sheets/metier.js';
 import { setupPlans } from './ui/sheets/plans.js';
 import { setupTcg } from './ui/sheets/tcg.js';
 import { setupJour } from './ui/sheets/jour.js';
+import { openFriend, setupHist } from './ui/sheets/hist.js';
 import { setupPuzzles } from './ui/sheets/puzzles.js';
 import { setupNight, updateNight } from './ui/night.js';
 import { setupAskBuy } from './ui/sheets/askbuy.js';
@@ -195,6 +196,7 @@ function start() {
     setupPlans();
     setupTcg();
     setupJour();
+    setupHist();
     setupPuzzles();
     setupNight();
     setupAskBuy();
@@ -212,10 +214,21 @@ function start() {
     refresh();
     // 1.113 : la page d'accueil (personnage et nom de la ferme), une fois, avant le tutoriel
     // (un personnage au hasard est déjà en place : fermer la page sans rien choisir ne la fait pas revenir)
+    // 1.290 : la ferme d'un ami, arrivée par un lien : l'adresse se nettoie avant qu'un tiroir n'y ajoute sa page
+    const sent = G.histReadHash();
     if (!G.identitySet()) {
         G.setIdentity(randomFace(), '');
         openSheet('identity', { first: true });
     }
+    // elle s'ouvre après la page d'accueil quand c'est la première fois
+    const friendFarm = code => {
+        const top = topSheet();
+        if (!code) return;
+        if (top && top.name === 'identity') ui.sel.friendFarm = code;
+        else openFriend(code);
+    };
+    friendFarm(sent);
+    window.addEventListener('hashchange', () => friendFarm(G.histReadHash()));
     // 1.44 : la sauvegarde était abîmée
     if (G.loadIssue && G.loadIssue.restored)
         pushMoment('notice', {

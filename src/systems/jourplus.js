@@ -33,7 +33,7 @@ export const jourMeet = id => MEET[id];
 // ---------------- ce qui a du sens dans une ferme ----------------
 // need vient des listes de data/jour3.js ; ne dépend que du code, pour que tout le monde reçoive les mêmes propositions
 export function jourSuits(cfg, need) {
-    const T = JOUR_TERRAINS.find(t => t.id === cfg.terrain),
+    const T = cfg.land || JOUR_TERRAINS.find(t => t.id === cfg.terrain),
         D = JOUR_DURATIONS.find(d => d.id === cfg.dur),
         W = JOUR_WEATHERS.find(w => w.id === cfg.weather),
         has = id => cfg.rules.includes(id),
