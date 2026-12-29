@@ -43,6 +43,7 @@ import { ASIE } from '../data/asie.js';
 import { BLANCHE } from '../data/blanche.js';
 import { VALLEE } from '../data/projets.js';
 import { LEVAIN } from '../data/levain.js';
+import { REINES } from '../data/reines.js';
 import { MUSEUM_WINGS, MUSEUM_BY_WING } from '../data/museum.js';
 import { CHAMPI_LVL } from '../data/champi.js';
 import { APIARY } from '../data/apiary.js';
@@ -624,6 +625,7 @@ export function unlocksAt(lvl) {
     if (lvl === NORD.lvl) bigGo('farm/island#nord', ['ui', 'noTraineau'], 'Grande étape : le Grand Nord, après « Le poêle de Tuomas » (Ferme › Voyages)');
     if (lvl === VALLEE.lvl) addGo('sheet:vallee', ['ui', 'village'], 'Les projets de la vallée : un villageois a une idée, et il lui faut l’aide de huit lieux de la ferme');
     if (lvl === LEVAIN.lvl) addGo('sheet:levain', ['ui', 'lv_deborde_doux_1'], 'Le levain : un bocal à nourrir chaque jour, qui donne son goût à vos pains (Atelier, four à pain)');
+    if (lvl === REINES.lvl) addGo('sheet:rucher', ['ui', 'reine'], 'Les reines du rucher : un caractère, un vœu et une lignée pour vos ruches (touchez une ruche vide)');
     if (lvl === BLANCHE.lvl) addGo('farm/island#blanche', ['ui', 'bl_carte'], 'La carte blanche : une terre inconnue à explorer chaque semaine (Ferme › Voyages)');
     if (lvl === ASIE.lvl) bigGo('farm/island#asie', ['ui', 'asJonque'], 'Grande étape : les Terres d’Asie, après « Les rizières de Mei » (Ferme › Voyages)');
     if (lvl === ORCHARD.lvl) big(['ui', 'appleCart'], 'Grande étape : le verger');

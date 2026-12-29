@@ -32,6 +32,7 @@ import { natGot } from './nature.js';
 import { loadsReady, collectLoads } from './natureplus.js';
 import { handleHive } from './farmlife.js';
 import { apiaryOpen, apiaryHives, apiaryOf, harvestApiary } from './apiary.js';
+import { miloWaits } from './reinefx.js';
 import { islandOpen, islandPlots, harvestIsland, plantIsland } from './island.js';
 import { oasisOpen, oasisPlots, harvestOasis, plantOasis } from './oasis.js';
 import { nordOpen, nordPlots, harvestNord, plantNord, nordChilly, stoveKeys, stoveLit, feedStove } from './nord.js';
@@ -398,7 +399,7 @@ export function miloPass(allowForage = true) {
         // 1.186 : Ruches du champ
         if (Array.isArray(state.grid)) {
             state.grid.forEach((p, i) => {
-                if (p && p.deco === 'hive' && Math.floor(p.honey || 0) >= 1 && !barnBlocked(true)) {
+                if (p && p.deco === 'hive' && Math.floor(p.honey || 0) >= 1 && !miloWaits(p, 'farm') && !barnBlocked(true)) {
                     const before = Math.floor(p.honey || 0);
                     if (handleHive(i)) honey += before;
                 }
@@ -425,7 +426,7 @@ export function miloPass(allowForage = true) {
         for (const land of ['island', 'oasis', 'nord', 'asie']) {
             if (apiaryOpen(land) && apiaryHives(land) > 0 && !barnBlocked(true)) {
                 const jars = Math.floor(apiaryOf(land).honey || 0);
-                if (jars >= 1 && harvestApiary(land)) honey += jars;
+                if (jars >= 1 && !miloWaits(apiaryOf(land), land) && harvestApiary(land)) honey += jars;
             }
         }
     }

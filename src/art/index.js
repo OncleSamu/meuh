@@ -158,6 +158,7 @@ import './retouches/plats-assiettes.js';
 import './retouches/plats-douceurs.js';
 import './blanche.js';
 import './levain.js';
+import { reineSvg } from './reines.js';
 import './casino/plaques.js';
 import './casino/gages.js';
 import './casino/tournoi.js';
@@ -237,6 +238,8 @@ export const SPR = {
         return svg(machines[id]());
     },
     ui(id) {
+        // « reine_douce_fidele » : une reine du rucher, d'après ses traits
+        if (id.startsWith('reine_')) return reineSvg(id);
         return svg(ui[id]());
     },
     villager(id) {

@@ -4,12 +4,12 @@
 // Île : toute l'année. Oasis : les ruches boivent à la citerne. Nord : printemps et été, ou un poêle allumé.
 // state.apiary[land] = { hives, honey } (honey : pots en réserve, avec leur fraction).
 import { state } from '../core/state.js';
-import { fmt } from '../core/format.js';
 import { farmSeasonAdd } from './port.js';
 import { toast, sfx, buzz, burst, float, fly, changed } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { APIARY, APIARY_LANDS, APIARY_RUN } from '../data/apiary.js';
 import { HONEYS } from '../data/honey.js';
+import { REINE_FX } from '../data/reines.js';
 import { speedMult, addXp } from './player.js';
 import { season } from './world.js';
 import { barnBlocked } from './barn.js';
@@ -21,7 +21,8 @@ import { islandOpen, islandPlots } from './island.js';
 import { oasisOpen, oasisPlots } from './oasis.js';
 import { nordOpen, nordPlots, stoveKeys, stoveLit } from './nord.js';
 import { asieOpen, asiePlots, asieWater, hanamiOn } from './asie.js';
-import { judge, addHoney, honeyForecast } from './honey.js';
+import { judge, honeyForecast, potsSay, potsText, takePots } from './honey.js';
+import { emptyPots, fillPots, potsOf, reineHas, reineRoom, reineSpeed, ripeRank } from './reinefx.js';
 
 export { APIARY, APIARY_LANDS };
 const OPEN = { island: islandOpen, oasis: oasisOpen, nord: nordOpen, asie: asieOpen };
@@ -45,7 +46,7 @@ export function apiaryOf(land) {
 }
 export const apiaryHives = land => (state.apiary && state.apiary[land] ? state.apiary[land].hives : 0);
 export const apiaryNext = land => APIARY[land].cost[apiaryHives(land)] || null;
-export const apiaryCap = land => apiaryHives(land) * APIARY_RUN.cap;
+export const apiaryCap = land => apiaryHives(land) * (APIARY_RUN.cap + reineRoom(land));
 
 // ce qui fleurit dans la contrée : { total, by }
 export function landBloom(land) {
@@ -66,15 +67,19 @@ export function landBloom(land) {
     return { total, by };
 }
 export const apiaryJudge = land => judge(landBloom(land), land);
+const nordCold = () => !['printemps', 'ete'].includes(season().id) && !stoveKeys().some(stoveLit);
+const asieDry = () => asieWater() < 0.01 && !hanamiOn();
+// une reine Rustique ou Sobre garde ses ruches à mi-vitesse là où les autres s'arrêtent
+export const apiarySlow = land => (land === 'nord' && nordCold()) || (land === 'asie' && asieDry());
 // pourquoi les abeilles ne travaillent pas (ou null)
 export function apiaryIdle(land) {
     if (!apiaryHives(land)) return 'Pas encore de ruche';
     // 1.89 : on peut dire aux abeilles de ne pas produire
     if (apiaryOf(land).rest) return 'Les abeilles se reposent : vous leur avez demandé de ne pas faire de miel';
     if (land === 'oasis' && !(state.oasis && state.oasis.water >= 0.01)) return 'La citerne est vide : les abeilles ont soif';
-    if (land === 'nord' && !['printemps', 'ete'].includes(season().id) && !stoveKeys().some(stoveLit))
+    if (land === 'nord' && nordCold() && !reineHas('nord', 'rustique'))
         return 'Trop froid : les abeilles attendent le printemps, ou un poêle allumé au champ de neige';
-    if (land === 'asie' && asieWater() < 0.01 && !hanamiOn())
+    if (land === 'asie' && asieDry() && !reineHas('asie', 'sobre'))
         return 'Le bassin de source est à sec : faites couler l’eau pour que les abeilles butinent';
     if (!landBloom(land).total) return 'Rien ne fleurit : plantez des cultures et des arbres dans la contrée';
     return null;
@@ -83,7 +88,7 @@ export function apiaryIdle(land) {
 export function apiaryRate(land) {
     if (apiaryIdle(land)) return 0;
     const f = Math.min(1, landBloom(land).total / APIARY_RUN.full);
-    return (apiaryHives(land) * Math.max(0.25, f) * speedMult()) / APIARY_RUN.every;
+    return (apiaryHives(land) * Math.max(0.25, f) * speedMult() * reineSpeed(land) * (apiarySlow(land) ? REINE_FX.half : 1)) / APIARY_RUN.every;
 }
 
 // avance les ruchers de dt secondes
@@ -94,20 +99,26 @@ export function apiaryTick(dt = 1) {
         const r = state.apiary[land];
         if (!r || !r.hives || !apiaryOpen(land)) continue;
         const cap = apiaryCap(land);
-        if (r.honey >= cap) continue;
+        const kinds = () => apiaryJudge(land).kinds;
+        if (r.honey >= cap) {
+            fillPots(r, r.honey, r.honey, kinds, cap, dt, 0);
+            continue;
+        }
+        delete r.full;
         const rate = apiaryRate(land);
         if (!rate) continue;
         let t = dt;
         // l'oasis : les ruches boivent à la citerne (une part du temps si l'eau manque)
         if (land === 'oasis') {
-            const need = (APIARY.oasis.drink * r.hives * dt) / 3600;
+            const need = (APIARY.oasis.drink * (reineHas('oasis', 'sobre') ? REINE_FX.half : 1) * r.hives * dt) / 3600;
             const got = Math.min(need, state.oasis.water);
             state.oasis.water -= got;
             t = need > 0 ? (dt * got) / need : dt;
         }
-        const before = Math.floor(r.honey);
-        r.honey = Math.min(cap, r.honey + rate * t);
-        if (Math.floor(r.honey) !== before) ch = true;
+        const before = r.honey;
+        r.honey = Math.min(cap, before + rate * t);
+        fillPots(r, before, r.honey, kinds, cap, dt, rate);
+        if (Math.floor(r.honey) !== Math.floor(before)) ch = true;
     }
     return ch;
 }
@@ -133,20 +144,23 @@ export function buyHive(land, at) {
     return true;
 }
 
-export function harvestApiary(land, at) {
+export function harvestApiary(land, at, quiet = false) {
     const r = apiaryOf(land);
     const jars = Math.floor(r.honey);
     if (jars < 1) return false;
     if (barnBlocked()) return false;
-    r.honey -= jars;
-    state.inventory.honey = (state.inventory.honey || 0) + jars;
-    const kind = apiaryJudge(land).kind;
-    addHoney(kind, jars);
+    const pots = potsOf(r, apiaryJudge(land).kinds),
+        rank = ripeRank(r, land);
+    const kind = Object.keys(pots).find(k => k !== 'all');
+    const full = jars >= apiaryCap(land) ? r.hives : 0;
+    emptyPots(r);
+    takePots(land, pots, { rank, full }, at);
     state.stats.honey = (state.stats.honey || 0) + jars;
     state.stats.apiaryHoney = (state.stats.apiaryHoney || 0) + jars;
     farmSeasonAdd('honey', jars); // 1.95 : compte pour la saison de la ferme
     eventProgress('harvest', 'honey', jars);
     addXp(jars * APIARY_RUN.xp, at);
+    if (quiet) return true;
     sfx('harvest');
     buzz(12);
     if (at) {
@@ -154,7 +168,7 @@ export function harvestApiary(land, at) {
         float(at, [`+${jars}`, ['item', kind ? 'honey_' + kind : 'honey']], '', -24);
         fly(at, 'honey', jars);
     }
-    if (kind) toast(`${HONEYS[kind].name} ×${fmt(jars)}`, ['item', 'honey_' + kind]);
+    if (kind || rank) toast(potsSay(potsText(pots), jars, rank), ['item', kind ? 'honey_' + kind : 'honey']);
     return true;
 }
 export const apiaryReady = () =>

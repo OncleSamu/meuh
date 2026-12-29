@@ -474,14 +474,16 @@ function plotEl(i) {
 function press(i) {
     const p = G.getPlot(i);
     const a = G.plotAction(p, state.selectedTool, i);
-    // agrandir : on demande au relâché, pour que le doigt ne valide pas la fenêtre
-    if (a === 'buy' || a === 'giant') buyPress = i;
+    // agrandir : on demande au relâché, pour que le doigt ne valide pas la fenêtre. Pareil pour une ruche vide, qui ouvre le rucher
+    if (a === 'buy' || a === 'giant' || emptyHive(p, a)) buyPress = i;
     else run('plot', plotEl(i), { i, a });
     return a;
 }
 
+const emptyHive = (p, a) => a === 'hive' && Math.floor(p.honey || 0) < 1 && G.rucherOpen();
 let buyPress = null;
 function askPlot(i) {
+    if (G.getPlot(i).isUnlocked && G.getPlot(i).deco === 'hive') return openSheet('rucher', { land: 'farm', hive: i });
     if (G.getPlot(i).giant) return openSheet('giant');
     const gh = i >= 1000;
     askBuy(

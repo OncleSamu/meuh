@@ -1,0 +1,279 @@
+/* le rucher et ses reines */
+.rn-lands {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.rn-lands .pick-cell {
+    position: relative;
+    padding: 4px 2px;
+}
+.rn-lands .pc-art {
+    width: 40px;
+    height: 40px;
+}
+.rn-lands small {
+    font-size: 0.7rem;
+}
+.rn-lands .dot {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+}
+.rn-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+.rn-traits {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+.rn-traits .line {
+    align-items: center;
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.3;
+}
+.rn-traits .line b {
+    font-size: 0.9rem;
+}
+.rn-traits .line > .ico {
+    flex: none;
+    width: 36px;
+    height: 36px;
+}
+.rn-rare {
+    padding: 0 7px;
+    background: var(--gold);
+    color: #3a2618;
+    font-size: 0.7rem;
+}
+.rn-cand {
+    display: block;
+}
+.rn-cand.rare {
+    border-color: var(--gold-d);
+}
+.rn-cand-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.rn-cand-art,
+.rn-cand-art .spr {
+    display: block;
+    flex: none;
+    width: 64px;
+    height: 64px;
+}
+.rucher-sheet .card + .card {
+    margin-top: 8px;
+}
+.rn-row > .card-ico .ico {
+    width: 44px;
+    height: 44px;
+}
+/* l'onglet Ruches : une carte par rucher */
+.rn-all {
+    margin-bottom: 10px;
+}
+.rn-all .card-sub {
+    margin-top: 6px;
+}
+.rn-hive {
+    align-items: flex-start;
+}
+.rn-hive > .card-ico .ico {
+    width: 56px;
+    height: 56px;
+}
+.rn-hive .bar {
+    margin-top: 6px;
+}
+.rn-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 8px;
+    margin: 8px 0 0 -62px; /* passe sous le portrait, pour que les boutons tiennent sur une ligne à 340 px */
+}
+.rn-foot .rn-pots {
+    margin-top: 0;
+}
+.rn-foot .actions {
+    margin-left: auto;
+}
+.rn-count {
+    margin-left: 8px;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.rn-miel.unseen > .card-ico {
+    opacity: 0.45;
+}
+/* la reine : son portrait à gauche, son règne à droite */
+.rn-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.rn-head .card-main {
+    flex: 1;
+    min-width: 0;
+}
+.rn-head .bar {
+    margin: 6px 0 4px;
+}
+.rn-head-art,
+.rn-head-art .spr {
+    display: block;
+    flex: none;
+    width: 104px;
+    height: 104px;
+}
+.rn-wishes {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+.rn-wish {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+.rn-wish + .rn-wish {
+    padding-top: 10px;
+    border-top: 2px dashed var(--wood-ll);
+}
+.rn-wish > .ico {
+    flex: none;
+    width: 34px;
+    height: 34px;
+}
+.rn-wish .card-main {
+    flex: 1;
+    min-width: 0;
+}
+.rn-wish b {
+    font-size: 0.9rem;
+}
+.rn-wish small {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+.rucher-sheet .fold-body .card + .card,
+.rucher-sheet .fold-body .toggle + .toggle {
+    margin-top: 8px;
+}
+.rn-prog {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 0.8rem;
+}
+.rn-prog b {
+    font-size: 0.76rem;
+}
+.rn-prog .bar {
+    flex: 1;
+    margin: 0;
+}
+.rn-gap + .fold-card {
+    margin-top: 10px;
+}
+.rn-gap {
+    margin-top: 12px;
+}
+.rn-fathers {
+    margin-top: 8px;
+}
+.rn-fathers small {
+    font-size: 0.7rem;
+    hyphens: none;
+}
+.rucher-sheet p.card-sub + .card,
+.rucher-sheet p.card-sub + .chips-row {
+    margin-top: 8px;
+}
+.rn-pots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 6px;
+}
+.rn-pots > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.82rem;
+}
+.rn-pots .spr {
+    width: 26px;
+    height: 26px;
+}
+/* l'arbre de famille : la reine en haut, ses aïeules dessous, reliées */
+.rn-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.rn-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 9px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper-l);
+}
+.rn-node.now {
+    background: var(--paper);
+    box-shadow: 0 3px 0 var(--gold-d);
+}
+.rn-tree:not(.flat) .rn-node + .rn-node::before {
+    content: '';
+    position: absolute;
+    left: 32px;
+    bottom: 100%;
+    width: 4px;
+    height: 14px;
+    margin-bottom: 2px;
+    background: var(--wood-d);
+}
+.rn-node .card-main {
+    flex: 1;
+    min-width: 0;
+}
+.rn-node-art,
+.rn-node-art .spr {
+    display: block;
+    flex: none;
+    width: 48px;
+    height: 48px;
+}
+.rn-icos {
+    display: flex;
+    flex: none;
+    gap: 3px;
+}
+.rn-icos .spr {
+    display: block;
+    width: 26px;
+    height: 26px;
+}

@@ -40,6 +40,8 @@ import { CAMPING } from './camping.js';
 import { MAX_LEVEL, HOUSE } from './progress.js';
 import { ACHIEVEMENTS, BOOK_PAGES } from './meta.js';
 import { DEFI } from './defis.js';
+import { DECOS } from './farm.js';
+import { REINES, REINE_TRAITS, VOEU_TIERS } from './reines.js';
 import { LEAGUES } from './commerce.js';
 import { TCG_CARDS, TCG_DAILY, TCG_FAMILIES, TCG_QUEST, TCG_RARITIES, TCG_SET_IDS, TCG_VILLAGER_DUELS } from './tcg.js';
 
@@ -1150,6 +1152,55 @@ export const GUIDE_PAGES = [
             { h: 'Le charme', t: 'Les paons ajoutent du charme au concours de la semaine.' },
         ],
         see: ['animals', 'contest'],
+    },
+    {
+        id: 'rucher',
+        cat: 'animals',
+        name: 'Le rucher',
+        icon: ['ui', 'hive'],
+        lvl: DECOS.hive.reqLvl,
+        intro: 'Toutes vos ruches au même endroit : celles du champ, celles des prés et celles des quatre contrées.',
+        secs: [
+            {
+                h: 'Où le trouver',
+                t: 'Touchez une ruche vide au champ, ouvrez la fiche d’une ruche d’élevage, ou la carte du rucher dans une contrée. Le menu « Tout Meuh » y mène aussi. Une ruche qui a du miel se récolte toujours d’un seul appui.',
+            },
+            {
+                h: 'Les ruches',
+                b: [
+                    '« Tout récolter » relève tous les ruchers d’un geste, même les ruches cachées par une culture, et la cire des ruches d’élevage.',
+                    'Chaque pot prend le nom de la fleur qui domine au moment où il se remplit. L’onglet Miels dit quelle fleur semer pour chaque miel.',
+                    '« Ajouter des ruches » réunit tout ce qui agrandit vos ruchers. Pas besoin de miel ? « Repos et miel mûr » met chaque rucher en pause.',
+                ],
+            },
+            {
+                h: 'Le miel mûr',
+                b: [
+                    `Dès le niveau ${REINES.lvl}, une ruche pleine laissée tranquille mûrit : ses pots passent à l’argent après 2 h, à l’or après 8 h. Mais une ruche pleine ne remplit plus de pots.`,
+                    'Le réglage « Laisser mûrir jusqu’à l’or » fait attendre « Tout récolter », et Milo s’il relève vos ruches.',
+                ],
+            },
+            {
+                h: 'Les reines',
+                b: [
+                    `Dès le niveau ${REINES.lvl}, une reine règne sur chaque rucher. Son caractère vaut pour toutes ses ruches.`,
+                    `Un règne dure ${REINES.days} jours de récolte : un jour compte dès que vous récoltez dans ce rucher. Une absence ne fait rien perdre.`,
+                    `Elle a trois vœux, qui avancent en même temps. Simple : des pièces et de la cire. Corsé : ${VOEU_TIERS[1].gain.toLowerCase()}. Audacieux : vous choisissez le trait que la mère transmet. Un vœu manqué n’enlève rien.`,
+                    'Deux reines peuvent échanger leurs ruchers, une fois par règne.',
+                    'Au prestige, les reines, les ruchettes et la lignée vous suivent.',
+                ],
+            },
+            {
+                h: 'La succession',
+                b: [
+                    'À la fin du règne, faites naître ses filles et couronnez-en une. La reine reste tant que vous n’avez pas choisi.',
+                    'Chaque fille reçoit un trait de sa mère et un trait venu du père. Le père vient de la nature, qui donne plus souvent un trait rare, ou d’un autre de vos ruchers.',
+                    `Ses sœurs prennent vos ruchettes libres (${REINES.nucs} places), les traits rares d’abord. Les autres s’envolent.`,
+                    `À partir de la ${REINES.gen3}e génération, les filles ont trois traits.`,
+                ],
+            },
+            { h: 'Les traits', b: Object.values(REINE_TRAITS).map(t => `${t.name}${t.r ? ' (rare)' : ''} : ${t.text[0].toLowerCase()}${t.text.slice(1)}`) },
+        ],
     },
     {
         id: 'elevage',

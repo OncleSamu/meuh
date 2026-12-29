@@ -145,6 +145,7 @@ export function doPrestige(challenge, theme) {
         faits: state.faits,
         lieux: state.lieux,
         levain: state.levain, // 1.272 : le levain suit la nouvelle ferme, avec son âge, son goût et son nom
+        reines: state.reines, // 1.290 : les reines, les ruchettes et la lignée suivent ; chacune attend que son rucher soit reposé
         night: state.night,
         // les chapitres gardés à la conversion 1.4 ne survivent pas à une nouvelle ferme
         story: { ...state.story, keep: {} },

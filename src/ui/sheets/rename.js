@@ -24,6 +24,7 @@ const WHAT = {
     patisserie: { title: 'Renommer la pâtisserie', max: 32, get: id => G.patOf(id), name: o => o.name, set: (id, n) => G.renamePat(id, n) },
     domwine: { title: 'Renommer la cuvée', max: 26, get: id => G.domWineOf(id), name: o => o.name, set: (id, n) => G.updateDomWineLabel(id, { name: n }) },
     levain: { title: 'Nommer le levain', max: 18, get: () => state.levain, name: o => o.name, set: (id, n) => G.renameLevain(n) },
+    reine: { title: 'Renommer la reine', max: 18, get: id => G.reineById(id), name: o => o.name, set: (id, n) => G.renameReine(id, n) },
     stud: { title: 'Nom d’élevage', get: () => state.haras && state.haras.stud, name: o => o.name, set: (id, n) => G.setStudName(n) },
     plan: { title: 'Nommer le plan', get: id => G.planAt(+id), name: o => o.name, set: (id, n) => G.renamePlan(+id, n) },
     machine: { title: 'Graver son nom', max: 18, get: id => state.machines[+id], name: o => G.machineName(o), set: (id, n) => G.renameMachine(+id, n) },

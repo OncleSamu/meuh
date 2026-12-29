@@ -77,6 +77,7 @@ export function newState() {
         haras: null, // 1.23 : les grandes écuries (niveau, fiches des chevaux logés)
         machines: [],
         levain: null, // 1.272 : le levain du four à pain (goûts, repas, jour du dernier)
+        reines: null, // les reines du rucher (règnes, vœux, ruchettes, arbre de famille)
         nbatch: null, // 1.219 : la fournée de nuit (recette, lots, heure de fin)
         quests: [],
         upgrades: { speed: 0, price: 0, yield: 0, feeder: 0, seeder: 0, harvester: 0, plan: 0 },

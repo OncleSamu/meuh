@@ -12,6 +12,7 @@ import { btn, hearts, bar, timer, lines, segmented, tip15 } from '../kit.js';
 import { foldCard } from '../fold.js';
 import { defineView, defineLive, ui, currentPath, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
+import { reineRow } from '../sheets/rucher.js';
 import { STUD } from '../../data/haras.js';
 import { genWrap, genHasLook, looksText, animalKey, featuresText, lineageHtml } from '../genlook.js';
 import { animalTraits } from './lab.js';
@@ -470,6 +471,7 @@ defineSheet('animal', {
             ${lines(info)}
             <div class="row-btns">${btn(a.love >= 5 ? 'Affection au maximum' : petted ? 'Déjà câliné aujourd’hui' : 'Faire un câlin', { act: 'pet', data: { i }, kind: 'gold', disabled: petted || a.love >= 5, icon: ['ui', 'heart'] })}${btn('Nourrir', { act: 'feedOne', data: { i }, icon: ['item', 'feed'] })}</div>
             ${a.type === 'bees' && adult ? `<div class="row-btns">${btn(a.rest ? 'Remettre au travail' : 'Au repos : pas de miel', { act: 'beeRest', data: { uid: a.uid }, kind: a.rest ? 'gold' : '', icon: ['item', 'honey'] })}</div>` : ''}
+            ${a.type === 'bees' && adult ? reineRow('farm') : ''}
             ${a.type === 'zebu' && adult && G.noriaBuilt() ? `<div class="row-btns">${btn(a.noria ? 'Dételer de la noria' : 'Atteler à la noria', { act: 'noriaToggle', data: { uid: a.uid }, kind: a.noria ? '' : 'gold', icon: ['ui', 'oaNoria'] })}</div>` : ''}
             ${
                 state.pastures.length > 1 && !ANIMALS[a.type].oasis && !ANIMALS[a.type].nord && !ANIMALS[a.type].asie && !ANIMALS[a.type].isle

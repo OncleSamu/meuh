@@ -379,7 +379,7 @@ defineSheet('prestige', {
         return `<p>Vous repartez de zéro sur une nouvelle ferme, avec des rubans de concours qui rendent tout plus rentable.</p>
             <div class="prestige-gain">+${gain}${ico(['ui', 'ribbon'])}</div>
             <p class="card-sub center">${state.challenge ? `Défi « ${CHALLENGES[state.challenge].name} » réussi : ${CHALLENGE_BONUS} rubans en plus. ` : ''}Après : +${Math.round(effAfter * 5)} % de ventes et +${Math.round(effAfter * 3)} % de vitesse.</p>
-            <div class="keep-lose"><div class="line ok"><div><b>Vous gardez</b><br>Rubans, Boutique des Rubans, succès, métier, domaine, Maison & Coffrets Prestige, amitiés, chien, décorations, village rénové, grange, livre, carnets, trophées des fêtes, cave (étagères et cote), musée, mine, équipe, carte blanche (terres, bienfaits, bêtes, rang), levain, statistiques</div></div>
+            <div class="keep-lose"><div class="line ok"><div><b>Vous gardez</b><br>Rubans, Boutique des Rubans, succès, métier, domaine, Maison & Coffrets Prestige, amitiés, chien, décorations, village rénové, grange, livre, carnets, trophées des fêtes, cave (étagères et cote), musée, mine, équipe, carte blanche (terres, bienfaits, bêtes, rang), levain, reines du rucher et leur lignée, statistiques</div></div>
             <div class="line bad"><div><b>Vous perdez</b><br>Pièces, niveau, compétences, champs, serre, animaux, machines, stocks, améliorations</div></div></div>
             <div class="set-title">Défi pour la prochaine ferme (facultatif)</div>
             <div class="choice-list"><button class="choice${o.ch ? '' : ' on'}" data-act="pickChallenge" data-c="">Aucun défi</button>${Object.entries(

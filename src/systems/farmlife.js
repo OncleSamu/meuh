@@ -13,7 +13,8 @@ import { selectTool } from './game.js';
 import { formatDuration, pickRand } from '../core/format.js';
 import { barnBlocked } from './barn.js';
 import { butterflyGolden } from './surprises.js';
-import { hiveHoney, addHoney, honeyForecast, HONEYS } from './honey.js';
+import { hiveHoney, honeyForecast, potsSay, potsText, takePots } from './honey.js';
+import { emptyPots, fillPots, potsOf, reineRoom, reineSpeed, ripeRank } from './reinefx.js';
 import { ecoLvl } from '../core/state.js';
 import { fait } from './faits.js';
 
@@ -150,6 +151,8 @@ export function pickDeco(i, at) {
         id = p.deco;
     state.decorInv[id] = (state.decorInv[id] || 0) + 1;
     p.deco = null;
+    delete p.hk;
+    delete p.full;
     sfx('plow');
     buzz(10);
     burst(at, 'dirt', 8);
@@ -300,20 +303,26 @@ export const honeyRate = i => {
     return sc ? (0.5 + sc * 0.25) / HONEY_BASE : 0;
 };
 
+export const hiveCap = () => HONEY_MAX + reineRoom('farm');
+
 export function honeyTick(dt) {
     let changed = false;
     // 1.89 : les abeilles au repos (réglages) ne font plus de miel
     if (state.settings.hiveRest) return false;
     state.grid.forEach((p, i) => {
         if (p.deco !== 'hive' || !p.isUnlocked) return;
-        const before = Math.floor(p.honey || 0);
-        p.honey = Math.min(HONEY_MAX, (p.honey || 0) + honeyRate(i) * dt * speedMult());
-        if (Math.floor(p.honey) !== before) changed = true;
+        const before = p.honey || 0,
+            cap = hiveCap(),
+            rate = honeyRate(i) * speedMult() * reineSpeed('farm');
+        p.honey = Math.max(before, Math.min(cap, before + rate * dt));
+        fillPots(p, before, p.honey, () => hiveHoney(i, neighbors(i)).kinds, cap, dt, rate);
+        if (Math.floor(p.honey) !== Math.floor(before)) changed = true;
     });
     return changed;
 }
 
-export function handleHive(i, at) {
+// quiet : une récolte groupée (rucher.js) fait elle-même son bruit et son message
+export function handleHive(i, at, quiet = false) {
     const p = state.grid[i];
     const jars = Math.floor(p.honey || 0);
     if (jars < 1) {
@@ -324,7 +333,7 @@ export function handleHive(i, at) {
         }
         const r = honeyRate(i);
         if (!r) toast('Les abeilles ont besoin de fleurs : plantez des cultures ou un parterre autour de la ruche', ['ui', 'hive']);
-        else float(at, [['item', 'honey'], formatDuration((1 - (p.honey || 0)) / (r * speedMult()))], '', -24);
+        else float(at, [['item', 'honey'], formatDuration((1 - (p.honey || 0)) / (r * speedMult() * reineSpeed('farm')))], '', -24);
         // 1.67 : ce que donnera la ruche
         if (r) {
             const j = hiveHoney(i, neighbors(i));
@@ -334,20 +343,23 @@ export function handleHive(i, at) {
         return false;
     }
     if (barnBlocked()) return false;
-    p.honey -= jars;
-    state.inventory.honey += jars;
-    // 1.67 : la fleur qui domine autour de la ruche donne son nom au miel
-    const hk = hiveHoney(i, neighbors(i)).kind;
-    addHoney(hk, jars);
-    if (hk) toast(`${HONEYS[hk].name} ×${jars}`, ['item', 'honey_' + hk]);
+    // chaque pot a pris le nom de la fleur qui dominait quand il s'est rempli
+    const pots = potsOf(p, hiveHoney(i, neighbors(i)).kinds),
+        rank = ripeRank(p, 'farm');
+    const full = jars >= hiveCap() ? 1 : 0;
+    emptyPots(p);
+    takePots('farm', pots, { rank, full }, at);
+    const names = potsText(pots);
+    if (!quiet && (names || rank)) toast(potsSay(names, jars, rank), ['item', names ? 'honey_' + Object.keys(pots).find(k => k !== 'all') : 'honey']);
     state.stats.honey += jars;
     eventProgress('harvest', 'honey', jars);
+    addXp(jars * 15, at);
+    if (quiet) return true;
     sfx('harvest');
     buzz(12);
     burst(at, 'sparkle', 8, -10);
     float(at, [`+${jars}`, ['item', 'honey']], '', -24);
     fly(at, 'honey', jars);
-    addXp(jars * 15, at);
     return true;
 }
 

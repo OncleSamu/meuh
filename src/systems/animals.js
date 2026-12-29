@@ -38,7 +38,8 @@ import { oasisBeastMult } from './oasis.js';
 import { nordBeastMult, nordBeastMultOffline } from './nord.js';
 import { asieBeastMult } from './asie.js';
 import { kidFx } from './family.js';
-import { pastureHoney, addHoney } from './honey.js';
+import { pastureHoney, takePots } from './honey.js';
+import { reineSpeed } from './reinefx.js';
 import { comiceAnimalMult, comiceQualityBoost, withComiceCache } from './comice.js';
 import { showHorseAnimalMult, showHorseQualityBoost } from './showfx.js';
 import { scentMult, ambOn } from './lantern.js';
@@ -141,9 +142,10 @@ export function collectAnimal(a) {
     if (a.alpine && (a.type === 'cow' || a.type === 'goat' || a.type === 'buffalo')) state.inventory.alpineMilk += Math.ceil(qty / 2);
     // la ruche d'élevage donne aussi un peu de miel
     if (a.type === 'bees') {
-        state.inventory.honey += Math.ceil(qty / 2);
         // 1.67 : les ruches du pré butinent tout le champ : la fleur qui domine donne son nom au miel
-        addHoney(pastureHoney().kind, Math.ceil(qty / 2));
+        const n = Math.floor(Math.ceil(qty / 2) * reineSpeed('farm') + Math.random()),
+            [k1 = 'all', k2] = pastureHoney().kinds;
+        takePots('farm', k2 && n > 1 ? { [k1]: Math.ceil(n / 2), [k2]: Math.floor(n / 2) } : { [k1]: n });
     }
     // 1.3.2 : de temps en temps, un produit pour le saloir.
     // 1.81 : plus souvent (ration d'engraissement, « Bon éleveur ») et de la même qualité que le produit ramassé

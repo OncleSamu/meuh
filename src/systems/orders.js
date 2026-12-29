@@ -46,6 +46,7 @@ import { fishOrderOk } from './fishing.js';
 import { cupHas } from './cup.js';
 import { eldersMult } from './family.js';
 import { levainFriend } from './levain.js';
+import { reineDeliver, reineFriend } from './reines.js';
 import { metierOrderPay, metierTransportPay, metierPick, clientOrder } from './metier.js';
 import { cargoHere } from './cargo.js';
 import { armandHere, armandSlots, armandOrder, armandDealt, armandOff } from './armand.js';
@@ -340,8 +341,9 @@ export function turnInQuest(i, at) {
     record('order', q.gold);
     if (q.vid && VILLAGERS[q.vid]) {
         const favPts = VILLAGERS[q.vid].likes.some(id => q.items.some(x => x.id === id)) ? 4 : 2;
-        addFriendship(q.vid, favPts + (q.goldOrder ? 1 : 0) + levainFriend(q.vid, q.items.map(x => x.id)), at);
+        addFriendship(q.vid, favPts + (q.goldOrder ? 1 : 0) + levainFriend(q.vid, q.items.map(x => x.id)) + reineFriend(q.items.map(x => x.id)), at);
     }
+    reineDeliver(q.items);
     sfx('buy');
     buzz(15);
     burst(at, 'sparkle', q.goldOrder ? 16 : 12);

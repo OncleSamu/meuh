@@ -45,7 +45,7 @@ test('projets : tous les lieux servent, sauf ceux qu’on finit un jour', () => 
     const used = new Set(steps.map(s => s.lieu));
     assert.deepEqual(
         ALL_LIEUX.filter(l => !used.has(l.id)).map(l => l.id),
-        ['maison', 'histoire', 'casino', 'coupe'],
+        ['maison', 'rucher', 'histoire', 'casino', 'coupe'],
     );
 });
 
