@@ -1148,19 +1148,6 @@ html.ts-2 #hud .pill {
     background: rgba(255, 250, 238, 0.92);
 }
 /* MeuhCG : boutons centrés, texte continu, un peu d'air sous les onglets */
-.tc2-retreat-btn,
-.tc2-drop-btn,
-.tc2-snap-btn {
-    text-align: center;
-    justify-content: center;
-}
-.tc2-clash-intro small b {
-    display: inline;
-    font-size: inherit;
-}
-.tc2-topbar {
-    margin-top: 8px;
-}
 .tc2-hcard-name {
     white-space: normal;
     display: -webkit-box;

@@ -155,16 +155,6 @@ html.dark .tc2-chase-chip {
         transform: scale(1) rotate(0);
     }
 }
-@keyframes tc2-pop {
-    from {
-        transform: scale(0.7);
-        opacity: 0;
-    }
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
 
 /* Tranche lumineuse teasing de la carte suivante */
 .tc2-next-edge {
@@ -285,204 +275,7 @@ html.dark .tc2-chase-chip {
     height: 22px;
 }
 
-/* 1.249 : la partie de Clash tient dans l'écran et rien n'y bouge d'un tour à l'autre */
-.tc2-clash {
-    --slot: clamp(29px, 5.3vh, 50px);
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
-.tc2-opp-bar {
-    min-height: 62px;
-    padding: 5px 10px;
-}
-.tc2-opp-bar .tcg-bubble {
-    margin-top: 1px;
-    min-height: 2.5em;
-    line-height: 1.25;
-}
-.tc2-turn {
-    display: grid;
-    justify-items: center;
-    line-height: 1.1;
-}
-.tc2-turn small {
-    font-size: 0.7rem;
-    color: var(--ink-soft);
-}
-.tc2-turn b {
-    font-size: 1.1rem;
-    font-weight: 900;
-}
-.tc2-stake-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.tc2-stakes {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    line-height: 1.3;
-}
-.tc2-stakes > b {
-    flex-basis: 100%;
-    font-weight: 900;
-}
-.tc2-stake-bar.hot .tc2-stakes > b,
-.tc2-stakes .neg {
-    color: var(--red);
-}
-.tc2-stakes .pos {
-    color: #2e7d32;
-}
-.tc2-stake-bar .btn {
-    flex-shrink: 0;
-}
-.tc2-board {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
-}
-.tc2-loc {
-    position: relative;
-    display: grid;
-    grid-template-rows: auto 18px 50px 18px auto;
-    justify-items: center;
-    gap: 3px;
-    padding: 4px;
-    border-radius: 12px;
-    border: 2px solid var(--wood-d);
-    background: var(--paper);
-    min-width: 0;
-}
-.tc2-loc.lead-p {
-    border-color: #2e8b57;
-}
-.tc2-loc.lead-o {
-    border-color: #c93b4b;
-}
-.tc2-loc.droppable {
-    border-color: var(--leaf);
-    box-shadow: 0 0 0 2px var(--leaf-l);
-}
-.tc2-loc.locked {
-    opacity: 0.7;
-}
-.tc2-loc-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: var(--slot);
-    gap: 3px;
-    width: 100%;
-    height: calc(var(--slot) * 2 + 3px);
-}
-.tc2-loc-cards.opp {
-    align-content: end;
-}
-.tc2-slot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px dashed var(--leaf);
-    border-radius: 7px;
-    font-size: 0.68rem;
-    font-weight: 800;
-    color: var(--leaf-d);
-}
-.tc2-loc-score {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 28px;
-    padding: 0 7px;
-    border-radius: 99px;
-    font-size: 0.8rem;
-    font-weight: 900;
-    line-height: 18px;
-    white-space: nowrap;
-    background: #3a2f2a;
-    color: #fff;
-}
-.tc2-loc-score.plr.win {
-    background: #228b42;
-}
-.tc2-loc-score.opp.win {
-    background: #c93b4b;
-}
-.tc2-loc-score.plan {
-    box-shadow: 0 0 0 2px var(--gold);
-}
-.tc2-loc-mid {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 0 2px;
-    border: 0;
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--loc-col, #5b5368);
-    color: #fff;
-    font: inherit;
-    font-size: 0.7rem;
-    line-height: 1.1;
-    text-align: center;
-    cursor: pointer;
-}
-.tc2-loc-mid b {
-    font-weight: 900;
-}
-.tc2-loc-mid small {
-    font-size: 0.68rem;
-    font-weight: 700;
-}
-.tc2-loc-mid.on,
-.tc2-bcard.on {
-    box-shadow: 0 0 0 2px var(--gold);
-}
-/* tout le terrain reçoit la carte tenue */
-.tc2-drop {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    cursor: pointer;
-}
-
 /* Mini-cartes posées sur le plateau */
-.tc2-bcard {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 7px;
-    border: 2px solid var(--rc, #9e7b56);
-    background: #fff9eb;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    font: inherit;
-    cursor: pointer;
-}
-.tc2-bcard.fresh {
-    outline: 2px solid var(--gold);
-}
-html:not(.calm) .tc2-bcard.pop {
-    animation: tc2-pop 0.34s ease-out;
-}
-.tc2-bcard.staged {
-    border: 2px dashed var(--gold-d);
-}
 .tc2-bcard-bg {
     position: absolute;
     inset: 0;
@@ -493,70 +286,8 @@ html:not(.calm) .tc2-bcard.pop {
     height: 100%;
     display: block;
 }
-.tc2-bcard-art {
-    position: relative;
-    z-index: 1;
-    width: 86%;
-    height: 86%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
-}
-.tc2-bcard-art > img,
-.tc2-bcard-art > svg {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-.tc2-bcard-pwr {
-    position: absolute;
-    right: 1px;
-    bottom: 1px;
-    z-index: 2;
-    min-width: 15px;
-    padding: 0 3px;
-    border-radius: 99px;
-    background: #2b1d12;
-    color: #ffe169;
-    font-size: 0.7rem;
-    font-weight: 900;
-    line-height: 1.25;
-}
-.tc2-bcard-pwr.up {
-    background: #1c7a36;
-    color: #fff;
-}
-.tc2-bcard-pwr.dn {
-    background: #b8293a;
-    color: #fff;
-}
-.tc2-bcard-rm {
-    position: absolute;
-    top: 0;
-    left: 1px;
-    z-index: 2;
-    font-size: 0.68rem;
-    font-weight: 900;
-    color: #fff;
-    text-shadow: 0 1px 2px #000;
-}
 
 /* Main jouable en bas du Clash */
-.tc2-info {
-    min-height: 3.75em;
-    font-size: 0.76rem;
-    font-weight: 700;
-    line-height: 1.25;
-}
-.tc2-info em {
-    font-style: normal;
-    font-weight: 900;
-    color: var(--leaf-d);
-}
-.tc2-info em.warn {
-    color: var(--red);
-}
 .tc2-hand {
     display: grid;
     grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
@@ -661,59 +392,6 @@ html:not(.calm) .tc2-bcard.pop {
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
-}
-.tc2-hand-empty {
-    grid-column: 1 / -1;
-    text-align: center;
-    font-size: 0.72rem;
-    color: var(--ink-soft);
-    padding: 8px;
-}
-
-.tc2-turn-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.tc2-energy-box {
-    flex: 0 0 84px;
-    display: grid;
-    gap: 3px;
-}
-.tc2-energy-box small {
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-.tc2-pips {
-    display: flex;
-    gap: 3px;
-}
-.tc2-pips i {
-    flex: 0 1 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2px solid #14539e;
-}
-.tc2-pips i.on {
-    background: #2b8be6;
-}
-.tc2-end-btn {
-    flex: 1;
-}
-.tc2-mastery-ups {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    margin: 6px 0;
-}
-.tc2-mastery-ups > span {
-    font-size: 0.68rem;
-    padding: 2px 8px;
-    border-radius: 99px;
-    background: #fff3bd;
-    color: #5c3b00;
-    border: 1px solid #d49b1a;
 }
 
 /* ==================== PILIER 4 : ARÈNE DRAFT ==================== */
@@ -1033,19 +711,6 @@ html.dark .tc2-dcard {
 .tc2-mode-tabs.two {
     grid-template-columns: 1fr 1fr;
 }
-.tc2-bottom {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 6px;
-    margin: 0 -6px;
-    border: 2px solid var(--line);
-    border-radius: 14px;
-    background: var(--paper);
-}
 .tcg-playing .tcg-tactics {
     flex-wrap: wrap;
 }
@@ -1081,10 +746,6 @@ html.dark .tc2-dcard {
 .tc2-hcard-ab {
     font-size: min(0.68rem, 3.2vw);
 }
-.tc2-loc-mid,
-.tc2-loc-mid small {
-    font-size: min(0.7rem, 2.95vw);
-}
 html.ts-1 .tc2-mode-tabs:not(.two) .tc2-mtab,
 html.ts-2 .tc2-mode-tabs:not(.two) .tc2-mtab {
     flex-direction: column;
@@ -1101,55 +762,13 @@ html.ts-2 .tc2-mode-tabs:not(.two) .tc2-mtab {
 .tc2-deck8 .tcg-slot-empty {
     min-height: 108px;
 }
-/* la main garde sa hauteur quand elle se vide */
-.tc2-bottom .tc2-hand {
-    min-height: 122px;
-}
-.tc2-bottom .tc2-hand-empty {
-    align-self: center;
-}
 /* petit écran : la réplique et les dessins de la main laissent la place au plateau */
 @media (max-height: 760px) {
     .tcg-playing .tcg-bubble {
         display: none;
     }
-    .tc2-clash {
-        --slot: 31px;
-    }
 }
 @media (max-height: 725px) {
-    .tc2-clash {
-        --slot: 27px;
-        gap: 5px;
-    }
-    .tc2-opp-bar {
-        min-height: 0;
-        padding: 2px 10px;
-    }
-    .tc2-opp-bar .tcg-opp-av {
-        width: 32px;
-        height: 32px;
-    }
-    .tc2-stakes > b {
-        flex-basis: auto;
-    }
-    .tc2-info {
-        font-size: 0.72rem;
-    }
-    .tc2-bottom .tc2-hcard {
-        padding: 2px 3px 3px;
-    }
-    .tc2-bottom .tc2-hcard-art {
-        height: 22px;
-    }
-    .tc2-bottom .tc2-hcard-art > img,
-    .tc2-bottom .tc2-hcard-art > svg {
-        width: 24px;
-        height: 24px;
-    }
-    .tc2-bottom .tc2-hand {
-        min-height: 98px;
-    }
     .tcg-playing .tcg-arena .tcg-opp-bar {
         padding: 2px 10px;
     }
@@ -1159,22 +778,7 @@ html.ts-2 .tc2-mode-tabs:not(.two) .tc2-mtab {
 }
 
 /* la main ne recouvre pas le plateau. Tout petit écran : le pouvoir tient sur une ligne, il se lit en entier au toucher */
-@media (max-height: 670px) {
-    .tc2-bottom .tc2-hcard-ab {
-        white-space: nowrap;
-    }
-}
 @media (max-height: 760px) {
-    .tc2-bottom .tc2-hand {
-        min-height: 98px;
-    }
-    .tc2-info {
-        min-height: 2.6em;
-        font-size: min(0.72rem, 3.3vw);
-    }
-    .tc2-stakes {
-        font-size: min(0.72rem, 3.3vw);
-    }
     .tc2-hcard.duel .tc2-hcard-art {
         height: 26px;
     }
@@ -1308,5 +912,15 @@ html.ts-2 .tc2-mode-tabs:not(.two) .tc2-mtab {
     }
     .tc2-hcard.duel .tc2-hcard-tags {
         min-height: 0;
+    }
+}
+@keyframes tc2-pop {
+    from {
+        transform: scale(0.7);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
     }
 }
