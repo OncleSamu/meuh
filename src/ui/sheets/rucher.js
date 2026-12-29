@@ -5,6 +5,7 @@ import { fmt, formatDuration, s } from '../../core/format.js';
 import { HONEYS } from '../../data/honey.js';
 import { ITEMS } from '../../data/items.js';
 import { DECOS } from '../../data/farm.js';
+import { RIVALS, VILLAGERS } from '../../data/village.js';
 import { ANIMALS } from '../../data/animals.js';
 import { REINES, REINE_LANDS, REINE_TRAITS, VOEUX, VOEU_TIERS } from '../../data/reines.js';
 import * as G from '../../systems/index.js';
@@ -31,7 +32,7 @@ const lower = t => t.replace(/^./, c => c.toLowerCase());
 const LAND_KEYS = Object.keys(REINE_LANDS);
 
 // ---------------- les portes d'entrée ----------------
-const CALL = { offer: 'Une reine à choisir', heir: 'Ses filles peuvent naître' };
+const CALL = { offer: 'Une reine à choisir', heir: 'Ses filles peuvent naître', ev: 'Un imprévu vous attend' };
 const queenLine = q => `${esc(q.name)} · ${q.days >= REINES.days ? 'règne accompli' : `jour ${q.days} sur ${REINES.days}`}`;
 // une ligne pour la carte d'un rucher ou la fiche de la ruche d'élevage
 export function reineRow(land) {
@@ -102,12 +103,30 @@ function rucherCard(land) {
         ready = G.rucherReady(land);
     const cap = farm ? G.fieldHiveList().length * G.hiveCap() : G.apiaryCap(land);
     const text = farm ? [farmState(), penLine()].filter(Boolean).join('<br>') : landState(land);
-    const queen = G.reinesOpen() ? btn(todo === 'offer' ? 'Choisir une reine' : todo ? 'Ses filles' : 'Sa reine', { act: 'rucherReine', data: { land }, kind: todo ? 'gold' : '', size: 'sm' }) : '';
+    const queen = G.reinesOpen() ? btn({ offer: 'Choisir une reine', heir: 'Ses filles', ev: 'Un imprévu' }[todo] || 'Sa reine', { act: 'rucherReine', data: { land }, kind: todo ? 'gold' : '', size: 'sm' }) : '';
     return card({
         icon: q ? G.reineArt(q) : REINE_LANDS[land].icon,
         title: `${REINE_LANDS[land].name}${cap ? `<small class="rn-count">${fmt(n)} / ${fmt(cap)} pots</small>` : ''}`,
         sub: `${q ? `${queenLine(q)}<br>` : ''}${text}`,
         body: `${cap ? bar(n / cap, 'thin') : ''}<div class="rn-foot">${potsRow(pots)}<div class="actions wrap">${queen}${btn(`Récolter${ready ? ` (${fmt(ready)})` : ''}`, { act: 'rucherHarvest', data: { land }, kind: ready ? 'green' : '', size: 'sm', disabled: !ready })}</div></div>`,
+        cls: 'rn-hive',
+    });
+}
+// les filles offertes aux fermes voisines : une carte, avec l'heure du prochain pot
+function friendsCard() {
+    const l = RIVALS.map((r, k) => ({ r, k, g: G.givenTo(k) })).filter(x => x.g),
+        n = G.friendPots();
+    if (!l.length || !G.reinesOpen()) return '';
+    const row = ({ r, k, g }) => {
+        const got = G.friendPotsOf(k),
+            next = G.friendNext(k);
+        return `<div class="rn-friend"><i class="avatar xs">${artImg('villager', r.avatar)}</i><span><b>${esc(g.name)}</b> chez ${r.owner}<small>${got ? `${got} pot${s(got)} pour vous` : ''}${got && next ? ', ' : ''}${next ? `${got ? 'un autre' : 'Un pot'} dans ${timer(next)}` : ''}</small></span>${ico(honeyIco(g.kind))}</div>`;
+    };
+    return card({
+        icon: ['ui', 'ruchette'],
+        title: 'Chez les voisins',
+        sub: 'Vos reines offertes vous envoient leur miel.',
+        body: `<div class="rn-friends">${l.map(row).join('')}</div><div class="rn-foot"><div class="actions">${btn(`Récolter${n ? ` (${n})` : ''}`, { act: 'rucherHarvest', data: { land: 'voisins' }, kind: n ? 'green' : '', size: 'sm', disabled: !n })}</div></div>`,
         cls: 'rn-hive',
     });
 }
@@ -173,11 +192,12 @@ function ruchesTab(o) {
         n = G.ruchersReady(),
         grow = growRows(),
         set = setRows(lands);
-    const wait = lands.reduce((a, l) => a + G.rucherReady(l), 0) - n;
+    const wait = lands.reduce((a, l) => a + G.rucherReady(l) - G.rucherReady(l, true), 0);
     return [
         ['hive', hiveLine(o.hive)],
         ['all', lands.length ? `<div class="rn-all">${btn(n ? `Tout récolter (${fmt(n)})` : 'Tout récolter', { act: 'rucherAll', kind: n ? 'green' : '', wide: true, icon: ['item', 'honey'], disabled: !n })}${wait ? `<p class="card-sub center">${fmt(wait)} mûrissent encore, jusqu’à l’or.</p>` : ''}</div>` : empty('Posez votre première ruche : les abeilles butinent ce qui pousse autour et en font du miel.')],
         ...lands.map(l => ['r-' + l, rucherCard(l)]),
+        ['voisins', friendsCard()],
         ['grow', grow.length ? (lands.length ? foldCard('rucherGrow', ['ui', 'upgrade'], 'Ajouter des ruches', `${grow.length} possible${s(grow.length)}`, grow.join('')) : grow.join('')) : ''],
         ['set', set.length ? foldCard('rucherSet', ['ui', 'gear'], 'Repos et miel mûr', G.reinesOpen() && state.reines.milo ? 'mûrit jusqu’à l’or' : '', set.join('')) : ''],
     ];
@@ -288,10 +308,33 @@ function nucsHtml() {
         ['ui', 'ruchette'],
         'Vos ruchettes',
         `${R.nucs.length} sur ${REINES.nucs}`,
-        `<p class="card-sub">Ces reines attendent une succession, ou un rucher sans reine.</p>${R.nucs
-            .map(q => card({ icon: G.reineArt(q), title: esc(q.name), sub: traitNames(q), side: btn('Laisser partir', { act: 'reineFree', data: { id: q.id }, kind: 'ghost', size: 'sm' }) }))
-            .join('')}`,
+        `<p class="card-sub">Ces reines attendent une succession, ou un rucher sans reine.${G.givenOpen() ? ' Offerte à une ferme voisine, une reine vous envoie un pot de miel toutes les 12 h.' : ''}</p>${R.nucs.map(nucCard).join('')}`,
     );
+}
+function nucCard(q) {
+    const on = G.givenOpen() && ui.sel.reineGive === q.id;
+    const farms = on
+        ? `<div class="pick-grid rn-farms two">${RIVALS.map((r, k) => {
+              const g = G.givenTo(k);
+              return `<button class="pick-cell" data-act="reineGive" data-id="${q.id}" data-k="${k}"><span class="pc-art">${artImg('villager', r.avatar)}</span><b>${r.owner}</b><small>${g ? `remplace ${esc(g.name)}` : 'pas de reine'}</small></button>`;
+          }).join('')}</div><p class="card-sub center">${isRare(q) ? 'Avec un trait rare, ses pots seront en or.' : 'Ses pots seront en argent.'} Une reine par ferme.</p>`
+        : '';
+    const give = G.givenOpen() ? btn(on ? 'Fermer' : 'Offrir', { act: 'reineGivePick', data: { id: q.id }, size: 'sm' }) : '';
+    return card({
+        icon: G.reineArt(q),
+        title: esc(q.name),
+        sub: traitNames(q),
+        body: `<div class="rn-foot"><div class="actions wrap">${btn('Laisser partir', { act: 'reineFree', data: { id: q.id }, kind: 'ghost', size: 'sm' })}${give}</div></div>${farms ? `<div class="rn-under">${farms}</div>` : ''}`,
+        cls: 'rn-hive',
+    });
+}
+// l'imprévu du règne : deux réponses, et rien à perdre
+function evHtml(land) {
+    const v = G.imprevuView(land);
+    if (!v) return '';
+    return `<div class="card rn-ev"><div class="rn-ev-head"><span class="rn-cand-art">${artImg('ui', 'rv_' + v.id)}</span><div class="card-main"><div class="card-title">${v.title}</div><div class="card-sub">${esc(v.text)}</div></div></div>${v.does
+        .map((d, k) => `<div class="rn-ev-do">${btn(d.label, { act: 'reineEv', data: { land, k }, kind: d.why ? '' : 'green', disabled: !!d.why })}<small>${esc(d.why || d.gain)}</small></div>`)
+        .join('')}</div>`;
 }
 function reineTab() {
     if (!G.ruchers().length) return [['none', empty('Une reine s’installera avec votre première ruche.')]];
@@ -305,6 +348,7 @@ function reineTab() {
         'reine',
         `<div class="rn-head"><span class="rn-head-art">${artImg('ui', G.reineArt(q)[1])}</span><div class="card-main"><div class="rn-name"><b>${esc(q.name)}</b>${renameBtn('reine', q.id, 'Renommer la reine')}</div><div class="card-sub">${REINE_LANDS[land].name} · ${genText(q)} · ${fmt(q.n)} pot${s(q.n)}</div>${bar(q.days / REINES.days)}<div class="card-sub">${end ? 'Son règne est accompli. Elle reste jusqu’à ce que sa fille la remplace.' : `Jour ${q.days} sur ${REINES.days} : récoltez ici une fois par jour`}</div></div></div>`,
     ]);
+    out.push(['ev', evHtml(land)]);
     out.push(['heir', end ? heirHtml(q, land) : ''], ['traits', `${section('Son caractère')}${traitLines(q)}`], ['voeu', voeuxHtml(q)]);
     out.push(['nucs', nucsHtml()], ['tree', treeHtml(land)], ['swap', swapHtml(q, land)]);
     return out;
@@ -331,6 +375,36 @@ function mielRow([k, h]) {
         cls: `rn-miel${n ? '' : ' unseen'}`,
     });
 }
+// les pots des reines qui ont fini leur règne : à garder, à offrir ou à vendre
+function potsHtml() {
+    if (!G.reinesOpen()) return '';
+    const all = G.reinePots().slice().reverse();
+    if (!all.length) return '';
+    const pg = page('reinePots', all, 6, { foot: true });
+    return foldCard(
+        'reinePots',
+        ['ui', 'reinePot_' + (all[0].best || 'all')],
+        'Les pots de vos reines',
+        `${all.length} pot${s(all.length)}`,
+        `<p class="card-sub">Chaque règne accompli laisse un pot à son nom. Gardez-le en souvenir, offrez-le ou vendez-le.</p>${pg.top}${pg.items.map(potCard).join('')}${pg.more}`,
+    );
+}
+function potCard(p) {
+    const on = ui.sel.reinePot === p.id;
+    const pg = on && page('reinePotTo', G.potFriends(), 9, { foot: true });
+    const who = on
+        ? `<div class="rn-under"><p class="card-sub center">À qui l’offrir ? ${G.potPts(p)} points d’amitié.</p>${pg.top}<div class="pick-grid rn-farms">${pg.items
+              .map(v => `<button class="pick-cell" data-act="reinePotGift" data-id="${p.id}" data-vid="${v}"><span class="pc-art">${artImg('villager', v)}</span><b>${VILLAGERS[v].name}</b><small>${G.heartsOf(v)} cœur${s(G.heartsOf(v))}</small></button>`)
+              .join('')}</div>${pg.more}</div>`
+        : '';
+    return card({
+        icon: ['ui', 'reinePot_' + (p.best || 'all')],
+        title: esc(p.name),
+        sub: `${p.best ? HONEYS[p.best].name : 'Miel toutes fleurs'} · ${genText(p)}${p.w ? `<br>${p.w} vœu${p.w > 1 ? 'x' : ''} exaucé${s(p.w)}` : ''}`,
+        body: `<div class="rn-foot"><div class="actions wrap">${btn(on ? 'Fermer' : 'Offrir', { act: 'reinePotPick', data: { id: p.id }, size: 'sm' })}${btn(`Vendre ${coins(G.potPrice(p))}`, { act: 'reinePotSell', data: { id: p.id }, kind: 'green', size: 'sm' })}</div></div>${who}`,
+        cls: 'rn-hive',
+    });
+}
 function mielsTab() {
     const got = state.stats.honeyKinds || {},
         all = Object.entries(HONEYS),
@@ -345,6 +419,7 @@ function mielsTab() {
     const pg = page('miels', list, 10, { foot: true });
     return [
         ['head', `<p class="card-sub center">Une fleur donne son nom au miel dès quatre parcelles ou arbres, si elle fait la moitié de ce qui fleurit autour des ruches. ${n < all.length ? `Encore ${all.length - n} à trouver.` : 'Vous les avez tous trouvés.'}</p>${filterChips('miels', F, f)}`],
+        ['pots', potsHtml()],
         ['list', `${pg.top}${pg.items.map(mielRow).join('')}${pg.more}`],
         ['use', navRow('À quoi sert le miel', 'open', { sheet: 'item', id: 'honey' }, ['item', 'honey'], '›', 'Ses recettes, son prix et votre stock')],
     ];
@@ -387,7 +462,7 @@ export function setupRucher() {
             top(el);
         },
         rucherHarvest: (el, d) => G.harvestRuchers([d.land], el),
-        rucherAll: el => G.harvestRuchers(LAND_KEYS, el, true),
+        rucherAll: el => G.harvestRuchers([...LAND_KEYS, 'voisins'], el, true),
         rucherPlace: () => {
             closeAll();
             go('farm/field');
@@ -399,6 +474,15 @@ export function setupRucher() {
         reineBirth: (el, d) => topIf(el, G.birthReines(d.land, ui.sel.reineHeir.father, ui.sel.reineHeir.keep, el)),
         reineFree: (el, d) => confirmTap('reineFree' + d.id, el, 'Touchez encore') && G.freeNuc(d.id),
         reineSwap: (el, d) => topIf(el, G.swapReines(d.land, d.b, el)),
+        reineEv: (el, d) => G.answerImprevu(d.land, +d.k, el),
+        reineGivePick: (el, d) => (ui.sel.reineGive = ui.sel.reineGive === +d.id ? null : +d.id),
+        reineGive: (el, d) => {
+            const old = G.givenTo(+d.k);
+            return (!old || confirmTap('reineGive' + d.id + d.k, el, `Remplacer ${esc(old.name)} ?`)) && G.giveReine(d.id, +d.k, el);
+        },
+        reinePotPick: (el, d) => (ui.sel.reinePot = ui.sel.reinePot === +d.id ? null : +d.id),
+        reinePotGift: (el, d) => G.giftPot(d.id, d.vid, el),
+        reinePotSell: (el, d) => confirmTap('reinePot' + d.id, el, 'Vendre ce pot ?') && G.sellPot(d.id, el),
         miloRipe: () => G.toggleMiloRipe(),
     });
 }

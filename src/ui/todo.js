@@ -120,7 +120,7 @@ export function todoList() {
         for (const land of G.ruchers()) {
             const t = G.reineTodo(land),
                 q = G.reineOf(land);
-            if (t) add('sheet:rucher', q ? G.reineArt(q) : ['ui', 'celluleRoyale'], { offer: 'Une reine à choisir', heir: 'Une succession' }[t] + ' ' + REINE_LANDS[land].at);
+            if (t) add('sheet:rucher', q ? G.reineArt(q) : ['ui', 'celluleRoyale'], { offer: 'Une reine à choisir', heir: 'Une succession', ev: 'Un imprévu' }[t] + ' ' + REINE_LANDS[land].at);
         }
     // le verger : un arbre au sol plein compte comme une tâche
     if (state.orchard) {

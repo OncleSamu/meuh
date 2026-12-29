@@ -140,5 +140,6 @@ export * from './levain.js';
 export * from './reinefx.js';
 export * from './reines.js';
 export * from './rucher.js';
+export * from './ruchervie.js';
 export * from './faits.js';
 export * from './projets.js';

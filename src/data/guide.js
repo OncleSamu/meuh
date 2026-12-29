@@ -41,7 +41,7 @@ import { MAX_LEVEL, HOUSE } from './progress.js';
 import { ACHIEVEMENTS, BOOK_PAGES } from './meta.js';
 import { DEFI } from './defis.js';
 import { DECOS } from './farm.js';
-import { REINES, REINE_TRAITS, VOEU_TIERS } from './reines.js';
+import { REINES, REINE_GIVEN, REINE_TRAITS, VOEU_TIERS } from './reines.js';
 import { LEAGUES } from './commerce.js';
 import { TCG_CARDS, TCG_DAILY, TCG_FAMILIES, TCG_QUEST, TCG_RARITIES, TCG_SET_IDS, TCG_VILLAGER_DUELS } from './tcg.js';
 
@@ -1197,6 +1197,14 @@ export const GUIDE_PAGES = [
                     'Chaque fille reçoit un trait de sa mère et un trait venu du père. Le père vient de la nature, qui donne plus souvent un trait rare, ou d’un autre de vos ruchers.',
                     `Ses sœurs prennent vos ruchettes libres (${REINES.nucs} places), les traits rares d’abord. Les autres s’envolent.`,
                     `À partir de la ${REINES.gen3}e génération, les filles ont trois traits.`,
+                ],
+            },
+            {
+                h: 'La vie du rucher',
+                b: [
+                    'Une fois par règne, au plus, un imprévu arrive : un essaim envolé, un ours, un apiculteur de passage… Vous choisissez entre deux réponses. Il attend, et ne fait rien perdre.',
+                    `Une reine en ruchette peut s’offrir à une ferme voisine, une par ferme. Elle vous envoie un pot de son miel toutes les ${REINE_GIVEN.every / 3600e3} h, en argent, ou en or avec un trait rare. ${REINE_GIVEN.max} pots vous attendent au plus.`,
+                    'Un règne accompli laisse un pot au nom de la reine, dans l’onglet Miels. Gardez-le en souvenir, offrez-le à un villageois ou vendez-le. Ses vœux exaucés et sa lignée le font valoir plus.',
                 ],
             },
             { h: 'Les traits', b: Object.values(REINE_TRAITS).map(t => `${t.name}${t.r ? ' (rare)' : ''} : ${t.text[0].toLowerCase()}${t.text.slice(1)}`) },

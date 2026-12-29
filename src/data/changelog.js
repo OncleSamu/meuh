@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.291",
+  "title": "La vie du rucher",
+  "date": "29 décembre 2026",
+  "items": [
+   "Un imprévu peut arriver pendant le règne d’une reine : un essaim envolé, un ours derrière la haie, un apiculteur de passage… Deux réponses au choix, et rien à perdre.",
+   "Une reine de vos ruchettes peut s’offrir à une ferme voisine : elle vous envoie un pot de son miel toutes les 12 h, en argent, ou en or avec un trait rare.",
+   "Chaque règne accompli laisse un pot au nom de la reine, dans l’onglet Miels du rucher : à garder en souvenir, à offrir à un villageois ou à vendre cher.",
+   "« Tout récolter » ramasse aussi les pots des fermes voisines."
+  ]
+ },
+ {
   "v": "1.290",
   "title": "Le rucher et ses reines",
   "date": "29 décembre 2026",

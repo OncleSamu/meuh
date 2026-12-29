@@ -277,3 +277,67 @@
     width: 26px;
     height: 26px;
 }
+/* la vie du rucher : l'imprévu, les fermes voisines, les pots des reines */
+.rn-ev {
+    display: block;
+    border-color: var(--gold-d);
+}
+.rn-ev-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.rn-ev-do {
+    margin-top: 10px;
+}
+.rn-ev-do .btn {
+    width: 100%;
+}
+.rn-ev-do small {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+}
+.rn-friends {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 0 -62px;
+}
+.rn-friend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+}
+.rn-friend > span {
+    flex: 1;
+    min-width: 0;
+}
+.rn-friend small {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+.rn-friend > .ico {
+    flex: none;
+    width: 28px;
+    height: 28px;
+}
+.rn-under {
+    margin: 10px 0 0 -62px;
+}
+.rn-farms small {
+    font-size: 0.7rem;
+    hyphens: none;
+}
+.rn-farms.two {
+    grid-template-columns: 1fr 1fr;
+}
+.rn-farms {
+    margin: 8px 0;
+}
