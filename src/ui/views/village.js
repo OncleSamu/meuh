@@ -774,7 +774,7 @@ export function setupVillage() {
             askBuy(
                 {
                     title: DOMAINE[b].name,
-                    icon: ['ui', DOMAINE[b].icon[1]],
+                    icon: DOMAINE[b].icon,
                     text: `Palier ${n} : ${stepName(b, n - 1).toLowerCase()}.`,
                     cost: G.domCost(b).coins,
                     mats: Object.fromEntries(Object.entries(G.domCost(b)).filter(([k]) => k !== 'coins')),

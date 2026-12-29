@@ -127,7 +127,7 @@ function cellHtml(k, nextLocked) {
     const mark = `${shade ? `<i class="oa-shade" title="À l’ombre">${ico(['ui', 'oaOmbre'])}</i>` : ''}${thirsty ? `<i class="oa-thirst">${ico(['ui', 'drop'])}</i>` : ''}`;
     // 1.49 : ensablée par la tempête : un appui la dégage
     if (p.sand)
-        return `<button class="${cls} sand" data-act="clearSand" data-k="${k}" data-anchor="${anc}"><span class="oa-art">${sl.tree ? treeArt(sl.tree) : art('plant', `${p.id}:${cropStage(p)}`)}</span><span class="oa-sand"></span><small class="oa-sand-txt">Dégager</small></button>`;
+        return `<button class="${cls} sand" data-act="clearSand" data-k="${k}" data-anchor="${anc}"><span class="oa-art">${sl.tree ? treeArt(sl.tree) : p.id ? art('plant', `${p.id}:${cropStage(p)}`) : ''}</span><span class="oa-sand"></span><small class="oa-sand-txt">Dégager</small></button>`;
     const t = sl.tree;
     if (t) {
         const st = G.treeStage(t);

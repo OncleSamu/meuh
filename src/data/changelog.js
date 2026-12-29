@@ -14,6 +14,20 @@ export const CHANGELOG = [
   ]
  },
  {
+  "v": "1.287.1",
+  "title": "La pousse se voit de nouveau",
+  "date": "29 décembre 2026",
+  "items": [
+   "La barre de pousse avance de nouveau sous chaque plante, au champ, dans la serre, sur l’île et dans la Ferme d’un jour.",
+   "Celle des petits qui grandissent aussi. À l’étable, chaque bête montre de nouveau où elle en est.",
+   "À l’oasis, récolter une case ensablée ne bloque plus l’écran : la case se dégage en même temps.",
+   "À la cave, la barre de vieillissement d’un lot est revenue à côté de sa minuterie.",
+   "Au vignoble, le prix d’une parcelle à planter se lit en entier, avec ce qui vous manque en rouge.",
+   "Le dessin manquant des Urgences, dans le Journal du matin, et celui d’Armand, à l’achat de sa table au domaine, sont revenus. Le titre « Baron de la Vallée » a sa couronne.",
+   "La serre encore verrouillée se lit sur son propre fond, et les quantités s’accordent : 20 poutres, 12 lingots de fer."
+  ]
+ },
+ {
   "v": "1.287",
   "title": "Des cartes bien rangées",
   "date": "29 décembre 2026",

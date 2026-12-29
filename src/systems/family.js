@@ -245,7 +245,7 @@ export function takeBasket(at) {
     if (at) burst(at, 'sparkle', 12);
     toast(
         `Le panier de ${vName(F.spouse)} : ${Object.entries(got)
-            .map(([id, q]) => `${q} ${ITEMS[id].name.toLowerCase()}`)
+            .map(([id, q]) => qtyName(q, ITEMS[id].name))
             .join(', ')}`,
         ['ui', 'basket'],
     );
