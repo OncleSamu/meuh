@@ -503,24 +503,6 @@
     filter: brightness(0);
     opacity: 0.24;
 }
-.tcg-lock-num {
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: #7b5f45;
-}
-.tcg-craft-btn {
-    width: 100%;
-    min-height: 30px;
-    padding: 3px 4px;
-    border: 2px solid #a98a66;
-    border-radius: 9px;
-    background: #f6ecd8;
-    font: inherit;
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: #7b5f45;
-    cursor: not-allowed;
-}
 
 /* ==================== GRANDE CARTE ==================== */
 .tcg-card.big {

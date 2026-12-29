@@ -1785,6 +1785,8 @@ export function tcgPlayDuelCard(handIdx) {
 
 // 1.187 : Passerelle douce — compléter une série MeuhCG (100 %) offre une décoration souvenir pour la ferme
 const SERIES_DECOS = ['lantern', 'fireflyJar', 'statue', 'orchardSwing', 'anchorDeco', 'cheeseWheel', 'banquetTable', 'bullStatue', 'appleCart', 'hammock', 'flowerArch'];
+/** Le souvenir offert quand une série est complète. */
+export const tcgSeriesDeco = sid => DECOS[SERIES_DECOS[Object.keys(TCG_SERIES).indexOf(sid) % SERIES_DECOS.length]] || null;
 export function tcgCheckSeriesRewards() {
     const T = ensureTcg();
     T.seriesDecos = T.seriesDecos || {};
