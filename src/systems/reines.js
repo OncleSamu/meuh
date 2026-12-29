@@ -1,6 +1,6 @@
 // Les reines du rucher : le couronnement, les vœux, le règne, la succession et l'arbre de famille.
 // state.reines = { reign: { rucher: reine }, offer: { rucher: [reines] }, birth: { rucher: { list } },
-//   nucs: [reines en ruchette], tree: [reines à la retraite], gift: { rucher: true }, seq, milo }
+//   given: { ferme voisine: reine offerte }, pots: [pots de reines], nucs: [reines en ruchette], tree: [reines à la retraite], gift: { rucher: true }, seq, milo }
 // une reine : { id, name, tr, gen, mom, dad, days, day, n, kinds, voeux: [{ id, n, got, kind }], swapped }
 import { state, lvOk } from '../core/state.js';
 import { today, now } from '../core/clock.js';
@@ -11,8 +11,10 @@ import { RECIPES } from '../data/machines.js';
 import { HONEYS } from '../data/honey.js';
 import { HONEY_MAX } from '../data/farm.js';
 import { APIARY_RUN } from '../data/apiary.js';
-import { REINES, REINE_COMMON, REINE_FX, REINE_LANDS, REINE_NAMES, REINE_RARE, REINE_TRAITS, VOEUX, VOEU_TIERS } from '../data/reines.js';
+import { IMPREVUS, IMPREVU_DAYS, REINES, REINE_COMMON, REINE_FX, REINE_LANDS, REINE_NAMES, REINE_RARE, REINE_TRAITS, VOEUX, VOEU_TIERS } from '../data/reines.js';
+import { VILLAGERS } from '../data/village.js';
 import { earn } from './player.js';
+import { villagerHere } from './home.js';
 import { fait } from './faits.js';
 import { tip } from './tips.js';
 import { reineHas, reineOf, reinesOpen } from './reinefx.js';
@@ -37,8 +39,8 @@ export function ensureReines() {
         R = state.reines = {};
         if (state.level >= REINES.lvl) R.gift = Object.fromEntries(ruchersSaved().map(l => [l, true]));
     }
-    for (const k of ['reign', 'offer', 'birth', 'gift']) if (!R[k] || typeof R[k] !== 'object') R[k] = {};
-    for (const k of ['nucs', 'tree']) if (!Array.isArray(R[k])) R[k] = [];
+    for (const k of ['reign', 'offer', 'birth', 'gift', 'given']) if (!R[k] || typeof R[k] !== 'object') R[k] = {};
+    for (const k of ['nucs', 'tree', 'pots']) if (!Array.isArray(R[k])) R[k] = [];
     R.seq = R.seq || 0;
     // l'essai du 29 décembre : un seul vœu gardé, et des sœurs à placer à la main
     for (const q of Object.values(R.reign)) {
@@ -58,9 +60,9 @@ const ruchersSaved = () => Object.keys(REINE_LANDS).filter(l => rucherHives(l) >
 // ---------------- naître ----------------
 const everyone = () => {
     const R = ensureReines();
-    return [...Object.values(R.reign), ...Object.values(R.offer).flat(), ...Object.values(R.birth).flatMap(b => b.list), ...R.nucs, ...R.tree].filter(Boolean);
+    return [...Object.values(R.reign), ...Object.values(R.offer).flat(), ...Object.values(R.birth).flatMap(b => b.list), ...R.nucs, ...R.tree, ...Object.values(R.given)].filter(Boolean);
 };
-function newName() {
+export function newReineName() {
     const used = new Set(everyone().map(q => q.name.split(' ')[0]));
     const free = REINE_NAMES.filter(n => !used.has(n));
     if (free.length) return pick(free);
@@ -73,12 +75,12 @@ function newName() {
     for (const [v, r] of roman) for (; k >= v; k -= v) s += r;
     return `${n} ${s}`;
 }
-const newReine = (tr, more = {}) => ({ id: ++ensureReines().seq, name: '', tr, gen: 1, mom: null, dad: null, days: 0, day: 0, n: 0, kinds: {}, voeux: [], ...more });
-const named = q => ((q.name = newName()), q);
+export const newReine = (tr, more = {}) => ({ id: ++ensureReines().seq, name: '', tr, gen: 1, mom: null, dad: null, days: 0, day: 0, n: 0, kinds: {}, voeux: [], ...more });
+const named = q => ((q.name = newReineName()), q);
 const without = (l, no) => l.filter(t => !no.includes(t));
 
 // Sobre et Rustique ne servent que dans leur contrée
-const commonAt = land => REINE_COMMON.filter(t => !REINE_TRAITS[t].lands || REINE_TRAITS[t].lands.includes(land));
+export const commonAt = land => REINE_COMMON.filter(t => !REINE_TRAITS[t].lands || REINE_TRAITS[t].lands.includes(land));
 
 // les trois reines proposées à un rucher qui n'en a pas
 export function reineOffer(land) {
@@ -122,7 +124,7 @@ function daughter(mom, father, keep, land) {
 }
 
 // ---------------- les vœux : un simple, un corsé, un audacieux, tous les trois en même temps ----------------
-const landKinds = land => Object.keys(HONEYS).filter(k => (HONEYS[k].land || 'farm') === land && lvOk(ITEMS[HONEYS[k].flower]) && (land !== 'farm' || ITEMS[HONEYS[k].flower].type === 'crop'));
+export const landKinds = land => Object.keys(HONEYS).filter(k => (HONEYS[k].land || 'farm') === land && lvOk(ITEMS[HONEYS[k].flower]) && (land !== 'farm' || ITEMS[HONEYS[k].flower].type === 'crop'));
 const canRipen = (land, q) => !q.tr.includes('gourmande') && (land !== 'farm' || fieldHives() > 0);
 function voeuOk(id, land, q) {
     const V = VOEUX[id],
@@ -159,7 +161,7 @@ function rollVoeux(q, land) {
 export const voeuTier = w => VOEUX[w.id].t;
 export const voeuText = w => VOEUX[w.id].text.replace('{n}', fmt(w.n)).replace('{miel}', w.kind ? HONEYS[w.kind].name.toLowerCase() : '');
 export const voeuDone = w => !!w && w.got >= w.n;
-const voeuCoins = () => Math.round((600 + state.level * state.level * 8) / 10) * 10;
+export const voeuCoins = () => Math.round((600 + state.level * state.level * 8) / 10) * 10;
 export const voeuGain = w => (voeuTier(w) === 0 ? `${fmt(voeuCoins())} pièces et ${VOEU_TIERS[0].wax} cires` : VOEU_TIERS[voeuTier(w)].gain);
 function advance(q, w, by, set) {
     if (voeuDone(w)) return;
@@ -198,6 +200,8 @@ export function crownReine(land, id, at) {
     delete R.gift[land];
     Object.assign(q, { days: 0, day: 0, n: 0, kinds: {}, voeux: [], at: now() });
     delete q.swapped;
+    delete q.ev;
+    q.evDay = IMPREVU_DAYS[0] + Math.floor(Math.random() * (IMPREVU_DAYS[1] - IMPREVU_DAYS[0] + 1));
     R.reign[land] = q;
     rollVoeux(q, land);
     sfx('level');
@@ -220,8 +224,11 @@ function settle(list) {
 }
 function retire(q, land) {
     const R = ensureReines();
-    const best = bestHoney(q);
-    R.tree.push({ id: q.id, name: q.name, tr: q.tr, gen: q.gen, mom: q.mom, dad: q.dad, land, n: q.n, best, wishes: q.voeux.filter(voeuDone).length, end: now() });
+    const best = bestHoney(q),
+        wishes = q.voeux.filter(voeuDone).length;
+    // le pot de la reine : à la fin d'un règne entier
+    if (q.days >= REINES.days) R.pots.push({ id: q.id, name: q.name, best, land, gen: q.gen, w: wishes });
+    R.tree.push({ id: q.id, name: q.name, tr: q.tr, gen: q.gen, mom: q.mom, dad: q.dad, land, n: q.n, best, wishes, end: now() });
     // l'arbre garde les dernières reines, et celles qui avaient un trait rare le plus longtemps possible
     while (R.tree.length > REINES.treeMax) {
         const k = R.tree.findIndex(x => !x.tr.some(t => REINE_TRAITS[t] && REINE_TRAITS[t].r));
@@ -246,11 +253,21 @@ export function reineHarvest(land, { pots, ranks, n, full }) {
     if (q.day !== dayKey()) {
         q.day = dayKey();
         q.days++;
+        // un imprévu par règne (evDay : 0 une fois arrivé ; une reine d'avant la 1.291 n'en a pas encore)
+        if (q.evDay === undefined) q.evDay = IMPREVU_DAYS[1];
+        if (q.evDay && q.days >= q.evDay && q.days < REINES.days) startImprevu(q, land);
         if (q.days === REINES.days) toast(`${q.name} a fini son règne : ses filles peuvent naître`, reineArt(q));
     }
     q.n += n;
     for (const [k, c] of Object.entries(pots)) q.kinds[k] = (q.kinds[k] || 0) + c;
     for (const w of q.voeux) if (!voeuDone(w)) harvestWish(q, w, { pots, ranks, n, full });
+}
+function startImprevu(q, land) {
+    const R = state.reines,
+        l = Object.keys(IMPREVUS).filter(id => id !== R.evLast && (id !== 'floraison' || land !== 'farm' || fieldHives()));
+    q.ev = { id: (R.evLast = pick(l)), vid: pick(Object.keys(VILLAGERS).filter(villagerHere)) };
+    q.evDay = 0;
+    toast(`${IMPREVUS[q.ev.id].title} : répondez depuis le rucher`, ['ui', 'rv_' + q.ev.id]);
 }
 function harvestWish(q, w, { pots, ranks, n, full }) {
     const flowers = n - (pots.all || 0);
@@ -370,11 +387,11 @@ export function toggleMiloRipe() {
     R.milo = !R.milo;
     return true;
 }
-// ce qui attend le joueur dans un rucher : 'offer' (choisir une reine), 'heir' (la succession), ou null
+// ce qui attend le joueur dans un rucher : 'offer' (choisir une reine), 'heir' (la succession), 'ev' (un imprévu), ou null
 export function reineTodo(land) {
     if (!reinesOpen()) return null;
     const R = ensureReines(),
         q = R.reign[land];
     if (!q) return rucherHives(land) > 0 ? 'offer' : null;
-    return R.birth[land] || reineReady(land) ? 'heir' : null;
+    return R.birth[land] || reineReady(land) ? 'heir' : q.ev ? 'ev' : null;
 }

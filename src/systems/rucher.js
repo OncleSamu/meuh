@@ -16,6 +16,7 @@ import { hiveHoney } from './honey.js';
 import { apiaryJudge, apiaryOf, apiaryOpen, harvestApiary } from './apiary.js';
 import { miloWaits, potsOf } from './reinefx.js';
 import { rucherHives } from './reines.js';
+import { friendPots, harvestFriends } from './ruchervie.js';
 
 // l'écran du rucher s'ouvre avec la première ruche, avant les reines
 export const rucherOpen = () => lvOk(DECOS.hive) || rucherHives('farm') > 0;
@@ -38,13 +39,17 @@ export const potsSum = pots => Object.values(pots).reduce((a, b) => a + b, 0);
 // la cire prête des ruches d'élevage
 export const penWax = () => penHiveList().reduce((a, b) => a + (b.stack || 0), 0);
 export const rucherReady = (land, wait = false) => potsSum(rucherPots(land, wait)) + (land === 'farm' ? penWax() : 0);
-export const ruchersReady = () => Object.keys(REINE_LANDS).reduce((a, l) => a + (rucherHives(l) ? rucherReady(l, true) : 0), 0);
+export const ruchersReady = () => Object.keys(REINE_LANDS).reduce((a, l) => a + (rucherHives(l) ? rucherReady(l, true) : 0), friendPots());
 
-// récolte ces ruchers d'un geste. wait : laisse les ruches qu'on fait mûrir. Rend le nombre de pots.
+// récolte ces ruchers d'un geste ('voisins' : les pots des fermes voisines). wait : laisse les ruches qu'on fait mûrir. Rend le nombre de pots.
 export function harvestRuchers(lands, at, wait = false) {
-    if (!lands.some(l => rucherReady(l, wait) > 0) || barnBlocked()) return 0;
+    if (!lands.some(l => (l === 'voisins' ? friendPots() : rucherReady(l, wait)) > 0) || barnBlocked()) return 0;
     const before = { honey: state.inventory.honey || 0, wax: state.inventory.wax || 0, kinds: { ...(state.stats.honeyKinds || {}) } };
     for (const land of lands) {
+        if (land === 'voisins') {
+            harvestFriends();
+            continue;
+        }
         if (land !== 'farm') {
             if (apiaryOpen(land) && !(wait && miloWaits(apiaryOf(land), land))) harvestApiary(land, null, true);
             continue;

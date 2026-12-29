@@ -8,7 +8,9 @@ import * as G from '../../src/systems/index.js';
 import { ITEMS } from '../../src/data/items.js';
 import { APIARY_RUN } from '../../src/data/apiary.js';
 import { HONEY_MAX } from '../../src/data/farm.js';
-import { REINES, REINE_COMMON, REINE_FX, REINE_LANDS, REINE_NAMES, REINE_RARE, REINE_TRAITS, VOEUX } from '../../src/data/reines.js';
+import { IMPREVUS, IMPREVU_DAYS, REINE_GIVEN, REINES, REINE_COMMON, REINE_FX, REINE_LANDS, REINE_NAMES, REINE_RARE, REINE_TRAITS, VOEUX } from '../../src/data/reines.js';
+import { HONEYS } from '../../src/data/honey.js';
+import { RIVALS } from '../../src/data/village.js';
 import { SPR } from '../../src/art/index.js';
 
 const H = 3600e3,
@@ -388,4 +390,135 @@ test('reines : elles suivent la ferme au prestige, et reprennent leur règne au 
     state.level = REINES.lvl;
     assert.equal(G.reineOf('farm').name, q.name);
     assert.equal(G.reineOf('farm').days, 4);
+});
+
+test('rucher : un imprévu par règne au plus, il attend, et chaque réponse donne ce qu’elle promet', () => {
+    farm();
+    const q = crown('farm', ['douce', 'econome']);
+    assert.ok(q.evDay >= IMPREVU_DAYS[0] && q.evDay <= IMPREVU_DAYS[1]);
+    let seen = 0;
+    for (let d = 0; d < 9; d++) {
+        G.reineHarvest('farm', { pots: { all: 1 }, ranks: [1, 0, 0, 0, 0], n: 1, full: 0 });
+        if (q.ev) {
+            seen++;
+            assert.ok(['ev', 'heir'].includes(G.reineTodo('farm')));
+            if (d > 6) assert.ok(G.answerImprevu('farm', 1));
+        }
+        clock.t += DAY;
+    }
+    assert.ok(seen > 1 && !q.ev && !q.evDay);
+    const inv = id => state.inventory[id] || 0;
+    const ask = (id, k, land = 'farm') => {
+        G.reineOf(land).ev = { id, vid: 'odette' };
+        const v = G.imprevuView(land);
+        assert.doesNotMatch(v.text + v.does[k].gain, /[{}]|undefined/);
+        const ok = G.answerImprevu(land, k);
+        assert.equal(!!G.reineOf(land).ev, !ok);
+        return ok;
+    };
+    for (const id of Object.keys(IMPREVUS)) assert.match(SPR.ui('rv_' + id), /^<svg/);
+    state.inventory.honey = 2;
+    assert.equal(ask('ours', 0), false, 'pas assez de miel');
+    assert.ok(ask('essaim', 0));
+    assert.equal(inv('honey'), 12);
+    const rares = state.stats.rares || 0;
+    assert.ok(ask('ours', 0));
+    assert.equal(inv('honey'), 9);
+    assert.equal(state.stats.rares, rares + 2);
+    const wax = inv('wax'),
+        jelly = inv('royalJelly'),
+        pts = state.villagers.odette.pts;
+    assert.ok(ask('ours', 1) && ask('floraison', 1) && ask('asile', 1) && ask('essaim', 1));
+    assert.equal(inv('wax'), wax + 11);
+    assert.equal(inv('royalJelly'), jelly + 2);
+    assert.ok(state.villagers.odette.pts >= pts + 6);
+    for (const id of ['apiculteur', 'ecole']) {
+        const m = state.money;
+        assert.ok(ask(id, 1));
+        assert.ok(state.money > m);
+    }
+    const all = () => Object.values(state.villagers).reduce((a, v) => a + v.pts, 0),
+        before = all();
+    assert.ok(ask('ecole', 0));
+    assert.ok(all() >= before + 9);
+    q.days = 6;
+    assert.ok(ask('apiculteur', 0));
+    assert.equal(q.days, REINES.days);
+    assert.equal(ask('apiculteur', 0), false, 'le règne est fini');
+    // la floraison remplit les ruches, au champ comme dans une contrée
+    crown('island', ['douce', 'econome']);
+    assert.ok(ask('floraison', 0) && ask('floraison', 0, 'island'));
+    assert.equal(state.grid[HIVE].honey, G.hiveCap());
+    assert.equal(G.rucherReady('island'), G.apiaryCap('island'));
+    for (let k = 0; k < REINES.nucs; k++) assert.ok(ask('asile', 0));
+    assert.equal(state.reines.nucs.length, REINES.nucs);
+    assert.equal(ask('asile', 0), false, 'les ruchettes sont prises');
+});
+
+test('rucher : une reine offerte à un voisin envoie un pot toutes les 12 h, quatre au plus', () => {
+    farm();
+    G.ensureNeighbors();
+    state.reines.nucs = [
+        { id: 901, name: 'Iris', tr: ['douce', 'econome'], gen: 2 },
+        { id: 902, name: 'Flore', tr: ['douce', REINE_RARE[0]], gen: 3 },
+    ];
+    const pts = state.neighbors[1].pts;
+    assert.equal(G.giveReine(999, 1), false);
+    assert.equal(G.giveReine(901, RIVALS.length), false);
+    assert.ok(G.giveReine(901, 1));
+    assert.equal(state.neighbors[1].pts, pts + REINE_GIVEN.pts);
+    assert.equal(state.reines.nucs.length, 1);
+    assert.ok(HONEYS[G.givenTo(1).kind]);
+    assert.equal(G.friendPots(), 0);
+    clock.t += 1.5 * REINE_GIVEN.every;
+    assert.equal(G.friendPots(), 1);
+    const honey = state.inventory.honey || 0;
+    assert.equal(G.harvestRuchers(['voisins']), 1);
+    assert.equal(state.inventory.honey, honey + 1);
+    clock.t += REINE_GIVEN.every / 2;
+    assert.equal(G.friendPots(), 1, 'le pot commencé continue');
+    clock.t += 90 * DAY;
+    assert.equal(G.friendPots(), REINE_GIVEN.max);
+    assert.equal(G.friendNext(1), 0);
+    assert.equal(G.harvestFriends(), REINE_GIVEN.max);
+    assert.equal(G.friendPots(), 0);
+    // une autre reine prend sa place
+    assert.ok(G.giveReine(902, 1));
+    assert.equal(G.givenTo(1).name, 'Flore');
+    assert.equal(G.friendRank(G.givenTo(1)), 2);
+    // sous le niveau des reines, après un prestige, elles attendent
+    clock.t += 2 * DAY;
+    state.level = REINES.lvl - 1;
+    assert.equal(G.friendPots(), 0);
+});
+
+test('rucher : un règne accompli laisse un pot à garder, à offrir ou à vendre', () => {
+    farm();
+    const end = days => {
+        const q = G.reineOf('farm') || crown('farm', ['douce', 'econome']);
+        q.kinds = { lavender: 5 };
+        q.days = days;
+        state.reines.birth.farm = { list: [{ ...q, id: q.id + 500, name: 'Fille ' + q.id, gen: q.gen + 1 }] };
+        assert.ok(G.crownReine('farm', q.id + 500));
+        return q;
+    };
+    end(REINES.days - 1);
+    assert.equal(G.reinePots().length, 0, 'pas de pot pour un règne interrompu');
+    const a = end(REINES.days),
+        b = end(REINES.days);
+    assert.equal(G.reinePots().length, 2);
+    const [pa, pb] = G.reinePots();
+    assert.equal(pa.best, 'lavender');
+    assert.ok(G.potPrice(pb) > G.potPrice(pa), 'une plus longue lignée vaut plus');
+    assert.match(SPR.ui('reinePot_lavender'), /^<svg/);
+    const pts = state.villagers.odette.pts;
+    assert.equal(G.giftPot(a.id, 'personne'), false);
+    assert.ok(G.giftPot(a.id, 'odette'));
+    assert.ok(state.villagers.odette.pts >= pts + G.potPts(pa));
+    assert.equal(G.sellPot(a.id), false);
+    const m = state.money,
+        price = G.potPrice(pb);
+    assert.ok(G.sellPot(b.id));
+    assert.ok(state.money >= m + price);
+    assert.equal(G.reinePots().length, 0);
 });

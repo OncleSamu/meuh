@@ -159,6 +159,7 @@ import './retouches/plats-douceurs.js';
 import './blanche.js';
 import './levain.js';
 import { reineSvg } from './reines.js';
+import { reinePotSvg } from './reinevie.js';
 import './casino/plaques.js';
 import './casino/gages.js';
 import './casino/tournoi.js';
@@ -240,6 +241,7 @@ export const SPR = {
     ui(id) {
         // « reine_douce_fidele » : une reine du rucher, d'après ses traits
         if (id.startsWith('reine_')) return reineSvg(id);
+        if (id.startsWith('reinePot_')) return reinePotSvg(id);
         return svg(ui[id]());
     },
     villager(id) {

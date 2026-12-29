@@ -84,3 +84,62 @@ export const REINE_NAMES = (
     'Victoire Rosemonde Aurore Céleste Dorothée Eugénie Flore Gisèle Honorine Iris Jacinthe Léontine Marguerite Noémie Olympe Pétronille Quitterie Rosalie Sidonie Théodora Ursuline Valentine ' +
     'Zélie Adélaïde Bertille Cunégonde Delphine Ernestine Faustine Guenièvre Hermine Irène Jeanne Louison Mathilde Ninon Ondine Perrine Régine Solène Tiphaine Véronique Wilhelmine Zéphyrine'
 ).split(' ');
+
+// ---------------- la vie du rucher : un imprévu par règne au plus, deux réponses, jamais de perte ----------------
+// text : {reine}, {ami} (un villageois tiré au sort). Les effets sont dans systems/ruchervie.js, sous « id-0 » et « id-1 ».
+export const IMPREVUS = {
+    essaim: {
+        title: 'Un essaim s’est envolé',
+        text: 'Une partie des abeilles de {reine} s’est posée chez {ami}, juste au-dessus de la porte.',
+        does: [
+            { label: 'Le récupérer', gain: '10 miels' },
+            { label: 'Le lui laisser', gain: '6 points d’amitié avec {ami}' },
+        ],
+    },
+    ours: {
+        title: 'Un ours rôde',
+        text: 'Il a senti le miel de {reine} et attend, assis derrière la haie.',
+        does: [
+            { label: 'Lui donner 3 miels', gain: '2 matériaux rares trouvés dans sa cachette', honey: 3 },
+            { label: 'Le faire fuir', gain: '5 cires tombées des cadres' },
+        ],
+    },
+    apiculteur: {
+        title: 'Un apiculteur de passage',
+        text: 'Il voyage de rucher en rucher, et n’a jamais vu une reine comme {reine}.',
+        does: [
+            { label: 'Prendre ses conseils', gain: 'un jour de règne de plus' },
+            { label: 'Lui vendre un cadre', gain: '{pieces} pièces' },
+        ],
+    },
+    floraison: {
+        title: 'Une grande floraison',
+        text: 'Tout a fleuri d’un coup, et les abeilles de {reine} ne savent plus où donner de la tête.',
+        does: [
+            { label: 'Remplir les ruches', gain: 'toutes les ruches d’ici pleines' },
+            { label: 'Bâtir des cadres', gain: '6 cires' },
+        ],
+    },
+    asile: {
+        title: 'Une reine sans ruche',
+        text: 'Une jeune reine sauvage demande l’asile. {reine} la regarde de travers.',
+        does: [
+            { label: 'L’accueillir', gain: 'une reine en ruchette, avec un trait rare une fois sur deux', nuc: true },
+            { label: 'Lui montrer un arbre creux', gain: '2 gelées royales en remerciement' },
+        ],
+    },
+    ecole: {
+        title: 'La classe vient voir les abeilles',
+        text: 'Les enfants du village voudraient rencontrer {reine}. Ils ont promis de ne pas courir.',
+        does: [
+            { label: 'Ouvrir les ruches', gain: '3 points d’amitié avec trois villageois' },
+            { label: 'Vendre des tartines', gain: '{pieces} pièces' },
+        ],
+    },
+};
+export const IMPREVU_DAYS = [2, 5]; // il arrive entre ces jours du règne
+
+// une fille offerte à une ferme voisine : elle envoie un pot de temps en temps
+export const REINE_GIVEN = { every: 12 * 3600e3, max: 4, pts: 3 };
+// le pot de la reine, à la fin de chaque règne : pts d'amitié, plus wish par vœu exaucé
+export const REINE_POT = { pts: 8, wish: 2 };
