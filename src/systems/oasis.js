@@ -366,7 +366,8 @@ export function harvestOasis(k, at, quiet) {
     }
     eventProgress('harvest', d.id, qty);
     rollRare(BALANCE.rareDrop, at);
-    Object.assign(p, { id: null, prog: 0, ready: false, v: null, lastCrop: d.id, lastAt: now() });
+    // 1.287.1 : récolter une case ensablée la dégage (vide et ensablée, elle bloquait tout l'écran)
+    Object.assign(p, { id: null, prog: 0, ready: false, v: null, sand: false, lastCrop: d.id, lastAt: now() });
     if (!quiet) {
         sfx('harvest');
         buzz(12);

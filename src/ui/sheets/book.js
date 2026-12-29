@@ -1,6 +1,6 @@
 // Le livre de la ferme : collection (et ses quarts), maîtrise, exploits, légende et album photo.
 import { state } from '../../core/state.js';
-import { fmt } from '../../core/format.js';
+import { fmt, qtyName } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { SEASONS, EVENTS } from '../../data/world.js';
 import { MEDALS, MAX_LEVEL, BOOK_QUARTERS, MASTERY_NAMES, MASTERY_EXTRA_NAMES as EXTRA_NAMES } from '../../data/progress.js';
@@ -82,7 +82,7 @@ function pageView(page) {
             const goal = page.abs ? page.abs[k] : k < 3 ? Math.max(1, Math.ceil(tot * BOOK_QUARTERS[k])) : tot;
             const ready = tot > 0 && n >= goal && !got;
             const lab = page.abs ? `${goal} ${goal > 1 ? page.unit.replace(/(?= |$)/g, 's') : page.unit}` : pct(BOOK_QUARTERS[k]);
-            const rew = k < 3 ? `${fmt(r.coins)}${r.item ? ` + ${r.item[1]} ${ITEMS[r.item[0]].name.toLowerCase()}` : ''}` : `${fmt(G.pageReward())} + 1 ruban`;
+            const rew = k < 3 ? `${fmt(r.coins)}${r.item ? ` + ${qtyName(r.item[1], ITEMS[r.item[0]].name)}` : ''}` : `${fmt(G.pageReward())} + 1 ruban`;
             const action = ready
                 ? btn('Réclamer', { act: k < 3 ? 'bookTier' : 'claimPage', data: k < 3 ? { p: page.id, k } : { p: page.id }, kind: 'gold', size: 'sm' })
                 : '';

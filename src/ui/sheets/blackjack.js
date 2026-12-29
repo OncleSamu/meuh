@@ -180,7 +180,7 @@ defineSheet('blackjack', {
         shift('--md', r ? r.d.length : 0, 0.28);
         shift('--mr', r ? r.seats[0].hands[0].c.length : 0, 0.36);
         const mine = r ? r.seats[1].hands : [];
-        for (let i = 0; i < 3; i++) shift('--m' + i, mine[i] ? mine[i].c.length : 0, 0.18 * SIZE[mine.length]);
+        for (let i = 0; i < 3; i++) shift('--m' + i, mine[i] ? mine[i].c.length : 0, 0.18 * (SIZE[mine.length] || 1));
         if (r && !G.bjWaiting(r)) D.go(500);
         return tableBlocks();
     },

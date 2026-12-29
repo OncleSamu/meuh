@@ -2,7 +2,7 @@
 import { state } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
-import { round5 } from '../core/format.js';
+import { qtyName, round5 } from '../core/format.js';
 import { toast, sfx, burst, emit } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { KILN, WORKERS, WORKER_EVERY, workerCap, NAT_LOG, GASPARD, SPECIES } from '../data/nature.js';
@@ -190,7 +190,7 @@ export function gaspardText(g = ensureGaspard()) {
     if (!g) return '';
     if (g.kind === 'vein') return 'Casser une veine qui brille, au fond de la mine';
     if (g.kind === 'species') return `Abattre ${g.need} ${SPECIES[g.id].name.toLowerCase()}s`;
-    return `Rapporter ${g.need} ${ITEMS[g.id].name.toLowerCase()}`;
+    return `Rapporter ${qtyName(g.need, ITEMS[g.id].name)}`;
 }
 export const gaspardReward = () => ({ coins: round5(GASPARD.coins(ecoLvl())), xp: Math.round(GASPARD.xp(ecoLvl())) });
 export const gaspardReady = () => !!(gaspardOpen() && state.nat && state.nat.gaspard && state.nat.gaspard.done && !state.nat.gaspard.claimed);

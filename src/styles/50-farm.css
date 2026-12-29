@@ -158,13 +158,6 @@
     z-index: 2;
 }
 
-.pbar > i {
-    height: 100%;
-    width: 0;
-    background: linear-gradient(#c6f09e, #7fcf4c);
-    transition: width 1s linear;
-}
-
 .need-water {
     position: absolute;
     top: -9px;
@@ -227,10 +220,6 @@ html.season-hiver .plot.grass {
     .sails {
         animation: none !important;
     }
-}
-
-.gh-card.locked {
-    opacity: 0.65;
 }
 
 .glasshouse {

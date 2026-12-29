@@ -1,5 +1,5 @@
 // Les plans du champ (1.85) : enregistrer la disposition des cultures, la replanter d'un clic.
-import { fmt, s } from '../../core/format.js';
+import { fmt, qtyName, s } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
@@ -31,7 +31,7 @@ function slot(k) {
             ${btn('Enregistrer le champ', { act: 'planSave', data: { k }, kind: 'green', size: 'sm', icon: ['ui', 'plan'] })}</div>`;
     const r = G.planPreview(k);
     const lack = Object.entries(r.lack)
-        .map(([id, n]) => `${n} ${ITEMS[id].name.toLowerCase()}`)
+        .map(([id, n]) => qtyName(n, ITEMS[id].name))
         .join(', ');
     const sub = [
         `${r.sow} à semer${r.fee ? ` · main-d’œuvre ${fmt(r.fee)}${ico(['ui', 'coin'])}` : ''}`,

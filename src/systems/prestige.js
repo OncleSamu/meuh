@@ -273,7 +273,7 @@ export const RIBBON_SHOP = [
     { id: 'henriPlus', name: 'Contremaître d’Élite', desc: '+1 recette maintenue simultanément par Henri', cost: 8, icon: ['villager', 'henri'] },
     { id: 'stallPlus', name: 'Étal Royal', desc: '+2 places permanentes à l’étal de la ferme', cost: 8, icon: ['ui', 'stall'] },
     { id: 'xpBoost', name: 'Bourse du Domaine', desc: '+10 % d’expérience sur toutes vos actions, pour toujours', cost: 10, icon: ['ui', 'xp'] },
-    { id: 'titleBaron', name: 'Titre « Baron de la Vallée »', desc: 'Sceau honorifique permanent sur votre fiche de Prestige', cost: 4, icon: ['ui', 'crown'] },
+    { id: 'titleBaron', name: 'Titre « Baron de la Vallée »', desc: 'Sceau honorifique permanent sur votre fiche de Prestige', cost: 4, icon: ['ui', 'hCouronne'] },
     { id: 'goldCrest', name: 'Blason d’Or', desc: 'Insigne doré d’héritage permanent du domaine', cost: 5, icon: ['ui', 'ribbon'] },
 ];
 
