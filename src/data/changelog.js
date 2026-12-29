@@ -1,6 +1,21 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.290",
+  "title": "Le rucher et ses reines",
+  "date": "29 décembre 2026",
+  "items": [
+   "Toutes vos ruches tiennent sur un écran, « Le rucher » : le champ, les prés, l’île, l’oasis, le Grand Nord et les Terres d’Asie. Touchez une ruche vide au champ, ou passez par « Tout Meuh ».",
+   "« Tout récolter » relève tous les ruchers d’un geste, même les ruches cachées par une culture.",
+   "Au même endroit : ajouter une ruche, mettre un rucher au repos, et la liste des miels avec la fleur à semer pour chacun.",
+   "Dès le niveau 21, une reine règne sur chaque rucher. Son caractère, tiré parmi seize traits, vaut pour toutes ses ruches, et ses trois vœux avancent pendant que vous récoltez.",
+   "Après sept jours de récolte, ses filles naissent et vous en couronnez une. Ses sœurs prennent vos ruchettes libres. Reines et lignée vous suivent au prestige.",
+   "Le miel mûrit : une ruche pleine laissée tranquille donne des pots d’argent après 2 h, d’or après 8 h.",
+   "Chaque pot prend le nom de la fleur qui domine quand il se remplit, et non plus au moment de la récolte.",
+   "Vos ruches, vos miels et vos recettes ne changent pas. Chaque rucher déjà installé a une première reine à choisir parmi trois, dont une au trait rare."
+  ]
+ },
+ {
   "v": "1.289",
   "title": "Le classeur s’ouvre",
   "date": "29 décembre 2026",

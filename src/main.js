@@ -85,6 +85,7 @@ import { setupInfo } from './ui/sheets/info.js';
 import { setupItem } from './ui/sheets/item.js';
 import { setupSettings } from './ui/sheets/settings.js';
 import { setupLevain } from './ui/sheets/levain.js';
+import { setupRucher } from './ui/sheets/rucher.js';
 import { setupRename } from './ui/sheets/rename.js';
 import { randomFace, setupIdentity } from './ui/sheets/identity.js';
 import { setupMetier } from './ui/sheets/metier.js';
@@ -153,6 +154,7 @@ function start() {
     setupAnimals();
     setupWorkshop();
     setupLevain();
+    setupRucher();
     setupCave();
     setupChateau();
     setupCup();

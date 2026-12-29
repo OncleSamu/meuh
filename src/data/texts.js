@@ -127,6 +127,11 @@ export const TIPS = {
         title: 'Un miel de fleur',
         text: 'Les abeilles butinent ce qui est en fleur autour d’elles. Si une fleur domine (la moitié au moins, et quatre parcelles), le miel prend son nom : lavande, tournesol, châtaignier… Il vaut plus cher, se range au coffre et sert dans toutes les recettes au miel. Touche une ruche pour savoir ce qu’elle prépare. Ma mère mettait ses ruches au bout du champ de sarrasin : son miel était presque noir, et les voisins disaient qu’il soignait la toux. Ils toussaient beaucoup, les voisins. Pas besoin de miel ? Dis aux abeilles de se reposer : dans Réglages › Confort pour les ruches du champ, avec le bouton « Au repos » sur le rucher d’une contrée, et dans la fiche de la ruche d’élevage au pré.',
     },
+    reines: {
+        icon: ['ui', 'reine'],
+        title: 'Une reine au rucher',
+        text: 'Une ruche a le caractère de sa reine. Celle-ci va régner sept jours de récolte, et elle a trois vœux : chacun que tu exauces rapporte quelque chose. Ensuite ses filles naîtront, et tu en couronneras une. Ma mère donnait à ses reines le nom de ses tantes. Tante Hortensia piquait beaucoup.',
+    },
     loves: {
         icon: ['ui', 'heart'],
         title: 'Son cadeau préféré',

@@ -5,6 +5,7 @@ import { ANIMALS } from '../data/animals.js';
 import { HOLIDAYS } from '../data/world.js';
 import { RARE_EVENTS } from '../data/surprises.js';
 import { VILLAGERS } from '../data/village.js';
+import { REINE_LANDS } from '../data/reines.js';
 import * as G from '../systems/index.js';
 import { esc } from './dom.js';
 
@@ -113,6 +114,13 @@ export function todoList() {
         if (G.apiaryOpen(land) && G.apiaryHives(land)) {
             const j = Math.floor(G.apiaryOf(land).honey);
             add('farm/island#' + where + '-grove', ['ui', G.APIARY[land].icon], `${j} pot${s(j)} de miel ${name}`, j, { urgent: j >= G.apiaryCap(land) });
+        }
+    // les reines du rucher : une reine ou une fille à choisir
+    if (G.reinesOpen())
+        for (const land of G.ruchers()) {
+            const t = G.reineTodo(land),
+                q = G.reineOf(land);
+            if (t) add('sheet:rucher', q ? G.reineArt(q) : ['ui', 'celluleRoyale'], { offer: 'Une reine à choisir', heir: 'Une succession' }[t] + ' ' + REINE_LANDS[land].at);
         }
     // le verger : un arbre au sol plein compte comme une tâche
     if (state.orchard) {

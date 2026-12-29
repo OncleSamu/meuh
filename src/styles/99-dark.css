@@ -239,3 +239,7 @@ html.dark .tcg-card.big.locked .tcg-name {
 html.dark .tcg-rings > i {
     background: linear-gradient(#d8d0c2, #8d867a);
 }
+/* 1.290 : « Rare » sur l'or d'un trait de reine */
+html.dark .rn-rare {
+    color: #3a2618;
+}

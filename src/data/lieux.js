@@ -40,7 +40,7 @@ import { DEFI } from './defis.js';
 import { JOUR } from './jour.js';
 import { PUZZLES } from './puzzles.js';
 import { NIGHT } from './night.js';
-import { DOG } from './farm.js';
+import { DECOS, DOG } from './farm.js';
 
 const chap = p => CHAPTERS.find(c => c.n === PROJECTS[p].ch).lvl;
 const L = (id, name, icon, lvl, go, text, extra = {}) => ({ id, name, icon, lvl, go, text, ...extra });
@@ -95,6 +95,7 @@ export const LIEUX = {
             'Au pré',
             [
                 L('pres', 'Les prés', ['animal', 'cow'], ANIMALS.chicken.reqLvl, 'animals/pasture', 'Nourrir, caresser et ramasser.'),
+                L('rucher', 'Le rucher', ['ui', 'hive'], DECOS.hive.reqLvl, 'sheet:rucher', 'Toutes vos ruches, leurs reines et leurs miels.'),
                 L('chien', 'Le chien', ['ui', 'dog'], DOG.reqLvl, 'market/shop#decos', 'Il chasse les corbeaux et rapporte des trouvailles.'),
                 L('robes', 'Carnet de l’élevage', ['ui', 'cpCarnet'], ROBEBOOK.lvl, 'sheet:herdbook', 'Toutes les robes, et les espèces qui s’entendent.'),
                 L('selection', 'Étable de sélection', ['ui', 'heart'], GENETICS.lvl, 'machines/lab#breed', 'Choisir les parents pour créer une race.', { need: GENETICS.animalProject }),

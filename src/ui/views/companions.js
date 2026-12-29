@@ -6,7 +6,7 @@ import * as G from '../../systems/index.js';
 import { ITEMS } from '../../data/items.js';
 import { actions, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
-import { btn, segmented } from '../kit.js';
+import { btn, navRow, segmented } from '../kit.js';
 import { plantRobesTab } from '../sheets/herdbook.js';
 import { defineSheet } from '../sheets.js';
 import { page, filterOf, filterChips } from '../pager.js';
@@ -62,7 +62,7 @@ function honeyTab() {
                 : `<div class="cp-row unseen"><span class="cp-pics">?</span><div class="cp-txt"><b>Miel à découvrir</b><small>${h.land ? `Au rucher ${LAND_DE[h.land]}, avec assez de ${esc(G.flowerName(h.flower))} en fleur` : ITEMS[h.flower].type === 'tree' ? `Des ${esc(G.flowerName(h.flower))} au verger : ils fleurissent au printemps` : `Entourez une ruche de ${esc(G.flowerName(h.flower))} en fleur`}</small></div></div>`,
         )
         .join('');
-    return `<p class="card-sub center">Quand une fleur fait au moins la moitié de ce qui fleurit autour des ruches (et quatre parcelles), le miel prend son nom. Touchez une ruche pour savoir ce qu’elle prépare.</p><div class="cp-list">${rows}</div>`;
+    return `<p class="card-sub center">Quand une fleur fait au moins la moitié de ce qui fleurit autour des ruches (et quatre parcelles), le miel prend son nom. Touchez une ruche pour savoir ce qu’elle prépare.</p>${navRow('Le rucher', 'open', { sheet: 'rucher' }, ['ui', 'hive'])}<div class="cp-list">${rows}</div>`;
 }
 function assocTab() {
     {

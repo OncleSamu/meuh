@@ -13,6 +13,7 @@ import { giftLove } from './family.js';
 import { isBirthday, loveMachine, partnerOf, talentText } from './friends.js';
 import { giftScent } from './lantern.js';
 import { levainFriend } from './levain.js';
+import { reineFriend, reineGift } from './reines.js';
 import { fait } from './faits.js';
 
 export function ensureVillagers() {
@@ -119,6 +120,8 @@ export function giveGift(vid, id, at) {
     let pts = kind === 'love' ? GIFT_PTS.love : kind === 'like' ? (ITEMS[id].type === 'artisan' ? GIFT_PTS.likeCraft : GIFT_PTS.likeRaw) : GIFT_PTS.meh;
     if (bday) pts *= GIFT_PTS.birthday;
     if (kind !== 'meh') pts += giftScent();
+    pts += reineFriend([id]); // une reine Douce
+    reineGift(vid, id);
     pts += levainFriend(vid, [id]); // 1.272 : un pain au goût de son levain préféré
     sfx(kind === 'meh' ? 'click' : 'buy');
     buzz(15);
@@ -186,7 +189,8 @@ export function giveAllGifts(ids, at) {
         if (bday) bdays++;
         let pts = kind === 'love' ? GIFT_PTS.love : ITEMS[id].type === 'artisan' ? GIFT_PTS.likeCraft : GIFT_PTS.likeRaw;
         if (bday) pts *= GIFT_PTS.birthday;
-        pts += giftScent() + levainFriend(vid, [id]);
+        pts += giftScent() + levainFriend(vid, [id]) + reineFriend([id]);
+        reineGift(vid, id);
         if (kind === 'love' && !v.love) v.love = true;
         if (kind === 'love' && bday) {
             const coins = Math.round((300 + state.level * state.level * 4) / 10) * 10;

@@ -62,6 +62,7 @@ import { ensureMuseum } from './museum.js';
 import { ensureChampi, champiTick, champiReadyCount } from './champi.js';
 import { ensureTeam, teamTick, teamOffline } from './team.js';
 import { apiaryTick } from './apiary.js';
+import { ensureReines } from './reines.js';
 import { ensureGenetics, geneticsTick, clampVarieties } from './genetics.js';
 import { ensureDefis, defiTick } from './defis.js';
 import { ensureNight, nightTick } from './night.js';
@@ -276,6 +277,7 @@ export function normalizeState() {
     if (state.incident && !state.incident.until && state.incident.type === 'sick') state.incident.until = now() + INCIDENTS.sick.time;
     if (state.dog.owned && !state.dog.nextFind) scheduleFind();
     // le commis arrive avec le pont du hameau
+    ensureReines();
     if (projectDone('bridge') && !state.farmhand.lvl) state.farmhand.lvl = 1;
     if (state.level > MAX_LEVEL) state.level = MAX_LEVEL;
     if (state.settings.bigText && !state.settings.textSize) state.settings.textSize = 1;
