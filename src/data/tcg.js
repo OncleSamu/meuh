@@ -15,10 +15,10 @@ export const TCG_RARITY_ORDER = ['C', 'U', 'R', 'F', 'L', 'S'];
 
 export const TCG_VARIANTS = {
     std: { id: 'std', name: 'Classique', short: '', craft: 0, desc: 'Cadre traditionnel de la vallée.' },
-    reverse: { id: 'reverse', name: 'Inversée', short: 'INV.', craft: 40, desc: 'Le corps de la carte brille aux couleurs de sa famille, l’image reste mate.' },
-    sketch: { id: 'sketch', name: 'Croquis', short: 'CROQ.', craft: 70, desc: 'Édition carnet de Mamie Odette sur papier parchemin sépia et double filet à l’encre.' },
-    fullart: { id: 'fullart', name: 'Pleine image', short: 'PL.', craft: 120, desc: 'L’image occupe toute la carte.' },
-    gold: { id: 'gold', name: 'Or Gravé', short: 'OR', craft: 200, desc: 'Carte noire gravée de filets d’or.' },
+    reverse: { id: 'reverse', name: 'Inversée', short: 'Inversée', craft: 40, desc: 'Le corps de la carte brille aux couleurs de sa famille, l’image reste mate.' },
+    sketch: { id: 'sketch', name: 'Croquis', short: 'Croquis', craft: 70, desc: 'Édition carnet de Mamie Odette sur papier parchemin sépia et double filet à l’encre.' },
+    fullart: { id: 'fullart', name: 'Pleine image', short: 'Pleine', craft: 120, desc: 'L’image occupe toute la carte.' },
+    gold: { id: 'gold', name: 'Or gravé', short: 'Or', craft: 200, desc: 'Carte noire gravée de filets d’or.' },
 };
 export const TCG_VARIANT_ORDER = ['std', 'reverse', 'sketch', 'fullart', 'gold'];
 
@@ -998,7 +998,7 @@ export const TCG_TOURNEY_RULES = [
 
 // 1.162 + 1.176 + 1.177 : 7 dos de cartes déblocables (affichés à l’ouverture des boosters et dans les duels)
 export const TCG_CARD_BACKS = [
-    { id: 'vallee', name: 'Classique', needCards: 0, needCups: 0, desc: 'Dos bois & or traditionnel du MeuhCG.' },
+    { id: 'vallee', name: 'Classique', needCards: 0, needCups: 0, desc: 'Dos bois et or traditionnel du MeuhCG.' },
     { id: 'foret', name: 'Émeraude', needCards: 25, needCups: 0, desc: 'Débloqué à 25 cartes.' },
     { id: 'nuit', name: 'Nuit Étoilée', needCards: 50, needCups: 1, desc: 'Débloqué à 50 cartes ou 1 coupe de tournoi.' },
     { id: 'capy', name: 'Capybara Zen', needCards: 100, needCups: 3, desc: 'Débloqué à 100 cartes ou 3 coupes de tournoi.' },
@@ -1012,7 +1012,7 @@ export const TCG_WEATHERS = [
     { id: 'clear', name: 'Ciel Clair', icon: ['ui', 'w_cloudy'], desc: 'Règles pures : aucun modificateur météo.', round: -1 },
     { id: 'sun', name: 'Grand Soleil', icon: ['ui', 'w_sun'], desc: 'Manche 2 : cartes Potager +2 !', round: 1, fams: ['potager'], bonus: 2 },
     { id: 'rain', name: 'Brise des Mers', icon: ['ui', 'w_rain'], desc: 'Manche 3 : cartes Horizons +2 !', round: 2, fams: ['horizons'], bonus: 2 },
-    { id: 'fest', name: 'Fête du Bourg', icon: ['ui', 'w_rainbow'], desc: 'Manche 4 : cartes Village & Terroir +2 !', round: 3, fams: ['village', 'terroir'], bonus: 2 },
+    { id: 'fest', name: 'Fête du Bourg', icon: ['ui', 'w_rainbow'], desc: 'Manche 4 : cartes Village et Terroir +2', round: 3, fams: ['village', 'terroir'], bonus: 2 },
     { id: 'storm', name: 'Orage Inversé', icon: ['ui', 'w_storm'], desc: 'Manche 3 : la plus PETITE valeur l’emporte !', round: 2, invert: true },
 ];
 

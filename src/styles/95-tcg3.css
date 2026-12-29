@@ -597,6 +597,12 @@
     width: 20px;
     height: 20px;
 }
+.tcg-card.big .tcg-qty {
+    top: 46px;
+    right: 16px;
+    padding: 2px 10px;
+    font-size: 0.72rem;
+}
 .tcg-card.big .tcg-new {
     top: 46px;
     left: 16px;
@@ -825,6 +831,38 @@
     color: var(--ink-soft);
 }
 
+/* ==================== PETITE CARTE ==================== */
+/* trois par rangée : chaque valeur passe sous son dessin, pour que « 13 » tienne en entier */
+.tcg-card.small {
+    padding: 5px;
+}
+.tcg-card.small .tcg-cost {
+    padding: 0 3px;
+}
+.tcg-card.small .tcg-name {
+    min-height: 3.5em;
+    padding: 2px;
+    font-size: min(0.7rem, 3.05vw);
+    overflow-wrap: anywhere;
+}
+.tcg-card.small .tcg-stats {
+    padding: 3px 0;
+    font-size: 0.8rem;
+    line-height: 1.1;
+}
+.tcg-card.small .tcg-st {
+    flex: 0 1 30%;
+    flex-direction: column;
+    gap: 0;
+    padding: 1px 0;
+}
+.tcg-card.small .tcg-foot-glass {
+    flex: none;
+}
+.tcg-card.small.is-fullart .tcg-foot-glass {
+    width: calc(100% - 6px);
+}
+
 /* ==================== TAILLES ==================== */
 .tcg-grid > .tcg-card {
     contain-intrinsic-size: 160px 190px;
@@ -833,21 +871,5 @@
     .tcg-grid .tcg-name,
     .tcg-hand .tcg-name {
         font-size: 0.72rem;
-    }
-}
-@media (max-width: 519px) {
-    .tcg-wonder-cards .tcg-card,
-    .tcg-reveal-grid .tcg-card {
-        padding: 5px;
-    }
-    .tcg-wonder-cards .tcg-stats,
-    .tcg-reveal-grid .tcg-stats {
-        padding: 3px 0;
-        font-size: 0.7rem;
-    }
-    .tcg-wonder-cards .tcg-st,
-    .tcg-reveal-grid .tcg-st {
-        padding: 0;
-        gap: 1px;
     }
 }

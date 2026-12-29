@@ -3159,7 +3159,7 @@ export const GUIDE_PAGES = [
                     'Le rond bleu est l’énergie que coûte la carte, le rond orange sa puissance. Vous avez 2, 3, 4 puis 5 énergies.',
                     'Chaque terrain a sa règle. Le premier se voit dès le début, les autres aux tours 2 et 3.',
                     'Touchez une carte de votre main : chaque terrain montre le score qu’elle vous donnerait. Touchez un terrain pour la poser. Une carte posée ou un nom de terrain se touche aussi, pour relire sa règle.',
-                    'Votre deck de 8 cartes se compose dans Mon Deck › Clash. Les places libres sont complétées avec vos meilleures cartes.',
+                    'Votre deck de 8 cartes se compose dans Mon deck › Clash. Les places libres sont complétées avec vos meilleures cartes.',
                     '« MEUH ! » double la mise : la victoire rapporte deux fois plus, mais la défaite coûte des jetons. Les montants sont écrits à côté du bouton.',
                     'Se coucher arrête la partie. C’est gratuit tant que vous n’avez pas doublé, sinon vous perdez la moitié de ce que coûterait la défaite. En Arène, cela compte comme une défaite.',
                 ],
@@ -3210,7 +3210,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Éditions spéciales et dos de cartes',
                 b: [
-                    '4 éditions : Inversée, Croquis, Pleine image (déjà celle des Légendaires et des Secrètes) et Or Gravé.',
+                    '4 éditions : Inversée, Croquis, Pleine image (déjà celle des Légendaires et des Secrètes) et Or gravé.',
                     'Touchez une carte du Classeur, puis Éditions, pour changer d’édition ou en forger une.',
                     'Dos de cartes : ils se débloquent avec votre collection et vos coupes de tournoi (onglet Boosters).',
                 ],

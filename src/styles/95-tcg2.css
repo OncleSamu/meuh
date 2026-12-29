@@ -22,7 +22,7 @@
     margin: 2px 0;
 }
 .tc2-chase-row > small {
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 800;
     color: var(--ink-soft);
 }
@@ -34,7 +34,7 @@
     border-radius: 7px;
     background: #fff8e6;
     border: 1.5px solid var(--rc, #d98a00);
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     font-weight: 900;
     color: #3a2618;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
@@ -262,27 +262,27 @@ html.dark .tc2-chase-chip {
     min-width: 0;
 }
 .tc2-mtab b {
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     line-height: 1.1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 .tc2-mtab small {
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 .tc2-mtab.on {
-    border-color: #c93b4b;
-    background: linear-gradient(155deg, #fff6e8, #ffe1cc);
-    box-shadow: 0 2px 0 #c93b4b;
+    border-color: #c98808;
+    background: linear-gradient(#fff8dc, #f6dfb0);
+    box-shadow: 0 2px 0 #c98808;
 }
-html.dark .tc2-mtab.on {
-    background: linear-gradient(155deg, #3c2228, #2c1d24);
-    border-color: #ff6b7d;
+.tc2-mtab > .tcg-ico {
+    width: 22px;
+    height: 22px;
 }
 
 /* 1.249 : la partie de Clash tient dans l'écran et rien n'y bouge d'un tour à l'autre */
@@ -608,7 +608,7 @@ html:not(.calm) .tc2-bcard.pop {
     height: 18px;
     padding: 0 3px;
     border-radius: 99px;
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 900;
     flex-shrink: 0;
 }
@@ -642,7 +642,7 @@ html:not(.calm) .tc2-bcard.pop {
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.38));
 }
 .tc2-hcard-name {
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     font-weight: 800;
     line-height: 1.1;
     white-space: nowrap;
@@ -651,7 +651,7 @@ html:not(.calm) .tc2-bcard.pop {
     width: 100%;
 }
 .tc2-hcard-ab {
-    font-size: 0.53rem;
+    font-size: 0.68rem;
     font-weight: 800;
     padding: 1px 4px;
     border-radius: 5px;
@@ -786,7 +786,7 @@ html.dark .tc2-ladder-step {
     font-size: 0.72rem;
 }
 .tc2-ladder-step small {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -799,7 +799,7 @@ html.dark .tc2-ladder-step {
     text-align: center;
 }
 .tc2-arena-cta small {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
 }
 
@@ -812,7 +812,7 @@ html.dark .tc2-ladder-step {
     font-size: 0.78rem;
 }
 .tc2-draft-tier {
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 900;
     padding: 2px 7px;
     border-radius: 99px;
@@ -886,7 +886,7 @@ html.dark .tc2-dcard {
     object-fit: contain;
 }
 .tc2-dcard-name {
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     line-height: 1.15;
     min-height: 2.2em;
     display: -webkit-box;
@@ -896,7 +896,7 @@ html.dark .tc2-dcard {
 }
 .tc2-dcard-ab {
     width: 100%;
-    font-size: 0.56rem;
+    font-size: 0.68rem;
     line-height: 1.15;
     padding: 3px 4px;
     border-radius: 6px;
@@ -911,7 +911,7 @@ html.dark .tc2-dcard {
     border-radius: 7px;
     background: #279e4b;
     color: #fff;
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 900;
 }
 
@@ -921,7 +921,7 @@ html.dark .tc2-dcard {
     gap: 4px;
 }
 .tc2-draft-picked > small {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 800;
     color: var(--ink-soft);
 }
@@ -938,7 +938,7 @@ html.dark .tc2-dcard {
     border-radius: 99px;
     border: 1.5px solid var(--rc, #9e7b56);
     background: var(--paper);
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     font-weight: 700;
 }
 .tc2-dpick-chip > i {
@@ -951,7 +951,7 @@ html.dark .tc2-dcard {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     font-weight: 900;
 }
 
@@ -1011,12 +1011,13 @@ html.dark .tc2-dcard {
     background: var(--paper);
     border: 1.5px solid var(--wood-d);
 }
-.tc2-chest-card b {
+.tc2-chest-card b,
+.tc2-next-match b {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.84rem;
 }
 .tc2-chest-card small {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
 }
 .tc2-arena-deck-box {
@@ -1056,7 +1057,7 @@ html.dark .tc2-dcard {
     text-align: center;
 }
 .tc2-hcard-ab {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     white-space: normal;
     line-height: 1.15;
     text-align: center;
@@ -1065,6 +1066,37 @@ html.dark .tc2-dcard {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
+}
+.tc2-deck8 .tc2-hcard-name {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+/* les pouvoirs s'alignent au bas des cartes d'une même rangée */
+.tc2-hcard-ab {
+    margin-top: auto;
+    padding: 1px 2px;
+}
+/* petit écran ou grands caractères : un mot ne se coupe pas en deux */
+.tc2-hcard-name,
+.tc2-hcard-ab {
+    font-size: min(0.68rem, 3.2vw);
+}
+.tc2-loc-mid,
+.tc2-loc-mid small {
+    font-size: min(0.7rem, 2.95vw);
+}
+html.ts-1 .tc2-mode-tabs:not(.two) .tc2-mtab,
+html.ts-2 .tc2-mode-tabs:not(.two) .tc2-mtab {
+    flex-direction: column;
+    gap: 1px;
+    text-align: center;
+}
+@media (max-width: 372px) {
+    .tc2-mode-tabs:not(.two) .tc2-mtab {
+        flex-direction: column;
+        gap: 1px;
+        text-align: center;
+    }
 }
 .tc2-deck8 .tcg-slot-empty {
     min-height: 108px;
@@ -1085,7 +1117,7 @@ html.dark .tc2-dcard {
         --slot: 31px;
     }
 }
-@media (max-height: 690px) {
+@media (max-height: 725px) {
     .tc2-clash {
         --slot: 27px;
         gap: 5px;
@@ -1118,14 +1150,61 @@ html.dark .tc2-dcard {
     .tc2-bottom .tc2-hand {
         min-height: 98px;
     }
-    .tc2-hand.duel {
-        min-height: 0;
-    }
     .tcg-playing .tcg-arena .tcg-opp-bar {
         padding: 2px 10px;
     }
     .tc2-hcard.duel .tc2-hcard-art {
         height: 24px;
+    }
+}
+
+/* la main ne recouvre pas le plateau. Tout petit écran : le pouvoir tient sur une ligne, il se lit en entier au toucher */
+@media (max-height: 670px) {
+    .tc2-bottom .tc2-hcard-ab {
+        white-space: nowrap;
+    }
+}
+@media (max-height: 760px) {
+    .tc2-bottom .tc2-hand {
+        min-height: 98px;
+    }
+    .tc2-info {
+        min-height: 2.6em;
+        font-size: min(0.72rem, 3.3vw);
+    }
+    .tc2-stakes {
+        font-size: min(0.72rem, 3.3vw);
+    }
+    .tc2-hcard.duel .tc2-hcard-art {
+        height: 26px;
+    }
+    .tcg-playing .tcg-arena {
+        gap: 4px;
+    }
+    .tcg-playing .tcg-arena .tcg-opp-bar {
+        padding: 2px 10px;
+    }
+    .tcg-playing .tcg-arena .tcg-opp-av {
+        width: 34px;
+        height: 34px;
+    }
+    .tcg-playing .tcg-last,
+    .tcg-playing .tcg-round-pill,
+    .tcg-playing .tcg-terrain-bar,
+    .tcg-playing .tcg-weather-bar {
+        padding: 3px 9px;
+        font-size: min(0.76rem, 3.4vw);
+    }
+    .tcg-playing .tcg-weather-bar small,
+    .tcg-playing .tcg-last small {
+        font-size: min(0.7rem, 3.1vw);
+    }
+    .tcg-playing .tcg-tactics .btn {
+        font-size: min(0.72rem, 3.1vw);
+    }
+    .tc2-hcard-tags {
+        min-height: 0;
+        font-size: min(0.68rem, 3vw);
     }
 }
 
@@ -1164,14 +1243,6 @@ html.dark .tc2-dcard {
 .tcg-playing .tcg-clash-cards {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
-.tcg-playing .tcg-clash-side .tcg-stats {
-    padding: 3px 0;
-    font-size: 0.7rem;
-}
-.tcg-playing .tcg-clash-side .tcg-st {
-    padding: 0 2px;
-    gap: 1px;
-}
 .tcg-playing .tcg-clash-side .tcg-card {
     max-width: 140px;
 }
@@ -1201,7 +1272,7 @@ html.dark .tc2-dcard {
 }
 .tc2-hcard-tags {
     min-height: 2.3em;
-    font-size: 0.68rem;
+    font-size: min(0.68rem, 3vw);
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
@@ -1230,4 +1301,12 @@ html.dark .tc2-dcard {
 .tcg-result h3,
 .tc2-arena-head h3 {
     font-weight: 900;
+}
+@media (max-height: 760px) {
+    .tc2-hand.duel {
+        min-height: 0;
+    }
+    .tc2-hcard.duel .tc2-hcard-tags {
+        min-height: 0;
+    }
 }
