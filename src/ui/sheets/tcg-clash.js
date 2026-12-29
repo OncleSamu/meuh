@@ -156,7 +156,7 @@ export function renderClashArena(T, selectedHandIdx, info) {
                 : `Terrains remportés : <b>${board.pWins}</b> à <b>${board.oWins}</b> (puissance totale ${board.pSum} contre ${board.oSum})${C.gainTokens ? ` · <b>${sign(C.gainTokens)} ${ICO_TOK()}</b>` : ''}${C.leagueGain > 0 ? ` · <span class="tcg-lg-gain">+${C.leagueGain} pts Ligue${C.leagueUp ? ` (${esc(C.leagueUp)} !)` : ''}</span>` : ''}${C.firstWinPack ? ` · <b>+1 ${ICO_PACK()} 1re victoire !</b>` : ''}`;
         const masteryHtml =
             C.masteryUps && C.masteryUps.length
-                ? `<div class="tc2-mastery-ups">${C.masteryUps.map(m => `<span>${ti(['ui', 'star'], 'tcg-ico xs')} Maîtrise Niv.${m.level} : <b>${esc(m.name)}</b> !</span>`).join('')}</div>`
+                ? `<div class="tc2-mastery-ups">${C.masteryUps.map(m => `<span>${ti(['ui', 'star'], 'tcg-ico xs')} Maîtrise ${m.level} : <b>${esc(m.name)}</b> !</span>`).join('')}</div>`
                 : '';
         const btns = C.arena
             ? `<button type="button" class="btn gold sm" data-act="tcgEndClash">${ICO_ARENA()} Retour à l’Arène</button>`
@@ -224,7 +224,7 @@ export function renderArenaView() {
         const ladderHtml = TCG_ARENA_REWARDS.map(
             r => `<div class="tc2-ladder-step${r.wins === 5 ? ' top' : ''}">
                 <b>${r.wins} V</b>
-                <small>${r.tokens} ${ICO_TOK()}${r.goldPacks ? ' + Doré' : r.packs ? ' + Pack' : ''}</small>
+                <small>${r.tokens} ${ICO_TOK()}${r.goldPacks ? ' + doré' : r.packs ? ' + booster' : ''}</small>
             </div>`,
         ).join('');
         return `<div class="tc2-arena-hero">

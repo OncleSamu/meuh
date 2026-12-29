@@ -33,6 +33,7 @@
     border: 1.5px solid var(--wood-d);
     font-size: 0.78rem;
     font-weight: 700;
+    white-space: nowrap;
     color: var(--ink);
 }
 .tcg-chip.tcg-fav {
@@ -41,9 +42,20 @@
     border-color: #c98808;
     color: #5c3b00;
 }
+.tcg-chip.tcg-fav {
+    flex: 1 1 0;
+    max-width: max-content;
+    min-width: 0;
+}
+.tcg-chip.tcg-fav > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .tcg-chip.tcg-help {
     cursor: pointer;
     margin-left: auto;
+    flex: none;
     background: linear-gradient(#eef7ff, #d7ebff);
     border-color: #2b7de0;
     color: #164b8a;
@@ -156,11 +168,25 @@
     font-size: 0.94rem;
     margin-bottom: 12px;
 }
-.tcg-reveal-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-    gap: 8px;
+/* cinq cartes : trois puis deux, la seconde rangée au milieu */
+.tcg-reveal-grid,
+.tcg-deck-slots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
     margin-bottom: 12px;
+}
+.tcg-reveal-grid > *,
+.tcg-deck-slots > * {
+    flex: 0 0 calc((100% - 14px) / 3);
+    min-width: 0;
+}
+@media (min-width: 620px) {
+    .tcg-reveal-grid > *,
+    .tcg-deck-slots > * {
+        flex-basis: calc((100% - 28px) / 5);
+    }
 }
 .tcg-back:active {
     transform: scale(0.94);
@@ -306,6 +332,29 @@
 .tcg-zbtn.fav {
     left: 0;
 }
+/* petit écran : les boutons mordent un peu sur le fond, jamais sur la carte */
+@media (max-width: 372px) {
+    .tcg-zoom-back {
+        padding: 16px 4px;
+    }
+}
+/* d'une carte à l'autre, au milieu de la hauteur de la carte */
+.tcg-zbtn.nav {
+    top: 170px;
+    height: 48px;
+    border-radius: 13px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+}
+.tcg-zbtn.nav.prev {
+    left: 0;
+}
+.tcg-zbtn.nav.next {
+    right: 0;
+}
 .tcg-zbtn .tcg-ico {
     width: 20px;
     height: 20px;
@@ -439,7 +488,7 @@
 .tcg-meta {
     position: relative;
     z-index: 1;
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 800;
     color: var(--ink-soft);
 }
@@ -519,12 +568,6 @@
     font-weight: 800;
     color: #2e7d32;
 }
-.tcg-deck-slots {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 5px;
-    margin-bottom: 10px;
-}
 .tcg-slot-empty {
     min-height: 112px;
     border: 2px dashed var(--wood-d);
@@ -532,7 +575,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: var(--ink-soft);
     padding: 4px;
@@ -592,7 +635,7 @@
     margin-top: 2px;
 }
 .tcg-diff {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     font-weight: 800;
     padding: 1px 6px;
     border-radius: 99px;
@@ -780,6 +823,15 @@
     font-weight: 800;
     opacity: 0.78;
 }
+@media (max-width: 372px) {
+    .tcg-gold-chip .tcg-word {
+        display: none;
+    }
+}
+.tcg-tl-step small {
+    font-size: inherit;
+    line-height: 1;
+}
 .tcg-tl-step.cur {
     opacity: 1;
     border-color: #c98808;
@@ -833,7 +885,7 @@
 .tcg-pow-mini {
     position: relative;
     z-index: 1;
-    font-size: 0.56rem;
+    font-size: 0.68rem;
     font-weight: 800;
     color: var(--fc, var(--ink-soft));
     background: rgba(255, 255, 255, 0.72);
@@ -848,7 +900,7 @@
 }
 .tcg-tags i {
     font-style: normal;
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     font-weight: 800;
     padding: 1px 5px;
     border-radius: 99px;
@@ -971,7 +1023,7 @@
     display: inline-flex;
     align-items: center;
     gap: 1px;
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     font-weight: 900;
     padding: 1px 5px;
     border-radius: 99px;
@@ -1202,7 +1254,7 @@ html.calm .tcg-sparks > i {
     font-size: 0.76rem;
 }
 .tcg-deck-tab small {
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
     display: inline-flex;
     align-items: center;
@@ -1304,9 +1356,8 @@ html.calm .tcg-sparks > i {
     height: 100%;
 }
 .tcg-bracket-step small {
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    text-transform: uppercase;
     color: var(--ink-soft);
 }
 .tcg-bracket-step b {
@@ -1350,7 +1401,7 @@ html.calm .tcg-sparks > i {
 }
 .tcg-tl-x2 {
     font-style: normal;
-    font-size: 0.58rem;
+    font-size: 0.68rem;
     font-weight: 900;
     padding: 0 4px;
     border-radius: 99px;
@@ -1369,7 +1420,7 @@ html.calm .tcg-sparks > i {
     border-radius: 99px;
     background: #c25900;
     color: #fff;
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     font-weight: 900;
     vertical-align: middle;
     margin-left: 4px;
@@ -1385,7 +1436,7 @@ html.calm .tcg-sparks > i {
 }
 .tcg-hand-tags > i {
     font-style: normal;
-    font-size: 0.5rem;
+    font-size: 0.68rem;
     font-weight: 800;
     line-height: 1.15;
     padding: 1px 4px;
@@ -1456,35 +1507,22 @@ html.calm .tcg-sparks > i {
     border-radius: 99px;
     background: #e53935;
     color: #fff;
-    font-size: 0.56rem;
+    font-size: 0.68rem;
     font-weight: 900;
     vertical-align: middle;
 }
 .tcg-trade-info small {
     display: block;
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     color: var(--ink-soft);
 }
 
 /* Recherche & filtres rapides (Classeur & Mon Deck) */
-.tcg-search-wrap {
-    margin: 6px 0;
-}
-.tcg-search {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 7px 11px;
-    border-radius: 10px;
-    border: 1.5px solid var(--wood-d);
-    background: var(--paper);
-    font: inherit;
-    font-size: 0.8rem;
-    color: var(--ink);
-}
-.tcg-search:focus {
-    outline: none;
-    border-color: #3f7a44;
-    box-shadow: 0 0 0 2px rgba(63, 122, 68, 0.18);
+.tcg-pill small {
+    margin-left: 2px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    opacity: 0.75;
 }
 .tcg-subpills {
     display: flex;
@@ -1494,7 +1532,7 @@ html.calm .tcg-sparks > i {
 }
 .tcg-pill.sm {
     padding: 3px 8px;
-    font-size: 0.67rem;
+    font-size: 0.68rem;
 }
 
 /* 5 Dos de cartes déblocables */
@@ -1537,10 +1575,6 @@ html.calm .tcg-sparks > i {
     flex-shrink: 0;
 }
 @media (max-width: 519px) {
-    .tcg-deck-slots {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 7px;
-    }
     .tcg-slot-empty {
         min-height: 122px;
         font-size: 0.68rem;
@@ -1575,7 +1609,7 @@ html.calm .tcg-sparks > i {
         font-size: 0.72rem;
     }
     .tcg-deck-tab small {
-        font-size: 0.64rem;
+        font-size: 0.68rem;
     }
     .tcg-forge-bar,
     .tcg-deck-strip {
@@ -1585,7 +1619,6 @@ html.calm .tcg-sparks > i {
     }
 }
 @media (max-width: 420px) {
-    .tcg-deck-slots,
     .tcg-grid,
     .tcg-hand {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1782,7 +1815,7 @@ html.calm .tcg-sparks > i {
     object-fit: contain;
 }
 .tcg-wmini-r {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
     font-weight: 900;
     line-height: 1;
     margin-top: 2px;
@@ -1795,26 +1828,30 @@ html.calm .tcg-sparks > i {
     border-radius: 6px;
     background: #2f9e44;
     color: #fff;
-    font-size: 0.52rem;
+    font-size: 0.68rem;
     font-style: normal;
     font-weight: 900;
     border: 1px solid #fff;
 }
 .tcg-wonder-host {
+    text-align: left;
+    line-height: 1.3;
     display: flex;
     align-items: center;
     gap: 10px;
     margin-bottom: 10px;
     padding: 8px 10px;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.75);
-    border: 1.5px solid var(--wood);
+    background: var(--paper);
+    border: 2px solid var(--wood-d);
 }
 .tcg-wonder-host b {
     display: block;
     font-size: 0.86rem;
 }
 .tcg-wonder-host small {
+    display: block;
+    line-height: 1.3;
     font-size: 0.74rem;
     color: var(--ink-soft);
 }
@@ -1888,10 +1925,33 @@ html.calm .tcg-sparks > i {
     color: var(--ink-soft);
 }
 .tcg-league-claims {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: 9px;
+}
+.tcg-league-claim {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-top: 6px;
+    border-top: 1.5px solid var(--paper-d);
+}
+.tcg-league-claim > .tcg-ico {
+    width: 24px;
+    height: 24px;
+}
+.tcg-league-claim > span:not(.tcg-ico) {
+    flex: 1;
+    min-width: 0;
+}
+.tcg-league-claim b {
+    display: block;
+    font-size: 0.82rem;
+}
+.tcg-league-claim small {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-soft);
 }
 .tcg-lg-gain {
     font-weight: 800;
@@ -1918,6 +1978,7 @@ html.calm .tcg-sparks > i {
     gap: 4px;
 }
 .tcg-weather-bar small {
+    font-size: min(0.7rem, 3.1vw);
     color: var(--ink-soft);
 }
 .tcg-weather-bar.active {
@@ -1936,15 +1997,11 @@ html.calm .tcg-sparks > i {
     border-color: #7c3aed;
 }
 .tcg-tl-w {
-    position: absolute;
-    bottom: -6px;
-    left: 50%;
-    transform: translateX(-50%);
     padding: 0 4px;
-    border-radius: 6px;
+    border-radius: 99px;
     background: #7c3aed;
     color: #fff;
-    font-size: 0.52rem;
+    font-size: 0.68rem;
     font-style: normal;
     font-weight: 900;
     line-height: 1.3;
@@ -1964,7 +2021,7 @@ html.calm .tcg-sparks > i {
     border-radius: 6px;
     background: #7c3aed;
     color: #fff;
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 900;
     vertical-align: middle;
 }

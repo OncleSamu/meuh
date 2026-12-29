@@ -1,4 +1,4 @@
-// 1.286.2 : une barre vivante (data-live) se remplit par transform: scaleX sur toute sa largeur.
+// 1.287.1 : une barre vivante (data-live) se remplit par transform: scaleX sur toute sa largeur.
 // Une règle qui fixe la largeur de son <i> la rend invisible : c'est ce qui était arrivé à la pousse des plantes et des petits.
 import test from 'node:test';
 import assert from 'node:assert/strict';
