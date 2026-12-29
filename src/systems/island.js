@@ -2,7 +2,7 @@
 // Une parcelle : { open, id, prog, ready, last } ; le verger de l'île est géré par orchard.js (zone 'island').
 import { state, lvOk } from '../core/state.js';
 import { now } from '../core/clock.js';
-import { fmt, s } from '../core/format.js';
+import { fmt, qtyName, s } from '../core/format.js';
 import { emit, toast, sfx, buzz, burst, float, fly, squish, changed } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { ISLAND, SCHOONER, LAGOON } from '../data/island.js';
@@ -320,7 +320,7 @@ export function schoonerClaim(at) {
     buzz(24);
     burst(at, 'sparkle', 16);
     toast(
-        `Goélette déchargée : +${fmt(o.gold)} pièces${o.reward && ITEMS[o.reward.id] ? `, +${o.reward.qty} ${ITEMS[o.reward.id].name.toLowerCase()}` : ''} et +1 Renom !`,
+        `Goélette déchargée : +${fmt(o.gold)} pièces${o.reward && ITEMS[o.reward.id] ? `, +${qtyName(o.reward.qty, ITEMS[o.reward.id].name)}` : ''} et +1 Renom !`,
         ['ui', 'schooner'],
     );
     changed('island');
@@ -361,7 +361,7 @@ export function harvestLagoon(at) {
     sfx('harvest');
     buzz(14);
     burst(at, 'sparkle', 10);
-    const names = Object.entries(got).map(([id, n]) => `${n} ${ITEMS[id].name.toLowerCase()}`);
+    const names = Object.entries(got).map(([id, n]) => qtyName(n, ITEMS[id].name));
     if (pearl) names.push('1 perle de culture');
     if (geode) names.push('1 géode de cristal');
     toast(`Lagon aux perles : ${names.join(', ')} !`, ['ui', 'lagoon']);

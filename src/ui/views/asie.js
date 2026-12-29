@@ -96,7 +96,7 @@ function cellHtml(k, nextLocked) {
     const mark = `${irr ? `<i class="oa-shade" title="Terrasse irriguée">${ico(['ui', 'asEau'])}</i>` : ''}${dry ? `<i class="oa-thirst">${ico(['ui', 'asSec'])}</i>` : ''}`;
     const t = sl.tree;
     if (p.mud)
-        return `<button class="${cls} muddy" data-act="clearMud" data-k="${k}" data-anchor="${anc}"><span class="oa-art">${t ? treeArt(t) : art('plant', `${p.id}:${cropStage(p)}`)}</span><span class="as-mud"></span><small class="as-mud-txt">Drainer</small></button>`;
+        return `<button class="${cls} muddy" data-act="clearMud" data-k="${k}" data-anchor="${anc}"><span class="oa-art">${t ? treeArt(t) : p.id ? art('plant', `${p.id}:${cropStage(p)}`) : ''}</span><span class="as-mud"></span><small class="as-mud-txt">Drainer</small></button>`;
     if (t) {
         const stg = G.treeStage(t);
         const full = stg !== 'dead' && G.groundFull(t);

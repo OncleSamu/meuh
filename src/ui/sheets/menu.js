@@ -54,7 +54,7 @@ defineSheet('carnets', {
 
 // ---------------- 1.149 → 1.185 : Journal du matin (4 catégories repliables) ----------------
 const TODO_CATS = [
-    ['urgent', 'Urgences', ['ui', 'bell'], true],
+    ['urgent', 'Urgences', ['ui', 'clock'], true],
     ['farm', 'Récoltes & Contrées', ['item', 'wheat'], true],
     ['craft', 'Ateliers & Commandes', ['machine', 'bakery'], true],
     ['daily', 'Quotidien & Loisirs', ['ui', 'star'], false],

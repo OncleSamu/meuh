@@ -6,7 +6,7 @@
 import { toast } from '../../core/bus.js';
 import { state } from '../../core/state.js';
 import { now } from '../../core/clock.js';
-import { fmt, formatDuration } from '../../core/format.js';
+import { fmt, formatDuration, qtyName } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { VILLAGERS } from '../../data/village.js';
 import {
@@ -46,7 +46,7 @@ import {
 import * as G from '../../systems/index.js';
 import { actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint, section } from '../kit.js';
+import { btn, bar, timer, empty, hint, section, costRow } from '../kit.js';
 import { defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
@@ -78,12 +78,11 @@ function axesBarsHtml(axes) {
 function plotCostText(tr) {
     const matsTxt = tr.mats
         ? Object.entries(tr.mats)
-              .map(([k, n]) => `${n} ${ITEMS[k] ? ITEMS[k].name.toLowerCase() : k}`)
+              .map(([k, n]) => qtyName(n, ITEMS[k].name))
               .join(', ')
         : '';
-    const lvlLock = state.level < tr.lvl ? ` · Niv. ${tr.lvl} requis` : '';
     const coinTxt = tr.cost > 0 ? `${fmt(tr.cost)}${COIN()}` : 'Offert';
-    return `${coinTxt}${matsTxt ? ` · ${matsTxt}` : ''}${lvlLock}`;
+    return `${coinTxt}${matsTxt ? ` · ${matsTxt}` : ''}`;
 }
 
 const dec = n => String(n).replace('.', ',');
@@ -128,7 +127,8 @@ function plotFocusHtml(tr, D, stage, seasonId) {
     if (!pl.unlocked) {
         const can = G.canBuyVinePlot(tr.id);
         return `<div class="card dw-focus">${art}${head('', esc(tr.desc))}
-            ${btn(`Planter · ${plotCostText(tr)}`, { act: 'dwBuyPlot', data: { id: tr.id }, kind: can ? 'green' : '', disabled: !can, wide: true })}</div>`;
+            ${costRow(G.costParts({ ...(tr.cost ? { coins: tr.cost } : {}), ...(tr.mats || {}) }))}
+            ${btn(state.level < tr.lvl ? `Planter · niv. ${tr.lvl}` : 'Planter', { act: 'dwBuyPlot', data: { id: tr.id }, kind: can ? 'green' : '', disabled: !can, wide: true })}</div>`;
     }
     if (!planted) {
         return `<div class="card dw-focus">${art}${head('<span class="chip">En jachère</span>', 'Le sol se repose. Les jeunes ceps sont offerts.')}

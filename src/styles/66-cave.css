@@ -201,6 +201,10 @@
     height: 18px;
 }
 
+/* 1.286.2 : la barre prend la place libre à côté de la minuterie */
+.cs-timer .bar {
+    flex: 1;
+}
 .cs-timer {
     display: flex;
     align-items: center;

@@ -467,7 +467,7 @@ export function harvestAllNord(at) {
     return n;
 }
 export const nordToPick = () =>
-    nordPlots().filter(p => p.ready).length +
+    nordPlots().filter(p => p.ready && !p.snow).length +
     slotsOf('nord').filter(sl => sl.tree && sl.tree.ground).length +
     slotsOf('nordV').filter(sl => sl.tree && sl.tree.ground).length;
 

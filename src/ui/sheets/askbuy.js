@@ -1,7 +1,7 @@
 // Confirmer un gros achat (1.2.13) : agrandir le champ, la serre, le verger, l'île, un pré, une étagère, une machine.
 // askBuy() ouvre la fenêtre ; « Acheter » lance l'achat d'origine, sur l'élément touché au départ (pour les effets).
 import { state } from '../../core/state.js';
-import { fmt } from '../../core/format.js';
+import { fmt, qtyName } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { actions } from '../dom.js';
 import { ico, art } from '../icons.js';
@@ -30,7 +30,7 @@ defineSheet('askBuy', {
             ? Object.entries(o.mats)
                   .map(
                       ([id, n]) =>
-                          `<span class="mat${(state.inventory[id] || 0) >= n ? '' : ' short'}">${art('item', id)}${n} ${ITEMS[id].name.toLowerCase()}</span>`,
+                          `<span class="mat${(state.inventory[id] || 0) >= n ? '' : ' short'}">${art('item', id)}${qtyName(n, ITEMS[id].name)}</span>`,
                   )
                   .join('')
             : '';

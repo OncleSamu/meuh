@@ -293,7 +293,7 @@ const jar = (fill, lid, mark, lidTop = lid) =>
     R(14, 9, 36, 10, 3, lid) +
     L('M17 12 L47 12', 1, lidTop === lid ? 'rgba(255,255,255,.45)' : lidTop) +
     R(20, 32, 24, 18, 4, '#fffaf0', 1.6) +
-    mark +
+    (mark || '') +
     F('M19 24 L21.5 22.5 L21.5 52 L19 52Z', '#fff', 0.45);
 // une boîte de conserve ouverte
 // une coupe de glace en verre
