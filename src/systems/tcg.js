@@ -1397,7 +1397,7 @@ export function tcgStartDuel(oppId, tourneyOpt = null, extraOpt = null) {
         toast(
             budget < TCG_DECK_BUDGET
                 ? `Ce tournoi impose un budget de ${budget} étoiles max : utilisez « Auto ${budget}★ » ou un autre deck !`
-                : `Votre deck dépasse le budget de ${budget} étoiles : ajustez-le dans Mon Deck ou touchez Auto !`,
+                : `Votre deck dépasse le budget de ${budget} étoiles : ajustez-le dans Mon deck ou touchez Auto !`,
             ['ui', 'meuhcg'],
         );
         return false;

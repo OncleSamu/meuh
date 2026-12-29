@@ -167,4 +167,4 @@ Une ferme de test complète : `node tools/dev/fullsave.mjs sortie.json`, puis R�
 
 Relevés en 1.203, corrigés pour la plupart de 1.204 à 1.211. Retirer la ligne quand c'est corrigé.
 
-- Textes sous 0.68 rem : les cartes MeuhCG (miniatures), les volets de l'Atelier et de Créations sur petit téléphone.
+- Textes sous 0.68 rem : les volets de l'Atelier et de Créations sur petit téléphone.

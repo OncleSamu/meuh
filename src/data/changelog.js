@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.287",
+  "title": "Des cartes bien rangées",
+  "date": "29 décembre 2026",
+  "items": [
+   "Cartes MeuhCG : les noms, les valeurs et les étiquettes ne se coupent plus et ne se marchent plus dessus, même en grands caractères.",
+   "Classeur : les cartes commencent plus haut, chaque série montre où vous en êtes, et la collection se feuillette par pages.",
+   "Une carte ouverte en grand mène à la précédente et à la suivante.",
+   "L’ouverture d’un booster prend toute la place, et vos cinq cartes tiennent dans l’écran.",
+   "En Clash sur petit téléphone, votre main ne cache plus le plateau.",
+   "Mon deck : les cinq cartes du Classique se voient d’un coup, et la liste ne montre plus que les autres."
+  ]
+ },
+ {
   "v": "1.286.1",
   "title": "La cinquième carte",
   "date": "27 décembre 2026",
