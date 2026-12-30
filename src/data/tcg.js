@@ -202,9 +202,29 @@ export const TCG_SERIES = {
         col2: '#f0a3ad',
         icon: ['animal', 'flamingo'],
     },
+    ruchers: {
+        id: 'ruchers',
+        name: 'Série 12 · Reines & Ruchers',
+        short: 'Ruchers',
+        desc: 'Les reines et leur caractère, les ruchers des contrées, les imprévus et les douceurs au miel.',
+        cost: 130,
+        col: '#c07a12',
+        col2: '#ffe07a',
+        icon: ['ui', 'reine_doree_douce'],
+    },
+    casino: {
+        id: 'casino',
+        name: 'Série 13 · La Nuit du Casino',
+        short: 'Casino',
+        desc: 'Le Trèfle d’or, ses tables, ses machines, ses chevaux, et des pouvoirs qui tentent la chance.',
+        cost: 130,
+        col: '#8d2233',
+        col2: '#f2c14e',
+        icon: ['ui', 'casJoker'],
+    },
     gold: {
         id: 'gold',
-        name: 'Booster Doré · 405 Cartes',
+        name: 'Booster Doré · 475 Cartes',
         short: 'Doré',
         desc: '5 cartes de toutes les séries avec 1 Holo, Légendaire ou Secrète garantie !',
         cost: 220,
@@ -215,7 +235,7 @@ export const TCG_SERIES = {
         minTop: 'F',
     },
 };
-export const TCG_SET_IDS = ['vallee', 'terroir', 'horizons', 'prestige', 'verger', 'nature', 'ateliers', 'legendes', 'asie', 'profondeurs', 'clairiere'];
+export const TCG_SET_IDS = ['vallee', 'terroir', 'horizons', 'prestige', 'verger', 'nature', 'ateliers', 'legendes', 'asie', 'profondeurs', 'clairiere', 'ruchers', 'casino'];
 export const TCG_PACK_IDS = [...TCG_SET_IDS, 'gold'];
 
 // Format compact : [id, series, rarity, family, name, spr, [terroir, saveur, prestige], flavor, look?]
@@ -646,6 +666,80 @@ const RAW_CARDS = [
     ['c33', 'clairiere', 'S', 'elevage', 'Flamant de l’Aurore', ['ui', 'tcg_c33'], [9, 10, 13], 'Il a pris la couleur du ciel et ne l’a pas rendue.'],
     ['c34', 'clairiere', 'S', 'elevage', 'Crabe Cristallin', ['ui', 'tcg_c34'], [13, 9, 11], 'Ses pinces sonnent comme des verres à pied.'],
     ['c35', 'clairiere', 'S', 'potager', 'Reishi Bioluminescent', ['ui', 'tcg_c35'], [11, 10, 12], 'Éclaire la champignonnière quand la lampe s’éteint.'],
+
+    // ==================== SÉRIE 12 : REINES & RUCHERS (35) ====================
+    ['r01', 'ruchers', 'C', 'atelier', 'Cire d’Abeille', ['item', 'wax'], [5, 2, 3], 'Les abeilles bâtissent, la bougie attend son tour.'],
+    ['r02', 'ruchers', 'C', 'terroir', 'Nougat aux Amandes', ['item', 'nougat'], [2, 6, 2], 'Colle aux dents et aux souvenirs.'],
+    ['r03', 'ruchers', 'C', 'terroir', 'Glace au Miel', ['item', 'honeyIce'], [2, 5, 3], 'Une boule pour vous, une abeille autour.'],
+    ['r04', 'ruchers', 'C', 'atelier', 'Baume à la Cire', ['item', 'waxBalm'], [4, 2, 4], 'Répare les mains après une journée de foin.'],
+    ['r05', 'ruchers', 'C', 'terroir', 'Biscuits de Seigle', ['item', 'ryeCookies'], [4, 5, 1], 'Empilés à midi, introuvables à quatre heures.'],
+    ['r06', 'ruchers', 'C', 'terroir', 'Miel de Tournesol', ['item', 'honey_sunflower'], [3, 5, 2], 'Tout un champ jaune dans un petit pot.'],
+    ['r07', 'ruchers', 'C', 'terroir', 'Miel de Sarrasin', ['item', 'honey_buckwheat'], [5, 4, 1], 'Sombre et corsé, il connaît les crêpes par leur prénom.'],
+    ['r08', 'ruchers', 'C', 'elevage', 'Ruchette', ['ui', 'ruchette'], [5, 2, 3], 'Une petite maison pour une reine qui débute.'],
+    ['r09', 'ruchers', 'C', 'potager', 'Grande Floraison', ['ui', 'rv_floraison'], [4, 3, 3], 'Tout a fleuri le même matin, sans prévenir.'],
+    ['r10', 'ruchers', 'C', 'village', 'Cartable de la Classe', ['ui', 'rv_ecole'], [3, 3, 4], 'Vingt enfants au rucher, et pas une piqûre.'],
+    ['r11', 'ruchers', 'U', 'terroir', 'Hydromel', ['item', 'mead'], [5, 7, 3], 'Du miel, de l’eau, et beaucoup d’attente.'],
+    ['r12', 'ruchers', 'U', 'terroir', 'Porridge au Miel', ['item', 'porridge'], [5, 6, 4], 'Tient chaud jusqu’à la deuxième traite.'],
+    ['r13', 'ruchers', 'U', 'atelier', 'Savon à la Gelée Royale', ['item', 'royalSoap'], [4, 3, 8], 'Même les bottes en sortent distinguées.'],
+    ['r14', 'ruchers', 'U', 'terroir', 'Bonbons à la Gelée Royale', ['item', 'royalCandy'], [3, 7, 5], 'Lucie en a toujours un dans la poche, parfois deux.'],
+    ['r15', 'ruchers', 'U', 'potager', 'Miel de Framboisier', ['item', 'honey_raspberry'], [5, 7, 3], 'Récolté entre deux ronces et trois jurons.'],
+    ['r16', 'ruchers', 'U', 'horizons', 'Rucher de l’Île', ['ui', 'apiaryIsland'], [6, 5, 4], 'Ici, les abeilles ne prennent jamais de vacances.'],
+    ['r17', 'ruchers', 'U', 'horizons', 'Rucher de l’Oasis', ['ui', 'apiaryOasis'], [7, 4, 4], 'Les ouvrières font la queue à la citerne.'],
+    ['r18', 'ruchers', 'U', 'elevage', 'Essaim Envolé', ['ui', 'rv_essaim'], [6, 3, 6], 'Parti ce matin, retrouvé au-dessus d’une porte.'],
+    ['r19', 'ruchers', 'U', 'village', 'Apiculteur de Passage', ['ui', 'rv_apiculteur'], [5, 4, 6], 'Parle aux abeilles, et leur laisse le dernier mot.'],
+    ['r20', 'ruchers', 'R', 'elevage', 'Clémence la Travailleuse', ['ui', 'reine_travailleuse_econome'], [8, 5, 5], 'Se lève avant le coq, et le lui rappelle.'],
+    ['r21', 'ruchers', 'R', 'elevage', 'Ninon la Curieuse', ['ui', 'reine_curieuse_deuxfleurs'], [5, 6, 7], 'A goûté chaque fleur du pré, y compris les fausses.'],
+    ['r22', 'ruchers', 'R', 'elevage', 'Hermine la Frileuse', ['ui', 'reine_frileuse_patiente'], [6, 5, 7], 'Garde son écharpe jusqu’au mois de juin.'],
+    ['r23', 'ruchers', 'R', 'horizons', 'Rucher du Grand Nord', ['ui', 'apiaryNord'], [8, 5, 6], 'Sans poêle allumé, personne ne met une aile dehors.'],
+    ['r24', 'ruchers', 'R', 'horizons', 'Rucher des Terrasses', ['ui', 'apiaryAsie'], [7, 5, 7], 'Bourdonne plus fort quand les cerisiers fleurissent.'],
+    ['r25', 'ruchers', 'R', 'terroir', 'Gelée Royale', ['item', 'royalJelly'], [5, 8, 6], 'Une cuillerée, et voilà une ouvrière qui se tient droite.'],
+    ['r26', 'ruchers', 'F', 'elevage', 'Reine sans Ruche', ['ui', 'rv_asile'], [6, 6, 10], 'Tout son royaume tient dans un baluchon.'],
+    ['r27', 'ruchers', 'F', 'elevage', 'Ours de la Haie', ['ui', 'rv_ours'], [10, 8, 5], 'Il attend. Il a apporté sa cuillère.'],
+    ['r28', 'ruchers', 'F', 'atelier', 'Cellule Royale', ['ui', 'celluleRoyale'], [8, 6, 9], 'La plus petite chambre du palais, et la plus surveillée.'],
+    ['r29', 'ruchers', 'F', 'terroir', 'Miel Mûri une Nuit', ['ui', 'mielMur'], [6, 11, 6], 'Il suffisait de ne pas y toucher. C’était le plus dur.'],
+    ['r30', 'ruchers', 'L', 'terroir', 'Pot de la Reine', ['ui', 'reinePot_all'], [9, 11, 10], 'Un seul par règne, à ne pas finir à la petite cuillère.'],
+    ['r31', 'ruchers', 'L', 'elevage', 'Aliénor la Royale', ['ui', 'reine_royale_doree'], [9, 9, 12], 'Sa cour la suit partout, surtout vers les tilleuls.'],
+    ['r32', 'ruchers', 'L', 'atelier', 'Ruche d’Or', ['ui', 'goldenHive'], [11, 9, 10], 'On frappe avant d’entrer.'],
+    ['r33', 'ruchers', 'S', 'elevage', 'Reine aux Ailes de Vitrail', ['ui', 'tcg_r33'], [10, 10, 14], 'Quand elle passe devant le soleil, tout le pré change de couleur.'],
+    ['r34', 'ruchers', 'S', 'horizons', 'La Grande Ourse', ['ui', 'tcg_r34'], [13, 11, 10], 'Descend du ciel une nuit par an, à cause du miel.'],
+    ['r35', 'ruchers', 'S', 'atelier', 'Palais de Cire', ['ui', 'tcg_r35'], [13, 9, 12], 'Mille chambres, une seule reine, et pas un clou.'],
+
+    // ==================== SÉRIE 13 : LA NUIT DU CASINO (35) ====================
+    ['k01', 'casino', 'C', 'atelier', 'Plaque de Cinq', ['ui', 'casChip5'], [4, 2, 4], 'La plus petite de la pile, et la première à partir.'],
+    ['k02', 'casino', 'C', 'potager', 'Cerises de la Machine', ['ui', 'casCerises'], [3, 5, 2], 'Deux, c’est presque trois. Presque.'],
+    ['k03', 'casino', 'C', 'elevage', 'Fer à Cheval', ['ui', 'casFer'], [5, 1, 4], 'Porte bonheur, sauf sur le pied.'],
+    ['k04', 'casino', 'C', 'atelier', 'Barre Meuh', ['ui', 'casBarre'], [4, 2, 4], 'Trois sur la ligne, et toute la salle meugle.'],
+    ['k05', 'casino', 'C', 'atelier', 'Cordon de Velours', ['ui', 'casCordon'], [3, 2, 5], 'On passe à côté, mais avec élégance.'],
+    ['k06', 'casino', 'C', 'village', 'Globes de l’Allée', ['ui', 'casGlobes'], [4, 2, 4], 'Allumés à la tombée du jour, sous les tilleuls.'],
+    ['k07', 'casino', 'C', 'atelier', 'Main de Départ', ['ui', 'casCartes'], [3, 3, 4], 'Deux cartes, et déjà un avis.'],
+    ['k08', 'casino', 'C', 'terroir', 'Plat en Gage', ['ui', 'casPlat'], [3, 6, 1], 'Qui perd la main perd aussi le dîner.'],
+    ['k09', 'casino', 'C', 'potager', 'Buis en Cœur', ['ui', 'casBuis'], [4, 1, 5], 'Taillé chaque matin par quelqu’un d’amoureux.'],
+    ['k10', 'casino', 'C', 'elevage', 'Cochon Tirelire', ['ui', 'casTirelire'], [5, 2, 3], 'Mange tout ce qui brille et ne rend rien.'],
+    ['k11', 'casino', 'U', 'village', 'Cloche du Gros Lot', ['ui', 'casCloche'], [5, 3, 7], 'Elle sonne, et toutes les têtes se tournent.'],
+    ['k12', 'casino', 'U', 'horizons', 'Soleil de Minuit', ['ui', 'casSoleil'], [5, 5, 5], 'Ne se couche qu’à la fermeture.'],
+    ['k13', 'casino', 'U', 'atelier', 'Sept Rouge', ['ui', 'casSept'], [5, 3, 7], 'Seul, il fait rêver. À trois, il fait crier.'],
+    ['k14', 'casino', 'U', 'village', 'Guichet de la Caisse', ['ui', 'casCaisse'], [7, 3, 5], 'On y arrive en courant et on en repart en comptant.'],
+    ['k15', 'casino', 'U', 'village', 'Carré d’As', ['ui', 'casAs'], [4, 4, 7], 'Paul en parle encore au marché.'],
+    ['k16', 'casino', 'U', 'horizons', 'Dés du Craps', ['ui', 'casCraps'], [6, 3, 6], 'Soufflez dessus, ça ne change rien, mais soufflez.'],
+    ['k17', 'casino', 'U', 'horizons', 'Dés du Yams', ['ui', 'casYams'], [5, 4, 6], 'Odette y joue depuis soixante ans, et elle compte juste.'],
+    ['k18', 'casino', 'U', 'horizons', 'Vingt et Un', ['ui', 'casBlackjack'], [5, 3, 7], 'S’arrêter à temps, c’est tout le métier.'],
+    ['k19', 'casino', 'U', 'elevage', 'Statue de la Vache Dorée', ['ui', 'casVache'], [6, 2, 7], 'On lui frotte le museau avant de jouer.'],
+    ['k20', 'casino', 'R', 'elevage', 'Biscotte', ['ui', 'casBiscotte'], [7, 6, 5], 'Craque souvent, mais jamais avant le dernier virage.'],
+    ['k21', 'casino', 'R', 'elevage', 'Tonnerre de Brie', ['ui', 'casTonnerre'], [8, 5, 6], 'Il part comme un orage et arrive comme il peut.'],
+    ['k22', 'casino', 'R', 'atelier', 'Bandit Manchot', ['ui', 'casBandit'], [8, 3, 8], 'Un seul bras, et il s’en sert très bien.'],
+    ['k23', 'casino', 'R', 'village', 'Table de Poker', ['ui', 'casPoker'], [5, 6, 8], 'Marcel ne bluffe jamais. Il le jure.'],
+    ['k24', 'casino', 'R', 'horizons', 'La Roulette', ['ui', 'casRoulette'], [6, 4, 9], 'Trente-sept cases, et Marcel n’en regarde qu’une.'],
+    ['k25', 'casino', 'R', 'potager', 'Trèfle d’Or', ['ui', 'casTrefle'], [7, 4, 8], 'Trois feuilles seulement, mais quel éclat.'],
+    ['k26', 'casino', 'F', 'elevage', 'Vache en Tenue de Soirée', ['ui', 'casGage'], [8, 6, 9], 'Elle porte le nœud mieux que les croupiers.'],
+    ['k27', 'casino', 'F', 'elevage', 'Vache Joker', ['ui', 'casJoker'], [8, 7, 8], 'Remplace tout le monde, au pied levé.'],
+    ['k28', 'casino', 'F', 'atelier', 'Galerie des Machines', ['ui', 'casGalerie'], [9, 4, 10], 'Trois rangées de lumières et une musique qui reste en tête.'],
+    ['k29', 'casino', 'F', 'village', 'Enseigne du Trèfle', ['ui', 'casEnseigne'], [8, 5, 10], 'On la voit depuis le pont, et on se dit : juste cinq minutes.'],
+    ['k30', 'casino', 'L', 'village', 'Célestine du Trèfle', ['villager', 'celestine'], [9, 9, 12], '« Faites vos jeux. Moi, je fais le café. »'],
+    ['k31', 'casino', 'L', 'village', 'Le Casino Rallumé', ['ui', 'casino'], [11, 8, 11], 'Trois chantiers, cent lustres, et la vallée qui applaudit.'],
+    ['k32', 'casino', 'L', 'atelier', 'Coupe du Dernier Assis', ['ui', 'casCoupe'], [10, 8, 12], 'Neuf joueurs au départ, un seul nom gravé.'],
+    ['k33', 'casino', 'S', 'elevage', 'Vache Dame de Cœur', ['ui', 'tcg_k33'], [10, 11, 13], 'Elle bat le roi, le valet, et la crème en neige.'],
+    ['k34', 'casino', 'S', 'elevage', 'Cheval de Minuit', ['ui', 'tcg_k34'], [13, 8, 12], 'Au douzième coup, il est déjà passé.'],
+    ['k35', 'casino', 'S', 'potager', 'Trèfle d’Émeraude', ['ui', 'tcg_k35'], [10, 9, 14], 'Quatre feuilles, et personne pour dire où il pousse.'],
 ];
 
 export const TCG_CARDS = RAW_CARDS.map(([id, series, rarity, family, name, spr, stats, flavor, look], idx) => ({
@@ -954,7 +1048,7 @@ export const TCG_VILLAGER_DUELS = [
     },
 ];
 
-// 11 paliers de collection (100 % internes au MeuhCG : jetons + boosters gratuits, 0 impact ferme)
+// 13 paliers de collection (100 % internes au MeuhCG : jetons + boosters gratuits, 0 impact ferme)
 export const TCG_MILESTONES = [
     { id: 'm10', need: 10, name: 'Débutant curieux', tokens: 60, packs: 1 },
     { id: 'm25', need: 25, name: 'Collectionneur du pré', tokens: 100, packs: 1 },
@@ -967,9 +1061,11 @@ export const TCG_MILESTONES = [
     { id: 'm335', need: 335, name: 'Empereur du MeuhCG', tokens: 1200, packs: 8 },
     { id: 'm370', need: 370, name: 'Grand Maître des 10 Séries', tokens: 1500, packs: 10 },
     { id: 'm405', need: 405, name: 'Doyen des 11 séries', tokens: 1800, packs: 12 },
+    { id: 'm440', need: 440, name: 'Gardien du grand classeur', tokens: 2100, packs: 14 },
+    { id: 'm475', need: 475, name: 'Mémoire des 13 séries', tokens: 2400, packs: 16 },
 ];
 
-// 1.162 + 1.176 + 1.177 : 14 Duos secrets (bonus si les deux cartes sont dans ton deck)
+// 1.162 + 1.176 + 1.177 : 16 Duos secrets (bonus si les deux cartes sont dans ton deck)
 export const TCG_DUOS = [
     { id: 'bassecour', name: 'Duo Basse-cour', cards: ['v08', 'v04'], bonus: 1 },
     { id: 'boulanger', name: 'Duo Boulanger', cards: ['v01', 't01'], bonus: 1 },
@@ -985,6 +1081,8 @@ export const TCG_DUOS = [
     { id: 'soie', name: 'Duo de la Soie', cards: ['z21', 'z25'], bonus: 2 },
     { id: 'equipe', name: 'Duo de l’Équipe', cards: ['m30', 'm31'], bonus: 2 },
     { id: 'musee', name: 'Duo du Musée', cards: ['m33', 'm34'], bonus: 2 },
+    { id: 'regne', name: 'Duo du Règne', cards: ['r31', 'r28'], bonus: 2 },
+    { id: 'tapis', name: 'Duo du Tapis Vert', cards: ['k30', 'k24'], bonus: 2 },
 ];
 
 // 1.162 : 5 règles tournantes du Tournoi de la Vallée (3 matchs éliminatoires, 1 règle par jour)

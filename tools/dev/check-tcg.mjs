@@ -1,6 +1,6 @@
 // Équilibre du Clash (MeuhCG) : deux joueurs attentifs s'affrontent avec les vraies règles du jeu, et l'on compte les victoires.
 //   node tools/dev/check-tcg.mjs cartes [parties] [graine]        taux de victoire des decks contenant chaque carte, à courbe égale
-//   node tools/dev/check-tcg.mjs uniques [parties] [graine]       les 52 Légendaires et Secrètes, avec leur pouvoir à elles
+//   node tools/dev/check-tcg.mjs uniques [parties] [graine]       les 64 Légendaires et Secrètes, avec leur pouvoir à elles
 //   node tools/dev/check-tcg.mjs adversaires [parties] [graine]   chaque adversaire contre un débutant et une collection complète
 import { newState, setState, state } from '../../src/core/state.js';
 import { TCG_CARDS, TCG_RARITIES, TCG_RARITY_ORDER, TCG_VILLAGER_DUELS } from '../../src/data/tcg.js';
@@ -28,7 +28,7 @@ const shuffle = list => {
 };
 const ST = Object.fromEntries(TCG_CARDS.map(c => [c.id, tcgCardClashStats(c)]));
 const NO_MASTERY = { mastery: {} };
-const copy = C => ({ ...C, playedIds: [], locs: C.locs.map(l => ({ ...l, pCards: l.pCards.map(x => ({ ...x })), oCards: l.oCards.map(x => ({ ...x })) })) });
+const copy = C => ({ ...C, trial: true, playedIds: [], locs: C.locs.map(l => ({ ...l, pCards: l.pCards.map(x => ({ ...x })), oCards: l.oCards.map(x => ({ ...x })) })) });
 const mirror = C => ({ ...C, locs: C.locs.map(l => ({ ...l, pCards: l.oCards, oCards: l.pCards, pAura: l.oAura, oAura: l.pAura })), pBonusEnergy: C.oBonusEnergy, oBonusEnergy: C.pBonusEnergy });
 
 // La chance de tenir deux terrains sur trois ; plus la partie avance, plus un écart de points compte.

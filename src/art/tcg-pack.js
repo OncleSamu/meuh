@@ -21,6 +21,8 @@ export const TCG_POUCH = {
     asie: { scene: 'asie', side: [['item', 'lotus'], ['item', 'bambooShoot']] },
     profondeurs: { scene: 'mine', side: [['item', 'amethyst'], ['ui', 'msAmmonite']] },
     clairiere: { scene: 'foret', side: [['item', 'cepe'], ['item', 'oysterPink']] },
+    ruchers: { scene: 'rucher', side: [['item', 'honeyPot'], ['ui', 'rv_essaim']] },
+    casino: { scene: 'casino', side: [['ui', 'casTrefle'], ['ui', 'casCraps']] },
     gold: { scene: 'legendes', side: [['item', 'nugget'], ['item', 'emerald']] },
 };
 

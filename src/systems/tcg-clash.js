@@ -201,6 +201,12 @@ const OWN = {
     u_z33: () => 4,
     u_m33: ({ C, side, x }) => new Set(allCards(C, side).filter(y => y !== x).map(y => TCG_CARD_BY_ID[y.id]?.rarity)).size * 2,
     u_m35: () => 4,
+    u_k32: ({ C, side }) => (allCards(C, side).length > allCards(C, other(side)).length ? 8 : 0),
+    u_k33: ({ C, side }) => {
+        const fams = allCards(C, side).map(famOf);
+        return new Set(fams.filter((f, i) => fams.indexOf(f) !== i)).size * 3;
+    },
+    u_r35: () => 3,
     u_c33: ({ C }) => (C.locs.some(l => tcgClashLocRule(l)?.fam) ? 6 : 0),
 };
 
@@ -224,7 +230,9 @@ export function tcgClashCardPower(cardObj, locIdx, side, C) {
     p += mates.filter(x => ab(x) === 'u_g32').length * 3;
     if (ab(cardObj) === 'u_c32' && mates.some(x => famOf(x) === 'elevage')) p += 4;
     if (c.family === 'elevage' && mates.some(x => ab(x) === 'u_c32')) p += 4;
+    if (c.family === 'elevage') p += allCards(C, side).filter(x => x !== cardObj && ab(x) === 'u_r31').length * 2;
     if (c.family === TCG_MONTHS[C.month]?.fam) p += 1;
+    if (!hasShield) p -= foes.filter(x => ab(x) === 'u_r35' && x.playedTurn < cardObj.playedTurn).length * 4;
     if (!hasShield) p -= allCards(C, other(side)).filter(x => ab(x) === 'u_z32').length;
 
     // Effets continus du terrain (si révélé)
@@ -263,6 +271,7 @@ export function tcgClashEvalBoard(C) {
                 const a = ab(x);
                 if (a === 'adjacent') near(i).forEach(k => (totals[k] += 2));
                 if (a === 'u_z30') for (let k = i + 1; k < 3; k++) totals[k] += 3;
+                if (a === 'u_r30') C.locs.forEach((l, k) => cardsOf(l, side).length === 1 && (totals[k] += 4));
                 if (a === 'u_p24') C.locs.forEach((l, k) => cardsOf(l, side).length >= 2 && (totals[k] += 3));
             }
         });
@@ -475,7 +484,7 @@ export function tcgClashRetreat() {
 
 // Copie de la partie pour essayer un coup sans y toucher
 const cards2 = list => list.map(x => ({ ...x }));
-const trial = C => ({ ...C, playedIds: [], locs: C.locs.map(l => ({ ...l, pCards: cards2(l.pCards), oCards: cards2(l.oCards) })) });
+const trial = C => ({ ...C, trial: true, playedIds: [], locs: C.locs.map(l => ({ ...l, pCards: cards2(l.pCards), oCards: cards2(l.oCards) })) });
 
 // Les chances de l'adversaire de tenir deux terrains, vu le plateau : un même écart pèse plus lourd en fin de partie
 const AI_SPREAD = [0, 9, 7, 5.5, 1.2];
@@ -690,6 +699,34 @@ const REVEAL = {
         const t = all.sort((a, b) => b.f - a.f)[0];
         return t && hurt(C, t.i, foe, t.y, 6 * k) && { delta: `−${6 * k}`, kind: 'hit' };
     },
+    u_r32({ C, x, side, k }) {
+        const n = leads(C, side).filter(Boolean).length;
+        return n && gain(x, 3 * n * k);
+    },
+    u_r33({ C, x, side, k }) {
+        const all = C.locs.flatMap((l, i) => cardsOf(l, side).filter(y => y !== x).map(y => ({ y, f: tcgClashCardPower(y, i, side, C) })));
+        const t = all.sort((a, b) => a.f - b.f)[0];
+        return t && gain(t.y, 7 * k);
+    },
+    u_r34({ C, x, li, foe, theirs, k }) {
+        const eaten = shielded(C, li, foe) ? 0 : theirs.reduce((n, y) => n + Math.max(0, y.bonus), 0);
+        if (eaten) theirs.forEach(y => (y.bonus = Math.min(0, y.bonus)));
+        x.bonus += 3 * k;
+        return eaten ? { delta: `−${eaten}`, kind: 'hit' } : { delta: `+${3 * k}` };
+    },
+    // 1.293 : les pouvoirs de chance. À l'essai (aperçu, réflexion de l'adversaire), on compte la moyenne : rien ne trahit le tirage.
+    u_k30: ({ C, x, k }) => gain(x, (C.trial ? 7 : die() + die()) * k),
+    u_k31({ C, side, k }) {
+        if (C.trial) C.locs.forEach((_, i) => addAura(C, i, side, (7 / 3) * k));
+        else addAura(C, Math.floor(Math.random() * 3), side, 7 * k);
+        return { delta: `+${7 * k}`, kind: 'chroma' };
+    },
+    u_k34: ({ C, x, k }) => gain(x, (C.trial ? (x.base + 3) / 2 : Math.random() < 0.5 ? x.base : 3) * k),
+    u_k35({ C, side, k }) {
+        const l = allCards(C, side);
+        for (let i = 0; i < 4; i++) l[C.trial ? i % l.length : Math.floor(Math.random() * l.length)].bonus += 2 * k;
+        return { delta: `4 fois +${2 * k}` };
+    },
     u_c34({ C, li, foe, theirs }) {
         const t = byForce(C, li, foe, theirs)[0];
         const to = near(li).find(i => roomAt(C, i, foe));
@@ -699,6 +736,7 @@ const REVEAL = {
         return { delta: 'poussée', kind: 'hit' };
     },
 };
+const die = () => 1 + Math.floor(Math.random() * 6);
 const token = (C, id, base) => ({ id, tok: true, base, bonus: 0, malus: 0, playedTurn: C.turn });
 function gain(x, n) {
     x.bonus += n;
@@ -787,9 +825,11 @@ export function tcgClashResolve(C, T, pPlays, oPlays, log, onCard = null) {
 
 // 1.249 : le plateau qu'on aurait avec les cartes posées ce tour (et celle qu'on tient), sans compter ce que l'adversaire jouera
 export function tcgClashPreview(C, extra = null) {
-    const sim = JSON.parse(JSON.stringify(C));
+    const sim = { ...JSON.parse(JSON.stringify(C)), trial: true };
     tcgClashResolve(sim, ensureTcg(), extra ? [...sim.staged, extra] : sim.staged, [], []);
-    return tcgClashEvalBoard(sim);
+    // un pouvoir de chance compte sa moyenne : on n’affiche pas de demi-point
+    const b = tcgClashEvalBoard(sim);
+    return { ...b, pTotals: b.pTotals.map(Math.round) };
 }
 
 // Les sons et messages de fin de tour. L'arène les garde pour la fin des révélations : ils diraient le résultat trop tôt.

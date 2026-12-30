@@ -108,6 +108,32 @@ const SCENES = {
         at(22, 66, 1, p('M-8 0L-10 -12L-6 -18L-1 -11L-1 0Z', '#b79be8') + p('M-1 0L1 -15L6 -20L10 -13L8 0Z', '#cdb8f3')) + at(100, 66, 1, p('M-7 0L-8 -10L-3 -16L1 -9L1 0Z', '#7fd0d8') + p('M1 0L3 -8L7 -11L10 -6L8 0Z', '#a7e3e6')) +
         c(38, 82, 3.5, '#b59aab', 1.4) + c(86, 86, 4, '#b59aab', 1.4) + c(60, 98, 3, '#b59aab', 1.4),
 
+    rucher:
+        sky('#c9e9f1') + sun(20, 14) + cloud(60, -8, 1.1) + cloud(100, 14, 0.8) + cloud(18, -34) +
+        ground('46Q34 34 70 46T126 40', '#b3da86') + tree(104, 47, 0.62, '#8cc566', '#f7b7c8') + tree(12, 48, 0.5, '#8cc566', '#f7b7c8') + ground('56Q60 47 126 56', '#9ed172') +
+        l('M-4 58Q30 50 62 54T124 54M-4 63Q30 55 62 59T124 59', '#9a7fd0', 3) + l('M-4 58Q30 50 62 54T124 54M-4 63Q30 55 62 59T124 59', '#c4b0ee', 1.2) +
+        ground('66Q60 60 126 66', '#86c25c') +
+        [[14, 74, 1], [106, 74, 1]].map(([x, y, s]) => at(x, y, s, p('M-15 0V-4H15V0ZM-11 0H-8V6H-11ZM8 0H11V6H8Z', '#c98d54', 1.4) + p('M-11 -4Q-12 -22 0 -25Q12 -22 11 -4Z', '#f3c350') + l('M-11.300 -10H11.300M-9.600 -16H9.600M-6 -21H6', '#b9822a', 1.4) + p('M-3 -4V-8Q0 -11 3 -8V-4Z', '#6e4420', 1.2))).join('') +
+        [[36, 24], [84, 30], [30, 44], [92, 6]].map(([x, y]) => at(x, y, 0.7, p('M-2 -3Q-6 -9 -1 -8Q2 -7 1 -3Z', '#fff', 1.4) + p('M-5 0Q-4 -4 1 -4Q6 -3 5 0Q4 4 -1 4Q-5 4 -5 0Z', '#ffd23f', 1.6) + l('M-1 -3.500V3.500M2 -3.500V3.500', K, 1.4))).join('') +
+        [[34, 82, '#fff'], [84, 84, '#f7b7c8'], [16, 92, '#f7b7c8'], [104, 94, '#fff'], [60, 98, '#c4b0ee'], [40, 112, '#f7b7c8'], [82, 116, '#fff']].map(a => flower(...a)).join('') + tuft(26, 88, '#5b9a3c') + tuft(94, 90, '#5b9a3c'),
+
+    casino:
+        sky('#7d2536') + [4, 24, 44, 64, 84, 104].map(x => f(`M${x} -60h10v124h-10Z`, '#8d2f41')).join('') + p('M-6 -44H126V-37H-6Z', '#e0ae4a') +
+        p('M-6 -62H22Q26 -20 6 14Q0 24 -6 26ZM126 -62H98Q94 -20 114 14Q120 24 126 26Z', '#b93a4c') + l('M8 -60Q12 -20 -4 14M112 -60Q108 -20 124 14', '#8a2436', 1.6) + p('M-6 10L10 7L8 13L-6 17ZM126 10L110 7L112 13L126 17Z', '#e0ae4a', 1.4) +
+        f('M60 -14A46 46 0 1 0 60.100 -14Z', '#ffd98a', 0.16) +
+        l('M60 -62V-34M42 -20Q60 -40 78 -20', '#e0ae4a', 2.6) + [[42, -16], [60, -22], [78, -16]].map(([x, y]) => c(x, y, 5, '#fff3c0', 1.4)).join('') +
+        [[24, 24], [96, 24]].map(([x, y]) => p(`M${x - 5} ${y}L${x - 3} ${y - 9}H${x + 3}L${x + 5} ${y}Z`, '#fff0b8', 1.4) + l(`M${x} ${y}v7`, '#e0ae4a', 2.6)).join('') +
+        p('M-6 46H126V62H-6Z', '#5d1b2a') + l('M-6 46H126', '#e0ae4a', 2) +
+        p('M-10 70Q60 50 130 70V160H-10Z', '#a4683a') + p('M-10 77Q60 57 130 77V160H-10Z', '#2f8a56') + l('M-6 86Q60 66 126 86', '#79c492', 1.6) +
+        [[16, 84, '#d0382f'], [100, 82, '#3f6fb5'], [30, 100, '#2f2a35'], [92, 104, '#d99a26'], [58, 120, '#d0382f']].map(([x, y, q]) => at(x, y, 1, p('M-8 0V3.500Q0 9 8 3.500V0Z', q, 1.4) + p('M-8 0Q0 -5.500 8 0Q0 5.500 -8 0Z', q, 1.4) + p('M-4 0Q0 -2.500 4 0Q0 2.500 -4 0Z', '#fff3da', 1))).join(''),
+
+    courses:
+        sky('#fbdcae') + sun(98, 8) + cloud(30, 4) + cloud(64, -26, 1.2) +
+        p('M-6 40V12L8 6H40L46 14V40Z', '#fff0d2') + p('M-6 10L10 0H44L50 14H-6Z', '#4d6f7e') + l('M-6 22H46M-6 31H46', '#c98d54', 1.8) + [[2, 19], [12, 19], [22, 19], [33, 19], [7, 28], [18, 28], [29, 28], [39, 28]].map(([x, y], i) => c(x, y, 2.4, ['#d2604b', '#6f9fc0', '#f0b13c', '#8a57b8'][i % 4], 1)).join('') + l('M44 0V-14', K, 1.8) + p('M44 -14L56 -10L44 -6Z', '#d0382f', 1.3) +
+        bush(62, 38, 0.8, '#7fbf5c') + bush(84, 37, 0.9, '#74b850') + bush(108, 38, 0.85, '#7fbf5c') +
+        ground('44Q60 40 126 44', '#9ccf6c') + l('M-6 50H126', K, 4.4) + l('M-6 50H126', '#fffdf6', 2) + l('M6 50V58M30 50V58M54 50V58M78 50V58M102 50V58', K, 2) +
+        ground('58Q60 54 126 58', '#d9ae72') + l('M8 68h14M40 74h12M80 70h16M20 84h12M90 88h14', '#b98a50', 2) + ground('94Q60 88 126 94', '#8cc75c') + tuft(20, 106, '#5b9a3c') + tuft(96, 110, '#5b9a3c') + tuft(56, 118, '#5b9a3c'),
+
     legendes:
         sky('#6b5aa6') + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M60 46L46 -120H74Z" fill="#8271bd" transform="rotate(${a} 60 46)"/>`).join('') +
         c(60, 46, 34, '#a493d8', 0) + c(60, 46, 26, '#c9bcec', 0) +
@@ -119,6 +145,8 @@ const SCENES = {
 const NORD = ['cloudberry', 'ptarmigan', 'yak', 'reindeer', 'muskox', 'tuomas'];
 const DESERT = ['date', 'dromedary', 'zebu', 'idris', 'yasmine'];
 const LAND = ['chanterelle', 'wood', 'stone', 'coal', 'birchSap', 'quartz', 'amethyst', 'fossil'];
+const RUCHERS = { apiaryIsland: 'ile', apiaryOasis: 'oasis', apiaryNord: 'nord', apiaryAsie: 'asie', rv_ecole: 'village' };
+const HIPPODROME = ['casFer', 'casBiscotte', 'casTonnerre'];
 const CRIQUE = ['flamingo', 'coconutCrab', 'pearlOyster'];
 
 /** Le décor d'une carte : sa série d'abord quand elle a un lieu à elle, sa famille sinon. */
@@ -129,6 +157,8 @@ export function tcgSceneOf(card) {
     if (card.rarity === 'S' || card.series === 'legendes') return 'legendes';
     if (card.series === 'asie') return 'asie';
     if (card.series === 'profondeurs') return 'mine';
+    if (card.series === 'ruchers') return RUCHERS[id] || 'rucher';
+    if (card.series === 'casino') return HIPPODROME.includes(id) ? 'courses' : 'casino';
     if (card.series === 'clairiere') {
         if (CRIQUE.includes(id)) return 'ile';
         if (id === 'msMeteorite') return 'potager';

@@ -1,4 +1,4 @@
-// 1.292 : le pouvoir unique de chacune des 52 Légendaires et Secrètes. Ce que chacun fait est dans systems/tcg-clash.js :
+// 1.292 : le pouvoir unique de chacune des 64 Légendaires et Secrètes. Ce que chacun fait est dans systems/tcg-clash.js :
 // une Révélation agit une fois, quand la carte se retourne ; un Continu compte tant qu'elle est posée.
 // Réglé avec tools/dev/check-tcg.mjs uniques.
 const R = 'Révélation';
@@ -30,6 +30,12 @@ const POWERS = {
     c30: p('Deux voisins', K, '+6 si 2 alliés ici', 'gagne +6 si au moins deux autres de vos cartes sont ici.'),
     c31: p('Première moisson', R, '+6 si première', 'gagne +6 si c’est votre première carte sur ce terrain.'),
     c32: p('Couvée', K, '+4 avec un Élevage', 'avec une autre carte Élevage à vous ici, les deux gagnent +4.'),
+    r30: p('Un pot par ruche', K, '+4 par carte seule', 'donne +4 à chaque terrain où vous n’avez qu’une carte.'),
+    r31: p('La cour', K, '+2 aux Élevage', 'vos autres cartes Élevage ont +2, sur les trois terrains.'),
+    r32: p('Miellée', R, '+3 par terrain mené', 'gagne +3 par terrain où vous menez.'),
+    k30: p('Faites vos jeux', R, 'De +2 à +12', 'lance deux dés, et gagne leur somme.'),
+    k31: p('La bille tourne', R, '+7 au hasard', 'donne +7 à l’un de vos trois terrains, tiré au sort.'),
+    k32: p('Dernier assis', K, '+8 si plus de cartes', 'gagne +8 si vous avez posé plus de cartes que l’adversaire.'),
     // ---- Secrètes ----
     v24: p('Veines d’or', R, 'Répare et +2', 'efface les malus de toutes vos cartes, et chacune gagne +2.'),
     v25: p('Clair de lune', R, '+7 où ça manque', 'donne +7 au terrain où vous avez le plus de retard.'),
@@ -60,6 +66,12 @@ const POWERS = {
     c33: p('Couleur du ciel', K, '+6 selon les lieux', 'gagne +6 si l’un des terrains ouverts favorise une famille.'),
     c34: p('Pas de côté', R, 'Pousse une carte', 'pousse la carte adverse la plus forte d’ici sur un terrain voisin, s’il y a de la place.'),
     c35: p('Dans le noir', K, 'Au moins 8 ici', 'chacune de vos cartes de ce terrain vaut au moins 8.'),
+    r33: p('Rayon de couleur', R, '+7 à la plus faible', 'votre autre carte la plus faible, sur les trois terrains, gagne +7.'),
+    r34: p('Patte dans le pot', R, 'Mange les bonus', 'gagne +3, et les cartes adverses de ce terrain perdent les bonus déjà gagnés.'),
+    r35: p('Porte de cire', K, '−4 aux suivantes', 'gagne +3, et les cartes adverses posées ici aux tours suivants ont −4.'),
+    k33: p('Main servie', K, '+3 / famille doublée', 'gagne +3 par famille dont vous avez au moins deux cartes posées.'),
+    k34: p('Douzième coup', R, 'Une chance sur deux', 'une fois sur deux, double sa puissance de départ ; sinon, gagne +3.'),
+    k35: p('Quatre feuilles', R, '4 fois +2', 'donne quatre fois +2, au hasard parmi vos cartes posées.'),
 };
 
 export const TCG_UNIQUES = Object.fromEntries(Object.entries(POWERS).map(([id, x]) => [id, { id: `u_${id}`, ...x, unique: true }]));

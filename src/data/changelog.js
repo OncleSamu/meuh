@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.293",
+  "title": "Reines, ruchers et casino",
+  "date": "30 décembre 2026",
+  "items": [
+   "MeuhCG : deux nouvelles séries de 35 cartes, avec leur pochette. La collection passe à 475 cartes.",
+   "Reines & Ruchers : les reines et leur caractère, les ruchers des contrées, les imprévus et les douceurs au miel.",
+   "La Nuit du Casino : les tables, les machines, les chevaux de course et Célestine. Quatre de ses cartes tirent leur bonus au sort en Clash.",
+   "Douze pouvoirs uniques de plus, deux duos à trouver, deux paliers de collection à 440 et 475 cartes, et une décoration pour chaque série complète."
+  ]
+ },
+ {
   "v": "1.292",
   "title": "Chaque carte son pouvoir",
   "date": "30 décembre 2026",
