@@ -17,7 +17,9 @@ import {
     JOUR_WEATHERS,
     jourPrice,
 } from '../data/jour.js';
+import { BAD_EVENTS, ENDLESS, LAST } from '../data/jour4.js';
 import { jourExtra3, jourFx, jourMore } from './jourfx.js';
+import { jourElanUp, jourHour, jourHourStart, jourLast, jourRivalAct, jourStage, jourStageCheck, jourSurplus } from './jour4.js';
 
 const by = list => Object.fromEntries(list.map(x => [x.id, x]));
 const DUR = by(JOUR_DURATIONS),
@@ -46,7 +48,9 @@ export const plot = x => ({ id: null, prog: 0, wet: false, dry: 0, fert: false, 
 export const jourSpeed = R => DUR[R.cfg.dur].speed;
 export const jourTerrain = R => TERRAIN[R.cfg.terrain];
 // une contrainte tient, sauf la première quand le coup de pouce la lève
-export const jourHas = (R, id) => (jourRules(R).includes(id) && !(R.lift > R.t && jourRules(R)[0] === id)) || jourDayRule(R) === id;
+// un avantage légendaire en ajoute une, ou les efface toutes
+export const jourHas = (R, id) =>
+    (!!R.plus && R.plus.includes(id)) || (!R.pardon && ((jourRules(R).includes(id) && !(R.lift > R.t && jourRules(R)[0] === id)) || jourDayRule(R) === id));
 // les contraintes de la partie : celles du code, sauf si le coup de pouce en a échangé une
 export const jourRules = R => R.rules || R.cfg.rules;
 // la durée du code : les quarts et les nuits s'y comptent, même si la partie s'allonge
@@ -212,6 +216,14 @@ export function newJour(cfg) {
     }
     if (cfg.start === 'rich2') R.fertFree = 20;
     if (cfg.start === 'dishes') for (const id of cfg.dishes) add(R.stock, id, 1);
+    if (cfg.start === 'wreck') {
+        R.money += 250;
+        R.plots.forEach((p, i) => (p.wild = i % 2 === 0));
+        R.machs.forEach(m => (m.broken = true));
+    }
+    if (cfg.start === 'hive') R.tmp.push({ until: Math.round(DUR[cfg.dur].sec / 2), fx: { crop: 0.4, tree: 0.4 } });
+    if (cfg.start === 'piles3') for (const id of jourOwn(R).slice(0, 3)) add(R.stock, id, 15);
+    if (cfg.start === 'market') R.tmp.push({ until: Math.round(DUR[cfg.dur].sec / 4), fx: { sell: 1 } });
     if (jourHas(R, 'short')) R.dur = Math.round(R.dur * 0.85);
     if (jourHas(R, 'debt')) R.debt += cfg.treasure * 2;
     if (jourHas(R, 'noBuy') && T.plots && cfg.start !== 'mystery') for (const id of crops.slice(0, 4)) R.seeds[id] = Math.max(R.seeds[id] || 0, JOUR.sachet);
@@ -235,7 +247,7 @@ function asks(R) {
 }
 // dans une partie qui s'arrête quand on ferme, le temps attend aussi la réponse
 export const jourHeld = R => !!(R.asks && R.asks.length) && !!DUR[R.cfg.dur].pause;
-const newEvent = e => ({ at: e.at, id: e.id, until: 0, seen: false, item: null });
+export const newEvent = e => ({ at: e.at, id: e.id, until: 0, seen: false, item: null });
 export const newMach = type => ({ type, q: [], prog: 0, out: {}, broken: false });
 export const newBeast = id => ({ id, fed: false, prog: 0, ready: false });
 const lotOut = (m, id) => {
@@ -256,10 +268,17 @@ const full = R => say(R, jourRoom(R) > jourStock(R) ? 'La grange a déjà ses ci
 const grow = (R, id) => Math.max(JOUR_SOURCE[id].time, JOUR.minGrow * jourSpeed(R));
 const beastTime = (R, id) => Math.max(ANIMALS[id].time, JOUR.minGrow * jourSpeed(R));
 export const jourLotTime = (R, id, m = {}) =>
-    (Math.max(RECIPES[id].time, JOUR.minLot * jourSpeed(R)) * (jourHas(R, 'slow') ? 2 : 1) * (m.old && R.t < base(R) / 2 ? 2 : 1)) /
-    ((m.fast ? 1.5 : 1) * (evIs(R, 'goldMach') ? 2 : 1) * pace(R, 'mach'));
+    (Math.max(RECIPES[id].time, JOUR.minLot * jourSpeed(R)) * (jourHas(R, 'slow') ? 2 : 1) * (m.old && R.t < base(R) / 2 ? 2 : 1) * (m.cold && jourHas(R, 'cold') ? 2 : 1)) /
+    ((m.fast ? 1.5 : 1) * (m.q && m.q.length >= 3 ? 1 + jourFx(R, 'pot') : 1) * (evIs(R, 'goldMach') ? 2 : 1) * pace(R, 'mach'));
 // la vitesse que donnent les avantages : rush ne joue que dans le dernier quart
-const pace = (R, k) => (1 + jourFx(R, k) + (R.t >= R.dur * 0.75 ? jourFx(R, 'rush') : 0)) * (evIs(R, 'festival') ? 4 / 3 : 1);
+const pace = (R, k) =>
+    (1 +
+        jourFx(R, k) +
+        (R.t >= R.dur * 0.75 ? jourFx(R, 'rush') : 0) +
+        (R.t < base(R) / 2 ? jourFx(R, 'early') : 0) +
+        (k === 'beast' ? jourFx(R, 'crowd') * Math.max(0, R.beasts.length - 1) : 0) +
+        (jourLast(R) && (k === 'crop' || k === 'tree') ? LAST.fx : 0)) *
+    (evIs(R, 'festival') ? 4 / 3 : 1);
 // un pré, un verger ou un champ que rien ne demande d'arroser
 export const jourMoist = R =>
     !!jourTerrain(R).gh || !!jourTerrain(R).moist || !!jourWeather(R).waters || R.rain > R.t || jourFx(R, 'water') > 0 || evIs(R, 'dew');
@@ -281,14 +300,21 @@ const evIs = (R, id) => R.ev.id === id && R.ev.until > R.t;
 
 const canPlot = (R, i) => {
     const p = R.plots[i];
-    if (!p || p.off || p.shut) return false;
-    if (!R.cfg.rules.includes('edge') || !jourHas(R, 'edge')) return true;
-    const rows = Math.ceil(R.plots.length / COLS),
+    if (!p || p.off || p.shut || jourAdrift(R, i)) return false;
+    // une parcelle ajoutée en route est toujours ouverte, et ne déplace pas le tour du champ
+    if (!R.cfg.rules.includes('edge') || !jourHas(R, 'edge') || i >= jourTerrain(R).plots) return true;
+    const rows = Math.ceil(jourTerrain(R).plots / COLS),
         c = i % COLS,
         r = Math.floor(i / COLS);
     return c === 0 || r === 0 || c === COLS - 1 || r === rows - 1;
 };
 export const jourPlotOpen = canPlot;
+// les jardins flottants : huit fois dans la partie, deux radeaux s'écartent un moment
+export const jourAdrift = (R, i) => {
+    if (!jourTerrain(R).drift || i >= jourTerrain(R).plots) return false;
+    const k = Math.floor((R.t / base(R)) * 16);
+    return k % 2 === 1 && Math.floor(i / 2) === ((k >> 1) * 5 + 1) % (jourTerrain(R).plots / 2);
+};
 const near = (R, i) => [i % COLS ? i - 1 : -1, i % COLS < COLS - 1 ? i + 1 : -1, i - COLS, i + COLS].map(k => R.plots[k]).filter(Boolean);
 const sameNear = (R, i, id) => jourHas(R, 'noSame') && near(R, i).some(p => p.id === id);
 // ce qui empêche une culture de pousser là, ou null
@@ -318,15 +344,63 @@ export function jourStep(R, dt = 1) {
     if (clocks(R, from)) changed = true;
     if (R.cfg.v3 && clocks3(R, from, dt)) changed = true;
     if (growStep(R, dt)) changed = true;
-    if ((queued(R.cfg) || jourFx(R, 'clients') > 0) && R.orders.length < 3 && R.t >= R.orderAt) {
+    if ((queued(R.cfg) || jourFx(R, 'clients') > 0 || (jourStage(R) || {}).k === 'serve') && R.orders.length < 3 && R.t >= R.orderAt) {
         R.orders.push(newOrder(R));
         R.orderAt = R.t + orderGap(R);
         changed = true;
     }
-    if (R.t >= R.dur) {
-        finish(R);
+    if (R.cfg.v4 && clocks4(R, from, dt)) changed = true;
+    // une prime ou un trésor peut faire tomber le compte juste, ou finir la course aux pièces
+    if ((R.cfg.goal === 'exact' && R.money === R.cfg.n) || (R.cfg.goal === 'purse' && jourReached(R))) finish(R);
+    if (R.t >= R.dur && !R.done) finish(R);
+    return changed || R.done;
+}
+// la version 4 : les cloches, les éclairs, les averses, ce qui s'enfuit ou se perd, et le but du moment
+function clocks4(R, from, dt) {
+    const D0 = base(R),
+        W = jourWeather(R).id,
+        goal = R.cfg.goal;
+    let changed = false;
+    if (from < R.hourEnd && R.t >= R.hourEnd) changed = true;
+    if (jourTerrain(R).drift && rings(R, from, D0 / 16)) changed = true;
+    if (from < R.dur * LAST.from && R.t >= R.dur * LAST.from) changed = true;
+    for (let k = rings(R, from, D0 / 11); k > 0 && W === 'storms' && R.t < D0; k--) {
+        const up = R.plots.filter(p => p.id && !p.ready);
+        if (up.length) pick(() => draw(R.rng), up).ready = changed = true;
+    }
+    if (W === 'gusts' && R.t < D0 && rings(R, from, D0 / 9)) R.plots.forEach(p => p.id && !p.wet && (p.wet = changed = true));
+    for (let k = rings(R, from, D0 / 9); k > 0 && jourHas(R, 'roam') && R.t < D0; k--) {
+        const home = R.beasts.filter(b => !jourAway(R, b));
+        if (home.length) changed = !!(pick(() => draw(R.rng), home).away = R.t + Math.round(D0 / 24));
+    }
+    if (jourHas(R, 'over'))
+        R.plots.forEach(p => {
+            p.late = p.ready ? (p.late || 0) + dt : 0;
+            if (p.late > D0 / 20) {
+                Object.assign(p, plot({ last: p.id, tired: p.tired }));
+                changed = true;
+            }
+        });
+    if (jourHas(R, 'fairDays') && rings(R, from, D0 / 8)) changed = true;
+    if (jourHas(R, 'veil') && from < D0 / 2 && R.t >= D0 / 2) R.note = 'Les contraintes voilées se montrent.';
+    if (goal === 'bells' && R.t < D0)
+        for (let k = rings(R, from, D0 / 9); k > 0; k--) {
+            const n = [...R.plots, ...R.trees].filter(x => x.ready).length;
+            R.rung += n;
+            changed = true;
+            if (n) R.note = `La cloche sonne : ${n} de plus.`;
+        }
+    if (R.orders.some(o => o.until && o.until <= R.t)) {
+        R.orders = R.orders.filter(o => !o.until || o.until > R.t);
         changed = true;
     }
+    if (jourFx(R, 'pen') > 0 && !R.done) {
+        const msg = R.msg;
+        R.beasts.forEach((b, k) => b.ready && gatherQuiet(R, k) && (changed = true));
+        R.msg = msg;
+    }
+    if (rings(R, from, R.dur / 3) && R.t < R.dur * 0.9 && R.cfg.trace && !jourTimed(R.cfg)) jourRivalAct(R, R.cfg.trace[Math.min(40, Math.floor((R.t / R.cfg.traceDur) * 40))]);
+    if (jourStageCheck(R)) changed = true;
     return changed;
 }
 // la version 3 : les rendez-vous, les contraintes et les aides qui agissent toutes seules, et la courbe du score
@@ -338,7 +412,8 @@ function clocks3(R, from, dt) {
         changed = true;
     }
     for (let k = rings(R, from, D0 / 10); k > 0 && jourHas(R, 'weeds') && R.t < D0; k--) {
-        const p = R.plots.find((x, i) => canPlot(R, i) && !x.id && !x.wild);
+        const free = R.plots.filter((x, i) => canPlot(R, i) && !x.id && !x.wild),
+            p = R.cfg.v4 ? pick(() => draw(R.rng), free) : free[0];
         if (p) p.wild = changed = true;
     }
     for (let k = rings(R, from, D0 / 4); k > 0 && jourHas(R, 'shrink') && R.t < D0; k--)
@@ -411,8 +486,9 @@ function clocks(R, from) {
     const twenty = rings(R, from, D0 / 20);
     for (let k = 0; k < twenty; k++) {
         if (jourHas(R, 'spoil')) for (const id of Object.keys(R.stock)) if (id !== 'fertilizer') R.stock[id] -= Math.floor(R.stock[id] * 0.1);
+        if (jourHas(R, 'holed')) R.money = Math.floor(R.money * 0.95);
         if (jourHas(R, 'rent')) R.money = Math.max(0, R.money - Math.ceil(jourStock(R) / 5));
-        if (jourHas(R, 'spoil') || jourHas(R, 'rent') || jourHas(R, 'swing')) changed = true;
+        if (jourHas(R, 'spoil') || jourHas(R, 'rent') || jourHas(R, 'swing') || jourHas(R, 'holed')) changed = true;
     }
     if (jourHas(R, 'shift') || jourHas(R, 'night') || jourHas(R, 'pause'))
         changed = changed || rings(R, from, D0 / 12) > 0 || rings(R, from, D0 / 8) > 0 || (from % (D0 / 8) < D0 / 60 && R.t % (D0 / 8) >= D0 / 60);
@@ -464,8 +540,13 @@ function growStep(R, dt) {
         }
         if (!p.wet || night || (frozen && !T.gh)) return;
         const all = grow(R, p.id),
-            half = p.prog < all / 2;
-        p.prog += sp * boost * field * (T.gh ? 1.2 : W.crop * (jourInSeason(R, p.id) ? 1.2 : 0.85)) * (p.fert ? 1.5 : 1);
+            half = p.prog < all / 2,
+            // les terrasses, et la terre qui se lasse
+            own = (T.steps ? (T.steps[Math.floor(i / COLS)] ?? 1) : 1) * (p.tired && jourHas(R, 'weary') ? Math.max(0.5, 1 - 0.06 * p.tired) : 1);
+        const step = sp * boost * field * own * (T.gh ? 1.2 : W.crop * (jourInSeason(R, p.id) ? 1.2 : 0.85)) * (p.fert ? 1.5 : 1);
+        p.prog += step;
+        // le reste d'une pousse se lit à sa vitesse du moment
+        if (!R.robot) p.v = step / dt;
         if (half && p.prog >= all / 2 && !wet && !p.dry && (W.dries || jourHas(R, 'leak'))) {
             p.dry = 1;
             p.wet = false;
@@ -481,6 +562,7 @@ function growStep(R, dt) {
         R.trees.forEach(x => {
             if (x.ready) return;
             x.prog += sp * boost * wood * W.crop;
+            if (!R.robot) x.v = (sp * boost * wood * W.crop) / dt;
             if (x.prog >= grow(R, x.id)) x.ready = changed = true;
         });
     R.beasts.forEach(b => {
@@ -499,6 +581,7 @@ function growStep(R, dt) {
         }
         if (!b.fed || b.ready || jourAway(R, b)) return;
         b.prog += sp * herd;
+        if (!R.robot) b.v = (sp * herd) / dt;
         if (b.prog >= beastTime(R, b.id)) b.ready = changed = true;
     });
     R.machs.forEach((m, k) => {
@@ -509,14 +592,32 @@ function growStep(R, dt) {
             const id = m.q.shift();
             for (let n = 1 + jourMore(R, 'bake', 1, evIs(R, 'ember') ? 0.5 : 0); n > 0; n--) lotOut(m, id);
             m.n = (m.n || 0) + 1;
-            if (jourHas(R, 'wear') && m.n % 10 === 0) m.broken = true;
+            m.cold = false;
+            if (jourHas(R, 'wear') && m.n % 10 === 0) jourBreak1(R, m);
         }
-        if (!m.q.length) m.prog = 0;
+        if (!m.q.length) [m.prog, m.cold] = [0, true];
     });
-    // tout mûr : le plus de cultures différentes mûres au même moment
-    if (changed && R.cfg.goal === 'ripe') R.top = Math.max(R.top, ripeKinds(R));
+    // tout mûr : le plus de cultures différentes mûres au même moment, même si c'est un avantage qui les a mûries
+    if (R.cfg.goal === 'ripe') R.top = Math.max(R.top, ripeKinds(R));
     return changed;
 }
+// dans combien de secondes la prochaine récolte, ou le prochain ramassage ; null si rien ne pousse
+export function jourNextIn(R) {
+    const left = [
+        ...R.plots.filter(p => p.id && !p.ready && p.wet && p.v).map(p => (grow(R, p.id) - p.prog) / p.v),
+        ...R.trees.filter(x => !x.ready && x.v).map(x => (grow(R, x.id) - x.prog) / x.v),
+    ];
+    return left.length ? Math.max(1, Math.ceil(Math.min(...left))) : null;
+}
+export function jourPenIn(R) {
+    const left = R.beasts.filter(b => b.fed && !b.ready && b.v && !jourAway(R, b)).map(b => (beastTime(R, b.id) - b.prog) / b.v);
+    return left.length ? Math.max(1, Math.ceil(Math.min(...left))) : null;
+}
+// ce que donneront ce ramassage et cette cueillette : les étiquettes le disent avant
+export const jourBeastGives = R => JOUR.yield * (R.hayGold > 0 ? 2 : 1) * (jourHour(R) ? 2 : 1);
+export const jourTreeGives = R => (JOUR.treeYield * (R.double > 0 ? 2 : 1) + (evIs(R, 'harvestMoon') ? 1 : 0)) * (jourHour(R) ? 2 : 1);
+// une panne, sauf si plus rien ne les met en panne
+export const jourBreak1 = (R, m) => (m.broken = !(jourFx(R, 'sure') > 0));
 const ripeKinds = R => new Set([...R.plots, ...R.trees].filter(x => x.ready).map(x => x.id)).size;
 // sans trou : une parcelle peut rester vide un petit moment
 export const jourGrace = R => {
@@ -535,14 +636,16 @@ function startEvent(R) {
     const E = EVENT[R.ev.id],
         T = jourTerrain(R);
     R.ev.seen = true;
+    if (jourFx(R, 'guard') > 0 && BAD_EVENTS.includes(E.id)) return (R.ev.off = true);
     if (E.share) R.ev.until = R.t + Math.round(Math.min(R.dur, DAY) * E.share);
     if (E.id === 'shower') R.plots.forEach(p => p.id && (p.wet = true));
     if (E.id === 'dry' && !T.gh) R.plots.forEach(p => p.id && !p.ready && (p.wet = false));
     if (E.id === 'thieves') {
-        const ripe = R.plots.filter(p => p.ready).slice(0, 3);
-        ripe.forEach(p => clear(R, p));
+        const ripe = R.plots.filter(p => p.ready);
+        // les anciennes fermes gardent leurs trois premières parcelles, les nouvelles les tirent au sort
+        for (let k = 0; k < 3 && ripe.length; k++) clear(R, ripe.splice(R.cfg.v4 ? Math.floor(draw(R.rng) * ripe.length) : 0, 1)[0]);
     }
-    if (E.id === 'broken' && R.machs.length) (R.machs.find(m => m.q.length) || R.machs[0]).broken = true;
+    if (E.id === 'broken' && R.machs.length) jourBreak1(R, R.machs.find(m => m.q.length) || R.machs[0]);
     if (E.id === 'chest') R.money += R.cfg.treasure;
     if (E.id === 'star') R.double += 6;
     if (E.id === 'rainbow') R.golden += 5;
@@ -561,7 +664,7 @@ function startEvent(R) {
             .forEach(b => Object.assign(b, { ready: false, fed: false, prog: 0 }));
     if (E.id === 'buyer') R.orders.push(newOrder(R, { mult: 3 }));
     if (E.id === 'granny') R.orders.push(newOrder(R, { mult: 4 }));
-    if (E.id === 'parcel') for (const id of R.cfg.mess.slice(0, 10)) add(R.stock, id, 1);
+    if (E.id === 'parcel') for (const id of R.cfg.mess.slice(0, 10)) jourGiftStock(R, id, 1);
     if (E.id === 'hail') R.plots.forEach(p => p.id && !p.ready && !T.gh && (p.prog /= 2));
     if (E.id === 'flour') jourGiveSeeds(R, 20);
     if (E.id === 'taxman') R.money = Math.floor(R.money * 0.9);
@@ -574,9 +677,28 @@ function startEvent(R) {
     if (E.id === 'cousin') R.clerk = Math.max(R.clerk, R.ev.until);
     if (E.id === 'storm') {
         R.plots.forEach(p => p.id && (p.wet = true));
-        if (R.machs.length) R.machs[0].broken = true;
+        if (R.machs.length) jourBreak1(R, R.machs[0]);
     }
-    if (E.id === 'windfall') for (let k = 0; k < 10; k++) add(R.stock, jourOwn(R)[k % jourOwn(R).length], 1);
+    if (E.id === 'comet') jourHourStart(R);
+    if (E.id === 'geese') for (const id of Object.keys(R.seeds)) R.seeds[id] = Math.ceil(R.seeds[id] / 2);
+    if (E.id === 'belfry') R.dur = Math.round(R.dur * 1.05);
+    if (E.id === 'inventor') R.free++;
+    if (E.id === 'snails')
+        R.plots
+            .filter(p => p.id && !p.ready && p.prog < grow(R, p.id) / 2)
+            .slice(0, 3)
+            .forEach(p => Object.assign(p, plot({ last: p.id, tired: p.tired })));
+    if (E.id === 'ray')
+        R.plots
+            .filter(p => p.id && !p.ready)
+            .slice(0, 4)
+            .forEach(p => (p.ready = true));
+    if (E.id === 'crier') R.lift = Math.max(R.lift, R.ev.until);
+    if (E.id === 'guest') jourGuest(R);
+    if (E.id === 'lullaby') R.beasts.forEach(b => !b.fed && !b.ready && !(b.nap > 0) && Object.assign(b, { fed: true, prog: 0 }));
+    if (E.id === 'seedWind') jourFreeSow(R, 6, true);
+    if (E.id === 'rushOrder') R.orders.push({ ...newOrder(R, { mult: 5 }), until: R.ev.until });
+    if (E.id === 'windfall') for (let k = 0; k < 10; k++) jourGiftStock(R, jourOwn(R)[k % jourOwn(R).length], 1);
     if (E.id === 'bonus') R.ev.item = R.cfg.bonus.id;
     if (E.id === 'barter') {
         const id = bigPile(R),
@@ -599,6 +721,27 @@ export const jourOwn = R => (!R.plots.length ? R.cfg.trees : R.cfg.need.crops.le
 export function jourGiveSeeds(R, n) {
     const list = jourOwn(R).slice(0, 4);
     for (let k = 0; R.plots.length && k < n; k++) add(R.seeds, list[k % list.length], 1);
+}
+// semer sans graine : les parcelles libres reçoivent la culture choisie, ou une au hasard
+export function jourFreeSow(R, n, any = false, from = 0) {
+    const list = jourOwn(R);
+    let k = 0;
+    R.plots.forEach((p, i) => {
+        if (i < from || k >= n || p.id || p.wild || p.rest || !canPlot(R, i)) return;
+        const want = any ? pick(() => draw(R.rng), list) : JOUR_CROPS.some(x => x.id === R.sel) ? R.sel : list[0],
+            id = [want, ...list].find(x => !cropWhy(R, i, x));
+        if (!id) return;
+        Object.assign(p, plot({ id, last: p.last, tired: p.tired, wet: jourMoist(R) }));
+        k++;
+    });
+    return k;
+}
+// un invité de plus, écrit d'avance dans la ferme
+export function jourGuest(R) {
+    const id = (R.cfg.guests || [])[R.guestN];
+    if (!id) return false;
+    R.guestN++;
+    return !!R.asks.push({ at: R.t, k: 'meet', id });
 }
 export const bigPile = R =>
     Object.keys(R.stock)
@@ -637,7 +780,7 @@ function prize(R, id, n) {
 }
 // ce que vaut ce qui dort en grange
 export const jourWorth = R => Object.entries(R.stock).reduce((a, [id, n]) => a + (ITEMS[id].sell || 0) * n, 0);
-export const jourReached = R => (R.cfg.goal === 'menu' ? R.cfg.list.every(id => made(R, id) > 0) : made(R, R.cfg.prod) >= R.cfg.n);
+export const jourReached = R => (R.cfg.goal === 'purse' ? R.money >= R.cfg.n : R.cfg.goal === 'menu' ? R.cfg.list.every(id => made(R, id) > 0) : made(R, R.cfg.prod) >= R.cfg.n);
 const made = (R, id) => R.made[id] || 0;
 const LINES = [
     [0, 1, 2],
@@ -718,6 +861,25 @@ export function jourScore(R, goal = jourGoalOf(R.cfg)) {
             return Math.min(...R.qs.slice(1));
         case 'sellers':
             return R.cnt.items;
+        case 'stages':
+            return R.step;
+        case 'sweeps':
+            return R.cnt.sweeps || 0;
+        case 'five':
+            return Object.values(R.bests)
+                .sort((a, b) => b - a)
+                .slice(0, 5)
+                .reduce((a, b) => a + b, 0);
+        case 'feast':
+            return Object.keys(R.made).filter(id => R.made[id] > 0 && recipeOf(id)).length;
+        case 'trades':
+            return Math.min(R.cnt.harv, R.cnt.gather, R.cnt.lots);
+        case 'purse':
+            return Math.max(0, Math.floor(R.money));
+        case 'raise':
+            return R.cnt.raise || 0;
+        case 'bells':
+            return R.rung;
         case 'bingo':
             return L.filter((_, k) => jourCell(R, k)).length + 3 * LINES.filter(l => l.every(k => jourCell(R, k))).length;
     }
@@ -727,6 +889,7 @@ export function jourScore(R, goal = jourGoalOf(R.cfg)) {
 export const jourResult = R => (jourTimed(R.cfg) ? { t: R.doneAt, gest: R.gest, used: R.used }[jourTimed(R.cfg)] : jourScore(R));
 // les paliers : robot est le résultat du robot sur cette ferme. Depuis la version 3 des codes, un quatrième : le platine
 export function jourSteps(cfg, robot) {
+    if (cfg.endless) return ENDLESS.steps;
     const top = cfg.v3 ? JOUR.platine : 0;
     if (jourTimed(cfg)) return [Infinity, robot * 1.35, robot, ...(top ? [robot / top] : [])];
     const goal = jourGoalOf(cfg);
@@ -765,9 +928,10 @@ const undo = (R, why) => {
     return say(R, why);
 };
 // après un geste réussi : le compte juste s'arrête quand la caisse tombe pile
-const did = R => {
+export const did = R => {
     if (R.cfg.v3) purse(R);
-    if (R.cfg.goal === 'exact' && R.money === R.cfg.n) finish(R);
+    if ((R.cfg.goal === 'exact' && R.money === R.cfg.n) || (R.cfg.goal === 'purse' && jourReached(R))) finish(R);
+    if (R.cfg.stages) jourStageCheck(R);
     return true;
 };
 // ce qui bloque, à montrer au joueur
@@ -787,7 +951,7 @@ export const jourNote = R => {
     return m;
 };
 
-export const jourSeedPrice = (R, id) => price(R, ITEMS[id].cost * JOUR.sachet);
+export const jourSeedPrice = (R, id) => price(R, ITEMS[id].cost * JOUR.sachet * (jourHas(R, 'pricey') ? 2 : 1));
 export const price = (R, n) =>
     Math.max(1, Math.round(n * Math.pow(1.04, R.rise) * (R.half ? 0.5 : 1) * (evIs(R, 'peddler') ? 0.5 : 1) * (1 - Math.min(0.7, jourFx(R, 'off')))));
 export function pay(R, n) {
@@ -819,10 +983,11 @@ function sowQuiet(R, i) {
         if (!(R.seeds[id] > 0) && !(!jourHas(R, 'tenBuys') && buySeedsQuiet(R, id))) return say(R, R.msg || 'Plus de graines.');
         R.seeds[id]--;
     }
-    Object.assign(p, plot({ id, last: p.last, wet: jourMoist(R) }));
+    Object.assign(p, plot({ id, last: p.last, tired: p.tired, wet: jourMoist(R) }));
     if (R.cfg.v3) {
         p.prog = grow(R, id) * Math.min(0.6, jourFx(R, 'dew'));
-        if (!jourHas(R, 'noFert') && (jourFx(R, 'fert') > 0 || R.fertFree-- > 0)) p.fert = true;
+        if (!jourHas(R, 'noFert') && (jourFx(R, 'fert') > 0 || (R.fertFree > 0 && R.fertFree--))) p.fert = true;
+        if (p.fert) p.tired = 0;
     }
     R.used++;
     return true;
@@ -840,27 +1005,46 @@ function buySeedsQuiet(R, id) {
 }
 const clear = (R, p) => {
     const id = p.id;
-    Object.assign(p, plot({ last: id, void: 0 }));
+    Object.assign(p, plot({ last: id, void: 0, tired: (p.tired || 0) + 1, begun: p.begun }));
     if (jourHas(R, 'rest')) p.rest = Math.min(900, Math.max(8, Math.round(R.dur / 40)));
     return id;
 };
+// l'heure dorée double, le trèfle triple, dans la limite de la grange ; et la main d'or paie
+function lucky(R, id, n) {
+    if (!R.cfg.v4) return n;
+    let k = n * (jourHour(R) ? 2 : 1);
+    if (jourFx(R, 'clover') > 0 && draw(R.rng) < jourFx(R, 'clover')) k *= 3;
+    k = Math.min(k, room(R, id));
+    if (jourFx(R, 'midas') > 0) R.money += Math.floor((ITEMS[id].sell || 0) * k * jourFx(R, 'midas'));
+    return k;
+}
 function harvestQuiet(R, i) {
     const p = R.plots[i];
     if (!p || !p.ready) return false;
-    const one = jourHas(R, 'lean') ? 1 : JOUR.yield;
+    if (jourAdrift(R, i)) return say(R, 'Ce radeau s’est écarté : il va revenir.');
+    const one = (jourHas(R, 'lean') ? 1 : JOUR.yield) * (jourTerrain(R).times && i < jourTerrain(R).plots ? jourTerrain(R).times : 1);
     let n = one * (R.double > 0 ? 2 : 1) + (evIs(R, 'harvestMoon') ? 1 : 0);
     if (room(R, p.id) < n) return full(R);
     const id = p.id,
         fert = p.fert;
+    const first = jourFx(R, 'first') > 0 && !p.begun;
+    if (first) p.begun = true;
     clear(R, p);
     if (jourHas(R, 'noBuy')) add(R.seeds, id, 1);
     else if (jourMore(R, 'back', 1)) add(R.seeds, id, 1);
+    if (jourFx(R, 'resow') > 0 && !p.rest && !cropWhy(R, i, id)) {
+        Object.assign(p, plot({ id, last: id, tired: p.tired, begun: p.begun, wet: jourMoist(R), prog: grow(R, id) * Math.min(0.6, jourFx(R, 'dew')) }));
+        R.used++;
+    }
     if (jourHas(R, 'crows') && draw(R.rng) < 0.2) return say(R, 'Un corbeau est passé avant vous.') || true;
     if (R.double > 0) R.double--;
     if (R.cfg.goal === 'streak') R.top = Math.max(R.top, ++R.streak);
+    n = lucky(R, id, first ? n * 2 : n);
     n += Math.min(room(R, id) - n, jourMore(R, 'more', n, R.sweep ? jourFx(R, 'sweep') : 0));
     R.money += jourFx(R, 'tip');
     if (counts(R)) R.cnt.harv++;
+    jourElanUp(R);
+    if (jourFx(R, 'vein') > 0 && ++R.vein % 10 === 0) R.money += jourFx(R, 'vein') * jourK(R);
     const gold = shine(R, id, n);
     gain(R, id, n);
     points(R, id, n, fert, gold);
@@ -896,8 +1080,10 @@ function pickQuiet(R, k) {
     if (jourHas(R, 'crows') && draw(R.rng) < 0.2) return say(R, 'Un corbeau est passé avant vous.') || true;
     if (R.double > 0) R.double--;
     if (R.cfg.goal === 'streak') R.top = Math.max(R.top, ++R.streak);
+    n = lucky(R, x.id, n);
     n += Math.min(room(R, x.id) - n, jourMore(R, 'moreTree', n));
     if (counts(R)) R.cnt.pick++;
+    jourElanUp(R);
     const gold = shine(R, x.id, n);
     gain(R, x.id, n);
     points(R, x.id, n, false, gold);
@@ -931,8 +1117,10 @@ function gatherQuiet(R, k) {
     if (R.hayGold > 0) R.hayGold--;
     if (b.gold) R.money += 40;
     R.money += jourFx(R, 'hen');
+    n = lucky(R, id, n);
     n += Math.min(room(R, id) - n, jourMore(R, 'moreBeast', n));
     if (counts(R)) R.cnt.gather++;
+    jourElanUp(R);
     gain(R, id, n);
     points(R, id, n, false);
     return true;
@@ -946,7 +1134,7 @@ function takeQuiet(R, k) {
             full(R);
             continue;
         }
-        gain(R, id, n);
+        gain(R, id, lucky(R, id, n));
         m.out[id] -= n;
         if (!m.out[id]) delete m.out[id];
         any = true;
@@ -955,6 +1143,7 @@ function takeQuiet(R, k) {
         if (counts(R)) R.cnt.lots += m.lots;
         R.money += jourFx(R, 'tipCook') * m.lots;
         m.lots = 0;
+        jourElanUp(R);
     }
     return any;
 }
@@ -980,7 +1169,7 @@ const all = (R, n, fn) => {
 export const jourTap = (R, i) =>
     one(R, () => {
         const p = R.plots[i];
-        if (!canPlot(R, i)) return say(R, p && !p.off ? 'Seul le tour du champ se cultive ici.' : 'Rien ne pousse sur la pierre.');
+        if (!canPlot(R, i)) return say(R, jourAdrift(R, i) ? 'Ce radeau s’est écarté : il va revenir.' : p && p.shut ? 'Cette parcelle est fermée.' : p && !p.off ? 'Seul le tour du champ se cultive ici.' : jourTerrain(R).hole ? 'Rien ne pousse dans l’étang.' : 'Rien ne pousse sur la pierre.');
         if (p.wild) return !(p.wild = false);
         if (p.rest) return say(R, 'La terre se repose encore.');
         if (p.ready) return harvestQuiet(R, i);
@@ -989,6 +1178,7 @@ export const jourTap = (R, i) =>
             if (R.sel === 'fert' && jourHas(R, 'noFert')) return say(R, 'Aucun engrais dans cette ferme.');
             if (R.sel === 'fert' && !p.fert && R.stock.fertilizer > 0) {
                 R.stock.fertilizer--;
+                p.tired = 0;
                 return (p.fert = true);
             }
             return false;
@@ -1006,9 +1196,11 @@ export const jourSowAll = R =>
 export const jourWaterAll = R => all(R, R.plots.length, water);
 export function jourHarvestAll(R) {
     R.sweep = R.plots.filter(p => p.ready).length >= 8;
+    R.mixed = new Set([...R.plots, ...R.trees].filter(x => x.ready).map(x => x.id)).size >= 3;
     const was = R.cnt.harv,
         k = all(R, R.plots.length + R.trees.length, (r, i) => (i < r.plots.length ? harvestQuiet(r, i) : pickQuiet(r, i - r.plots.length)));
-    R.sweep = false;
+    R.sweep = R.mixed = false;
+    if (R.cnt.harv - was >= 8) R.cnt.sweeps = (R.cnt.sweeps || 0) + 1;
     R.cnt.big = Math.max(R.cnt.big, R.cnt.harv - was);
     return k;
 }
@@ -1037,6 +1229,7 @@ export const jourCanCook = (R, id) => Object.entries(jourIng(R, id)).every(([k, 
 export function jourCookWhy(R, k, id) {
     const m = R.machs[k];
     if (m.broken) return 'Cette machine est en panne.';
+    if (jourHas(R, 'lateShop') && R.t < base(R) / 4) return 'L’atelier ouvre après le premier quart.';
     if (m.q.length >= jourSlots(R)) return 'La file est pleine.';
     if (jourHas(R, 'oneQueue') && R.machs.reduce((a, x) => a + x.q.length, 0) >= jourSlots(R)) return 'La file commune est pleine.';
     if (jourHas(R, 'noRepeat') && m.last === id) return 'Cette machine vient de recevoir la même recette.';
@@ -1061,6 +1254,25 @@ export const jourCook = (R, k, id) =>
         m.q.push(id);
         return true;
     });
+// la file d'une machine se remplit avec la même recette qu'avant
+export const jourRefillOk = (R, k) => {
+    const m = R.machs[k];
+    return !!m && !!m.last && !jourHas(R, 'noMach') && !jourCookWhy(R, k, m.last) && jourCanCook(R, m.last);
+};
+export function jourRefill(R, k) {
+    let n = 0;
+    while (jourRefillOk(R, k) && jourCook(R, k, R.machs[k].last)) n++;
+    return n;
+}
+// toutes les machines à tour de rôle, un lot chacune, pour que les ingrédients se partagent
+export function jourRefillAll(R) {
+    let n = 0;
+    for (let go = true; go; ) {
+        go = false;
+        for (let k = 0; k < R.machs.length; k++) if (jourRefillOk(R, k) && jourCook(R, k, R.machs[k].last)) go = !!++n;
+    }
+    return n;
+}
 // ce que cette ferme permet de faire : ses cultures, ses arbres, ses bêtes, et tout ce qui s'en cuisine
 const COOKED = Object.entries(JOUR_SOURCE)
     .filter(x => x[1].kind === 'recipe')
@@ -1102,6 +1314,8 @@ export const jourSellPrice = (R, id, n = R.stock[id] || 0) => {
         (evIs(R, 'critic') && cooked ? 2 : 1) *
         (evIs(R, 'school') && ['crop', 'tree'].includes(ITEMS[id].type) ? 2 : 1) *
         (evIs(R, 'strikeEnd') ? 1.4 : 1) *
+        (evIs(R, 'slump') ? 0.7 : 1) *
+        (jourWeather(R).sell || 1) *
         (jourHas(R, 'bored') ? Math.pow(0.94, R.tired[id] || 0) : 1) *
         Math.max(
             0.2,
@@ -1109,27 +1323,61 @@ export const jourSellPrice = (R, id, n = R.stock[id] || 0) => {
                 jourFx(R, 'sell') +
                 (cooked ? jourFx(R, 'sellCook') : 0) +
                 (s && s.kind === 'beast' ? jourFx(R, 'sellBeast') : 0) +
+                Math.min(0.45, jourFx(R, 'loyal') * ((R.known || {})[id] || 0)) +
                 (n >= 20 ? jourFx(R, 'bulk') : 0),
         )
     );
 };
-export const jourCanSell = R => !jourHas(R, 'noSell') && !evIs(R, 'strike');
+// pourquoi le marché n'achète pas, ou null
+export const jourSellWhy = R =>
+    jourHas(R, 'noSell')
+        ? 'Le marché n’achète rien dans cette ferme.'
+        : evIs(R, 'strike')
+          ? 'Le marché est en grève.'
+          : jourHas(R, 'thirty') && R.sells >= 30
+            ? 'Vos trente ventes sont faites.'
+            : jourHas(R, 'fairDays') && Math.floor((R.t / base(R)) * 8) % 2
+              ? 'Le marché est fermé : il rouvre bientôt.'
+              : null;
+export const jourCanSell = R => !jourSellWhy(R);
+// la moitié d'une vente rembourse la dette
+export function jourCashIn(R, cash) {
+    const back = Math.min(R.debt, Math.floor(cash / 2));
+    R.debt -= back;
+    R.money += cash - back;
+}
+// un cadeau remplit la grange, sans la faire déborder
+export const jourGiftStock = (R, id, n) => {
+    const k = Math.max(0, Math.min(n, room(R, id)));
+    if (k) add(R.stock, id, k);
+    return k;
+};
+// la surenchère : la prochaine vente qui comptera
+export const jourRaiseMin = R => Math.max(1, Math.ceil(R.lastSale * 1.5));
+// ce qu'une vente compte pour les buts, au marché comme sur le camion d'un visiteur
+export function jourSold(R, id, n, cash) {
+    R.sold += cash;
+    if (!counts(R)) return;
+    R.best = Math.max(R.best, cash);
+    R.cnt.items += n;
+    R.bests[id] = Math.max(R.bests[id] || 0, cash);
+    if (cash > 0 && cash >= jourRaiseMin(R)) {
+        R.lastSale = cash;
+        R.cnt.raise = (R.cnt.raise || 0) + 1;
+    }
+}
 export const jourSell = (R, id, n) =>
     one(R, () => {
-        if (jourHas(R, 'noSell')) return say(R, 'Le marché n’achète rien dans cette ferme.');
-        if (evIs(R, 'strike')) return say(R, 'Le marché est en grève.');
+        const why = jourSellWhy(R);
+        if (why) return say(R, why);
         n = Math.min(n, R.stock[id] || 0);
         if (jourHas(R, 'byTen') && (n = Math.floor(n / 10) * 10) < 10) return say(R, 'Le marché n’achète que par lots de dix.');
         if (n <= 0 || !ITEMS[id].sell) return false;
-        const cash = Math.floor(jourSellPrice(R, id, n) * n),
-            back = Math.min(R.debt, Math.floor(cash / 2));
-        R.debt -= back;
-        R.money += cash - back;
-        R.sold += cash;
-        if (counts(R)) {
-            R.best = Math.max(R.best, cash);
-            R.cnt.items += n;
-        }
+        const cash = Math.floor(jourSellPrice(R, id, n) * n);
+        jourCashIn(R, cash);
+        jourSold(R, id, n, cash);
+        R.sells++;
+        if (n >= 5) R.known[id] = (R.known[id] || 0) + 1;
         R.tired[id] = (R.tired[id] || 0) + 1;
         R.stock[id] -= n;
         R.sale = false;
@@ -1221,7 +1469,10 @@ export function jourBoost(R) {
     if (R.choose) return say(R, 'Choisissez d’abord vos trois lots.');
     if (jourHeld(R)) return say(R, 'Le temps attend votre réponse.');
     if (!boostNow(R, R.cfg.boost)) return false;
-    R.boost = true;
+    R.boosted = true;
+    // un avantage a pu l'offrir une fois de plus
+    if (R.boostN > 0) R.boostN--;
+    else R.boost = true;
     return true;
 }
 // l'effet d'un coup de pouce ; les avantages et les rencontres s'en servent aussi
@@ -1290,7 +1541,7 @@ export function boostNow(R, id) {
         case 'copy': {
             const id = bigPile(R);
             if (!id) return say(R, 'La grange est vide : rien à faire grandir.');
-            add(R.stock, id, Math.ceil(R.stock[id] / 2));
+            jourGiftStock(R, id, Math.ceil(R.stock[id] / 2));
             break;
         }
         case 'less':
@@ -1338,8 +1589,39 @@ export function boostNow(R, id) {
         case 'bench':
             R.free += 2;
             break;
+        case 'legend':
+            if (!jourTale(R)) return say(R, 'Le livre est déjà refermé.');
+            break;
+        case 'hour':
+            jourHourStart(R);
+            break;
+        case 'umbrella':
+            R.fx.guard = (R.fx.guard || 0) + 1;
+            break;
+        case 'replant':
+            if (!jourFreeSow(R, 99)) return say(R, 'Aucune parcelle libre à semer.');
+            break;
+        case 'auction': {
+            const list = jourSurplus(R);
+            if (!list.length) return say(R, 'Rien à vendre : tout ce qui est en grange sert à votre but.');
+            for (const id of list) {
+                const n = R.stock[id],
+                    cash = Math.floor(jourSellPrice(R, id, n) * n * 1.5);
+                R.stock[id] = 0;
+                jourCashIn(R, cash);
+                jourSold(R, id, n, cash);
+            }
+            R.sale = false;
+            break;
+        }
     }
     return true;
+}
+// trois avantages légendaires, écrits d'avance eux aussi
+export function jourTale(R) {
+    const ids = ((R.cfg.tales || [])[R.taleN] || []).filter(id => !R.perks.includes(id));
+    R.taleN++;
+    return !!ids.length && !!R.asks.push({ at: R.t, k: 'perk', ids, alt: null, legend: 1 });
 }
 // un tirage d'avantages en plus : ils sont écrits d'avance dans la ferme
 export function jourAskMore(R) {
@@ -1349,6 +1631,8 @@ export function jourAskMore(R) {
     return !!R.asks.push({ k: 'perk', ...x });
 }
 export const jourGoal = R => GOAL[R.cfg.goal];
+// combien de fois le coup de pouce peut encore servir
+export const jourBoostLeft = R => (R.boost ? 0 : 1) + R.boostN;
 
 // ---------------- le grand choix ----------------
 // trois lots parmi six ; le temps ne part qu'au troisième

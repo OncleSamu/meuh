@@ -66,16 +66,16 @@ test('la version des codes suit la liste des produits', () => {
     // si ce nombre change, un ancien code donnerait une autre ferme : augmenter JOUR.version, puis ce test
     let h = 5381;
     for (const ch of JSON.stringify([J.JOUR_PRODUCTS, J.JOUR_SOURCE])) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
-    assert.equal(`${J.JOUR.version}:${h}`, '3:413930791');
+    assert.equal(`${J.JOUR.version}:${h}`, '4:413930791');
     assert.ok(J.JOUR_PRODUCTS.length <= 512);
     for (const [l, n] of [
-        [J.JOUR_DURATIONS, 16],
-        [J.JOUR_GOALS, 32],
-        [J.JOUR_TERRAINS, 16],
-        [J.JOUR_STARTS, 32],
-        [J.JOUR_WEATHERS, 8],
-        [J.JOUR_RULES, 63],
-        [J.JOUR_BOOSTS, 32],
+        [J.JOUR_DURATIONS, 14],
+        [J.JOUR_GOALS, 48],
+        [J.JOUR_TERRAINS, 24],
+        [J.JOUR_STARTS, 40],
+        [J.JOUR_WEATHERS, 12],
+        [J.JOUR_RULES, 75],
+        [J.JOUR_BOOSTS, 40],
     ])
         assert.ok(l.length <= n);
 });
@@ -276,8 +276,9 @@ test('chaque coup de pouce sert une fois', () => {
     for (const b of J.JOUR_BOOSTS) {
         const R = play({ boost: b.id, rules: ['debt'], terrain: 'yard', need, beasts: ['chicken'], extra: ['mill'], swap: 'tax', treasure: 100 });
         R.stock.wheat = 20;
+        R.stock.corn = 5; // du surplus pour les enchères
         R.sel = 'wheat';
-        G.jourSowAll(R);
+        if (b.id !== 'replant') G.jourSowAll(R); // lui veut un champ libre
         G.jourWaterAll(R);
         G.jourCook(R, 0, 'bread');
         const before = JSON.stringify(R);

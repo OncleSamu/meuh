@@ -10,6 +10,8 @@ import { weekKey } from './events.js';
 import { jourGoalOf, jourRng, jourScore, jourTimed } from './jour.js';
 import { jourFromCode, jourRandom } from './jourgen.js';
 import { ensureJour, jourStart } from './jourplay.js';
+import { jourBetEnd, jourRivalTalk } from './jour4.js';
+import { jourWallGold } from './jourcarnet.js';
 import { jourDrawPerks, jourPerk, jourRivalScore, jourStarDone } from './jourplus.js';
 import { dailyExtra } from './player.js';
 
@@ -33,7 +35,7 @@ export function jourGiveDeco(list) {
 }
 
 // ---------------- les points et les rangs ----------------
-const WORTH = [0, 1, 2, 4, 6]; // ce que vaut chaque médaille
+export const JOUR_WORTH = [0, 1, 2, 4, 6]; // ce que vaut chaque médaille
 export const jourRankAt = pts => JOUR_RANKS.reduce((a, r, k) => (pts >= r.pts ? k : a), 0);
 export const jourRank = () => {
     const pts = ensureJour().pts,
@@ -56,9 +58,18 @@ export function jourScoreUp(p, medal) {
         plus('perks', R.perks.length - (R.kept || 0));
         plus('fams', R.fams.length);
     }
+    if (R.cfg.v4) {
+        plus('hours', R.cnt.hours);
+        plus('legends', R.perks.filter(id => jourPerk(id).legend).length);
+        plus('steps', R.step);
+    }
+    // le pari de la mi-temps : des points en plus s'il est tenu, ceux des étoiles en moins s'il est perdu
+    const bet = (out.bet = jourBetEnd(R, medal));
+    if (bet && bet.ok) plus('bets', 1);
+    const stars = bet && !bet.ok ? 0 : R.stars.length + (bet ? bet.pts : 0);
     const goal = jourGoalOf(R.cfg);
     if (medal) J.goals[goal] = Math.max(J.goals[goal] || 0, medal);
-    const worth = WORTH[medal] + (medal ? R.stars.length : 0),
+    const worth = JOUR_WORTH[medal] + (medal ? stars : 0),
         was = J.seen[p.code] || [0, 0];
     plus('stars', Math.max(0, R.stars.length - was[1]));
     out.pts = Math.max(0, worth - was[0]);
@@ -74,6 +85,7 @@ export const jourFeatNow = stat => {
     if (stat === 'goals') return Object.keys(J.goals).length;
     if (stat === 'tour') return Object.keys(J.tour).length;
     if (stat === 'run') return J.runBest;
+    if (stat === 'wall') return jourWallGold();
     return J.stats[stat] || 0;
 };
 // les exploits atteints, puis les rangs : chacun donne ses cadeaux une seule fois
@@ -102,7 +114,11 @@ export function jourCheck(p) {
     const R = p.R;
     if (!R.cfg.v3) return false;
     const his = jourRivalScore(R);
-    if (his > 0 && !jourTimed(R.cfg)) R.lead = jourScore(R) > his;
+    if (his > 0 && !jourTimed(R.cfg)) {
+        const lead = jourScore(R) > his;
+        if (R.lead !== undefined && lead !== R.lead && !R.done) jourRivalTalk(R, lead ? 1 : 2);
+        R.lead = lead;
+    }
     let any = false;
     for (const s of R.cfg.stars || [])
         if (!R.stars.includes(s.id) && jourStarDone(R, s, p.robot)) {
@@ -156,7 +172,7 @@ const luck = (r, salt) => jourRng(r.seed * 131 + r.n * 17 + r.lives * 5 + salt);
 export const jourRunAim = r => JOUR_RUN.aims[Math.min(r.n, JOUR_RUN.farms - 1)];
 export const jourRunLevel = r => JOUR_RUN.levels[Math.min(r.n, JOUR_RUN.farms - 1)];
 function paths(r) {
-    const rnd = luck(r, 1);
+    const rnd = luck(r, 1 + (r.salt || 0));
     r.codes = [0, 1].map(() => {
         for (;;) {
             const x = jourRandom(r.dur, jourRunLevel(r), rnd, true);
@@ -167,9 +183,19 @@ function paths(r) {
 }
 export function jourRunStart(dur = JOUR_RUN.dur, seed = Math.floor(Math.random() * 1e6)) {
     const J = ensureJour();
-    J.run = { seed, n: 0, lives: JOUR_RUN.lives, dur, perks: [], step: 'path', codes: [], ids: [] };
+    J.run = { roll: 1, seed, n: 0, lives: JOUR_RUN.lives, dur, perks: [], step: 'path', codes: [], ids: [] };
     paths(J.run);
     return J.run;
+}
+// deux autres chemins, une fois par série
+export const jourRunCanRoll = () => !!jourRun() && jourRun().step === 'path' && jourRun().roll > 0;
+export function jourRunRoll() {
+    if (!jourRunCanRoll()) return false;
+    const r = jourRun();
+    r.roll--;
+    r.salt = (r.salt || 0) + 101;
+    paths(r);
+    return true;
 }
 export function jourRunPlay(k) {
     const r = jourRun();

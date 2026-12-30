@@ -80,4 +80,20 @@ export const JOUR_TOUR_CODES = {
         'HXZD-LT2Y-X2FJ-2AJE',
         '658K-S8DH-BTQU-WTYT',
     ],
+    clover: [
+        'D4D8-QV98-KA3L-4JG4',
+        'YLQK-S5GF-TEF6-7QA9',
+        'J4XG-NDXD-EUAA-7K6M',
+        '7U2F-XGZH-WY5U-3NFQ',
+        '8XDR-SSXK-374W-DSSB',
+        'WKK6-CWQ6-H8XY-G9WT',
+    ],
+    light: [
+        'KHZ9-JV35-7TLY-DXUA',
+        '599J-VEFY-GL96-5AGJ',
+        'WU8J-DPLP-V53J-GFX6',
+        'QK5H-392F-X7AE-D94R',
+        'TRGL-6T5Y-78N6-FY6V',
+        'WTSV-HFL2-QL6S-CFP8',
+    ],
 };

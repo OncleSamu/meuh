@@ -46,6 +46,7 @@ import {
     starsHtml,
     starsList,
 } from './jourplus.js';
+import { elanHtml, goalMore, monthCard, monthReport, nextLine, postBtn, postsCard, setupJourCarnet, wallCard } from './jourcarnet.js';
 import { matchQ, page, queryOf, searchBox } from '../pager.js';
 import { longPress } from '../longpress.js';
 
@@ -100,39 +101,45 @@ const heart = o => {
     return `<button class="jr-heart" data-act="jourFav" data-code="${o.code}" data-title="${esc(o.title || G.jourTitle(o.cfg))}" data-dur="${o.dur || o.cfg.dur}" aria-pressed="${on}" aria-label="${on ? 'Ne plus garder cette ferme' : 'Garder cette ferme'}">${ico(['ui', on ? 'heart' : 'heartOff'])}</button>`;
 };
 // brief : la carte d'un chemin à choisir, sans le détail de chaque réglage
-function farmCard(o, brief = false) {
+// swap : chaque élément porte un bouton pour le changer seul
+function farmCard(o, brief = false, swap = false) {
     const c = o.cfg,
         T = find(JOUR_TERRAINS, c.terrain),
         S = find(JOUR_STARTS, c.start),
         W = find(JOUR_WEATHERS, c.weather),
         B = find(JOUR_BOOSTS, c.boost),
         Z = seasonOf(c.season);
+    const turn = (k, name) =>
+        swap ? `<button class="jr-turn" data-act="jourSwap" data-k="${k}" aria-label="Changer seulement : ${name}">${ico(['ui', 'turn'])}</button>` : '';
+    const line = (k, icon, name, sub, kind) => para(icon, name, sub, kind).replace(/<\/div>$/, `${turn(k, name)}</div>`);
     const bulk = c.start === 'full' ? ` Ici : ${G.jourPlural(c.bulk)}.` : '';
     const paras = brief
         ? `<div class="jr-list">${chip(T.name, T.icon)}${chip(S.name, S.icon)}${chip(`${Z.name}, ${W.name.toLowerCase()}`, ['ui', Z.icon])}${chip(B.name, B.icon)}</div>`
         : '';
-    return `<div class="card jr-farm"><div class="jr-farm-top"><span class="jr-big">${ico(goalIcon(c), 'ico big')}</span><div class="card-main"><div class="card-title">${G.jourTitle(c)}</div><div class="card-sub">${G.jourGoalText(c)}</div></div></div>
+    return `<div class="card jr-farm"><div class="jr-farm-top"><span class="jr-big">${ico(goalIcon(c), 'ico big')}</span><div class="card-main"><div class="card-title">${G.jourTitle(c)}</div><div class="card-sub">${G.jourGoalText(c)}</div></div>${turn('goal', find(JOUR_GOALS, c.goal).name)}</div>
         ${needHtml(c)}${['bingo', 'menu'].includes(c.goal) ? `<div class="jr-bingo small">${c.list.map(id => `<span title="${ITEMS[id].name}">${ico(['item', id])}</span>`).join('')}</div>` : ''}
         ${medalLine(o)}
         ${brief ? paras : starsList(c)}${
             brief
                 ? ''
-                : `<div class="jr-paras">${para(T.icon, T.name, T.desc, 'Terrain')}${para(S.icon, S.name, S.desc + bulk, 'Départ')}${para(
+                : `<div class="jr-paras">${line('terrain', T.icon, T.name, T.desc, 'Terrain')}${line('start', S.icon, S.name, S.desc + bulk, 'Départ')}${line(
+                      'weather',
                       ['ui', Z.icon],
                       `${Z.name}, ${W.name.toLowerCase()}`,
                       W.desc,
                       'Ciel',
-                  )}${para(B.icon, B.name, B.desc, 'Coup de pouce')}</div>`
+                  )}${line('boost', B.icon, B.name, B.desc, 'Coup de pouce')}</div>`
         }
         <div class="jr-rules">${c.rules
             .map(id => find(JOUR_RULES, id))
-            .map(r => para(r.icon, r.name, r.desc, 'Contrainte'))
+            .map((r, k) => line(`r${k + 1}`, r.icon, r.name, r.desc, 'Contrainte'))
             .join(
                 '',
             )}${c.daily ? para(['ui', 'calendar'], 'Et une de plus chaque jour', c.daily.map((id, k) => (k ? low(find(JOUR_RULES, id).name) : find(JOUR_RULES, id).name)).join(', puis ') + '.', 'Contrainte') : ''}</div>
         ${brief ? '' : `<div class="jr-code-line"><span><b>${G.jourName(o.code)}</b><small>Code ${codeText(o.code)}</small></span>${heart(o)}</div>`}</div>`;
 }
 // ce que la première médaille d'une ferme du jour rapporte
+const doubled = c => (G.jourFeatured(c.goal) ? ' · points doublés' : '');
 const giftText = t => `${t.gift} matériaux rares${t.deco ? ' et une décoration' : ''}`;
 const levelOf = cfg => JOUR_LEVELS[cfg.rules.length - 1].name;
 const leftHtml = slot => `<span data-live-t="jourLeft:${slot}">${formatDuration(G.jourLeftNow(slot))}</span>`;
@@ -155,7 +162,7 @@ function todayTab() {
         return card({
             icon: goalIcon(c),
             title: G.jourTitle(c),
-            sub: over ? `${dur(c).name} · finie` : `${dur(c).name} · reste ${leftHtml(slot)}`,
+            sub: over ? `${dur(c).name} · finie` : c.rules.includes('blind') ? `${dur(c).name} · en cours, sans montre` : `${dur(c).name} · reste ${leftHtml(slot)}`,
             side: btn(over ? 'Voir le bilan' : 'Reprendre', { act: 'jourOpen', data: { slot }, kind: over ? 'gold' : 'green', size: 'sm' }),
             cls: 'jr-hist',
         });
@@ -167,12 +174,12 @@ function todayTab() {
         return card({
             icon: goalIcon(c),
             title: G.jourTitle(c),
-            sub: `${t.name} · ${dur(c).name} · ${levelOf(c).toLowerCase()}<br>${medal ? `${ico(['ui', MEDAL[medal]])}${MEDAL_NAMES[medal]}` : `${ico(['ui', 'yield'])}${giftText(t)}`}`,
+            sub: `${t.name} · ${dur(c).name} · ${levelOf(c).toLowerCase()}${doubled(c)}<br>${medal ? `${ico(['ui', MEDAL[medal]])}${MEDAL_NAMES[medal]}` : `${ico(['ui', 'yield'])}${giftText(t)}`}`,
             side: btn('Voir', { act: 'open', data: { sheet: 'jourFarm', kind: t.id }, size: 'sm' }),
             cls: 'jr-hist',
         });
     };
-    const list = JOUR.today.map(t => [t.id, offerCard(t)]);
+    const list = G.jourTodayList().map(t => [t.id, offerCard(t)]);
     return [
         ['on', plays.length ? `${section('En cours')}${plays.map(running).join('')}` : ''],
         [
@@ -182,7 +189,11 @@ function todayTab() {
                 .map(x => x[1])
                 .join('')}`,
         ],
-        ['week', `${section('Jusqu’à dimanche')}${list[3][1]}`],
+        ['week', `${section('Jusqu’à dimanche')}${list
+                .slice(3)
+                .reverse()
+                .map(x => x[1])
+                .join('')}`],
         [
             'help',
             '<p class="card-sub center">Les mêmes pour tout le monde. Le cadeau et les cartes viennent avec la première médaille, les plus belles en donnent davantage. On peut recommencer autant qu’on veut.</p>',
@@ -218,7 +229,7 @@ function drawTab() {
     return [
         [
             'dur',
-            `${section('Combien de temps ?')}<div class="chips-row wrap">${JOUR_DURATIONS.map(x => `<button class="pick-chip${x.id === o.dur ? ' on' : ''}" data-act="jourDur" data-v="${x.id}">${x.name}</button>`).join('')}</div>
+            `${section('Combien de temps ?')}<div class="chips-row wrap">${[...JOUR_DURATIONS].sort((a, b) => a.sec - b.sec).map(x => `<button class="pick-chip${x.id === o.dur ? ' on' : ''}" data-act="jourDur" data-v="${x.id}">${x.name}</button>`).join('')}</div>
             <p class="card-sub jr-note">${d.speed > 1 ? `Tout y va ${d.speed} fois plus vite.` : 'Tout y va au rythme de votre ferme : quelques visites suffisent.'} ${d.pause ? 'Le temps s’arrête quand vous fermez.' : 'Le temps continue même quand vous fermez.'}</p>`,
         ],
         [
@@ -229,6 +240,8 @@ function drawTab() {
                 'jourLevel',
             ),
         ],
+        ['farm', offer ? farmCard(offer, false, true) : empty('Aucune ferme ne convient : essayez une autre durée.')],
+        ['more', section('Autrement')],
         ['comp', compDoor()],
         [
             'code',
@@ -240,7 +253,6 @@ function drawTab() {
                 cls: 'jr-hist',
             }),
         ],
-        ['farm', offer ? farmCard(offer) : empty('Aucune ferme ne convient : essayez une autre durée.')],
     ];
 }
 // la porte du générateur : dix fermes du jour réussies l'ouvrent
@@ -314,6 +326,7 @@ function bookTab() {
         return [
             ['none', empty('Aucune partie finie pour l’instant. Vos médailles et vos meilleurs scores s’écriront ici.')],
             ['rank', rankCard()],
+            ['month', monthCard()],
             cards,
             favs,
         ];
@@ -323,6 +336,9 @@ function bookTab() {
             `<div class="jr-medals big four">${[4, 3, 2, 1].map(k => `<span>${ico(['ui', MEDAL[k]])}<b>${J.medals[k - 1]}</b></span>`).join('')}</div><p class="card-sub center">${J.n} partie${s(J.n)} finie${s(J.n)}${J.gifts ? `, ${J.gifts} cadeau${J.gifts > 1 ? 'x' : ''} reçu${s(J.gifts)}` : ''}</p>`,
         ],
         ['rank', rankCard()],
+        ['month', monthCard()],
+        ['wall', wallCard()],
+        ['posts', postsCard()],
         cards,
         favs,
         [
@@ -497,7 +513,7 @@ function goalHtml(r) {
                 })
                 .join(''),
         );
-    return '';
+    return goalMore(r);
 }
 const COLORS = Object.keys(JOUR_COLORS);
 // les clients : ceux du but, ou ceux qui passent
@@ -531,7 +547,8 @@ function headHtml(p) {
         ? `${text(n)}${timed || n < steps[steps.length - 1] ? ` <small>sur ${text(next)}</small>` : ''}${ico(['ui', MEDAL[k]])}`
         : '<small>Il se montre à mi-temps</small>';
     const title = c.goal === 'secret' && known ? secretTitle(c) : G.jourTitle(c);
-    return `<div class="jr-head"><div class="jr-goal">${c.goal === 'bingo' ? bingoHtml(r) : ico(goalIcon(c), 'ico big')}<div><b>${title}</b><span class="jr-score">${score}</span></div>${G.jourHas(r, 'blind') ? `<span class="jr-time">${ico(['ui', 'jSansMontre'])}</span>` : '<span class="jr-time" data-live-t="jourLeft">' + formatDuration(G.jourLeftNow()) + '</span>'}</div><div class="jr-gauge">${bar(known && next ? n / next : 0, 'gold')}${his.mark}</div>${his.line}${goalHtml(r)}${ordersHtml(r)}</div>`;
+    const last = G.jourLast(r) && !G.jourHas(r, 'blind');
+    return `<div class="jr-head${last ? ' last' : ''}"><div class="jr-goal">${c.goal === 'bingo' ? bingoHtml(r) : ico(goalIcon(c), 'ico big')}<div><b>${title}</b><span class="jr-score">${score}</span></div>${G.jourHas(r, 'blind') ? `<span class="jr-time">${ico(['ui', 'jSansMontre'])}</span>` : '<span class="jr-time" data-live-t="jourLeft">' + formatDuration(G.jourLeftNow()) + '</span>'}</div>${last ? '<p class="jr-last">Dernière ligne droite : tout pousse plus vite.</p>' : ''}<div class="jr-gauge">${bar(known && next ? n / next : 0, 'gold')}${his.mark}</div>${his.line}${elanHtml(r)}${goalHtml(r)}${ordersHtml(r)}</div>`;
 }
 const secretTitle = c => `Le secret : ${low(G.jourTitle({ ...c, goal: G.jourGoalOf(c) }))}`;
 // ce qu'une contrainte dit de plus en cours de partie
@@ -552,12 +569,17 @@ function ruleText(r, x) {
             return `${kinds} sorte${s(kinds)} sur 5`;
         case 'cap':
             return r.money >= 600 ? 'La caisse est pleine' : `${fmt(600 - r.money)} avant le bord`;
+        case 'thirty':
+            return `${Math.max(0, 30 - r.sells)} vente${s(30 - r.sells)}`;
+        case 'fairDays':
+            return G.jourSellWhy(r) ? 'Marché fermé' : 'Marché ouvert';
     }
     return x.name;
 }
 function eventText(r) {
     const e = find(JOUR_EVENTS, r.ev.id),
         n = G.jourPrize(r);
+    if (r.ev.off) return 'Il a passé son chemin : votre ferme est bien gardée.';
     const count = r.ev.won ? 'La prime est gagnée.' : `${Math.min(r.ev.n || 0, n)} sur ${n}, pour ${fmt(r.cfg.treasure)} pièces.`;
     if (e.id === 'craze') return `${ITEMS[r.ev.item].name} ${e.desc}`;
     if (e.id === 'bonus') return `${ITEMS[r.ev.item].name} : ${e.desc} ${count}`;
@@ -571,17 +593,19 @@ function newsHtml(r) {
     const B = find(JOUR_BOOSTS, r.cfg.boost),
         soon = G.jourNext(r);
     return `<div class="jr-tools">${starsHtml(r)}${r.perks.length ? `<div class="jr-perkline"><small>Vos avantages</small>${perkChips(r.perks)}</div>` : ''}${
-        r.boost
+        G.jourBoostLeft(r) < 1
             ? ''
-            : `<button class="jr-boost" data-act="jourBoost" aria-label="${B.name}">${ico(B.icon)}<span><b>${B.name}</b><small>${B.desc}</small></span><em>Utiliser</em></button>`
-    }${fresh ? strip(e.icon, e.name, eventText(r)) : ''}${r.peek && soon ? strip(find(JOUR_EVENTS, soon.id).icon, `Bientôt : ${low(find(JOUR_EVENTS, soon.id).name)}`, `Dans ${formatDuration(soon.at - r.t)}`) : ''}${r.cfg.start === 'mamie' ? strip(['villager', 'odette'], 'La lettre de Mamie', JOUR_TIPS[r.cfg.goal]) : ''}<div class="jr-chips">${[
+            : `<button class="jr-boost" data-act="jourBoost" aria-label="${B.name}">${ico(B.icon)}<span><b>${B.name}</b><small>${B.desc}${G.jourBoostLeft(r) > 1 ? ' Il sert deux fois.' : ''}</small></span><em>Utiliser</em></button>`
+    }${fresh ? strip(e.icon, e.name, eventText(r)) : ''}${r.peek && soon ? strip(find(JOUR_EVENTS, soon.id).icon, `Bientôt : ${low(find(JOUR_EVENTS, soon.id).name)}`, G.jourHas(r, 'blind') ? 'Sans montre, impossible de dire quand.' : `Dans ${formatDuration(soon.at - r.t)}`) : ''}${r.cfg.start === 'mamie' ? strip(['villager', 'odette'], 'La lettre de Mamie', JOUR_TIPS[r.cfg.goal]) : ''}<div class="jr-chips">${r.debt > 0 && !G.jourHas(r, 'debt') ? `<button class="chip jr-rule" data-act="jourDebt">${ico(['ui', 'jDette'])}Dette : ${fmt(r.debt)}</button>` : ''}${[
         ...G.jourRules(r),
+        ...r.plus,
         ...(r.cfg.daily ? [G.jourDayRule(r)] : []),
     ]
         .map(id => find(JOUR_RULES, id))
-        .map(
-            x =>
-                `<button class="chip jr-rule${G.jourHas(r, x.id) ? '' : ' off'}" data-act="jourRule" data-id="${x.id}">${ico(x.icon)}${ruleText(r, x)}${G.jourRules(r).includes(x.id) ? '' : ' <small>aujourd’hui</small>'}</button>`,
+        .map(x =>
+            G.jourVeiled(r) && x.id !== 'veil' && G.jourRules(r).includes(x.id)
+                ? `<button class="chip jr-rule" data-act="jourVeil">${ico(['ui', 'jVoile'])}Voilée</button>`
+                : `<button class="chip jr-rule${G.jourHas(r, x.id) ? '' : ' off'}" data-act="jourRule" data-id="${x.id}">${ico(x.icon)}${ruleText(r, x)}${G.jourRules(r).includes(x.id) || r.plus.includes(x.id) ? '' : ' <small>aujourd’hui</small>'}</button>`,
         )
         .join('')}</div></div>`;
 }
@@ -595,7 +619,10 @@ const stage = (r, x) => (x.ready ? 2 : G.jourGrowPct(r, x) < 0.5 ? 0 : 1);
 function plotHtml(r, p, i) {
     const gh = G.jourTerrain(r).gh,
         fog = (G.jourEventOn(r) || {}).id === 'fog';
-    if (p.off) return `<div class="plot jr-stone" aria-hidden="true">${artImg('ui', 'jDalle')}</div>`;
+    if (p.off) return `<div class="plot jr-stone" aria-hidden="true">${artImg('ui', G.jourTerrain(r).hole ? 'jEau' : 'jDalle')}</div>`;
+    // un radeau que le courant emporte : on voit l'eau, et ce qu'il porte continue de pousser
+    if (G.jourAdrift(r, i))
+        return `<button class="plot jr-stone jr-adrift" data-act="jourTap" data-i="${i}" aria-label="Radeau écarté, il va revenir">${artImg('ui', 'jEau')}</button>`;
     const open = G.jourPlotOpen(r, i);
     const label = !open
         ? 'Parcelle fermée'
@@ -668,11 +695,12 @@ function fieldTab(r) {
                 ? `<div class="field jr-field"><div class="fence"></div><div class="plots">${r.plots.map((p, i) => plotHtml(r, p, i)).join('')}</div></div>`
                 : '',
         ],
+        ['next', ripe ? '' : nextLine(G.jourNextIn(r), 'jourNext', 'Prochaine récolte')],
         ['seeds', seedBar(r)],
         [
             'trees',
             r.trees.length
-                ? `<div class="jr-trees">${r.trees.map((x, k) => `<button class="jr-tree${x.ready ? ' ready' : ''}" data-act="jourPick" data-k="${k}"${x.ready ? '' : ' aria-disabled="true"'} aria-label="${ITEMS[x.id].name}">${artImg('plant', `${x.id}:2`)}${x.ready ? `<span class="o-tag ready">${ico(['item', x.id])}×${JOUR.treeYield}</span>` : bar(0, 'pbar', `jrt:${k}`)}</button>`).join('')}</div>`
+                ? `<div class="jr-trees">${r.trees.map((x, k) => `<button class="jr-tree${x.ready ? ' ready' : ''}" data-act="jourPick" data-k="${k}"${x.ready ? '' : ' aria-disabled="true"'} aria-label="${ITEMS[x.id].name}">${artImg('plant', `${x.id}:2`)}${x.ready ? `<span class="o-tag ready">${ico(['item', x.id])}×${G.jourTreeGives(r)}</span>` : bar(0, 'pbar', `jrt:${k}`)}</button>`).join('')}</div>`
                 : '',
         ],
     ];
@@ -682,7 +710,7 @@ function penTab(r) {
     const ready = r.beasts.filter(b => b.ready).length,
         hungry = r.beasts.filter(b => !b.ready && !b.fed && !(b.nap > 0) && !G.jourAway(r, b)).length;
     const tile = (b, k) =>
-        `<button class="jr-beast${b.ready ? ' ready' : b.fed ? '' : ' hungry'}" data-act="jourBeast" data-k="${k}"${b.fed && !b.ready ? ' aria-disabled="true"' : ''} aria-label="${ANIMALS[b.id].name}">${ico(['animal', b.id], 'ico big')}${b.gold ? `<span class="jr-crown">${ico(['ui', 'coin'])}</span>` : ''}${G.jourAway(r, b) ? '<span class="o-tag">Partie</span>' : b.nap > 0 ? '<span class="o-tag">Elle dort</span>' : b.ready ? `<span class="o-tag ready">${ico(['item', ANIMALS[b.id].prodId])}×${JOUR.yield}</span>` : b.fed ? bar(0, 'pbar', `jrb:${k}`) : `<span class="o-tag">${ico(['item', 'feed'])}×${G.jourRation(r)}</span>`}</button>`;
+        `<button class="jr-beast${b.ready ? ' ready' : b.fed ? '' : ' hungry'}" data-act="jourBeast" data-k="${k}"${b.fed && !b.ready ? ' aria-disabled="true"' : ''} aria-label="${ANIMALS[b.id].name}">${ico(['animal', b.id], 'ico big')}${b.gold ? `<span class="jr-crown">${ico(['ui', 'coin'])}</span>` : ''}${G.jourAway(r, b) ? '<span class="o-tag">Partie</span>' : b.nap > 0 ? '<span class="o-tag">Elle dort</span>' : b.ready ? `<span class="o-tag ready">${ico(['item', ANIMALS[b.id].prodId])}×${G.jourBeastGives(r)}</span>` : b.fed ? bar(0, 'pbar', `jrb:${k}`) : `<span class="o-tag">${ico(['item', 'feed'])}×${G.jourRation(r)}</span>`}</button>`;
     return [
         [
             'acts',
@@ -700,7 +728,8 @@ function penTab(r) {
 function shopTab(r) {
     const bench = ['bench', `<div class="jr-bench">${benchHtml(r)}</div>`];
     if (G.jourHas(r, 'noMach')) return [['none', empty('Pas de machines dans cette ferme.')], bench];
-    const out = r.machs.filter(m => Object.keys(m.out).length).length;
+    const out = r.machs.filter(m => Object.keys(m.out).length).length,
+        fill = r.machs.filter((m, k) => G.jourRefillOk(r, k)).length;
     const tile = (m, k) => {
         const got = Object.entries(m.out);
         const cur = m.q[0];
@@ -712,9 +741,9 @@ function shopTab(r) {
     return [
         [
             'acts',
-            noAll(r) || r.machs.length < 2
+            noAll(r) || (r.machs.length < 2 && !fill)
                 ? ''
-                : `<div class="row-btns jr-acts">${btn(`Tout récupérer${out ? ` (${out})` : ''}`, { act: 'jourTakeAll', kind: 'gold', size: 'sm', disabled: !out })}</div>`,
+                : `<div class="row-btns jr-acts">${btn(`Tout récupérer${out ? ` (${out})` : ''}`, { act: 'jourTakeAll', kind: 'gold', size: 'sm', disabled: !out })}${btn('Remplir les files', { act: 'jourRefill', kind: 'green', size: 'sm', disabled: !fill, title: 'La même recette que la dernière fois, tant qu’il y a de quoi' })}</div>`,
         ],
         ['machs', r.machs.length ? `<div class="mgrid">${r.machs.map(tile).join('')}</div>` : empty('Aucune machine pour l’instant. Le marché en vend.')],
         bench,
@@ -737,7 +766,7 @@ function marketTab(r) {
             sub: id === 'fertilizer' ? 'Au champ, à poser sur une pousse' : `${fmt(p)}${COIN()} pièce`,
             side:
                 can && ITEMS[id].sell && lot
-                    ? `${n > 1 && !ten ? btn('1', { act: 'jourSell', data: { id, n: 1 }, size: 'sm', title: 'En vendre un' }) : ''}${btn(`${lot === n ? 'Tout' : `${lot} :`} ${fmt(p * lot)}${COIN()}`, { act: 'jourSell', data: { id, n: lot }, kind: 'gold', size: 'sm' })}`
+                    ? `${n > 1 ? btn('Qté', { act: 'open', data: { sheet: 'jourSellN', id }, size: 'sm', title: 'Choisir la quantité' }) : ''}${btn(`${lot === n ? 'Tout' : `${lot} :`} ${fmt(p * lot)}${COIN()}`, { act: 'jourSell', data: { id, n: lot }, kind: 'gold', size: 'sm' })}`
                     : '',
             cls: 'jr-row',
         });
@@ -772,7 +801,13 @@ function marketTab(r) {
     return [
         [
             'room',
-            `${section('En grange', `<small>${G.jourStock(r)} sur ${G.jourRoom(r)}</small>`)}${G.jourHas(r, 'byTen') ? '<p class="state-line">Le marché n’achète que par lots de dix.</p>' : G.jourHas(r, 'noSell') ? '<p class="state-line">Le marché n’achète rien dans cette ferme.</p>' : can ? '' : '<p class="state-line">Le marché est en grève pour le moment.</p>'}`,
+            `${section('En grange', `<small>${G.jourStock(r)} sur ${G.jourRoom(r)}</small>`)}${G.jourHas(r, 'byTen') ? '<p class="state-line">Le marché n’achète que par lots de dix.</p>' : ''}${can ? '' : `<p class="state-line">${G.jourSellWhy(r)}</p>`}`,
+        ],
+        [
+            'extra',
+            can && !G.jourHas(r, 'byTen') && r.cfg.goal !== 'exact' && G.jourSurplus(r).length > 1
+                ? `<div class="row-btns jr-acts">${btn('Vendre tout le surplus', { act: 'jourSurplus', kind: 'gold', size: 'sm', title: 'Ce qui ne sert pas à votre but' })}</div>`
+                : '',
         ],
         ['barn', list.length ? `${barn.top}${barn.items.map(row).join('')}${barn.more}` : empty('La grange est vide.')],
         ['buyT', noBuy ? '<p class="state-line">Rien à acheter dans cette ferme.</p>' : section('À acheter')],
@@ -803,6 +838,11 @@ function chooseView(p) {
 }
 const quitHtml = p =>
     `<div class="jr-quit">${btn(p.run ? 'Abandonner, un cœur de moins' : 'Abandonner cette ferme', { act: 'jourQuit', kind: 'ghost', size: 'sm' })}</div>`;
+// le coup de pouce reste à portée, même quand l'écran est long
+function boostHint(r) {
+    const B = find(JOUR_BOOSTS, r.cfg.boost);
+    return G.jourBoostLeft(r) > 0 ? `<button class="jr-tool boost" data-act="jourBoostSee" aria-label="Coup de pouce : ${B.name}">${ico(B.icon)}</button>` : '';
+}
 function playView(p) {
     if (p.R.choose) return chooseView(p);
     const r = p.R,
@@ -827,7 +867,7 @@ function playView(p) {
         ['tabs', it.html],
         [
             'purse',
-            `<div class="jr-purse"><span class="coins">${fmt(r.money)}${COIN()}</span>${ico(night ? ['ui', 'lune'] : G.jourWeather(r).icon)}<span>${night ? 'Nuit' : G.jourWeather(r).name}</span>${ico(['ui', seasonOf(r.cfg.season).icon])}<span>${seasonOf(r.cfg.season).name}</span>${benchHint(r)}</div>`,
+            `<div class="jr-purse"><span class="coins">${fmt(r.money)}${COIN()}</span>${ico(night ? ['ui', 'lune'] : G.jourWeather(r).icon)}<span>${night ? 'Nuit' : G.jourWeather(r).name}</span>${ico(['ui', seasonOf(r.cfg.season).icon])}<span>${seasonOf(r.cfg.season).name}</span>${boostHint(r)}${benchHint(r)}</div>`,
         ],
         ['break', G.jourBreak(r) ? '<p class="state-line">C’est la pause : les outils sont posés un moment.</p>' : ''],
         ...body.map(([k, h]) => [`${it.cur}-${k}`, h]),
@@ -866,6 +906,7 @@ function endView(p) {
                 : '',
         ],
         ['medals', medalLine({ cfg: c, robot: p.robot }, true)],
+        ['month', monthReport(p.report)],
         ...reportHtml(p, medal).filter(x => x[0] !== 'run' && x[0] !== 'tour'),
         [
             'made',
@@ -873,9 +914,12 @@ function endView(p) {
                 ? `${section('Sorti de la ferme')}<div class="jr-list">${best.map(([id, k]) => chip(`${ITEMS[id].name} ×${fmt(k)}`, ['item', id])).join('')}</div>`
                 : '',
         ],
+        ['post', postBtn(p)],
         [
             'code',
-            `<div class="card jr-enter"><div class="card-title">Défier un ami</div><div class="card-sub">Il collera ce code et jouera exactement la même ferme.</div>${codeText(p.code)}${btn('Copier le code et le score', { act: 'jourCopy', icon: ['ui', 'share'], wide: true })}</div>`,
+            c.endless
+                ? ''
+                : `<div class="card jr-enter"><div class="card-title">Défier un ami</div><div class="card-sub">Il collera ce code et jouera exactement la même ferme.</div>${codeText(p.code)}${btn('Copier le code et le score', { act: 'jourCopy', icon: ['ui', 'share'], wide: true })}</div>`,
         ],
     ];
 }
@@ -896,6 +940,8 @@ function footHtml() {
     if (!G.jourOpen()) return '';
     const p = at() !== 'home' && G.jourPlay();
     if (p && !p.R.done) return '';
+    if (p && p.R.cfg.endless)
+        return `<div class="row-btns jr-go">${btn('Rejouer', { act: 'jourEndlessAgain' })}${btn('Une autre ferme', { act: 'jourDone', kind: 'green' })}</div>`;
     if (p)
         return (
             reportFoot(p) ||
@@ -1026,6 +1072,13 @@ function beat(on) {
         const changed = G.jourSync(open);
         const note = p && G.jourNote(p.R);
         if (note) toast(note, ['ui', 'info']);
+        const said = p && G.jourSaid(p.R);
+        if (said) toast(said, ['villager', p.R.cfg.rival]);
+        const step = p && p.R.stageNews;
+        if (step) {
+            p.R.stageNews = null;
+            toast(`But ${step.n} réussi : ${fmt(step.bonus)} pièces${step.back ? ` et ${step.back} secondes` : ''}.`, ['ui', 'check']);
+        }
         if (p) starNews(p.R);
         if (p && p.R.done && !was) return finish();
         if (++beats % 5 === 0) G.jourWrite();
@@ -1046,7 +1099,7 @@ function starNews(r) {
     if (x) toast(`Défi réussi : ${low(G.jourStarText(x))}`, ['ui', 'star']);
 }
 function finish() {
-    for (let top = topSheet(); top && ['jourMach', 'jourSeeds', 'jourAsk'].includes(top.name); top = topSheet()) closeSheet(top.name);
+    for (let top = topSheet(); top && ['jourMach', 'jourSeeds', 'jourAsk', 'jourSellN'].includes(top.name); top = topSheet()) closeSheet(top.name);
     sfx(G.jourMedal(R(), G.jourPlay().robot) ? 'level' : 'click');
     save();
     renderSheets();
@@ -1076,7 +1129,7 @@ const begin = (o, go) => {
     else G.jourStart(o);
     ui.sel['it:jourPlay'] = 'field';
     ui.sel.jourShut = null;
-    for (const k of ['jourFarm', 'jourComp', 'jourCodeIn', 'jourStep', 'jourPlace', 'jourTour', 'jourRun']) if (sheetOpts(k)) closeSheet(k);
+    for (const k of ['jourFarm', 'jourComp', 'jourCodeIn', 'jourStep', 'jourPlace', 'jourTour', 'jourRun', 'jourEndless', 'jourMonth', 'jourPosts', 'jourWall']) if (sheetOpts(k)) closeSheet(k);
     show(G.jourCur());
     beat(true);
     setTimeout(askNow, 0);
@@ -1089,11 +1142,30 @@ const leave = tab => {
 };
 
 export function setupJour() {
-    setupJourPlus({ begin, farmCard, goalIcon, redraw, show, leave, startFoot });
+    setupJourCarnet({ begin, play, scoreText });
+    setupJourPlus({ finish, begin, farmCard, goalIcon, redraw, show, leave, startFoot });
     actions({
         jourDur: (el, d) => (pick().dur = d.v),
         jourLevel: (el, d) => (pick().level = +d.v),
         jourRoll: () => roll(),
+        jourSwap: (el, d) => {
+            const x = offer && G.jourSwap(offer, d.k);
+            if (!x) return toast('Rien d’autre ne se marie avec cette ferme.', ['ui', 'info']);
+            offer = x;
+            sfx('click');
+        },
+        jourDebt: () => toast('La moitié de chaque vente rembourse la dette.', ['ui', 'jDette']),
+        jourVeil: () => toast('Elle joue déjà, et se montrera à la mi-temps. À vous de deviner laquelle.', ['ui', 'jVoile']),
+        jourBoostSee: () => {
+            const el = document.querySelector('.sheet-jour .jr-boost[data-act="jourBoost"]');
+            if (el) el.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('calm') ? 'auto' : 'smooth' });
+        },
+        jourEndlessAgain: () => {
+            G.jourQuit();
+            begin(G.jourEndless());
+        },
+        jourSurplus: play(r => G.jourSellSurplus(r)),
+        jourRefill: play(r => G.jourRefillAll(r)),
         jourFav: (el, d) => {
             const on = G.jourIsFav(d.code);
             if (!G.jourFav(d.code, d.title, d.dur)) return toast(`Vous gardez déjà ${JOUR.favs} fermes : relâchez-en une dans le carnet.`, ['ui', 'info']);
@@ -1185,7 +1257,7 @@ export function setupJour() {
         jourCopy: async () => {
             const p = G.jourPlay(),
                 c = p.R.cfg;
-            const text = `Meuh, la ferme d’un jour : ${G.jourTitle(c)} (${dur(c).name}). Mon score : ${scoreText(c, G.jourResult(p.R))}. Code ${p.code}`;
+            const text = `Meuh, la ferme d’un jour : ${G.jourTitle(c)} (${dur(c).name}). Mon score : ${scoreText(c, G.jourResult(p.R))}, ${low(MEDAL_NAMES[G.jourMedal(p.R, p.robot)])}${p.R.stars.length ? ` et ${p.R.stars.length} étoile${s(p.R.stars.length)}` : ''}. Code ${p.code}`;
             try {
                 await navigator.clipboard.writeText(text);
                 toast('Code et score copiés.', ['ui', 'check']);

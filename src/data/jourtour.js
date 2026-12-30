@@ -162,5 +162,38 @@ export const JOUR_TOUR = [
             ['rainbow', 'm20', 3, 'La dernière, on l’entend depuis la mer. Fais-la durer.', {}],
         ],
     },
+    // 1.294 : deux lieux de plus, après le clocher
+    {
+        id: 'clover',
+        name: 'Le Trèfle d’or',
+        icon: ['ui', 'jTrefle'],
+        host: 'celestine',
+        intro: 'Le clocher, c’était du travail. Ici, c’est de la chance. Enfin, un peu des deux.',
+        outro: 'La maison s’incline. Il reste un phare, et il ne s’allume pas pour tout le monde.',
+        steps: [
+            ['stages', 'm5', 1, 'Une carte à la fois. Vous retournez la suivante quand la première est jouée.', { start: 'dice' }],
+            ['raise', 'm10', 1, 'Misez petit. On monte toujours trop vite.', {}],
+            ['five', 'm10', 2, 'Cinq belles ventes, comme cinq belles cartes. Pas deux de la même couleur.', {}],
+            ['purse', 'm10', 1, 'Le premier qui a la somme se lève de table.', {}],
+            ['trades', 'm20', 2, 'Trois tables en même temps. La plus faible décide.', {}],
+            ['stages', 'm20', 3, 'La même partie qu’au début, sans la chance du débutant.', { start: 'tale' }],
+        ],
+    },
+    {
+        id: 'light',
+        name: 'Le phare',
+        icon: ['ui', 'bl_phare'],
+        host: 'maeva',
+        intro: 'Je viens de l’île pour ce phare. Cent marches, et la vue est au bout.',
+        outro: 'Regarde. Toute la vallée, d’un seul coup d’œil. Elle est un peu à toi, maintenant.',
+        steps: [
+            ['bells', 'm10', 2, 'La corne de brume sonne huit fois. Sois prêt à chaque coup.', {}],
+            ['sweeps', 'm10', 2, 'La mer prend tout d’un geste. Fais pareil avec ton champ.', {}],
+            ['feast', 'm20', 2, 'Un équipage entier à nourrir, et personne n’aime la même chose.', {}],
+            ['harvest', 'm20', 3, 'Des jardins sur l’eau. Si un radeau s’en va, il revient.', { terrain: 'float' }],
+            ['bells', 'm20', 3, 'La même corne, un jour de tempête.', {}],
+            ['stages', 'm20', 3, 'Les cent dernières marches. Une par une.', {}],
+        ],
+    },
 ];
 export const JOUR_TOUR_GIFT = { rare: 6, deco: true }; // un lieu fini : des matériaux rares et une décoration

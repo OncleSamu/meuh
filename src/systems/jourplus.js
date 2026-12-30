@@ -2,10 +2,16 @@
 import { JOUR_DAILY2, JOUR_DURATIONS, JOUR_TERRAINS, JOUR_WEATHERS } from '../data/jour.js';
 import { JOUR_BENCH, JOUR_FAMS, JOUR_MEETS, JOUR_PERKS, JOUR_RIVALS, JOUR_STARS } from '../data/jour3.js';
 import {
-    add,
     bigPile,
+    did,
     boostNow,
     jourAskMore,
+    jourCashIn,
+    jourFreeSow,
+    jourGiftStock,
+    jourGuest,
+    jourSold,
+    jourTale,
     jourGiveSeeds,
     jourGoalOf,
     jourHas,
@@ -24,6 +30,7 @@ import {
     say,
 } from './jour.js';
 import { jourAddFx, jourFx } from './jourfx.js';
+import { jourStageMark, jourBetEnd, jourElanOn, jourHour, jourHourStart } from './jour4.js';
 
 const PERK = Object.fromEntries(JOUR_PERKS.map(x => [x.id, x]));
 const MEET = Object.fromEntries(JOUR_MEETS.map(x => [x.id, x]));
@@ -109,6 +116,24 @@ export function jourSuits(cfg, need) {
             return field && money && sell && !has('noBuy') && !['fortune', 'thrift', 'flock', 'deal'].includes(goal);
         case 'goal':
             return !['reserve', 'piles'].includes(goal) && !has('small');
+        // 1.294
+        case 'elan':
+            return !!cfg.v4;
+        case 'spring':
+            return field && !has('noBuy') && !beast && !['flock', 'variety', 'ripe'].includes(goal) && !['rich', 'ingot', 'poor', 'one'].includes(cfg.start);
+        case 'resow':
+            return field && !has('rest') && !has('soil') && !['frugal', 'variety', 'ripe', 'bells'].includes(goal);
+        case 'midas':
+            return (
+                sell &&
+                money &&
+                !has('noBuy') &&
+                !['stages', 'sellers', 'deal', 'zero', 'five', 'raise', 'reserve', 'secret', 'purse'].includes(goal)
+            );
+        case 'pardon':
+            return cfg.rules.some(id => !['noPerk', 'blind', 'once', 'short', 'veil'].includes(id));
+        case 'king':
+            return sell && money && !has('noBuy') && !['reserve', 'flock'].includes(goal);
     }
     return true;
 }
@@ -121,7 +146,7 @@ const take = (rnd, list, weight) => {
     let x = rnd() * list.reduce((a, b) => a + weight(b), 0);
     return list.find(b => (x -= weight(b)) < 0) || list[list.length - 1];
 };
-const W = { 1: 6, 2: 3, 3: 1 };
+const W = { 1: 6, 2: 3, 3: 1, 4: 1 };
 export function jourDrawPerks(rnd, pool, n = 3) {
     const out = [];
     for (let left = [...pool]; out.length < n && left.length; ) {
@@ -132,12 +157,13 @@ export function jourDrawPerks(rnd, pool, n = 3) {
     }
     return out.map(x => x.id);
 }
-const PERK_AT = { m5: [0, 0.33, 0.66] },
-    MEET_AT = { m5: [0.17, 0.5], h4: [0.12, 0.35, 0.6, 0.85], h8: [0.12, 0.35, 0.6, 0.85], h24: [0.12, 0.35, 0.6, 0.85] };
+const PERK_AT = { m5: [0, 0.33, 0.66], m3: [0, 0.35, 0.7] },
+    MEET_AT = { m3: [0.2, 0.55], m5: [0.17, 0.5], h4: [0.12, 0.35, 0.6, 0.85], h8: [0.12, 0.35, 0.6, 0.85], h24: [0.12, 0.35, 0.6, 0.85] };
 const DAYS = n => Array.from({ length: n }, (_, k) => (k + 0.55) / n);
 // ce que la version 3 des codes ajoute à une ferme. sec : sa durée
 export function jourPlan(rnd, cfg, sec) {
-    const pool = JOUR_PERKS.filter(p => !p.need || jourSuits(cfg, p.need));
+    const fit = x => (!x.v4 || cfg.v4) && (!x.need || jourSuits(cfg, x.need));
+    const pool = JOUR_PERKS.filter(p => !p.legend && fit(p));
     let left = [...pool];
     const three = () => {
         if (left.length < 6) left = [...left, ...pool.filter(p => !unique(p) && !left.includes(p))];
@@ -151,7 +177,7 @@ export function jourPlan(rnd, cfg, sec) {
         if (cfg.start === 'gift') asks.push({ at: 0, k: 'perk', ids: three(), alt: three() });
         for (const s of PERK_AT[cfg.dur] || [0, 0.25, 0.5, 0.75]) asks.push({ at: Math.round(sec * s), k: 'perk', ids: three(), alt: three() });
     }
-    const who = JOUR_MEETS.filter(m => !m.need || jourSuits(cfg, m.need));
+    const who = JOUR_MEETS.filter(fit);
     const at = cfg.dur === 'd3' ? DAYS(6) : cfg.dur === 'd7' ? DAYS(10) : MEET_AT[cfg.dur] || [0.13, 0.38, 0.63];
     for (const s of at) {
         if (!who.length) break;
@@ -161,11 +187,39 @@ export function jourPlan(rnd, cfg, sec) {
     cfg.asks = asks.sort((a, b) => a.at - b.at);
     cfg.more = none ? [] : Array.from({ length: 5 }, () => ({ ids: three(), alt: three() }));
     cfg.rival = JOUR_RIVALS[Math.floor(rnd() * JOUR_RIVALS.length)];
+    if (cfg.v4) plan4(rnd, cfg, sec, { pool, who, none, fit });
     if (cfg.start === 'bench') {
-        const ok = JOUR_BENCH.filter(b => jourSuits(cfg, b.need) && b.max > 1);
+        const ok = JOUR_BENCH.filter(b => fit(b) && b.max > 1);
         cfg.tools = [0, 1, 2].map(() => ok[Math.floor(rnd() * ok.length)].id);
     }
 }
+
+// ce que la version 4 ajoute : les légendaires, le pari, les invités de secours, les avantages tirés au sort
+function plan4(rnd, cfg, sec, { pool, who, none, fit }) {
+    const some = (list, n) => {
+        const from = [...list],
+            out = [];
+        while (from.length && out.length < n) out.push(from.splice(Math.floor(rnd() * from.length), 1)[0].id);
+        return out;
+    };
+    const tales = JOUR_PERKS.filter(p => p.legend && fit(p));
+    // trois tirages de trois, sans jamais montrer deux fois le même
+    const all = some(tales, 9);
+    cfg.tales = none ? [] : [0, 1, 2].map(k => all.slice(k * 3, k * 3 + 3)).filter(l => l.length > 1);
+    const tale = () => ({ k: 'perk', ids: cfg.tales.shift(), alt: null, legend: 1 });
+    // une ferme sur trois : le troisième rendez-vous est légendaire
+    const third = cfg.asks.filter(a => a.k === 'perk')[2];
+    if (third && rnd() < 0.3 && cfg.tales.length > 1) Object.assign(third, tale());
+    if (cfg.start === 'tale' && cfg.tales.length) cfg.asks.unshift({ at: 0, ...tale() });
+    cfg.guests = some(who, 3);
+    const plain = pool.filter(p => !p.now && !p.risk);
+    cfg.lucks = none ? [] : some(plain, 6);
+    if (cfg.start === 'dice') cfg.given = cfg.lucks.splice(0, 2);
+    if (jourBetOn(cfg)) cfg.asks.push({ at: Math.round(sec / 2), k: 'bet' });
+    cfg.asks.sort((a, b) => a.at - b.at);
+}
+// on ne parie pas sur un but qui s'arrête au compte, ni sur un but caché
+export const jourBetOn = cfg => !!cfg.v4 && !jourTimed(cfg) && !['exact', 'secret'].includes(cfg.goal);
 
 // ---------------- commencer ----------------
 // perks : les avantages gardés des fermes d'avant (sept fermes d'affilée)
@@ -181,7 +235,13 @@ export function jourBegin(cfg, perks = []) {
         R.perks.push(id);
         family(R, PERK[id].fam);
     }
-    R.kept = perks.length;
+    for (const id of cfg.given || []) {
+        jourAddFx(R, PERK[id].fx);
+        R.perks.push(id);
+        family(R, PERK[id].fam);
+    }
+    R.kept = perks.length + (cfg.given || []).length;
+    if (cfg.stages) jourStageMark(R);
     return R;
 }
 
@@ -197,7 +257,7 @@ function apply(R, x) {
     if (x.stock) {
         const [kind, n] = x.stock;
         if (kind === 'seeds') jourGiveSeeds(R, n);
-        if (kind === 'mess') for (const id of R.cfg.mess.slice(0, n)) add(R.stock, id, 1);
+        if (kind === 'mess') for (const id of R.cfg.mess.slice(0, n)) jourGiftStock(R, id, 1);
     }
     if (x.plots) for (let k = 0; k < x.plots; k++) R.plots.push(plot({}));
     if (x.lose)
@@ -206,26 +266,58 @@ function apply(R, x) {
             .slice(0, x.lose)
             .forEach(p => Object.assign(p, plot({ last: p.id })));
     if (x.clerk) R.clerk = HELP;
-    if (x.broken && R.machs.length) R.machs[0].broken = true;
+    if (x.broken && R.machs.length) R.machs[0].broken = !(jourFx(R, 'sure') > 0);
     if (x.broke) R.money = 0;
-    if (x.again) R.boost = false;
-    if (x.swapBoost) R.boost = true;
+    // pas encore servi : le coup de pouce servira deux fois
+    if (x.again) R.boost ? (R.boost = false) : R.boostN++;
+    if (x.swapBoost) R.boostN > 0 ? R.boostN-- : (R.boost = true);
     if (x.bench) R.free += x.bench;
     // un vingtième de moins, mais jamais avant l'instant présent
     if (x.dur) R.dur = Math.max(R.t + 5, Math.round(R.dur * (1 + x.dur)));
     // un effet qui ne trouve rien à faire se change en pièces
     if (x.boost && !boostNow(R, x.boost)) coins(R, 60);
     if (x.perk && !jourAskMore(R)) coins(R, 80);
+    // 1.294
+    if (x.rule) R.plus.push(x.rule);
+    if (x.pardon) [R.pardon, R.debt] = [true, 0];
+    if (x.cash) R.money = Math.floor(R.money * (1 + x.cash));
+    if (x.hour) jourHourStart(R);
+    if (x.elan && jourElanOn(R) && !jourHour(R)) {
+        R.elan += x.elan;
+        if (R.elan >= 100) jourHourStart(R);
+    }
+    if (x.sown) {
+        const from = R.plots.length;
+        for (let k = 0; k < x.sown; k++) R.plots.push(plot({}));
+        jourFreeSow(R, x.sown, true, from);
+    }
+    if (x.meet && !jourGuest(R)) coins(R, 60);
+    if (x.legend && !jourTale(R)) coins(R, 150);
+    if (x.lucky) {
+        const id = (R.cfg.lucks || []).find((y, k) => k >= R.luckN && !R.perks.includes(y));
+        if (!id) return coins(R, 80);
+        R.luckN = R.cfg.lucks.indexOf(id) + 1;
+        R.perks.push(id);
+        jourAddFx(R, PERK[id].fx);
+        R.note = `Le sort vous donne : ${PERK[id].name}.`;
+        family(R, PERK[id].fam);
+    }
 }
 function family(R, fam) {
-    const F = JOUR_FAMS[fam];
-    if (R.fams.includes(fam) || R.perks.filter(id => PERK[id].fam === fam).length < 3) return;
+    const F = JOUR_FAMS[fam],
+        two = jourFx(R, 'fam2') > 0;
+    if (R.fams.includes(fam) || R.perks.filter(id => PERK[id].fam === fam).length < (two ? 2 : 3)) return;
     R.fams.push(fam);
     jourAddFx(R, F.fx);
-    R.note = `Trois avantages de la famille ${F.name}. ${F.desc}`;
+    R.note = `${two ? 'Deux' : 'Trois'} avantages de la famille ${F.name}. ${F.desc}`;
 }
 
 // ---------------- répondre ----------------
+// une réponse peut faire tomber le compte juste, ou finir un but à étapes
+const settle = R => {
+    if (R.robot) return true;
+    return did(R);
+};
 export const jourAsk = R => (R.asks && R.asks[0]) || null;
 export function jourTakePerk(R, id) {
     const a = jourAsk(R);
@@ -237,7 +329,9 @@ export function jourTakePerk(R, id) {
     if (P.now) apply(R, P.now);
     R.msg = null;
     family(R, P.fam);
-    return true;
+    // deux suffisent désormais : les paires déjà prises comptent aussi
+    if (P.fx && P.fx.fam2) for (const fam of Object.keys(JOUR_FAMS)) family(R, fam);
+    return settle(R);
 }
 // trois autres avantages, une fois par ferme
 export const jourCanFlip = R => !R.flip && !!(jourAsk(R) || {}).alt && jourAsk(R).alt.length > 0;
@@ -252,7 +346,7 @@ export const jourAnswerCost = (R, x) => (x.cost || 0) * jourK(R);
 export function jourAnswerWhy(R, x) {
     if (x.cost && R.money < jourAnswerCost(R, x)) return 'Pas assez de pièces.';
     if ((x.give || x.truck || x.truckHalf) && !bigPile(R)) return 'La grange est vide.';
-    if (x.swapBoost && R.boost) return 'Votre coup de pouce est déjà parti.';
+    if (x.swapBoost && R.boost && !R.boostN) return 'Votre coup de pouce est déjà parti.';
     return null;
 }
 // rien n'est possible (la grange est vide, la caisse aussi) : la personne repassera une autre fois
@@ -275,8 +369,9 @@ export function jourAnswer(R, side) {
             n = x.truck ? R.stock[id] : Math.ceil(R.stock[id] / 2),
             cash = Math.floor(jourSellPrice(R, id, n) * n * (x.truck || x.truckHalf));
         R.stock[id] -= n;
-        R.money += cash;
-        R.sold += cash;
+        R.sale = false;
+        jourCashIn(R, cash);
+        jourSold(R, id, n, cash);
     }
     apply(R, x);
     if (x.odds) {
@@ -288,7 +383,7 @@ export function jourAnswer(R, side) {
     }
     R.msg = null;
     R.cnt.meets++;
-    return true;
+    return settle(R);
 }
 
 // ---------------- l'établi ----------------
@@ -307,7 +402,7 @@ export const jourBenchOpen = R => !!R.cfg.v3 && !jourHas(R, 'noBench') && (!jour
 // ce qui sert dans la ferme telle qu'elle est : une machine ou une bête achetée en route compte aussi
 export function jourBenchList(R) {
     const live = { mach: R.machs.length > 0, beast: R.beasts.length > 0, water: !jourMoist(R) || jourBenchLvl(R, 'drip') > 0, barn: true };
-    return JOUR_BENCH.filter(b => (b.need in live ? live[b.need] && (b.need !== 'water' || jourSuits(R.cfg, 'water')) : jourSuits(R.cfg, b.need)));
+    return JOUR_BENCH.filter(b => (!b.v4 || R.cfg.v4) && (b.need in live ? live[b.need] && (b.need !== 'water' || jourSuits(R.cfg, 'water')) : jourSuits(R.cfg, b.need)));
 }
 function benchUp(R, b) {
     R.bench[b.id] = jourBenchLvl(R, b.id) + 1;
@@ -354,6 +449,7 @@ const value = {
     rich: R => Math.floor(R.peak),
     bench: R => R.cnt.bench,
     big: R => R.cnt.big,
+    hours: R => R.cnt.hours || 0,
 };
 // trois défis tirés du code, réglés sur la partie du robot
 export function jourSetStars(cfg, R, rnd) {
@@ -378,8 +474,9 @@ export function jourSetStars(cfg, R, rnd) {
         fam: (cfg.asks || []).filter(a => a.k === 'perk').length >= 4,
         pure: true,
         tidy: !timed && !has('noSell') && !['reserve', 'piles', 'zero'].includes(cfg.goal),
+        ...(cfg.v4 && stars4(cfg, R, timed, has)),
     };
-    const pool = JOUR_STARS.filter(s => n[s.id]);
+    const pool = JOUR_STARS.filter(s => (!s.v4 || cfg.v4) && n[s.id]);
     const out = [];
     while (out.length < 3 && pool.length) {
         const [s] = pool.splice(Math.floor(rnd() * pool.length), 1);
@@ -387,6 +484,18 @@ export function jourSetStars(cfg, R, rnd) {
     }
     return out;
 }
+const stars4 = (cfg, R, timed, has) => ({
+    hours: !timed && Math.max(1, R.cnt.hours || 0),
+    legendary: cfg.start === 'tale' || cfg.boost === 'legend' || cfg.asks.some(a => a.legend),
+    bet: cfg.asks.some(a => a.k === 'bet'),
+    swift: !timed && !['exact', 'late', 'steady', 'thrift', 'zero', 'secret', 'reserve', 'piles', 'fortune', 'five'].includes(cfg.goal) && !has('late') && !has('lastQ'),
+    mixed: cfg.asks.filter(a => a.k === 'perk').length >= 4,
+    sown:
+        R.plots.length >= 6 &&
+        cfg.goal !== 'frugal' &&
+        cfg.goal !== 'taps' &&
+        !['rest', 'max3', 'noBuy', 'noSame', 'soil', 'weeds', 'noAll', 'byRow', 'hundred'].some(has),
+});
 export function jourStarDone(R, star, robot) {
     if (value[star.id]) return value[star.id](R) >= star.n;
     const half = R.t <= R.dur / 2;
@@ -398,9 +507,21 @@ export function jourStarDone(R, star, robot) {
         case 'fam':
             return R.fams.length > 0;
         case 'pure':
-            return R.done && !R.boost;
+            return R.done && !R.boosted;
         case 'tidy':
             return R.done && jourStock(R) < 10;
+        case 'legendary':
+            return R.perks.some(id => PERK[id].legend);
+        case 'bet':
+            return R.done && !!(jourBetEnd(R, jourMedal(R, robot)) || {}).ok;
+        case 'swift':
+            return !R.done && R.t <= R.dur * 0.75 && jourMedal(R, robot) >= 2;
+        case 'mixed':
+            return new Set(R.perks.slice(R.kept || 0).map(id => PERK[id].fam)).size >= 4;
+        case 'sown': {
+            const open = R.plots.filter((p, i) => jourPlotOpen(R, i));
+            return open.length > 0 && open.every(p => p.id);
+        }
     }
     return false;
 }
@@ -408,14 +529,16 @@ export const jourStarText = s => JOUR_STARS.find(x => x.id === s.id).text(s.n >=
 export const jourStarNow = (R, s) => (value[s.id] ? Math.min(s.n, value[s.id](R)) : null);
 
 // ---------------- le robot répond ----------------
-const MONEY = ['fortune', 'zero', 'deal', 'flock', 'thrift', 'exact', 'sellers'];
+const MONEY = ['fortune', 'zero', 'deal', 'flock', 'thrift', 'exact', 'sellers', 'five', 'purse', 'raise'];
 export function jourRobotAsk(R) {
     const a = jourAsk(R),
         goal = jourGoalOf(R.cfg),
         n = R.cfg.need;
+    if (a.k === 'bet') return !!R.asks.shift();
     if (a.k === 'perk') {
         const liked = p =>
             (p.risk ? -4 : 0) +
+            (p.now && p.now.rule ? -2 : 0) +
             p.rar * 0.5 +
             (MONEY.includes(goal)
                 ? { sou: 2, main: 1 }[p.fam] || 0
@@ -433,7 +556,7 @@ export function jourRobotBench(R) {
     const goal = jourGoalOf(R.cfg);
     if (!jourBenchOpen(R) || goal === 'exact' || goal === 'flock' || jourHas(R, 'tenBuys') || jourHas(R, 'hundred')) return;
     if (R.t > R.dur * (MONEY.includes(goal) ? 0.45 : 0.7)) return;
-    const skip = [...(MONEY.includes(goal) ? [] : ['sign']), 'queue', ...(jourStock(R) > 250 ? [] : ['loft'])];
+    const skip = [...(MONEY.includes(goal) ? [] : ['sign']), 'queue', 'gate', ...(jourStock(R) > 250 ? [] : ['loft'])];
     for (let k = 0; k < 2; k++) {
         const b = jourBenchList(R)
             .filter(x => !skip.includes(x.id) && jourBenchLvl(R, x.id) < x.max)

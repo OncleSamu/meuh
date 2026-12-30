@@ -167,7 +167,10 @@ test('une courte, une longue et une grande tournent ensemble', () => {
 
 test('sept jours d’absence se rattrapent vite', () => {
     fresh();
-    G.jourStart(G.jourRandom('d7', 3, seeded(3)));
+    // un départ au choix attend une réponse : on en prend un autre
+    let x;
+    for (let k = 3; !x || x.cfg.start === 'choice'; k++) x = G.jourRandom('d7', 3, seeded(k));
+    G.jourStart(x);
     T += 8 * 864e5;
     const t0 = performance.now();
     G.jourSync(false);
@@ -205,12 +208,14 @@ test('soixante jours de fermes du jour, toutes jouables', () => {
 
 test('le cadeau vient une seule fois, avec la première médaille', () => {
     fresh();
-    G.ensureJour().rank = 99; // les rangs ont leurs propres cadeaux
+    G.ensureJour().rank = 99; // les rangs et le mois ont leurs propres cadeaux
+    G.jourMonth();
+    G.ensureJour().month.step = 99;
     const rare = () => RARE.reduce((a, id) => a + (state.inventory[id] || 0), 0),
         decos = () => Object.values(state.decorInv).reduce((a, b) => a + b, 0);
     const end = (kind, medal) => {
         const x = G.jourToday(kind),
-            p = G.jourStart({ ...x, day: x.day, cfg: { ...x.cfg, goal: 'most', prod: 'wheat', list: ['wheat'], rules: [], asks: [] }, robot: 100 });
+            p = G.jourStart({ ...x, day: x.day, cfg: { ...x.cfg, start: 'poor', goal: 'most', prod: 'wheat', list: ['wheat'], rules: [], asks: [] }, robot: 100 });
         p.R.made = { wheat: [0, 40, 70, 100][medal] };
         p.R.t = p.R.dur - 1;
         T += 1000;
@@ -236,7 +241,7 @@ test('le cadeau vient une seule fois, avec la première médaille', () => {
         assert.equal(rare(), n + G.jourGiftSize(t, 3));
         assert.equal(G.jourDayMedal(G.jourTodayKey(t.id)), 3);
     }
-    assert.equal(state.jour.gifts, 4);
+    assert.equal(state.jour.gifts, J.JOUR.today.length);
     // une ferme tirée au hasard ne donne rien, un code du jour rejoué si
     const n = rare(),
         x = G.jourRandom('m5', 1, seeded(2));

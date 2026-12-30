@@ -71,7 +71,7 @@ test('chaque but, départ, contrainte, coup de pouce et événement peut sortir'
     for (let k = 0; k < 60000 && (k % 500 || missing().length); k++) {
         const f = { v: J.JOUR.version, dur: int(J.JOUR_DURATIONS.length), goal: int(J.JOUR_GOALS.length), prod: int(J.JOUR_PRODUCTS.length) };
         Object.assign(f, { terrain: int(J.JOUR_TERRAINS.length), start: int(J.JOUR_STARTS.length), season: int(4), weather: int(6) });
-        Object.assign(f, { r1: 1 + int(J.JOUR_RULES.length), r2: 0, r3: 0, boost: int(J.JOUR_BOOSTS.length), seed: int(65536) });
+        Object.assign(f, { r1: 1 + int(J.JOUR_RULES.length), r2: k % 3 ? 0 : 1 + int(J.JOUR_RULES.length), r3: 0, boost: int(J.JOUR_BOOSTS.length), seed: int(65536) });
         const c = G.jourCfg(f, '');
         if (G.jourWhyNot(c)) continue;
         for (const x of ['goal', 'terrain', 'start', 'boost', 'event']) seen[x].add(c[x]);
@@ -80,7 +80,7 @@ test('chaque but, départ, contrainte, coup de pouce et événement peut sortir'
     }
     assert.deepEqual(missing(), []);
     assert.deepEqual(
-        [32, 30, 61, 32, 45],
+        [40, 36, 71, 37, 57],
         [J.JOUR_GOALS, J.JOUR_STARTS, J.JOUR_RULES, J.JOUR_BOOSTS, J.JOUR_EVENTS].map(l => l.length),
     );
 });

@@ -3,7 +3,8 @@
 //   lvl : niveau d'ouverture (la page se lit toujours, mais le bouton « Y aller » attend) ; go : où mène « Y aller » (voir GUIDE_GO)
 //   secs : sections (h : titre ; t : un paragraphe ; b : une liste) ; tips : « À retenir » ; see : pages liées
 import { JOUR, JOUR_GOALS, JOUR_RULES } from './jour.js';
-import { JOUR_FEATS, JOUR_MEETS, JOUR_PERKS, JOUR_RANKS, JOUR_RUN } from './jour3.js';
+import { ENDLESS, MONTH_STEPS, POSTS } from './jour4.js';
+import { JOUR_FAMS, JOUR_FEATS, JOUR_MEETS, JOUR_PERKS, JOUR_RANKS, JOUR_RUN } from './jour3.js';
 import { JOUR_TOUR_GIFT } from './jourtour.js';
 import { PEN_BEASTS } from './enclos.js';
 import { PUZZLES } from './puzzles.js';
@@ -2992,7 +2993,7 @@ export const GUIDE_PAGES = [
         go: 'sheet:jour',
         intro: 'Une petite partie à part, avec un but, un temps et des règles tirées au sort. Votre vraie ferme n’y risque rien.',
         facts: [
-            { icon: ['ui', 'clock'], v: '5 min à 7 jours', l: 'dix durées' },
+            { icon: ['ui', 'clock'], v: '3 min à 7 jours', l: 'onze durées' },
             { icon: ['ui', 'jBingo'], v: `${JOUR_GOALS.length} buts`, l: 'du panier à l’arc-en-ciel' },
             { icon: ['ui', 'jSansMachine'], v: `${JOUR_RULES.length} contraintes`, l: 'de 1 à 3 à la fois' },
             { icon: ['ui', 'medalP'], v: '4 médailles', l: 'bronze, argent, or, platine' },
@@ -3001,10 +3002,10 @@ export const GUIDE_PAGES = [
             {
                 h: 'Une partie',
                 b: [
-                    'Accès : Menu › Collections › Ferme d’un jour. Choisissez une durée et une difficulté, puis « Une autre » jusqu’à trouver une ferme qui vous plaît.',
+                    'Accès : Menu › Collections › Ferme d’un jour. Choisissez une durée et une difficulté, puis « Une autre » jusqu’à trouver une ferme qui vous plaît. Le petit bouton à côté d’un réglage ne change que celui-là.',
                     'Les plus courtes vont plus vite que la vraie ferme, jusqu’à 8 fois en 5 minutes. À partir de 8 heures, le rythme est le même.',
                     'Une graine manque ? Le sachet s’achète tout seul quand vous semez. Une récolte ou un ramassage donne 2 produits, un arbre 3.',
-                    'Les parties de 5, 10 et 20 minutes s’arrêtent quand vous fermez leur écran. Toutes les autres continuent, même jeu fermé.',
+                    'Les parties de 3 à 20 minutes s’arrêtent quand vous fermez leur écran. Toutes les autres continuent, même jeu fermé.',
                     'Une courte (jusqu’à 2 heures), une longue (4 à 24 heures) et une grande (3 ou 7 jours) peuvent tourner en même temps.',
                     'Sur 3 et 7 jours, une contrainte de plus change chaque jour. La liste est donnée avant de commencer.',
                 ],
@@ -3012,7 +3013,8 @@ export const GUIDE_PAGES = [
             {
                 h: 'Ce qui se choisit en route',
                 b: [
-                    `Au début, puis à chaque quart, trois avantages sont proposés et vous en prenez un. Il y en a ${JOUR_PERKS.length}, dans cinq familles : trois de la même famille en donnent un de plus.`,
+                    `Au début, puis à chaque quart, trois avantages sont proposés et vous en prenez un. Il y en a ${JOUR_PERKS.length}, dans ${Object.keys(JOUR_FAMS).length} familles : trois de la même famille en donnent un de plus.`,
+                    'Les avantages légendaires sont rares et changent toute la partie. Certains départs, coups de pouce et rencontres en proposent trois.',
                     'Un cadre en pointillé est un marché : il donne beaucoup, et coûte quelque chose. « En voir trois autres » ne sert qu’une fois par ferme.',
                     `${JOUR_MEETS.length} rencontres : un villageois passe avec une proposition, et vous choisissez entre deux réponses.`,
                     'L’établi, dans l’onglet Atelier, change vos pièces en améliorations jusqu’à la fin de la partie. Des pièces qui dorment ne font pas de médaille.',
@@ -3020,9 +3022,18 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'L’élan et l’heure dorée',
+                b: [
+                    'Récolter, ramasser, cuisiner et servir font monter l’élan. Il monte plus vite quand vous variez.',
+                    'Une fois plein, il ouvre l’heure dorée : tout ce que vous ramassez compte double. Gardez vos récoltes mûres pour elle.',
+                    'Le dernier dixième de la partie est la dernière ligne droite : tout pousse un quart plus vite.',
+                    'À la mi-temps, vous pouvez parier sur votre médaille. Un pari tenu donne jusqu’à 5 points, un pari perdu coûte ceux des étoiles de la ferme.',
+                ],
+            },
+            {
                 h: 'Le rival, les étoiles et les rangs',
                 b: [
-                    'Un villageois joue la même ferme que vous. Son score avance sur la jauge : le dépasser à la fin, c’est l’or.',
+                    'Un villageois joue la même ferme que vous. Son score avance sur la jauge : le dépasser à la fin, c’est l’or. Son caractère est écrit après son nom : l’un part tôt, l’autre finit fort, un farceur vous joue un tour.',
                     'Chaque ferme a jusqu’à trois défis. Un défi réussi donne une étoile.',
                     `Médailles et étoiles donnent des points. Il y a ${JOUR_RANKS.length} rangs et ${JOUR_FEATS.length} exploits, à lire dans le carnet, et chaque nouveau rang offre des matériaux rares.`,
                     'Le bilan montre votre partie à côté de celle du rival, et ce qui vous a coûté le plus de temps.',
@@ -3031,7 +3042,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le Tour de la vallée',
                 b: [
-                    'Onglet Aventures : dix lieux et soixante fermes choisies, chacune avec le conseil de celui qui vous reçoit.',
+                    'Onglet Aventures : douze lieux et soixante-douze fermes choisies, chacune avec le conseil de celui qui vous reçoit.',
                     'Une médaille ouvre l’étape suivante, quatre dans un lieu ouvrent le suivant.',
                     `Les six d’un lieu donnent ${JOUR_TOUR_GIFT.rare} matériaux rares et une décoration.`,
                 ],
@@ -3039,20 +3050,36 @@ export const GUIDE_PAGES = [
             {
                 h: 'Sept fermes d’affilée',
                 b: [
-                    'Sept fermes de 5 ou 10 minutes, de plus en plus dures, avec trois cœurs. Avant chacune, choisissez entre deux chemins.',
+                    'Sept fermes de 3, 5 ou 10 minutes, de plus en plus dures, avec trois cœurs. Avant chacune, choisissez entre deux chemins.',
                     'Le bronze suffit aux trois premières, puis il faut l’argent, et l’or à la dernière. En manquer une, ou l’abandonner, coûte un cœur.',
                     'Après chaque ferme réussie, vous gardez un avantage pour toutes les suivantes, ou vous reprenez un cœur perdu.',
                     `La première série complète de la semaine donne ${JOUR_RUN.gift} matériaux rares et une décoration.`,
                 ],
             },
             {
+                h: 'La ferme sans fin',
+                b: [
+                    'Trois minutes au départ. Chaque petit but réussi rend du temps, de moins en moins, et le suivant est plus grand.',
+                    'Tous les cinq buts, un avantage à prendre. « Passer » change un but qui ne vous convient pas.',
+                    `Les médailles tombent à ${ENDLESS.steps.join(', ').replace(/, (?=\d+$)/, ' et ')} buts. La première de la semaine donne ${ENDLESS.gift} matériaux rares.`,
+                ],
+            },
+            {
+                h: 'Le mois, le mur et les cartes postales',
+                b: [
+                    `Chaque mois met trois buts à l’honneur : leurs points comptent double. ${MONTH_STEPS.length} paliers donnent des matériaux rares, et tout repart au mois suivant.`,
+                    'Le mur des trophées garde votre plus belle médaille dans chaque but.',
+                    `À la fin d’une ferme, gardez-en une carte postale, jusqu’à ${POSTS}. « Rejouer » relance exactement la même.`,
+                ],
+            },
+            {
                 h: 'Les fermes du jour',
                 b: [
-                    'Onglet Aujourd’hui : une courte, une moyenne et une longue chaque jour, une grande chaque semaine. Elles sont les mêmes pour tout le monde.',
+                    'Onglet Aujourd’hui : une courte, une moyenne et une longue chaque jour, une grande chaque semaine, et le samedi et le dimanche la ferme du champion, avec trois contraintes. Elles sont les mêmes pour tout le monde.',
                     `La première médaille de chacune offre des matériaux rares à votre vraie ferme : ${JOUR.today
                         .map(t => t.gift)
                         .join(', ')
-                        .replace(/, (?=\d+$)/, ' ou ')}, plus une décoration pour la grande. L’argent, l’or et le platine ajoutent chacun la moitié du cadeau.`,
+                        .replace(/, (?=\d+$)/, ' ou ')}, plus une décoration pour la grande et pour le champion. L’argent, l’or et le platine ajoutent chacun la moitié du cadeau.`,
                     'On peut recommencer autant qu’on veut. Une ferme commencée se finit même si le jour a changé.',
                 ],
             },
@@ -3064,6 +3091,10 @@ export const GUIDE_PAGES = [
                     'Clients contents : chacun arrive avec cinq cœurs et en perd en attendant. Servez vite.',
                     'L’objectif secret : trois buts sont possibles, le bon se montre à mi-temps.',
                     'La grange garnie et cinq tas égaux : ce qui reste en grange à la fin fait le score, il ne faut donc pas tout vendre.',
+                    'De but en but : de petits buts s’enchaînent, et chacun laisse des pièces et de l’élan.',
+                    'À la cloche : elle sonne huit fois. Ne récoltez pas juste avant, seul ce qui est mûr à ce moment-là compte.',
+                    'La surenchère : chaque vente doit rapporter moitié plus que la dernière comptée. Commencez petit.',
+                    'La course aux pièces : elle s’arrête dès que la somme est en caisse, et le plus rapide gagne.',
                     'Quart après quart : le premier quart ne compte pas, puis c’est le plus faible des trois autres qui fait le score.',
                     'Le grand choix : prenez trois lots parmi six. Le temps ne part qu’au troisième.',
                 ],

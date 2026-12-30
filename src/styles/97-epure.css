@@ -1665,6 +1665,9 @@ html.calm .gt-late {
     .jr-order > .ico.big {
         display: none;
     }
+    .jr-order {
+        grid-template-columns: 1fr;
+    }
 }
 .sheet-jour .sheet-foot:empty,
 .sheet-ask .sheet-foot:empty {
@@ -2660,5 +2663,303 @@ html.season-hiver .fh-scene {
     .fm-rrow .btn {
         padding-inline: 8px;
         font-size: 0.78rem;
+    }
+}
+
+/* ---------------- la ferme d'un jour (1.294) ---------------- */
+.jr-head.last {
+    border-color: var(--red-d, #b8452f);
+}
+.jr-head.last .jr-time {
+    background: var(--gold);
+    color: #3a2618;
+}
+.jr-last {
+    margin: 0 0 4px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-align: center;
+}
+.jr-elan {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 800;
+}
+.jr-elan > .ico {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+}
+.jr-elan small {
+    font-size: 0.74rem;
+}
+.jr-elan .bar {
+    flex: 1;
+    height: 9px;
+}
+.jr-elan.on {
+    padding: 3px 9px;
+    border: 2px solid var(--ink);
+    border-radius: 11px;
+    background: var(--gold);
+    color: #3a2618;
+    font-size: 0.8rem;
+}
+.jr-elan.on span {
+    flex: 1;
+    text-align: right;
+    font-weight: 700;
+}
+.jr-elan i {
+    font-style: normal;
+}
+.jr-stage {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+    padding: 5px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--paper-l);
+}
+.jr-stage > .ico {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+}
+.jr-stage > div {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 3px;
+    font-size: 0.86rem;
+    line-height: 1.15;
+}
+.jr-stage .bar {
+    height: 8px;
+}
+.jr-stage > span {
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.jr-skip,
+.jr-turn {
+    flex: none;
+    min-width: 34px;
+    min-height: 34px;
+    border: 2px solid var(--ink);
+    border-radius: 11px;
+    background: var(--paper);
+    color: inherit;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+.jr-skip {
+    padding: 0 8px;
+}
+.jr-turn {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    padding: 0;
+}
+.jr-para > span {
+    flex: 1;
+}
+.jr-turn .ico {
+    width: 20px;
+    height: 20px;
+}
+.jr-list i {
+    font-style: normal;
+}
+.jr-rival small {
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.jr-tool.boost {
+    margin-left: 6px;
+    padding: 0;
+    min-width: 34px;
+    justify-content: center;
+    background: #ffe9a8;
+}
+.jr-tool.boost + .jr-tool {
+    margin-left: 0;
+}
+.jr-perk.r4 {
+    background: linear-gradient(150deg, #ffe08a, #ffc7a1 55%, #e7b6f0);
+    color: #3a2618;
+}
+.jr-perk.r4 small {
+    color: #55402f;
+}
+html.dark .jr-head.last .jr-time,
+html.dark .jr-elan.on,
+html.dark .jr-perk.r4 {
+    color: #3a2618;
+}
+html.dark .jr-perk.r4 {
+    background: linear-gradient(150deg, #ffe08a, #ffc7a1 55%, #e7b6f0);
+}
+html.dark .jr-perk.r4 small {
+    color: #55402f;
+}
+.jr-sizes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.jr-size {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    background: var(--paper-l);
+    color: inherit;
+    font-weight: 800;
+}
+.jr-size.good {
+    background: var(--gold);
+    color: #3a2618;
+}
+.jr-size[aria-disabled] {
+    opacity: 0.5;
+}
+.jr-size .ico {
+    width: 18px;
+    height: 18px;
+    vertical-align: -3px;
+}
+.jr-wall {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.jr-trophy {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 3px;
+    padding: 8px 3px 7px;
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    background: var(--paper-l);
+    color: inherit;
+}
+.jr-trophy > .ico {
+    width: 42px;
+    height: 42px;
+}
+.jr-trophy small {
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.jr-trophy span {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+}
+.jr-trophy span .ico {
+    width: 20px;
+    height: 20px;
+}
+.jr-trophy.m0 {
+    background: none;
+    border-style: dashed;
+}
+.jr-trophy.m0 > .ico {
+    opacity: 0.4;
+}
+.jr-trophy.m0 span {
+    display: none;
+}
+.jr-post {
+    display: flex;
+    gap: 10px;
+    padding: 8px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: #fff8e6;
+    color: #3a2618;
+}
+.jr-post-pic {
+    position: relative;
+    flex: 0 0 108px;
+    height: 84px;
+    border: 2px solid #3a2618;
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(#bfe3f2 55%, #a9cf7c 55%);
+}
+.jr-post.ete .jr-post-pic {
+    background: linear-gradient(#a9dcf5 55%, #d9d36c 55%);
+}
+.jr-post.automne .jr-post-pic {
+    background: linear-gradient(#f0d3a7 55%, #d2934f 55%);
+}
+.jr-post.hiver .jr-post-pic {
+    background: linear-gradient(#c9d6ea 55%, #f2f6fb 55%);
+}
+.jr-post-pic .ico.big {
+    position: absolute;
+    left: 24px;
+    bottom: 6px;
+    width: 58px;
+    height: 58px;
+}
+.jr-post-pic span {
+    position: absolute;
+}
+.jr-post-pic span .ico {
+    width: 26px;
+    height: 26px;
+}
+.jr-post-pic .sky {
+    top: 3px;
+    left: 4px;
+}
+.jr-post-pic .goal {
+    right: 3px;
+    bottom: 3px;
+}
+.jr-post-pic .medal {
+    top: 3px;
+    right: 3px;
+}
+.jr-post-back {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    line-height: 1.2;
+}
+.jr-post-back small {
+    color: #6b5140;
+}
+.jr-post-acts {
+    margin-top: 6px;
+    justify-content: flex-end;
+}
+@media (max-width: 359px) {
+    .jr-wall {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
