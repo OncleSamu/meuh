@@ -59,7 +59,7 @@ test('v1.193 : décors illustrés, 16 terrains, 12 pouvoirs signatures et 3 Chas
         const st = tcgCardClashStats(c);
         assert.ok(st.energy >= 1 && st.energy <= 4, `Énergie 1..4 pour ${c.id}`);
         assert.ok(st.power >= 2, `Puissance >= 2 pour ${c.id}`);
-        assert.ok(TCG_ABILITIES[tcgCardAbility(c).id], `Pouvoir valide pour ${c.id}`);
+        assert.ok(tcgCardAbility(c).unique ? 'LS'.includes(c.rarity) : TCG_ABILITIES[tcgCardAbility(c).id], `Pouvoir valide pour ${c.id}`);
     }
 
     for (const sid of TCG_PACK_IDS) {

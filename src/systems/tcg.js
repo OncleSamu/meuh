@@ -31,6 +31,7 @@ import {
     TCG_WEATHERS,
     TCG_WONDER_COST,
 } from '../data/tcg.js';
+import { TCG_MONTH_BACK_RANK, TCG_MONTHS } from '../data/tcg-clash.js';
 import { fait } from './faits.js';
 
 // 1.220 : le jour du MeuhCG est le vrai jour, à l'heure du téléphone
@@ -38,6 +39,18 @@ export const tcgDay = () => {
     const d = today();
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 };
+
+// 1.292 : la Ligue suit les vrais mois
+export const tcgMonth = () => {
+    const d = today();
+    return d.getFullYear() * 12 + d.getMonth();
+};
+// les jours qui restent, aujourd'hui compris
+export const tcgMonthLeft = () => {
+    const d = today();
+    return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1;
+};
+export const tcgMonthRule = () => TCG_MONTHS[tcgMonth() % 12];
 
 function cleanDeckIds(arr, cards, max = 5) {
     if (!Array.isArray(arr)) return [];
@@ -78,6 +91,8 @@ export function ensureTcg() {
             cups: 0,
             leaguePts: 0,
             leagueClaimed: {},
+            leagueMonth: tcgMonth(),
+            leagueBacks: [], // les dos de cartes gagnés, un par mois au plus
             godPacks: 0,
             fav: null,
             pity: 0,
@@ -93,7 +108,10 @@ export function ensureTcg() {
             lastPack: null, // { seriesId, cards: [{ id, isNew, variant, isNewVar }], torn, revealed: [bool...], recap, godPack }
             duel: null,
             mastery: {}, // 1.193 : { cardId: victoires }
-            clashDeck: null, // 1.220 : les 8 cartes du Clash choisies par le joueur
+            clashDeck: null, // 1.220 : les 8 cartes du Clash choisies par le joueur (miroir du deck actif)
+            clashDecks: [[], [], []], // 1.292 : trois decks de Clash
+            clashIdx: 0,
+            clashNames: ['', '', ''],
             clash: null, // 1.193 : partie Clash 3-Terrains en cours
             arena: null, // 1.193 : run Arène Draft en cours
             arenaFreeDay: 0,
@@ -125,6 +143,12 @@ export function ensureTcg() {
     T.mastery = T.mastery && typeof T.mastery === 'object' ? T.mastery : {};
     if (!Number.isFinite(T.arenaFreeDay)) T.arenaFreeDay = 0;
     if (Array.isArray(T.clashDeck)) T.clashDeck = cleanDeckIds(T.clashDeck, T.cards, 8);
+    T.clashIdx = [0, 1, 2].includes(T.clashIdx) ? T.clashIdx : 0;
+    T.clashDecks = [0, 1, 2].map(i => cleanDeckIds(T.clashDecks?.[i], T.cards, 8));
+    if (Array.isArray(T.clashDeck)) T.clashDecks[T.clashIdx] = [...T.clashDeck];
+    T.clashNames = [0, 1, 2].map(i => (typeof T.clashNames?.[i] === 'string' ? T.clashNames[i] : ''));
+    if (!Array.isArray(T.leagueBacks)) T.leagueBacks = [];
+    leagueSeason(T);
     if (!T.realDay) {
         // les anciens repères comptaient en jours de ferme
         T.realDay = true;
@@ -137,6 +161,26 @@ export function ensureTcg() {
     }
     dailyWinsBox(T);
     return T;
+}
+
+// Nouveau mois : les points repartent de zéro. Ce qui n'a pas été réclamé est donné, et le rang atteint reste affiché.
+const OLD_NEEDS = { bronze: 60, argent: 160, or: 320, cristal: 560, maitre: 900 }; // avant la 1.292
+function leagueSeason(T) {
+    const month = tcgMonth();
+    if (month <= T.leagueMonth) return;
+    const first = !Number.isFinite(T.leagueMonth);
+    const need = l => (first ? OLD_NEEDS[l.id] : l.need) || 0;
+    const reached = TCG_LEAGUES.filter(l => T.leaguePts >= need(l));
+    const owed = reached.filter(l => l.need > 0 && !T.leagueClaimed[l.id]);
+    for (const l of owed) {
+        T.tokens += l.tokens;
+        T.freePacks += l.packs;
+        T.freeGoldPacks += l.goldPacks;
+    }
+    if (T.leaguePts > 0) T.leagueLast = { rank: reached[reached.length - 1].id, given: owed.length };
+    T.leaguePts = 0;
+    T.leagueClaimed = {};
+    T.leagueMonth = month;
 }
 
 export function tcgDailyWinsBox(T) {
@@ -634,6 +678,11 @@ function awardLeaguePts(T, pts) {
     const before = tcgLeagueInfo().rank.id;
     T.leaguePts = (T.leaguePts || 0) + pts;
     const after = tcgLeagueInfo().rank;
+    const { back } = tcgMonthRule();
+    if (T.leaguePts >= TCG_LEAGUES.find(l => l.id === TCG_MONTH_BACK_RANK).need && !T.leagueBacks.includes(back)) {
+        T.leagueBacks.push(back);
+        toast(`Nouveau dos de carte : ${tcgMonthRule().backName}`, ['ui', 'meuhcg']);
+    }
     return { gain: pts, up: after.id !== before ? after : null };
 }
 
@@ -891,7 +940,7 @@ export function tcgUnlockedBacks() {
     const T = state.tcg;
     const owned = tcgOwnedCount();
     const cups = (T && T.cups) || 0;
-    return TCG_CARD_BACKS.filter(b => owned >= b.needCards || (b.needCups > 0 && cups >= b.needCups)).map(b => b.id);
+    return [...TCG_CARD_BACKS.filter(b => owned >= b.needCards || (b.needCups > 0 && cups >= b.needCups)).map(b => b.id), ...((T && T.leagueBacks) || [])];
 }
 
 export function tcgCardBack() {

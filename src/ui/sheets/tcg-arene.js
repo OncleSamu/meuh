@@ -3,7 +3,7 @@
 import * as G from '../../systems/index.js';
 import { sfx } from '../../core/bus.js';
 import { TCG_CARD_BY_ID, TCG_FAMILIES, TCG_RARITIES } from '../../data/tcg.js';
-import { TCG_CLASH_MAX_SLOTS, TCG_LOCATION_BY_ID, tcgCardClashStats } from '../../data/tcg-clash.js';
+import { TCG_CLASH_MAX_SLOTS, TCG_LOCATION_BY_ID, TCG_MONTHS, tcgCardClashStats } from '../../data/tcg-clash.js';
 import { arenaBell, arenaCurtain, arenaHall, arenaPlace } from '../../art/tcg-arene.js';
 import { tcgCardBackdrop } from '../../art/tcg-bg.js';
 import { $, $$, byId, esc, run } from '../dom.js';
@@ -77,10 +77,19 @@ function boardCard(x, li, side, i, C, info) {
     if (!c) return '';
     const step = showing(C);
     const seen = step ? step.pw[side][li][i] : G.tcgClashCardPower(x, li, side, C);
-    if (seen == null) return `<span class="ar-bcard back">${ti(['ui', 'meuhcg'])}</span>`;
-    const turned = step && step.side === side && step.l === li && i === step.pw[side][li].length - 1;
+    const turned = step && step.side === side && step.l === li && x.id === step.turned && !x.tok;
     const cls = `${turned ? ' flip' : ''}${!step && x.playedTurn === lastPlayed(C) ? ' fresh' : ''}${info && info.side === side && info.l === li && info.i === i ? ' on' : ''}`;
     return `<button type="button" class="ar-bcard${cls}" style="--rc:${TCG_RARITIES[c.rarity].col}" data-act="tcgClashInfo" data-side="${side}" data-l="${li}" data-i="${i}" aria-label="${esc(c.name)}, ${seen} de puissance">${face(c)}<b class="ar-pw${seen > x.base ? ' up' : seen < x.base ? ' dn' : ''}">${seen}</b></button>`;
+}
+
+// Pendant les révélations, le terrain montre ses cartes de l'instant, et de dos celles qui ne sont pas encore retournées
+function laneCards(C, li, side, info) {
+    const step = showing(C);
+    const now = C.locs[li][side === 'p' ? 'pCards' : 'oCards'];
+    if (!step) return now.map((x, i) => boardCard(x, li, side, i, C, info));
+    const at = step.at[side][li];
+    const backs = Math.max(0, now.length - at.length);
+    return [...at.map((x, i) => boardCard(x, li, side, i, C, info)), ...Array.from({ length: backs }, () => `<span class="ar-bcard back">${ti(['ui', 'meuhcg'])}</span>`)];
 }
 
 function stagedCard(st) {
@@ -128,13 +137,14 @@ function infoLine(C, sel, info) {
     if (info && info.side) {
         const x = C.locs[info.l]?.[info.side === 'p' ? 'pCards' : 'oCards'][info.i];
         const c = x && TCG_CARD_BY_ID[x.id];
-        if (c) return `<b>${esc(c.name)}</b> (${G.tcgClashCardPower(x, info.l, info.side, C)}, ${tcgCardClashStats(c).power} au départ) · ${esc(tcgCardClashStats(c).ability.desc)}`;
+        if (c) return `<b>${esc(c.name)}</b> (${G.tcgClashCardPower(x, info.l, info.side, C)}, ${x.base} au départ) · ${x.tok ? 'Posée par une autre carte, sans pouvoir.' : esc(tcgCardClashStats(c).ability.desc)}`;
     } else if (info) {
         const loc = C.locs[info.l];
         const def = TCG_LOCATION_BY_ID[loc.id];
-        return loc.revealed && def ? `<b>${esc(def.name)}</b> · ${esc(def.desc)}` : `<b>Terrain ${info.l + 1}</b> · Sa règle se découvre au tour ${info.l + 1}. Vous pouvez déjà y poser des cartes.`;
+        return loc.revealed && def ? `<b>${esc(def.name)}</b> · ${G.tcgClashLocRule(loc) ? esc(def.desc) : 'Le Capybara Nénuphar a endormi sa règle.'}` : `<b>Terrain ${info.l + 1}</b> · Sa règle se découvre au tour ${info.l + 1}. Vous pouvez déjà y poser des cartes.`;
     }
-    return turnRecap(C) || 'Touchez une carte puis un terrain, ou glissez-la dessus. Il faut tenir deux terrains sur trois à la fin.';
+    const month = TCG_MONTHS[C.month];
+    return turnRecap(C) || `Touchez une carte puis un terrain, ou glissez-la dessus. Il faut tenir deux terrains sur trois à la fin.${month ? ` <b>Règle du mois.</b> ${esc(month.desc)}` : ''}`;
 }
 
 // ---------------- L'ÉCRAN ----------------
@@ -144,7 +154,8 @@ function lane(C, li, ctx) {
     const def = TCG_LOCATION_BY_ID[loc.id];
     // pendant les révélations, le terrain qui s'ouvre au tour suivant reste caché
     const rev = !!loc.revealed && !!def && !(step && li + 1 > C.show.turn);
-    const locked = rev && def.kind === 'lockLast' && C.turn >= C.maxTurns && !C.done && !step;
+    const asleep = rev && !step && !G.tcgClashLocRule(loc);
+    const locked = rev && !asleep && def.kind === 'lockLast' && C.turn >= C.maxTurns && !C.done && !step;
     const seen = ctx.seen;
     const win = seen.winners[li];
     const staged = C.staged.map((s, idx) => ({ ...s, idx })).filter(s => s.locIdx === li);
@@ -153,14 +164,14 @@ function lane(C, li, ctx) {
     const droppable = canDrop && free;
     const next = droppable ? G.tcgClashPreview(C, { cardId: selId, locIdx: li }).pTotals[li] : null;
     const name = rev ? def.name : `Terrain ${li + 1}`;
-    const cards = [...loc.pCards.map((x, i) => boardCard(x, li, 'p', i, C, info)), ...staged.map(stagedCard)];
+    const cards = [...laneCards(C, li, 'p', info), ...staged.map(stagedCard)];
     const slots = list => Array.from({ length: TCG_CLASH_MAX_SLOTS }, (_, i) => list[i] || '<span class="ar-slot"></span>').join('');
     const opening = rev && entered.turn === li + 1 && li > 0 && Date.now() - entered.at < 900;
     return `<div class="ar-lane${win === 'p' ? ' lead-p' : win === 'o' ? ' lead-o' : ''}${droppable ? ' droppable' : ''}${locked ? ' locked' : ''}" data-lane="${li}"${free ? ' data-free="1"' : ''} style="--lc:${rev ? def.col : '#7d2f3f'}">
-        <div class="ar-side opp">${slots(loc.oCards.map((x, i) => boardCard(x, li, 'o', i, C, info)))}</div>
+        <div class="ar-side opp">${slots(laneCards(C, li, 'o', info))}</div>
         <button type="button" class="ar-loc${info && !info.side && info.l === li ? ' on' : ''}${opening ? ' opening' : ''}" data-act="tcgClashInfo" data-l="${li}">
             <span class="ar-place">${rev ? arenaPlace(def.id) : arenaCurtain()}${rev && def.fam ? artImg(def.icon[0], def.icon[1]) : ''}</span>
-            <span class="ar-plate"><b>${esc(name)}</b><small>${rev ? (locked ? 'Fermé' : esc(def.short)) : `S’ouvre au tour ${li + 1}`}</small></span>
+            <span class="ar-plate"><b>${esc(name)}</b><small>${rev ? (locked ? 'Fermé' : asleep ? 'Endormi' : esc(def.short)) : `S’ouvre au tour ${li + 1}`}</small></span>
         </button>
         <span class="ar-score opp${win === 'o' ? ' win' : ''}">${seen.oTotals[li]}</span>
         <span class="ar-score plr${win === 'p' ? ' win' : ''}${staged.length || next != null ? ' plan' : ''}">${next != null ? `${seen.pTotals[li]} › ${next}` : seen.pTotals[li]}</span>
@@ -172,7 +183,7 @@ function lane(C, li, ctx) {
 
 function resultPanel(C, info) {
     const board = G.tcgClashEvalBoard(C);
-    const title = C.result === 'win' ? `Victoire${C.stake > 2 ? ` ×${C.stake / 2}` : ''} !` : C.result === 'retreat' ? 'Vous vous couchez' : C.result === 'draw' ? 'Égalité' : 'Défaite';
+    const title = C.folded ? `${esc(C.oppName)} se couche` : C.result === 'win' ? `Victoire${C.stake > 2 ? ` ×${C.stake / 2}` : ''} !` : C.result === 'retreat' ? 'Vous vous couchez' : C.result === 'draw' ? 'Égalité' : 'Défaite';
     const chips = [
         C.gainTokens ? `<span class="${C.gainTokens < 0 ? 'neg' : ''}">${sign(C.gainTokens)} ${ICO_TOK()}</span>` : '',
         C.leagueGain > 0 ? `<span>+${C.leagueGain} pts Ligue${C.leagueUp ? ` · ${esc(C.leagueUp)}` : ''}</span>` : '',
@@ -185,7 +196,9 @@ function resultPanel(C, info) {
           ? C.gainTokens < 0
               ? 'La mise était doublée : une part est perdue.'
               : 'Partie arrêtée, sans rien perdre.'
-          : `Terrains : <b>${board.pWins}</b> à <b>${board.oWins}</b> · Puissance totale : <b>${board.pSum}</b> contre <b>${board.oSum}</b>`;
+          : C.folded
+            ? 'Victoire ! Votre mise doublée a fait peur : elle revient à son niveau d’avant.'
+            : `Terrains : <b>${board.pWins}</b> à <b>${board.oWins}</b> · Puissance totale : <b>${board.pSum}</b> contre <b>${board.oSum}</b>`;
     const btns = C.arena
         ? `<button type="button" class="btn gold" data-act="tcgEndClash">Retour à l’Arène</button>`
         : `<button type="button" class="btn" data-act="tcgEndClash">Autres adversaires</button><button type="button" class="btn green" data-act="tcgStartClash" data-id="${esc(C.oppId)}">Revanche</button>`;
@@ -200,7 +213,7 @@ export function renderClashArena(T, handSel, info) {
     if (!C) return '';
     const step = showing(C);
     const over = C.done && !step;
-    const S = G.tcgClashStakes(C);
+    const S = G.tcgClashStakes(step ? { ...C, stake: C.show.stake } : C); // l'adversaire ne double qu'après les révélations
     const mult = (step ? C.show.stake : C.stake) / 2;
     const turn = step ? C.show.turn : C.turn;
     const selId = !C.done && !step && handSel != null ? C.pHand[handSel] : null;
@@ -214,7 +227,7 @@ export function renderClashArena(T, handSel, info) {
     if (over) bottom = resultPanel(C, info);
     else {
         // la carte piochée pour le tour suivant n'arrive qu'après les révélations
-        const hand = step && C.show.drew ? C.pHand.slice(0, -1) : C.pHand;
+        const hand = step && C.show.drew ? C.pHand.slice(0, -C.show.drew) : C.pHand;
         const n = hand.length;
         const pips = Array.from({ length: C.energyMax }, (_, i) => `<i class="${!step && i < C.energyLeft ? 'on' : ''}"></i>`).join('');
         bottom = `<p class="ar-info" aria-live="polite"><span>${step ? 'Les cartes se retournent. Touchez l’écran pour passer.' : infoLine(C, selCard, info)}</span></p>

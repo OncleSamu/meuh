@@ -459,7 +459,7 @@ const data = {
             };
         }),
         locations: TCG_LOCATIONS,
-        abilities: TCG_ABILITIES,
+        abilities: { ...TCG_ABILITIES, ...Object.fromEntries(TCG_CARDS.map(tcgCardAbility).map(a => [a.id, a])) },
         masteryTiers: TCG_MASTERY_TIERS,
         arenaRewards: TCG_ARENA_REWARDS,
         statNames: TCG_STATS,

@@ -16,12 +16,14 @@ import {
     TCG_CONSOLATION,
     TCG_LOCATION_BY_ID,
     TCG_LOCATIONS,
+    TCG_MONTHS,
     TCG_STAKE_ARENA,
     TCG_STAKE_REPLAY,
     tcgCardClashStats,
     tcgMasteryInfo,
+    tcgTemper,
 } from '../data/tcg-clash.js';
-import { ensureTcg, tcgOwnedCount, tcgAwardLeaguePts, tcgDailyWinsBox, tcgDay, tcgOpponents } from './tcg.js';
+import { ensureTcg, tcgOwnedCount, tcgAwardLeaguePts, tcgDailyWinsBox, tcgDay, tcgMonth, tcgOpponents } from './tcg.js';
 
 function shuffle(arr) {
     const out = [...arr];
@@ -65,6 +67,24 @@ export function tcgClashDeck() {
         T.clashDeck = tcgFillClashDeck(T, start);
     }
     return T.clashDeck;
+}
+
+// 1.292 : trois decks de Clash. Un deck vide se complète tout seul, comme les places libres.
+export function tcgSelectClashDeck(idx) {
+    const T = ensureTcg();
+    if (![0, 1, 2].includes(idx) || idx === T.clashIdx) return false;
+    T.clashDecks[T.clashIdx] = [...tcgClashDeck()];
+    T.clashIdx = idx;
+    T.clashDeck = [...T.clashDecks[idx]];
+    sfx('click');
+    return true;
+}
+export const tcgClashDeckName = i => ensureTcg().clashNames[i] || `Deck ${i + 1}`;
+export function tcgRenameClashDeck(i, name) {
+    const n = String(name || '').trim().slice(0, 14);
+    if (!n) return false;
+    ensureTcg().clashNames[i] = n;
+    return true;
 }
 
 export function tcgToggleClashDeck(id) {
@@ -140,36 +160,81 @@ export function tcgOppClashDeck(opp) {
     return deck;
 }
 
+// ---- Ce que chaque carte posée apporte ----
+// Un double ou un œuf (tok) n'a que sa puissance : ni énergie, ni pouvoir.
+const ab = x => (x.tok || !TCG_CARD_BY_ID[x.id] ? '' : clashOf(x.id).ability.id);
+const cardsOf = (loc, side) => (side === 'p' ? loc.pCards : loc.oCards);
+const other = side => (side === 'p' ? 'o' : 'p');
+const allCards = (C, side) => C.locs.flatMap(l => cardsOf(l, side));
+const near = li => [li - 1, li + 1].filter(i => i >= 0 && i < 3);
+const famOf = x => TCG_CARD_BY_ID[x.id]?.family;
+const cheap = x => !x.tok && clashOf(x.id).energy === 1;
+
+// La règle d'un terrain ouvert. Le Capybara Nénuphar l'endort, pour les deux camps.
+export function tcgClashLocRule(loc) {
+    if (!loc.revealed || [...loc.pCards, ...loc.oCards].some(x => ab(x) === 'u_h40')) return null;
+    return TCG_LOCATION_BY_ID[loc.id] || null;
+}
+
+const shielded = (C, li, side) => cardsOf(C.locs[li], side).some(x => ab(x) === 'shield') || allCards(C, side).some(x => ab(x) === 'u_h23');
+
+// Les Continus qui changent la puissance de la carte qui les porte
+const OWN = {
+    solo: ({ allies }) => (allies.length === 1 ? 5 : 0),
+    swarm: ({ x, allies }) => allies.filter(y => y !== x && famOf(y) === famOf(x)).length * 3,
+    finisher: ({ x }) => (x.playedTurn === TCG_CLASH_TURNS ? 5 : 0),
+    shield: () => 2,
+    u_t40: ({ x }) => (x.playedTurn < TCG_CLASH_TURNS ? 5 : 0),
+    u_h23: () => 3,
+    u_h40: () => 3,
+    u_p23: ({ C, side }) => C.locs.filter(l => cardsOf(l, side).length).length * 2,
+    u_p40: ({ C, side }) => allCards(C, side).length - 1,
+    u_a32: ({ C, side }) => new Set(allCards(C, side).map(famOf)).size,
+    u_z31: ({ C, side, x }) => allCards(C, side).filter(y => y !== x && ['atelier', 'village'].includes(famOf(y))).length * 2,
+    u_c30: ({ allies }) => (allies.length >= 3 ? 6 : 0),
+    u_t24: ({ C, side }) => allCards(C, side).filter(cheap).length * 2,
+    u_h24: ({ allies, foes }) => (allies.length <= foes.length ? 6 : 0),
+    u_p25: ({ allies }) => (TCG_CLASH_MAX_SLOTS - allies.length) * 3,
+    u_f34: ({ C, side, li }) => near(li).reduce((n, i) => n + cardsOf(C.locs[i], side).length, 0) * 2,
+    u_a33: ({ C }) => (C.stake > 2 ? 8 : 4),
+    u_a34: ({ allies }) => (new Set(allies.map(famOf)).size >= 3 ? 7 : 0),
+    u_z33: () => 4,
+    u_m33: ({ C, side, x }) => new Set(allCards(C, side).filter(y => y !== x).map(y => TCG_CARD_BY_ID[y.id]?.rarity)).size * 2,
+    u_m35: () => 4,
+    u_c33: ({ C }) => (C.locs.some(l => tcgClashLocRule(l)?.fam) ? 6 : 0),
+};
+
 export function tcgClashCardPower(cardObj, locIdx, side, C) {
     const c = TCG_CARD_BY_ID[cardObj.id];
     if (!c) return 0;
     const loc = C.locs[locIdx];
-    const locDef = TCG_LOCATION_BY_ID[loc.id];
-    const revealed = loc.revealed;
-    const allies = side === 'p' ? loc.pCards : loc.oCards;
-    const hasShield = allies.some(x => tcgCardClashStats(TCG_CARD_BY_ID[x.id]).ability.id === 'shield');
+    const rule = tcgClashLocRule(loc);
+    const allies = cardsOf(loc, side);
+    const foes = cardsOf(loc, other(side));
+    const hasShield = shielded(C, locIdx, side);
 
     let p = cardObj.base + (cardObj.bonus || 0);
     if (cardObj.malus && !hasShield) p -= cardObj.malus;
 
-    const ab = tcgCardClashStats(c).ability.id;
-    // Pouvoirs Continus
-    if (ab === 'solo' && allies.length === 1) p += 5;
-    if (ab === 'swarm') {
-        const sameFam = allies.filter(x => x !== cardObj && TCG_CARD_BY_ID[x.id]?.family === c.family).length;
-        p += sameFam * 3;
-    }
-    if (ab === 'finisher' && cardObj.playedTurn === TCG_CLASH_TURNS) p += 5;
-    if (ab === 'shield') p += 2;
+    const own = OWN[ab(cardObj)];
+    if (own) p += own({ x: cardObj, li: locIdx, side, C, allies, foes });
+
+    // Ce que les autres cartes posées lui donnent ou lui retirent
+    const mates = allies.filter(x => x !== cardObj);
+    p += mates.filter(x => ab(x) === 'u_g32').length * 3;
+    if (ab(cardObj) === 'u_c32' && mates.some(x => famOf(x) === 'elevage')) p += 4;
+    if (c.family === 'elevage' && mates.some(x => ab(x) === 'u_c32')) p += 4;
+    if (c.family === TCG_MONTHS[C.month]?.fam) p += 1;
+    if (!hasShield) p -= allCards(C, other(side)).filter(x => ab(x) === 'u_z32').length;
 
     // Effets continus du terrain (si révélé)
-    if (revealed && locDef) {
-        if (locDef.fam && c.family === locDef.fam) p += locDef.famBonus || 3;
-        if (locDef.kind === 'soloLoc' && allies.length === 1) p += 5;
-        if (locDef.kind === 'rareBoost' && TCG_RARITY_ORDER.indexOf(c.rarity) >= 2) p += 3;
-        if (locDef.kind === 'haunted' && !hasShield) p -= 2;
+    if (rule) {
+        if (rule.fam && c.family === rule.fam) p += rule.famBonus || 3;
+        if (rule.kind === 'soloLoc' && allies.length === 1) p += 5;
+        if (rule.kind === 'rareBoost' && TCG_RARITY_ORDER.indexOf(c.rarity) >= 2) p += 3;
+        if (rule.kind === 'haunted' && !hasShield) p -= 2;
     }
-    return Math.max(0, p);
+    return Math.max(allies.some(x => ab(x) === 'u_c35') ? 8 : 0, p);
 }
 
 export function tcgClashEvalBoard(C) {
@@ -178,12 +243,12 @@ export function tcgClashEvalBoard(C) {
 
     for (let i = 0; i < 3; i++) {
         const loc = C.locs[i];
-        const locDef = TCG_LOCATION_BY_ID[loc.id];
+        const locDef = tcgClashLocRule(loc);
         let pt = loc.pAura || 0;
         let ot = loc.oAura || 0;
         for (const cardObj of loc.pCards) pt += tcgClashCardPower(cardObj, i, 'p', C);
         for (const cardObj of loc.oCards) ot += tcgClashCardPower(cardObj, i, 'o', C);
-        if (loc.revealed && locDef && locDef.kind === 'banquet') {
+        if (locDef && locDef.kind === 'banquet') {
             if (loc.pCards.length >= 3) pt += 4;
             if (loc.oCards.length >= 3) ot += 4;
         }
@@ -191,28 +256,29 @@ export function tcgClashEvalBoard(C) {
         oTotals[i] = Math.max(0, ot);
     }
 
-    // Pouvoir Continu : Rayonnement (adjacent) donne +2 aux terrains voisins
-    for (let i = 0; i < 3; i++) {
-        const loc = C.locs[i];
-        const pAdj = loc.pCards.filter(x => tcgCardClashStats(TCG_CARD_BY_ID[x.id]).ability.id === 'adjacent').length;
-        const oAdj = loc.oCards.filter(x => tcgCardClashStats(TCG_CARD_BY_ID[x.id]).ability.id === 'adjacent').length;
-        if (pAdj > 0) {
-            if (i > 0) pTotals[i - 1] += pAdj * 2;
-            if (i < 2) pTotals[i + 1] += pAdj * 2;
-        }
-        if (oAdj > 0) {
-            if (i > 0) oTotals[i - 1] += oAdj * 2;
-            if (i < 2) oTotals[i + 1] += oAdj * 2;
-        }
+    // Les Continus qui donnent à des terrains entiers
+    for (const [side, totals] of [['p', pTotals], ['o', oTotals]]) {
+        C.locs.forEach((loc, i) => {
+            for (const x of cardsOf(loc, side)) {
+                const a = ab(x);
+                if (a === 'adjacent') near(i).forEach(k => (totals[k] += 2));
+                if (a === 'u_z30') for (let k = i + 1; k < 3; k++) totals[k] += 3;
+                if (a === 'u_p24') C.locs.forEach((l, k) => cardsOf(l, side).length >= 2 && (totals[k] += 3));
+            }
+        });
     }
 
     const winners = [0, 1, 2].map(i => {
         const loc = C.locs[i];
-        const locDef = TCG_LOCATION_BY_ID[loc.id];
+        const locDef = tcgClashLocRule(loc);
         const pt = pTotals[i];
         const ot = oTotals[i];
-        if (pt === ot) return 'draw';
-        if (loc.revealed && locDef && locDef.kind === 'invert') {
+        if (pt === ot) {
+            const p = loc.pCards.some(x => ab(x) === 'u_m35');
+            const o = loc.oCards.some(x => ab(x) === 'u_m35');
+            return p === o ? 'draw' : p ? 'p' : 'o';
+        }
+        if (locDef && locDef.kind === 'invert') {
             // Orage Inversé : le plus petit total NON NUL gagne (si un camp est à 0, il perd)
             if (pt === 0) return 'o';
             if (ot === 0) return 'p';
@@ -247,8 +313,13 @@ export function tcgStartClash(oppId, opts = {}) {
     }
     const oDeck = shuffle(tcgOppClashDeck(opp));
 
-    const pickedLocs = shuffle(TCG_LOCATIONS)
-        .slice(0, 3)
+    // la règle du mois ne vaut pas en Arène
+    const month = opts.arena ? null : tcgMonth() % 12;
+    const rule = TCG_MONTHS[month] || {};
+    const three = shuffle(TCG_LOCATIONS).slice(0, 3);
+    if (rule.loc && !three.some(l => l.id === rule.loc)) three[Math.floor(Math.random() * 3)] = TCG_LOCATION_BY_ID[rule.loc];
+    const extra = rule.energy || 0;
+    const pickedLocs = three
         .map((l, idx) => ({
             id: l.id,
             revealed: idx === 0,
@@ -273,10 +344,11 @@ export function tcgStartClash(oppId, opts = {}) {
         arena: !!opts.arena,
         turn: 1,
         maxTurns: TCG_CLASH_TURNS,
-        energyMax: TCG_CLASH_ENERGY[0],
-        energyLeft: TCG_CLASH_ENERGY[0],
+        month,
+        energyMax: TCG_CLASH_ENERGY[0] + extra,
+        energyLeft: TCG_CLASH_ENERGY[0] + extra,
         pBonusEnergy: 0,
-        oBonusEnergy: 0,
+        oBonusEnergy: extra,
         stake: 2,
         pSnapped: false,
         oSnapped: false,
@@ -309,8 +381,7 @@ export function tcgClashStage(handIdx, locIdx) {
     if (!cardId || !loc) return false;
     const card = TCG_CARD_BY_ID[cardId];
     if (!card) return false;
-    const locDef = TCG_LOCATION_BY_ID[loc.id];
-    if (loc.revealed && locDef && locDef.kind === 'lockLast' && C.turn >= C.maxTurns) {
+    if (tcgClashLocRule(loc)?.kind === 'lockLast' && C.turn >= C.maxTurns) {
         toast('Le Verrou est fermé au dernier tour !', ['ui', 'tcgDuel']);
         sfx('error');
         return false;
@@ -413,7 +484,7 @@ function aiChances(C) {
     const [x, y, z] = b.oTotals.map((mine, i) => {
         const his = b.pTotals[i];
         const loc = C.locs[i];
-        const invert = loc.revealed && TCG_LOCATION_BY_ID[loc.id]?.kind === 'invert';
+        const invert = tcgClashLocRule(loc)?.kind === 'invert';
         if (invert && !mine) return 0.15;
         if (invert && !his) return 0.7;
         return 1 / (1 + Math.exp(((invert ? mine - his : his - mine) * 1.6) / AI_SPREAD[C.turn]));
@@ -443,7 +514,7 @@ export function tcgClashAiPlays(C) {
             if (h.energy > rem || plays.some(p => p.idx === h.idx)) continue;
             for (let li = 0; li < 3; li++) {
                 const loc = C.locs[li];
-                const closed = loc.revealed && TCG_LOCATION_BY_ID[loc.id]?.kind === 'lockLast' && C.turn >= TCG_CLASH_TURNS;
+                const closed = tcgClashLocRule(loc)?.kind === 'lockLast' && C.turn >= TCG_CLASH_TURNS;
                 if (closed || loc.oCards.length + plays.filter(p => p.locIdx === li).length >= TCG_CLASH_MAX_SLOTS) continue;
                 const play = { cardId: h.id, locIdx: li, idx: h.idx };
                 const real = odds([...plays, play]);
@@ -461,99 +532,222 @@ export function tcgClashAiPlays(C) {
     return plays;
 }
 
+const byForce = (C, li, side, list) => [...list].sort((a, b) => tcgClashCardPower(b, li, side, C) - tcgClashCardPower(a, li, side, C));
+const leads = (C, side) => tcgClashEvalBoard(C).winners.map(w => w === side);
+const addEnergy = (C, side, n) => {
+    const k = side === 'p' ? 'pBonusEnergy' : 'oBonusEnergy';
+    C[k] = (C[k] || 0) + n;
+};
+const addAura = (C, li, side, n) => {
+    const k = side === 'p' ? 'pAura' : 'oAura';
+    C.locs[li][k] = (C.locs[li][k] || 0) + n;
+};
+const hurt = (C, li, side, x, n) => {
+    if (shielded(C, li, side)) return false;
+    x.malus = (x.malus || 0) + n;
+    return true;
+};
+const roomAt = (C, li, side) => cardsOf(C.locs[li], side).length < TCG_CLASH_MAX_SLOTS;
+
+// Les Révélations. Chacune agit sur le plateau et rend ce qu'il faut en dire (rien si elle n'a rien fait).
+// k vaut 2 sur la Foire de la Vallée.
+const REVEAL = {
+    reveal_buff({ x, mine, k }) {
+        const others = mine.filter(y => y !== x);
+        others.forEach(y => (y.bonus += 2 * k));
+        return others.length && { delta: `+${2 * k} ×${others.length}` };
+    },
+    sabotage({ C, li, foe, theirs, k }) {
+        const target = [...theirs].sort((a, b) => b.base + b.bonus - (a.base + a.bonus))[0];
+        return target && hurt(C, li, foe, target, 3 * k) && { delta: `−${3 * k}`, kind: 'hit' };
+    },
+    energy({ C, x, side, k }) {
+        x.bonus += k;
+        addEnergy(C, side, k);
+        return { delta: `+${k} Énergie`, kind: 'energy' };
+    },
+    mirror: ({ x, theirs, k }) => theirs.length && gain(x, 3 * k),
+    feast: ({ x, count, k }) => count >= 2 && gain(x, 2 * k),
+    double: ({ x, mine, rule, k }) => ((rule && rule.fam === famOf(x)) || mine.length >= 2) && gain(x, 3 * k),
+    u_v23({ C, side, k }) {
+        const l = allCards(C, side).filter(cheap);
+        l.forEach(y => (y.bonus += 2 * k));
+        return l.length && { delta: `+${2 * k} ×${l.length}` };
+    },
+    u_t23: ({ C, x, li, side, k }) => leads(C, side).some((w, i) => w && i !== li) && gain(x, 6 * k),
+    u_f32({ C, x, side, k }) {
+        const l = allCards(C, side).filter(y => y !== x && famOf(y) === 'potager');
+        l.forEach(y => (y.bonus += 4 * k));
+        return l.length && { delta: `+${4 * k} ×${l.length}` };
+    },
+    u_n32({ C, li, foe, theirs, k }) {
+        const t = byForce(C, li, foe, theirs).pop();
+        return t && hurt(C, li, foe, t, 5 * k) && { delta: `−${5 * k}`, kind: 'hit' };
+    },
+    u_g30({ C, x, li, side, mine, k }) {
+        const t = byForce(C, li, side, mine.filter(y => y !== x))[0];
+        if (!t) return null;
+        t.bonus += t.base * k;
+        return { delta: `+${t.base * k}` };
+    },
+    u_g31({ C, li, foe, theirs, k }) {
+        const n = theirs.filter(y => hurt(C, li, foe, y, 2 * k)).length;
+        return n && { delta: `−${2 * k} ×${n}`, kind: 'hit' };
+    },
+    u_m30({ C, side, k }) {
+        C.locs.forEach((l, i) => {
+            const t = byForce(C, i, side, cardsOf(l, side)).pop();
+            if (t) t.bonus += 2 * k;
+        });
+        return { delta: `+${2 * k}` };
+    },
+    u_m31(ctx) {
+        const { x, mine } = ctx;
+        const y = mine.slice(0, mine.indexOf(x)).reverse().find(z => REVEAL[ab(z)] && ab(z) !== 'u_m31');
+        const done = y && REVEAL[ab(y)]({ ...ctx, x: y });
+        x.bonus += 3 * ctx.k;
+        return done ? { ...done, delta: `${clashOf(y.id).ability.name} ${done.delta}` } : { delta: `+${3 * ctx.k}` };
+    },
+    u_m32({ C, x, side, k }) {
+        x.bonus += 2 * k;
+        const [hand, draw] = side === 'p' ? ['pHand', 'pDraw'] : ['oHand', 'oDraw'];
+        const got = (C[draw] || []).slice(0, k);
+        if (got.length) {
+            C[hand] = [...C[hand], ...got];
+            C[draw] = C[draw].slice(k);
+        }
+        addEnergy(C, side, k);
+        return { delta: `+${k} Énergie`, kind: 'energy' };
+    },
+    u_c31: ({ x, mine, k }) => mine.length === 1 && gain(x, 6 * k),
+    u_v24({ C, side, k }) {
+        const l = allCards(C, side);
+        l.forEach(y => {
+            y.malus = 0;
+            y.bonus += 2 * k;
+        });
+        return { delta: `+${2 * k} ×${l.length}` };
+    },
+    u_v25({ C, side, foe, k }) {
+        const b = tcgClashEvalBoard(C);
+        const late = [0, 1, 2].map(i => b[`${foe}Totals`][i] - b[`${side}Totals`][i]);
+        addAura(C, late.indexOf(Math.max(...late)), side, 7 * k);
+        return { delta: `+${7 * k}`, kind: 'chroma' };
+    },
+    u_t25({ C, x, side, k }) {
+        x.bonus += 4 * k;
+        addEnergy(C, side, 2 * k);
+        return { delta: `+${2 * k} Énergie`, kind: 'energy' };
+    },
+    u_h25({ C, li, side, k }) {
+        C.locs.forEach((_, i) => i !== li && addAura(C, i, side, 3 * k));
+        return { delta: `+${3 * k} ×2 terrains`, kind: 'chroma' };
+    },
+    u_f33({ C, x, li, side, k }) {
+        const to = near(li).reverse().find(i => roomAt(C, i, side));
+        if (to == null) return null;
+        cardsOf(C.locs[to], side).push(token(C, x.id, 6 * k));
+        return { delta: `+1 carte à ${6 * k}`, kind: 'chroma' };
+    },
+    u_f35({ C, side, k }) {
+        C.locs.forEach((l, i) => {
+            const t = byForce(C, i, side, cardsOf(l, side))[0];
+            if (t) t.bonus += 2 * k;
+        });
+        return { delta: `+${2 * k}` };
+    },
+    u_n33: ({ C, x, li, foe, k }) => gain(x, (leads(C, foe)[li] ? 9 : 3) * k),
+    u_n34({ C, x, li, foe, theirs, k }) {
+        const t = byForce(C, li, foe, theirs)[0];
+        return t && hurt(C, li, foe, t, 3 * k) && gain(x, 3 * k);
+    },
+    u_n35: ({ x, mine, theirs, k }) => mine.length + theirs.length > 1 && gain(x, (mine.length + theirs.length - 1) * 2 * k),
+    u_a35({ C, x, li, side, mine, k }) {
+        const t = byForce(C, li, side, mine.filter(y => y !== x)).pop();
+        if (!t) return null;
+        const n = tcgClashCardPower(t, li, side, C) * 2 * k;
+        mine.splice(mine.indexOf(t), 1);
+        return gain(x, n);
+    },
+    u_g33({ C, li, foe, k }) {
+        let n = 0;
+        near(li).forEach(i => cardsOf(C.locs[i], foe).forEach(y => (n += hurt(C, i, foe, y, 3 * k) ? 1 : 0)));
+        return n && { delta: `−${3 * k} ×${n}`, kind: 'hit' };
+    },
+    u_g34({ C, x, side, k }) {
+        const n = leads(C, side).filter(w => !w).length;
+        return n && gain(x, 3 * n * k);
+    },
+    u_g35: ({ C, side, k }) => everywhere(C, side, 2 * k),
+    u_z34({ C, li, side, k }) {
+        const to = [0, 1, 2].filter(i => i !== li && roomAt(C, i, side));
+        to.forEach(i => cardsOf(C.locs[i], side).push(token(C, 'v04', 3 * k)));
+        return to.length && { delta: `+${to.length} œuf${to.length > 1 ? 's' : ''}`, kind: 'chroma' };
+    },
+    u_z35: ({ C, side, k }) => C.turn >= TCG_CLASH_TURNS && everywhere(C, side, 4 * k),
+    u_m34({ C, foe, k }) {
+        const all = C.locs.flatMap((l, i) => cardsOf(l, foe).map(y => ({ y, i, f: tcgClashCardPower(y, i, foe, C) })));
+        const t = all.sort((a, b) => b.f - a.f)[0];
+        return t && hurt(C, t.i, foe, t.y, 6 * k) && { delta: `−${6 * k}`, kind: 'hit' };
+    },
+    u_c34({ C, li, foe, theirs }) {
+        const t = byForce(C, li, foe, theirs)[0];
+        const to = near(li).find(i => roomAt(C, i, foe));
+        if (!t || to == null || shielded(C, li, foe)) return null;
+        theirs.splice(theirs.indexOf(t), 1);
+        cardsOf(C.locs[to], foe).push(t);
+        return { delta: 'poussée', kind: 'hit' };
+    },
+};
+const token = (C, id, base) => ({ id, tok: true, base, bonus: 0, malus: 0, playedTurn: C.turn });
+function gain(x, n) {
+    x.bonus += n;
+    return { delta: `+${n}` };
+}
+function everywhere(C, side, n) {
+    C.locs.forEach((_, i) => addAura(C, i, side, n));
+    return { delta: `+${n} ×3 terrains`, kind: 'chroma' };
+}
+
 function resolvePlayedCard(C, T, side, play, sidePlayedCount, log) {
     const loc = C.locs[play.locIdx];
-    const locDef = TCG_LOCATION_BY_ID[loc.id];
-    const locName = loc.revealed && locDef ? locDef.name : `Terrain ${play.locIdx + 1}`;
     const c = TCG_CARD_BY_ID[play.cardId];
     if (!c) return 0;
     const st = tcgCardClashStats(c);
     const masteryLvl = side === 'p' ? tcgMasteryInfo((T.mastery && T.mastery[c.id]) || 0).level : 0;
     const base = st.power + (masteryLvl >= 4 ? 1 : 0);
 
-    const sideCards = side === 'p' ? loc.pCards : loc.oCards;
-    const oppCards = side === 'p' ? loc.oCards : loc.pCards;
-    const isFirstHere = sideCards.length === 0;
+    const mine = cardsOf(loc, side);
+    const theirs = cardsOf(loc, other(side));
+    const isFirstHere = mine.length === 0;
     const cardObj = { id: c.id, base, bonus: 0, malus: 0, playedTurn: C.turn };
-    sideCards.push(cardObj);
+    mine.push(cardObj);
     if (side === 'p' && !C.playedIds.includes(c.id)) C.playedIds.push(c.id);
+    const rule = tcgClashLocRule(loc);
+    const locName = loc.revealed ? TCG_LOCATION_BY_ID[loc.id]?.name : `Terrain ${play.locIdx + 1}`;
 
     let combos = 0;
+    const say = (label, delta, kind) => {
+        combos++;
+        log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label, delta, kind });
+    };
 
     // Bonus de terrain à la pose
-    if (loc.revealed && locDef) {
-        if (locDef.kind === 'doubleFirst' && isFirstHere) {
-            cardObj.bonus += base;
-            combos++;
-            log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: `${locDef.name} ×2`, delta: `+${base}`, kind: 'loc' });
-        }
-        if (locDef.kind === 'marketEnergy' && isFirstHere) {
-            if (side === 'p') C.pBonusEnergy = (C.pBonusEnergy || 0) + 1;
-            else C.oBonusEnergy = (C.oBonusEnergy || 0) + 1;
-            combos++;
-            log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: locDef.name, delta: '+1 Énergie', kind: 'energy' });
-        }
+    if (rule?.kind === 'doubleFirst' && isFirstHere) {
+        cardObj.bonus += base;
+        say(`${rule.name} ×2`, `+${base}`, 'loc');
+    }
+    if (rule?.kind === 'marketEnergy' && isFirstHere) {
+        addEnergy(C, side, 1);
+        say(rule.name, '+1 Énergie', 'energy');
     }
 
-    // Pouvoirs Révélation (doublés sur Foire de la Vallée !)
-    const mult = loc.revealed && locDef && locDef.kind === 'doubleReveal' ? 2 : 1;
-    const ab = st.ability;
-    if (ab.id === 'reveal_buff') {
-        const others = sideCards.filter(x => x !== cardObj);
-        if (others.length) {
-            const add = 2 * mult;
-            others.forEach(x => (x.bonus += add));
-            combos++;
-            log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `+${add} ×${others.length}`, kind: 'buff' });
-        }
-    } else if (ab.id === 'sabotage') {
-        const oppHasShield = oppCards.some(x => tcgCardClashStats(TCG_CARD_BY_ID[x.id]).ability.id === 'shield');
-        if (oppCards.length && !oppHasShield) {
-            const target = [...oppCards].sort((a, b) => b.base + b.bonus - (a.base + a.bonus))[0];
-            const dmg = 3 * mult;
-            target.malus = (target.malus || 0) + dmg;
-            combos++;
-            log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `−${dmg}`, kind: 'hit' });
-        }
-    } else if (ab.id === 'energy') {
-        const gain = 1 * mult;
-        cardObj.bonus += gain;
-        if (side === 'p') C.pBonusEnergy = (C.pBonusEnergy || 0) + gain;
-        else C.oBonusEnergy = (C.oBonusEnergy || 0) + gain;
-        combos++;
-        log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `+${gain} Énergie`, kind: 'energy' });
-    } else if (ab.id === 'mirror') {
-        if (oppCards.length > 0) {
-            const add = 3 * mult;
-            cardObj.bonus += add;
-            combos++;
-            log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `+${add}`, kind: 'buff' });
-        }
-    } else if (ab.id === 'feast') {
-        if (sidePlayedCount >= 2) {
-            const add = 2 * mult;
-            cardObj.bonus += add;
-            combos++;
-            log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `+${add}`, kind: 'buff' });
-        }
-    } else if (ab.id === 'double') {
-        const fav = (loc.revealed && locDef && locDef.fam === c.family) || sideCards.length >= 2;
-        if (fav) {
-            const add = 3 * mult;
-            cardObj.bonus += add;
-            combos++;
-            log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `+${add}`, kind: 'buff' });
-        }
-    } else if (ab.id === 'chroma') {
-        const add = 2 * mult;
-        C.locs.forEach(l => {
-            if (side === 'p') l.pAura = (l.pAura || 0) + add;
-            else l.oAura = (l.oAura || 0) + add;
-        });
-        combos++;
-        log.push({ who: side, cardName: c.name, locIdx: play.locIdx, locName, label: ab.name, delta: `+${add} ×3 terrains`, kind: 'chroma' });
+    // Révélations : doublées sur la Foire de la Vallée, muettes dans la brume du Sika adverse
+    const reveal = REVEAL[st.ability.id];
+    if (reveal && !theirs.some(x => ab(x) === 'u_z33')) {
+        const done = reveal({ C, x: cardObj, li: play.locIdx, side, foe: other(side), mine, theirs, rule, count: sidePlayedCount, k: rule?.kind === 'doubleReveal' ? 2 : 1 });
+        if (done) say(st.ability.name, done.delta, done.kind || 'buff');
     }
-
     return combos;
 }
 
@@ -575,8 +769,8 @@ export function tcgClashResolve(C, T, pPlays, oPlays, log, onCard = null) {
         }
         // Effet fin de tour : Terre Fertile (+2 à toutes les cartes présentes)
         const loc = C.locs[li];
-        const locDef = TCG_LOCATION_BY_ID[loc.id];
-        if (loc.revealed && locDef && locDef.kind === 'growTurn') {
+        const locDef = tcgClashLocRule(loc);
+        if (locDef && locDef.kind === 'growTurn') {
             if (loc.pCards.length) {
                 loc.pCards.forEach(x => (x.bonus += 2));
                 log.push({ who: 'p', cardName: locDef.name, locIdx: li, locName: locDef.name, label: 'Croissance', delta: '+2/carte', kind: 'loc' });
@@ -586,6 +780,8 @@ export function tcgClashResolve(C, T, pPlays, oPlays, log, onCard = null) {
             }
         }
     }
+    // La Citrouille Géante grossit
+    for (const l of C.locs) for (const x of [...l.pCards, ...l.oCards]) if (ab(x) === 'u_v40') x.bonus += 3;
     return combos;
 }
 
@@ -616,7 +812,9 @@ export function tcgClashEndTurn({ hold = false } = {}) {
 function boardStep(C, side, play, fx) {
     const { pTotals, oTotals, winners } = tcgClashEvalBoard(C);
     const force = who => C.locs.map((l, li) => l[`${who}Cards`].map(x => tcgClashCardPower(x, li, who, C)));
-    return { side, l: play.locIdx, pTotals, oTotals, winners, pw: { p: force('p'), o: force('o') }, fx: fx.map(e => `${e.label} ${e.delta.replace(' ×1', '')}`) };
+    // les cartes en place à cet instant : une carte peut être poussée ou absorbée plus tard
+    const at = who => C.locs.map(l => l[`${who}Cards`].map(x => ({ ...x })));
+    return { side, l: play.locIdx, pTotals, oTotals, winners, pw: { p: force('p'), o: force('o') }, at: { p: at('p'), o: at('o') }, turned: play.cardId, fx: fx.map(e => `${e.label} ${e.delta.replace(' ×1', '')}`) };
 }
 
 function playTurn() {
@@ -627,6 +825,7 @@ function playTurn() {
     const pPlays = [...C.staged];
     C.staged = [];
     const oPlays = tcgClashAiPlays(C);
+    const held = C.pHand.length;
 
     const log = [];
     const steps = [boardStep(C, null, { locIdx: -1 }, [])];
@@ -640,109 +839,128 @@ function playTurn() {
 
     // Fin du Tour 4 -> résolution finale de la partie !
     if (C.turn >= C.maxTurns) {
-        C.done = true;
         let result = 'draw';
         if (board.pWins > board.oWins) result = 'win';
         else if (board.oWins > board.pWins) result = 'lose';
         else if (board.pSum > board.oSum) result = 'win';
         else if (board.oSum > board.pSum) result = 'lose';
-        C.result = result;
+        return finishClash(C, T, result);
+    }
 
-        const { lose } = tcgClashStakes(C);
-        const stakeMult = C.stake / 2; // 1 pour ×2, 2 pour ×4, 4 pour ×8
-        if (C.arena && T.arena && T.arena.phase === 'play') {
-            if (result === 'win') {
-                T.wins++;
-                T.arena.wins = Math.min(TCG_ARENA_MAX_WINS, (T.arena.wins || 0) + 1);
-                C.gainTokens = Math.round(25 * stakeMult);
-                T.tokens += C.gainTokens;
-                const lg = tcgAwardLeaguePts(T, Math.round(18 * stakeMult));
-                C.leagueGain = lg.gain;
-                C.leagueUp = lg.up ? lg.up.name : null;
-                if (T.arena.wins >= TCG_ARENA_MAX_WINS) T.arena.phase = 'done';
-                cue(() => sfx('tcgSecret'));
-            } else if (result === 'draw') {
-                C.gainTokens = 15;
-                T.tokens += C.gainTokens;
-                cue(() => sfx('pop'));
-            } else {
-                T.losses++;
-                T.arena.losses = (T.arena.losses || 0) + 1;
-                C.gainTokens = lose;
-                T.tokens += C.gainTokens;
-                if (T.arena.losses >= TCG_ARENA_MAX_LOSSES) T.arena.phase = 'done';
-                cue(() => sfx('error'));
-            }
-            return true;
-        }
+    // Vous avez doublé et il se voit perdu : il se couche, et la partie se paie à la mise d'avant
+    const temper = tcgTemper(C.oppId);
+    const odds = aiChances(C);
+    if (C.pSnapped && !C.oSnapped && temper.fold && odds < temper.fold) {
+        C.folded = true;
+        C.stake /= 2;
+        finishClash(C, T, 'win');
+        C.liveQuote = '« Je me couche. Tu as trop de jeu pour moi. »';
+        return true;
+    }
+    nextTurn(C, combos, board, odds, temper, held);
+    return true;
+}
 
-        const box = tcgDailyWinsBox(T);
-        const alreadyToday = box.ids.includes(C.oppId);
+function finishClash(C, T, result) {
+    C.done = true;
+    C.result = result;
+    const { lose } = tcgClashStakes(C);
+    const stakeMult = C.stake / 2; // 1 pour ×2, 2 pour ×4, 4 pour ×8
+    if (C.arena && T.arena && T.arena.phase === 'play') {
         if (result === 'win') {
             T.wins++;
-            const first = !T.beaten[C.oppId];
-            T.beaten[C.oppId] = (T.beaten[C.oppId] || 0) + 1;
-            const masteryUps = [];
-            for (const cid of C.playedIds) {
-                const before = tcgMasteryInfo(T.mastery[cid] || 0).level;
-                T.mastery[cid] = (T.mastery[cid] || 0) + 1;
-                const after = tcgMasteryInfo(T.mastery[cid]).level;
-                if (after > before && TCG_CARD_BY_ID[cid]) {
-                    masteryUps.push({ id: cid, name: TCG_CARD_BY_ID[cid].name, level: after });
-                }
-            }
-            C.masteryUps = masteryUps;
-
-            if (!alreadyToday) {
-                box.ids.push(C.oppId);
-                C.gainTokens = Math.round(C.reward * stakeMult);
-                C.training = false;
-                if (VILLAGERS[C.oppId]) {
-                    addFriendship(C.oppId, 2);
-                    C.friendGain = 2;
-                }
-            } else {
-                C.gainTokens = Math.round(10 * stakeMult);
-                C.training = true;
-            }
+            T.arena.wins = Math.min(TCG_ARENA_MAX_WINS, (T.arena.wins || 0) + 1);
+            C.gainTokens = Math.round(25 * stakeMult);
             T.tokens += C.gainTokens;
-            if (first) {
-                C.firstWinPack = true;
-                T.freePacks++;
-            }
-            const basePts = alreadyToday ? 8 : C.oppDiff >= 4 ? 35 : C.oppDiff >= 3 ? 25 : 18;
-            const lg = tcgAwardLeaguePts(T, Math.round(basePts * stakeMult));
+            const lg = tcgAwardLeaguePts(T, Math.round(18 * stakeMult));
             C.leagueGain = lg.gain;
             C.leagueUp = lg.up ? lg.up.name : null;
-            C.liveQuote = C.winQuote;
-            cue(() => sfx(C.stake >= 4 ? 'tcgSecret' : 'tcgRare'));
+            if (T.arena.wins >= TCG_ARENA_MAX_WINS) T.arena.phase = 'done';
+            cue(() => sfx('tcgSecret'));
         } else if (result === 'draw') {
-            C.gainTokens = Math.round(C.reward * 0.4);
+            C.gainTokens = 15;
             T.tokens += C.gainTokens;
-            const lg = tcgAwardLeaguePts(T, 6);
-            C.leagueGain = lg.gain;
-            C.leagueUp = lg.up ? lg.up.name : null;
-            C.liveQuote = '« Égalité parfaite sur la vallée ! Quelle tension ! »';
             cue(() => sfx('pop'));
         } else {
             T.losses++;
+            T.arena.losses = (T.arena.losses || 0) + 1;
             C.gainTokens = lose;
             T.tokens += C.gainTokens;
-            if (!box.lost.includes(C.oppId)) box.lost.push(C.oppId);
-            C.liveQuote = C.loseQuote;
+            if (T.arena.losses >= TCG_ARENA_MAX_LOSSES) T.arena.phase = 'done';
             cue(() => sfx('error'));
         }
         return true;
     }
 
-    // Passage au tour suivant
+    const box = tcgDailyWinsBox(T);
+    const alreadyToday = box.ids.includes(C.oppId);
+    if (result === 'win') {
+        T.wins++;
+        const first = !T.beaten[C.oppId];
+        T.beaten[C.oppId] = (T.beaten[C.oppId] || 0) + 1;
+        const masteryUps = [];
+        for (const cid of C.playedIds) {
+            const before = tcgMasteryInfo(T.mastery[cid] || 0).level;
+            T.mastery[cid] = (T.mastery[cid] || 0) + 1;
+            const after = tcgMasteryInfo(T.mastery[cid]).level;
+            if (after > before && TCG_CARD_BY_ID[cid]) {
+                masteryUps.push({ id: cid, name: TCG_CARD_BY_ID[cid].name, level: after });
+            }
+        }
+        C.masteryUps = masteryUps;
+
+        if (!alreadyToday) {
+            box.ids.push(C.oppId);
+            C.gainTokens = Math.round(C.reward * stakeMult);
+            C.training = false;
+            if (VILLAGERS[C.oppId]) {
+                addFriendship(C.oppId, 2);
+                C.friendGain = 2;
+            }
+        } else {
+            C.gainTokens = Math.round(10 * stakeMult);
+            C.training = true;
+        }
+        T.tokens += C.gainTokens;
+        if (first) {
+            C.firstWinPack = true;
+            T.freePacks++;
+        }
+        const basePts = alreadyToday ? 8 : C.oppDiff >= 4 ? 35 : C.oppDiff >= 3 ? 25 : 18;
+        const lg = tcgAwardLeaguePts(T, Math.round(basePts * stakeMult));
+        C.leagueGain = lg.gain;
+        C.leagueUp = lg.up ? lg.up.name : null;
+        C.liveQuote = C.winQuote;
+        cue(() => sfx(C.stake >= 4 ? 'tcgSecret' : 'tcgRare'));
+    } else if (result === 'draw') {
+        C.gainTokens = Math.round(C.reward * 0.4);
+        T.tokens += C.gainTokens;
+        const lg = tcgAwardLeaguePts(T, 6);
+        C.leagueGain = lg.gain;
+        C.leagueUp = lg.up ? lg.up.name : null;
+        C.liveQuote = '« Égalité parfaite sur la vallée ! Quelle tension ! »';
+        cue(() => sfx('pop'));
+    } else {
+        T.losses++;
+        C.gainTokens = lose;
+        T.tokens += C.gainTokens;
+        if (!box.lost.includes(C.oppId)) box.lost.push(C.oppId);
+        C.liveQuote = C.loseQuote;
+        cue(() => sfx('error'));
+    }
+    return true;
+}
+
+// Passage au tour suivant
+function nextTurn(C, combos, board, odds, temper, held) {
     C.turn++;
     // Révélation progressive des terrains : Tour 2 -> Terrain 2, Tour 3 -> Terrain 3
     if (C.turn === 2 && C.locs[1]) C.locs[1].revealed = true;
     if (C.turn === 3 && C.locs[2]) C.locs[2].revealed = true;
 
     // Pioche de 1 carte pour chaque camp
-    C.show.drew = C.pDraw.length > 0;
+    // (celles que Milo a fait piocher comptent aussi)
+    C.show.drew = C.pHand.length - held + (C.pDraw.length > 0 ? 1 : 0);
     if (C.pDraw.length) C.pHand.push(C.pDraw.shift());
     if (C.oDraw.length) C.oHand.push(C.oDraw.shift());
 
@@ -752,11 +970,11 @@ function playTurn() {
     C.energyLeft = C.energyMax;
     C.pBonusEnergy = 0;
 
-    // Contre-Snap IA au Tour 3 ou 4 si elle mène sur au moins 2 terrains !
-    if (!C.oSnapped && C.turn >= 3 && board.oWins >= 2) {
+    // Il double quand il se croit devant, ou au bluff : sa réplique est la même, à vous de deviner
+    if (!C.oSnapped && (odds > temper.sure || Math.random() < temper.bluff)) {
         C.oSnapped = true;
         C.stake = Math.min(8, C.stake * 2);
-        C.liveQuote = `« MEUH ! Je contrôle ${board.oWins} terrains : je passe la mise à ×${C.stake / 2} ! Tu suis ou tu te couches ? »`;
+        C.liveQuote = `« MEUH ! Je passe la mise à ×${C.stake / 2}. Tu suis, ou tu te couches ? »`;
         cue(() => sfx('tcgSnap'));
         const said = `${C.oppName} double la mise : ×${C.stake / 2}`;
         cue(() => toast(said, ['ui', 'tcgSnap']));
@@ -770,7 +988,6 @@ function playTurn() {
         C.liveQuote = `« Tour ${C.turn}/${C.maxTurns} ! Un nouveau terrain s’ouvre, prépare tes combos ! »`;
         cue(() => sfx('tcgFlip'));
     }
-    return true;
 }
 
 export function tcgEndClash() {

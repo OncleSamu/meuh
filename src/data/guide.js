@@ -3221,7 +3221,19 @@ export const GUIDE_PAGES = [
                     'Touchez une carte de votre main : chaque terrain montre le score qu’elle vous donnerait. Touchez un terrain pour la poser, ou glissez la carte dessus. Une carte posée ou un nom de terrain se touche aussi, pour relire sa règle.',
                     'Votre deck de 8 cartes se compose dans Mon deck › Clash. Les places libres sont complétées avec vos meilleures cartes.',
                     'La cloche, en haut au milieu, double la mise : la victoire rapporte deux fois plus, mais la défaite coûte des jetons. Les montants sont écrits à côté.',
+                    'Les Légendaires et les Secrètes ont chacune leur pouvoir, écrit sur leur carte en grand. Les autres cartes se partagent douze pouvoirs.',
+                    'Chaque adversaire a son caractère, écrit sous son nom : l’un double au bluff, un autre se couche vite quand vous doublez. S’il se couche, la partie est gagnée à la mise d’avant.',
+                    'Vous gardez trois decks de Clash. Touchez le crayon pour leur donner un nom.',
                     'Se coucher arrête la partie. C’est gratuit tant que vous n’avez pas doublé, sinon vous perdez la moitié de ce que coûterait la défaite. En Arène, cela compte comme une défaite.',
+                ],
+            },
+            {
+                h: 'La Ligue du mois',
+                b: [
+                    'Chaque victoire rapporte des points de Ligue. Six rangs, avec une récompense à chacun.',
+                    'Le 1er du mois, les points repartent de zéro et les récompenses se regagnent. Celles que vous n’aviez pas réclamées vous sont données.',
+                    'Chaque mois a sa règle, valable en Clash hors Arène, pour vous comme pour l’adversaire.',
+                    'Atteindre la Ligue Or donne le dos de carte du mois. Il y en a douze.',
                 ],
             },
             {
