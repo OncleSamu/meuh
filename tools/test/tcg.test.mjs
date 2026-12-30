@@ -11,8 +11,8 @@ import { setClock } from '../../src/core/clock.js';
 import { TCG_DAILY, TCG_QUEST } from '../../src/data/tcg.js';
 import * as G from '../../src/systems/index.js';
 
-test('1.156 + 1.177 : les 405 cartes MeuhCG, les 18 villageois, les icônes SVG et la règle des 0 émoji', async () => {
-    assert.equal(TCG_CARDS.length, 405);
+test('1.156 + 1.177 : les 475 cartes MeuhCG, les 18 villageois, les icônes SVG et la règle des 0 émoji', async () => {
+    assert.equal(TCG_CARDS.length, 475);
     assert.equal(TCG_VILLAGER_DUELS.length, 18);
     const ids = new Set();
     for (const c of TCG_CARDS) {
@@ -338,7 +338,7 @@ test('1.155 : sauvegarde (fromSave) et Prestige conservent intégralement la col
 
 test('1.162 : 3 decks, Duos secrets, Manche ×2, Tournoi de la Vallée, Troc du jour & Dos de cartes', async () => {
     const { TCG_DUOS, TCG_TOURNEY_RULES, TCG_CARD_BACKS } = await import('../../src/data/tcg.js');
-    assert.equal(TCG_DUOS.length, 14, '14 Duos secrets');
+    assert.equal(TCG_DUOS.length, 16, '16 Duos secrets');
     for (const d of TCG_DUOS) {
         assert.equal(d.cards.length, 2);
         for (const id of d.cards) assert.ok(TCG_CARD_BY_ID[id], `carte de duo inconnue: ${id}`);

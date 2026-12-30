@@ -3222,6 +3222,7 @@ export const GUIDE_PAGES = [
                     'Votre deck de 8 cartes se compose dans Mon deck › Clash. Les places libres sont complétées avec vos meilleures cartes.',
                     'La cloche, en haut au milieu, double la mise : la victoire rapporte deux fois plus, mais la défaite coûte des jetons. Les montants sont écrits à côté.',
                     'Les Légendaires et les Secrètes ont chacune leur pouvoir, écrit sur leur carte en grand. Les autres cartes se partagent douze pouvoirs.',
+                    'Quelques cartes du casino tirent leur bonus au sort. Avant de jouer, le terrain affiche la moyenne ; le tirage se fait à la révélation.',
                     'Chaque adversaire a son caractère, écrit sous son nom : l’un double au bluff, un autre se couche vite quand vous doublez. S’il se couche, la partie est gagnée à la mise d’avant.',
                     'Vous gardez trois decks de Clash. Touchez le crayon pour leur donner un nom.',
                     'Se coucher arrête la partie. C’est gratuit tant que vous n’avez pas doublé, sinon vous perdez la moitié de ce que coûterait la défaite. En Arène, cela compte comme une défaite.',

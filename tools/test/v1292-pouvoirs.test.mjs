@@ -34,10 +34,10 @@ const play = (C, id, li) => {
 };
 const power = (C, li, i, side = 'p') => G.tcgClashCardPower(C.locs[li][`${side}Cards`][i], li, side, C);
 
-test('52 pouvoirs, tous différents, un par Légendaire et par Secrète', () => {
+test('64 pouvoirs, tous différents, un par Légendaire et par Secrète', () => {
     const top = TCG_CARDS.filter(c => 'LS'.includes(c.rarity));
     assert.deepEqual(top.map(c => c.id).sort(), Object.keys(TCG_UNIQUES).sort());
-    for (const k of ['name', 'desc', 'short']) assert.equal(new Set(top.map(c => TCG_UNIQUES[c.id][k])).size, 52, k);
+    for (const k of ['name', 'desc', 'short']) assert.equal(new Set(top.map(c => TCG_UNIQUES[c.id][k])).size, 64, k);
     for (const c of top) {
         const a = tcgCardClashStats(c).ability;
         assert.ok(a.short.length <= 20, `${c.name} : « ${a.short} » tient sur la carte`);
