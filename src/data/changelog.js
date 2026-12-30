@@ -1,6 +1,14 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.293.1",
+  "title": "Tout Meuh bien centré",
+  "date": "30 décembre 2026",
+  "items": [
+   "Dans le menu, le petit village de « Tout Meuh » est maintenant au milieu de son rond, comme les dessins des cartes voisines."
+  ]
+ },
+ {
   "v": "1.293",
   "title": "Reines, ruchers et casino",
   "date": "30 décembre 2026",
