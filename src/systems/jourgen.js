@@ -13,6 +13,7 @@ import {
     JOUR_DAILY,
     JOUR_DAILY2,
     JOUR_DAILY3,
+    JOUR_DAILY4,
     JOUR_FAR,
     JOUR_LOTS,
     JOUR_DURATIONS,
@@ -27,6 +28,8 @@ import {
     JOUR_WEATHERS,
     jourNeeds,
 } from '../data/jour.js';
+import { BAD_EVENTS, BOOSTS4, DURATIONS4, ENDLESS, GOALS4, RULES4, STARTS4, TERRAINS4, WEATHERS4 } from '../data/jour4.js';
+import { jourSkipLeft, jourStageSkip, jourStageWants, jourStages, jourTemperTrace } from './jour4.js';
 import {
     jourRng,
     jourStep,
@@ -47,6 +50,8 @@ import {
     jourSlots,
     jourSell,
     jourCanSell,
+    jourRaiseMin,
+    jourWorth,
     jourSellPrice,
     jourServe,
     jourCanServe,
@@ -97,6 +102,22 @@ const FIELDS = [
     ['r3', 6],
     ['boost', 5],
 ];
+// depuis la version 4, les listes ne tiennent plus dans des bits ronds : chaque champ compte dans sa base.
+// L'enveloppe ne change pas : 55 bits sous le masque, trois autres dans le haut des 16 bits du tirage, qui en garde 13
+const BASES = [
+    ['dur', 14],
+    ['goal', 48],
+    ['prod', 512],
+    ['terrain', 24],
+    ['start', 40],
+    ['season', 4],
+    ['weather', 12],
+    ['r1', 76],
+    ['r2', 76],
+    ['r3', 76],
+    ['boost', 40],
+];
+const LOW = (1n << 55n) - 1n;
 const mask = seed => {
     const rnd = jourRng(seed + 991);
     let m = 0n;
@@ -109,9 +130,15 @@ const check = n => {
     return c;
 };
 export function jourEncode(f) {
-    let n = 0n;
-    for (const [k, b] of FIELDS) n = (n << BigInt(b)) | BigInt(f[k]);
-    n = ((n ^ mask(f.seed)) << 16n) | BigInt(f.seed);
+    let n = 0n,
+        raw = f.seed;
+    if (f.v < 4) for (const [k, b] of FIELDS) n = (n << BigInt(b)) | BigInt(f[k]);
+    else {
+        for (const [k, b] of BASES) n = n * BigInt(b) + BigInt(f[k]);
+        raw += Number(n >> 55n) * JOUR.seeds;
+        n = (BigInt(f.v) << 55n) | (n & LOW);
+    }
+    n = ((n ^ mask(raw)) << 16n) | BigInt(raw);
     n = (n << 5n) | check(n);
     let out = '';
     for (let k = 75n; k >= 0n; k -= 5n) out += SIGNS[Number((n >> k) & 31n)];
@@ -136,20 +163,34 @@ export function jourDecode(text) {
     if (check(n) !== c) return { why: 'Ce code comporte une erreur : vérifiez chaque signe.' };
     const f = { seed: Number(n & 65535n) };
     n = (n >> 16n) ^ mask(f.seed);
-    for (const [k, b] of [...FIELDS].reverse()) {
-        f[k] = Number(n & ((1n << BigInt(b)) - 1n));
-        n >>= BigInt(b);
+    f.v = Number(n >> 55n);
+    let rest = 0n;
+    if (f.v < 4)
+        for (const [k, b] of [...FIELDS].reverse()) {
+            f[k] = Number(n & ((1n << BigInt(b)) - 1n));
+            n >>= BigInt(b);
+        }
+    else {
+        rest = (n & LOW) | (BigInt(Math.floor(f.seed / JOUR.seeds)) << 55n);
+        f.seed %= JOUR.seeds;
+        for (const [k, b] of [...BASES].reverse()) {
+            f[k] = Number(rest % BigInt(b));
+            rest /= BigInt(b);
+        }
     }
     if (!f.v || f.v > JOUR.version) return { why: 'Ce code vient d’une autre version du jeu : ses recettes ont changé.' };
+    // un ancien code ne connaît que les listes de son temps
+    const in4 = (list, more, k) => k < list.length - (f.v < 4 ? more.length : 0);
     const ok =
-        JOUR_DURATIONS[f.dur] &&
-        JOUR_GOALS[f.goal] &&
+        !rest &&
+        in4(JOUR_DURATIONS, DURATIONS4, f.dur) &&
+        in4(JOUR_GOALS, GOALS4, f.goal) &&
         JOUR_PRODUCTS[f.prod] &&
-        JOUR_TERRAINS[f.terrain] &&
-        JOUR_STARTS[f.start] &&
-        JOUR_WEATHERS[f.weather] &&
-        JOUR_BOOSTS[f.boost];
-    if (!ok || [f.r1, f.r2, f.r3].some(r => r > JOUR_RULES.length)) return { why: 'Ce code ne correspond à aucune ferme.' };
+        in4(JOUR_TERRAINS, TERRAINS4, f.terrain) &&
+        in4(JOUR_STARTS, STARTS4, f.start) &&
+        in4(JOUR_WEATHERS, WEATHERS4, f.weather) &&
+        in4(JOUR_BOOSTS, BOOSTS4, f.boost);
+    if (!ok || [f.r1, f.r2, f.r3].some(r => !in4(JOUR_RULES, RULES4, r - 1))) return { why: 'Ce code ne correspond à aucune ferme.' };
     return { f };
 }
 
@@ -177,6 +218,7 @@ const fits = (id, T, D, k = 4) => {
 const NO_LIST = [
     ...['fortune', 'variety', 'quality', 'exact', 'zero', 'ripe', 'streak', 'flock', 'deal'],
     ...['harvest', 'reserve', 'piles', 'thrift', 'sellers'],
+    ...['sweeps', 'five', 'raise', 'bells', 'purse'],
 ];
 // les buts où trois autres produits, une dette ou une moitié de partie n'ont pas de sens
 const WHOLE = [
@@ -200,6 +242,10 @@ const WHOLE = [
     'secret',
     'streak',
     'relay',
+    'stages',
+    'feast',
+    'purse',
+    'bells',
 ];
 // ce qui ne dépend que du terrain et de la durée se calcule une fois
 const fitting = {};
@@ -298,6 +344,17 @@ export function jourCfg(f, code = jourEncode(f)) {
         list.push(...others(9 - list.length, raw));
         list = draw(rnd, list, 9);
     }
+    // de but en but : de quoi varier les étapes
+    if (goal === 'stages') list = [prod, ...others(2, raw)];
+    // le banquet : des plats qui se partagent trois machines
+    if (goal === 'feast') {
+        const dishes = draw(
+            rnd,
+            easy.filter(id => jourNeeds(id).machines.length),
+            60,
+        );
+        for (const id of dishes) if (list.length < 5 && !list.includes(id) && merge([...list, id]).machines.length <= 3) list.push(id);
+    }
     const need = merge(list);
     const beasts = need.beasts.length
         ? need.beasts
@@ -306,7 +363,7 @@ export function jourCfg(f, code = jourEncode(f)) {
               JOUR_BEASTS.filter(a => a.time <= (D.sec * D.speed) / 6),
               2,
           ).map(a => a.id);
-    const E = JOUR_EVENTS.filter((e, k) => k < JOUR.vEvents[f.v] && eventFits(e.id, T, rules, need, goal));
+    const E = JOUR_EVENTS.filter((e, k) => k < JOUR.vEvents[f.v] && eventFits(e.id, T, rules, need, goal, D));
     const cfg = {
         code,
         dur: D.id,
@@ -334,6 +391,7 @@ export function jourCfg(f, code = jourEncode(f)) {
         seed: f.seed,
         n: 0,
     };
+    if (f.v > 3) cfg.v4 = true;
     const inGoal = need.steps.filter(id => JOUR_SOURCE[id].kind !== 'recipe' && !list.includes(id));
     cfg.bulk = pick(rnd, inGoal.length ? inGoal : LEAVES);
     for (const r of draw(rnd, COOK_CHEAP, 20)) cfg.mess.push(pick(rnd, Object.keys(r.ing)));
@@ -355,7 +413,7 @@ export function jourCfg(f, code = jourEncode(f)) {
         [cfg.event, cfg.eventAt] = [cfg.events[0].id, cfg.events[0].at];
     }
     if (D.days) {
-        const ok = [null, JOUR_DAILY, JOUR_DAILY2, JOUR_DAILY3][f.v].filter(id => !rules.includes(id) && !jourWhyNot({ ...cfg, rules: [...rules, id] }));
+        const ok = [null, JOUR_DAILY, JOUR_DAILY2, JOUR_DAILY3, JOUR_DAILY4][f.v].filter(id => !rules.includes(id) && !jourWhyNot({ ...cfg, rules: [...rules, id] }));
         cfg.daily = draw(rnd, ok, D.days);
     }
     if (f.v > 1) more(rnd, cfg, T, raw);
@@ -363,6 +421,7 @@ export function jourCfg(f, code = jourEncode(f)) {
         cfg.v3 = true;
         if (cfg.start === 'dishes') cfg.dishes = draw(rnd, COOK_CHEAP, 8).map(r => r.id);
         jourPlan(rnd, cfg, D.sec);
+        if (goal === 'stages') cfg.stages = jourStages(rnd, cfg);
     }
     return cfg;
 }
@@ -413,8 +472,21 @@ export const jourEventFits = (id, cfg) =>
         cfg.rules,
         cfg.need,
         cfg.goal,
+        JOUR_DURATIONS.find(d => d.id === cfg.dur),
     );
-const eventFits = (id, T, rules, need, goal) => {
+const eventFits = (id, T, rules, need, goal, D) => {
+    // 1.294
+    const field = !!T.plots;
+    if (id === 'geese') return field && !rules.includes('noBuy');
+    if (id === 'belfry') return !JOUR_GOALS.find(g => g.id === goal).timed;
+    if (id === 'inventor') return !rules.includes('noBuy') && !rules.includes('noBench');
+    if (id === 'snails') return field && goal !== 'streak';
+    if (id === 'ray') return field;
+    if (id === 'crier') return JOUR_DAILY2.includes(rules[0]) && !['swing', 'debt'].includes(rules[0]);
+    if (id === 'lullaby') return need.beasts.length > 0;
+    if (id === 'slump') return !rules.includes('noSell');
+    if (id === 'seedWind') return field && !rules.includes('rest') && !rules.includes('byRow');
+    if (id === 'rushOrder') return !['orders', 'happy', 'exact'].includes(goal) && !!D && D.sec <= 14400;
     if (['shower', 'dry', 'frost'].includes(id)) return !!T.plots && !T.gh && !(T.moist && id !== 'frost');
     if (['thieves', 'wings', 'chest'].includes(id)) return !!T.plots;
     if (id === 'broken' || id === 'goldMach') return need.machines.length > 0;
@@ -456,6 +528,7 @@ export function jourWhyNot(cfg) {
     if (cfg.goal === 'bingo' && new Set(cfg.list).size < 9) return 'pas assez de produits';
     if (cfg.goal === 'bingo' && D.sec > 14400) return 'une grille trop vite remplie';
     if (cfg.goal === 'variety' && !T.plots) return 'un verger ne donne que quatre fruits';
+    if (T.trees && !cfg.trees.length) return 'un arbre trop lent';
     if (T.plots && cfg.crops.length < 4) return 'trop peu de cultures dans cette saison';
     // du temps pour en faire : la moitié des lots d'une machine au plus
     if (n.machines.length && n.machines.some(m => n.steps.filter(id => JOUR_SOURCE[id].machine === m).length > 5)) return 'trop de recettes';
@@ -489,7 +562,7 @@ export function jourWhyNot(cfg) {
     if (cfg.boost === 'lot' && !n.machines.length) return 'un coup de pouce inutile';
     if (cfg.boost === 'lift' && ['late', 'tenBuys', 'hundred', 'small', 'noBuy'].includes(cfg.rules[0])) return 'un coup de pouce inutile';
     if (cfg.boost === 'sale' && has('hundred')) return 'un coup de pouce inutile';
-    const why = whyNot2(cfg, T, D, n, has, field) || whyNot3(cfg, T, D, n, has, field);
+    const why = whyNot2(cfg, T, D, n, has, field) || whyNot3(cfg, T, D, n, has, field) || whyNot4(cfg, T, D, n, has, field);
     if (why) return why;
     // la neige ne tombe pas l'été, la canicule n'arrive pas l'hiver
     if (cfg.weather === 'snow' && cfg.season !== 'hiver') return 'pas de neige en cette saison';
@@ -663,11 +736,71 @@ function whyNot3(cfg, T, D, n, has, field) {
     return null;
 }
 
+// les mariages de la 1.294
+function whyNot4(cfg, T, D, n, has, field) {
+    if (!cfg.v4) return null;
+    const g = cfg.goal,
+        any = (...ids) => ids.some(has),
+        goal = (...ids) => ids.includes(g),
+        st = (...ids) => ids.includes(cfg.start),
+        bo = (...ids) => ids.includes(cfg.boost);
+    const mach = n.machines.length > 0,
+        beasts = n.beasts.length > 0,
+        open = T.shape ? T.shape.split('x').length - 1 : T.checker ? T.plots / 2 : T.plots;
+    // les buts
+    if (g === 'stages' && (cfg.list.length < 2 || any('kinds', 'blind'))) return 'pas assez de produits';
+    if (g === 'sweeps' && (open < 12 || T.wild || any('noAll', 'bySix', 'byRow', 'rest', 'edge', 'shrink', 'max3', 'hundred', 'over')))
+        return 'un champ trop petit';
+    if (goal('five', 'raise', 'purse') && has('noSell')) return 'rien à vendre';
+    if (goal('five', 'raise') && any('kinds', 'fairDays')) return 'trop peu de ventes';
+    if (g === 'raise' && any('byTen', 'swing', 'bored', 'small', 'thirty', 'debt')) return 'des prix impossibles à tenir';
+    if (g === 'purse' && (any('cap', 'rent', 'holed', 'debt', 'fairDays', 'thirty') || st('rich', 'ingot', 'credit', 'late', 'safe', 'wreck') || D.sec > 14400))
+        return 'une caisse impossible à tenir';
+    if (g === 'bells' && ((!field && !T.trees) || any('over', 'crows', 'night', 'small'))) return 'rien à faire sonner';
+    if (g === 'feast' && (!mach || cfg.list.length < 4 || any('oneMach', 'threeRec', 'oneLot', 'kinds', 'small'))) return 'pas assez de plats';
+    if (g === 'trades' && (!mach || !beasts || !field || any('kinds', 'oneLot', 'noBeast', 'noMach'))) return 'un métier de trop';
+    // les contraintes
+    if (has('veil') && (cfg.rules.length < 2 || cfg.rules[0] === 'veil' || D.sec > 14400)) return 'rien à voiler';
+    if (has('veil') && any('once', 'noPerk', 'short', 'blind')) return 'rien à voiler';
+    if (any('fairDays', 'thirty') && (any('noSell', 'byTen', 'rent') || st('poor', 'one', 'bag', 'market') || goal('sellers', 'zero', 'fortune', 'exact')))
+        return 'un marché déjà fermé';
+    if (has('fairDays') && has('thirty')) return 'un marché déjà fermé';
+    if (has('thirty') && D.sec > 14400) return 'un marché déjà fermé';
+    if (any('over', 'weary', 'pricey') && !field) return 'une contrainte de champ sans champ';
+    if (has('over') && (goal('ripe', 'streak') || any('hundred', 'noAll', 'wait', 'pause') || D.turns)) return 'trop peu de visites';
+    if (has('weary') && any('rest', 'noFert')) return 'une terre déjà fatiguée';
+    if (has('pricey') && (any('noBuy', 'rise') || st('poor', 'one'))) return 'des graines hors de prix';
+    if (any('lateShop', 'cold') && (!mach || has('noMach'))) return 'aucune machine';
+    if (has('lateShop') && (goal('menu', 'relay', 'feast') || any('late', 'lastQ'))) return 'trop peu de temps';
+    if (has('roam') && (!beasts || has('noBeast'))) return 'une contrainte de pré sans bête';
+    if (has('holed') && (any('cap', 'rent', 'noSell', 'noBuy') || goal('fortune', 'exact', 'thrift', 'flock') || st('poor', 'one', 'ingot'))) return 'une caisse déjà vide';
+    // les terrains et le ciel
+    if (T.drift && goal('ripe', 'streak', 'sweeps', 'bells')) return 'des parcelles qui s’en vont';
+    if (T.times && any('lean', 'weary')) return 'un champ trop petit';
+    if (cfg.weather === 'stars' && has('noSell')) return 'rien à vendre';
+    if (cfg.weather === 'storms' && (!field || T.gh || goal('ripe', 'streak'))) return 'pas d’éclair ici';
+    if (cfg.weather === 'gusts' && (!field || T.gh || T.moist)) return 'un arrosage inutile';
+    // les départs
+    if (st('tale', 'dice') && has('noPerk')) return 'des avantages interdits';
+    if (st('wreck') && (!field || T.wild || T.drift || any('noBuy', 'byRow', 'cap', 'edge') || goal('streak', 'exact', 'thrift', 'fortune', 'five'))) return 'trop de dégâts';
+    if (st('hive') && !field && !T.trees) return 'rien qui pousse';
+    if (st('piles3') && (!field || any('small', 'kinds', 'noBuy', 'flush') || goal('reserve', 'piles', 'zero', 'fortune', 'purse', 'five', 'sellers', 'exact')))
+        return 'un stock inutile';
+    if (st('market') && (has('noSell') || goal('exact'))) return 'rien à vendre';
+    // les coups de pouce
+    if (bo('legend') && has('noPerk')) return 'des avantages interdits';
+    if (bo('replant') && (!field || any('byRow', 'rest', 'edge') || goal('frugal'))) return 'un coup de pouce inutile';
+    if (bo('auction') && (any('noSell', 'byTen', 'small') || goal('exact', 'reserve', 'piles', 'raise', 'sellers'))) return 'un coup de pouce inutile';
+    if (bo('umbrella') && cfg.v4 && !(cfg.events || [{ id: cfg.event }]).some(e => BAD_EVENTS.includes(e.id))) return 'un coup de pouce inutile';
+    return null;
+}
+
 // ---------------- le robot ----------------
 // il joue la ferme sans se presser : environ 100 tours, quelques gestes par tour
 // les lots qu'il préfère au grand choix
 const LOTS = ['coins', 'seeds', 'plots', 'clerk', 'beasts', 'mess', 'mach', 'fert'];
-export function jourRobot(cfg, wide = 2) {
+// part : il s'arrête en route, pour les essais
+export function jourRobot(cfg, wide = 2, part = 1) {
     const R = jourBegin(cfg);
     R.wide = wide;
     R.robot = true;
@@ -679,7 +812,7 @@ export function jourRobot(cfg, wide = 2) {
     R.turn = turn;
     if (R.choose) for (const id of LOTS.filter(x => R.choose.includes(x)).slice(0, 3)) jourChoose(R, id);
     const reach = [...jourReach(R)];
-    while (!R.done) {
+    while (!R.done && R.t < R.dur * part) {
         while (R.asks.length && (D.pause || R.t % turn === 0)) jourRobotAsk(R);
         if (R.t % turn === 0) robotTurn(R, reach);
         jourStep(R, step);
@@ -687,14 +820,15 @@ export function jourRobot(cfg, wide = 2) {
     return { score: jourScore(R), at: jourResult(R), ok: jourTimed(cfg) ? jourReached(R) : true, R };
 }
 // des buts qui se jouent comme un autre
-const ALIKE = { happy: 'orders', menu: 'bingo', exact: 'fortune', zero: 'fortune', flock: 'fortune', deal: 'fortune', reserve: 'fortune', thrift: 'fortune' };
+const ALIKE = { happy: 'orders', menu: 'bingo', exact: 'fortune', zero: 'fortune', flock: 'fortune', deal: 'fortune', reserve: 'fortune', thrift: 'fortune', five: 'fortune', purse: 'fortune', raise: 'fortune' };
 // ce qu'il veut faire : des produits et leur poids
 function wants(R, reach) {
     const m = id => R.made[id] || 0;
     // l'objectif secret : il touche un peu aux trois, puis suit le bon
     const goal = R.cfg.goal === 'secret' ? (jourKnown(R) ? jourGoalOf(R.cfg) : R.cfg.trio[Math.floor(R.t / R.turn) % 3]) : ALIKE[R.cfg.goal] || R.cfg.goal;
     const c = { ...R.cfg, goal };
-    if (['harvest', 'sellers'].includes(goal)) {
+    if (goal === 'stages') return jourStageWants(R);
+    if (['harvest', 'sellers', 'sweeps', 'bells'].includes(goal)) {
         // ce qui pousse le plus vite, parmi tout ce qui se sème
         const slow = id => JOUR_SOURCE[id].time * (jourInSeason(R, id) ? 1 : 1.4);
         return Object.fromEntries(
@@ -704,6 +838,7 @@ function wants(R, reach) {
                 .map(id => [id, 1]),
         );
     }
+    if (goal === 'trades') return { [c.prod]: 1 };
     if (goal === 'cooks' && R.wide > 1) {
         const lot = id => jourNeeds(id).first + JOUR_SOURCE[id].time;
         const quick = reach.filter(
@@ -750,6 +885,10 @@ function wants(R, reach) {
             !jourNeeds(id).beasts.some(x => !R.beasts.some(y => y.id === x)) &&
             jourNeeds(id).first < left * 0.8,
     );
+    if (c.goal === 'feast') {
+        const next = [...new Set([...c.list, ...can])].filter(id => JOUR_SOURCE[id].kind === 'recipe' && !m(id)).sort((a, b) => jourNeeds(a).first - jourNeeds(b).first);
+        return Object.fromEntries(next.slice(0, 5).map(id => [id, 1]));
+    }
     if (c.goal === 'variety') {
         const next = can.filter(id => !m(id)).sort((a, b) => jourNeeds(a).first - jourNeeds(b).first);
         return Object.fromEntries(next.slice(0, 8).map(id => [id, 1]));
@@ -774,7 +913,8 @@ const ripeSeeds = (R, left) =>
         .map(x => x.id);
 function robotTurn(R, reach) {
     const goal = R.cfg.goal,
-        end = R.t > R.dur - 2 * R.turn;
+        // la course aux pièces se finit quand la grange vaut ce qui manque
+        end = R.t > R.dur - 2 * R.turn || (goal === 'purse' && R.money + jourWorth(R) * 0.8 >= R.cfg.n);
     const noAll = jourHas(R, 'noAll'),
         lots = (n, fn, allFn, max = 8) => {
             if (!noAll) return allFn(R);
@@ -788,7 +928,16 @@ function robotTurn(R, reach) {
     if (R.beasts.some(b => b.ready)) lots(R.beasts.length, k => R.beasts[k].ready && jourBeast(R, k), jourGatherAll);
     if (R.done) return;
     // tout mûr : on ne récolte que quand plus rien ne pousse
-    const hold = goal === 'ripe' && R.plots.some(p => p.id && !p.ready);
+    // à la cloche, on attend qu'elle sonne ; aux coups de faux, qu'il y ait huit parcelles mûres
+    const D0 = D(R).sec,
+        bell = goal === 'bells' && R.t < (D0 / 9) * 8 && D0 / 9 - (R.t % (D0 / 9)) < D0 / 28;
+    const ripe = R.plots.filter(p => p.ready).length;
+    const hold = (goal === 'ripe' && R.plots.some(p => p.id && !p.ready)) || bell || (goal === 'sweeps' && ripe < 8 && !end);
+    // un but à étapes qui n'avance plus se passe
+    if (R.cfg.stages) {
+        if (R.stageAt !== R.step + R.skips) [R.stageAt, R.stageT] = [R.step + R.skips, R.t];
+        else if (R.t - R.stageT > R.dur / 10 && jourSkipLeft(R) > 0) jourStageSkip(R);
+    }
     if (!hold && (R.plots.some(p => p.ready) || R.trees.some(x => x.ready))) {
         lots(R.plots.length, i => R.plots[i].ready && jourTap(R, i), jourHarvestAll);
         if (noAll) R.trees.forEach((x, k) => x.ready && jourPick(R, k));
@@ -836,13 +985,27 @@ function robotTurn(R, reach) {
         for (let n = 0; n < Math.min(most, enough) && cooks < most * 2 && R.machs[k].q.length < jourSlots(R) && jourCanCook(R, id); n++, cooks++)
             if (!jourCook(R, k, id)) break;
     }
+    // la surenchère : juste assez de produits pour dépasser la dernière vente, du moins cher au plus cher
+    if (goal === 'raise' && jourCanSell(R)) {
+        const least = id => {
+            const n = Math.ceil(jourRaiseMin(R) / Math.max(0.01, jourSellPrice(R, id, 1))) + 1;
+            return n <= R.stock[id] ? n : 0;
+        };
+        for (let k = 0; k < 2; k++) {
+            const id = Object.keys(R.stock)
+                .filter(x => R.stock[x] > 0 && ITEMS[x].sell && JOUR_SOURCE[x] && least(x))
+                .sort((a, b) => least(a) * jourSellPrice(R, a) - least(b) * jourSellPrice(R, b))[0];
+            if (!id || !jourSell(R, id, least(id))) break;
+        }
+        if (R.done) return;
+    }
     // vendre le surplus
-    if (jourCanSell(R)) {
+    if (jourCanSell(R) && (goal !== 'raise' || jourStock(R) > jourRoom(R) * 0.85)) {
         const rich =
-            ['fortune', 'zero', 'flock', 'exact', 'thrift', 'sellers'].includes(goal) || (goal === 'secret' && jourKnown(R) && jourGoalOf(R.cfg) === 'fortune');
+            ['fortune', 'zero', 'flock', 'exact', 'thrift', 'sellers', 'purse'].includes(goal) || (goal === 'secret' && jourKnown(R) && jourGoalOf(R.cfg) === 'fortune');
         const poor = ['reserve', 'piles'].includes(goal)
             ? R.money < 60 && !end
-            : goal === 'deal'
+            : goal === 'deal' || goal === 'five'
               ? R.money < 80 || end || jourStock(R) > jourRoom(R) * 0.85
               : R.money < 150 || rich || jourStock(R) > jourRoom(R) * 0.6;
         if (poor)
@@ -862,7 +1025,7 @@ function robotTurn(R, reach) {
                 .filter(x => x[1] > 0)
                 .sort((a, b) => b[1] * jourSellPrice(R, b[0]) - a[1] * jourSellPrice(R, a[0]))
                 // la bonne affaire : le plus petit tas dépanne, le plus gros attend la fin
-                .slice(...(['deal', 'reserve', 'piles'].includes(goal) && !end ? [-1] : [0, end ? 30 : 3]))
+                .slice(...(['deal', 'five', 'reserve', 'piles'].includes(goal) && !end ? [-1] : [0, end ? 30 : 3]))
                 .forEach(([id, n]) => jourSell(R, id, n));
     }
     if (R.cfg.v3) jourRobotBench(R);
@@ -872,7 +1035,7 @@ function robotTurn(R, reach) {
     const kinds = Object.keys(ask).filter(id => JOUR_SOURCE[id].kind === 'crop' && JOUR_SOURCE[id].time < left);
     const pool = goal === 'ripe' ? ripeSeeds(R, left) : kinds.length ? kinds : R.cfg.crops.filter(id => JOUR_SOURCE[id].time < left);
     // quand chaque geste coûte, tout le champ d'un coup
-    const whole = R.cfg.v3 && ((R.wide > 1 && ['harvest', 'sellers'].includes(goal)) || R.cfg.rules.includes('wait') || R.cfg.rules.includes('hundred'));
+    const whole = R.cfg.v3 && (((R.wide > 1 && ['harvest', 'sellers'].includes(goal)) || goal === 'sweeps') || R.cfg.rules.includes('wait') || R.cfg.rules.includes('hundred'));
     if (free.length && R.mystery) {
         R.sel = '?';
         jourSowAll(R) || free.slice(0, 8).forEach(i => jourTap(R, i));
@@ -904,6 +1067,14 @@ function robotTurn(R, reach) {
 
 // ---------------- tirer une ferme ----------------
 const LEAST = {
+    stages: 5,
+    sweeps: 3,
+    five: 300,
+    feast: 4,
+    trades: 6,
+    purse: 300,
+    raise: 5,
+    bells: 16,
     harvest: 15,
     cooks: 6,
     reserve: 400,
@@ -936,19 +1107,25 @@ const LEAST = {
     bingo: 7,
 };
 // une ferme jouable au hasard : { code, cfg, robot }. rnd vient du téléphone, tout le reste vient du code
-export function jourRandom(dur, level, rnd = Math.random, daily = false) {
+export function jourRandom(dur, level, rnd = Math.random, daily = false, only = null) {
     const d = JOUR_DURATIONS.findIndex(x => x.id === dur),
         int = n => Math.floor(rnd() * n);
     // le but et le terrain d'abord, à chances égales ; s'ils ne se marient pas, on en tire deux autres
     let goal, terrain, prods, herd;
     for (let k = 0; k < 4000; k++) {
         if (k % 250 === 0) {
-            goal = int(JOUR_GOALS.length);
+            goal = only ? JOUR_GOALS.findIndex(g => g.id === only) : int(JOUR_GOALS.length);
             terrain = int(JOUR_TERRAINS.length);
+            // les trois métiers demandent un champ et un pré
+            if (JOUR_GOALS[goal].id === 'trades') terrain = pick(rnd, JOUR_TERRAINS.map((t, i) => (t.pen && t.plots ? i : -1)).filter(i => i >= 0));
             // les courtes demandent un produit qui revient plusieurs fois dans la partie, quand le terrain en a un
             prods = [];
             for (const n of JOUR_DURATIONS[d].pause ? [7, 5, 4] : [5, 4])
                 if (prods.length < 4) prods = JOUR_PRODUCTS.map((id, i) => i).filter(i => fits(JOUR_PRODUCTS[i], JOUR_TERRAINS[terrain], JOUR_DURATIONS[d], n));
+            // le banquet demande un atelier, les trois métiers une bête en plus
+            const g0 = JOUR_GOALS[goal].id;
+            if (['feast', 'trades'].includes(g0))
+                prods = prods.filter(i => jourNeeds(JOUR_PRODUCTS[i]).machines.length && (g0 === 'feast' || jourNeeds(JOUR_PRODUCTS[i]).beasts.length));
             herd = prods.filter(i => jourNeeds(JOUR_PRODUCTS[i]).beasts.length);
         }
         if (!prods.length) continue;
@@ -990,7 +1167,7 @@ export function jourRandom(dur, level, rnd = Math.random, daily = false) {
             r2: rules[1] || 0,
             r3: rules[2] || 0,
             boost,
-            seed: int(65536),
+            seed: int(JOUR.seeds),
         };
         const cfg = jourCfg(f, '');
         if (jourWhyNot(cfg) || (daily && rules.some(i => JOUR_RULES[i - 1].id === 'once'))) continue;
@@ -1006,7 +1183,7 @@ export function jourRandom(dur, level, rnd = Math.random, daily = false) {
 export function jourPrepare(cfg) {
     const keep = x => {
         if (!cfg.v3) return;
-        if (cfg.goal !== 'exact') [cfg.trace, cfg.traceDur] = [jourTrace(x.R, x.score), x.R.dur];
+        if (cfg.goal !== 'exact') [cfg.trace, cfg.traceDur] = [jourTemperTrace(cfg, jourTrace(x.R, x.score)), x.R.dur];
         cfg.stars = jourSetStars(cfg, x.R, jourRng(cfg.seed * 13 + 5));
     };
     if (cfg.goal === 'exact') {
@@ -1025,18 +1202,22 @@ export function jourPrepare(cfg) {
     }
     if (jourTimed(cfg)) {
         cfg.n = 1e9;
-        const { score } = jourRobot(cfg);
+        // la course aux pièces se gagne de plusieurs façons, comme la fortune : la plus rapide des trois
+        const ways = cfg.goal === 'purse' ? [1, 2, 5] : [2];
+        const score = Math.max(...ways.map(w => jourRobot(cfg, w).score));
         if (score < LEAST[cfg.goal]) return 0;
-        const n = score * 0.6;
-        cfg.n = n > 30 ? Math.round(n / 5) * 5 : Math.max(2, Math.round(n));
-        const x = jourRobot(cfg);
+        const n = score * (cfg.goal === 'purse' ? 0.35 : 0.6);
+        cfg.n = cfg.goal === 'purse' ? Math.round(n / 50) * 50 : n > 30 ? Math.round(n / 5) * 5 : Math.max(2, Math.round(n));
+        const x = ways.map(w => jourRobot(cfg, w)).reduce((a, b) => (b.ok && (!a.ok || b.at < a.at) ? b : a));
         // la version 3 a des avantages : arrivé au but, il n'est pas toujours au bout
         if (cfg.v3 && !x.ok) return 0;
+        // le bronze doit rester possible avant la fin
+        if (cfg.goal === 'purse' && x.at * 1.15 > JOUR_DURATIONS.find(d => d.id === cfg.dur).sec) return 0;
         keep(x);
         return x.at;
     }
     // la fortune et la qualité se gagnent de plusieurs façons : il garde la meilleure de trois
-    const ways = ['fortune', 'quality', 'zero', 'deal', 'flock', 'secret', 'reserve', 'thrift', 'cooks', 'harvest', 'sellers'].includes(cfg.goal)
+    const ways = ['fortune', 'quality', 'zero', 'deal', 'flock', 'secret', 'reserve', 'thrift', 'cooks', 'harvest', 'sellers', 'five', 'raise', 'sweeps'].includes(cfg.goal)
         ? [1, 2, 5]
         : [2];
     const best = ways.map(n => jourRobot(cfg, n)).reduce((a, b) => (b.score > a.score ? b : a));
@@ -1047,16 +1228,26 @@ export function jourPrepare(cfg) {
 // ---------------- les fermes du jour et de la semaine ----------------
 // tirées de la date : les mêmes pour tout le monde
 const drawn = {};
-export const jourTodayKey = kind => `${kind}:${kind === 'week' ? weekKey() : dateKey(today())}`;
+// la grande et le champion gardent la même ferme toute la semaine
+export const jourTodayKey = kind => `${kind}:${kind === 'week' || kind === 'champ' ? weekKey() : dateKey(today())}`;
+// le champion ne vient que le samedi et le dimanche
+export const jourTodayList = () => JOUR.today.filter(t => !t.weekend || [0, 6].includes(today().getDay()));
 export function jourToday(kind) {
     const key = jourTodayKey(kind);
     if (drawn[key]) return drawn[key];
     let h = 5381;
     for (const ch of key) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
     const rnd = jourRng(h),
-        dur = pick(rnd, JOUR.today.find(x => x.id === kind).durs);
-    const x = jourRandom(dur, 1 + Math.floor(rnd() * 3), rnd, true);
+        T = JOUR.today.find(x => x.id === kind),
+        dur = pick(rnd, T.durs);
+    const x = jourRandom(dur, T.level || 1 + Math.floor(rnd() * 3), rnd, true);
     return (drawn[key] = { ...x, day: key });
+}
+// la ferme sans fin : trois minutes de but en but, où chaque but rend du temps. Elle se joue contre des paliers, pas contre le robot
+export function jourEndless(rnd = Math.random) {
+    const x = jourRandom(ENDLESS.dur, 1, rnd, true, 'stages');
+    Object.assign(x.cfg, { endless: true, stars: [], trace: null, asks: x.cfg.asks.filter(a => a.k !== 'bet') });
+    return x;
 }
 export function jourFromCode(text) {
     const { f, why } = jourDecode(text);
@@ -1074,21 +1265,24 @@ const low = s => s.charAt(0).toLowerCase() + s.slice(1);
 const MASS =
     /^(Blé|Chou-fleur|Riz|Thym|Chanvre|Lin|Coton|Soja|Thé|Maïs|Orge|Avoine|Menthe|Basilic|Ail|Lavande|Houblon|Sarrasin|Rhubarbe|Moutarde|Camomille|Génépi|Wasabi|Cassis|Lait|Laine|Angora|Duvet|Farine|Sucre|Huile|Beurre|Crème|Malt|Semoule|Amidon|Miel|Mohair|Harissa|Pop-corn|Tofu|Ricotta|Mozzarella)(?=$|[ ’,-])/;
 // avec un nombre devant, tout se compte : « 12 thés noirs »
-const counted = id => low(pluralFr(ITEMS[id].name));
+export const jourCounted = id => low(pluralFr(ITEMS[id].name));
 export const jourPlural = id => low(MASS.test(ITEMS[id].name) ? ITEMS[id].name : pluralFr(ITEMS[id].name));
 // « Le plus de pains », « La course : 20 omelettes »
 export function jourTitle(cfg) {
+    if (cfg.endless) return 'La ferme sans fin';
     const P = cfg.prod && jourPlural(cfg.prod);
     const de = P && (/^[aeiouyéèêàâîôûœh]/i.test(P) ? 'd’' : 'de ');
     switch (cfg.goal) {
         case 'most':
             return `Le plus ${de}${P}`;
         case 'race':
-            return `La course : ${cfg.n} ${counted(cfg.prod)}`;
+            return `La course : ${cfg.n} ${jourCounted(cfg.prod)}`;
+        case 'purse':
+            return `La course : ${fmt(cfg.n)} pièces`;
         case 'taps':
-            return `Peu de gestes : ${cfg.n} ${counted(cfg.prod)}`;
+            return `Peu de gestes : ${cfg.n} ${jourCounted(cfg.prod)}`;
         case 'frugal':
-            return `Rien de trop : ${cfg.n} ${counted(cfg.prod)}`;
+            return `Rien de trop : ${cfg.n} ${jourCounted(cfg.prod)}`;
         case 'exact':
             return `Le compte juste : ${fmt(cfg.n)} pièces`;
         case 'doubles':
@@ -1100,6 +1294,7 @@ export function jourTitle(cfg) {
     }
 }
 export function jourGoalText(cfg) {
+    if (cfg.endless) return 'De petits buts s’enchaînent, et chacun rend du temps. La partie s’arrête quand il n’en reste plus.';
     const L = cfg.list.map(jourPlural);
     switch (cfg.goal) {
         case 'most':
@@ -1164,6 +1359,22 @@ export function jourGoalText(cfg) {
             return `Des ${L[0]} à chaque quart : le plus faible des trois derniers fait le score.`;
         case 'sellers':
             return 'Le nombre de produits vendus au marché, au prix que vous voulez.';
+        case 'stages':
+            return 'De petits buts s’enchaînent. Chacun laisse des pièces et de l’élan, et un avantage tous les cinq.';
+        case 'sweeps':
+            return 'Un coup de faux : au moins huit parcelles récoltées d’un seul geste.';
+        case 'five':
+            return 'Votre meilleure vente de cinq produits différents, additionnées.';
+        case 'feast':
+            return 'Le nombre de plats différents sortis de l’atelier.';
+        case 'trades':
+            return 'Des récoltes, des ramassages au pré et des lots d’atelier : le plus petit des trois totaux fait le score.';
+        case 'purse':
+            return 'Avoir cette somme en caisse le plus vite possible. La partie s’arrête dès que le compte y est.';
+        case 'raise':
+            return 'Une vente compte quand elle rapporte moitié plus que la dernière comptée. Commencez petit.';
+        case 'bells':
+            return 'La cloche sonne huit fois : chaque parcelle et chaque arbre mûrs à ce moment-là donnent un point.';
         case 'bingo':
             return 'Neuf produits à faire : 1 point par case, 3 par ligne complète.';
     }

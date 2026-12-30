@@ -127,7 +127,7 @@ function walk(lock, level, rnd, { tries, base, whys = {} }) {
         return Math.floor(rnd() * l.length) + (RULE.includes(k) ? 1 : 0);
     };
     const fresh = () => {
-        const f = { v: JOUR.version, r1: 0, r2: 0, r3: 0, seed: Math.floor(rnd() * 65536) };
+        const f = { v: JOUR.version, r1: 0, r2: 0, r3: 0, seed: Math.floor(rnd() * JOUR.seeds) };
         for (const k of keys) f[k] = lock[k] == null ? any(k) : index(k, lock[k]);
         return f;
     };
@@ -170,7 +170,7 @@ function walk(lock, level, rnd, { tries, base, whys = {} }) {
             // l'événement vient du hasard du code : on en cherche un qui donne celui-là
             why = 'un événement impossible ici';
             for (let j = 0; j < 90 && jourEventFits(lock.event, cfg); j++) {
-                const g = { ...f, seed: Math.floor(rnd() * 65536) },
+                const g = { ...f, seed: Math.floor(rnd() * JOUR.seeds) },
                     c = jourCfg(g, '');
                 if (c.event !== lock.event) continue;
                 if (!jourWhyNot(c)) return { f: g, cfg: c };
@@ -182,7 +182,7 @@ function walk(lock, level, rnd, { tries, base, whys = {} }) {
         if (base ? n % 3 === 0 : n % 40 === 0) f = fresh();
         else {
             // on repart souvent de la ferme de départ, en changeant de un à cinq réglages libres
-            f = { ...(base && n % 5 ? origin : f), seed: Math.floor(rnd() * 65536) };
+            f = { ...(base && n % 5 ? origin : f), seed: Math.floor(rnd() * JOUR.seeds) };
             for (let j = 1 + Math.floor(rnd() * (base ? 5 : 2)); j > 0 && free.length; j--) {
                 const k = free[Math.floor(rnd() * free.length)];
                 f[k] = any(k);
@@ -203,6 +203,27 @@ export function jourCompose(lock, level, { rnd = Math.random, base = null } = {}
         return { code: x.cfg.code, cfg: x.cfg, robot };
     }
     return { why: main(whys) };
+}
+// change un seul élément d'une ferme tirée, et garde tout le reste autant que possible
+export function jourSwap(o, k, rnd = Math.random) {
+    const level = o.cfg.rules.length,
+        now = jourValue(o.cfg, k);
+    const keys = jourRows(level, o.cfg.goal).filter(x => x !== 'event' && x !== k);
+    // d'abord sans toucher à rien d'autre, puis en laissant bouger ce qui bloque
+    for (const loose of [[], ['prod', 'season', 'weather'], ['prod', 'season', 'weather', 'boost', 'start'], ['prod', 'season', 'weather', 'boost', 'start', 'r1', 'r2', 'r3', 'terrain']]) {
+        const lock = Object.fromEntries(keys.filter(x => !loose.includes(x)).map(x => [x, jourValue(o.cfg, x)]).filter(x => x[1] != null));
+        const pool = JOUR_FIELDS[k].list.filter(id => id !== now && !(RULE.includes(k) && o.cfg.rules.includes(id)));
+        for (let t = 0; t < 14 && pool.length; t++) {
+            const [id] = pool.splice(Math.floor(rnd() * pool.length), 1),
+                x = walk({ ...lock, [k]: id }, level, rnd, { tries: loose.length ? 120 : 24, base: o.code });
+            if (!x) continue;
+            const robot = jourPrepare(x.cfg);
+            if (!robot) continue;
+            x.cfg.code = jourEncode(x.f);
+            return { code: x.cfg.code, cfg: x.cfg, robot };
+        }
+    }
+    return null;
 }
 const main = whys => whys.first || 'une ferme qui ne donne rien';
 // pour chaque choix d'un réglage : null s'il se marie avec ce qui est déjà choisi, sinon la raison

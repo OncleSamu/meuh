@@ -4,9 +4,10 @@ import { now } from '../core/clock.js';
 import { JOUR, JOUR_DURATIONS } from '../data/jour.js';
 import { jourExtra, jourGoalOf, jourHeld, jourLeft, jourMedal, jourResult, jourStep, jourTimed } from './jour.js';
 import { jourWinCards } from './jourcomp.js';
-import { jourTitle, jourToday } from './jourgen.js';
+import { jourTitle, jourToday, jourTodayList } from './jourgen.js';
 import { jourBegin } from './jourplus.js';
-import { jourCheck, jourClimb, jourGiveDeco, jourGiveRare, jourRunDrop, jourRunEnd, jourScoreUp, jourTourWin } from './jourrun.js';
+import { jourEndlessBest, jourEndlessUp, jourMonthUp } from './jourcarnet.js';
+import { JOUR_WORTH, jourCheck, jourClimb, jourGiveDeco, jourGiveRare, jourRunDrop, jourRunEnd, jourScoreUp, jourTourWin } from './jourrun.js';
 
 // une courte, une longue et une grande peuvent tourner ensemble, chacune sous sa clé
 const KEYS = { short: 'meuhJour', long: 'meuhJourL', week: 'meuhJourS' };
@@ -32,6 +33,8 @@ export function ensureJour() {
     J.feats = Array.isArray(J.feats) ? J.feats : [];
     J.run = J.run && typeof J.run === 'object' ? J.run : null;
     J.runBest = J.runBest || 0;
+    // 1.294 : les fermes à un seul essai déjà commencées
+    J.once = Array.isArray(J.once) ? J.once : [];
     return J;
 }
 
@@ -45,7 +48,7 @@ function load() {
             const raw = getStore() && getStore().getItem(KEYS[slot]);
             const p = raw && JSON.parse(raw);
             if (p && p.R && p.R.cfg && Array.isArray(p.R.plots) && JOUR_DURATIONS.some(d => d.id === p.R.cfg.dur) && p.v <= JOUR.version) {
-                p.R = { ...jourExtra(), ...p.R };
+                p.R = { ...jourExtra(), boosted: !!p.R.boost, ...p.R };
                 plays[slot] = p;
             }
         } catch {
@@ -75,7 +78,7 @@ export function jourWrite() {
     }
 }
 // un seul essai : cette ferme a déjà été jouée
-export const jourSpent = ({ cfg, code }) => cfg.rules.includes('once') && ensureJour().hist.some(h => h.code === code);
+export const jourSpent = ({ cfg, code }) => cfg.rules.includes('once') && (ensureJour().once.includes(code) || ensureJour().hist.some(h => h.code === code));
 // une partie de cette sorte tourne déjà : il faut la finir ou l'abandonner
 export const jourBusy = cfg => {
     const p = jourPlay(slotOf(cfg));
@@ -85,13 +88,15 @@ export const jourBusy = cfg => {
 export function jourStart({ cfg, robot, code, day, run = false, perks = [] }) {
     load();
     cur = slotOf(cfg);
-    plays[cur] = { v: JOUR.version, R: jourBegin(cfg, perks), robot, code, run, day: run ? null : day || dayOf(code), at: now(), saved: false };
+    // l'essai compte dès le départ : abandonner n'en rend pas un second
+    if (cfg.rules.includes('once')) ensureJour().once = [code, ...ensureJour().once.filter(c => c !== code)].slice(0, 60);
+    plays[cur] = { v: JOUR.version, R: jourBegin(cfg, perks), robot, code, run, day: run || cfg.endless ? null : day || dayOf(code), at: now(), saved: false };
     jourWrite();
     return plays[cur];
 }
 // un code rejoué peut être celui d'une ferme d'aujourd'hui
 const dayOf = code => {
-    const x = JOUR.today.map(t => jourToday(t.id)).find(t => t.code === code);
+    const x = jourTodayList().map(t => jourToday(t.id)).find(t => t.code === code);
     return x ? x.day : null;
 };
 export function jourQuit(slot = cur) {
@@ -156,6 +161,7 @@ function reward(p, medal) {
     for (const k of keys.slice(0, Math.max(0, keys.length - 100))) delete J.days[k];
     if (medal <= was) return;
     const G = jourGift(p.day.split(':')[0]);
+    if (G.weekend && !was) J.stats.champs = (J.stats.champs || 0) + 1;
     p.gift = jourGiveRare(jourGiftSize(G, medal) - jourGiftSize(G, was), [], J.gifts + was);
     if (was) return;
     if (G.deco) jourGiveDeco(p.gift);
@@ -179,11 +185,21 @@ function record(p) {
     };
     J.n++;
     if (medal) J.medals[medal - 1]++;
+    // la ferme sans fin a son propre record : son code donnerait une ferme de trois minutes
+    if (p.R.cfg.endless) {
+        p.best = Math.max(jourEndlessBest(), p.R.step);
+        p.record = p.R.step > jourEndlessBest() && jourEndlessBest() > 0;
+        p.report = jourEndlessUp(p.R, medal, JOUR_WORTH);
+        p.report.month = jourMonthUp('stages', p.report.pts);
+        jourClimb(p.report);
+        return jourWrite();
+    }
     reward(p, medal);
     // ce que la partie apporte au carnet, à lire dans son bilan
     p.report = jourScoreUp(p, medal);
     p.report.tour = jourTourWin(p.code, medal);
     if (p.run) p.report.run = jourRunEnd(medal);
+    p.report.month = jourMonthUp(jourGoalOf(p.R.cfg), p.report.pts);
     jourClimb(p.report);
     // une ligne par ferme : la meilleure partie reste
     const old = J.hist.find(h => h.code === run.code);
@@ -206,5 +222,7 @@ export function jourSub() {
     if (!jourOpen()) return { text: `Niveau ${JOUR.lvl}` };
     if (jourEnded().length) return { text: 'Partie finie' };
     const on = jourPlays().filter(k => jourLeftNow(k) > 0);
+    // sans montre, le menu ne dit pas l'heure non plus
+    if (on.some(k => jourPlay(k).R.cfg.rules.includes('blind'))) return { text: 'En cours' };
     return on.length ? { slot: on.sort((a, b) => jourLeftNow(a) - jourLeftNow(b))[0] } : { text: 'Une partie à part' };
 }

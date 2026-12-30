@@ -3,19 +3,22 @@
 // need : ce que la ferme doit avoir pour qu'on le propose (voir jourSuits) ; fx : des effets qui durent, qui s'ajoutent entre eux ;
 // now : ce qui arrive tout de suite
 
-// ---------------- les cinq familles ----------------
+import { BENCH4, FAMS4, LEGENDS, MEETS4, PERKS4, STARS4 } from './jour4.js';
+
+// ---------------- les familles ----------------
 // trois avantages de la même famille donnent en plus celui de la famille
 export const JOUR_FAMS = {
     main: {
         name: 'Main verte',
         icon: ['ui', 'jMoisson'],
         fx: { crop: 0.15, tree: 0.15, more: 0.15 },
-        desc: 'Champ et verger : 15 % plus vite, 15 % de récolte en plus.',
+        desc: 'Champ et verger : 15 % plus vite, 15 % de récolte en plus.',
     },
-    feu: { name: 'Fourneaux', icon: ['ui', 'jFourneaux'], fx: { mach: 0.2, bake: 0.2 }, desc: 'Atelier : 20 % plus vite, un lot sur cinq en double.' },
-    laine: { name: 'Bergerie', icon: ['ui', 'trough'], fx: { beast: 0.2, moreBeast: 0.3 }, desc: 'Pré : 20 % plus vite, 30 % de produits en plus.' },
-    sou: { name: 'Négoce', icon: ['ui', 'stall'], fx: { sell: 0.15, off: 0.15 }, desc: 'Tout se vend 15 % plus cher et s’achète 15 % moins cher.' },
-    temps: { name: 'Horlogerie', icon: ['ui', 'clock'], fx: { crop: 0.1, tree: 0.1, beast: 0.1, mach: 0.1 }, desc: 'Tout va 10 % plus vite.' },
+    feu: { name: 'Fourneaux', icon: ['ui', 'jFourneaux'], fx: { mach: 0.2, bake: 0.2 }, desc: 'Atelier : 20 % plus vite, un lot sur cinq en double.' },
+    laine: { name: 'Bergerie', icon: ['ui', 'trough'], fx: { beast: 0.2, moreBeast: 0.3 }, desc: 'Pré : 20 % plus vite, 30 % de produits en plus.' },
+    sou: { name: 'Négoce', icon: ['ui', 'stall'], fx: { sell: 0.15, off: 0.15 }, desc: 'Tout se vend 15 % plus cher et s’achète 15 % moins cher.' },
+    temps: { name: 'Horlogerie', icon: ['ui', 'clock'], fx: { crop: 0.1, tree: 0.1, beast: 0.1, mach: 0.1 }, desc: 'Tout va 10 % plus vite.' },
+    ...FAMS4,
 };
 
 // ---------------- les avantages ----------------
@@ -23,7 +26,7 @@ export const JOUR_FAMS = {
 const perk = (fam, rar, id, name, icon, desc, x) => ({ id, name, icon, desc, fam, rar, ...x, keep: !x.now && !x.risk });
 export const JOUR_PERKS = [
     // la main verte
-    perk('main', 1, 'humus', 'Bonne terre', ['ui', 'soilWet'], 'Les cultures poussent 20 % plus vite.', { need: 'field', fx: { crop: 0.2 } }),
+    perk('main', 1, 'humus', 'Bonne terre', ['ui', 'soilWet'], 'Les cultures poussent 20 % plus vite.', { need: 'field', fx: { crop: 0.2 } }),
     perk('main', 1, 'gerbe', 'Grosses gerbes', ['item', 'wheat'], 'Une récolte sur deux donne un produit de plus.', { need: 'field', fx: { more: 0.25 } }),
     perk('main', 2, 'rosee', 'Goutte à goutte', ['ui', 'drop'], 'Plus rien n’est à arroser.', { need: 'water', fx: { water: 1 } }),
     perk('main', 1, 'semis', 'Plants repiqués', ['ui', 'nursery'], 'Ce que vous semez a déjà fait un cinquième du chemin.', {
@@ -38,11 +41,11 @@ export const JOUR_PERKS = [
     }),
     perk('main', 1, 'epi', 'L’épi d’or', ['ui', 'jOr'], 'Chaque parcelle récoltée rapporte 5 pièces.', { need: 'field', fx: { tip: 5 } }),
     perk('main', 1, 'sachets', 'Sachets bien remplis', ['ui', 'cpGraines'], 'Un sachet contient quatre graines de plus.', { need: 'seeds', fx: { sachet: 4 } }),
-    perk('main', 2, 'geste', 'Le grand geste', ['ui', 'hand'], '« Récolter » sur huit parcelles ou plus donne 30 % de plus.', {
+    perk('main', 2, 'geste', 'Le grand geste', ['ui', 'hand'], '« Récolter » sur huit parcelles ou plus donne 30 % de plus.', {
         need: 'sweep',
         fx: { sweep: 0.3 },
     }),
-    perk('main', 1, 'arbres', 'Arbres choyés', ['ui', 'pruners'], 'Les arbres donnent 25 % plus vite.', { need: 'tree', fx: { tree: 0.25 } }),
+    perk('main', 1, 'arbres', 'Arbres choyés', ['ui', 'pruners'], 'Les arbres donnent 25 % plus vite.', { need: 'tree', fx: { tree: 0.25 } }),
     perk('main', 1, 'cueille', 'Paniers débordants', ['ui', 'basket'], 'Chaque arbre cueilli donne un fruit de plus.', {
         need: 'tree',
         fx: { moreTree: 0.34 },
@@ -58,14 +61,14 @@ export const JOUR_PERKS = [
     }),
     perk('main', 2, 'brille', 'Le coup d’œil', ['ui', 'sparkle'], 'Vos récoltes brillent deux fois plus souvent.', { need: 'shine', fx: { luck: 1 } }),
     // les fourneaux
-    perk('feu', 1, 'huile', 'Engrenages huilés', ['ui', 'gear'], 'Les machines vont 25 % plus vite.', { need: 'mach', fx: { mach: 0.25 } }),
+    perk('feu', 1, 'huile', 'Engrenages huilés', ['ui', 'gear'], 'Les machines vont 25 % plus vite.', { need: 'mach', fx: { mach: 0.25 } }),
     perk('feu', 1, 'fournee', 'Grande fournée', ['ui', 'yield'], 'Un lot sur quatre sort en double.', { need: 'mach', fx: { bake: 0.25 } }),
     perk('feu', 1, 'file', 'La file s’allonge', ['ui', 'jFile'], 'Trois lots de plus en file sur chaque machine.', { need: 'queue', fx: { slots: 3 } }),
     perk('feu', 2, 'jumelle', 'Un second poste', ['ui', 'jSecond'], 'Votre première machine en reçoit une jumelle.', { need: 'post', now: { boost: 'post' } }),
     perk('feu', 1, 'louche', 'La louche d’or', ['ui', 'toque'], 'Chaque lot récupéré rapporte 15 pièces.', { need: 'mach', fx: { tipCook: 15 } }),
     perk('feu', 1, 'econome', 'Main économe', ['ui', 'jMoinsUn'], 'Un ingrédient sur cinq revient en grange.', { need: 'mach', fx: { spare: 0.2 } }),
     perk('feu', 1, 'braise', 'Un bon coup de feu', ['ui', 'bolt'], 'Tous les lots en file sont terminés.', { need: 'mach', now: { boost: 'lot' } }),
-    perk('feu', 2, 'chef', 'La carte du chef', ['ui', 'critic'], 'Ce qui sort d’une machine se vend 40 % plus cher.', {
+    perk('feu', 2, 'chef', 'La carte du chef', ['ui', 'critic'], 'Ce qui sort d’une machine se vend 40 % plus cher.', {
         need: 'sellCook',
         fx: { sellCook: 0.4 },
     }),
@@ -76,21 +79,21 @@ export const JOUR_PERKS = [
     }),
     // la bergerie
     perk('laine', 1, 'foin', 'Le foin offert', ['item', 'feed'], 'Les rations ne coûtent plus rien.', { need: 'ration', fx: { ration: 1 } }),
-    perk('laine', 1, 'trot', 'Bon pied, bon œil', ['animal', 'goat'], 'Les bêtes donnent 25 % plus vite.', { need: 'beast', fx: { beast: 0.25 } }),
+    perk('laine', 1, 'trot', 'Bon pied, bon œil', ['animal', 'goat'], 'Les bêtes donnent 25 % plus vite.', { need: 'beast', fx: { beast: 0.25 } }),
     perk('laine', 1, 'seau', 'Le grand seau', ['ui', 'yield'], 'Chaque ramassage donne un produit de plus.', { need: 'beast', fx: { moreBeast: 0.5 } }),
     perk('laine', 1, 'petit', 'Une bouche de plus', ['ui', 'jUneBete'], 'Une bête adulte rejoint le pré.', { need: 'room', now: { boost: 'beast' } }),
     perk('laine', 1, 'clochette', 'La clochette d’or', ['ui', 'cowbell'], 'Chaque ramassage rapporte 10 pièces.', { need: 'beast', fx: { hen: 10 } }),
     perk('laine', 2, 'berger', 'Le berger', ['villager', 'lea'], 'Léa nourrit les bêtes à votre place.', { need: 'beast', fx: { herd: 1 } }),
-    perk('laine', 1, 'tonte', 'La belle toison', ['item', 'wool'], 'Ce que donnent les bêtes se vend 40 % plus cher.', {
+    perk('laine', 1, 'tonte', 'La belle toison', ['item', 'wool'], 'Ce que donnent les bêtes se vend 40 % plus cher.', {
         need: 'sellBeast',
         fx: { sellBeast: 0.4 },
     }),
     perk('laine', 2, 'foinOr', 'Du foin d’or', ['ui', 'jFoinOr'], 'Les huit prochains ramassages comptent double.', { need: 'beast', now: { boost: 'hay' } }),
     // le négoce
-    perk('sou', 1, 'etal', 'Bel étal', ['ui', 'stall'], 'Tout se vend 15 % plus cher.', { need: 'sell', fx: { sell: 0.15 } }),
-    perk('sou', 2, 'gros', 'Vente en gros', ['ui', 'truckIcon'], 'Un tas de vingt ou plus se vend 40 % plus cher.', { need: 'bulk', fx: { bulk: 0.4 } }),
-    perk('sou', 1, 'remise', 'Le bon client', ['ui', 'price'], 'Tout s’achète 25 % moins cher.', { need: 'buy', fx: { off: 0.25 } }),
-    perk('sou', 1, 'tirelire', 'La tirelire', ['ui', 'vault'], 'La caisse grossit de 3 %, vingt fois dans la partie.', {
+    perk('sou', 1, 'etal', 'Bel étal', ['ui', 'stall'], 'Tout se vend 15 % plus cher.', { need: 'sell', fx: { sell: 0.15 } }),
+    perk('sou', 2, 'gros', 'Vente en gros', ['ui', 'truckIcon'], 'Un tas de vingt ou plus se vend 40 % plus cher.', { need: 'bulk', fx: { bulk: 0.4 } }),
+    perk('sou', 1, 'remise', 'Le bon client', ['ui', 'price'], 'Tout s’achète 25 % moins cher.', { need: 'buy', fx: { off: 0.25 } }),
+    perk('sou', 1, 'tirelire', 'La tirelire', ['ui', 'vault'], 'La caisse grossit de 3 %, vingt fois dans la partie.', {
         need: 'money',
         fx: { interest: 0.03 },
     }),
@@ -99,9 +102,9 @@ export const JOUR_PERKS = [
         need: 'clients',
         fx: { clients: 1 },
     }),
-    perk('sou', 1, 'pourboire', 'Les pourboires', ['ui', 'heart'], 'Les clients paient 40 % de plus.', { need: 'orders', fx: { pay: 0.4 } }),
+    perk('sou', 1, 'pourboire', 'Les pourboires', ['ui', 'heart'], 'Les clients paient 40 % de plus.', { need: 'orders', fx: { pay: 0.4 } }),
     perk('sou', 1, 'double', 'La vente du jour', ['ui', 'gavel'], 'La prochaine vente rapporte le double.', { need: 'sell', now: { boost: 'sale' } }),
-    perk('sou', 1, 'rabais', 'L’ami menuisier', ['item', 'tools'], 'L’établi coûte 35 % moins cher.', { need: 'bench', fx: { benchOff: 0.35 } }),
+    perk('sou', 1, 'rabais', 'L’ami menuisier', ['item', 'tools'], 'L’établi coûte 35 % moins cher.', { need: 'bench', fx: { benchOff: 0.35 } }),
     perk('sou', 2, 'atelier', 'Deux tours d’établi', ['ui', 'jEtabli'], 'Vos deux prochaines améliorations sont offertes.', {
         need: 'bench',
         now: { bench: 2 },
@@ -109,7 +112,7 @@ export const JOUR_PERKS = [
     perk('sou', 1, 'place', 'La grange agrandie', ['ui', 'granary'], 'La grange gagne la moitié de sa place.', { need: 'barn', fx: { room: 0.5 } }),
     // l'horlogerie
     perk('temps', 2, 'sablier', 'Un peu plus de temps', ['ui', 'jour'], 'La partie dure un dixième de plus.', { need: 'time', now: { boost: 'time' } }),
-    perk('temps', 1, 'finale', 'Le dernier souffle', ['ui', 'jQuart'], 'Dans le dernier quart, tout va 40 % plus vite.', { fx: { rush: 0.4 } }),
+    perk('temps', 1, 'finale', 'Le dernier souffle', ['ui', 'jQuart'], 'Dans le dernier quart, tout va 40 % plus vite.', { fx: { rush: 0.4 } }),
     perk('temps', 2, 'theo', 'Un commis pour un quart', ['villager', 'yann'], 'Yann récolte et arrose pendant un quart de la partie.', {
         need: 'clerk',
         now: { boost: 'clerk' },
@@ -129,7 +132,7 @@ export const JOUR_PERKS = [
         need: 'again',
         now: { again: 1 },
     }),
-    perk('temps', 1, 'rythme', 'Le bon rythme', ['ui', 'speed'], 'Le champ, le pré et l’atelier vont 10 % plus vite.', {
+    perk('temps', 1, 'rythme', 'Le bon rythme', ['ui', 'speed'], 'Le champ, le pré et l’atelier vont 10 % plus vite.', {
         fx: { crop: 0.1, tree: 0.1, beast: 0.1, mach: 0.1 },
     }),
     perk('temps', 1, 'repit', 'Un répit', ['ui', 'lock'], 'La première contrainte s’efface pendant un quart de la partie.', {
@@ -137,7 +140,7 @@ export const JOUR_PERKS = [
         now: { boost: 'lift' },
     }),
     // les marchés : un avantage fort, et son revers
-    perk('main', 2, 'forcer', 'Forcer la terre', ['ui', 'jLasse'], 'Les cultures poussent 50 % plus vite, mais tout se vend 30 % moins cher.', {
+    perk('main', 2, 'forcer', 'Forcer la terre', ['ui', 'jLasse'], 'Les cultures poussent 50 % plus vite, mais tout se vend 30 % moins cher.', {
         risk: 1,
         need: 'field',
         fx: { crop: 0.5, sell: -0.3 },
@@ -147,7 +150,7 @@ export const JOUR_PERKS = [
         need: 'loan',
         now: { coins: 400, debt: 500 },
     }),
-    perk('temps', 2, 'sprint', 'Tout donner', ['ui', 'jCourte'], 'Tout va 35 % plus vite, mais la partie dure un dixième de moins.', {
+    perk('temps', 2, 'sprint', 'Tout donner', ['ui', 'jCourte'], 'Tout va 35 % plus vite, mais la partie dure un dixième de moins.', {
         risk: 1,
         need: 'time',
         fx: { crop: 0.35, tree: 0.35, beast: 0.35, mach: 0.35 },
@@ -164,12 +167,15 @@ export const JOUR_PERKS = [
         need: 'ration',
         fx: { moreBeast: 1, rations: 1 },
     }),
-    perk('main', 3, 'voeu', 'Repartir de rien', ['ui', 'jSansSou'], 'La caisse se vide, et le champ pousse 60 % plus vite jusqu’à la fin.', {
+    perk('main', 3, 'voeu', 'Repartir de rien', ['ui', 'jSansSou'], 'La caisse se vide, et le champ pousse 60 % plus vite jusqu’à la fin.', {
         risk: 1,
         need: 'vow',
         fx: { crop: 0.6, tree: 0.6 },
         now: { broke: 1 },
     }),
+    // 1.294
+    ...PERKS4,
+    ...LEGENDS,
 ];
 
 // ---------------- l'établi ----------------
@@ -183,7 +189,7 @@ export const JOUR_BENCH = [
         max: 5,
         need: 'field',
         fx: { crop: 0.12 },
-        desc: 'Les cultures poussent 12 % plus vite.',
+        desc: 'Les cultures poussent 12 % plus vite.',
     },
     {
         id: 'plot',
@@ -203,7 +209,7 @@ export const JOUR_BENCH = [
         max: 5,
         need: 'field',
         fx: { more: 0.15 },
-        desc: 'Le champ donne 15 % de plus.',
+        desc: 'Le champ donne 15 % de plus.',
     },
     { id: 'drip', name: 'Tuyau percé de trous', icon: ['ui', 'drop'], cost: 160, max: 1, need: 'water', fx: { water: 1 }, desc: 'Plus rien n’est à arroser.' },
     {
@@ -214,7 +220,7 @@ export const JOUR_BENCH = [
         max: 5,
         need: 'tree',
         fx: { tree: 0.12, moreTree: 0.12 },
-        desc: 'Les arbres donnent 12 % plus vite, et 12 % de plus.',
+        desc: 'Les arbres donnent 12 % plus vite, et 12 % de plus.',
     },
     {
         id: 'oil',
@@ -224,7 +230,7 @@ export const JOUR_BENCH = [
         max: 5,
         need: 'mach',
         fx: { mach: 0.15 },
-        desc: 'Les machines vont 15 % plus vite.',
+        desc: 'Les machines vont 15 % plus vite.',
     },
     {
         id: 'tray',
@@ -234,7 +240,7 @@ export const JOUR_BENCH = [
         max: 4,
         need: 'mach',
         fx: { bake: 0.15 },
-        desc: 'L’atelier donne 15 % de plus.',
+        desc: 'L’atelier donne 15 % de plus.',
     },
     { id: 'queue', name: 'File plus longue', icon: ['ui', 'jFile'], cost: 60, max: 3, need: 'queue', fx: { slots: 2 }, desc: 'Deux lots de plus en file.' },
     {
@@ -255,7 +261,7 @@ export const JOUR_BENCH = [
         max: 5,
         need: 'beast',
         fx: { beast: 0.15 },
-        desc: 'Les bêtes donnent 15 % plus vite.',
+        desc: 'Les bêtes donnent 15 % plus vite.',
     },
     {
         id: 'pail',
@@ -265,9 +271,9 @@ export const JOUR_BENCH = [
         max: 4,
         need: 'beast',
         fx: { moreBeast: 0.2 },
-        desc: 'Le pré donne 20 % de plus.',
+        desc: 'Le pré donne 20 % de plus.',
     },
-    { id: 'sign', name: 'Étal repeint', icon: ['ui', 'stall'], cost: 120, max: 4, need: 'sell', fx: { sell: 0.12 }, desc: 'Tout se vend 12 % plus cher.' },
+    { id: 'sign', name: 'Étal repeint', icon: ['ui', 'stall'], cost: 120, max: 4, need: 'sell', fx: { sell: 0.12 }, desc: 'Tout se vend 12 % plus cher.' },
     {
         id: 'loft',
         name: 'Grenier',
@@ -288,6 +294,8 @@ export const JOUR_BENCH = [
         now: { clerk: 1 },
         desc: 'Yann récolte et arrose jusqu’à la fin.',
     },
+    // 1.294
+    ...BENCH4,
 ];
 
 // ---------------- les rencontres ----------------
@@ -309,7 +317,7 @@ export const JOUR_MEETS = [
         'marcel',
         'field',
         'Les corbeaux tournent. Je te monte un épouvantail, ou tu tentes ta chance ?',
-        { t: 'Monter l’épouvantail', sub: 'Le champ donne 15 % de plus', cost: 60, fx: { more: 0.15 } },
+        { t: 'Monter l’épouvantail', sub: 'Le champ donne 15 % de plus', cost: 60, fx: { more: 0.15 } },
         {
             t: 'Tenter sa chance',
             sub: 'Une fois sur deux, deux parcelles perdues',
@@ -332,7 +340,7 @@ export const JOUR_MEETS = [
         'hugues',
         'field',
         'Mes abeilles cherchent des fleurs. Elles peuvent passer chez toi ?',
-        { t: 'Les accueillir', sub: 'Le champ pousse 50 % plus vite pendant un sixième', tmp: [1 / 6, { crop: 0.5 }] },
+        { t: 'Les accueillir', sub: 'Le champ pousse 50 % plus vite pendant un sixième', tmp: [1 / 6, { crop: 0.5 }] },
         { t: 'Demander du miel', sub: 'Il paie 70 pièces pour la gêne', coins: 70 },
     ),
     meet(
@@ -340,7 +348,7 @@ export const JOUR_MEETS = [
         'gaston',
         'goal',
         'Je goûterais bien ta production. Deux, trois, pas plus.',
-        { t: 'Lui offrir', sub: 'Il prend un tiers de votre plus gros tas, et tout se vend 20 % plus cher', give: 1 / 3, fx: { sell: 0.2 } },
+        { t: 'Lui offrir', sub: 'Il prend un tiers de votre plus gros tas, et tout se vend 20 % plus cher', give: 1 / 3, fx: { sell: 0.2 } },
         { t: 'Le faire payer', sub: '60 pièces', coins: 60 },
     ),
     meet(
@@ -377,8 +385,8 @@ export const JOUR_MEETS = [
         'bruno',
         'mach',
         'Ta machine grince. Je la démonte et je la remonte, ou je la laisse ?',
-        { t: 'La remonter', sub: 'L’atelier va 25 % plus vite', cost: 90, fx: { mach: 0.25 } },
-        { t: 'Juste l’huiler', sub: 'Un sixième de la partie, 40 % plus vite', tmp: [1 / 6, { mach: 0.4 }] },
+        { t: 'La remonter', sub: 'L’atelier va 25 % plus vite', cost: 90, fx: { mach: 0.25 } },
+        { t: 'Juste l’huiler', sub: 'Un sixième de la partie, 40 % plus vite', tmp: [1 / 6, { mach: 0.4 }] },
     ),
     meet(
         'apron',
@@ -401,7 +409,7 @@ export const JOUR_MEETS = [
         'yann',
         'beast',
         'Une pierre de sel pour ton pré ? Elles adorent.',
-        { t: 'Poser la pierre', sub: 'Les bêtes donnent 25 % plus vite', cost: 70, fx: { beast: 0.25 } },
+        { t: 'Poser la pierre', sub: 'Les bêtes donnent 25 % plus vite', cost: 70, fx: { beast: 0.25 } },
         { t: 'Un seau d’avance', sub: 'Les huit prochains ramassages doublent', boost: 'hay' },
     ),
     meet(
@@ -409,7 +417,7 @@ export const JOUR_MEETS = [
         'lucie',
         '',
         'La classe voudrait visiter. Ça fait du bruit, mais les parents achètent.',
-        { t: 'Les recevoir', sub: 'Tout se vend 60 % plus cher, pendant un sixième', tmp: [1 / 6, { sell: 0.6 }] },
+        { t: 'Les recevoir', sub: 'Tout se vend 60 % plus cher, pendant un sixième', tmp: [1 / 6, { sell: 0.6 }] },
         { t: 'Les faire travailler', sub: 'Yann et la classe récoltent pendant un quart', boost: 'clerk' },
     ),
     meet(
@@ -465,7 +473,7 @@ export const JOUR_MEETS = [
         'margaux',
         '',
         'Je te chante quelque chose pendant que tu travailles ?',
-        { t: 'Écouter', sub: 'Tout va 15 % plus vite', cost: 80, fx: { crop: 0.15, tree: 0.15, beast: 0.15, mach: 0.15 } },
+        { t: 'Écouter', sub: 'Tout va 15 % plus vite', cost: 80, fx: { crop: 0.15, tree: 0.15, beast: 0.15, mach: 0.15 } },
         { t: 'Chanter avec elle', sub: 'Tout va deux fois plus vite, pendant un douzième', tmp: [1 / 12, { crop: 1, tree: 1, beast: 1, mach: 1 }] },
     ),
     meet(
@@ -497,7 +505,7 @@ export const JOUR_MEETS = [
         'duval',
         'tree',
         'Je taille tes arbres maintenant, ou je repasse ?',
-        { t: 'Tailler', sub: 'Les arbres donnent 25 % plus vite', cost: 70, fx: { tree: 0.25 } },
+        { t: 'Tailler', sub: 'Les arbres donnent 25 % plus vite', cost: 70, fx: { tree: 0.25 } },
         { t: 'Secouer les branches', sub: 'Tous les fruits sont mûrs', boost: 'ripe' },
     ),
     meet(
@@ -549,7 +557,7 @@ export const JOUR_MEETS = [
         'octave',
         'money',
         'Contrôle de la caisse. Un dixième, ou un petit service ?',
-        { t: 'Payer le dixième', sub: 'La caisse perd 10 %', tax: 0.1 },
+        { t: 'Payer le dixième', sub: 'La caisse perd 10 %', tax: 0.1 },
         { t: 'Rendre service', sub: 'La partie perd un vingtième', dur: -0.05 },
     ),
     meet(
@@ -566,7 +574,7 @@ export const JOUR_MEETS = [
         'sell',
         'La foire ferme. Il me reste un emplacement, si tu fais vite.',
         { t: 'Prendre l’emplacement', sub: 'La prochaine vente rapporte le double', boost: 'sale' },
-        { t: 'Partager l’emplacement', sub: 'Tout se vend 12 % plus cher, jusqu’à la fin', fx: { sell: 0.12 } },
+        { t: 'Partager l’emplacement', sub: 'Tout se vend 12 % plus cher, jusqu’à la fin', fx: { sell: 0.12 } },
     ),
     meet(
         'nap',
@@ -575,11 +583,11 @@ export const JOUR_MEETS = [
         'Tu as l’air fatigué. Une sieste, et ça repart.',
         {
             t: 'Faire la sieste',
-            sub: 'La partie perd un vingtième, puis tout va 12 % plus vite',
+            sub: 'La partie perd un vingtième, puis tout va 12 % plus vite',
             dur: -0.05,
             fx: { crop: 0.12, tree: 0.12, beast: 0.12, mach: 0.12 },
         },
-        { t: 'Boire un café', sub: 'Tout va 40 % plus vite, pendant un douzième', tmp: [1 / 12, { crop: 0.4, tree: 0.4, beast: 0.4, mach: 0.4 }] },
+        { t: 'Boire un café', sub: 'Tout va 40 % plus vite, pendant un douzième', tmp: [1 / 12, { crop: 0.4, tree: 0.4, beast: 0.4, mach: 0.4 }] },
     ),
     meet(
         'mole',
@@ -617,7 +625,7 @@ export const JOUR_MEETS = [
         'lucie',
         'beast',
         'L’école manque de goûters. Tu nous donnes ce qui traîne ?',
-        { t: 'Donner', sub: 'Un tiers du plus gros tas, et le pré donne 30 % de plus', give: 1 / 3, fx: { moreBeast: 0.3 } },
+        { t: 'Donner', sub: 'Un tiers du plus gros tas, et le pré donne 30 % de plus', give: 1 / 3, fx: { moreBeast: 0.3 } },
         { t: 'Vendre au prix', sub: '50 pièces', coins: 50 },
     ),
     meet(
@@ -628,6 +636,8 @@ export const JOUR_MEETS = [
         { t: 'L’embaucher', sub: 'Il récolte et arrose jusqu’à la fin', cost: 180, clerk: 1 },
         NO('Pas cette fois'),
     ),
+    // 1.294
+    ...MEETS4,
 ];
 
 // ---------------- les défis ----------------
@@ -647,6 +657,8 @@ export const JOUR_STARS = [
     { id: 'fam', icon: ['ui', 'jDon'], text: () => 'Réunir trois avantages de la même famille' },
     { id: 'pure', icon: ['ui', 'yield'], text: () => 'Finir sans le coup de pouce', end: true },
     { id: 'tidy', icon: ['ui', 'jZero'], text: () => 'Finir avec moins de dix produits en grange', end: true },
+    // 1.294
+    ...STARS4,
 ];
 
 // ---------------- les rangs ----------------
@@ -672,6 +684,12 @@ export const JOUR_RANKS = [
     [1400, 'Maître du sablier'],
     [1800, 'Mémoire du village'],
     [2400, 'Légende d’un jour'],
+    // 1.294
+    [3200, 'Ami des quatre vents'],
+    [4200, 'Gardien des cloches'],
+    [5500, 'Maître des sept chemins'],
+    [7200, 'Âme de la vallée'],
+    [10000, 'Celui qui fait lever le jour'],
 ].map(([pts, name], k) => ({ pts, name, gift: k ? 3 + Math.floor(k / 2) : 0, deco: k > 0 && k % 4 === 0 }));
 
 // ---------------- les exploits ----------------
@@ -713,7 +731,22 @@ export const JOUR_FEATS = [
     ...feat('goals', ['ui', 'jBingo'], ['Touche-à-tout', 'Presque tout', 'Tout savoir faire'], [8, 20, 32], many('Gagner une médaille dans # buts différents')),
     ...feat('tour', ['ui', 'jTourVal'], ['En chemin', 'À mi-parcours', 'Le tour est fait'], [6, 30, 60], many('Réussir # étapes du Tour de la vallée')),
     ...feat('run', ['ui', 'jSept'], ['Trois d’affilée', 'Cinq d’affilée', 'Sept d’affilée'], [3, 5, 7], many('Enchaîner # fermes d’affilée')),
-    ...feat('runs', ['ui', 'jSept'], ['Une série', 'Cinq séries', 'Vingt séries'], [1, 5, 20], many('Finir # séries de sept fermes')),
+    ...feat('runs', ['ui', 'jSept'], ['Une série', 'Cinq séries', 'Vingt séries'], [1, 5, 20], many('Finir # séries de sept fermes', 'Finir une série de sept fermes')),
+    // 1.294
+    ...feat('hours', ['ui', 'jHeureOr'], ['Le premier or', 'Les belles soirées', 'Le soleil ne se couche plus'], [5, 60, 400], many('Vivre # heures dorées')),
+    ...feat(
+        'legends',
+        ['ui', 'jLegende'],
+        ['Il était une fois', 'Le conteur', 'Le livre entier'],
+        [1, 15, 60],
+        many('Prendre # avantages légendaires', 'Prendre un avantage légendaire'),
+    ),
+    ...feat('steps', ['ui', 'jEtapes'], ['De fil en aiguille', 'Sans reprendre son souffle', 'La longue marche'], [20, 200, 1200], many('Réussir # petits buts')),
+    ...feat('bets', ['ui', 'jPari'], ['Chiche', 'Main sûre', 'Jamais pris en défaut'], [2, 20, 80], many('Tenir # paris de la mi-temps')),
+    ...feat('endless', ['ui', 'jSansFin'], ['Encore un', 'Encore dix', 'Encore, toujours'], [8, 18, 30], many('Réussir # buts d’affilée dans la ferme sans fin')),
+    ...feat('wall', ['ui', 'jMur'], ['Une belle étagère', 'Un mur bien rempli', 'Plus un clou de libre'], [5, 18, 40], many('Gagner l’or dans # buts différents')),
+    ...feat('champs', ['ui', 'jChampion'], ['Un bon week-end', 'Le prétendant', 'Le champion'], [1, 6, 25], many('Battre # champions du week-end', 'Battre un champion du week-end')),
+    ...feat('months', ['ui', 'jSaison'], ['Un mois plein', 'Une saison pleine', 'Une année pleine'], [1, 3, 12], many('Finir # saisons du mois', 'Finir une saison du mois')),
 ];
 
 // ---------------- les rivaux ----------------

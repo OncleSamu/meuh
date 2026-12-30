@@ -3,13 +3,16 @@
 import { ITEMS } from './items.js';
 import { MACHINES, RECIPES } from './machines.js';
 import { ANIMALS } from './animals.js';
+import { BOOSTS4, DAILY4, DURATIONS4, EVENTS4, GOALS4, RULES4, STARTS4, TERRAINS4, WEATHERS4 } from './jour4.js';
 
 export const JOUR = {
     lvl: 17,
     // les listes ne s'allongent que par la fin : les codes des versions 1 (1.245) et 2 (1.247) donnent toujours leur ferme.
     // la version 3 (1.276) ajoute les avantages, l'établi, les rencontres, le rival et le platine
-    version: 3,
-    vEvents: [0, 10, 30, 99], // les événements que chaque version pouvait tirer
+    // la version 4 (1.294) ajoute les listes de jour4.js : l'élan, les légendaires, le pari, les rivaux à caractère
+    version: 4,
+    seeds: 8192, // les tirages d'un code depuis la version 4
+    vEvents: [0, 10, 30, 45, 99], // les événements que chaque version pouvait tirer
     minGrow: 12, // une culture ou une bête demande au moins 12 vraies secondes
     minLot: 6, // un lot, au moins 6
     yield: 2, // par parcelle et par bête
@@ -22,7 +25,7 @@ export const JOUR = {
     fert: { n: 5, cost: 25 },
     medals: [0.4, 0.7, 1], // bronze, argent, or : la part du score du robot
     platine: 1.25, // au-dessus de l'or, depuis la version 3
-    keep: 12, // parties gardées dans le carnet
+    keep: 20, // parties gardées dans le carnet
     comp: 10, // fermes du jour réussies pour ouvrir le générateur
     favs: 20, // fermes préférées
     // les fermes du jour et de la semaine : leurs durées, et le nombre de matériaux offerts à la première médaille
@@ -31,6 +34,8 @@ export const JOUR = {
         { id: 'mid', name: 'La moyenne', durs: ['m45', 'h2', 'h4'], gift: 4 },
         { id: 'long', name: 'La longue', durs: ['h8', 'h24'], gift: 6 },
         { id: 'week', name: 'La grande', durs: ['d3', 'd7'], gift: 12, deco: true },
+        // le samedi et le dimanche seulement : trois contraintes, et la même ferme les deux jours
+        { id: 'champ', name: 'Le champion', durs: ['m20'], gift: 8, deco: true, level: 3, weekend: true },
     ],
 };
 
@@ -50,12 +55,15 @@ export const JOUR_DURATIONS = [
     { id: 'h24', name: '24 heures', sec: 86400, speed: 1, slot: 'long', turns: 14, step: 10, slots: 12, room: 800, events: 3, turns3: 6, k: 5 },
     { id: 'd3', name: '3 jours', sec: 259200, speed: 1, slot: 'week', turns: 21, step: 30, slots: 12, room: 1500, events: 3, days: 3, turns3: 15, k: 8 },
     { id: 'd7', name: '7 jours', sec: 604800, speed: 1, slot: 'week', turns: 42, step: 60, slots: 12, room: 1500, events: 7, days: 7, turns3: 28, k: 12 },
+    // 1.294
+    ...DURATIONS4,
 ];
 // les contraintes qui peuvent s'ajouter le temps d'une journée, sans rien casser de ce qui est en cours
 export const JOUR_DAILY = ['noSame', 'rest', 'crows', 'leak', 'greedy', 'oneLot', 'slow', 'noSell', 'tax', 'rise'];
 export const JOUR_DAILY2 = [...JOUR_DAILY, 'max3', 'soil', 'noFert', 'nap', 'shift', 'wear', 'byTen', 'swing'];
 
 export const JOUR_DAILY3 = [...JOUR_DAILY2, 'weeds', 'shade', 'lean', 'picky', 'fuel', 'bored', 'noBench'];
+export const JOUR_DAILY4 = [...JOUR_DAILY3, ...DAILY4];
 
 // prod : le but porte sur un produit tiré au sort
 export const JOUR_GOALS = [
@@ -93,6 +101,8 @@ export const JOUR_GOALS = [
     { id: 'wave', name: 'Le meilleur quart', icon: ['ui', 'jVague'], prod: true, unit: '' },
     { id: 'steady', name: 'Quart après quart', icon: ['ui', 'jQuatre'], prod: true, unit: '' },
     { id: 'sellers', name: 'Tout doit partir', icon: ['ui', 'stall'], unit: 'vente' },
+    // 1.294
+    ...GOALS4,
 ];
 // les cinq couleurs de l'arc-en-ciel
 export const JOUR_COLORS = {
@@ -145,6 +155,8 @@ export const JOUR_TERRAINS = [
     { id: 'bank', name: 'Au bord de l’eau', icon: ['ui', 'jRive'], plots: 12, moist: true, desc: '12 parcelles que la rivière arrose toute seule.' },
     { id: 'plain', name: 'La plaine', icon: ['ui', 'jPlaine'], plots: 36, desc: '36 parcelles d’un seul tenant.' },
     { id: 'wood', name: 'Le bois', icon: ['ui', 'jBois'], plots: 6, wild: true, trees: 6, desc: '6 arbres adultes et 6 parcelles à dégager.' },
+    // 1.294
+    ...TERRAINS4,
 ];
 
 export const JOUR_STARTS = [
@@ -184,6 +196,8 @@ export const JOUR_STARTS = [
     { id: 'credit', name: 'La ferme à crédit', icon: ['ui', 'jCredit'], desc: '300 pièces tout de suite, 400 à rembourser sur vos ventes.' },
     { id: 'rich2', name: 'Terre grasse', icon: ['ui', 'jGrasse'], desc: 'Vos vingt premiers semis reçoivent de l’engrais.' },
     { id: 'dishes', name: 'Le panier de Mamie', icon: ['ui', 'jPanier'], desc: 'Huit bons plats, à vendre au bon moment.' },
+    // 1.294
+    ...STARTS4,
 ];
 // les lots du grand choix
 export const JOUR_LOTS = [
@@ -198,15 +212,17 @@ export const JOUR_LOTS = [
 ];
 
 export const JOUR_WEATHERS = [
-    { id: 'sun', name: 'Soleil', icon: ['ui', 'w_sun'], crop: 1.1, desc: 'Tout pousse 10 % plus vite.' },
+    { id: 'sun', name: 'Soleil', icon: ['ui', 'w_sun'], crop: 1.1, desc: 'Tout pousse 10 % plus vite.' },
     { id: 'cloud', name: 'Couvert', icon: ['ui', 'w_cloud'], crop: 0.95, desc: 'Tout pousse un peu moins vite.' },
     { id: 'rain', name: 'Pluie', icon: ['ui', 'w_rain'], crop: 1, waters: true, desc: 'La pluie arrose à votre place.' },
-    { id: 'heat', name: 'Canicule', icon: ['ui', 'w_heat'], crop: 1.15, dries: true, desc: 'Tout pousse 15 % plus vite, mais il faut arroser deux fois.' },
-    { id: 'snow', name: 'Neige', icon: ['ui', 'w_snow'], crop: 0.8, desc: 'Tout pousse 20 % moins vite.' },
+    { id: 'heat', name: 'Canicule', icon: ['ui', 'w_heat'], crop: 1.15, dries: true, desc: 'Tout pousse 15 % plus vite, mais il faut arroser deux fois.' },
+    { id: 'snow', name: 'Neige', icon: ['ui', 'w_snow'], crop: 0.8, desc: 'Tout pousse 20 % moins vite.' },
     { id: 'mixed', name: 'Changeante', icon: ['ui', 'w_cloudy'], crop: 1, desc: 'Le temps change à chaque quart de la partie.' },
     // 1.276
-    { id: 'mist', name: 'Brume', icon: ['ui', 'jBrume'], crop: 0.9, waters: true, desc: 'Tout pousse 10 % moins vite, mais rien n’est à arroser.' },
-    { id: 'breeze', name: 'Petite brise', icon: ['ui', 'jBrise'], crop: 1.05, beast: 1.2, desc: 'Vos bêtes donnent 20 % plus vite.' },
+    { id: 'mist', name: 'Brume', icon: ['ui', 'jBrume'], crop: 0.9, waters: true, desc: 'Tout pousse 10 % moins vite, mais rien n’est à arroser.' },
+    { id: 'breeze', name: 'Petite brise', icon: ['ui', 'jBrise'], crop: 1.05, beast: 1.2, desc: 'Vos bêtes donnent 20 % plus vite.' },
+    // 1.294
+    ...WEATHERS4,
 ];
 
 export const JOUR_RULES = [
@@ -241,7 +257,7 @@ export const JOUR_RULES = [
         desc: 'Aucun achat. Chaque récolte rend sa graine et les rations sont offertes.',
     },
     { id: 'noSell', dom: 'money', name: 'Aucune vente au marché', icon: ['ui', 'jSansVente'], desc: 'Le marché n’achète rien.' },
-    { id: 'rise', dom: 'money', name: 'Les prix montent', icon: ['ui', 'price'], desc: 'Chaque achat augmente les suivants de 4 %.' },
+    { id: 'rise', dom: 'money', name: 'Les prix montent', icon: ['ui', 'price'], desc: 'Chaque achat augmente les suivants de 4 %.' },
     { id: 'tenBuys', dom: 'money', name: 'Dix achats au plus', icon: ['ui', 'jDixAchats'], desc: 'Les rations ne comptent pas.' },
     { id: 'tax', dom: 'money', name: 'Une taxe sur les ventes', icon: ['ui', 'jTaxe'], desc: 'Le marché garde un quart de chaque vente.' },
     { id: 'small', dom: 'barn', name: 'Trente places en grange', icon: ['ui', 'jPetite'], desc: 'Grange pleine : plus rien ne se récolte.' },
@@ -333,12 +349,14 @@ export const JOUR_RULES = [
     { id: 'picky', dom: 'pen', name: 'Rations de luxe', icon: ['ui', 'jCaprice'], desc: 'Une ration coûte trois fois plus cher.' },
     { id: 'fuel', dom: 'shop', name: 'Le bois se paie', icon: ['ui', 'jBuche'], desc: 'Chaque lot lancé coûte 5 pièces.' },
     { id: 'cap', dom: 'money', name: 'Petite caisse', icon: ['ui', 'jPlafond'], desc: 'La caisse déborde : elle ne garde que 600 pièces.' },
-    { id: 'bored', dom: 'money', name: 'Le marché se lasse', icon: ['ui', 'jLasse'], desc: 'Chaque vente d’un produit fait baisser son prix de 6 %.' },
+    { id: 'bored', dom: 'money', name: 'Le marché se lasse', icon: ['ui', 'jLasse'], desc: 'Chaque vente d’un produit fait baisser son prix de 6 %.' },
     { id: 'noPerk', dom: 'pace', name: 'Aucun avantage', icon: ['ui', 'jSansDon'], desc: 'Personne ne vous en propose.' },
     { id: 'noBench', dom: 'shop', name: 'L’établi est fermé', icon: ['ui', 'jSansEtabli'], desc: 'Aucune amélioration ne s’achète.' },
-    { id: 'short', dom: 'pace', name: 'Le jour raccourcit', icon: ['ui', 'jCourte'], desc: 'La partie dure 15 % de moins.' },
+    { id: 'short', dom: 'pace', name: 'Le jour raccourcit', icon: ['ui', 'jCourte'], desc: 'La partie dure 15 % de moins.' },
     { id: 'blind', dom: 'pace', name: 'Sans montre', icon: ['ui', 'jSansMontre'], desc: 'Le temps qui reste ne se voit pas.' },
     { id: 'bySix', dom: 'pace', name: 'Six à la fois', icon: ['ui', 'jParSix'], desc: 'Un bouton « Tout » ne touche que six parcelles ou bêtes.' },
+    // 1.294
+    ...RULES4,
 ];
 
 export const JOUR_BOOSTS = [
@@ -381,6 +399,8 @@ export const JOUR_BOOSTS = [
     // 1.276
     { id: 'perk', name: 'Un avantage de plus', icon: ['ui', 'jDon'], desc: 'Trois avantages s’ouvrent, vous en prenez un.' },
     { id: 'bench', name: 'Deux tours d’établi', icon: ['ui', 'jEtabli'], desc: 'Vos deux prochaines améliorations sont offertes.' },
+    // 1.294
+    ...BOOSTS4,
 ];
 
 // share : la part de la partie que dure l'événement (0 : immédiat)
@@ -437,13 +457,15 @@ export const JOUR_EVENTS = [
     { id: 'flour', name: 'Un sac oublié', icon: ['ui', 'jSac'], share: 0, desc: 'Vingt graines de votre ferme étaient dans la remise.' },
     { id: 'taxman', name: 'Le percepteur', icon: ['ui', 'jTaxe'], share: 0, desc: 'Il a pris un dixième de votre caisse.' },
     { id: 'wedding', name: 'Une noce', icon: ['ui', 'heart'], share: 0, desc: 'Trois clients arrivent, et ils paient double.' },
-    { id: 'strikeEnd', name: 'Le marché de nuit', icon: ['ui', 'lantern'], share: 0.12, desc: 'Tout se vend 40 % plus cher.' },
+    { id: 'strikeEnd', name: 'Le marché de nuit', icon: ['ui', 'lantern'], share: 0.12, desc: 'Tout se vend 40 % plus cher.' },
     { id: 'mole', name: 'Une taupe', icon: ['ui', 'stump'], share: 0, desc: 'Elle a retourné deux parcelles : elles sont à dégager.' },
     { id: 'cousin', name: 'Un cousin de passage', icon: ['villager', 'jules'], share: 0.12, desc: 'Il récolte et arrose avec vous.' },
     { id: 'bargain', name: 'Une braderie', icon: ['ui', 'shop'], share: 0.15, desc: 'L’établi est à moitié prix.' },
     { id: 'storm', name: 'Un orage', icon: ['ui', 'w_storm'], share: 0, desc: 'Le champ est arrosé, mais une machine est en panne.' },
     { id: 'windfall', name: 'Une branche chargée', icon: ['item', 'apple'], share: 0, desc: 'Dix produits de votre ferme sont tombés du ciel.' },
     { id: 'festival', name: 'La fête du village', icon: ['ui', 'balloon'], share: 0.1, desc: 'Tout va un tiers plus vite : le champ, le pré et l’atelier.' },
+    // 1.294
+    ...EVENTS4,
 ];
 
 export const JOUR_LEVELS = [
@@ -545,6 +567,14 @@ export const JOUR_TIPS = {
     wave: 'Prépare tout pendant un quart, et récolte au suivant.',
     steady: 'Un quart raté gâche les autres. Garde de quoi faire d’avance.',
     sellers: 'Le prix ne compte pas : vends beaucoup, vends souvent.',
+    stages: 'Garde un peu de tout en grange : le but suivant sera déjà à moitié fait.',
+    sweeps: 'Laisse mûrir, puis récolte d’un seul geste. Sept parcelles, ça ne compte pas.',
+    five: 'Cinq gros tas de cinq produits. Le sixième ne sert à rien.',
+    feast: 'Un plat de chaque suffit. Change de recette dès qu’il est sorti.',
+    trades: 'Le plus en retard des trois décide de tout. Va le voir en premier.',
+    purse: 'Dépense au début, l’argent reviendra plus vite.',
+    raise: 'Commence tout petit. Une première vente trop grosse gâche la suite.',
+    bells: 'Laisse mûr ce qui est mûr jusqu’au coup de cloche, puis récolte vite.',
     secret: 'Touche un peu aux trois, tu auras de l’avance quand il se montrera.',
 };
 

@@ -4,7 +4,7 @@ import { ui, items, animals, C, E, F, HL, L, O, P, R, SHADOW } from './kit.js';
 import { coin, gear, no, put, soil, sprig } from './jour.js';
 
 // une gerbe liée
-const sheaf = (x, y, k) =>
+export const sheaf = (x, y, k) =>
     put(
         L('M-9 -16 L-2 6 M-4.5 -19 L-1 6 M0 -20 V6 M4.5 -19 L1 6 M9 -16 L2 6', 5.6) +
             L('M-9 -16 L-2 6 M-4.5 -19 L-1 6 M0 -20 V6 M4.5 -19 L1 6 M9 -16 L2 6', 2.6, '#e8b04a') +
@@ -23,7 +23,7 @@ const sheaf = (x, y, k) =>
         y,
         k,
     );
-const flame = (x, y, k) =>
+export const flame = (x, y, k) =>
     put(
         P('M0 -15 Q11 -5 10 5 Q9 14 0 14 Q-9 14 -10 5 Q-10 0 -5.5 -5 Q-4.5 -1 -2.4 -1 Q-3 -9 0 -15Z', '#f2763a', 2.4 / k) +
             F('M0.6 -3 Q6 3 5 7.6 Q4 12 0 12 Q-4.6 12 -5 7.6 Q-4.6 4.4 -2.4 3.4 Q-0.4 2.4 0.6 -3Z', '#ffd23f'),
@@ -54,7 +54,7 @@ const bench = () =>
     L('M11 33 H27 M34 33 H50', 1.6, '#a8693a');
 const hammer = (x, y, k, r = 0) =>
     `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${R(-2.6, -6, 5.2, 26, 2, '#c98a4b', 2.3)}${P('M-13 -15 H8 Q14 -14 14 -7 H7 V-5 H-13Z', '#a9b3bd', 2.4)}${HL(-7, -12, 3.6, 1.5, 0)}</g>`;
-const sun = (x, y, r) =>
+export const sun = (x, y, r) =>
     [0, 45, 90, 135, 180, 225, 270, 315]
         .map(a => `<g transform="translate(${x} ${y}) rotate(${a})">${L(`M0 ${-r - 4} V${-r - 7.5}`, 4.6)}${L(`M0 ${-r - 4} V${-r - 7.5}`, 2, '#ffd23f')}</g>`)
         .join('') +

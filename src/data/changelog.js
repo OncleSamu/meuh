@@ -1,6 +1,24 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.294",
+  "title": "Les fermes d’un jour en grand",
+  "date": "31 décembre 2026",
+  "items": [
+   "Ferme d’un jour : récolter, cuisiner et servir font monter l’élan. Une fois plein, il ouvre l’heure dorée, où tout ce que vous ramassez compte double.",
+   "Huit nouveaux buts : De but en but, Les grands coups de faux, Cinq belles ventes, Le banquet, Les trois métiers, La course aux pièces, La surenchère et À la cloche.",
+   "Six terrains, six départs, dix contraintes, cinq coups de pouce, douze événements et trois ciels de plus à tirer au sort, et une durée de 3 minutes.",
+   "Vingt-cinq avantages de plus, dont douze légendaires qui changent toute la partie, et une sixième famille : Bonne étoile. Quatorze rencontres et trois améliorations d’établi aussi.",
+   "La ferme sans fin : trois minutes au départ, et chaque petit but réussi rend du temps. Jusqu’où irez-vous ?",
+   "Chaque mois met trois buts à l’honneur, avec dix paliers de cadeaux. Le samedi et le dimanche, la ferme du champion vous attend.",
+   "Le mur des trophées garde votre plus belle médaille dans chaque but, et les cartes postales vos plus belles fermes.",
+   "Le Tour de la vallée passe à douze lieux et soixante-douze fermes. Le Trèfle d’or et Le phare ouvrent après les autres.",
+   "Les rivaux ont leur caractère : l’un part tôt, l’autre finit fort, un farceur vous joue un tour. À la mi-temps, pariez sur votre médaille.",
+   "Plus pratique : changer un seul réglage de la ferme tirée, choisir la quantité à vendre, vendre tout le surplus, remplir les files d’atelier d’un geste, et voir la prochaine récolte.",
+   "Corrections : les cadeaux ne débordent plus de la grange, « Un seul essai » ne se contourne plus, les ventes au camion comptent, et une ferme à l’aveugle ne montre plus son temps ailleurs. Vos anciens codes donnent les mêmes fermes."
+  ]
+ },
+ {
   "v": "1.293.1",
   "title": "Tout Meuh bien centré",
   "date": "30 décembre 2026",

@@ -14,6 +14,7 @@ import { bar, btn, card, chip, pips, section, segmented } from '../kit.js';
 import { closeSheet, defineSheet, openSheet, sheetOpts } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
 import { save, ui } from '../app.js';
+import { endlessCard } from './jourcarnet.js';
 
 export const MEDAL = ['medalOff', 'medalB', 'medalS', 'medalG', 'medalP'];
 export const MEDAL_NAMES = ['Pas de médaille', 'Médaille de bronze', 'Médaille d’argent', 'Médaille d’or', 'Médaille de platine'];
@@ -27,13 +28,14 @@ let K = {};
 const bubble = (who, text) => `<div class="jr-talk">${ico(['villager', who], 'ico big')}<div><b>${VILLAGERS[who].name}</b><p>${text}</p></div></div>`;
 // les sommes suivent la durée de la ferme : le texte aussi
 const sums = text => (R() ? text.replace(/(\d+)(?= pièces| à rembourser)/g, n => fmt(n * G.jourK(R()))) : text);
-const RARITY = ['', 'courant', 'rare', 'très rare'];
+const RARITY = ['', 'courant', 'rare', 'très rare', 'légendaire'];
 // un avantage, en bouton : son dessin, ce qu'il fait, sa famille et où l'on en est avec elle
 function perkBtn(id, act, own = []) {
     const P = G.jourPerk(id),
         F = JOUR_FAMS[P.fam],
         n = own.filter(x => G.jourPerk(x).fam === P.fam).length;
-    const fam = n < 3 ? `${F.name}, ${n + 1} sur 3` : F.name;
+    const all = R() && G.jourFx(R(), 'fam2') > 0 ? 2 : 3;
+    const fam = n < all ? `${F.name}, ${n + 1} sur ${all}` : F.name;
     return `<button class="jr-perk r${P.rar}${P.risk ? ' risk' : ''}" data-act="${act}" data-id="${id}">${ico(P.icon, 'ico big')}<span><b>${P.name}</b><small>${P.now ? sums(P.desc) : P.desc}</small><em>${ico(F.icon)}${fam}${P.rar > 1 ? ` · ${RARITY[P.rar]}` : ''}</em></span></button>`;
 }
 export const perkChips = list =>
@@ -46,7 +48,7 @@ defineSheet('jourAsk', {
     cls: 'sheet-ask',
     title() {
         const a = R() && G.jourAsk(R());
-        return !a ? '' : a.k === 'perk' ? 'Un avantage à prendre' : 'Une rencontre';
+        return !a ? '' : a.legend ? 'Un avantage légendaire' : a.k === 'perk' ? 'Un avantage à prendre' : a.k === 'bet' ? 'Le pari de la mi-temps' : 'Une rencontre';
     },
     render() {
         const r = R(),
@@ -62,6 +64,7 @@ defineSheet('jourAsk', {
                         : '<p class="card-sub center">Il vaut jusqu’à la fin de cette ferme. Trois avantages de la même famille en donnent un de plus.</p>',
                 ],
             ];
+        if (a.k === 'bet') return betBody(r);
         const M = G.jourMeet(a.id);
         const side = k => {
             const x = M[k],
@@ -81,11 +84,29 @@ defineSheet('jourAsk', {
     foot() {
         const r = R(),
             a = r && G.jourAsk(r);
-        if (!a || a.k !== 'perk' || r.flip) return '';
+        if (!a || a.k !== 'perk' || a.legend || r.flip) return '';
         return btn('En voir trois autres', { act: 'jourFlip', icon: ['ui', 'turn'], wide: true, disabled: !G.jourCanFlip(r) });
     },
     close: () => (ui.sel.jourShut = askKey()),
 });
+// le pari : une médaille annoncée à la mi-temps
+function betBody(r) {
+    const p = G.jourPlay(),
+        steps = G.jourSteps(r.cfg, p.robot),
+        n = G.jourScore(r);
+    return [
+        ['say', '<p class="card-sub center">La moitié est faite. Jusqu’où irez-vous ? Un pari tenu donne des points. Un pari perdu coûte ceux des étoiles de cette ferme.</p>'],
+        [
+            'bets',
+            `<div class="jr-perks">${G.jourBets(r)
+                .map(
+                    b =>
+                        `<button class="jr-perk" data-act="jourBet" data-k="${b.k}">${ico(['ui', MEDAL[b.medal]], 'ico big')}<span><b>${b.name}</b><small>${steps[b.medal - 1] != null ? `Il faut ${fmt(steps[b.medal - 1])}, vous en êtes à ${fmt(n)}` : ''}</small><em>+${b.pts} point${s(b.pts)}</em></span></button>`,
+                )
+                .join('')}<button class="jr-answer" data-act="jourBet" data-k="-1"><span><b>Ne pas parier</b><small>Rien à gagner, rien à perdre</small></span></button></div>`,
+        ],
+    ];
+}
 const askKey = () => {
     const a = R() && G.jourAsk(R());
     return a ? `${a.k}:${a.at}:${a.id || a.ids}` : null;
@@ -100,9 +121,10 @@ export function askBanner(r) {
     const a = G.jourAsk(r);
     if (!a) return '';
     const M = a.k === 'meet' && G.jourMeet(a.id);
-    const name = M ? VILLAGERS[M.who].name : 'Un avantage à prendre';
+    const bet = a.k === 'bet';
+    const name = M ? VILLAGERS[M.who].name : bet ? 'Le pari de la mi-temps' : a.legend ? 'Un avantage légendaire' : 'Un avantage à prendre';
     const more = r.asks.length > 1 ? `Et ${r.asks.length - 1} autre${s(r.asks.length - 1)} ensuite.` : '';
-    return `<button class="jr-boost jr-asks" data-act="open" data-sheet="jourAsk">${ico(M ? ['villager', M.who] : ['ui', 'jDon'])}<span><b>${name}</b><small>${G.jourHeld(r) ? 'Le temps attend votre réponse.' : M ? 'Voudrait vous proposer quelque chose.' : 'Trois sont proposés.'} ${more}</small></span><em>${M ? 'Répondre' : 'Choisir'}</em></button>`;
+    return `<button class="jr-boost jr-asks" data-act="open" data-sheet="jourAsk">${ico(M ? ['villager', M.who] : ['ui', bet ? 'jPari' : a.legend ? 'jLegende' : 'jDon'])}<span><b>${name}</b><small>${G.jourHeld(r) ? 'Le temps attend votre réponse.' : M ? 'Voudrait vous proposer quelque chose.' : bet ? 'Annoncez votre médaille, si vous l’osez.' : 'Trois sont proposés.'} ${more}</small></span><em>${M ? 'Répondre' : 'Choisir'}</em></button>`;
 }
 const answered = fn => (el, d) => {
     const r = R();
@@ -115,6 +137,8 @@ const answered = fn => (el, d) => {
     const note = G.jourNote(r);
     if (note) toast(note, ['ui', 'info']);
     if (!G.jourAsk(r)) closeSheet('jourAsk');
+    G.jourSettle();
+    if (r.done) return K.finish();
     G.jourSync(true);
     G.jourWrite();
     K.redraw();
@@ -130,11 +154,12 @@ export function rivalHtml(p, next) {
         mine = G.jourScore(r),
         gap = mine - his;
     if (!G.jourKnown(r)) return { mark: '', line: '' };
-    const name = VILLAGERS[c.rival].name;
+    const name = VILLAGERS[c.rival].name,
+        temper = G.jourTemper(c);
     const word = gap > 0 ? `<em class="up">${fmt(gap)} d’avance</em>` : gap < 0 ? `<em class="down">${fmt(-gap)} de retard</em>` : '<em>À égalité</em>';
     return {
         mark: next ? `<i class="jr-mark" style="left:${Math.min(100, (100 * his) / next).toFixed(1)}%">${ico(['villager', c.rival])}</i>` : '',
-        line: `<div class="jr-rival"><span>${name} : ${fmt(his)}</span>${word}</div>`,
+        line: `<div class="jr-rival"><span>${name}${temper ? ` <small>${temper.name}</small>` : ''} : ${fmt(his)}</span>${word}</div>`,
     };
 }
 export const starsHtml = r =>
@@ -230,7 +255,7 @@ function lessons(p, medal) {
                 ['machine', c.need.machines[0]],
                 `${MACHINES[c.need.machines[0]].name} : l’atelier est resté à l’arrêt ${pct(L.mach / L.machAll)} du temps.`,
             ]);
-        if (!r.boost && !r.stars.includes('pure')) out.push([0.8, ['ui', 'yield'], 'Votre coup de pouce n’a pas servi.']);
+        if (!r.boosted && !r.stars.includes('pure')) out.push([0.8, ['ui', 'yield'], 'Votre coup de pouce n’a pas servi.']);
         if (!['fortune', 'exact', 'thrift', 'flock', 'zero', 'deal'].includes(c.goal) && G.jourBenchOpen(r) && r.money > 400 * G.jourK(r) && r.cnt.bench < 6)
             out.push([1.2, ['ui', 'jEtabli'], `Il restait ${fmt(r.money)} pièces en caisse : l’établi pouvait s’en servir.`]);
     }
@@ -243,6 +268,7 @@ function lessons(p, medal) {
 const gifts = list => (list && list.length ? `<div class="jr-list">${list.map(g => chip(`${g.name} ×${g.n}`, g.icon)).join('')}</div>` : '');
 export function reportHtml(p, medal) {
     const r = p.R,
+        c0 = r.cfg,
         o = p.report;
     if (!o) return [];
     const k = G.jourRank(),
@@ -266,6 +292,13 @@ export function reportHtml(p, medal) {
                   }</small></span></div>${gifts(run.gift)}`,
         ],
         ['tour', T ? (o.tour.done ? `${bubble(T.host, T.outro)}${gifts(o.tour.gift)}` : '') : ''],
+        [
+            'bet',
+            o.bet
+                ? `<div class="jr-gift">${ico(['ui', 'jPari'], 'ico big')}<span><b>${o.bet.ok ? 'Pari tenu' : 'Pari perdu'}</b><small>${o.bet.ok ? `${o.bet.pts} point${s(o.bet.pts)} de plus` : 'Les étoiles de cette ferme ne donnent pas de point'}</small></span></div>`
+                : '',
+        ],
+        ['rival', c0.trace && G.jourRivalLast(r, c0.trace[40]) && G.jourKnown(r) && !G.jourTimed(c0) ? bubble(c0.rival, G.jourRivalLast(r, c0.trace[40])) : ''],
         ['stars', r.cfg.v3 ? starsHtml(r) : ''],
         ['curve', r.cfg.v3 ? curve(p) : ''],
         ['why', r.cfg.v3 ? lessons(p, medal) : ''],
@@ -290,6 +323,7 @@ export function reportFoot(p) {
 }
 
 // ---------------- l'onglet Aventures ----------------
+const STEPS = JOUR_TOUR.length * 6;
 const heartsOf = n => Array.from({ length: JOUR_RUN.lives }, (_, k) => ico(['ui', k < n ? 'heart' : 'heartOff'])).join('');
 export function adventureTab() {
     const at = JOUR_TOUR[G.jourTourAt()],
@@ -299,7 +333,7 @@ export function adventureTab() {
     return [
         [
             'tour',
-            `<div class="card jr-adv">${ico(['ui', 'jTourVal'], 'ico big')}<div class="card-title">Le Tour de la vallée</div><div class="card-sub">Dix lieux, soixante fermes choisies, de la plus simple à la plus folle. ${n ? `Vous en êtes ici : ${low(at.name)}.` : 'Mamie Odette vous attend au moulin.'}</div>${bar(n / 60, 'gold')}<div class="card-sub">${n} étape${s(n)} sur 60</div>${btn(n ? 'Continuer le Tour' : 'Commencer le Tour', { act: 'open', data: { sheet: 'jourTour' }, kind: 'green', wide: true })}</div>`,
+            `<div class="card jr-adv">${ico(['ui', 'jTourVal'], 'ico big')}<div class="card-title">Le Tour de la vallée</div><div class="card-sub">Douze lieux, soixante-douze fermes choisies, de la plus simple à la plus folle. ${n ? `Vous en êtes ici : ${low(at.name)}.` : 'Mamie Odette vous attend au moulin.'}</div>${bar(n / STEPS, 'gold')}<div class="card-sub">${n} étape${s(n)} sur ${STEPS}</div>${btn(n ? 'Continuer le Tour' : 'Commencer le Tour', { act: 'open', data: { sheet: 'jourTour' }, kind: 'green', wide: true })}</div>`,
         ],
         [
             'run',
@@ -307,6 +341,7 @@ export function adventureTab() {
                 on ? `<div class="jr-lives">${heartsOf(r.lives)}<b>Ferme ${r.n + 1} sur ${JOUR_RUN.farms}</b></div>${perkChips(r.perks)}` : ''
             }<div class="card-sub">Votre meilleure série : ${G.ensureJour().runBest} sur ${JOUR_RUN.farms}</div>${btn(on ? 'Continuer la série' : 'Tenter une série', { act: 'open', data: { sheet: 'jourRun' }, kind: 'green', wide: true })}</div>`,
         ],
+        ['endless', endlessCard()],
     ];
 }
 export function rankCard() {
@@ -422,6 +457,7 @@ defineSheet('jourRun', {
                         [['ui', 'medalB'], 'Le bronze suffit aux trois premières, puis il faut l’argent, et l’or à la dernière.'],
                         [['ui', 'jDon'], 'Après chaque ferme, un avantage reste avec vous jusqu’au bout.'],
                         [['ui', 'heart'], 'Une ferme manquée ou abandonnée coûte un cœur. Vous en avez trois.'],
+                        [['ui', 'turn'], 'Une fois par série, vous pouvez demander deux autres chemins.'],
                         [['ui', 'yield'], `La première série complète de la semaine donne ${JOUR_RUN.gift} matériaux rares et une décoration.`],
                     ]
                         .map(([i, t]) => `<div class="jr-lesson">${ico(i)}<span>${t}</span></div>`)
@@ -431,6 +467,7 @@ defineSheet('jourRun', {
                     'dur',
                     `${section('Des fermes de')}${segmented(
                         [
+                            ['m3', '3 minutes'],
                             ['m5', '5 minutes'],
                             ['m10', '10 minutes'],
                         ],
@@ -476,6 +513,8 @@ defineSheet('jourRun', {
         const r = G.jourRun();
         if (!r || ['lost', 'won'].includes(r.step)) return btn('Commencer la série', { act: 'jourRunNew', kind: 'green', wide: true });
         if (r.step === 'play') return btn('Reprendre la ferme', { act: 'jourRunBack', kind: 'green', wide: true });
+        if (G.jourRunCanRoll())
+            return `<div class="row-btns jr-go">${btn('Arrêter la série', { act: 'jourRunStop', kind: 'ghost' })}${btn('Deux autres chemins', { act: 'jourRunRoll', icon: ['ui', 'turn'] })}</div>`;
         return btn('Arrêter la série', { act: 'jourRunStop', kind: 'ghost', size: 'sm' });
     },
 });
@@ -506,7 +545,7 @@ defineSheet('jourRank', {
             ],
             [
                 'how',
-                '<p class="card-sub center">Une médaille vaut 1, 2, 4 ou 6 points, une étoile 1 point. Rejouer la même ferme compte si vous faites mieux.</p>',
+                '<p class="card-sub center">Une médaille vaut 1, 2, 4 ou 6 points, une étoile 1 point, un pari tenu 1, 3 ou 5. Rejouer la même ferme compte si vous faites mieux.</p>',
             ],
             [
                 'feats',
@@ -579,6 +618,10 @@ export function setupJourPlus(kit) {
             if (!G.jourRunKeep(d.id)) return;
             sfx('click');
             save();
+        },
+        jourBet: answered((r, d) => G.jourBetTake(r, +d.k)),
+        jourRunRoll: () => {
+            if (G.jourRunRoll()) save();
         },
         jourRunStop: el => {
             if (!confirmTap('jourRunStop', el, 'Touchez encore pour arrêter')) return;

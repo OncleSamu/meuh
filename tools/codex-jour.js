@@ -2,6 +2,7 @@
 // tools/codex.mjs l'embarque sous le nom FJ, en remplaçant la sauvegarde du joueur par une page blanche.
 export * from '../src/data/jour.js';
 export * from '../src/data/jour3.js';
+export { BETS, ELAN, ENDLESS, MONTHS, MONTH_STEPS, RIVAL_TEMPER, TEMPERS } from '../src/data/jour4.js';
 export { JOUR_TOUR, JOUR_TOUR_GIFT } from '../src/data/jourtour.js';
 export { JOUR_TOUR_CODES } from '../src/data/jourtourcodes.js';
 export { jourFromCode, jourGoalText, jourPlural, jourTitle } from '../src/systems/jourgen.js';

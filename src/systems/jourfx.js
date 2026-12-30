@@ -41,4 +41,26 @@ export const jourExtra3 = () => ({
     trace: [],
     lost: { empty: 0, ripe: 0, dry: 0, mach: 0, all: 0, machAll: 0 },
     stars: [], // les défis réussis
+    // 1.294
+    elan: 0,
+    hourEnd: 0, // la fin de l'heure dorée
+    boostN: 0, // le coup de pouce, une fois de plus
+    boosted: false, // il a servi au moins une fois
+    plus: [], // les contraintes qu'un avantage ajoute
+    pardon: false,
+    step: 0, // les petits buts réussis, et ceux qu'on a passés
+    skips: 0,
+    mark: null,
+    rung: 0,
+    vein: 0,
+    guestN: 0,
+    luckN: 0,
+    taleN: 0,
+    saidN: 0,
+    sells: 0,
+    bests: {},
+    known: {},
+    lastSale: 0,
+    bet: 0,
+    said: null, // ce que dit le rival
 });
