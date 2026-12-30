@@ -27,6 +27,7 @@ const WHAT = {
     reine: { title: 'Renommer la reine', max: 18, get: id => G.reineById(id), name: o => o.name, set: (id, n) => G.renameReine(id, n) },
     stud: { title: 'Nom d’élevage', get: () => state.haras && state.haras.stud, name: o => o.name, set: (id, n) => G.setStudName(n) },
     plan: { title: 'Nommer le plan', get: id => G.planAt(+id), name: o => o.name, set: (id, n) => G.renamePlan(+id, n) },
+    clashdeck: { title: 'Nommer le deck', max: 14, where: 'Il s’affiche sur vos onglets de decks.', get: id => ({ name: G.tcgClashDeckName(+id) }), name: o => o.name, set: (id, n) => G.tcgRenameClashDeck(+id, n) },
     machine: { title: 'Graver son nom', max: 18, get: id => state.machines[+id], name: o => G.machineName(o), set: (id, n) => G.renameMachine(+id, n) },
     maison: { title: 'Nommer la Maison', get: () => state.maison, name: o => o.name, set: (id, n) => G.renameBrand(id, n) },
     paquet: { title: 'Nommer le paquet', max: 30, get: () => sheetOpts('paquet'), name: o => o.name || '', set: (id, n) => ((sheetOpts('paquet').name = String(n).trim().slice(0, 30)), !!String(n).trim()) },
@@ -41,7 +42,7 @@ defineSheet('rename', {
         const W = WHAT[o.kind],
             x = W && W.get(o.id);
         if (!x) return empty('Introuvable.');
-        return `<p class="card-sub">Un nouveau nom, ${W.max || 22} lettres au plus. Il apparaîtra partout dans la ferme.</p>
+        return `<p class="card-sub">Un nouveau nom, ${W.max || 22} lettres au plus. ${W.where || 'Il apparaîtra partout dans la ferme.'}</p>
             <div class="rename big"><input type="text" maxlength="${W.max || 22}" id="rename-any" value="${esc(W.name(x))}" aria-label="Nouveau nom">${btn('Renommer', { act: 'renameAny', data: { kind: o.kind, id: o.id }, kind: 'gold' })}</div>`;
     },
     focus: '#rename-any',

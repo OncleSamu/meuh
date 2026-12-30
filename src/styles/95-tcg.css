@@ -2024,3 +2024,34 @@ html.calm .tcg-sparks > i {
     color: #3b0764;
 }
 
+
+/* 1.292 : la règle et le dos de carte du mois, sous le rang de la Ligue */
+.tcg-league-month {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1.5px solid var(--paper-d);
+}
+.tcg-league-month .tcg-back-swatch {
+    flex: none;
+}
+.tcg-league-month > span:last-child {
+    min-width: 0;
+}
+.tcg-league-month b {
+    display: block;
+    font-size: 0.82rem;
+}
+.tcg-league-month small {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.tcg-deck-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}

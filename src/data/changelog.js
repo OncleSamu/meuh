@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.292",
+  "title": "Chaque carte son pouvoir",
+  "date": "30 décembre 2026",
+  "items": [
+   "MeuhCG : les 52 cartes Légendaires et Secrètes ont chacune leur pouvoir en Clash. La Citrouille Géante grossit à chaque tour, le Crabe Cristallin pousse une carte adverse sur le terrain voisin.",
+   "Les adversaires ont leur caractère, écrit sous leur nom. Certains doublent la mise au bluff, d’autres se couchent quand vous doublez.",
+   "La Ligue repart chaque mois, avec une règle du mois en Clash et un dos de carte à gagner en Ligue Or. Il y en a douze. Les récompenses de rang que vous n’aviez pas réclamées vous sont données.",
+   "Les rangs de la Ligue demandent plus de points qu’avant, et leurs récompenses se regagnent chaque mois.",
+   "Trois decks de Clash, avec le nom de votre choix, à changer avant chaque partie."
+  ]
+ },
+ {
   "v": "1.291",
   "title": "La vie du rucher",
   "date": "29 décembre 2026",

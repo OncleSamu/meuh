@@ -9,6 +9,7 @@ import {
     TCG_DECK_BUDGET,
     TCG_DUOS,
     TCG_FAMILIES,
+    TCG_LEAGUES,
     TCG_MILESTONES,
     TCG_PACK_IDS,
     TCG_QUEST,
@@ -20,7 +21,7 @@ import {
     TCG_VARIANT_ORDER,
     TCG_VARIANTS,
 } from '../../data/tcg.js';
-import { TCG_CLASH_DECK_SIZE, TCG_MASTERY_TIERS, tcgCardClashStats, tcgSeriesChaseCards } from '../../data/tcg-clash.js';
+import { TCG_CLASH_DECK_SIZE, TCG_MASTERY_TIERS, TCG_MONTHS, tcgCardClashStats, tcgSeriesChaseCards, tcgTemper } from '../../data/tcg-clash.js';
 import { arenaHall } from '../../art/tcg-arene.js';
 import { tcgCardBackdrop } from '../../art/tcg-bg.js';
 import { TCG_POUCH, tcgBackArt, tcgGem, tcgPouchScene, tcgPouchSvg } from '../../art/tcg-pack.js';
@@ -36,6 +37,7 @@ import { foldCard } from '../fold.js';
 import { reduceMotion } from '../fx.js';
 import { page, searchBox } from '../pager.js';
 import { confirmTap } from '../confirm.js';
+import { renameBtn } from './rename.js';
 import { clashHandCard, renderArenaView } from './tcg-clash.js';
 import { arenaEnter, arenaPlaying, arenaReveal, arenaSkip, arenaStop, renderClashArena, setupArenaDrag } from './tcg-arene.js';
 
@@ -181,6 +183,18 @@ function renderCardHtml(c, opts = {}) {
         ${!opts.hideQty && qty > 1 ? `<span class="tcg-qty">×${qty}</span>` : ''}
         ${!opts.noDeckBadge && (inDeck || isFav) ? `<span class="tcg-pin">${isFav ? ti(['ui', 'star'], 'tcg-ico xs') : ti(['ui', 'tcgDuel'], 'tcg-ico xs')}</span>` : ''}
     </button>`;
+}
+
+// Les trois decks de Clash, à choisir avant une partie ou à composer dans Mon deck
+function renderClashDeckTabs(T) {
+    const now = G.tcgClashDeck();
+    return `<div class="tcg-deck-tabs" role="tablist" aria-label="Decks de Clash">${[0, 1, 2]
+        .map(i => {
+            const on = i === T.clashIdx;
+            const n = (on ? now : T.clashDecks[i]).length;
+            return `<button type="button" class="tcg-deck-tab${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-act="tcgSelectClashDeck" data-i="${i}"><b>${esc(G.tcgClashDeckName(i))}</b><small>${n ? `${n}/${TCG_CLASH_DECK_SIZE} cartes` : 'Vide'}</small></button>`;
+        })
+        .join('')}</div>`;
 }
 
 function renderDeckTabs(T) {
@@ -440,12 +454,15 @@ function renderBoostersTab(T) {
 
     const unlockedBacks = new Set(G.tcgUnlockedBacks());
     const activeBack = G.tcgCardBack();
-    const backsHtml = TCG_CARD_BACKS.map(b => {
+    // les dos de la Ligue : ceux déjà gagnés, et celui du mois
+    const month = G.tcgMonthRule();
+    const leagueBacks = TCG_MONTHS.filter(m => unlockedBacks.has(m.back) || m === month).map(m => ({ id: m.back, name: m.backName, league: true, desc: 'À gagner en atteignant la Ligue Or pendant son mois.' }));
+    const backsHtml = [...TCG_CARD_BACKS, ...leagueBacks].map(b => {
         const ok = unlockedBacks.has(b.id);
         const on = activeBack === b.id;
         return `<button type="button" class="tcg-back-chip${on ? ' on' : ''}${ok ? '' : ' locked'}" data-act="tcgSetBack" data-b="${b.id}" ${ok ? '' : 'disabled'} title="${esc(b.desc)}">
             <span class="tcg-back-swatch">${tcgBackArt(b.id, true)}</span>
-            <span><b>${esc(b.name)}</b><small>${on ? 'Actif' : ok ? 'Choisir' : b.needCups ? `${b.needCards} c. / ${b.needCups} coupes` : `${b.needCards} cartes`}</small></span>
+            <span><b>${esc(b.name)}</b><small>${on ? 'Actif' : ok ? 'Choisir' : b.league ? 'Ligue Or ce mois-ci' : b.needCups ? `${b.needCards} c. / ${b.needCups} coupes` : `${b.needCards} cartes`}</small></span>
         </button>`;
     }).join('');
 
@@ -467,7 +484,7 @@ function renderBoostersTab(T) {
         ${
             n
                 ? foldCard('tcgMiles', ['ui', 'trophy'], 'Paliers de collection', `${n} carte${n > 1 ? 's' : ''}`, `<div class="tcg-miles">${milesHtml}</div>`, TCG_MILESTONES.some(m => !T.milestones[m.id] && n >= m.need)) +
-                  foldCard('tcgBacks', ['ui', 'sparkle'], 'Dos de cartes', `${unlockedBacks.size} sur ${TCG_CARD_BACKS.length}`, `<div class="tcg-backs-bar">${backsHtml}</div>`)
+                  foldCard('tcgBacks', ['ui', 'sparkle'], 'Dos de cartes', `${unlockedBacks.size} sur ${TCG_CARD_BACKS.length + TCG_MONTHS.length}`, `<div class="tcg-backs-bar">${backsHtml}</div>`)
                 : ''
         }
     `;
@@ -649,6 +666,15 @@ function renderDuelArena(T) {
 
 function renderLeagueCard() {
     const lg = G.tcgLeagueInfo();
+    const T = G.ensureTcg();
+    const month = G.tcgMonthRule();
+    const left = G.tcgMonthLeft();
+    const backWon = T.leagueBacks.includes(month.back);
+    const last = T.leagueLast && TCG_LEAGUES.find(l => l.id === T.leagueLast.rank);
+    const monthHtml = `<div class="tcg-league-month">
+        <span class="tcg-back-swatch">${tcgBackArt(month.back, true)}</span>
+        <span><b>${esc(month.name)}</b><small>Règle du mois. ${esc(month.desc)}</small><small>${backWon ? `Dos « ${esc(month.backName)} » gagné.` : `En Ligue Or : ce dos de carte.`}${last ? ` Dernier mois : ${esc(last.name)}${T.leagueLast.given ? ', récompenses reçues' : ''}.` : ''}</small></span>
+    </div>`;
     const claimHtml = lg.claimable.length
         ? `<div class="tcg-league-claims">${lg.claimable
               .map(l => {
@@ -665,11 +691,11 @@ function renderLeagueCard() {
             <span class="tcg-league-emblem">${art(lg.rank.icon[0], lg.rank.icon[1])}</span>
             <div class="tcg-league-meta">
                 <b>${esc(lg.rank.name)}</b>
-                <small>${lg.next ? `${lg.pts} / ${lg.next.need} pts vers ${esc(lg.next.name)}` : `${lg.pts} pts · Dernier rang atteint`}</small>
+                <small>${lg.next ? `${lg.pts} / ${lg.next.need} pts vers ${esc(lg.next.name)}` : `${lg.pts} pts · Dernier rang atteint`} · encore ${left} jour${left > 1 ? 's' : ''}</small>
                 <div class="tcg-prog"><i style="width:${lg.pct}%"></i></div>
             </div>
         </div>
-        ${claimHtml}
+        ${monthHtml}${claimHtml}
     </div>`;
 }
 
@@ -749,7 +775,7 @@ function renderDuelsTab(T) {
                       <span class="tcg-opp-av">${art('villager', o.art)}</span>
                       <div class="tcg-opp-info">
                           <div class="tcg-opp-top"><b>${esc(o.name)}</b><span class="tcg-diff d${o.diff}">${esc(o.diffLabel)}</span>${!isClash && o.diff >= 3 ? `<span class="tcg-boss-mini" title="Coup spécial +2 en duel">${ti(['ui', 'bolt'], 'tcg-ico xs')}+2</span>` : ''}</div>
-                          <small>${esc(o.role)}${isClash ? '' : ` · ${ti(tf.icon, 'tcg-ico xs')} +1 ${tf.name}`}</small>
+                          <small>${esc(o.role)}${isClash ? ` · ${tcgTemper(o.id).hint}` : ` · ${ti(tf.icon, 'tcg-ico xs')} +1 ${tf.name}`}</small>
                           <div class="tcg-opp-rew">${rewHtml}</div>
                       </div>
                       <button type="button" class="btn ${beatenToday ? '' : 'green'} sm" data-act="${isClash ? 'tcgStartClash' : 'tcgStartDuel'}" data-id="${esc(o.id)}" ${deckOk ? '' : 'disabled'}>${beatenToday ? 'Rejouer' : 'Défier'}</button>
@@ -766,11 +792,11 @@ function renderDuelsTab(T) {
         const rules = `<div class="tcg-rules-body">
             <div class="tcg-pow-row">Quatre tours, avec 2, 3, 4 puis 5 énergies. Tenez deux terrains sur trois à la fin.</div>
             <div class="tcg-pow-row"><b>MEUH !</b> double la mise, jusqu’à ×4 si l’adversaire double aussi : la victoire rapporte plus, la défaite coûte des jetons.</div>
-            <div class="tcg-pow-row"><b>Se coucher</b> arrête la partie et limite la perte.</div>
+            <div class="tcg-pow-row"><b>Se coucher</b> arrête la partie et limite la perte. Un adversaire peut aussi se coucher quand vous doublez, ou doubler au bluff : son caractère est écrit sous son nom.</div>
             <div class="tcg-pow-row">Une victoire fait aussi monter la Maîtrise des cartes jouées.</div>
         </div>`;
         const rulesCard = foldCard('tcgClashRules', ['ui', 'tcgSnap'], 'Règles du Clash', '3 terrains, 4 tours', rules, newcomer);
-        const deckStrip = `<div class="tcg-deck-strip"><div><b>Votre deck : ${deckN}/${TCG_CLASH_DECK_SIZE} cartes</b>${deckN < TCG_CLASH_DECK_SIZE ? '<small>Les places libres sont complétées avec vos meilleures cartes.</small>' : ''}</div><button type="button" class="btn sm" data-act="tcgOpenClashDeck">Changer</button></div>`;
+        const deckStrip = `${newcomer ? '' : renderClashDeckTabs(T)}<div class="tcg-deck-strip"><div><b>${newcomer ? 'Votre deck' : esc(G.tcgClashDeckName(T.clashIdx))} : ${deckN}/${TCG_CLASH_DECK_SIZE} cartes</b>${deckN < TCG_CLASH_DECK_SIZE && newcomer ? '<small>Les places libres sont complétées avec vos meilleures cartes.</small>' : ''}</div><button type="button" class="btn sm" data-act="tcgOpenClashDeck">Changer</button></div>`;
         if (!ownedOk) return `<div class="tcg-pity">${ICO_PACK()} Ouvrez un booster gratuit dans l’onglet <b>Boosters</b> pour obtenir vos 5 premières cartes.</div>${newcomer ? '' : rulesCard}`;
         if (newcomer) {
             return `
@@ -1055,9 +1081,11 @@ function renderClashDeckTab(T) {
     const energyPills = [0, 1, 2, 3, 4].map(e => `<button type="button" class="tcg-pill sm${deckEnergy === e ? ' on' : ''}" data-act="tcgDeckEnergy" data-e="${e}">${e ? `${e} ${ti(['ui', 'bolt'], 'tcg-ico xs')}` : 'Toute énergie'}</button>`).join('');
     return `
         ${renderDeckModes()}
+        ${renderClashDeckTabs(T)}
         <div class="tcg-forge-bar">
             <div>
-                <b>Deck de Clash (${deck.length}/${TCG_CLASH_DECK_SIZE}) · énergie moyenne ${energy}</b>
+                <b class="tcg-deck-name">${esc(G.tcgClashDeckName(T.clashIdx))} ${renameBtn('clashdeck', T.clashIdx, 'Renommer le deck')}</b>
+                <small>${deck.length}/${TCG_CLASH_DECK_SIZE} cartes · énergie moyenne ${energy}</small>
                 <small>${free ? `${free} place${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}, complétée${free > 1 ? 's' : ''} avec vos meilleures cartes.` : 'Gardez quelques cartes à 1 énergie pour le premier tour.'}</small>
             </div>
             <button type="button" class="btn green sm" data-act="tcgAutoClash">${ti(['ui', 'bolt'])} Auto</button>
@@ -1386,6 +1414,7 @@ export function setupTcg() {
         tcgToggleDeck: (el, d) => G.tcgToggleDeck(d.id),
         tcgToggleClash: (el, d) => G.tcgToggleClashDeck(d.id),
         tcgAutoClash: () => G.tcgAutoClashDeck(),
+        tcgSelectClashDeck: (el, d) => G.tcgSelectClashDeck(+d.i),
         tcgOpenClashDeck: () => {
             deckMode = 'clash';
             ui.sel['it:tcg'] = 'deck';

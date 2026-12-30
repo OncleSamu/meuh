@@ -1,6 +1,7 @@
 // 1.193 : MeuhCG 2.0 — Terrains de Clash 3-Terrains, Pouvoirs Signatures, Maîtrise & Arène Draft.
 // 0 émoji Unicode : uniquement des icônes SVG du kit.
 import { TCG_CARDS, TCG_RARITY_ORDER } from './tcg.js';
+import { TCG_UNIQUE_COLORS, TCG_UNIQUES } from './tcg-pouvoirs.js';
 
 export const TCG_CLASH_TURNS = 4;
 export const TCG_CLASH_ENERGY = [2, 3, 4, 5];
@@ -287,13 +288,12 @@ function cardHash(id) {
     return h >>> 0;
 }
 
+// 1.292 : chaque Légendaire et chaque Secrète a son pouvoir à elle ; les autres se partagent les douze ci-dessus
+const UNIQUES = Object.fromEntries(TCG_CARDS.filter(c => TCG_UNIQUES[c.id]).map(c => [c.id, { ...TCG_UNIQUES[c.id], col: TCG_UNIQUE_COLORS[c.rarity] }]));
+
 export function tcgCardAbility(card) {
     if (!card) return TCG_ABILITIES.reveal_buff;
-    if (card.rarity === 'S') return TCG_ABILITIES.chroma;
-    if (card.rarity === 'L') {
-        const legPool = ['adjacent', 'finisher', 'sabotage', 'reveal_buff'];
-        return TCG_ABILITIES[legPool[cardHash(card.id) % legPool.length]];
-    }
+    if (UNIQUES[card.id]) return UNIQUES[card.id];
     const pool = FAM_ABILITY_POOLS[card.family] || FAM_ABILITY_POOLS.potager;
     return TCG_ABILITIES[pool[cardHash(card.id) % pool.length]];
 }
@@ -338,6 +338,40 @@ export function tcgMasteryInfo(wins = 0) {
     const pct = next ? Math.min(100, Math.round(((w - prevNeed) / (next.need - prevNeed)) * 100)) : 100;
     return { level, wins: w, current, next, pct };
 }
+
+// 1.292 : le caractère d'un adversaire. sure : à partir de quelles chances il double ; bluff : la part de tours où il double
+// sans rien avoir ; fold : sous quelles chances il se couche quand vous avez doublé.
+export const TCG_TEMPERS = {
+    bluffeur: { id: 'bluffeur', hint: 'Bluffe souvent', sure: 0.75, bluff: 0.35, fold: 0.18 },
+    prudent: { id: 'prudent', hint: 'Se couche vite', sure: 0.88, bluff: 0, fold: 0.34 },
+    tetu: { id: 'tetu', hint: 'Ne se couche jamais', sure: 0.72, bluff: 0.06, fold: 0 },
+    fonceur: { id: 'fonceur', hint: 'Double très tôt', sure: 0.56, bluff: 0.1, fold: 0.08 },
+    malin: { id: 'malin', hint: 'Bluffe rarement', sure: 0.78, bluff: 0.1, fold: 0.24 },
+};
+const TEMPER_OF = {
+    v_theo: 'bluffeur', v_lucie: 'fonceur', v_marcel: 'tetu', v_paul: 'prudent', v_odile: 'malin', v_gaston: 'fonceur',
+    v_ines: 'bluffeur', v_jules: 'fonceur', v_morgane: 'bluffeur', v_idris: 'malin', v_tuomas: 'tetu', v_mei: 'prudent',
+    v_agathe: 'prudent', v_kenji: 'tetu', v_lina: 'malin', v_anatole: 'prudent', v_duval: 'bluffeur', v_odette: 'malin',
+};
+export const tcgTemper = id => TCG_TEMPERS[TEMPER_OF[id]] || Object.values(TCG_TEMPERS)[cardHash(id) % 5];
+
+// 1.292 : la règle du mois, pour les Clash hors Arène et pour les deux camps. loc : ce terrain est toujours en jeu ;
+// fam : +1 à ces cartes ; energy : de quoi jouer plus dès le premier tour. back : le dos de carte à gagner en Ligue Or.
+export const TCG_MONTHS = [
+    { name: 'Les veillées', desc: 'La Table de Fête est toujours en jeu.', loc: 'table_fete', back: 'mois1', backName: 'Veillée' },
+    { name: 'Le grand froid', desc: 'La Grange Brumeuse est toujours en jeu.', loc: 'grange_hantee', back: 'mois2', backName: 'Flocon' },
+    { name: 'Les semis', desc: 'Les cartes Potager ont +1.', fam: 'potager', back: 'mois3', backName: 'Jeune pousse' },
+    { name: 'Les giboulées', desc: 'L’Orage Inversé est toujours en jeu.', loc: 'orage_inverse', back: 'mois4', backName: 'Giboulée' },
+    { name: 'La montée aux alpages', desc: 'Les cartes Élevage ont +1.', fam: 'elevage', back: 'mois5', backName: 'Cloche fleurie' },
+    { name: 'Les longues journées', desc: 'Une énergie de plus au premier tour.', energy: 1, back: 'mois6', backName: 'Grand soleil' },
+    { name: 'La moisson', desc: 'Le Champ Doré est toujours en jeu.', loc: 'champ_dore', back: 'mois7', backName: 'Gerbe de blé' },
+    { name: 'Le grand large', desc: 'Les cartes Horizons ont +1.', fam: 'horizons', back: 'mois8', backName: 'Voilier' },
+    { name: 'Les vendanges', desc: 'Les cartes Terroir ont +1.', fam: 'terroir', back: 'mois9', backName: 'Grappe' },
+    { name: 'La grande foire', desc: 'La Foire de la Vallée est toujours en jeu.', loc: 'foire_vallee', back: 'mois10', backName: 'Citrouille' },
+    { name: 'Les soirées d’atelier', desc: 'Les cartes Ateliers ont +1.', fam: 'atelier', back: 'mois11', backName: 'Lanterne' },
+    { name: 'La fête du village', desc: 'Les cartes Village ont +1.', fam: 'village', back: 'mois12', backName: 'Sapin' },
+];
+export const TCG_MONTH_BACK_RANK = 'or';
 
 export const TCG_ARENA_REWARDS = [
     { wins: 0, tokens: 20, dust: 15, packs: 0, goldPacks: 0, leaguePts: 5, title: 'Coffre d’Initiation' },

@@ -1,11 +1,12 @@
 // Équilibre du Clash (MeuhCG) : deux joueurs attentifs s'affrontent avec les vraies règles du jeu, et l'on compte les victoires.
 //   node tools/dev/check-tcg.mjs cartes [parties] [graine]        taux de victoire des decks contenant chaque carte, à courbe égale
+//   node tools/dev/check-tcg.mjs uniques [parties] [graine]       les 52 Légendaires et Secrètes, avec leur pouvoir à elles
 //   node tools/dev/check-tcg.mjs adversaires [parties] [graine]   chaque adversaire contre un débutant et une collection complète
 import { newState, setState, state } from '../../src/core/state.js';
 import { TCG_CARDS, TCG_RARITIES, TCG_RARITY_ORDER, TCG_VILLAGER_DUELS } from '../../src/data/tcg.js';
-import { TCG_CLASH_ENERGY, TCG_LOCATION_BY_ID, TCG_LOCATIONS, tcgCardClashStats } from '../../src/data/tcg-clash.js';
+import { TCG_CLASH_ENERGY, TCG_LOCATIONS, tcgCardClashStats } from '../../src/data/tcg-clash.js';
 import * as G from '../../src/systems/index.js';
-import { tcgClashAiPlays, tcgClashEvalBoard, tcgClashResolve, tcgFillClashDeck, tcgOppClashDeck } from '../../src/systems/tcg-clash.js';
+import { tcgClashAiPlays, tcgClashEvalBoard, tcgClashLocRule, tcgClashResolve, tcgFillClashDeck, tcgOppClashDeck } from '../../src/systems/tcg-clash.js';
 
 /** Un hasard qui se rejoue à l'identique. */
 export function seeded(seed) {
@@ -36,7 +37,7 @@ function chances(C) {
     const b = tcgClashEvalBoard(C);
     const [x, y, z] = b.pTotals.map((mine, i) => {
         const gap = mine - b.oTotals[i];
-        if (C.locs[i].revealed && TCG_LOCATION_BY_ID[C.locs[i].id].kind === 'invert') {
+        if (tcgClashLocRule(C.locs[i])?.kind === 'invert') {
             if (!mine) return 0.15;
             if (!b.oTotals[i]) return 0.7;
             return 1 / (1 + Math.exp((gap / SPREAD[C.turn]) * 1.6));
@@ -61,7 +62,7 @@ function bestPlays(C, hand, energy, slip) {
             if (ST[id].energy > energy) continue;
             C.locs.forEach((loc, locIdx) => {
                 if (loc.pCards.length + plays.filter(p => p.locIdx === locIdx).length >= 4) return;
-                if (loc.revealed && TCG_LOCATION_BY_ID[loc.id].kind === 'lockLast' && C.turn >= 4) return;
+                if (tcgClashLocRule(loc)?.kind === 'lockLast' && C.turn >= 4) return;
                 const v = value([...plays, { cardId: id, locIdx }]) + (Math.random() - 0.5) * slip + ST[id].energy * 0.004;
                 if (!best || v > best.v) best = { v, id, locIdx };
             });
@@ -162,6 +163,17 @@ function cardsReport(games) {
         console.log(` ${pc(l.reduce((s, c) => s + rate(c), 0) / l.length)}  ${TCG_RARITIES[r].name}`);
     }
 }
+/** Chaque carte à 4 énergies jouée dans un deck au hasard, contre des decks au hasard : la mesure la plus fine pour régler les pouvoirs uniques. */
+function uniquesReport(games) {
+    const out = [];
+    for (const c of TCG_CARDS.filter(x => ST[x.id].energy === 4)) {
+        let won = 0;
+        for (let i = 0; i < games; i++) won += clashGame([...randomDeck().filter(id => ST[id].energy < 4), c.id], randomDeck());
+        out.push([won / games, c]);
+    }
+    out.sort((a, b) => b[0] - a[0]);
+    for (const [r, c] of out) console.log(`${pc(r)}  ${c.id} ${c.name} (${TCG_RARITIES[c.rarity].name}, ${ST[c.id].power}, ${ST[c.id].ability.name})`);
+}
 function oppsReport(games) {
     console.log('   début  complète');
     for (const o of [...TCG_VILLAGER_DUELS].sort((a, b) => a.diff - b.diff)) console.log(`${pc(rateAgainst(o, 3, games, 0))} ${pc(rateAgainst(o, 600, games, 0.1))}  ${o.name} (${o.diffLabel})`);
@@ -171,5 +183,6 @@ if (process.argv[1] && import.meta.url.endsWith('/check-tcg.mjs') && process.arg
     const [, , mode = 'cartes', n, seed = '1'] = process.argv;
     Math.random = seeded(+seed);
     if (mode === 'adversaires') oppsReport(+n || 60);
+    else if (mode === 'uniques') uniquesReport(+n || 600);
     else cardsReport(+n || 30000);
 }

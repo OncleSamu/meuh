@@ -119,7 +119,7 @@ test('1.177 : Météo de duel (Grand Soleil & Orage Inversé), réactions vivant
     T.leaguePts = 0;
     T.leagueClaimed = {};
     assert.equal(G.tcgLeagueInfo().rank.id, 'bois');
-    T.leaguePts = 170; // Bronze (60) + Argent (160) atteints
+    T.leaguePts = 320; // Bronze (100) + Argent (300) atteints
     const lg = G.tcgLeagueInfo();
     assert.equal(lg.rank.id, 'argent');
     assert.equal(lg.claimable.length, 2);
@@ -134,6 +134,6 @@ test('1.177 : Météo de duel (Grand Soleil & Orage Inversé), réactions vivant
     state.level = PRESTIGE_LVL;
     state.stats.earnedRun = 200000;
     assert.equal(G.doPrestige(), true);
-    assert.equal(state.tcg.leaguePts, 170);
+    assert.equal(state.tcg.leaguePts, 320);
     assert.equal(state.tcg.leagueClaimed.bronze, true);
 });

@@ -1016,14 +1016,14 @@ export const TCG_WEATHERS = [
     { id: 'storm', name: 'Orage Inversé', icon: ['ui', 'w_storm'], desc: 'Manche 3 : la plus PETITE valeur l’emporte !', round: 2, invert: true },
 ];
 
-// 1.177 : Ligue MeuhCG à 6 rangs (points gagnés en duels & tournois, conservés au Prestige)
+// 1.177 : Ligue MeuhCG à 6 rangs (points gagnés en duels et tournois, conservés au Prestige). 1.292 : elle repart chaque mois, et ses rangs demandent plus.
 export const TCG_LEAGUES = [
     { id: 'bois', name: 'Ligue Bois', need: 0, col: '#8d5b34', col2: '#c99362', icon: ['ui', 'medalOff'], tokens: 0, packs: 0, goldPacks: 0 },
-    { id: 'bronze', name: 'Ligue Bronze', need: 60, col: '#b86832', col2: '#e8a26a', icon: ['ui', 'medalB'], tokens: 60, packs: 1, goldPacks: 0 },
-    { id: 'argent', name: 'Ligue Argent', need: 160, col: '#6e7c8a', col2: '#b8c8d8', icon: ['ui', 'medalS'], tokens: 120, packs: 2, goldPacks: 0 },
-    { id: 'or', name: 'Ligue Or', need: 320, col: '#c98808', col2: '#ffe169', icon: ['ui', 'medalG'], tokens: 200, packs: 2, goldPacks: 0 },
-    { id: 'cristal', name: 'Ligue Cristal', need: 560, col: '#4e52b8', col2: '#a4a8ff', icon: ['ui', 'geodeCrystal'], tokens: 350, packs: 0, goldPacks: 1 },
-    { id: 'maitre', name: 'Maître de la Vallée', need: 900, col: '#a8225c', col2: '#ff8cc2', icon: ['ui', 'trophy'], tokens: 600, packs: 0, goldPacks: 2 },
+    { id: 'bronze', name: 'Ligue Bronze', need: 100, col: '#b86832', col2: '#e8a26a', icon: ['ui', 'medalB'], tokens: 60, packs: 1, goldPacks: 0 },
+    { id: 'argent', name: 'Ligue Argent', need: 300, col: '#6e7c8a', col2: '#b8c8d8', icon: ['ui', 'medalS'], tokens: 120, packs: 2, goldPacks: 0 },
+    { id: 'or', name: 'Ligue Or', need: 700, col: '#c98808', col2: '#ffe169', icon: ['ui', 'medalG'], tokens: 200, packs: 2, goldPacks: 0 },
+    { id: 'cristal', name: 'Ligue Cristal', need: 1300, col: '#4e52b8', col2: '#a4a8ff', icon: ['ui', 'geodeCrystal'], tokens: 350, packs: 0, goldPacks: 1 },
+    { id: 'maitre', name: 'Maître de la Vallée', need: 2200, col: '#a8225c', col2: '#ff8cc2', icon: ['ui', 'trophy'], tokens: 600, packs: 0, goldPacks: 2 },
 ];
 
 // 1.177 : Pioche Miracle quotidienne (1re gratuite par jour, puis 45 jetons par table)
