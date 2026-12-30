@@ -2104,16 +2104,18 @@ html.night .cm-scene .cm-win rect {
     background: rgba(95, 174, 79, 0.18);
 }
 
-/* 1.115.1 : l'icône du métier et de « À faire », centrée dans sa pastille du menu */
+/* 1.115.1 : l'icône du métier, de « À faire » et de « Tout Meuh » (1.293.1), centrée dans sa pastille du menu */
 .metier-card .avatar,
-.todo-card .avatar {
+.todo-card .avatar,
+.tout-card .avatar {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
 }
 .metier-card .avatar .ico,
-.todo-card .avatar .ico {
+.todo-card .avatar .ico,
+.tout-card .avatar .ico {
     width: 36px;
     height: 36px;
     margin: 0;
