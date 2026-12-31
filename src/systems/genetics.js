@@ -1246,7 +1246,7 @@ export function takeIngredientsFull(rid, pick = null) {
     }
     return { q: pl.q, vars: pl.vars, takes: pl.takes };
 }
-// 1.298 : rend les ingrédients d'un lot annulé, chacun avec son rang et sa variété
+// 1.299 : rend les ingrédients d'un lot annulé, chacun avec son rang et sa variété
 export function giveIngredients(rid, takes) {
     for (const [k, n] of Object.entries(RECIPES[rid].ing)) state.inventory[k] = (state.inventory[k] || 0) + n;
     for (const [k, vid, rk, n] of takes) {

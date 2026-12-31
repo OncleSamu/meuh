@@ -69,7 +69,7 @@ export const unitPrice = (id, q = 0, f = demand(id)) =>
     );
 export const sellableKeys = () => Object.keys(ITEMS).filter(k => ITEMS[k].sell && state.inventory[k] > 0);
 
-// 1.298 : les unités classées promises aux commandes, à la montgolfière et au grand défi, par rang [_, argent, or, platine, diamant].
+// 1.299 : les unités classées promises aux commandes, à la montgolfière et au grand défi, par rang [_, argent, or, platine, diamant].
 // Comme à la livraison, chaque demande prend le plus bas rang qui convient.
 export function heldRanks(id) {
     const held = [0, 0, 0, 0, 0];
@@ -107,7 +107,7 @@ export function sellBatch(id, n, apply, dealer) {
     const all = [Math.max(0, inv - q.s - q.g - q.p - q.d), q.s, q.g, q.p, q.d];
     const seq = [],
         fromVar = [0, 0, 0, 0, 0];
-    // 1.298 : ce qui est promis à une commande part en tout dernier
+    // 1.299 : ce qui est promis à une commande part en tout dernier
     const held = heldRanks(id),
         vars = all.map((c, r) => Math.max(0, c - plain[r])),
         heldPlain = held.map((c, r) => Math.min(c, plain[r])),

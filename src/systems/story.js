@@ -22,6 +22,7 @@ import { ensureNord } from './nord.js';
 import { ensureAsie } from './asie.js';
 import { ensureBrew } from './brewery.js';
 import { pluralFr } from '../core/format.js';
+import { maFerme } from '../core/ferme.js';
 
 export const projState = id => state.projects[id] || (state.projects[id] = { given: {}, done: false });
 export const projectDone = id => !!(state.projects[id] && state.projects[id].done);
@@ -234,7 +235,7 @@ const MAP_TEASE = {
 export function storyNextText(p) {
     const c = currentChapter();
     if (!c)
-        return 'Village, hameau, port, abbaye, île, station, casino, alpage et domaine : toute l’histoire est écrite. Merci pour tout ! Prochain grand but : la Ferme légendaire (Livre de la ferme).';
+        return (maFerme() && maFerme().fin) || 'Village, hameau, port, abbaye, île, station, casino, alpage et domaine : toute l’histoire est écrite. Merci pour tout ! Prochain grand but : la Ferme légendaire (Livre de la ferme).';
     const at = state.level < c.lvl ? ` au niveau ${c.lvl}` : '';
     if (chapterDone(p.ch) && c.map && c.map !== mapOf(p)) return `Ce n’est pas fini : ${MAP_TEASE[c.map]} vous attend${at}.`;
     if (chapterDone(p.ch)) return `Chapitre ${chapterNum(p.ch)} terminé ! Prochain chapitre : « ${c.name} »${at}.`;

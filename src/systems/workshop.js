@@ -124,7 +124,7 @@ function pushJob(m, id, { q, vid, takes }, fw = false) {
         while (m.qfw.length < m.queue.length - 1) m.qfw.push(0);
         m.qfw.push(fw ? 1 : 0);
     }
-    // 1.298 : les rangs et les variétés pris, pour les rendre tels quels si le lot est annulé
+    // 1.299 : les rangs et les variétés pris, pour les rendre tels quels si le lot est annulé
     if (takes.length || m.qt) {
         m.qt = m.qt || [];
         while (m.qt.length < m.queue.length - 1) m.qt.push(null);
@@ -295,7 +295,7 @@ export function buyLane2(i, at) {
 }
 const laneB = m => !!m.lane2 && m.queue.length > 1;
 
-// ce qu'un lot avait pris (undefined : un lot lancé avant la 1.298)
+// ce qu'un lot avait pris (undefined : un lot lancé avant la 1.299)
 function pullTakes(m, k) {
     if (!m.qt) return undefined;
     const t = m.qt.splice(k, 1)[0];

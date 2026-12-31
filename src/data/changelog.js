@@ -1,7 +1,7 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
-  "v": "1.298",
+  "v": "1.299",
   "title": "Argent, or, platine, diamant : des qualités qui tiennent",
   "date": "31 décembre 2026",
   "items": [
@@ -10,6 +10,20 @@ export const CHANGELOG = [
    "À la cave, un lot mélangé prend le rang que toutes ses unités atteignent : trois fromages en platine et trois en diamant font un lot en platine.",
    "Annuler un lot à l’atelier ou au percolateur rend chaque ingrédient avec sa qualité et sa variété. Une machine économe aussi.",
    "Le guide du fermier est à jour sur ces règles."
+  ]
+ },
+ {
+  "v": "1.298",
+  "title": "Le vieil arbre et la cidrerie",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme de l’arboriculteur va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le vieil arbre, dès le niveau 6 : une souche oubliée à soigner d’un geste par jour. Il traverse dix âges, jusqu’à l’arbre millénaire au niveau 100, et chaque âge accélère tout le verger.",
+   "La forme des arbres, au niveau 20 : en gobelet pour plus de fruits, en palmette pour de plus beaux fruits, en plein vent pour vivre plus longtemps. L’arbre change de silhouette.",
+   "La cidrerie, au niveau 40 : quatre caisses de fruits, une fermentation, et quatorze cuvées à trouver. Les clients arrivent au niveau 48, la coupe des cidres au niveau 60, le cellier au niveau 70 et le grand pressoir au niveau 80.",
+   "Les plants à livrer, au niveau 50 : vos boutures partent dans les fermes du pays, et Odile vous remercie d’un greffon rare tous les dix plants.",
+   "Dans cette ferme, le casino ouvre au niveau 54 sans chantier : l’histoire finit avec le vieil arbre.",
+   "Ferme de l’éleveur : le casino est annoncé au bon niveau, le 68."
   ]
  },
  {

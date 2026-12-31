@@ -1,4 +1,4 @@
-// 1.298 : les cinq niveaux de qualité tiennent de la récolte à la vente.
+// 1.299 : les cinq niveaux de qualité tiennent de la récolte à la vente.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers.mjs';
@@ -101,7 +101,7 @@ test('annuler un lot rend chaque ingrédient avec son rang, sans gonfler le livr
     assert.equal(state.inventory.wheat, 3);
     assert.deepEqual({ ...state.quality.wheat }, before);
     assert.deepEqual(state.qmade, {});
-    // un lot d'avant la 1.298 n'a pas la liste : il rend le rang du lot
+    // un lot d'avant la 1.299 n'a pas la liste : il rend le rang du lot
     G.queueRecipe(i, 'flour');
     delete state.machines[i].qt;
     assert.ok(G.cancelQueued(i, 1));
