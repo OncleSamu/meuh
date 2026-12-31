@@ -13,6 +13,7 @@ import { BLANCHE } from './blanche.js';
 import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
+import { ARBO } from './arboferme.js';
 import { CHAMPI_LVL } from './champi.js';
 import { TRAPS } from './fishing.js';
 import { VIVIER } from './ajouts/peche-moderne.js';
@@ -67,6 +68,8 @@ export const LIEUX = {
             [
                 L('verger', 'Le verger', ['item', 'apple'], ORCHARD.lvl, 'farm/orchard', 'Des arbres qui donnent longtemps, et le défi d’Odile.'),
                 L('greffes', 'Les greffes', ['ui', 'orchardBook'], BRANCH.lvl, 'sheet:orchardLog', 'Deux branches de fruits voisins sur un même tronc.'),
+                L('arbre', 'Le vieil arbre', ['ui', 'vieilArbre'], ARBO.arbre, 'farm/orchard#arbre', 'Un geste par jour, de la souche à l’arbre millénaire.', { seul: 'arbo' }),
+                L('cidrerie', 'La cidrerie', ['ui', 'cidrePressoir'], ARBO.cidre, 'farm/orchard#cidre', 'Assembler ses fruits, tirer son cidre et servir ses clients.', { seul: 'arbo' }),
                 L('foret', 'La forêt', ['item', 'wood'], NATURE.forest.lvl, 'farm/nature#surface', 'Couper du bois et relever le défi de Gaspard.'),
                 L('carriere', 'La carrière', ['item', 'stone'], NATURE.mine.lvl, 'farm/nature#quarry', 'Pierre, fer, or et pierres précieuses.'),
                 L('mine', 'La mine', ['ui', 'mineDeep'], MINE_DEEP.lvl, 'farm/nature#deep', 'Quarante étages à explorer à la lanterne.'),
@@ -217,10 +220,10 @@ export const LIEUX = {
 export const lieuxOf = tab =>
     LIEUX[tab]
         .flatMap(([, list]) => list)
-        .filter(l => lieuLa(l.id))
+        .filter(l => (l.seul ? l.seul === (maFerme() || {}).id : lieuLa(l.id)))
         .map(l => {
             const tot = maFerme() && (maFerme().ouvre || {})[l.id];
             return tot ? { ...l, lvl: tot } : l;
         });
-export const ALL_LIEUX = Object.keys(LIEUX).flatMap(tab => LIEUX[tab].flatMap(([, list]) => list).map(l => ({ ...l, tab })));
+export const ALL_LIEUX = Object.keys(LIEUX).flatMap(tab => LIEUX[tab].flatMap(([, list]) => list).filter(l => !l.seul).map(l => ({ ...l, tab })));
 export const mesLieux = () => Object.keys(LIEUX).flatMap(tab => lieuxOf(tab).map(l => ({ ...l, tab })));

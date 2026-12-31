@@ -12,12 +12,14 @@ import { longPress } from '../longpress.js';
 import { confirmTap } from '../confirm.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, hint, timer, lines } from '../kit.js';
+import { btn, bar, hint, timer, lines, tabDot } from '../kit.js';
 import { defineView, defineLive } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { burstAt } from '../fx.js';
 import { lifeCards, setupOrchard3 } from './orchard3.js';
 import { branchCard, setupBranches } from './branches.js';
+import { arbreHtml, cidreBlocs, formeCard, plantsCard, setupArboFerme } from './arboferme.js';
+import { innerTabs } from '../innertabs.js';
 import { orchardCards, treeExtras, cuttingsHtml, setupOrchard2 } from './orchard2.js';
 
 const STAGE_ART = { young: 0, adult: 2, old: 3, dead: 4 };
@@ -29,7 +31,7 @@ export function treeArt(t) {
     const n = st === 'young' ? (G.treeGrowPct(t) < 0.5 ? 0 : 1) : STAGE_ART[st];
     // 1.235 : les branches greffées ; un tiret : la branche n'a pas encore pris
     const br = (t.br || []).map(b => `+${b.id}${G.branchTaken(b) ? '' : '-'}`).join('');
-    return art('plant', `${t.id}${br}:${n}`);
+    return art('plant', `${t.id}${br}${G.formeOf(t) ? '@' + t.fo : ''}:${n}`);
 }
 
 // les fruits tombés, éparpillés au pied
@@ -104,7 +106,22 @@ function renderOrchard(el) {
     const nextLocked = slots.findIndex(x => !x.open);
     const fruits = G.fruitsOnGround('farm');
     const dead = G.deadTrees('farm');
+    // 1.298 : la ferme de l'arboriculteur a son vieil arbre et sa cidrerie ; ailleurs, un seul volet
+    const pret = G.arbreOpen() ? G.arboPret() : null;
+    const T =
+        pret &&
+        innerTabs(
+            'orchard',
+            [
+                ['trees', 'Verger', null, tabDot(fruits, 0)],
+                ['arbre', 'Le vieil arbre', null, tabDot(G.arbreAttend(), pret.arbre)],
+                ...(G.cidreOpen() ? [['cidre', 'Cidrerie', null, pret.cidre]] : []),
+            ],
+            'trees',
+        );
+    if (T && T.cur !== 'trees') return blocks(el, [['tabs', T.html], ...(T.cur === 'arbre' ? [['arbre', arbreHtml()]] : cidreBlocs())]);
     blocks(el, [
+        ...(T ? [['tabs', T.html]] : []),
         [
             'top',
             `<div class="view-top"><span class="o-count">${ico(['item', 'apple'])}${G.treeCountText('farm')}</span><div class="actions">${btn('Tout ramasser', {
@@ -117,7 +134,7 @@ function renderOrchard(el) {
             })}${dead > 1 ? btn(`Débiter les morts (${dead})`, { act: 'fellDead', size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
         ],
         ['orchard', `<div class="orchard${slots.length >= 12 ? ' dense' : ''}">${slots.map((sl, k) => spot(sl, k, nextLocked)).join('')}</div>`],
-        ['cards', `<div class="orchard-cards">${lifeCards()}${orchardCards()}</div>`],
+        ['cards', `<div class="orchard-cards">${plantsCard()}${lifeCards()}${orchardCards()}</div>`],
         [
             'hint',
             hint(
@@ -244,6 +261,7 @@ defineSheet('tree', {
             ${branches && (t.br || G.branchCan(t)) ? branches : ''}
             ${lines(info)}
             ${treeExtras(t, k, z)}
+            ${formeCard(t, k, z)}
             ${branches && !t.br && !G.branchCan(t) ? branches : ''}
             <div class="row-btns">${
                 st === 'dead'
@@ -258,6 +276,7 @@ export function setupOrchard() {
     setupOrchard2();
     setupOrchard3();
     setupBranches();
+    setupArboFerme();
     actions({
         buyOrchardSlot: (el, d) => {
             const z = d.z || 'farm';
