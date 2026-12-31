@@ -13,10 +13,10 @@ import {
     ARDOISE, BANQUET, BRIG, BRIGADE, CAHIER, CRITIQUE, CUISI, ENVIES_CUISINE, ETOILES_CARTE, HABITUE, HABITUES, MIJOTE, RESTO, TABLEES, VITE,
 } from '../data/cuisiferme.js'; // prettier-ignore
 import { earn, addXp, spend } from './player.js';
-import { clampQuality } from './farm.js';
+import { clampQuality, qual } from './farm.js';
 import { season } from './world.js';
 import { mamieWeek, mamieWeekEnd } from './mamie.js';
-import { sellPrice, sellableQty } from './market.js';
+import { heldRanks, sellPrice, sellableQty } from './market.js';
 import { addFriendship } from './village.js';
 import { hasMachine, recipeUnlocked } from './workshop.js';
 
@@ -90,18 +90,27 @@ export const cuEnGrange = () => Object.keys(RECIPES).filter(id => cuEstPlat(id) 
 const PARTS = ['d', 'p', 'g', 's'];
 function prendre(id, n) {
     clampQuality(id);
-    const q = (state.quality[id] ||= { s: 0, g: 0, p: 0, d: 0 });
+    const q = qual(id),
+        held = heldRanks(id),
+        libre = PARTS.map((k, i) => Math.max(0, q[k] - held[4 - i])),
+        nu = Math.max(0, inv(id) - PARTS.reduce((a, k) => a + q[k], 0));
     let r = n,
-        mult = 0;
-    PARTS.forEach((k, i) => {
-        const d = Math.min(q[k] || 0, r);
-        q[k] = (q[k] || 0) - d;
+        mult = 0,
+        belles = 0;
+    const prend = (k, i, max) => {
+        const d = Math.min(max, r);
+        q[k] -= d;
         mult += d * QUALITY[4 - i].mult;
+        belles += d;
         r -= d;
-    });
+    };
+    PARTS.forEach((k, i) => prend(k, i, libre[i]));
+    const o = Math.min(nu, r);
+    r -= o;
+    PARTS.forEach((k, i) => prend(k, i, q[k])); // celles promises à une commande partent en dernier
     state.inventory[id] -= n;
     clampQuality(id);
-    return { value: (sellPrice(id) * (mult + r)) / n, beau: (n - r) / n };
+    return { value: (sellPrice(id) * (mult + o)) / n, beau: belles / n };
 }
 
 // ---------------- l'ardoise ----------------

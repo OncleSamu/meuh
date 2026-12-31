@@ -167,6 +167,18 @@ test('garnir laisse ce qui est verrouillé, et prend les plus belles assiettes d
     assert.equal(state.inventory[p.id], 18);
 });
 
+test('les belles assiettes promises à une commande restent en grange', () => {
+    ferme('cuisinier', 40);
+    state.tutorial.done = true;
+    state.settings.reserve = true;
+    state.inventory.pizza = 40;
+    state.quality.pizza = { s: 0, g: 3, p: 0, d: 0 };
+    state.quests = [{ status: 'open', from: 'odette', items: [{ id: 'pizza', qty: 3, q: 2 }] }];
+    assert.equal(G.heldRanks('pizza')[2], 3);
+    assert.ok(G.cuEcrire('pizza'));
+    assert.equal(state.quality.pizza.g, 3);
+});
+
 test('changer de carte rend les portions non servies', () => {
     const r = ouvrir(60);
     const id = r.plats[0].id,
