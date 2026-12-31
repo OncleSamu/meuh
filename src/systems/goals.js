@@ -3,6 +3,7 @@
 // L'expérience continue de s'accumuler, mais le niveau suivant attend que les objectifs soient faits.
 // Jamais d'objectif qui dépend du hasard ou d'un chantier pas encore fini ; sans nouveauté accessible : deux commandes du village.
 import { state, lvOk } from '../core/state.js';
+import { cheminLa, lieuLa } from '../core/ferme.js';
 import { view } from '../core/view.js';
 import { ITEMS } from '../data/items.js';
 import { ANIMALS } from '../data/animals.js';
@@ -127,7 +128,7 @@ function starGoals(prev = []) {
     );
     if (crops.length) out.push({ kind: 'make', id: leastDone(crops.map(d => d.id)), n: 20 });
     // une activité déjà pratiquée, ou les commandes du village
-    const works = Object.keys(STAR_WORKS).filter(k => state.stats[k] > 0 && fresh(k));
+    const works = Object.keys(STAR_WORKS).filter(k => (k !== 'balloons' || lieuLa('montgolfiere')) && cheminLa(STAR_WORKS[k].go) && state.stats[k] > 0 && fresh(k));
     const w = pick([...works, null]);
     out.push(w ? { kind: 'work', id: w, n: STAR_WORKS[w].n } : { kind: 'orders', n: 8 });
     return out;
@@ -173,7 +174,9 @@ const quickest = list =>
 const landOf = d => ['island', 'oasis', 'nord', 'asie'].find(k => d[k]);
 // une bête à câliner : il en faut assez dont le cœur n'est pas déjà plein ; des bêtes et une machine pour les autres tâches
 const taskOk = g =>
-    g.id === 'pets'
+    !cheminLa((WORKS[g.id] || {}).go)
+        ? false
+        : g.id === 'pets'
         ? state.animals.filter(a => a.love < 4).length >= g.n
         : g.id === 'collected'
           ? state.animals.length >= 3

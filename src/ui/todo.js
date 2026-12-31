@@ -6,6 +6,7 @@ import { HOLIDAYS } from '../data/world.js';
 import { RARE_EVENTS } from '../data/surprises.js';
 import { VILLAGERS } from '../data/village.js';
 import { REINE_LANDS } from '../data/reines.js';
+import { cheminLa } from '../core/ferme.js';
 import * as G from '../systems/index.js';
 import { esc } from './dom.js';
 
@@ -380,7 +381,7 @@ export function todoList() {
     if (G.legendReady()) add('sheet:book', ['ui', 'goldCow'], 'Ferme légendaire !', 1, { cat: 'daily' });
     if (G.projetReady()) add('sheet:vallee', ['ui', 'village'], 'Un projet de la vallée à inaugurer');
     for (const t of list) if (!t.cat) t.cat = todoCat(t);
-    return list;
+    return list.filter(t => t.go === 'sheet:rucher' || cheminLa(t.go)); // une ferme de métier n'a rien à faire dans un lieu absent
 }
 
 export function todoCat(t) {

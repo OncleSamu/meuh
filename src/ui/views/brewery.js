@@ -1,5 +1,6 @@
 // Atelier | Brasserie (1.6) : composer sa bière (malt, houblon, 1 à 3 ingrédients), la brasser, la nommer,
 // la vendre, et remplir le livre des bières. Le vieillissement en fût se fait à la cave (1.6.3).
+import { maFerme } from '../../core/ferme.js';
 import { toast } from '../../core/bus.js';
 import { state, lvOk } from '../../core/state.js';
 import { now } from '../../core/clock.js';
@@ -257,6 +258,8 @@ const CLASSIC_HINTS = {
     matchaSake: 'Du thé, du gingembre ou de la menthe fraîche',
     imperialSake: 'Du lotus, nashi, longane ou litchi des Terres d’Asie',
 };
+// dans une ferme de métier, tout pousse chez soi : l'indice ne nomme plus la contrée d'origine
+const indice = id => (maFerme() && CLASSIC_HINTS[id] ? CLASSIC_HINTS[id].replace(/ (de l’oasis|du Grand Nord|des Terres d’Asie)/g, '') : CLASSIC_HINTS[id]);
 function brewGuideHtml(kind) {
     const beers = G.myBeers();
     const basesOf = b => (b.ings || []).map(([id]) => (b.bases && b.bases[id]) || id);
@@ -285,7 +288,7 @@ function brewGuideHtml(kind) {
             <div class="bg-sec"><b>${secTitle} (${nFound}/${list.length})</b><ul class="bg-cls">${list
                 .map(c => {
                     const ok = found(c);
-                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${cap(c.name)}</b> · <small>${ok ? c.text : CLASSIC_HINTS[c.id] || 'À découvrir en brassant'}</small></li>`;
+                    return `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}${cap(c.name)}</b> · <small>${ok ? c.text : indice(c.id) || 'À découvrir en brassant'}</small></li>`;
                 })
                 .join('')}</ul></div>
         </div></details>`;

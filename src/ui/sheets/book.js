@@ -1,4 +1,5 @@
 // Le livre de la ferme : collection (et ses quarts), maîtrise, exploits, légende et album photo.
+import { lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { fmt, qtyName } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
@@ -51,7 +52,7 @@ const starsOf = n => (n ? `<span class="bk-star">${'★'.repeat(n)}${'☆'.repea
 
 // l'étagère : une carte par page, avec ses quatre paliers
 function shelf() {
-    const cards = G.BOOK.map(p => {
+    const cards = G.bookPages().map(p => {
         const list = p.entries();
         const n = G.pageCount(p);
         const tot = p.abs ? p.abs[3] : list.length;
@@ -145,7 +146,7 @@ function pageView(page) {
 
 function collection(o) {
     if (o.page === 'paquets') return [['pk', paquetsPage()]];
-    const page = G.BOOK.find(p => p.id === o.page);
+    const page = G.bookPages().find(p => p.id === o.page);
     const nFound = page ? page.entries().filter(e => G.isFound(e)).length : 0;
     return page
         ? [
@@ -253,7 +254,7 @@ function legend() {
         <p class="card-sub center">${done ? 'Le canton entier connaît votre nom. La vache dorée veille sur vos champs.' : `Le grand but de Meuh. Réussissez ces ${goals.length} exploits pour recevoir la vache dorée, ${LEGEND_RUBANS} rubans et le titre pour toujours. ${goals.filter(g => g.ok).length} / ${goals.length} réussis.`}</p>
         <div class="lgoals">${goals.map(g => `<div class="lgoal${g.ok ? ' ok' : ''}">${ico(['ui', g.ok ? 'check' : 'medalOff'])}<span>${g.name}</span><small>${g.v}</small></div>`).join('')}</div>
         ${done ? '' : btn('Devenir légendaire', { act: 'claimLegend', kind: G.legendReady() ? 'gold' : '', wide: true, disabled: !G.legendReady() })}
-        <p class="card-sub center">Renommée : ${r} étoile${r > 1 ? 's' : ''}${state.level >= MAX_LEVEL ? '' : ` · au niveau ${MAX_LEVEL}, l’expérience se transforme en étoiles de renommée`}. Ligue actuelle : ${G.leagueName(G.leagueOf()).toLowerCase()}.</p></div>`;
+        <p class="card-sub center">Renommée : ${r} étoile${r > 1 ? 's' : ''}${state.level >= MAX_LEVEL ? '' : ` · au niveau ${MAX_LEVEL}, l’expérience se transforme en étoiles de renommée`}.${lieuLa('concours') ? ` Ligue actuelle : ${G.leagueName(G.leagueOf()).toLowerCase()}.` : ''}</p></div>`;
 }
 
 // ---------------- album ----------------
@@ -393,7 +394,7 @@ defineSheet('book', {
     },
     render(o) {
         const seg = segmented(
-            SECTIONS.map(([id, name, icon]) => [id, name, icon, badge(id)]),
+            SECTIONS.filter(([id]) => id !== 'defis' || lieuLa('defi')).map(([id, name, icon]) => [id, name, icon, badge(id)]),
             o.sec,
             'bookSec',
         );

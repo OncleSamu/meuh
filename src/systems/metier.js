@@ -75,7 +75,7 @@ export function metierRankUp() {
 export const metierChangeCost = () => (M().changes < 1 ? 0 : METIER_CHANGE.coins(Math.round(ecoLvl())));
 export const metierChangeWait = (t = now()) => (M().changes < 1 || !M().at ? 0 : Math.max(0, M().at + METIER_CHANGE.wait - t));
 export const metierCanChange = () => metierChangeWait() <= 0 && state.money >= metierChangeCost();
-export function chooseMetier(id) {
+export function chooseMetier(id, quiet = false) {
     if (!METIERS[id] || id === metierId()) return false;
     const m = M(),
         first = !metierId();
@@ -99,6 +99,7 @@ export function chooseMetier(id) {
     s.base = {};
     for (const l of metierLessons(id)) s.base[l.key] = read(l.key) - Math.min(l.n, kept[l.key] || 0);
     s.kept = {};
+    if (quiet) return true;
     sfx('ok');
     toast(first ? `Votre ferme se spécialise : ${METIERS[id].name.toLowerCase()}` : `Nouveau métier : ${METIERS[id].name.toLowerCase()}. L’ancien garde ses rangs, ses bonus dorment.`, METIERS[id].icon);
     return true;

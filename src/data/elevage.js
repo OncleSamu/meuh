@@ -247,7 +247,8 @@ export const ROBEBOOK = {
 
 // ---------------- 1.46 : les associations au pré ----------------
 // deux espèces dans un même pré : la bête « on » produit plus vite (f > 0) ou plus lentement (f < 0)
-export const ASSOC_LVL = 10;
+export let ASSOC_LVL = 10;
+export const setASSOC_LVL = v => (ASSOC_LVL = v); // la ferme de métier (systems/ferme.js)
 export const PAIRS = [
     {
         id: 'hensCows',

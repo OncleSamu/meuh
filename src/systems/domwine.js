@@ -3,6 +3,7 @@
 // Studio Bouteille & Étiquette SVG (nom & année personnalisables), Œnothèque permanente,
 // Carnet des 18 Grands Crus, Commandes de Sommelier et passerelles Cave / Table / Maison / Armand.
 
+import { maFerme } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit, burst } from '../core/bus.js';
@@ -76,6 +77,12 @@ export function oenothequeCap() {
 
 export function domWineOrdersMax() {
     return workLvl('oenotheque') >= 2 ? 4 : 3;
+}
+
+// une ferme de vigneron commence le vin bien plus tôt : ses premières bouteilles valent moins, puis le prix rejoint celui du jeu
+function jeuneVin() {
+    const v = maFerme() && maFerme().vin;
+    return v ? clamp(v.min + ((1 - v.min) * (state.level - v.from)) / (v.to - v.from), v.min, 1) : 1;
 }
 
 export function vineAgeOf(harvests = 0) {
@@ -660,7 +667,8 @@ export function previewDomWine(rawDraft) {
             tonBonus *
             oenoBonus *
             galBonus *
-            metierCellar(),
+            metierCellar() *
+            jeuneVin(),
     );
 
     const speedMult = (workLvl('tonnellerie') >= 3 ? 0.85 : 1) * (1 - 0.06 * skill('cellarMaster')) / kidFx('cave');
@@ -1102,6 +1110,7 @@ export function sellDomWine(cid, n = 1, at) {
     earn(gain, at);
     state.income.domwine = (state.income.domwine || 0) + gain;
     D.sold = (D.sold || 0) + qty;
+    state.stats.domWineSold = (state.stats.domWineSold || 0) + qty;
     const prev = D.demand[cid];
     const curDrop = prev ? (1 - domWineDemandMult(cid)) : 0;
     D.demand[cid] = { drop: Math.min(1 - DEMAND_FLOOR, curDrop + DEMAND_DROP * qty), at: now() };
@@ -1329,6 +1338,7 @@ export function deliverDomWineOrder(oid, cid, at) {
     addRenom(1);
     D.orders.splice(i, 1);
     D.sold = (D.sold || 0) + o.qty;
+    state.stats.domWineSold = (state.stats.domWineSold || 0) + o.qty;
     sfx('coin');
     burst(at, 'gold', 10);
     toast(`Commande de sommelier livrée (+${pay} pièces, +1 de renom) !`, ['ui', 'domWine']);

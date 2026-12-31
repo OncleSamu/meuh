@@ -23,7 +23,7 @@ import { ui } from '../app.js';
 import { ico } from '../icons.js';
 import { foldCard } from '../fold.js';
 import { btn, segmented } from '../kit.js';
-import { defineSheet, closeSheet, sheetOpts } from '../sheets.js';
+import { defineSheet, openSheet, closeSheet, sheetOpts } from '../sheets.js';
 import { toast } from '../../core/bus.js';
 import { METIERS, METIER_IDS } from '../../data/metiers.js';
 
@@ -171,7 +171,7 @@ defineSheet('identity', {
             ['code', first ? '' : foldCard('meCode', ['ui', 'book'], 'Code portrait', 'Copier ou coller', codeHtml(d))],
         ];
     },
-    foot: o => btn(o && o.first ? 'C’est parti !' : 'Enregistrer', { act: 'meSave', kind: 'green', wide: true }),
+    foot: o => btn(o && o.first ? 'Continuer' : 'Enregistrer', { act: 'meSave', kind: 'green', wide: true }),
 });
 
 export function setupIdentity() {
@@ -236,6 +236,7 @@ export function setupIdentity() {
             if (me.metier && !G.metierId()) G.chooseMetier(me.metier);
             ui.sel.me = null;
             closeSheet('identity');
+            if (first && G.peutChoisirFerme()) return void openSheet('ferme'); // la suite de l'accueil : quelle ferme tenir
             toast(first ? `Bienvenue à ${G.farmName()} !` : 'Carte de visite enregistrée', ['villager', state.me.look]);
         },
     });

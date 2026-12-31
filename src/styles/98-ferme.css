@@ -1,0 +1,50 @@
+/* choisir sa ferme, au début de la partie */
+.ferme-pick {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.ferme-pick.on {
+    outline: 3px solid var(--leaf);
+}
+.ferme-pick .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ferme-pick .card-main {
+    display: flex;
+    flex-direction: column;
+}
+.ferme-lieux {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px 4px;
+    margin: 10px 0 8px;
+}
+.ferme-lieu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+}
+.ferme-lieu .ico {
+    width: 34px;
+    height: 34px;
+}
+.ferme-later {
+    margin-top: 10px;
+}
+.ferme-later .ferme-lieux {
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 0;
+    opacity: 0.65;
+}

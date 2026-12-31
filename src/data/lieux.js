@@ -1,5 +1,6 @@
 // Tous les lieux et toutes les activités de Meuh, rangés par onglet : ce que montre « Tout Meuh ».
 // id, nom, dessin, niveau, chantier du village à finir s'il en faut un, chemin (celui de go()), et une phrase qui dit ce qu'on y fait.
+import { lieuLa, maFerme } from '../core/ferme.js';
 import { ANIMALS } from './animals.js';
 import { MACHINES } from './machines.js';
 import { GH, ORCHARD } from './farm.js';
@@ -212,5 +213,14 @@ export const LIEUX = {
         ],
     ],
 };
-export const lieuxOf = tab => LIEUX[tab].flatMap(([, list]) => list);
-export const ALL_LIEUX = Object.keys(LIEUX).flatMap(tab => lieuxOf(tab).map(l => ({ ...l, tab })));
+// ceux de la partie en cours : une ferme de métier n'en a qu'une partie, et certains s'ouvrent plus tôt
+export const lieuxOf = tab =>
+    LIEUX[tab]
+        .flatMap(([, list]) => list)
+        .filter(l => lieuLa(l.id))
+        .map(l => {
+            const tot = maFerme() && (maFerme().ouvre || {})[l.id];
+            return tot ? { ...l, lvl: tot } : l;
+        });
+export const ALL_LIEUX = Object.keys(LIEUX).flatMap(tab => LIEUX[tab].flatMap(([, list]) => list).map(l => ({ ...l, tab })));
+export const mesLieux = () => Object.keys(LIEUX).flatMap(tab => lieuxOf(tab).map(l => ({ ...l, tab })));

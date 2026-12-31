@@ -26,6 +26,7 @@ import { ensureMachineData, ensureRecipeMoves, workshopTick, advanceMachine } fr
 import { ensureQuests, truckTick, balloonTick, checkQuestReady } from './orders.js';
 import { ensureStall, stallTick, neighborTick, neighborsReady } from './stall.js';
 import { scheduleFind, decoTool, eggTick, wellTick, honeyTick, crowTick, dogTick } from './farmlife.js';
+import { poserFerme, fermeTick } from './ferme.js';
 import { projectDone, storyOk, syncStory, chapterDone } from './story.js';
 import { newDay, weatherTick, season, weather, rollWeather, seasonOfDay } from './world.js';
 import { nbReady } from './nightbatch.js';
@@ -125,6 +126,7 @@ function applySave(sv) {
     finishLoad();
 }
 function finishLoad() {
+    poserFerme(); // la ferme de métier règle les tables avant tout le reste
     fillGrid();
     state.stats.maxLevel = Math.max(state.stats.maxLevel, state.level);
     state.stats.maxPlots = Math.max(state.stats.maxPlots, state.unlockedPlots);
@@ -433,6 +435,7 @@ function tickDeliveries() {
     }
     if (nmarketTick()) changed = true;
     if (specialTick()) changed = true;
+    fermeTick();
     if (syncStory()) changed = true;
     return changed;
 }

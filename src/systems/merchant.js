@@ -1,5 +1,6 @@
 // Zéphyr, le marchand ambulant.
 import { state, scaleLvl, lvOk } from '../core/state.js';
+import { lieuLa } from '../core/ferme.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
 import { fmt, pickRand, round5 } from '../core/format.js';
@@ -15,7 +16,7 @@ import { stayOf } from './estate.js';
 import { ambOnce } from './lantern.js';
 import { fait } from './faits.js';
 
-export const merchantOpen = () => projectDone('fountain');
+export const merchantOpen = () => lieuLa('zephyr') && projectDone('fountain');
 
 export function merchantTick() {
     if (!merchantOpen()) return false;

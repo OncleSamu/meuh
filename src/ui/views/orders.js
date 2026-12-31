@@ -1,4 +1,5 @@
 // Village | Commandes : fête de saison, tableau des commandes, acheteur pressé, train, montgolfière, cargo.
+import { lieuLa } from '../../core/ferme.js';
 import { campingCard } from './camping.js';
 import { maisonCard } from './maison.js';
 import { feteCard } from './fete.js';
@@ -780,7 +781,7 @@ const ROWS = [
     {
         id: 'neighbors',
         grp: 'give',
-        on: () => state.level >= 6,
+        on: () => state.level >= 6 && lieuLa('voisins'),
         icon: () => ['ui', 'heart'],
         title: () => 'Fermes voisines',
         sub: () =>

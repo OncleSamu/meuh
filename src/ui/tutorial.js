@@ -117,7 +117,7 @@ export const tutoDone = () => !state.tutorial || !!state.tutorial.done;
 
 export function tutoTick() {
     const wrap = byId('tuto');
-    if (tutoDone() || momentShown() || (topSheet() && topSheet().name === 'identity')) {
+    if (tutoDone() || momentShown() || (topSheet() && ['identity', 'ferme'].includes(topSheet().name))) {
         if (!wrap.hidden) wrap.hidden = true;
         return;
     }

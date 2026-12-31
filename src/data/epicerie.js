@@ -1,7 +1,8 @@
 // 1.188 : L'Épicerie fine — Mélanges d'épices, Sels aromatisés, Vinaigres & Huiles parfumées.
 // Exploite les ingrédients de tous les terroirs (Ferme, Champignonnière, Île, Oasis, Grand Nord, Terres d'Asie).
 
-export const EPICERIE_LVL = 46;
+export let EPICERIE_LVL = 46;
+export const setEPICERIE_LVL = v => (EPICERIE_LVL = v); // la ferme de métier (systems/ferme.js)
 
 export const EPICERIE_NOTES = ['Épicé', 'Herbacé', 'Agrume', 'Boisé', 'Umami'];
 export const EPICERIE_NOTE_COL = ['#d84a32', '#4ea854', '#f2b838', '#8c5e34', '#7e4ea8'];

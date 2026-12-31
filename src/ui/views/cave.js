@@ -1,4 +1,5 @@
 // Atelier | Cave : climat, lots qui vieillissent, réserve, salle des ventes et équipement.
+import { lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { now } from '../../core/clock.js';
 import { fmt, formatDuration } from '../../core/format.js';
@@ -375,7 +376,7 @@ function renderCave(el) {
             t === 'lots'
                 ? `<div class="card cave-clim"><div class="card-head">${ico(['ui', 'cave'], 'ico big')}<div class="card-main"><div class="card-title">La cave</div>
             <div class="card-sub">Cote de la cave : <b>${Math.round(c.cote)}</b> / 100 · lots de ${G.caveLotMax()} au plus${G.climOk() ? '' : ' · le climat abîme vos lots'}</div></div>
-            ${G.domWineOpen() ? btn('Le Domaine', { act: 'openDomWine', icon: ['ui', 'domWine'], size: 'sm', kind: 'gold' }) : ''}</div>
+            ${G.domWineOpen() ? btn(lieuLa('domaine') ? 'Le Domaine' : 'Le vignoble', { act: 'openDomWine', icon: ['ui', 'domWine'], size: 'sm', kind: 'gold' }) : ''}</div>
             ${stateHtml(c, needCare, finished, auction)}
             <div id="cave-clim-box">${climHtml()}</div></div>`
                 : '',

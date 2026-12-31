@@ -7,9 +7,11 @@ import { packSave, readCode, replaceSave, saveSummary } from './savecodes.js';
 
 export const CLOUD_URL = 'https://jhoebnumlyylkfddcgaf.supabase.co';
 const CLOUD_KEY = 'sb_publishable_bpMywlWP29uSmKPihw_RMw_5fBUO0l5';
-const CLOUD_STORE_KEY = 'meuh_cloud_v1';
+export const CLOUD_STORE_KEY = 'meuh_cloud_v1';
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
+let arret = false; // on change de ferme (systems/parties.js) : plus aucun envoi avant le rechargement
+export const cloudStop = (v = true) => (arret = v);
 let fetcher = (...args) => globalThis.fetch(...args);
 let busy = false;
 let pendingConflict = null; // { token, payload, json, updatedAt, meta, device, linking }
@@ -253,7 +255,7 @@ async function pushCore({ force = false, keepalive = false, silent = true, onlyI
 
 export async function cloudPush(opts = {}) {
     const cfg = readCfg();
-    if (!cfg.token) return false;
+    if (!cfg.token || arret) return false;
     if (busy) return false;
     if (!opts.keepalive) {
         busy = true;
@@ -271,7 +273,7 @@ export async function cloudPush(opts = {}) {
 
 export async function cloudSync({ autoApply = true, silent = true } = {}) {
     const cfg = readCfg();
-    if (!cfg.token || busy) return { ok: false };
+    if (!cfg.token || busy || arret) return { ok: false };
     busy = true;
     lastAutoCheckAt = now();
     notifyHook();

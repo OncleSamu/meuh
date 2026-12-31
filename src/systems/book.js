@@ -1,4 +1,6 @@
 // Le livre de la ferme : collection, pages, et les chiffres des statistiques.
+import { produitHors } from './ferme.js';
+import { lieuLa, maFerme } from '../core/ferme.js';
 import { charOf } from './machchar.js';
 import { state, scaleLvl } from '../core/state.js';
 import { view } from '../core/view.js';
@@ -169,17 +171,27 @@ const extraEntries = pid => {
     return x ? x.ids.filter(id => ITEMS[id]).map(id => ({ key: 'x_' + id, kind: 'item', id, icon: ['item', id], name: ITEMS[id].name, hint: x.hint, extra: true })) : [];
 };
 const withExtra = (pid, f) => (BOOK_EXTRA[pid] ? () => [...f(), ...extraEntries(pid)] : f);
-const memoFn = fn => {
-    let cached = null;
-    return () => cached || (cached = fn());
+// une ferme de métier n'a que les pages et les produits de ses lieux ; la ferme se choisit avant que le Livre ne s'ouvre
+const PAGE_LIEU = { varieties: 'labo', fish: 'canne', sea: 'canne', counter: 'comptoir', beers: 'brasserie', perfumes: 'senteurs', confiseries: 'confiserie', races: 'selection', cave: 'cave' };
+const CAVE_LIEU = { beer: 'brasserie', epicerieVin: 'epicerie', domWine: 'vignoble' };
+const entreeLa = e => !maFerme() || (!(e.id && produitHors(e.id)) && Object.keys(CAVE_LIEU).every(k => e.key !== 'cave_' + k || lieuLa(CAVE_LIEU[k])));
+const memoFerme = fn => {
+    let ferme, cached;
+    return () => {
+        if (!cached || ferme !== state.ferme) ((ferme = state.ferme), (cached = fn()));
+        return cached;
+    };
 };
 export const BOOK = BOOK_PAGES.map(p => {
-    const fn = withExtra(p.id, ENTRIES[p.id] || (() => recipeEntries(p.id)));
-    return { ...p, entries: p.dyn ? fn : memoFn(fn) };
+    const brut = withExtra(p.id, ENTRIES[p.id] || (() => recipeEntries(p.id)));
+    const fn = () => brut().filter(entreeLa);
+    return { ...p, entries: p.dyn ? fn : memoFerme(fn) };
 });
-export const allEntries = () => BOOK.flatMap(p => p.entries());
-const staticEntries = memoFn(() => BOOK.filter(p => !p.dyn).flatMap(p => p.entries()));
-const staticEntryMap = memoFn(() => new Map(staticEntries().map(e => [e.key, e])));
+const pagesLa = memoFerme(() => (maFerme() ? BOOK.filter(p => lieuLa(PAGE_LIEU[p.id] || 'champ') && (p.dyn || p.entries().length)) : BOOK));
+export const bookPages = () => pagesLa();
+export const allEntries = () => bookPages().flatMap(p => p.entries());
+const staticEntries = memoFerme(() => bookPages().filter(p => !p.dyn).flatMap(p => p.entries()));
+const staticEntryMap = memoFerme(() => new Map(staticEntries().map(e => [e.key, e])));
 export const isFound = e => !!(e.found || state.collection[e.key]);
 export const pageFound = p => {
     const list = p.entries();
@@ -264,7 +276,7 @@ export function collect(key, weight) {
 // les produits déjà maîtrisés avant le Grand livre y entrent sans fanfare (ni récompense à l'unité)
 export function syncBook() {
     let added = false;
-    for (const p of BOOK) {
+    for (const p of bookPages()) {
         if (p.dyn || p.id === 'fish' || p.id === 'cave' || p.id === 'vintages') continue;
         for (const e of p.entries())
             if (e.id && !state.collection[e.key] && (p.id === 'garden' ? false : masteryCount(e.id) > 0)) {
@@ -273,7 +285,7 @@ export function syncBook() {
             }
     }
     // 1.139 : les ajouts du livre (pêche en mer, miel…) : trouvés dès qu'on en a eu un
-    for (const p of BOOK)
+    for (const p of bookPages())
         for (const e of extraEntries(p.id))
             if (!state.collection[e.key] && (masteryCount(e.id) > 0 || (state.made && state.made[e.id] > 0) || (state.inventory[e.id] || 0) > 0)) {
                 state.collection[e.key] = { n: 1, best: 0, day: state.day };
@@ -289,13 +301,13 @@ export function bookClaimable() {
     sig.push(state.pagesDone ? Object.keys(state.pagesDone).length : 0, tiersCount, state.genetics && state.genetics.vars ? Object.values(state.genetics.vars).filter(v => v.fixed).length : 0);
     if (claimCache && sameSig(claimCache.sig, sig)) return claimCache.val;
     let total = 0;
-    for (let i = 0; i < BOOK.length; i++) total += pageReadyCount(BOOK[i]);
+    for (let i = 0; i < bookPages().length; i++) total += pageReadyCount(bookPages()[i]);
     claimCache = { sig, val: total };
     return total;
 }
 
 export function claimPageTier(id, k, at) {
-    const page = BOOK.find(p => p.id === id);
+    const page = bookPages().find(p => p.id === id);
     if (!page || !pageTierReady(page, k)) return false;
     (state.bookTiers[id] = state.bookTiers[id] || [])[k] = true;
     bumpBook();
@@ -313,7 +325,7 @@ export function claimPageTier(id, k, at) {
 }
 
 export function claimPage(id, at) {
-    const page = BOOK.find(p => p.id === id);
+    const page = bookPages().find(p => p.id === id);
     if (!page || !pageDone(page) || state.pagesDone[page.id]) return false;
     state.pagesDone[page.id] = true;
     bumpBook();

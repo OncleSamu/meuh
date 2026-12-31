@@ -59,6 +59,7 @@ import { tip } from './tips.js';
 import { isInSeason } from './world.js';
 import { tcgGivePacks, tcgOwnedCount } from './tcg.js';
 import { MAMIE_LVL } from './mamie.js';
+import { cheminLa, ligneLa, maFerme } from '../core/ferme.js';
 import { ensureQuests } from './orders.js';
 import { STALL_LEVELS } from './stall.js';
 import { lv80, oldLvl } from '../data/lv80.js';
@@ -411,7 +412,7 @@ export const DISCOVER = [
     { id: 'orchard', lvl: 10, icon: ['item', 'apple'], text: 'le verger', go: 'farm/orchard' },
 ];
 export function nextDiscover() {
-    const d = DISCOVER.find(x => x.lvl === state.level);
+    const d = DISCOVER.find(x => x.lvl === state.level && cheminLa(x.go) && (x.id !== 'metier' || !maFerme()));
     return d && !state.tips['voir_' + d.id] && !(d.done && d.done()) ? d : null;
 }
 export const seeDiscover = id => (state.tips['voir_' + id] = true);
@@ -651,7 +652,7 @@ export function unlocksAt(lvl) {
         add(['ui', 'ribbon'], 'Vendre la ferme : repartez de zéro avec des rubans, des bonus pour toujours (Progrès)');
         add(['ui', 'cupGold'], 'Les grands défis : un défi de deux semaines, des médailles et des décorations uniques (volet Commandes)');
     }
-    return list.map(u => ({ ...u, go: unlockGo(u) }));
+    return list.map(u => ({ ...u, go: unlockGo(u) })).filter(ligneLa);
 }
 
 // 1.42 : où mène chaque ligne de la fiche des niveaux (un toucher y emmène)
