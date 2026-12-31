@@ -150,6 +150,8 @@ export function todoList() {
         done.length,
     );
     if (G.nbReady()) add('machines/workshop', ['ui', 'lantern'], 'Fournée de nuit prête', 1);
+    // 1.298 : la ferme de l'arboriculteur
+    if (G.arbreAttend()) add('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre attend son soin');
     if (G.levainHungry()) add('machines/workshop', G.levainArt(), G.levainAsleep() ? 'Le levain s’est endormi' : 'Le levain a faim');
     const idle = state.machines.filter(m => !G.machineBusy(m) && G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && G.canCook(r.id))).length;
     if (idle) push('machines/workshop', ['machine', 'mill'], `${idle} machine${s(idle)} à l’arrêt`, 0, { cat: 'craft' });
@@ -334,6 +336,15 @@ export function todoList() {
     const viv = G.vivierReadyCount();
     if (viv) push('farm/pond#vivier', ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`, viv);
     if (G.bldReady()) push('sheet:upgrades', ['ui', 'granary'], 'Un bâtiment peut être amélioré', 0);
+    // 1.298 : la ferme de l'arboriculteur
+    if (G.arbrePret()) push('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre peut grandir', 1);
+    if (G.arbreCadeau()) push('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Un cadeau au pied de l’arbre millénaire', 1);
+    const ton = G.tonneauxPrets();
+    if (ton) push('farm/orchard#cidre', ['ui', 'cidreTonneau'], `${ton} tonneau${ton > 1 ? 'x' : ''} de cidre à tirer`, ton);
+    const cli = G.clientsPrets();
+    if (cli) push('farm/orchard#cidre', ['ui', 'cidreBouteille'], `${cli} client${s(cli)} à servir à la cidrerie`, cli);
+    const pla = G.plantsPrets();
+    if (pla) push('farm/orchard#trees', ['item', 'cutting'], `${pla} plant${s(pla)} à livrer`, pla);
     if (G.odileReady()) push('farm/orchard', ['villager', 'odile'], 'Défi d’Odile réussi', 1);
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
     if (G.vendReady()) push('farm/orchard', ['item', 'grape'], 'Les vendanges sont finies', 1);
