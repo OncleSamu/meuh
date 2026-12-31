@@ -14,6 +14,7 @@ import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
 import { ARBO } from './arboferme.js';
+import { ELV } from './eleveur.js';
 import { VIGNO } from './vignoferme.js';
 import { PCH } from './pecheferme.js';
 import { CHAMPI_LVL } from './champi.js';
@@ -108,6 +109,8 @@ export const LIEUX = {
                 L('pres', 'Les prés', ['animal', 'cow'], ANIMALS.chicken.reqLvl, 'animals/pasture', 'Nourrir, caresser et ramasser.'),
                 L('rucher', 'Le rucher', ['ui', 'hive'], DECOS.hive.reqLvl, 'sheet:rucher', 'Toutes vos ruches, leurs reines et leurs miels.'),
                 L('chien', 'Le chien', ['ui', 'dog'], DOG.reqLvl, 'market/shop#decos', 'Il chasse les corbeaux et rapporte des trouvailles.'),
+                L('berger', 'Le chien de berger', ['ui', 'dog'], ELV.chien, 'animals/pasture#chien', 'Un troupeau à rentrer chaque jour, et des rangs à passer.', { seul: 'eleveur' }),
+                L('race', 'Le livre des lignées', ['ui', 'elvLivre'], ELV.livre, 'animals/pasture#lignee', 'Votre propre race, jusqu’au grand Salon.', { seul: 'eleveur' }),
                 L('robes', 'Carnet de l’élevage', ['ui', 'cpCarnet'], ROBEBOOK.lvl, 'sheet:herdbook', 'Toutes les robes, et les espèces qui s’entendent.'),
                 L('selection', 'Étable de sélection', ['ui', 'heart'], GENETICS.lvl, 'machines/lab#breed', 'Choisir les parents pour créer une race.', { need: GENETICS.animalProject }),
             ],

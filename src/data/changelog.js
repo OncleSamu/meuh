@@ -1,6 +1,19 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.302",
+  "title": "Le chien de berger et votre propre race",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme de l’éleveur va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le chien de berger, dès le niveau 6 : un troupeau à rentrer chaque jour, en peu de pas. Il passe sept rangs, jusqu’au chien de légende au niveau 80, et chaque rang accélère toutes vos bêtes.",
+   "Le caractère des bêtes, au niveau 12 : vive, calme, généreuse, sobre ou tendre. Nommez une meneuse, et tout le pré lui ressemble.",
+   "Le livre des lignées, au niveau 40 : fondez votre race avec deux bêtes, écrivez une page par génération, et menez-la jusqu’au grand Salon, au niveau 100.",
+   "Les bêtes demandées par le village au niveau 46, le concours des chiens de berger au niveau 60, et un second chien au niveau 70.",
+   "Dans cette ferme, le casino ouvre au niveau 54 sans chantier : l’histoire finit avec votre race."
+  ]
+ },
+ {
   "v": "1.301",
   "title": "Le millésime et le foudre du siècle",
   "date": "31 décembre 2026",

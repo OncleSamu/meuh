@@ -152,6 +152,8 @@ export function todoList() {
     if (G.nbReady()) add('machines/workshop', ['ui', 'lantern'], 'Fournée de nuit prête', 1);
     // 1.298 : la ferme de l'arboriculteur
     if (G.arbreAttend()) add('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre attend son soin');
+    // la ferme de l'éleveur
+    if (G.elvChienAttend()) add('animals/pasture#chien', ['ui', 'dog'], `${esc(G.elvAuTravail())} attend son troupeau du jour`);
     if (G.levainHungry()) add('machines/workshop', G.levainArt(), G.levainAsleep() ? 'Le levain s’est endormi' : 'Le levain a faim');
     const idle = state.machines.filter(m => !G.machineBusy(m) && G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && G.canCook(r.id))).length;
     if (idle) push('machines/workshop', ['machine', 'mill'], `${idle} machine${s(idle)} à l’arrêt`, 0, { cat: 'craft' });
@@ -360,6 +362,15 @@ export function todoList() {
     if (cli) push('farm/orchard#cidre', ['ui', 'cidreBouteille'], `${cli} client${s(cli)} à servir à la cidrerie`, cli);
     const pla = G.plantsPrets();
     if (pla) push('farm/orchard#trees', ['item', 'cutting'], `${pla} plant${s(pla)} à livrer`, pla);
+    // la ferme de l'éleveur
+    if (G.elvRangPret()) push('animals/pasture#chien', ['ui', 'dog'], `${esc(state.dog.name)} peut passer un rang`, 1);
+    if (G.elvConcoursPret()) push('animals/pasture#chien', ['ui', 'trophy'], 'Le concours des chiens de berger', 1);
+    const dem = G.elvDemPretes();
+    if (dem) push('animals/pasture#herd', ['ui', 'heart'], `${dem} bête${s(dem)} demandée${s(dem)} à confier`, dem);
+    const pages = G.elvAEcrire().length;
+    if (pages) push('animals/pasture#lignee', ['ui', 'elvLivre'], `${pages} page${s(pages)} à écrire au livre`, pages);
+    if (G.elvEtapePrete()) push('animals/pasture#lignee', ['ui', 'elvLivre'], 'Votre race peut franchir une étape', 1);
+    if (G.elvCadeauPret()) push('animals/pasture#lignee', ['ui', 'ribbon'], 'Le cadeau de votre race vous attend', 1);
     if (G.odileReady()) push('farm/orchard', ['villager', 'odile'], 'Défi d’Odile réussi', 1);
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
     if (G.vendReady()) push('farm/orchard', ['item', 'grape'], 'Les vendanges sont finies', 1);
