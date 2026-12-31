@@ -1,5 +1,6 @@
 // 1.307 : une seule ferme. De la 1.296 à la 1.306, on pouvait ouvrir une ferme de métier ou d'essai, et la ferme d'origine
-// attendait sous sa propre clé. Au lancement, on la rouvre. La partie qu'elle remplace est mise de côté à son tour : rien ne s'efface.
+// attendait sous sa propre clé. Au lancement, on la rouvre. La partie qu'elle remplace est mise de côté à son tour.
+// Une fois la ferme d'origine chargée, les parties des fermes de métier et d'essai s'effacent (effacerRetirees).
 import { SAVE_KEY, BACKUP_KEY, getStore } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { CLOUD_STORE_KEY } from './cloud.js';
@@ -50,12 +51,34 @@ export function uneSeuleFerme() {
             return 'rouverte';
         }
         if (retiree) {
-            s.setItem(SAVE_KEY, JSON.stringify({ ...sv, ferme: null, essai: undefined }));
+            s.setItem(SAVE_KEY, JSON.stringify({ ...sv, ferme: null, essai: undefined, exMetier: true }));
         }
         if (liste.length) s.setItem(FAIT, '1');
         return retiree ? 'entiere' : '';
     } catch {
         return 'place';
+    }
+}
+
+// À appeler quand la sauvegarde s'est bien chargée. N'efface que les fermes de métier et d'essai mises de côté, et seulement si la
+// ferme ouverte est une vraie ferme entière : ni une ferme de métier convertie, ni une partie à peine commencée. Renvoie leur nombre.
+export function effacerRetirees() {
+    const s = getStore();
+    if (!s) return 0;
+    try {
+        const sv = lireJson(s.getItem(SAVE_KEY)),
+            liste = lireJson(s.getItem(LISTE));
+        if (!Array.isArray(liste) || !lisible(sv) || fermeRetiree(sv) || sv.exMetier || !(sv.level > 1)) return 0;
+        const partent = liste.filter(id => {
+            const p = lireJson((lireJson(s.getItem(PRE + id)) || {})[SAVE_KEY]);
+            return lisible(p) && fermeRetiree(p);
+        });
+        if (!partent.length) return 0;
+        partent.forEach(id => s.removeItem(PRE + id));
+        s.setItem(LISTE, JSON.stringify(liste.filter(id => !partent.includes(id))));
+        return partent.length;
+    } catch {
+        return 0;
     }
 }
 

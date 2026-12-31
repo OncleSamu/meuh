@@ -4,7 +4,7 @@ import { residentTick } from './residents.js';
 import { maisonTick, maisonReady } from './maison.js';
 import { state, setState, newState, fromSave, fillGrid, readSave, lvOk, getStore, SAVE_KEY, BROKEN_KEY } from '../core/state.js';
 import { readBackups } from './savecodes.js';
-import { uneSeuleFerme } from './parties.js';
+import { uneSeuleFerme, effacerRetirees } from './parties.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
 import { s, fmt, formatDuration } from '../core/format.js';
@@ -100,6 +100,7 @@ export function loadGame() {
     if (saved) {
         try {
             applySave(saved);
+            effacerRetirees();
         } catch (e) {
             // 1.44 : une sauvegarde abîmée n'est plus remplacée par une ferme neuve : on la met de côté
             // et on repart de la plus récente copie de secours lisible

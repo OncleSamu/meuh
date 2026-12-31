@@ -1,10 +1,10 @@
-// 1.307 : une seule ferme. La ferme d'origine se rouvre, et aucune partie enregistrée ne disparaît.
+// 1.307 : une seule ferme. La ferme d'origine se rouvre, et seules les parties des fermes de métier et d'essai s'effacent.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { state, SAVE_KEY, BACKUP_KEY, setStore, writeSave, newState, serializeState } from '../../src/core/state.js';
 import * as G from '../../src/systems/index.js';
 import { fermeRendue } from '../../src/systems/game.js';
-import { uneSeuleFerme } from '../../src/systems/parties.js';
+import { uneSeuleFerme, effacerRetirees } from '../../src/systems/parties.js';
 import { memStore } from './helpers.mjs';
 
 const CLOUD = 'meuh_cloud_v1';
@@ -38,8 +38,9 @@ for (const [nom, ouverte] of [['de métier', METIER], ['d’essai', ESSAI]]) // 
         assert.equal(s.getItem(CLOUD), code);
         assert.equal(JSON.parse(s.getItem(BACKUP_KEY))[0].data, ORIGINE);
         const liste = JSON.parse(s.getItem('meuhFermes'));
-        assert.equal(liste.length, 3);
-        assert.ok(liste.some(id => JSON.parse(s.getItem('meuhFerme_' + id))[SAVE_KEY] === ouverte), 'la partie remplacée est gardée');
+        assert.deepEqual(liste, ['2'], 'seul le paquet de la ferme d’origine reste');
+        assert.equal(JSON.parse(s.getItem('meuhFerme_2'))[SAVE_KEY], ORIGINE);
+        assert.equal([...s.m.keys()].filter(k => k.startsWith('meuhFerme_')).length, 1);
         // au lancement suivant, plus rien ne bouge
         writeSave();
         G.loadGame();
@@ -47,13 +48,17 @@ for (const [nom, ouverte] of [['de métier', METIER], ['d’essai', ESSAI]]) // 
         assert.equal(state.level, 62);
     });
 
-test('la ferme d’origine est déjà ouverte : rien ne change', () => {
-    const s = appareil(ORIGINE, [colis(METIER)], code);
-    const avant = s.getItem('meuhFerme_1');
+test('la ferme d’origine est déjà ouverte : elle reste, et seules les fermes de métier s’effacent', () => {
+    const s = appareil(ORIGINE, [colis(METIER), colis(ORIGINE), 'illisible', colis(ESSAI)], code);
+    const avant = s.getItem('meuhFerme_2');
     G.loadGame();
     assert.equal(fermeRendue, '');
     assert.equal(state.level, 62);
-    assert.equal(s.getItem('meuhFerme_1'), avant);
+    assert.equal(s.getItem('meuhFerme_2'), avant);
+    assert.equal(s.getItem('meuhFerme_3'), 'illisible');
+    assert.deepEqual(JSON.parse(s.getItem('meuhFermes')), ['2', '3']);
+    assert.equal(s.getItem('meuhFerme_1'), null);
+    assert.equal(s.getItem('meuhFerme_4'), null);
     assert.equal(s.getItem(CLOUD), code);
 });
 
@@ -79,6 +84,20 @@ test('sans ferme d’origine, la ferme de métier devient une ferme entière', (
     appareil(METIER, [colis(partie({ level: 1 }))]);
     G.loadGame();
     assert.equal(state.level, 9);
+});
+
+test('rien ne s’efface tant que la ferme d’origine n’est pas ouverte', () => {
+    for (const ouverte of [METIER, 'abîmée', partie({ level: 1 }), partie({ level: 9, exMetier: true })]) {
+        const s = appareil(ouverte, [colis(METIER), colis(ESSAI)]);
+        assert.equal(effacerRetirees(), 0);
+        assert.equal(JSON.parse(s.getItem('meuhFermes')).length, 2);
+    }
+    // une ferme de métier convertie garde les autres de côté, au lancement suivant aussi
+    const s = appareil(METIER, [colis(ESSAI)]);
+    G.loadGame();
+    writeSave();
+    G.loadGame();
+    assert.ok(s.getItem('meuhFerme_1'));
 });
 
 test('une partie neuve ou sans rien de côté ne fait rien', () => {
