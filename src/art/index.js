@@ -89,6 +89,7 @@ import { graftedTree } from './verger/greffes.js';
 import './verger/vignoferme.js';
 import './peche/pecheferme.js';
 import { formeTree } from './verger/arboferme.js';
+import './artisanferme.js';
 import './cuisine/cuisiferme.js';
 import './champ/maraicher.js';
 import './eleveur.js';

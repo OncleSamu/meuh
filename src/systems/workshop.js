@@ -29,6 +29,7 @@ import { cupHas } from './cup.js';
 import { talentSpeed } from './friends.js';
 import { kidFx } from './family.js';
 import { tip } from './tips.js';
+import { afRythme } from './artisanferme.js';
 import { scentMult } from './lantern.js';
 
 // les machines de cuisine (le compteur « plats cuisinés »)
@@ -63,7 +64,7 @@ export const machineOutput = m => Object.keys(m.out).find(k => m.out[k] > 0) || 
 // durée d'une recette hors caractère (la fournée de nuit) : vitesse générale, moulin du hameau, maîtrise
 export const baseRecipeTime = id =>
     (RECIPES[id].time /
-        (speedMult() * machineBoost(RECIPES[id].machine) * masterySpeed(id) * (1 + 0.05 * skill('quickHands')) * talentSpeed(RECIPES[id].machine) * kidFx('workshop'))) *
+        (speedMult() * machineBoost(RECIPES[id].machine) * masterySpeed(id) * (1 + 0.05 * skill('quickHands')) * talentSpeed(RECIPES[id].machine) * kidFx('workshop') * afRythme())) *
     mTimeMult(RECIPES[id].machine);
 // durée réelle sur la machine, avec son caractère
 export const recipeTime = id => (baseRecipeTime(id) * charTimeMult(RECIPES[id].machine)) / scentMult('hesperide');

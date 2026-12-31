@@ -121,7 +121,12 @@ export function todoList() {
         for (const land of G.ruchers()) {
             const t = G.reineTodo(land),
                 q = G.reineOf(land);
-            if (t) add('sheet:rucher', q ? G.reineArt(q) : ['ui', 'celluleRoyale'], { offer: 'Une reine à choisir', heir: 'Une succession', ev: 'Un imprévu' }[t] + ' ' + REINE_LANDS[land].at);
+            if (t)
+                add(
+                    'sheet:rucher',
+                    q ? G.reineArt(q) : ['ui', 'celluleRoyale'],
+                    { offer: 'Une reine à choisir', heir: 'Une succession', ev: 'Un imprévu' }[t] + ' ' + REINE_LANDS[land].at,
+                );
         }
     // le verger : un arbre au sol plein compte comme une tâche
     if (state.orchard) {
@@ -152,6 +157,8 @@ export function todoList() {
     if (G.nbReady()) add('machines/workshop', ['ui', 'lantern'], 'Fournée de nuit prête', 1);
     // 1.298 : la ferme de l'arboriculteur
     if (G.arbreAttend()) add('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre attend son soin');
+    // la ferme de l'artisan
+    if (G.afRepareAttend()) add('machines/workshop#etabli', ['ui', 'afEtabli'], 'Un objet à réparer vous attend à l’établi');
     // la ferme du cuisinier
     if (G.cuArdoiseAttend()) add('machines/counter#resto', ['ui', 'cuArdoise'], 'Le plat du jour à écrire à l’ardoise');
     // la ferme du maraîcher
@@ -366,6 +373,22 @@ export function todoList() {
     if (cli) push('farm/orchard#cidre', ['ui', 'cidreBouteille'], `${cli} client${s(cli)} à servir à la cidrerie`, cli);
     const pla = G.plantsPrets();
     if (pla) push('farm/orchard#trees', ['item', 'cutting'], `${pla} plant${s(pla)} à livrer`, pla);
+    // la ferme de l'artisan
+    if (G.afFerme()) {
+        const af = G.afPret(),
+            cli = G.afClientsPrets(),
+            banc = af.etabli - cli;
+        if (banc) push('machines/workshop#etabli', ['ui', 'afEtabli'], `${banc} ouvrage${s(banc)} fini${s(banc)} à l’établi`, banc);
+        if (cli) push('machines/workshop#etabli', ['ui', 'afEtabli'], `${cli} commande${s(cli)} sur mesure à livrer`, cli);
+        if (af.boutique) push('machines/workshop#boutique', ['ui', 'afVitrine'], 'Du nouveau à la boutique', af.boutique);
+        if (af.horloge)
+            push(
+                'machines/workshop#horloge',
+                ['ui', 'afHorloge'],
+                G.afCadeauPret() ? 'Un présent au pied de la grande horloge' : 'La grande horloge peut avancer',
+                1,
+            );
+    }
     // la ferme du cuisinier
     if (G.cuFerme()) {
         if (G.cuCahierPret()) push('machines/counter#resto', ['ui', 'cuCahier'], 'Un palier du cahier à réclamer', 1);

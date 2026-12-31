@@ -1,6 +1,20 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.305",
+  "title": "L’établi et la grande horloge",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme de l’artisan va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Les réparations, dès le niveau 6 : trois objets cassés du village chaque jour, et vous en réparez un. Chaque réparation fait progresser un savoir-faire.",
+   "Le sur mesure, au niveau 10 : une forme, une matière, une finition. Quinze pièces à fabriquer, du tabouret au diadème, pour des clients qui décrivent leur envie sans nommer la pièce.",
+   "La grande horloge, au niveau 30 : elle se bâtit en neuf étapes sur la place du village, jusqu’au niveau 100, et chaque étape accélère vos machines. La dernière demande une pièce de chaque atelier.",
+   "La boutique, au niveau 40 : vos pièces en vitrine, vendues au fil des heures. Bien les accorder augmente leur prix, et la Maison y ajoute une place et votre enseigne.",
+   "Lucie, votre élève, au niveau 56. Les ensembles à livrer, au niveau 68. Le Salon des métiers d’art, au niveau 75.",
+   "Dans cette ferme, le casino ouvre au niveau 36 sans chantier : l’histoire finit avec la grande horloge."
+  ]
+ },
+ {
   "v": "1.304",
   "title": "Le restaurant et le banquet de la vallée",
   "date": "31 décembre 2026",
