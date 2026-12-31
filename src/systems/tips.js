@@ -105,18 +105,18 @@ export function bonusLines() {
         [['ui', 'xp'], 'Expérience des livraisons', projectDone('school') ? 0.1 : 0, src([['L’école', projectDone('school') ? 0.1 : 0]])],
         [
             ['ui', 'museum'],
-            'Musée de la vallée',
+            'Musée de la vallée :',
             `${Object.keys((state.museum && state.museum.donated) || {}).length} / 32`,
             src([
-                ['Paléontologie (XP)', msXp],
-                ['Minéralogie (gemmes/géodes)', msMine],
+                ['Paléontologie (expérience)', msXp],
+                ['Minéralogie (gemmes et géodes)', msMine],
                 ['Reliques (prix)', msSell],
-                ['Trésors (nature/pêche)', msNat],
+                ['Trésors (nature et pêche)', msNat],
             ]),
         ],
         [
             ['ui', 'barn'],
-            'Place dans la grange',
+            'Place dans la grange :',
             `${barnCap()} places`,
             src([
                 ['Agrandissements', state.barn.lvl ? `niveau ${state.barn.lvl + 1}` : 0],
@@ -126,7 +126,7 @@ export function bonusLines() {
         ],
         [
             ['ui', 'house'],
-            'Maison et hameau',
+            'Maison et hameau :',
             `${HOUSE[houseLvl()].name}`,
             src([
                 ['Commandes au tableau', extraOrders() ? `+${extraOrders()}` : 0],
@@ -140,7 +140,7 @@ export function bonusLines() {
         ],
         [
             ['ui', 'medalG'],
-            'Produits maîtrisés en or',
+            'Produits maîtrisés en or :',
             `${goldMasteries()}`,
             'Chaque étoile de maîtrise : +5 % sur le prix du produit ; l’or le rend 15 % plus rapide.',
         ],

@@ -1,0 +1,307 @@
+/* 1.295 : retouches de la ferme de base (lisibilité, zones à toucher, mode sombre) */
+
+/* les accents des capitales (« À la canne », « Étable », « Équipe ») étaient rognés */
+.seg > button span,
+.seg.n4 > button span,
+.inner-tabs .seg[class] > button span {
+    line-height: 1.3;
+}
+
+/* une zone de 36 px au moins sous le doigt, sans grossir le dessin */
+.rename-btn,
+.sk-node,
+.sk-zbtn,
+.tm-state,
+.cm-event,
+.fh-who,
+.cm-spot.ask {
+    touch-action: manipulation;
+}
+.rename-btn,
+.sk-zbtn,
+.tm-state,
+.cm-event {
+    position: relative;
+}
+.rename-btn::after,
+.sk-zbtn::after,
+.tm-state::after,
+.cm-event::after,
+.fh-who::after,
+.cm-spot.ask::after {
+    content: '';
+    position: absolute;
+    inset: -7px -5px;
+    border-radius: inherit;
+}
+.tm-state::after {
+    inset: -4px;
+}
+.fh-who::after,
+.cm-spot.ask::after {
+    inset: -6px;
+}
+.me-code-row input {
+    min-height: 40px;
+}
+
+/* la vie de famille : les améliorations d'une pièce se voyaient mal en mode sombre */
+.pips i {
+    box-sizing: border-box;
+}
+
+/* les volets internes à cinq icônes (Voyages, Livre) : l'icône et le nom, comme les autres bandes */
+@media (max-width: 520px) {
+    .voyages-seg .seg.n5 > button,
+    .book-seg .seg.n5 > button {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 48px;
+        flex-direction: column;
+        gap: 1px;
+        padding: 4px 2px 3px;
+        font-size: 0.7rem;
+        letter-spacing: -0.01em;
+    }
+    .voyages-seg .seg.n5:has(> button > .ico) > button.on,
+    .book-seg .seg.n5:has(> button > .ico) > button.on {
+        flex: 1 1 auto;
+    }
+    .voyages-seg .seg.n5 > button:not(.on):has(> .ico) span:not(.dot),
+    .book-seg .seg.n5 > button:not(.on):has(> .ico) span:not(.dot) {
+        display: block;
+        max-width: 100%;
+        white-space: nowrap;
+    }
+    .voyages-seg .seg.n5 > button .ico,
+    .book-seg .seg.n5 > button .ico {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* un peu d'air entre des blocs qui se touchaient */
+.voy-body > .block + .block {
+    margin-top: 10px;
+}
+.section-title + .card,
+.hint + .card,
+.card-sub + .btn.wide,
+.card-sub + .btn.gold,
+.btn.wide + .card-sub,
+.hb-head + .list,
+.card + .hint {
+    margin-top: 8px;
+}
+.sheet-body > .inner-tabs {
+    margin-bottom: 10px;
+}
+
+/* la pastille d'une carte du menu dépassait du tiroir */
+.me-card {
+    position: relative;
+}
+.me-card > .dot {
+    right: 4px;
+}
+
+/* le « + » d'un emplacement libre du camping était coupé en bas */
+.cm-bub.plus {
+    font-size: 0.875rem;
+    line-height: 0.9;
+    padding: 0;
+    overflow: visible;
+}
+
+/* le bouton rond d'un projet : 36 px */
+.pgo {
+    width: 36px;
+    height: 36px;
+}
+.sk-node::after,
+.sk-wtag::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+}
+
+/* le nom d'un bâtiment du village passe sur deux lignes au lieu d'être coupé */
+.vbld .vlabel {
+    white-space: normal;
+    text-overflow: clip;
+}
+
+/* une statistique sans valeur */
+.soft-no {
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+.tier-rew .ico {
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+}
+
+/* les plaques d'un appareil à vide restent lisibles */
+.me-code-row input,
+.sheet input[type='text'],
+.sheet input:not([type]) {
+    min-height: 40px;
+}
+
+/* l'étiquette « +50 % » du marché recouvrait le début du nom */
+@media (max-width: 700px) {
+    .goods-grid .goods.hot {
+        padding-top: 14px;
+    }
+}
+.metier-card .dot,
+.todo-card .dot {
+    right: 4px;
+}
+
+/* un succès : la récompense et le bouton sur une seule ligne quand la carte est étroite */
+.card.ach {
+    align-items: center;
+}
+.card.ach .card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+}
+@media (max-width: 359px) {
+    .card.ach .card-side.col {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+}
+
+/* la renommée sur un petit téléphone : une étoile et le nombre, au lieu d'un mot coupé */
+.rw-short .ico {
+    width: 12px;
+    height: 12px;
+    vertical-align: -1px;
+}
+
+/* les rangs d'une amélioration : toujours sous le nom, au lieu d'y tenir ou non selon sa longueur */
+.up-line .pips,
+.up-row .pips,
+.up-top .pips {
+    display: flex;
+    margin: 2px 0 0;
+}
+
+/* un long texte dans une ligne : son dessin reste en face de la première ligne */
+.line.lv-go > .ico {
+    align-self: flex-start;
+}
+
+/* le coffre : six emplacements par rangée, comme il s'agrandit */
+.vault-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+}
+.barn-up > .btn {
+    margin-top: 8px;
+}
+
+/* fonder une famille : le dessin à gauche, comme les autres cartes */
+.card.fm-intro {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+/* le menu : les cartes du haut prennent moins de place, les tuiles montent d'autant */
+.sheet .me-card {
+    padding: 6px 10px;
+}
+.sheet .me-card:not(:first-child) .avatar {
+    width: 48px;
+    height: 48px;
+}
+
+/* un texte sous des onglets ou sous une liste ne les touche plus */
+.inner-tabs + p,
+.inner-tabs + .card,
+.cp-list + p,
+.cp-tier + p {
+    margin-top: 10px;
+}
+
+.section-title + .list {
+    margin-top: 8px;
+}
+.up-line b .pips {
+    flex-basis: 100%;
+    margin: 0;
+}
+.metier-card ~ .card > .btn,
+.metier-main ~ .card > .btn,
+.metier-main ~ .card > .empty {
+    margin-top: 8px;
+}
+
+/* un écran vide avec son bouton */
+.empty-go {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+/* le dessin d'un lieu encore fermé se centre au-dessus de son nom */
+.island-closed .ic-art {
+    margin-inline: auto;
+    align-self: center;
+}
+
+.hint + .list,
+.hint + div > .card:first-child,
+.card-sub + .btn-row {
+    margin-top: 8px;
+}
+.tn-prizes sup,
+sup {
+    font-size: max(0.6rem, 0.7em);
+}
+
+/* la prochaine commande : une ligne posée sur le papier, lisible par-dessus le ciel */
+.card-sub.next-ask {
+    width: fit-content;
+    margin: 0.75rem auto 0.25rem;
+    padding: 0.3rem 0.8rem;
+    border: 2px dashed rgba(58, 38, 24, 0.35);
+    border-radius: 999px;
+    background: var(--paper-l);
+}
+
+/* champ : l'heure, « Arroser (16) » et « Récolter (24) » tiennent sur une ligne, sinon le champ sautait d'une ligne à chaque geste */
+@media (max-width: 430px) {
+    .view-top:has(> .clock) {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+    .view-top:has(> .clock) > .actions {
+        flex-wrap: nowrap;
+        gap: 6px;
+        min-width: 0;
+    }
+    .view-top:has(> .clock) > .actions .btn {
+        padding-inline: 8px;
+        white-space: nowrap;
+    }
+    .view-top:has(> .clock) > .actions .btn .ico {
+        display: none;
+    }
+}
+@media (max-width: 370px) {
+    .view-top:has(> .clock) > .actions .btn {
+        padding-inline: 6px;
+        font-size: 0.74rem;
+    }
+}

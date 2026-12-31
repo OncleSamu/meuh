@@ -30,18 +30,17 @@ import {
     BOTTLE_IDS,
     CAPS,
     CAP_IDS,
-    PERFUME_ORGAN,
-} from '../../data/perfume.js';
+    PERFUME_ORGAN, PERFUME_ORDERS } from '../../data/perfume.js';
 import { perfumeSvg } from '../../art/perfume.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint } from '../kit.js';
+import { emptyGo, btn, bar, timer, empty, hint, nextAsk } from '../kit.js';
 import { freeSlots } from './common.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
@@ -252,7 +251,7 @@ function guideHtml() {
         .map(([k]) => k.split('-').map(Number));
     const pill = i => `<span class="bg-note"><i style="background:${FACET_COL[i]}"></i>${FACETS[i]}</span>`;
     const nFound = PERFUME_CLASSICS.filter(c => organ['C:' + c.id]).length;
-    return `<details class="card brew-guide"><summary><b>Guide des accords &amp; grands classiques</b><small>${nFound}/${PERFUME_CLASSICS.length} classiques trouvés</small></summary>
+    return `<details class="card brew-guide"><summary><b>Guide des accords et grands classiques</b><small>${nFound}/${PERFUME_CLASSICS.length} classiques trouvés</small></summary>
         <div class="bg-body">
             <div class="bg-sec"><b>Accords harmonieux (+1 ★)</b><div class="bg-pairs">${goodPairs.map(([a, b]) => `<span class="bg-pair ok">${pill(a)} + ${pill(b)}</span>`).join('')}</div></div>
             <div class="bg-sec"><b>Facettes qui se heurtent (−1 ★)</b><div class="bg-pairs">${badPairs.map(([a, b]) => `<span class="bg-pair bad">${pill(a)} × ${pill(b)}</span>`).join('')}</div></div>
@@ -266,7 +265,7 @@ function guideHtml() {
 // ---------------- mes flacons ----------------
 function bottlesHtml() {
     const all = G.myPerfumes();
-    if (!all.length) return empty('Vos parfums créés apparaîtront ici, avec leur flacon et leur nom.');
+    if (!all.length) return emptyGo('Vos parfums viendront ici, avec leur flacon et leur nom.', 'Composer un parfum', 'machines/perfume#compose');
     const inStock = all.filter(p => G.perfumeStock(p.id) > 0);
     const favs = all.filter(p => G.isPerfumeFav(p.id));
     const top = all.filter(p => p.stars >= 3);
@@ -284,7 +283,7 @@ function bottlesHtml() {
     const pg = page('perfumes:' + f, list, 10);
     return (
         filterChips('perfumes', opts, f) +
-        (list.length ? '' : empty('Aucun parfum ne correspond.')) +
+        (list.length ? '' : noHit('perfumes', 'Aucun parfum dans ce filtre.')) +
         pg.top +
         `<div class="list">${pg.items
             .map(p => {
@@ -405,7 +404,7 @@ export function renderPerfume(el) {
         ['bottlesSearch', t === 'bottles' && !candle && perfCount > 5 ? listBar('perfumes', { search: 'Chercher un parfum ou une note' }) : ''],
         ['bottles', t === 'bottles' && !candle ? bottlesHtml() : ''],
         ['moments', t === 'salon' ? candleOrdersHtml() : ''],
-        ['salon', t === 'salon' ? salonHtml() : ''],
+        ['salon', t === 'salon' ? salonHtml() + (state.perfume.orders.length < PERFUME_ORDERS.max ? nextAsk(state.perfume.nextOrder, 'Prochain client') : '') : ''],
         ['ambs', t === 'organ' ? ambiancesHtml() : ''],
         ['organ', t === 'organ' ? organHtml() : ''],
     ]);
@@ -429,7 +428,7 @@ defineSheet('perfPick', {
         const opts = [
             ['stock', 'En stock', all.filter(id => G.perfumeNoteHave(id) > 0).length],
             ['all', 'Toutes', all.length],
-            ...(specials.length ? [['spec', 'Variétés & miels', specials.length]] : []),
+            ...(specials.length ? [['spec', 'Variétés et miels', specials.length]] : []),
         ];
         const f = filterOf('perfNote', opts);
         const cur = state.perfume && state.perfume.draft[tier];
@@ -447,7 +446,7 @@ defineSheet('perfPick', {
         return [
             ['search', listBar('perfNote', { search: 'Chercher une essence', sorts: NOTE_SORTS })],
             ['chips', filterChips('perfNote', opts, f)],
-            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : empty('Aucune essence ne correspond.')],
+            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : noHit('perfNote', 'Aucune essence dans ce filtre.')],
         ];
     },
 });

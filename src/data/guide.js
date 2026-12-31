@@ -41,6 +41,7 @@ import { CAMPING } from './camping.js';
 import { MAX_LEVEL, HOUSE } from './progress.js';
 import { ACHIEVEMENTS, BOOK_PAGES } from './meta.js';
 import { DEFI } from './defis.js';
+import { RONDE_LVL } from './ronde.js';
 import { DECOS } from './farm.js';
 import { REINES, REINE_GIVEN, REINE_TRAITS, VOEU_TIERS } from './reines.js';
 import { LEAGUES } from './commerce.js';
@@ -81,14 +82,14 @@ export const GUIDE_PAGES = [
         facts: [
             { icon: ['item', 'wheat'], v: 'Cultiver', l: 'Champ, bêtes, verger' },
             { icon: ['machine', 'bakery'], v: 'Transformer', l: 'Plats = plus cher' },
-            { icon: ['ui', 'truckIcon'], v: 'Livrer', l: 'Pièces + XP' },
+            { icon: ['ui', 'truckIcon'], v: 'Livrer', l: 'Pièces, expérience' },
             { icon: ['ui', 'firefly'], v: 'Hors-ligne', l: 'Tout avance seul' },
         ],
         secs: [
             {
                 h: 'La boucle du jeu',
                 steps: [
-                    { icon: ['item', 'wheat'], label: 'Cultiver', sub: 'Champ & bêtes' },
+                    { icon: ['item', 'wheat'], label: 'Cultiver', sub: 'Champ et bêtes' },
                     { icon: ['machine', 'bakery'], label: 'Atelier', sub: 'Recettes' },
                     { icon: ['ui', 'coin'], label: 'Livrer', sub: 'Commandes' },
                     { icon: ['ui', 'star'], label: 'Grandir', sub: 'Niveaux' },
@@ -104,7 +105,7 @@ export const GUIDE_PAGES = [
                 b: [
                     '7 métiers au choix : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu › votre carte de visite).',
                     '10 rangs : chaque rang (2 leçons) augmente les ventes de votre métier (+2 %/rang, +1 % cuisinier) et les commandes ciblées.',
-                    'Paliers clés : rang 3 (+10 % commandes), rang 4 (client quotidien ×1,5), rang 5 (produit signature +15 %), rang 6 (+15 % train/cargo), rang 10 (+10 % & titre de maître).',
+                    'Paliers clés : rang 3 (+10 % commandes), rang 4 (client quotidien ×1,5), rang 5 (produit signature +15 %), rang 6 (+15 % train/cargo), rang 10 (+10 % et titre de maître).',
                     'Rien n’est bloqué : vous pouvez changer de métier plus tard (gratuit la 1re fois, puis 7 jours d’attente) en gardant vos rangs.',
                 ],
             },
@@ -221,7 +222,7 @@ export const GUIDE_PAGES = [
                     'L’étoile et la barre bleue : votre niveau et votre expérience.',
                     'Les pièces : la monnaie du jeu.',
                     'La grange : votre stock et sa place. Touchez-la pour tout voir.',
-                    'Le menu ☰ : des tuiles en trois groupes, Ma ferme (progrès, niveaux, bonus, statistiques), Collections (livre, carnets, coupe, trophées, créations) et Aide et réglages (chercher, guide, almanach, réglages). « Chercher » fouille d’un coup produits, machines, animaux, matériaux et pages du guide.',
+                    'Le menu ☰ : des tuiles en trois groupes, Ma ferme (progrès, niveaux, bonus, statistiques, la maison, le rucher), Collections (livre, carnets, coupe, trophées, créations) et Aide et réglages (chercher, guide, almanach, réglages). « Chercher » fouille d’un coup produits, machines, animaux, matériaux et pages du guide.',
                 ],
             },
             {
@@ -234,6 +235,23 @@ export const GUIDE_PAGES = [
                     'À la brasserie et aux parfums, une phrase dit ce qui bloque (cuves ou dame-jeannes pleines, il manque…) ; « Tout mettre en bouteille / en flacon » vide tout ce qui est prêt d’un coup.',
                     'Une astuce grise se ferme d’un « Compris » ; Réglages › Réafficher les astuces les fait revenir.',
                     'Chercher et trier : la grange, le marché (acheter et vendre), les machines, le choix de l’étal, le tiroir des graines, la brasserie, les parfums et le guide ont la même barre de recherche (une loupe, une croix pour effacer) et, là où ça sert, le même bouton de tri.',
+                ],
+            },
+            {
+                h: 'La ronde de la ferme (1.295)',
+                b: [
+                    `Dès le niveau ${RONDE_LVL}, dans le journal du matin (Menu › À faire) : le chien passe partout où quelque chose attend et fait le « Tout ramasser » de chaque lieu, l’un après l’autre. Dès trois arrêts, « Faire la ronde » se montre aussi au-dessus du champ.`,
+                    'Elle ramasse : champ et serre, vergers, bêtes, ruchers, contrées, lagon, nasses, filet, vivier, champignons, bûcheron et mineur, machines, fournée de nuit, étal. Puis elle arrose et nourrit les bêtes.',
+                    '« Choisir les arrêts » allume ou éteint chaque lieu. Les poêles, les replants des contrées et les machines à relancer sont éteints au départ, parce qu’ils dépensent du bois, des graines ou des ingrédients.',
+                    'Les gains sont exactement ceux des boutons de chaque écran. Quand la grange est pleine, la ronde laisse le reste sur place et vous le dit à la fin.',
+                    'Les enfants, le camping et les commandes restent à faire vous-même.',
+                ],
+            },
+            {
+                h: 'Au clavier (1.295)',
+                b: [
+                    '1 à 5 : les onglets. M : le menu. G : la grange. J : le journal du matin. T : Tout Meuh. F : la ronde. « / » : chercher. « ? » : l’aide de l’écran. Échap : fermer.',
+                    'Toucher l’onglet déjà ouvert remonte en haut de la page. En revenant sur une page dans les deux minutes, vous la retrouvez là où vous l’aviez laissée.',
                 ],
             },
             {
@@ -1009,7 +1027,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le pavillon de bambou et les trois bêtes',
                 b: [
-                    'Chapitre 26 (« La jonque de Kenji ») : le pavillon de bambou accueille 12 puis 20 bêtes : cerf sika (lait de sika & bois de velours), ver à soie (fil de soie & fil de soie dorée) et poule soie (œuf & duvet de soie).',
+                    'Chapitre 26 (« La jonque de Kenji ») : le pavillon de bambou accueille 12 puis 20 bêtes : cerf sika (lait de sika et bois de velours), ver à soie (fil de soie et fil de soie dorée) et poule soie (œuf et duvet de soie).',
                     'Le ver à soie aime la fraîcheur humide : si le bassin est vide, il file deux fois moins vite.',
                 ],
             },
@@ -1104,7 +1122,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Seconds produits & viandes',
+                h: 'Seconds produits et viandes',
                 b: [
                     'Bonus au ramassage : environ 1 chance sur 6,5 de recevoir un second produit (viande, petit-lait, gelée royale, compost, plume…) de la même qualité que le produit principal.',
                     'Augmenter ses chances : gène « rendement », compétence « Bon éleveur » (+5 %/rang) et surtout la ration d’engraissement (+35 % pendant 2 h, moulue ou achetée 120 pièces).',
@@ -1249,7 +1267,7 @@ export const GUIDE_PAGES = [
                 h: `Le Comice agricole 2.0 (niveau ${COMICE.lvl}, Animaux › Comice)`,
                 b: [
                     'Concours express quotidiens : 3 épreuves par jour à jugement immédiat (Lignée d’élite, Concours d’élégance, Prix de complicité, Grand prix d’allure) pour gagner tout de suite pièces, réputation et cocardes : une 1re place à ≥ 75/100 décerne même la plaque « Primée » !',
-                    `Grand Comice de la semaine : ${COMICE.cats} catégories (${COMICE.cats + 1} avec le grand hall) face aux 4 fermes voisines. Préparez vos bêtes avec le Brossage, la Parade du Jury (+10 pts bonus) et une Préparation tactique (+6 pts ciblés, amplifiés ×1,5 si c’est le critère préféré du jury).`,
+                    `Grand Comice de la semaine : ${COMICE.cats} catégories (${COMICE.cats + 1} avec le grand hall) face aux 4 fermes voisines. Préparez vos bêtes avec le Brossage, la Parade du Jury (+10 points bonus) et une Préparation tactique (+6 points ciblés, amplifiés ×1,5 si c’est le critère préféré du jury).`,
                     'Pouvoirs permanents d’une bête Primée : +25 % vitesse de production, +18 % chances d’élever la qualité de ses produits (jusqu’à Diamant), Aura de championne (+10 % vitesse aux autres bêtes du même pré, jusqu’à +30 %), lignée d’élite sur ses petits (+1 trait garanti et +25 % chances de robe rare) et prix doublé à la foire.',
                     'Boutique des Cocardes : échangez vos Cocardes contre du Foin d’or (+35 % vitesse sur tous les prés 4 h), une Friandise royale (+1 cœur instantané), un Élixir de lignée (naissance sans régression + robe rare garantie), un Booster MeuhCG ou une bête de lignée championne.',
                     'Palmarès à paliers (conservé au Prestige) : atteindre 3, 6, 10, 15 et 20 espèces primées débloque des bonus permanents sur tous vos animaux (vitesse, qualité, robes rares et rubans de Prestige).',
@@ -1315,7 +1333,7 @@ export const GUIDE_PAGES = [
                 h: 'Les 4 disciplines',
                 tiles: [
                     { icon: ['ui', 'hGalop'], title: 'Galop', val: 'Gène Vitesse', sub: 'Accélérez en ligne droite, freinez dans le vert avant les virages.' },
-                    { icon: ['ui', 'hSaut'], title: 'Saut', val: 'Gène Détente', sub: 'Touchez quand l’anneau atteint la cible (8 obstacles, 3 fautes max).' },
+                    { icon: ['ui', 'hSaut'], title: 'Saut', val: 'Gène Détente', sub: 'Touchez quand l’anneau atteint la cible (8 obstacles, 3 fautes au plus).' },
                     { icon: ['ui', 'hDressage'], title: 'Dressage', val: 'Gène Docilité', sub: 'Suivez du doigt 4 figures dans le manège avec régularité.' },
                     {
                         icon: ['ui', 'hEndurance'],
@@ -1334,7 +1352,7 @@ export const GUIDE_PAGES = [
                 h: 'Boxes, forme et soins',
                 b: [
                     `Écuries (niv. ${HARAS_LVL}) : 4 boxes, puis 8 et 12. Un cheval logé libère sa place au pré mais continue de donner son crin.`,
-                    'Forme : 5 pastilles max, remonte de 1 toutes les 30 min même jeu fermé (20 min avec couverture d’hiver).',
+                    'Forme : 5 pastilles au plus, remonte de 1 toutes les 30 min même jeu fermé (20 min avec couverture d’hiver).',
                     'Brosser (toutes les 2 h) : +1 cœur et parfois +1 pastille de forme.',
                     'Randonnée (2 h) : coûte 1 pastille, rapporte trouvailles et +2 endurance.',
                 ],
@@ -1347,18 +1365,18 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Concours hebdomadaires & Grand Prix',
+                h: 'Concours hebdomadaires et Grand Prix',
                 b: [
                     'Rythme : 1 discipline par semaine, 5 divisions (Poneys, Amateurs, Club, Élite, Prestige). Jusqu’à 3 chevaux inscrits.',
                     'Note : aptitude 55 %, passage 30 %, cœurs 15 %, +10 % pour la spécialité. Sans passage avant lundi, Jules monte pour vous.',
-                    'Progression : 3 rosettes ouvrent la division suivante (victoire à +12 pts = 2 rosettes). Élite & Grand Prix mensuel donnent des rubans.',
+                    'Progression : 3 rosettes ouvrent la division suivante (victoire à +12 points = 2 rosettes). Élite et Grand Prix mensuel donnent des rubans.',
                 ],
             },
             {
                 h: 'Élevage, robes et retraite',
                 b: [
                     'Poulains : naissent à l’étable de sélection avec les gènes de robe et marques hérités des parents.',
-                    'Retraite (champion Élite, 3 max) : quitte son box pour le pré, rapporte des saillies quotidiennes et transmet +10 dans sa spécialité.',
+                    'Retraite (champion Élite, 3 au plus) : quitte son box pour le pré, rapporte des saillies quotidiennes et transmet +10 dans sa spécialité.',
                     'Lignée célèbre : 3 champions de suite dans la même famille = +1 ruban.',
                 ],
             },
@@ -1374,7 +1392,7 @@ export const GUIDE_PAGES = [
         go: 'machines/workshop',
         intro: `Transformer vaut bien plus que vendre brut : ${nMachines} machines et plus de ${nRecipes} recettes.`,
         facts: [
-            { icon: ['machine', 'bakery'], v: `${nMachines} machines`, l: 'File d’attente & boucle' },
+            { icon: ['machine', 'bakery'], v: `${nMachines} machines`, l: 'File d’attente et boucle' },
             { icon: ['ui', 'book'], v: `${nRecipes}+ plats`, l: 'Qualité jusqu’à diamant' },
             { icon: ['ui', 'bolt'], v: 'Plan auto', l: 'Chaîne complète 1 clic' },
             { icon: ['ui', 'star'], v: 'Plat semaine', l: 'Jusqu’à +50 % Mamie' },
@@ -1439,7 +1457,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Qualité & fiche produit',
+                h: 'Qualité et fiche produit',
                 b: [
                     'Qualité : de bons ingrédients (argent, or, platine, diamant) produisent des plats de même rang, vendus plus cher.',
                     'Fiche produit : touchez l’image d’un produit (ou appui long) pour voir stock, recette, débouchés et bouton « En faire ».',
@@ -1628,7 +1646,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Méthode d’extraction et concentration',
                 b: [
-                    'Distillation à la vapeur (vif, amplifie la tête), Enfleurage à froid (soyeux, sublime le cœur) ou Macération lente (profond, révèle le fond).',
+                    'Distillation à la vapeur (vif, amplifie la tête), Enfleurage à froid (soyeux, renforce le cœur) ou Macération lente (profond, révèle le fond).',
                     'Eau fraîche (rapide, ×1 ingrédient), Eau de parfum (équilibrée, ×2) ou Extrait pur (concentré, ×3, 5 flacons de grand prestige).',
                 ],
             },
@@ -1636,8 +1654,8 @@ export const GUIDE_PAGES = [
                 h: 'Macération active et gestes au choix',
                 b: [
                     'Deux dame-jeannes au départ (jusqu’à quatre grâce à la branche « Cuisines et ateliers » du domaine).',
-                    'Chaque parfum traverse trois étapes : Infusion, Repos au noir, puis Glaçage & filtrage (elle avance même jeu fermé).',
-                    'À chaque étape, deux gestes de parfumeur au choix : le geste vif (Remuer à vif, Aérer au matin, Glacer & filtrer : −15 % de temps, +12 % de valeur) ou le geste profond (Infuser lentement, Sceller à l’ombre, Soutirer sur lie : +18 % de valeur).',
+                    'Chaque parfum traverse trois étapes : Infusion, Repos au noir, puis Glaçage et filtrage (elle avance même jeu fermé).',
+                    'À chaque étape, deux gestes de parfumeur au choix : le geste vif (Remuer à vif, Aérer au matin, Glacer et filtrer : −15 % de temps, +12 % de valeur) ou le geste profond (Infuser lentement, Sceller à l’ombre, Soutirer sur lie : +18 % de valeur).',
                     'Trois soins parfaits élèvent la qualité du lot d’un cran et signent sa touche : Cristallin (3 gestes vifs), Grand Sillage (3 gestes profonds, jusqu’à +54 %) ou Équilibré (mixte).',
                 ],
             },
@@ -1691,7 +1709,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Studio d’artisan et personnalisation visuelle',
                 b: [
-                    'Choisissez le moule (Grande Meule, Tomme Fermière, Bûche Affineur, Pyramide du Val, Cœur de Vallée, Étoile d’Alpage), le support (Planche de chêne, Ardoise, Feuille de châtaignier, Cloche en verre, Plateau d’or & ruban) et votre Sceau de Maître Fromager.',
+                    'Choisissez le moule (Grande Meule, Tomme Fermière, Bûche Affineur, Pyramide du Val, Cœur de Vallée, Étoile d’Alpage), le support (Planche de chêne, Ardoise, Feuille de châtaignier, Cloche en verre, Plateau d’or et ruban) et votre Sceau de Maître Fromager.',
                     '11 laits réels de la ferme et des contrées (vache, chèvre, brebis, bufflonne, alpage, ânesse, chamelle, zébu, renne, yack, sika) et 6 affinages (croûte fleurie, pâte pressée, persillée bleu, cendrée au charbon, lavée au vin rouge ou à la bière ambrée).',
                     '20 cœurs de terroir (truffe noire, noix, thym, lavande, miel, figue, Espelette, safran, pistache, airelles, yuzu, wasabi…) : associer un lait et un cœur de deux régions différentes accorde le bonus Terroirs croisés (+20 %).',
                 ],
@@ -1701,7 +1719,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Vous disposez de 2 à 4 claies d’affinage en bois (selon le niveau et la Cuisine du domaine), avec mode Boucle automatique même hors-ligne.',
                     'Pendant l’affinage, touchez « Retourner » (gratuit) pour raccourcir le temps restant de 15 %, obtenir la mention Affinage Maître (+25 % de valeur) et gagner +1 rang de qualité (jusqu’à Diamant).',
-                    'Découvrez les 18 Grands Classiques du Carnet du Maître Fromager (+30 % de valeur, 3★, et jusqu’à +2 Rubans de Prestige). Vos fromages se servent aussi en Entrée à la Table d’hôtes (Accord Fromage & Cuvée +20 % avec un vin de la Cave ou une bière) et dans les Coffrets Prestige de la Maison.',
+                    'Découvrez les 18 Grands Classiques du Carnet du Maître Fromager (+30 % de valeur, 3★, et jusqu’à +2 Rubans de Prestige). Vos fromages se servent aussi en Entrée à la Table d’hôtes (Accord Fromage et Cuvée +20 % avec un vin de la Cave ou une bière) et dans les Coffrets Prestige de la Maison.',
                 ],
             },
         ],
@@ -1728,7 +1746,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Terroirs croisés, variétés du Labo et Cuvée d’épicier',
                 b: [
-                    '60 aromates répartis entre Ferme & Verger, Champignonnière, Île, Oasis, Grand Nord et Terres d’Asie (plus toutes vos variétés du Laboratoire génétique, qui ajoutent +20 % de valeur et transmettent leur qualité).',
+                    '60 aromates répartis entre Ferme et Verger, Champignonnière, Île, Oasis, Grand Nord et Terres d’Asie (plus toutes vos variétés du Laboratoire génétique, qui ajoutent +20 % de valeur et transmettent leur qualité).',
                     'Terroirs croisés : associer des aromates de 2 régions différentes accorde +15 % de valeur ; 3 régions différentes accordent +30 % et +1★ d’harmonie.',
                     'Bocaux d’infusion (2 à 4 avec la Cuisine du domaine) : pendant l’infusion, touchez « Agiter » (gratuit) pour raccourcir le temps restant de 15 %, obtenir la mention Cuvée d’épicier (+25 % de valeur) et gagner +1 rang de qualité (jusqu’à Diamant). Le mode « Boucle » récolte et relance vos bocaux automatiquement, même hors-ligne.',
                 ],
@@ -1736,7 +1754,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Passerelles dans la vallée, Comptoir et Carnet',
                 b: [
-                    'Découvrez les 24 Grands Classiques (6 par métier : Ras-el-hanout, Épices boréales, Sel à la truffe noire, Vinaigre yuzu & prune ume, Huile truffe & cèpe…) pour obtenir 3★ d’harmonie et +20 % de valeur.',
+                    'Découvrez les 24 Grands Classiques (6 par métier : Ras-el-hanout, Épices boréales, Sel à la truffe noire, Vinaigre yuzu et prune ume, Huile truffe et cèpe…) pour obtenir 3★ d’harmonie et +20 % de valeur.',
                     'Vieillissement balsamique en cave : vos vinaigres maison vieillissent en fût à la cave (Jeune, Ambré, Réserve, Balsamique, Vénérable jusqu’à ×10 valeur) et peuvent être vendus aux enchères ou en commandes de cave.',
                     'Assaisonnement au Comptoir : posez un pot d’Épicerie fine au salon du Comptoir pour parfumer les 5 prochains services (+25 % à +40 % paiement et +2 amitié par client).',
                     'Intégration complète : livrez vos créations dans le Train, l’Avion-cargo et la Montgolfière, planifiez-les au Plan de production, exposez-les au Coffre-fort, composez 2 Coffrets Prestige gastronomiques à la Maison (Table des Terroirs, Gastronome) et complétez le Carnet de l’Épicier (+1 Ruban à 16/24).',
@@ -1752,7 +1770,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'confiserie'],
         lvl: 54,
         go: 'machines/confiserie',
-        intro: 'Quatre métiers sucrés (Chocolat, Caramel, Berlingots et Nougats & Calissons), tous vos ingrédients de la ferme, variétés du Labo et 30 miels de fleurs, portés par quatre mini-jeux tactiles inédits.',
+        intro: 'Quatre métiers sucrés (Chocolat, Caramel, Berlingots et Nougats et Calissons), tous vos ingrédients de la ferme, variétés du Labo et 30 miels de fleurs, portés par quatre mini-jeux tactiles inédits.',
         secs: [
             {
                 h: 'Quatre métiers et douze moules sur mesure',
@@ -1760,7 +1778,7 @@ export const GUIDE_PAGES = [
                     'Chocolat : bases Noir 70 %, Au Lait, Blanc ou Praliné, jusqu’à 3 ingrédients, moulés en Tablette, Truffes ou Rochers.',
                     'Caramel : Beurre salé, Crème douce, Ambré ou Caramel au miel (les 30 miels de fleurs du jeu !), en Papillotes, Pavés ou Pot de crème.',
                     'Berlingots : Sucre cuit, Sucre d’orge ou Cristal frais, jusqu’à 2 ingrédients, taillés en Berlingots rayés, Sucettes ou Pastilles.',
-                    'Nougats & Calissons : Nougat Blanc, Nougat Noir, Calisson fondant ou Nougat au miel (les 30 miels de fleurs du jeu !), en Barre de nougat, Calissons glacés ou Bouchées nougatine.',
+                    'Nougats et Calissons : Nougat Blanc, Nougat Noir, Calisson fondant ou Nougat au miel (les 30 miels de fleurs du jeu !), en Barre de nougat, Calissons glacés ou Bouchées nougatine.',
                 ],
             },
             {
@@ -1769,7 +1787,7 @@ export const GUIDE_PAGES = [
                     'Tempérage sur marbre (Chocolat) : maintenez la température dans les 3 paliers successifs (50 °C, 28 °C, 31 °C) pour faire briller le beurre de cacao.',
                     'L’Instant Ambré (Caramel) : guettez la teinte ambrée au chaudron et glissez le beurre ou le miel au moment exact sur deux cuissons.',
                     'La Coupe au Ciseau (Berlingots) : tranchez le ruban de sucre rayé pile au passage des six losanges.',
-                    'Le Montage en Neige (Nougats & Calissons) : fouettez en rythme dans la zone verte pendant que le miel chaud coule pour monter des blancs bien fermes.',
+                    'Le Montage en Neige (Nougats et Calissons) : fouettez en rythme dans la zone verte pendant que le miel chaud coule pour monter des blancs bien fermes.',
                     'Après le mini-jeu, la fournée passe au chaudron : 1★ raccourcit la cuisson de 15 %, 2★ de 30 %, 3★ de moitié. 3★ donne aussi la Finition Miroir (+30 % de valeur et +1 cran de qualité, jusqu’à Diamant). Au chaudron passif, le geste gratuit « Lustrer » offre le Glaçage satiné (−15 % de temps, +20 % valeur et +1 qualité), et le mode « Boucle » enchaîne vos fournées même hors-ligne.',
                 ],
             },
@@ -1791,7 +1809,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'beer'],
         lvl: 36,
         go: 'machines/brew',
-        intro: 'Composez vos propres bières, cidres & poirés, hydromels et sakés, offrez vos cuvées aux villageois et participez au concours saisonnier.',
+        intro: 'Composez vos propres bières, cidres et poirés, hydromels et sakés, offrez vos cuvées aux villageois et participez au concours saisonnier.',
         secs: [
             {
                 h: 'Composer une bière',
@@ -1816,7 +1834,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'L’accord et le guide des classiques',
-                t: 'L’accord (0 à 3 étoiles) se lit avant de brasser, avec ses raisons ; il fait le prix. Trois étoiles demandent un mélange réussi. Sous le compositeur, le « Guide des accords & classiques » (dépliable) rappelle quels goûts s’accordent ou se battent et suit les grandes recettes déjà découvertes.',
+                t: 'L’accord (0 à 3 étoiles) se lit avant de brasser, avec ses raisons ; il fait le prix. Trois étoiles demandent un mélange réussi. Sous le compositeur, le « Guide des accords et classiques » (dépliable) rappelle quels goûts s’accordent ou se battent et suit les grandes recettes déjà découvertes.',
             },
             {
                 h: 'Les grandes recettes',
@@ -1833,7 +1851,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Les cidres & poirés artisanaux',
+                h: 'Les cidres et poirés artisanaux',
                 b: [
                     'Choisissez « Cidre » dès l’ouverture de la brasserie : quatre bases de verger sans houblon (Cidre doux, Cidre brut, Poiré pétillant, Cidre rosé) et jusqu’à 3 ingrédients libres.',
                     'Les 5 grands classiques du cidrier donnent +1★ : Cidre de glace (coing ou baies boréales), Cidre d’hiver (épices chaudes), Cuvée fleurie (fleurs et herbes), Cidre rubis (petits fruits rouges) et Cidre impérial (yuzu, nashi, kumquat ou lotus).',
@@ -2206,7 +2224,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'Le Musée de la vallée (Menu › Musée)',
                 b: [
-                    'Quatre ailes de 8 pièces : Paléontologie (+5 % / +10 % XP), Minéralogie (+10 % / +20 % gemmes & géodes), Reliques (+3 % / +6 % prix de vente) et Trésors naturels (+10 % / +20 % forêt, mine, pêche).',
+                    'Quatre ailes de 8 pièces : Paléontologie (+5 % / +10 % d’expérience), Minéralogie (+10 % / +20 % gemmes et géodes), Reliques (+3 % / +6 % prix de vente) et Trésors naturels (+10 % / +20 % forêt, mine, pêche).',
                     'Atelier de géodes : brisez vos géodes au Musée pour découvrir de nouveaux spécimens (forte priorité aux pièces manquantes) ou des gemmes rares. Les doublons se vendent d’un appui.',
                     'Paliers de dons (tous les 4 dons jusqu’à 32) : pièces, XP, rubans de prestige et trois décorations exclusives.',
                     'Expéditions (dès 16 pièces données) : confiez à Anatole des minerais et une géode. Il revient après 2, 4 ou 6 heures avec des pièces, de l’expérience, du renom et des gemmes, et parfois des paquets MeuhCG ou un ruban. Une seule expédition à la fois.',
@@ -2268,7 +2286,7 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'rod'],
         lvl: 9,
         go: 'farm/pond',
-        intro: 'Six coins de pêche (jusqu’au Grand Nord et aux Terres d’Asie), des appâts & amorces artisanales, un Vivier d’élevage, des nasses et une pêche en mer à trois profondeurs.',
+        intro: 'Six coins de pêche (jusqu’au Grand Nord et aux Terres d’Asie), des appâts et amorces artisanales, un Vivier d’élevage, des nasses et une pêche en mer à trois profondeurs.',
         secs: [
             {
                 h: 'Les six coins',
@@ -2283,12 +2301,12 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Les appâts & amorces',
+                h: 'Les appâts et amorces',
                 t: 'Un appât multiplie par 5 les chances des poissons qu’il vise : ver de terre (boîte auto), maïs, mouche (plume + laine → 4 mouches), vif (ablette), crevette, ainsi que deux amorces artisanales fabriquées à l’étang : l’amorce boréale (seigle + airelles → 6 amorces pour le fjord) et la boulette au lotus (riz + lotus → 6 boulettes pour la rivière de bambou).',
             },
             {
-                h: 'Le mini-jeu, les cannes & les coffres engloutis',
-                t: 'Gardez la zone verte sous le poisson (calme, allers-retours, tirs forts ou coups brusques). Une touche au cœur de la zone est une prise parfaite (+20 % de poids, +1 rang de qualité). Cinq cannes (bambou, carbone niv. 14, compétition niv. 20, frêne & titane niv. 50, maître Marcel niv. 75) élargissent la zone et alourdissent les prises. À partir du niveau 15, les prises parfaites sur gros poissons et les vieilles bottes peuvent révéler des coffres engloutis (pièces + matériaux rares).',
+                h: 'Le mini-jeu, les cannes et les coffres engloutis',
+                t: 'Gardez la zone verte sous le poisson (calme, allers-retours, tirs forts ou coups brusques). Une touche au cœur de la zone est une prise parfaite (+20 % de poids, +1 rang de qualité). Cinq cannes (bambou, carbone niv. 14, compétition niv. 20, frêne et titane niv. 50, maître Marcel niv. 75) élargissent la zone et alourdissent les prises. À partir du niveau 15, les prises parfaites sur gros poissons et les vieilles bottes peuvent révéler des coffres engloutis (pièces + matériaux rares).',
             },
             {
                 h: 'Le Vivier d’élevage (dès le niveau 22)',
@@ -2299,7 +2317,7 @@ export const GUIDE_PAGES = [
                 t: 'Elles ont leur onglet dans Pêche : « Tout poser » et « Relever » les prennent ensemble. 2 nasses dès le niveau 12, 4 au niveau 14, 6 au niveau 50 et 8 au niveau 75 (plus les bonus du domaine). Elles attrapent 2 à 4 poissons courants toutes les 2 heures (moins avec le talent de pêche), même jeu fermé.',
             },
             {
-                h: 'Défis, concours & Carnet de pêche',
+                h: 'Défis, concours et Carnet de pêche',
                 b: [
                     'Marcel propose un défi par jour dont la prime évolue avec votre niveau.',
                     'Chaque automne, la remontée des saumons passe au ponton.',
@@ -2746,8 +2764,8 @@ export const GUIDE_PAGES = [
                 h: 'L’Équipe du Domaine (Maison › Équipe)',
                 b: [
                     'Tout le personnel de la ferme est réuni dans un seul onglet : Maison › Équipe, avec un bouton maître « Tout mettre en pause / Tout activer » en haut de l’écran (et la pastille rapide de Théo sur le bandeau de la Maison).',
-                    'Théo · Champs & Serre (après le pont du hameau, ch. 5) : récolte, replante et arrose de 6 à 36 parcelles (+ aide au champ du domaine). Dès le niveau 3 (avec la serre bâtie), la case « Inclure la Serre » lui confie aussi la serre ; dès le niveau 4, « Suivre le Plan actif » sème en priorité les cultures demandées par le Plan en cours.',
-                    'Lina · Animaux (dès niv. 28) : nourrit les bêtes et ramasse les productions du 1er pré jusqu’à tous les prés (3 modes : Nourrir & ramasser, Ramasser seulement, Nourrir seulement). Au niveau 4 (niv. 84), Lina soigne aussi automatiquement les bêtes malades.',
+                    'Théo · Champs et Serre (après le pont du hameau, ch. 5) : récolte, replante et arrose de 6 à 36 parcelles (+ aide au champ du domaine). Dès le niveau 3 (avec la serre bâtie), la case « Inclure la Serre » lui confie aussi la serre ; dès le niveau 4, « Suivre le Plan actif » sème en priorité les cultures demandées par le Plan en cours.',
+                    'Lina · Animaux (dès niv. 28) : nourrit les bêtes et ramasse les productions du 1er pré jusqu’à tous les prés (3 modes : Nourrir et ramasser, Ramasser seulement, Nourrir seulement). Au niveau 4 (niv. 84), Lina soigne aussi automatiquement les bêtes malades.',
                     'Henri · Atelier (dès niv. 32) : choisissez 3 à 6 recettes à maintenir au-dessus d’un seuil (ex. Farine : 20, Beurre : 15). Henri ramasse les lots finis et relance automatiquement uniquement lorsque le stock passe sous le seuil, sans ouvrir vos machines une par une.',
                     'Milo · Nature (dès niv. 30) : relève les nasses de l’étang, le filet de pêche en mer, les ruches (ferme et contrées), ramasse les fruits tombés du verger (ferme puis toutes les contrées au niv. 3) ainsi que les charges du bûcheron/mineur et la cueillette saisonnière de la forêt (dès niv. 2).',
                     'Camille · Contrées (dès niv. 65) : récolte, replante et entretient vos parcelles et arbres des contrées lointaines (Île, Oasis, Grand Nord, Terres d’Asie) selon son niveau. Toute l’équipe est conservée après un prestige.',
@@ -2872,7 +2890,7 @@ export const GUIDE_PAGES = [
                     'Piste du cargo : cinq soutes de plus, +40 % au bonus d’avion plein.',
                     'Quai agrandi : cinq lignes de plus au bateau, qui revient jusqu’à 45 % plus vite.',
                     'Réception : les visiteurs restent jusqu’à 160 % plus longtemps.',
-                    'Coteaux & treilles : les vignes du domaine poussent plus vite, avec plus de raisin par vendange.',
+                    'Coteaux et treilles : les vignes du domaine poussent plus vite, avec plus de raisin par vendange.',
                     'Galerie des artisans : vos créations et vos crus valent plus cher, avec des places en plus à la Pâtisserie et au Chai.',
                 ],
             },
@@ -2917,29 +2935,29 @@ export const GUIDE_PAGES = [
                 t: 'Menu › Progrès › Compétences. Passez de la Vue globale en constellation au zoom par voie, touchez un nœud pour voir ses effets puis « Apprendre ». Les liens s’illuminent au fil de vos choix.',
             },
             {
-                h: 'Voie Terre & Nature (vert)',
+                h: 'Voie Terre et Nature (vert)',
                 b: [
                     'Agriculture : Main verte, Récolte généreuse, Œil d’expert et la clé Toucher d’or.',
                     'Verger : Arboriculteur, Panier plein, Vieux arbres et Fruits de concours.',
                     'Nature : Bras solides, Forêt vivante, Œil du mineur et Prospecteur.',
-                    'Pêche & Mer : Bon ferrage, Nasses pleines, Filet solide et Loup de mer.',
+                    'Pêche et Mer : Bon ferrage, Nasses pleines, Filet solide et Loup de mer.',
                 ],
             },
             {
-                h: 'Voie Domaine & Élevage (ambre)',
+                h: 'Voie Domaine et Élevage (ambre)',
                 b: [
                     'Élevage : Bien nourris, Grande mangeoire, Pâturage fertile, Bon éleveur et Pouponnière.',
                     'Atelier : Mains agiles, Fournée généreuse, Fait maison et Grand atelier.',
-                    'Domaine & Équipe : Cadence d’équipe, Maître de chai (cave/abbaye/parfums), Sens de l’accueil et la clé Intendant d’or (+1 recette pour Henri, +2 parcelles pour Théo).',
+                    'Domaine et Équipe : Cadence d’équipe, Maître de chai (cave/abbaye/parfums), Sens de l’accueil et la clé Intendant d’or (+1 recette pour Henri, +2 parcelles pour Théo).',
                 ],
             },
             {
-                h: 'Voie Commerce & Exploration (bleu)',
+                h: 'Voie Commerce et Exploration (bleu)',
                 b: [
                     'Commerce : Bagou, Client fidèle, Logisticien et Marchand avisé.',
                     'Village : Bâtisseur, Bon voisin, Maquignon et Grand tableau.',
                     'Contrées : Main tropicale, Sourcier, Poêlier, Riziculteur (Terres d’Asie) et Caravanier.',
-                    'Mine & Musée : Lanterne économe, Chasseur de géodes, Œil d’archéologue et Archéologue chevronné.',
+                    'Mine et Musée : Lanterne économe, Chasseur de géodes, Œil d’archéologue et Archéologue chevronné.',
                 ],
             },
             {
@@ -3223,7 +3241,7 @@ export const GUIDE_PAGES = [
             { icon: ['ui', 'tcgPack'], v: `${TCG_CARDS.length} cartes`, l: `${TCG_SET_IDS.length} séries + Doré` },
             { icon: ['ui', 'tcgSnap'], v: 'Clash', l: '8 cartes · 3 terrains' },
             { icon: ['ui', 'tcgDuel'], v: 'Classique', l: '5 cartes · 5 manches' },
-            { icon: ['ui', 'trophy'], v: 'Ligue & Tournoi', l: '6 rangs · 3 matchs/j' },
+            { icon: ['ui', 'trophy'], v: 'Ligue et Tournoi', l: '6 rangs · 3 matchs/j' },
         ],
         secs: [
             {
@@ -3303,7 +3321,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Tournoi de la Vallée, Troc & Forge',
+                h: 'Tournoi de la Vallée, Troc et Forge',
                 b: [
                     'Tournoi de la Vallée : 3 matchs éliminatoires par jour sous 5 règles tournantes → +120 jetons, +1 Booster Doré gratuit et +1 Coupe.',
                     'Troc du jour (Classeur) : 3 villageois échangent chaque jour un doublon de même rareté contre une carte manquante ou une édition spéciale.',
@@ -3486,22 +3504,22 @@ export const GUIDE_PAGES = [
         intro: `À partir du niveau 75 et au niveau ${MAX_LEVEL} : grands défis, Coupe de la vallée, Ferme légendaire et prestige.`,
         facts: [
             { icon: ['ui', 'trophy'], v: '24 défis', l: '2 sem. · Bronze à Diamant' },
-            { icon: ['ui', 'cupGold'], v: 'Coupe', l: '6 rangs · 110 pts max' },
+            { icon: ['ui', 'cupGold'], v: 'Coupe', l: '6 rangs · 110 points au plus' },
             { icon: ['ui', 'meuhStatue'], v: '10 exploits', l: 'Ferme légendaire' },
-            { icon: ['ui', 'star'], v: 'Prestige', l: 'Rubans & Boutique' },
+            { icon: ['ui', 'star'], v: 'Prestige', l: 'Rubans et Boutique' },
         ],
         secs: [
             {
-                h: 'Les grands défis & Coupe de la vallée',
+                h: 'Les grands défis et Coupe de la vallée',
                 b: [
                     'Grands défis (Village › Commandes, niv. 75) : 2 semaines, 4 étapes (Bronze 2, Argent 3, Or 4, Platine si tout en or+, Diamant en moins de 7 jours).',
-                    'Coupe de la vallée (Menu › La Coupe) : 6 rangs de « Ferme du canton » (0 pt) à « Ferme du monde » (110 pts), avec bonus permanents à chaque rang.',
-                    'Points : Bronze 1, Argent 2, Or 4, Platine 7, Diamant 10 (×2 pour les défis du thème de saison) + 6 grands travaux de mécénat (6 à 16 pts).',
+                    'Coupe de la vallée (Menu › La Coupe) : 6 rangs de « Ferme du canton » (0 point) à « Ferme du monde » (110 points), avec bonus permanents à chaque rang.',
+                    'Points : Bronze 1, Argent 2, Or 4, Platine 7, Diamant 10 (×2 pour les défis du thème de saison) + 6 grands travaux de mécénat (6 à 16 points).',
                     'Défis éclair : 1 étape rapide de 3 jours entre deux grands défis. Tout est conservé après un Prestige.',
                 ],
             },
             {
-                h: 'Camping, La Maison & Fête de la vallée',
+                h: 'Camping, La Maison et Fête de la vallée',
                 b: [
                     `Camping (niv. ${CAMPING.lvl}) : jusqu’à 12 emplacements et 12 résidents en cabane avec leurs métiers et paniers quotidiens (voir page dédiée « Le camping »).`,
                     'La Maison (Atelier › Maison) : créez votre marque, vos coffrets de 3 produits et dès le niveau 62 vos Coffrets Prestige multi-ateliers (Cave/Brasserie + Confiserie + Parfum).',
@@ -3509,17 +3527,17 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Renommée & Ferme légendaire',
+                h: 'Renommée et Ferme légendaire',
                 b: [
-                    `Renommée (niv. ${MAX_LEVEL}) : 1 étoile tous les 250 000 XP (pièces + matériaux) et 1 ruban toutes les 5 étoiles.`,
-                    `Ferme légendaire : 10 exploits (niv. ${MAX_LEVEL}, chapitres, maison max, ligue diamant, Ferme nationale, 75 % Livre, 20 villageois 5 cœurs, cave légendaire, haras Élite, 25 maîtrises or) → Vache d’or + 20 rubans.`,
+                    `Renommée (niv. ${MAX_LEVEL}) : 1 étoile tous les 250 000 points d’expérience (pièces + matériaux) et 1 ruban toutes les 5 étoiles.`,
+                    `Ferme légendaire : 10 exploits (niv. ${MAX_LEVEL}, chapitres, maison au plus haut, ligue diamant, Ferme nationale, 75 % Livre, 20 villageois 5 cœurs, cave légendaire, haras Élite, 25 maîtrises or) → Vache d’or + 20 rubans.`,
                 ],
             },
             {
-                h: 'Vendre la ferme (Prestige & Boutique des Rubans)',
+                h: 'Vendre la ferme (Prestige et Boutique des Rubans)',
                 b: [
                     'Conservé pour toujours : rubans, succès, amitiés, chien, décorations, village rénové, grange, livre, carnets, trophées des fêtes, maîtrise, métier, haras, domaine, Maison, cave, famille, génétique, équipe et collection MeuhCG.',
-                    'Rubans : chacun booste durablement vos ventes et votre vitesse (rendement doux au-delà de 15 rubans), et vos rubans en trop s’échangent dans la Boutique des Rubans contre des conforts permanents : places au coffre et à l’étal, recette de plus pour Henri, expérience.',
+                    'Rubans : chacun augmente durablement vos ventes et votre vitesse (rendement doux au-delà de 15 rubans), et vos rubans en trop s’échangent dans la Boutique des Rubans contre des conforts permanents : places au coffre et à l’étal, recette de plus pour Henri, expérience.',
                     'Thème de ferme : choisissez une spécialité (+15 % cultures, +20 % bêtes, +30 % arbres ou filet de mer doublé).',
                 ],
             },
@@ -3539,7 +3557,7 @@ export const GUIDE_PAGES = [
             { icon: ['ui', 'truckIcon'], v: '1 h / 1 h', l: 'Train' },
             { icon: ['ui', 'balloon'], v: '1 h / 2 h', l: 'Montgolfière' },
             { icon: ['ui', 'plane'], v: '24 h / 48 h', l: 'Avion-cargo' },
-            { icon: ['ui', 'clock'], v: 'Toutes 2 h', l: 'Ouvriers & nasses' },
+            { icon: ['ui', 'clock'], v: 'Toutes 2 h', l: 'Ouvriers et nasses' },
         ],
         secs: [
             {
@@ -3550,23 +3568,23 @@ export const GUIDE_PAGES = [
                     { icon: ['ui', 'coin'], title: 'Marchand', val: '2 h ici · 4 h absent', sub: 'Objets rares' },
                     { icon: ['ui', 'plane'], title: 'Avion-cargo', val: '24 h ici · ttes 48 h', sub: 'Gros chargements' },
                     { icon: ['ui', 'star'], title: 'Armand', val: '3 j ici · ttes 7 j', sub: 'Produits de choix' },
-                    { icon: ['ui', 'village'], title: 'Fermes voisines', val: '2 h sur place', sub: 'Échanges & bêtes' },
+                    { icon: ['ui', 'village'], title: 'Fermes voisines', val: '2 h sur place', sub: 'Échanges et bêtes' },
                 ],
                 b: ['Visiteurs express : Acheteur pressé (10 min), Critique gastronomique (20 min), Foire aux bestiaux (30 min).'],
             },
             {
                 h: 'Ce qui tourne jeu fermé',
                 b: [
-                    'Ferme & ateliers : cultures arrosées, serre, bêtes nourries, machines, cave, parfumerie, brasserie, élevage et pollinisation.',
+                    'Ferme et ateliers : cultures arrosées, serre, bêtes nourries, machines, cave, parfumerie, brasserie, élevage et pollinisation.',
                     'Ouvriers (1 charge / 2 h) : nasses, bûcheron, mineur, cueilleur, filet de mer et Théo.',
                     'Plan de production : ramasse les étapes prêtes et lance le plat final automatiquement.',
                 ],
             },
             {
-                h: 'Rythme hebdomadaire & quotidien',
+                h: 'Rythme hebdomadaire et quotidien',
                 b: [
                     'Enchères : petite toutes les 4 h, grande chaque soir à 19 h.',
-                    'Concours & Haras : 1 semaine, résultats chaque lundi.',
+                    'Concours et Haras : 1 semaine, résultats chaque lundi.',
                     'Quotidien : défi de Marcel et de Gaspard, booster gratuit, troc et Tournoi MeuhCG.',
                 ],
             },
@@ -3575,7 +3593,7 @@ export const GUIDE_PAGES = [
                 b: [
                     'Produit manquant : touchez-le dans une commande ou cherchez-le dans ce guide.',
                     'Fiche produit : appui long sur un produit, ou bouton « Fiche » dans la grange.',
-                    'Déblocages & bonus : Menu › Les niveaux, Progrès, Livre de la ferme et Mes bonus.',
+                    'Déblocages et bonus : Menu › Les niveaux, Progrès, Livre de la ferme et Mes bonus.',
                 ],
             },
         ],
@@ -3597,7 +3615,7 @@ export const GUIDE_PAGES = [
         ],
         secs: [
             {
-                h: 'Vignoble & Vendanges',
+                h: 'Vignoble et Vendanges',
                 b: [
                     '5 terroirs à planter dans Le Grand Domaine : Calcaire (ouvert dès le niv. 25), Argile, Galets, Altitude et Volcan.',
                     'Chaque vendange fait vieillir vos ceps : Jeunes vignes → Vignes matures → Vieilles vignes → Vignes centenaires (+42 % et bonus qualité). Arracher les ceps remet leur âge à zéro.',
@@ -3606,7 +3624,7 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
-                h: 'Chai, Studio Bouteille & Œnothèque',
+                h: 'Chai, Studio Bouteille et Œnothèque',
                 b: [
                     'Assemblez jusqu’à 3 sources (terroirs du Domaine, raisin du verger, cépages génétiques du Labo) avec pourcentages réglables.',
                     'Composez la bouteille en cinq étapes (vin, raisins, élevage, flacon, étiquette) : 6 formes (dont Magnum ×2,25), 5 verres, 6 cires, 4 étiquettes, 4 papiers, 7 blasons, nom libre et année (An X, 2026, romain ou libre).',
@@ -3624,26 +3642,26 @@ export const GUIDE_PAGES = [
         icon: ['ui', 'patisserie'],
         lvl: 42,
         go: 'machines/patisserie',
-        intro: 'L’atelier le plus personnalisable de la vallée : 7 couches au choix, vue Vitrine & vue En coupe, Commandes de Cérémonie et Vitrine du Salon.',
+        intro: 'L’atelier le plus personnalisable de la vallée : 7 couches au choix, vue Vitrine et vue En coupe, Commandes de Cérémonie et Vitrine du Salon.',
         facts: [
             { icon: ['ui', 'patisserie'], v: '7 couches', l: 'Entremets à Pièce montée' },
             { icon: ['ui', 'search'], v: 'En coupe', l: 'Strates visibles' },
             { icon: ['ui', 'star'], v: '18 Classiques', l: 'Carnet +2 Rubans' },
-            { icon: ['machine', 'counter'], v: 'Salon & Table', l: 'Vitrine & Accords' },
+            { icon: ['machine', 'counter'], v: 'Salon et Table', l: 'Vitrine et Accords' },
         ],
         secs: [
             {
-                h: 'Studio 7 couches & Vue En coupe',
+                h: 'Studio 7 couches et Vue En coupe',
                 b: [
                     'Combinez 3 architectures (Entremets Royal, Tarte Haute Couture et Pièce montée 3 étages au niv. 50), 8 bases biscuits, 11 crèmes, jusqu’à 2 inserts empilables, 5 styles × 9 teintes de glaçage, 2 décors et 6 présentoirs. Chaque choix se voit aussitôt sur le gâteau.',
                     'Basculez entre « Vitrine » et « En coupe » pour admirer vos strates internes en temps réel et viser un équilibre parfait sur 4 textures (Croquant, Fondant, Fraîcheur, Intensité).',
                 ],
             },
             {
-                h: 'Cérémonies, Salon & Passerelles',
+                h: 'Cérémonies, Salon et Passerelles',
                 b: [
                     'Honorez les Commandes de Cérémonie (Mariages, Banquets, Anniversaires) avec critères visuels et gustatifs, ou préparez-les en 1 clic dans le Studio.',
-                    'Exposez jusqu’à 3 créations dans la Vitrine du Salon (+12 % à +32 % sur les Pauses gourmandes), servez-les à la Table d’hôtes (+25 % Dessert Signature & +25 % Accord Dessert & Boisson), ou lancez la Veillée Gourmande au Camping.',
+                    'Exposez jusqu’à 3 créations dans la Vitrine du Salon (+12 % à +32 % sur les Pauses gourmandes), servez-les à la Table d’hôtes (+25 % Dessert Signature et +25 % Accord Dessert et Boisson), ou lancez la Veillée Gourmande au Camping.',
                 ],
             },
         ],

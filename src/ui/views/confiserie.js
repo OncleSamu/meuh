@@ -18,18 +18,17 @@ import {
     CONF_NOTE_COL,
     CONF_CLASSICS,
     CONF_GRIMOIRE,
-    CONF_PREFS,
-} from '../../data/confiserie.js';
+    CONF_PREFS, CONF_ORDERS } from '../../data/confiserie.js';
 import { confSvg } from '../../art/confiserie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint } from '../kit.js';
+import { emptyGo, btn, bar, timer, empty, hint, nextAsk } from '../kit.js';
 import { freeSlots } from './common.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
@@ -63,7 +62,7 @@ function closedCard() {
     return `<div class="card island-closed">
         <div class="ic-art">${confSvg({ kind: 'chocolate', shape: 'tablette', baseCol: '#4a2614', baseCol2: '#2e1508', accentCol: '#f4c542', mirror: true, classic: true })}</div>
         <div class="card-title">L’Atelier Confiserie</div>
-        <p class="card-sub">Au niveau ${CONF_LVL}, créez chocolats, caramels, berlingots et nougats &amp; calissons (y compris aux 30 miels de fleurs) avec vos récoltes et variétés du Labo, à travers quatre mini-jeux inédits.</p>
+        <p class="card-sub">Au niveau ${CONF_LVL}, créez chocolats, caramels, berlingots et nougats et calissons (y compris aux 30 miels de fleurs) avec vos récoltes et variétés du Labo, à travers quatre mini-jeux inédits.</p>
     </div>`;
 }
 
@@ -237,7 +236,7 @@ function classicsGuideHtml(kind) {
 // ---------------- Mes créations (stock) ----------------
 function stockHtml() {
     const all = G.myConfs();
-    if (!all.length) return empty('Vos chocolats, caramels, berlingots et nougats apparaîtront ici dès votre première fournée.');
+    if (!all.length) return emptyGo('Vos chocolats, caramels, berlingots et nougats viendront ici.', 'Préparer une fournée', 'machines/confiserie#make');
     const inStock = all.filter(c => G.confStock(c.id) > 0);
     const favs = all.filter(c => G.isConfFav(c.id));
     const choco = all.filter(c => c.kind === 'chocolate');
@@ -275,7 +274,7 @@ function stockHtml() {
     const pg = page('confs:' + f, list, 10);
     return (
         filterChips('confs', opts, f) +
-        (list.length ? '' : empty('Aucune confiserie ne correspond.')) +
+        (list.length ? '' : noHit('confs', 'Aucune confiserie dans ce filtre.')) +
         pg.top +
         `<div class="list">${pg.items
             .map(c => {
@@ -378,7 +377,7 @@ function grimoireHtml() {
     return `<div class="card">
         <div class="card-head">${ico(['ui', 'confiserie'], 'ico big')}<div class="card-main">
             <div class="card-title">Grimoire du Confiseur · ${found} / ${tot}</div>
-            <div class="card-sub">Une récompense toutes les ${CONF_GRIMOIRE.step} découvertes (+${fmt(CONF_GRIMOIRE.coins)} pièces &amp; +${CONF_GRIMOIRE.xp} XP) ; +1 ruban de Prestige une fois complet.</div>
+            <div class="card-sub">Une récompense toutes les ${CONF_GRIMOIRE.step} découvertes (+${fmt(CONF_GRIMOIRE.coins)} pièces et +${CONF_GRIMOIRE.xp} d’expérience) ; +1 ruban de Prestige une fois complet.</div>
         </div></div>
         ${bar(tot ? found / tot : 0)}
         ${claim ? btn(`Réclamer (${claim} palier${claim > 1 ? 's' : ''})`, { act: 'confGrimClaim', kind: 'gold', wide: true }) : ''}
@@ -415,7 +414,7 @@ export function renderConfiserie(el) {
         ['compose', t === 'make' ? composerHtml(kind) : ''],
         ['stockSearch', t === 'stock' && confCount > 4 ? listBar('confs', { search: 'Chercher une confiserie ou un ingrédient' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
-        ['orders', t === 'orders' ? ordersHtml() : ''],
+        ['orders', t === 'orders' ? ordersHtml() + (state.confiserie.orders.length < CONF_ORDERS.max ? nextAsk(state.confiserie.nextOrder) : '') : ''],
         ['grimoire', t === 'grimoire' ? grimoireHtml() : ''],
     ]);
 }
@@ -466,7 +465,7 @@ defineSheet('confPick', {
         return [
             ['search', listBar('confIng', { search: 'Chercher une récolte, variété ou épice', sorts: ING_SORTS })],
             ['chips', filterChips('confIng', opts, f)],
-            ['cells', list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : empty('Aucun ingrédient ne correspond.')],
+            ['cells', list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : noHit('confIng', 'Aucun ingrédient dans ce filtre.')],
         ];
     },
 });
@@ -542,7 +541,7 @@ defineSheet('confHoneyPick', {
             ['info', hint(`Choisissez n’importe lequel des 30 miels du jeu (toutes fleurs, ferme, île, oasis, Grand Nord et Terres d’Asie). Chaque miel donne sa teinte et son profil de goût au ${kind === 'nougat' ? 'nougat' : 'caramel'}.`)],
             ['search', listBar('confHoney', { search: 'Chercher un miel (lavande, lotus, yuzu…)', sorts: ING_SORTS })],
             ['chips', filterChips('confHoney', opts, f)],
-            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : empty('Aucun miel ne correspond.')],
+            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : noHit('confHoney', 'Aucun miel pour le moment.')],
         ];
     },
 });

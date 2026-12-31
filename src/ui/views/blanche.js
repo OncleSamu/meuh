@@ -11,7 +11,7 @@ import { actions, blocks, esc } from '../dom.js';
 import { art, ico } from '../icons.js';
 import { bar, btn, chip, empty, hint, section } from '../kit.js';
 import { animalArt } from '../genlook.js';
-import { filterChips, filterOf, matchQ, page, queryOf, searchBox } from '../pager.js';
+import { filterChips, filterOf, matchQ, page, queryOf, searchBox, noHit } from '../pager.js';
 import { defineSheet, closeSheet, openSheet } from '../sheets.js';
 import { save } from '../app.js';
 
@@ -439,7 +439,7 @@ defineSheet('mapBag', {
                                   `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${nameOf(id)}</b><small>+${pas(G.foodSteps(id))} · ${fmt(Math.max(0, G.bagLeft(id)))} dans la grange</small></span>${btn('Emporter', { act: 'bagAdd', data: { id }, kind: 'green', size: 'sm', disabled: full || G.bagLeft(id) < 1 })}</div>`,
                           )
                           .join('')}</div>${pg.more}`
-                    : empty('Aucune provision ne correspond.'),
+                    : noHit('mapBag', 'Aucune provision de cette sorte.'),
             ],
             ['ok', btn('C’est prêt', { act: 'bagDone', kind: 'gold', wide: true })],
         ];

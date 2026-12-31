@@ -51,7 +51,7 @@
     align-items: center;
     gap: 4px;
     font-size: 0.68rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .pat-axis span {
     flex: 0 0 49px;
@@ -115,7 +115,7 @@
 .pat-show-slot small,
 .pat-show-slot span {
     font-size: 0.68rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .pat-show-rm {
     position: absolute;
@@ -127,7 +127,7 @@
     border-radius: 50%;
     background: rgba(58, 38, 24, 0.14);
     color: var(--ink, #3a2618);
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1;
     cursor: pointer;
 }
@@ -313,7 +313,7 @@ html.dark .pat-saved-card {
 }
 .cl-txt small {
     font-size: 0.72rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .cl-txt .fm-cl-rec {
     color: #8f5c10;

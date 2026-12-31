@@ -1,6 +1,24 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.295",
+  "title": "La ferme en 300 points",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ronde de la ferme, dès le niveau 12 : le chien passe partout, ramasse ce qui est prêt, arrose et nourrit, puis vous rend un seul bilan. Vous choisissez les arrêts, et ce qui dépense vos réserves est éteint au départ.",
+   "Les grands boutons disent combien : « Récolter (8) », « Nourrir (46) », « Tout relever (3) ». Ils s’éteignent quand il n’y a rien à faire.",
+   "Un écran vide ne laisse plus en plan : un bouton mène là où il faut aller.",
+   "Une recherche sans résultat dit ce que vous avez tapé et s’efface d’un geste. Quatre écrans restaient tout blancs.",
+   "Dans les ateliers, au Domaine et à la cave, un compte à rebours dit quand arrive la prochaine commande.",
+   "Voyages et le livre de la ferme : les onglets montrent enfin leur nom. Dans le menu, La maison et Le rucher ont leur tuile.",
+   "Toucher l’onglet déjà ouvert remonte en haut, et une page quittée depuis peu se retrouve où vous l’aviez laissée. Au clavier, M, G, J, T, F, / et ? ouvrent les écrans utiles.",
+   "Exploits, trophées et carnets : ce qui est presque gagné passe devant, et ce qui reste à découvrir se compte en une ligne.",
+   "Des mots en entier et des pièces dessinées à la place des « p. », « pts », « XP », « max » et « rép. ». Un nombre ne se sépare plus de son unité.",
+   "Des textes plus lisibles, en clair comme en sombre, des boutons plus faciles à toucher, et des cases de l’île et des contrées qui se nomment pour les lecteurs d’écran.",
+   "Corrections : les accents rognés des onglets, les couleurs perdues du journal, de la mine et du musée, des mots collés, des marges manquantes et des dessins de travers."
+  ]
+ },
+ {
   "v": "1.294",
   "title": "Les fermes d’un jour en grand",
   "date": "31 décembre 2026",

@@ -320,7 +320,7 @@ export function schoonerClaim(at) {
     buzz(24);
     burst(at, 'sparkle', 16);
     toast(
-        `Goélette déchargée : +${fmt(o.gold)} pièces${o.reward && ITEMS[o.reward.id] ? `, +${qtyName(o.reward.qty, ITEMS[o.reward.id].name)}` : ''} et +1 Renom !`,
+        `Goélette déchargée : +${fmt(o.gold)} pièces${o.reward && ITEMS[o.reward.id] ? `, +${qtyName(o.reward.qty, ITEMS[o.reward.id].name)}` : ''} et +1 de renom !`,
         ['ui', 'schooner'],
     );
     changed('island');

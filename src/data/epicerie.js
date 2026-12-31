@@ -7,7 +7,7 @@ export const EPICERIE_NOTES = ['Épicé', 'Herbacé', 'Agrume', 'Boisé', 'Umami
 export const EPICERIE_NOTE_COL = ['#d84a32', '#4ea854', '#f2b838', '#8c5e34', '#7e4ea8'];
 
 export const EPICERIE_TERROIRS = {
-    ferme: { id: 'ferme', name: 'Ferme & Verger', col: '#5a9e48' },
+    ferme: { id: 'ferme', name: 'Ferme et Verger', col: '#5a9e48' },
     champi: { id: 'champi', name: 'Champignonnière', col: '#8d5b3e' },
     ile: { id: 'ile', name: 'Île', col: '#28a0a8' },
     oasis: { id: 'oasis', name: 'Oasis', col: '#d49034' },
@@ -197,22 +197,22 @@ export const EPICERIE_CLASSICS = [
     // Sels aromatisés (6)
     { id: 'selTruffe', kind: 'salts', name: 'Sel à la truffe noire', need: ['truffle'] },
     { id: 'selFou', kind: 'salts', name: 'Sel fou aux herbes', need: ['thyme', 'basil', 'espelette'] },
-    { id: 'selYuzuSesame', kind: 'salts', name: 'Sel au yuzu & sésame', need: ['yuzu', 'sesame'] },
+    { id: 'selYuzuSesame', kind: 'salts', name: 'Sel au yuzu et sésame', need: ['yuzu', 'sesame'] },
     { id: 'selForestier', kind: 'salts', name: 'Sel forestier aux cèpes', need: ['cepe', 'trompette'] },
     { id: 'selNordique', kind: 'salts', name: 'Sel nordique aux baies', need: ['lingonberry', 'juniper'] },
-    { id: 'selWasabi', kind: 'salts', name: 'Sel au wasabi & citron vert', need: ['wasabi', 'lime'] },
+    { id: 'selWasabi', kind: 'salts', name: 'Sel au wasabi et citron vert', need: ['wasabi', 'lime'] },
     // Vinaigres parfumés (6)
     { id: 'vinFramboise', kind: 'vinegars', name: 'Vinaigre à la framboise', need: ['raspberry'] },
-    { id: 'vinFigueMiel', kind: 'vinegars', name: 'Vinaigre figue & miel', need: ['fig', 'honey'] },
-    { id: 'vinYuzuUme', kind: 'vinegars', name: 'Vinaigre yuzu & prune ume', need: ['yuzu', 'ume'] },
+    { id: 'vinFigueMiel', kind: 'vinegars', name: 'Vinaigre figue et miel', need: ['fig', 'honey'] },
+    { id: 'vinYuzuUme', kind: 'vinegars', name: 'Vinaigre yuzu et prune ume', need: ['yuzu', 'ume'] },
     { id: 'vinChicoutai', kind: 'vinegars', name: 'Vinaigre au chicoutai', need: ['cloudberry', 'birchSap'] },
-    { id: 'vinGrenade', kind: 'vinegars', name: 'Vinaigre grenade & menthe', need: ['pomegranate', 'mint'] },
+    { id: 'vinGrenade', kind: 'vinegars', name: 'Vinaigre grenade et menthe', need: ['pomegranate', 'mint'] },
     { id: 'vinMorilles', kind: 'vinegars', name: 'Vinaigre aux morilles', need: ['morille', 'shallot'] },
     // Huiles parfumées (6)
-    { id: 'huileTruffeCepe', kind: 'oils', name: 'Huile truffe & cèpe', need: ['truffle', 'cepe'] },
+    { id: 'huileTruffeCepe', kind: 'oils', name: 'Huile truffe et cèpe', need: ['truffle', 'cepe'] },
     { id: 'huileProvence', kind: 'oils', name: 'Huile provençale', need: ['garlic', 'thyme', 'basil'] },
     { id: 'huilePimentee', kind: 'oils', name: 'Huile pimentée des îles', need: ['islandChili', 'espelette', 'garlic'] },
-    { id: 'huileYuzuGing', kind: 'oils', name: 'Huile yuzu & gingembre', need: ['yuzu', 'ginger'] },
+    { id: 'huileYuzuGing', kind: 'oils', name: 'Huile yuzu et gingembre', need: ['yuzu', 'ginger'] },
     { id: 'huileBoreale', kind: 'oils', name: 'Huile boréale à l’épicéa', need: ['spruce', 'seaBuckthorn'] },
     { id: 'huileOrient', kind: 'oils', name: 'Huile d’Orient à l’harissa', need: ['harissa', 'cumin', 'lemon'] },
 ];

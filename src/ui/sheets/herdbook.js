@@ -7,6 +7,7 @@ import { PAIRS, ASSOC_LVL, ROBEBOOK, COMICE_CAT } from '../../data/elevage.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
+import { nb } from '../../core/format.js';
 import { segmented } from '../kit.js';
 import { defineSheet, sheetOpts } from '../sheets.js';
 import { genWrap } from '../genlook.js';
@@ -42,7 +43,7 @@ function robesTab(o) {
         .join('')}</div>`;
     const cell = (kind, i, name) => G.hasRobe(cur, kind, i) && robe(look(cur, kind === 'c' ? { c: i } : { p: i }), name);
     const done = state.herdbook && state.herdbook.done && state.herdbook.done[cur];
-    return `${chips}<div class="card hb-head"><div class="card-title">${ANIMALS[cur].name} · ${G.robeCount(cur)} robes sur ${G.robeTotal()}</div>
+    return `${chips}<div class="card hb-head"><div class="card-title">${ANIMALS[cur].name} · ${G.robeCount(cur) ? `${nb(G.robeCount(cur), 'robe', 'robes')} sur ${G.robeTotal()}` : `aucune robe sur ${G.robeTotal()}`}</div>
         <div class="card-sub">${done ? 'Espèce complète : un ruban gagné !' : `Toutes les robes : ${ROBEBOOK.rubans} ruban. Chaque nouvelle robe rapporte des pièces.`}</div></div>
         ${found('Les couleurs', G.ROBE_COLORS.map(i => cell('c', i, LOOKS.color[i])), G.ROBE_COLORS.length)}
         ${found('Les motifs', G.ROBE_PATTERNS.map(i => cell('p', i, LOOKS.pattern[i])), G.ROBE_PATTERNS.length)}
@@ -58,9 +59,9 @@ function pairsTab() {
     if (!G.assocOpen()) return `<p class="empty">Les associations au pré s’ouvrent au niveau ${ASSOC_LVL}.</p>`;
     const h = G.ensureHerdbook();
     const n = PAIRS.filter(P => h.pairs[P.id]).length;
-    return `<div class="card hb-head"><div class="card-title">${n} association${n > 1 ? 's' : ''} sur ${PAIRS.length}</div>
+    return `<div class="card hb-head"><div class="card-title">${n ? nb(n, 'association', 'associations') : 'Aucune association'} sur ${PAIRS.length}</div>
         <div class="card-sub">Deux espèces dans un même pré : l’une produit plus vite, ou plus lentement. Elles s’inscrivent ici dès qu’elles se rencontrent.</div></div>
-        <div class="list">${PAIRS.map(P => {
+        <div class="list">${[...PAIRS].sort((a, b) => !!h.pairs[b.id] - !!h.pairs[a.id]).map(P => {
             const got = !!h.pairs[P.id];
             const fx = `${P.f > 0 ? '+' : '−'}${Math.round(Math.abs(P.f) * 100)} % pour ${(COMICE_CAT[P.on] || ANIMALS[P.on].name).toLowerCase()}`;
             return `<div class="card hb-pair${got ? (P.bad ? ' bad' : ' good') : ''}"><div class="hb-duo"><span>${art('animal', P.a)}</span><b>+</b><span>${art('animal', P.b)}</span></div>

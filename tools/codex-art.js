@@ -56,7 +56,7 @@ export function evalPat(d, sellOf) {
     if (inserts.length === 2) reasons.push('Deux inserts (+12 %)');
     reasons.push(`Équilibre des 4 textures : ${balance} %`);
     return {
-        name: classic ? classic.name : `${sh.short} ${cream.short}${inserts[0] ? ` & ${inserts[0].short}` : ''}`.slice(0, 40),
+        name: classic ? classic.name : `${sh.short} ${cream.short}${inserts[0] ? ` et ${inserts[0].short}` : ''}`.slice(0, 40),
         axes,
         balance,
         classic,

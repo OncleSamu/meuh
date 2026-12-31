@@ -1,5 +1,6 @@
 // La boîte à composants : boutons, cartes, barres, puces, minuteries… toujours le même dessin partout.
 import { state } from '../core/state.js';
+import { now } from '../core/clock.js';
 import { fmt } from '../core/format.js';
 import { ico, art } from './icons.js';
 
@@ -15,6 +16,9 @@ export function btn(label, { act, data, kind = '', size = '', icon, disabled, wi
     const c = ['btn', kind, size, wide ? 'wide' : '', cls].filter(Boolean).join(' ');
     return `<button class="${c}"${act ? ` data-act="${act}"` : ''}${dataAttrs(data)}${disabled ? ' disabled' : ''}${title ? ` aria-label="${title}" title="${title}"` : ''}${anchor ? ` data-anchor="${anchor}"` : ''}>${icon ? ico(icon) : ''}${label ? `<span>${label}</span>` : ''}</button>`;
 }
+
+// 1.295 : « Récolter (4) » : le verbe, puis combien ; rien entre parenthèses quand il n'y a rien
+export const lab = (text, n) => (n > 0 ? `${text} (${fmt(n)})` : text);
 
 // une carte : icône à gauche, titre et sous-titre, actions à droite
 export function card({ icon, art: big, title, sub, side = '', body = '', cls = '', act, data, locked }) {
@@ -48,6 +52,10 @@ export const pips = (n, max) => `<span class="pips">${Array.from({ length: max }
 export const section = (title, extra = '') => `<h3 class="section-title"><span>${title}</span>${extra}</h3>`;
 
 export const empty = text => `<p class="empty">${text}</p>`;
+// 1.295 : un écran vide qui dit où aller donne aussi le bouton pour s'y rendre (to : « machines/cave#lots », « sheet:rucher »…)
+export const emptyGo = (text, label, to) => `<div class="empty empty-go"><span>${text}</span>${btn(label, { act: 'lvGo', data: { to }, size: 'sm', kind: 'gold' })}</div>`;
+// 1.295 : quand la prochaine demande arrive : sous une liste de commandes qui a encore de la place, ou à la place d'une liste vide
+export const nextAsk = (at, what = 'Prochaine commande') => (at > now() ? `<p class="card-sub center next-ask">${what} dans ${timer(at)}</p>` : '');
 // 1.73 : une astuce grise se ferme d'un « Compris » (elle reste dans le Guide du fermier) ; Réglages › Réafficher les astuces
 const hkey = t => {
     let h = 5381;

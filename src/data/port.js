@@ -48,7 +48,7 @@ export const BOAT_PORTS = {
         bonusMult: 0.7,
         mats: 4,
         renom: 2,
-        desc: 'Voyage plus long mais gros bonus, +2 Renom et matériaux rares',
+        desc: 'Voyage plus long mais gros bonus, +2 de renom et matériaux rares',
     },
 };
 export const BOAT_PORT_IDS = ['cote', 'capitale', 'iles'];

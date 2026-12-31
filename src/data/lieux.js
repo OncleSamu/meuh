@@ -41,6 +41,7 @@ import { JOUR } from './jour.js';
 import { PUZZLES } from './puzzles.js';
 import { NIGHT } from './night.js';
 import { DECOS, DOG } from './farm.js';
+import { RONDE_LVL } from './ronde.js';
 
 const chap = p => CHAPTERS.find(c => c.n === PROJECTS[p].ch).lvl;
 const L = (id, name, icon, lvl, go, text, extra = {}) => ({ id, name, icon, lvl, go, text, ...extra });
@@ -53,6 +54,7 @@ export const LIEUX = {
             [
                 L('champ', 'Le champ', ['ui', 'basket'], 1, 'farm/field', 'Labourer, semer, arroser et récolter.'),
                 L('maison', 'La maison', ['ui', 'house'], 1, 'sheet:house', 'L’agrandir, choisir son style et embaucher une équipe.'),
+                L('ronde', 'La ronde', ['ui', 'dog'], RONDE_LVL, 'sheet:ronde', 'Passer partout ramasser ce qui est prêt, d’un seul geste.'),
                 L('compagnes', 'Cultures compagnes', ['ui', 'cpCarnet'], COMP_LVL, 'sheet:companions', 'Des cultures qui s’entraident quand elles se touchent.'),
                 L('chantier', 'Chantier de la ferme', ['ui', 'granary'], 14, 'sheet:upgrades', 'Améliorer les bâtiments et les machines.'),
                 L('serre', 'La serre', ['ui', 'greenhouse'], GH.lvl, 'farm/field', 'Des cultures toujours de saison.', { build: 1 }),

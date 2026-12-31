@@ -23,19 +23,18 @@ import {
     SAKE_CLASSICS,
     BARRELS,
     BEER_BOOK,
-    BREW_PREFS,
-} from '../../data/abbey.js';
+    BREW_PREFS, BEER_ORDERS } from '../../data/abbey.js';
 import { VILLAGERS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
-import { btn, bar, timer, section, empty, hint } from '../kit.js';
+import { emptyGo, btn, bar, timer, section, empty, hint, nextAsk } from '../kit.js';
 import { freeSlots } from './common.js';
 import { defineView, defineLive, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { page, filterOf, filterChips, searchBox, listBar, sortOf, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, searchBox, listBar, sortOf, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { beerSvg } from '../../art/abbey.js';
 import { row, studioSteps, studioTop, studioHero, studioCost, NO_BEST } from '../studio.js';
@@ -221,7 +220,7 @@ function composerHtml() {
         ${
             // 1.74 : quand on ne peut pas brasser, une phrase dit pourquoi (plus de gros bouton gris)
             can
-                ? btn(cider ? 'Presser & fermenter' : sake ? 'Fermenter le saké' : 'Brasser', {
+                ? btn(cider ? 'Presser et fermenter' : sake ? 'Fermenter le saké' : 'Brasser', {
                       act: 'brew',
                       kind: 'green',
                       wide: true,
@@ -278,8 +277,8 @@ function brewGuideHtml(kind) {
         });
     const nFound = list.filter(found).length;
     const secTitle =
-        kind === 'mead' ? 'Grands hydromels' : kind === 'cider' ? 'Grands cidres & poirés' : kind === 'sake' ? 'Grands sakés' : 'Grandes bières classiques';
-    return `<details class="card brew-guide"><summary><b>Guide des accords &amp; classiques</b><small>${nFound}/${list.length} classiques trouvés</small></summary>
+        kind === 'mead' ? 'Grands hydromels' : kind === 'cider' ? 'Grands cidres et poirés' : kind === 'sake' ? 'Grands sakés' : 'Grandes bières classiques';
+    return `<details class="card brew-guide"><summary><b>Guide des accords et classiques</b><small>${nFound}/${list.length} classiques trouvés</small></summary>
         <div class="bg-body">
             <div class="bg-sec"><b>Mariages qui s’accordent (+1 ★)</b><div class="bg-pairs">${goodPairs.map(([a, b]) => `<span class="bg-pair ok">${pill(a)} + ${pill(b)}</span>`).join('')}</div></div>
             <div class="bg-sec"><b>Notes qui se battent (−1 ★)</b><div class="bg-pairs">${badPairs.map(([a, b]) => `<span class="bg-pair bad">${pill(a)} × ${pill(b)}</span>`).join('')}</div></div>
@@ -308,7 +307,7 @@ function carnetHtml() {
 // ---------------- mes bières ----------------
 function beersHtml() {
     const all = G.myBeers();
-    if (!all.length) return empty('Vos bières, cidres, hydromels et sakés apparaîtront ici, avec leur nom.');
+    if (!all.length) return emptyGo('Vos bières, cidres, hydromels et sakés viendront ici, avec leur nom.', 'Brasser une boisson', 'machines/brew#make');
     // 1.64 : une longue liste : filtres (en stock, les meilleures, toutes) et « Voir plus »
     const inStock = all.filter(b => G.beerStock(b.id) > 0),
         top = all.filter(b => b.stars >= 3),
@@ -355,7 +354,7 @@ function beersHtml() {
     const pg = page('beers:' + f, list, 10);
     return (
         filterChips('beers', opts, f) +
-        (list.length ? '' : empty(`Aucune boisson ne correspond à « ${esc(ui.sel.q.beers)} ».`)) +
+        (list.length ? '' : noHit('beers', 'Aucune boisson dans ce filtre.')) +
         pg.top +
         `<div class="list">${pg.items
             .map(b => {
@@ -407,7 +406,7 @@ function festHtml() {
         .join('');
     const left = G.seasonDaysLeft();
     const last = F.last ? `<p class="card-sub">La saison passée : ${esc(F.last.name)} a fini ${F.last.r === 1 ? '<b>première</b>' : `${F.last.r}e`} (${esc(F.last.theme)}).</p>` : '';
-    const drinkSpot = th.drinkLabel ? ` · <b>${esc(th.drinkLabel)}</b> à l’honneur (+2 pts)` : '';
+    const drinkSpot = th.drinkLabel ? ` · <b>${esc(th.drinkLabel)}</b> à l’honneur (+2 points)` : '';
     return `<div class="card salon-card fest-card"><div class="card-head">${ico(['ui', 'trophy'], 'ico big')}<div class="card-main"><div class="card-title">Concours : ${th.name}</div>
         <div class="card-sub">Le jury veut une boisson <b class="note-word" style="background:color-mix(in srgb, ${NOTE_COL[th.note]} 50%, var(--paper-l))">${th.want}</b>${drinkSpot} · encore ${left} jour${left > 1 ? 's' : ''} de jeu</div></div></div>
         <ol class="ranking">${rows}</ol>
@@ -421,7 +420,7 @@ defineSheet('festPick', {
         const list = G.festCandidates();
         if (!list.length) return empty('Il faut au moins deux bouteilles d’une boisson en stock.');
         const th = G.festTheme();
-        return `<p class="card-sub center">${th.name} : le jury veut une boisson ${th.want}${th.drinkLabel ? ` (${th.drinkLabel} à l’honneur : +2 pts)` : ''}. Il goûte deux bouteilles.</p><div class="list">${list
+        return `<p class="card-sub center">${th.name} : le jury veut une boisson ${th.want}${th.drinkLabel ? ` (${th.drinkLabel} à l’honneur : +2 points)` : ''}. Il goûte deux bouteilles.</p><div class="list">${list
             .slice(0, 30)
             .map(c => {
                 const b = G.beerOf(c.id);
@@ -517,7 +516,7 @@ export function renderBrew(el) {
         ['cellar', t === 'mine' ? cellarHtml() : ''],
         [
             'orders',
-            t === 'orders' ? festHtml() + (ordersHtml() || empty('Pas de commande de la brasserie pour le moment : Frère Hugues, Agnès et les habitués passent régulièrement.')) : '',
+            t === 'orders' ? festHtml() + (ordersHtml() || empty('Pas de commande de la brasserie pour le moment : Frère Hugues, Agnès et les habitués passent régulièrement.')) + (state.brew.orders.length < BEER_ORDERS.max ? nextAsk(state.brew.nextOrder) : '') : '',
         ],
         ['book', t === 'book' ? bookHtml() : ''],
     ]);
@@ -605,7 +604,7 @@ defineSheet('brewPick', {
             ['sort', `<small class="card-sub">${list.length + vlist.length} ingrédient${list.length + vlist.length > 1 ? 's' : ''}</small>`],
             ['top', pg.top],
             ['vars', varHtml],
-            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : vlist.length ? '' : empty(q ? `Aucun ingrédient ne correspond à « ${esc(ui.sel.q.ing)} ».` : 'Rien dans cette catégorie pour le moment.')],
+            ['cells', list.length ? `<div class="pick-grid">${cells}</div>` : vlist.length ? '' : noHit('ing', 'Rien dans cette catégorie pour le moment.')],
             ['more', pg.more],
         ];
     },
@@ -646,7 +645,7 @@ defineSheet('brewHoneyPick', {
                                   `<button class="pick-cell${cur === 'mead:' + h ? ' locked' : ''}" data-act="brewHoneySet" data-h="${h}"><i class="swatch" style="background:${HONEY_COL[h]}"></i><b>${name(h)}</b><small>×${have(h)} · ${esc(MEAD_BASES[h].text)}</small></button>`,
                           )
                           .join('')}</div>`
-                    : empty('Aucun miel ne correspond.'),
+                    : noHit('honey', 'Aucun miel pour le moment.'),
             ],
         ];
     },

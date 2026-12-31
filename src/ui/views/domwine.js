@@ -46,11 +46,11 @@ import {
 import * as G from '../../systems/index.js';
 import { actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint, section, costRow } from '../kit.js';
+import { emptyGo, btn, bar, timer, empty, hint, section, costRow, nextAsk } from '../kit.js';
 import { defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { listBar, queryOf, matchQ } from '../pager.js';
+import { listBar, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
 import { labelPickers } from '../winepick.js';
@@ -270,7 +270,7 @@ function vatsHtml() {
 
     const emptyBar =
         emptyCount > 0
-            ? `<div class="fm-empty-strip">${ico(['ui', 'domWine'])}<span>${emptyCount} cuve${emptyCount > 1 ? 's' : ''} d’élevage libre${emptyCount > 1 ? 's' : ''} sur ${D.vats.length}</span></div>`
+            ? `<div class="brew-vat empty free-line">${ico(['ui', 'domWine'])}<span>${emptyCount} cuve${emptyCount > 1 ? 's' : ''} libre${emptyCount > 1 ? 's' : ''}</span></div>`
             : '';
 
     return `${allBtn}<div class="fm-shelves">${activeCards.join('')}${emptyBar}</div>`;
@@ -503,7 +503,7 @@ export function domWineChaiHtml() {
                 <div class="fm-pedestal-meta">
                     <div class="fm-stars-row">${stars(pv.stars || 1)}</div>
                     <div class="fm-price-row">
-                        <b>${COIN()}${fmt(pv.unitPrice)}</b><small>/bout. · ${fmt(pv.unitPrice * pv.batch)} p. la cuvée</small>
+                        <b>${COIN()}${fmt(pv.unitPrice)}</b><small>la bouteille · ${COIN()}${fmt(pv.unitPrice * pv.batch)} la cuvée</small>
                     </div>
                     <div class="fm-meta-sub" id="dw-live-sub">${esc(famDef.name)} · <span id="dw-live-yr">${esc(formatWineYear(pv))}</span> · Harmonie ${pv.harmony}\u00a0%</div>
                     ${axesBarsHtml(pv.axes)}
@@ -560,7 +560,7 @@ function caveauReserveHtml(D) {
 
     let stockBlock = '';
     if (!allWines.length) {
-        stockBlock = empty('Votre caveau est encore vide. Lancez votre premier élevage dans l’onglet Chai !');
+        stockBlock = emptyGo('Votre caveau est encore vide. Le vin s’élève au chai avant de descendre ici.', 'Aller au chai', 'village/domaine#chai');
     } else {
         const searchBar = allWines.length > 4 ? listBar('domwines', { search: 'Chercher une cuvée, une robe ou un fût' }) : '';
         const q = queryOf('domwines');
@@ -574,7 +574,7 @@ function caveauReserveHtml(D) {
             .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || G.domWineStock(b.id) - G.domWineStock(a.id) || G.domWinePrice(b.id) - G.domWinePrice(a.id));
 
         if (!filtered.length) {
-            stockBlock = `${searchBar}${empty('Aucune cuvée ne correspond à votre recherche.')}`;
+            stockBlock = `${searchBar}${noHit('domwines')}`;
         } else {
             const freeCaveSlot = G.caveOpen() && state.cave && state.cave.slots ? state.cave.slots.findIndex(l => !l) : -1;
             const canOenoMore = D.oenotheque.length < cap;
@@ -615,7 +615,7 @@ function caveauReserveHtml(D) {
                                 <div class="card-sub">${esc(formatWineYear(c))} · ${esc(famName)} · ${esc(vesName)} · ${esc(botName)}</div>
                                 <div class="fm-item-stats">
                                     <span>${st ? `<b>×${st}</b> en caveau` : '<b>Épuisée</b>'}</span>
-                                    <span>${COIN()}${fmt(pr)}/bout.</span>
+                                    <span>${COIN()}${fmt(pr)}</span>
                                     ${qBadges ? `<span class="fm-qbadges">${qBadges}</span>` : ''}
                                 </div>
                             </div>
@@ -652,7 +652,7 @@ function caveauReserveHtml(D) {
 
 function caveauOrdersHtml(D) {
     if (!D.orders.length) {
-        return `<div class="card">${empty('Les sommeliers de la vallée préparent leurs prochaines sélections… (une nouvelle demande arrive régulièrement).')}</div>`;
+        return `<div class="card">${empty('Les sommeliers de la vallée préparent leurs prochaines sélections…')}</div>`;
     }
     const stocked = G.myDomWines().filter(c => G.domWineStock(c.id) > 0);
     return `<div class="list">${D.orders
@@ -668,7 +668,7 @@ function caveauOrdersHtml(D) {
                           return `<div class="fm-ord-match">
                               <span class="fm-om-svg">${domWineSvg(c, 'sm')}</span>
                               <div class="fm-om-txt"><b>${esc(c.name)}</b><small>${esc(formatWineYear(c))} · Stock : ${G.domWineStock(c.id)}</small></div>
-                              ${btn(`Livrer (${fmt(pay)} p.)`, { act: 'dwOrder', data: { oid: o.id, cid: c.id }, kind: 'green', size: 'sm' })}
+                              ${btn(`Livrer · ${fmt(pay)}${COIN()}`, { act: 'dwOrder', data: { oid: o.id, cid: c.id }, kind: 'green', size: 'sm' })}
                           </div>`;
                       })
                       .join('')}</div>`
@@ -680,7 +680,7 @@ function caveauOrdersHtml(D) {
                     <div class="card-main">
                         <div class="card-title">Sélection de ${esc(v.name)} <small>(×${o.qty})</small></div>
                         <div class="fm-item-tags">${reqChips}</div>
-                        <small class="fm-ord-bonus">Paiement majoré ×1,85 · +1 Renom · +2 amitié</small>
+                        <small class="fm-ord-bonus">Paiement majoré ×1,85 · +1 de renom · +2 amitié</small>
                     </div>
                     <div class="card-side">${btn('Préparer', { act: 'dwOrderPrep', data: { oid: o.id }, kind: 'ghost', size: 'sm' })}</div>
                 </div>
@@ -698,11 +698,11 @@ function caveauBookHtml(D) {
     const tiersHtml = DOMWINE_BOOK_TIERS.map(t => {
         const done = !!(D.claimed && D.claimed[t.n]);
         const ready = !done && bookN >= t.n;
-        const rewardTxt = `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`;
+        const rewardTxt = `${fmt(t.coins)}${COIN()} · +${t.renom} de renom${t.rubans ? ` · +${t.rubans}${ico(['ui', 'ribbon'])}` : ''}`;
         return `<div class="fm-tier${done ? ' done' : ready ? ' can' : ''}">
             <div class="fm-tier-main">
                 <b>${esc(t.title)} <small>(${Math.min(bookN, t.n)}/${t.n})</small></b>
-                <small>${esc(rewardTxt)}</small>
+                <small class="tier-rew">${rewardTxt}</small>
             </div>
             <div>${
                 done
@@ -792,7 +792,7 @@ function caveauBookHtml(D) {
             <div class="pf-org-grid">${terroirsGrid}</div>
         </div>
         <div class="pf-org-sec">
-            <h4>Robes &amp; Styles (${prog.familiesDone}/${prog.familiesTotal})</h4>
+            <h4>Robes et Styles (${prog.familiesDone}/${prog.familiesTotal})</h4>
             <div class="pf-org-grid">${familiesGrid}</div>
         </div>
         <div class="pf-org-sec">
@@ -809,7 +809,7 @@ function caveauBookHtml(D) {
 
 export function domWineCaveauHtml() {
     if (!G.domWineOpen()) {
-        return empty(`Le Caveau & l’Œnothèque s’ouvrent au niveau ${DOMWINE_LVL}.`);
+        return empty(`Le Caveau et l’Œnothèque s’ouvrent au niveau ${DOMWINE_LVL}.`);
     }
     const D = G.ensureDomWine();
     const ordReady = G.domWineOrdersReady();
@@ -825,7 +825,7 @@ export function domWineCaveauHtml() {
     );
     const body =
         T.cur === 'orders'
-            ? caveauOrdersHtml(D)
+            ? caveauOrdersHtml(D) + (D.orders.length < G.domWineOrdersMax() ? nextAsk(D.nextOrderAt) : '')
             : T.cur === 'book'
               ? caveauBookHtml(D)
               : caveauReserveHtml(D);

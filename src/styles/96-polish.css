@@ -946,7 +946,7 @@ html.ts-2 #hud .pill {
 .todo-sec {
     margin-bottom: 10px;
     border-radius: 14px;
-    border: 2px solid var(--border);
+    border: 2px solid var(--line);
     background: var(--paper-l);
     overflow: hidden;
 }
@@ -975,7 +975,7 @@ html.ts-2 #hud .pill {
     font-size: 0.78rem;
     padding: 2px 8px;
     border-radius: 99px;
-    background: var(--paper-d);
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
     color: var(--ink);
 }
 .todo-sec-urgent .todo-sec-h > b {

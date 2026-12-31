@@ -95,7 +95,7 @@ p {
     display: none !important;
 }
 small {
-    font-size: 0.78em;
+    font-size: max(0.68rem, 0.78em);
 }
 .spr {
     width: 100%;

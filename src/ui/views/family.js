@@ -391,7 +391,7 @@ defineSheet('famAlbum', {
         const ms = FAMILY_MILESTONES.map(m => {
             const done = G.milestoneDone(m.id);
             const claimed = G.milestoneClaimed(m.id);
-            const rew = `${fmt(m.coins)}${COIN()}${m.renom ? ` · +${m.renom} Renom` : ''}`;
+            const rew = `${fmt(m.coins)}${COIN()}${m.renom ? ` · +${m.renom} de renom` : ''}`;
             return `<div class="fm-ms${claimed ? ' done' : done ? ' ready' : ''}"><div><b>${m.name}</b><small>${m.desc} · ${rew}</small></div>${
                 claimed
                     ? '<span class="chip ok">Reçu</span>'

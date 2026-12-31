@@ -7,11 +7,12 @@ import { ITEMS } from '../../data/items.js';
 import { NORD, BARN, SLED } from '../../data/nord.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
+import { cellName } from './common.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
-import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, hint, section, costRow, timer } from '../kit.js';
+import { btn, lab, bar, hint, section, costRow, timer } from '../kit.js';
 import { defineLive, ui, go, refresh } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { burstAt } from '../fx.js';
@@ -81,13 +82,13 @@ function cellHtml(k, nextLocked) {
     if (!p.open) {
         if (k !== nextLocked) return '<div class="oa-cell no-cell void"></div>';
         const cost = G.nordCellCost();
-        return `<button class="oa-cell no-cell locked next${state.money >= cost ? ' can' : ''}" data-act="buyNordCell" data-anchor="${anc}">
+        return `<button class="oa-cell no-cell locked next${state.money >= cost ? ' can' : ''}" data-act="buyNordCell" data-anchor="${anc}" aria-label="Débloquer une case : ${fmt(cost)} pièces">
             <span class="lock-ico">${art('ui', 'lock')}</span><span class="price-chip">${ico(['ui', 'coin'])}${fmt(cost)}</span></button>`;
     }
     const st = G.stoveAt(k);
     if (st) {
         const lit = G.stoveLit(k);
-        return `<button class="oa-cell no-cell stove ${lit ? 'lit' : 'out'}" data-act="open" data-sheet="stove" data-k="${k}" data-anchor="${anc}">
+        return `<button class="oa-cell no-cell stove ${lit ? 'lit' : 'out'}" data-act="open" data-sheet="stove" data-k="${k}" data-anchor="${anc}" aria-label="${lit ? 'Poêle allumé' : 'Poêle éteint'}">
             <span class="oa-art">${art('ui', lit ? 'noPoeleOn' : 'noPoele')}</span>${bar(0, 'oa-pbar', `nofuel:${k}`)}</button>`;
     }
     const warm = G.isWarm(k);
@@ -106,15 +107,15 @@ function cellHtml(k, nextLocked) {
                 : t.ground
                   ? fruitTag(t, full)
                   : '';
-        return `<button class="${cls} tree ${stg}" data-act="tree" data-z="nord" data-k="${k}" data-anchor="${anchorOf('nord', k)}">
+        return `<button class="${cls} tree ${stg}" data-act="tree" data-z="nord" data-k="${k}" data-anchor="${anchorOf('nord', k)}" aria-label="${cellName(p, t)}">
             ${tag}<span class="oa-art">${treeArt(t)}</span>${stg === 'dead' ? '' : bar(0, 'oa-pbar', `tree:nord-${k}`)}${mark}</button>`;
     }
     if (!p.id)
-        return `<button class="${cls} empty" data-act="open" data-sheet="plantNord" data-k="${k}" data-anchor="${anc}">
+        return `<button class="${cls} empty" data-act="open" data-sheet="plantNord" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p, t)}">
             <span class="o-plus">${ico(['ui', 'plus'])}</span>${p.last ? `<small>${ITEMS[p.last].name}</small>` : ''}${mark}</button>`;
     const v = p.v && state.genetics && state.genetics.vars[p.v];
     const a = art('plant', `${p.id}:${cropStage(p)}`);
-    return `<button class="${cls} crop${p.ready ? ' ready' : ''}" data-act="nordCell" data-k="${k}" data-anchor="${anc}">
+    return `<button class="${cls} crop${p.ready ? ' ready' : ''}" data-act="nordCell" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p, t)}">
         <span class="oa-art">${v ? genWrap(a, v.g) : a}</span>${p.ready ? '' : bar(0, 'oa-pbar', `nocell:${k}`)}${mark}</button>`;
 }
 
@@ -153,7 +154,7 @@ export function renderNord(el) {
             'top',
             !on1 && !on2
                 ? ''
-                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestNord', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantNord', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'nord' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
+                : `<div class="view-top"><div class="actions wrap">${btn(lab('Récolter', pick), { act: 'harvestNord', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn(lab('Replanter', empty), { act: 'replantNord', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'nord' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
         ],
         ['h1', on1 ? section('Le champ de neige', `<small class="o-count small">${plots.filter(p => p.open).length} cases</small>`) : ''],
         ['grid', on1 ? `<div class="oa-grid no-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>` : ''],
@@ -218,7 +219,7 @@ defineSheet('sledLoad', {
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="sledAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * SLED.perLoad * G.sledMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.sledLoad)} ».</p>`;
+            .join('')}</div>${pg.more}` : noHit('sledLoad');
         return [
             ['head', head + on],
             ['search', all.length > 12 ? searchBox('sledLoad', 'Chercher un produit') : ''],
@@ -242,7 +243,7 @@ function barnHtml() {
     return `<div class="card oa-pen">
         <div class="oa-flow"><span class="chip ok">${ico(['ui', 'noChaleur'])}${G.nordShelterSlots()} à l’abri</span>${frost ? `<span class="chip bad">${ico(['ui', 'noFroid'])}Nuit de gel : moitié moins vite hors d’un poêle</span>` : ''}</div>
         
-        <div class="actions wrap">${btn('Nourrir', { act: 'feedAll', kind: 'gold', size: 'sm', icon: ['item', 'feed'] })}${btn('Ramasser', { act: 'collectAnimals', kind: 'green', size: 'sm', icon: ['ui', 'basket'] })}</div>
+        <div class="actions wrap">${btn(lab('Nourrir', G.hungryN()), { act: 'feedAll', kind: G.hungryN() ? 'gold' : '', size: 'sm', icon: ['item', 'feed'], disabled: !G.hungryN() })}${btn(lab('Ramasser', G.productsN()), { act: 'collectAnimals', kind: G.productsN() ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !G.productsN() })}</div>
         ${birthRow(BARN.key)}${assocRow(BARN.key)}${big}
         <p class="card-sub">Chaque poêle allumé abrite ${BARN.shelterPerStove} bêtes la nuit de gel (il brûle alors une bûche par heure). Le bœuf musqué ne craint pas le froid.</p>
     </div>`;

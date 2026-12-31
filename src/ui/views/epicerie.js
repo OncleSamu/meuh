@@ -28,12 +28,12 @@ import { epicerieSvg } from '../../art/epicerie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint, section } from '../kit.js';
+import { emptyGo, btn, bar, timer, empty, hint, section, nextAsk } from '../kit.js';
 import { freeSlots } from './common.js';
 import { defineView, defineLive, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, listBar, sortOf, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap } from '../genlook.js';
 import { innerTabs } from '../innertabs.js';
@@ -118,7 +118,7 @@ function composerHtml(kind) {
         .map(b => {
             const locked = !G.epicerieBaseUnlocked(b);
             const noteLbl = EPICERIE_NOTES[b.note] || '';
-            const priceTag = b.coins ? `${fmt(b.coins)} p.` : `×${b.qty || 1}`;
+            const priceTag = b.coins ? `${fmt(b.coins)}${COIN()}` : `×${b.qty || 1}`;
             return `<button class="pick-chip${d.base === b.id ? ' on' : ''}${locked ? ' ep-locked' : ''}" data-act="epBase" data-k="${kind}" data-b="${b.id}" ${locked ? 'disabled' : ''}>
                 <i class="swatch" style="background:${b.col}"></i>${esc(b.name)}${locked ? ` <small>niv. ${b.lvl}</small>` : ` <small>${priceTag} · ${noteLbl}</small>`}
             </button>`;
@@ -241,7 +241,7 @@ function classicsGuideHtml(kind) {
 // ---------------- Mes créations (stock) ----------------
 function stockHtml() {
     const all = G.myEpiceries();
-    if (!all.length) return empty('Vos mélanges d’épices, sels, vinaigres et huiles apparaîtront ici dès votre première récolte.');
+    if (!all.length) return emptyGo('Vos mélanges d’épices, sels, vinaigres et huiles viendront ici.', 'Composer un bocal', 'machines/epicerie#make');
     const inStock = all.filter(c => G.epicerieStock(c.id) > 0);
     const favs = all.filter(c => G.isEpicerieFav(c.id));
     const opts = [
@@ -266,7 +266,7 @@ function stockHtml() {
     const pg = page('epiceries:' + f, list, 10);
     return (
         filterChips('epiceries', opts, f) +
-        (list.length ? '' : empty('Aucune création ne correspond.')) +
+        (list.length ? '' : noHit('epiceries', 'Aucune création dans ce filtre.')) +
         pg.top +
         `<div class="list">${pg.items
             .map(c => {
@@ -325,7 +325,7 @@ function stockHtml() {
 function ordersHtml() {
     const E = state.epicerie;
     if (!E.orders.length) return empty('Aucune commande d’épicerie pour le moment : les clients du village reviennent vite.');
-    return `${hint('Livrez vos créations en stock pour un tarif majoré (+75 %), +3 amitié et +1 Renom.')}<div class="list">${E.orders
+    return `${hint('Livrez vos créations en stock pour un tarif majoré (+75 %), +3 amitié et +1 de renom.')}<div class="list">${E.orders
         .map(o => {
             const matches = G.epicerieOrderMatches(o);
             const best = matches[0];
@@ -362,7 +362,7 @@ function carnetHtml() {
             const isRib = step === EPICERIE_CARNET.ribbonAt;
             return `<div class="ep-step${done ? ' done' : ready ? ' ready' : ''}">
                 <b>${step}/${tot}</b>
-                <small>${fmt(EPICERIE_CARNET.coins(step))} p.${isRib ? ' · +1 Ruban' : ` · +${EPICERIE_CARNET.renom(step)} Renom`}</small>
+                <small>${fmt(EPICERIE_CARNET.coins(step))}${COIN()}${isRib ? ' · +1 Ruban' : ` · +${EPICERIE_CARNET.renom(step)} de renom`}</small>
                 ${ready ? btn('Prendre', { act: 'epCarnetClaim', data: { step }, kind: 'gold', size: 'sm' }) : done ? '<span class="chip ok">Pris</span>' : ''}
             </div>`;
         })
@@ -449,7 +449,7 @@ export function renderEpicerie(el) {
         ['compose', t === 'make' ? composerHtml(kind) : ''],
         ['stockSearch', t === 'stock' && count > 4 ? listBar('epiceries', { search: 'Chercher une création ou un aromate' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
-        ['orders', t === 'orders' ? ordersHtml() : ''],
+        ['orders', t === 'orders' ? ordersHtml() + (state.epicerie.orders.length < 3 ? nextAsk(state.epicerie.nextOrder) : '') : ''],
         ['carnet', t === 'carnet' ? carnetHtml() : ''],
     ]);
 }
@@ -508,7 +508,7 @@ defineSheet('epiceriePick', {
         return [
             ['search', listBar('epIng', { search: 'Chercher un aromate, terroir ou note', sorts: ING_SORTS })],
             ['chips', filterChips('epIng', opts, f)],
-            ['cells', list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : empty('Aucun aromate ne correspond.')],
+            ['cells', list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : noHit('epIng', 'Aucun aromate dans ce filtre.')],
         ];
     },
 });

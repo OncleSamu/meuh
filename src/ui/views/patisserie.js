@@ -34,11 +34,11 @@ import { patisserieSvg } from '../../art/patisserie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint, section } from '../kit.js';
+import { emptyGo, btn, bar, timer, empty, hint, section, nextAsk } from '../kit.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { listBar, queryOf, matchQ } from '../pager.js';
+import { listBar, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
 import { sec, chips, studioSteps, classicRow, tierRows, orgFold, NO_BEST } from '../studio.js';
@@ -142,7 +142,7 @@ function slotsHtml() {
 
     const emptyBar =
         emptyCount > 0
-            ? `<div class="fm-empty-strip">${ico(['ui', 'patisserie'])}<span>${emptyCount} vitrine${emptyCount > 1 ? 's' : ''} de dressage libre${emptyCount > 1 ? 's' : ''} sur ${P.slots.length}</span></div>`
+            ? `<div class="brew-vat empty free-line">${ico(['ui', 'patisserie'])}<span>${emptyCount} vitrine${emptyCount > 1 ? 's' : ''} libre${emptyCount > 1 ? 's' : ''}</span></div>`
             : '';
 
     return `${allBtn}<div class="fm-shelves">${activeCards.join('')}${emptyBar}</div>`;
@@ -307,7 +307,7 @@ function composerHtml() {
             <div class="fm-pedestal-meta">
                 <div class="fm-stars-row">${stars(pv.stars)} ${badges}</div>
                 <div class="fm-price-row">
-                    <b>${COIN()}${fmt(pv.unitPrice)}</b><small>/u. · ${fmt(pv.unitPrice * pv.batch)} p. la fournée</small>
+                    <b>${COIN()}${fmt(pv.unitPrice)}</b><small>l’unité · ${COIN()}${fmt(pv.unitPrice * pv.batch)} la fournée</small>
                 </div>
                 <div class="fm-meta-sub">${esc(baseDef.short)} · ${esc(creamDef.short)}${insNames.length ? ` · ${esc(insNames.join(' + '))}` : ''}</div>
                 ${axesBarsHtml(pv.axes)}
@@ -343,14 +343,14 @@ function vitrineHtml() {
             ${ico(['machine', 'counter'], 'ico big')}
             <div class="card-main">
                 <div class="card-title">Vitrine du Salon (${showcase.filter(Boolean).length}/3)</div>
-                <div class="card-sub">Boost actif sur les Pauses gourmandes : <b>+${bonusPct} %</b> (+12 % / +22 % / +32 % avec 3 créations variées).</div>
+                <div class="card-sub">Les Pauses gourmandes rapportent <b>+${bonusPct} %</b> (+12 % / +22 % / +32 % avec 3 créations variées).</div>
             </div>
         </div>
         <div class="pat-show-grid">${[0, 1, 2]
             .map(i => {
                 const c = showcase[i];
                 if (!c) {
-                    return `<div class="pat-show-slot"><span>Emplacement ${i + 1}</span><small>Libre</small></div>`;
+                    return `<div class="pat-show-slot"><span>Emplacement ${i + 1} : libre</span></div>`;
                 }
                 return `<div class="pat-show-slot on">
                     ${patisserieSvg(c, 'sm')}
@@ -363,7 +363,7 @@ function vitrineHtml() {
 
     let stockBlock = '';
     if (!list.length) {
-        stockBlock = empty('Votre vitrine est encore vide. Composez et dressez votre première pâtisserie sur mesure !');
+        stockBlock = emptyGo('Votre vitrine est encore vide. Dressez une première pâtisserie : elle viendra ici.', 'Dresser une pâtisserie', 'machines/patisserie#make');
     } else {
         const q = queryOf('patisseries');
         const filtered = list
@@ -377,7 +377,7 @@ function vitrineHtml() {
             .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || G.patStock(b.id) - G.patStock(a.id) || G.patPrice(b.id) - G.patPrice(a.id));
 
         if (!filtered.length) {
-            stockBlock = empty('Aucune pâtisserie ne correspond à votre recherche.');
+            stockBlock = noHit('patisseries');
         } else {
             const freeShow = P.salonShowcase.findIndex(x => !x || !G.patOf(x) || G.patStock(x) < 1);
             stockBlock = `<div class="fm-plateau">${filtered
@@ -417,7 +417,7 @@ function vitrineHtml() {
                                 <div class="card-sub">${esc(shName)} · ${esc(bName)} · ${esc(crName)}${insTxt ? ` · ${esc(insTxt)}` : ''}</div>
                                 <div class="fm-item-stats">
                                     <span><b>×${st}</b> en vitrine</span>
-                                    <span>${COIN()}${fmt(price)}/u.</span>
+                                    <span>${COIN()}${fmt(price)}</span>
                                     ${qBadges ? `<span class="fm-qbadges">${qBadges}</span>` : ''}
                                 </div>
                             </div>
@@ -467,7 +467,7 @@ function vitrineHtml() {
 function ordersHtml() {
     const P = G.ensurePatisserie();
     if (!P.orders.length) {
-        return `<div class="card">${empty('Les villageois préparent leurs prochaines commandes de cérémonie… (une nouvelle demande arrive toutes les 15 min).')}</div>`;
+        return `<div class="card">${empty('Les villageois préparent leurs prochaines commandes de cérémonie…')}</div>`;
     }
     return `<div class="list">${P.orders
         .map(o => {
@@ -483,7 +483,7 @@ function ordersHtml() {
                           return `<div class="fm-ord-match">
                               <span class="fm-om-svg">${patisserieSvg(c, 'sm')}</span>
                               <div class="fm-om-txt"><b>${esc(c.name)}</b><small>Stock : ${G.patStock(c.id)}</small></div>
-                              ${btn(`Livrer (${fmt(pay)} p.)`, { act: 'patOrder', data: { oid: o.id, cid: c.id }, kind: 'green', size: 'sm' })}
+                              ${btn(`Livrer · ${fmt(pay)}${COIN()}`, { act: 'patOrder', data: { oid: o.id, cid: c.id }, kind: 'green', size: 'sm' })}
                           </div>`;
                       })
                       .join('')}</div>`
@@ -495,7 +495,7 @@ function ordersHtml() {
                     <div class="card-main">
                         <div class="card-title">${esc(o.title)} · ${esc(v.name)} <small>(×${o.qty})</small></div>
                         <div class="fm-item-tags">${reqChips}</div>
-                        <small class="fm-ord-bonus">Paiement ×${multStr} · +${o.renom || 1} Renom · +3 amitié</small>
+                        <small class="fm-ord-bonus">Paiement ×${multStr} · +${o.renom || 1} de renom · +3 amitié</small>
                     </div>
                     <div class="card-side">${btn('Préparer', { act: 'patOrderPrep', data: { oid: o.id }, kind: 'ghost', size: 'sm' })}</div>
                 </div>
@@ -521,7 +521,7 @@ function carnetHtml() {
                 need: t.n,
                 done,
                 can: !done && got >= t.n,
-                reward: `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`,
+                reward: `${fmt(t.coins)}${COIN()} · +${t.renom} de renom${t.rubans ? ` · +${t.rubans}${ico(['ui', 'ribbon'])}` : ''}`,
                 action: btn('Réclamer', { act: 'patClaimTier', data: { n: t.n }, kind: 'gold', size: 'sm' }),
             };
         }),
@@ -626,7 +626,7 @@ export function renderPatisserie(el) {
         ['hint', t === 'make' ? hint('Astuce : pendant le dressage, touchez « Glacer » (gratuit) pour −15 % de temps, +25 % de valeur et +1 qualité ! Basculez sur « En coupe » pour admirer vos strates internes.') : ''],
         ['stockSearch', t === 'vitrine' && count > 4 ? listBar('patisseries', { search: 'Chercher une pâtisserie, une base ou une crème' }) : ''],
         ['vitrine', t === 'vitrine' ? vitrineHtml() : ''],
-        ['orders', t === 'orders' ? ordersHtml() : ''],
+        ['orders', t === 'orders' ? ordersHtml() + (state.patisserie.orders.length < 3 ? nextAsk(state.patisserie.nextOrderAt) : '') : ''],
         ['carnet', t === 'carnet' ? carnetHtml() : ''],
     ]);
 }

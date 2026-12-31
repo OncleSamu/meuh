@@ -7,7 +7,7 @@ import { VILLAGERS } from '../../data/village.js';
 import { items, animals, machines, people, ui as uiReg } from '../../art/kit.js';
 import { esc } from '../dom.js';
 import { defineSheet } from '../sheets.js';
-import { page, filterOf, filterChips, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { emblemIco } from '../emblem.js';
 
 const spaced = id => id.replace(/([A-Z])/g, ' $1').toLowerCase();
@@ -40,7 +40,7 @@ defineSheet('emblem', {
             ['search', searchBox('emb', 'Chercher un dessin')],
             ['chips', filterChips('emb', opts, cur)],
             ['top', pg.top],
-            ['grid', list.length ? `<div class="emb-grid">${cells}</div>` : '<p class="empty">Aucun dessin ne correspond.</p>'],
+            ['grid', list.length ? `<div class="emb-grid">${cells}</div>` : noHit('emb', 'Aucun dessin ici.')],
             ['more', pg.more],
         ];
     },

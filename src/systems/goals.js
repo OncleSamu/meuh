@@ -313,8 +313,8 @@ export function lvGoalText(g) {
     const [a, b] = goalProgress(g);
     const cnt = b > 1 ? ` (${Math.min(a, b)}/${b})` : '';
     if (g.kind === 'see') return `${STEPS[g.id].build ? 'Construire' : 'Découvrir'} ${STEPS[g.id].text}`;
-    if (g.kind === 'machine') return `Acheter : ${MACHINES[g.id].name.toLowerCase()}`;
-    if (g.kind === 'animal') return `Avoir un animal : ${ANIMALS[g.id].name.toLowerCase()}`;
+    if (g.kind === 'machine') return `Acheter la machine « ${MACHINES[g.id].name} »`;
+    if (g.kind === 'animal') return `Adopter un animal : ${ANIMALS[g.id].name.toLowerCase()}`;
     if (g.kind === 'tree') return `Planter : ${ITEMS[g.id].seedName.toLowerCase()}`;
     if (g.kind === 'orders') return `Livrer ${g.n} commandes du village${cnt}`;
     if (g.kind === 'work') {
@@ -324,7 +324,7 @@ export function lvGoalText(g) {
     if (g.kind === 'mead') return 'Mettre en bouteille un hydromel à la brasserie';
     if (g.kind === 'hive') return `Poser une ruche : ${APIARY[g.id].name.toLowerCase()}`;
     const d = ITEMS[g.id];
-    return `${d.type === 'crop' || d.type === 'tree' ? 'Récolter' : RECIPES[g.id] ? 'Préparer' : 'Produire'} ${g.n > 1 ? g.n + ' × ' : ''}${d.name.toLowerCase()}${cnt}`;
+    return `${d.type === 'crop' || d.type === 'tree' ? 'Récolter' : RECIPES[g.id] ? 'Préparer' : 'Produire'}${g.n > 1 ? ` ${g.n} × ` : ' : '}${d.name.toLowerCase()}${cnt}`;
 }
 export const lvGoalIcon = g =>
     g.kind === 'machine'

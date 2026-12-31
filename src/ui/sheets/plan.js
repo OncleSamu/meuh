@@ -13,8 +13,8 @@ import { defineSheet, openSheet, closeAll } from '../sheets.js';
 import { actions, esc } from '../dom.js';
 import { ui } from '../app.js';
 import { ico, art } from '../icons.js';
-import { btn, empty, bar, segmented } from '../kit.js';
-import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { btn, bar, segmented } from '../kit.js';
+import { page, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 
 const dur = s => {
     s = Math.round(s / 60);
@@ -299,7 +299,7 @@ function picker() {
                           `<button class="rneed" data-act="planPick" data-bid="${b.id}">${beerArt(b)}<span class="row-main"><b>${esc(b.name)}</b><small>${'★'.repeat(b.stars)}${'☆'.repeat(3 - b.stars)} · ${b.sake ? 'Saké' : b.cider ? 'Cidre' : b.mead ? 'Hydromel' : 'Bière'} · ${G.beerStock(b.id)} en stock</small></span>${ico(['ui', 'arrow'])}</button>`,
                   )
                   .join('')}</div>${pg.more}`
-            : empty('Aucune cuvée maison ne correspond.');
+            : noHit('plan');
     } else if (tab === 'perfume') {
         const list = (q ? perfumes.filter(p => matchQ(q, p.name)) : perfumes)
             .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.stars - a.stars || b.value - a.value);
@@ -311,7 +311,7 @@ function picker() {
                           `<button class="rneed" data-act="planPick" data-pid="${p.id}"><span class="rneed-art">${art('ui', 'perfume')}</span><span class="row-main"><b>${esc(p.name)}</b><small>${'★'.repeat(p.stars || 1)} · ${G.perfumeStock(p.id)} en stock</small></span>${ico(['ui', 'arrow'])}</button>`,
                   )
                   .join('')}</div>${pg.more}`
-            : empty('Aucun parfum maison ne correspond.');
+            : noHit('plan');
     } else if (tab === 'conf') {
         const list = (q ? confs.filter(c => matchQ(q, c.name)) : confs)
             .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.stars - a.stars || b.value - a.value);
@@ -323,7 +323,7 @@ function picker() {
                           `<button class="rneed" data-act="planPick" data-cid="${c.id}"><span class="rneed-art">${art('ui', 'confiserie')}</span><span class="row-main"><b>${esc(c.name)}</b><small>${'★'.repeat(c.stars || 1)} · ${G.confStock(c.id)} en stock</small></span>${ico(['ui', 'arrow'])}</button>`,
                   )
                   .join('')}</div>${pg.more}`
-            : empty('Aucune confiserie maison ne correspond.');
+            : noHit('plan');
     } else if (tab === 'epicerie') {
         const list = (q ? eps.filter(e => matchQ(q, e.name)) : eps)
             .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (b.stars || 1) - (a.stars || 1) || (b.value || 0) - (a.value || 0));
@@ -335,7 +335,7 @@ function picker() {
                           `<button class="rneed" data-act="planPick" data-eid="${e.id}">${epArt(e)}<span class="row-main"><b>${esc(e.name)}</b><small>${'★'.repeat(e.stars || 1)} · ${G.epicerieStock(e.id)} en stock</small></span>${ico(['ui', 'arrow'])}</button>`,
                   )
                   .join('')}</div>${pg.more}`
-            : empty('Aucune création d’épicerie fine ne correspond.');
+            : noHit('plan');
     } else {
         const all = Object.values(RECIPES)
             .filter(r => G.plannable(r.id) && Object.keys(r.ing).some(k => RECIPES[k]))
@@ -349,7 +349,7 @@ function picker() {
                           `<button class="rneed" data-act="planPick" data-id="${r.id}"><span class="rneed-art">${art('item', r.id)}</span><span class="row-main"><b>${ITEMS[r.id].name}</b><small>${MACHINES[r.machine].name} · ${Object.keys(r.ing).length} ingrédients</small></span>${ico(['ui', 'arrow'])}</button>`,
                   )
                   .join('')}</div>${pg.more}`
-            : empty('Aucun plat ne correspond.');
+            : noHit('plan');
     }
     const cap = G.planCap();
     const intro =

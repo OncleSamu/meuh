@@ -143,7 +143,7 @@ export function openHorseGame(uid, d, el, mode = null, extraCtx = null) {
     const cap = G.aptCap(a, d),
         pts = G.aptOf(a, d);
     const prep = mode ? G.prepOf(uid) : null;
-    const prepInfo = prep ? `<p class="hg-sub">Échauffement actif : <b>${prep.name}</b> (+${G.prepBonus(uid, d)} pts note).</p>` : '';
+    const prepInfo = prep ? `<p class="hg-sub">Échauffement actif : <b>${prep.name}</b> (+${G.prepBonus(uid, d)} points de note).</p>` : '';
     stage.innerHTML = `<div class="hg-intro">
         <div class="hg-hart">${introArt(d, a, silksOf(a))}</div>
         <p class="hg-rules">${RULES[d]}</p>

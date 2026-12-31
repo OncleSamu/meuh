@@ -7,11 +7,12 @@ import { ITEMS } from '../../data/items.js';
 import { OASIS, PEN, CARAVAN } from '../../data/oasis.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
+import { cellName } from './common.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
-import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, hint, section, segmented, costRow, timer } from '../kit.js';
+import { btn, lab, bar, hint, section, segmented, costRow, timer } from '../kit.js';
 import { defineView, defineLive, ui, go, refresh } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { burstAt, reduceMotion } from '../fx.js';
@@ -48,7 +49,7 @@ function renderVoyages(el) {
         'voyPick',
     );
     blocks(el, [
-        ['vpick', pick],
+        ['vpick', pick, 'voyages-seg'],
         ['vbody-' + cur, '<div class="voy-body"></div>'],
     ]);
     (cur === 'oasis' ? renderOasis : cur === 'nord' ? renderNord : cur === 'asie' ? renderAsie : cur === 'blanche' ? renderBlanche : renderIsland)(el.querySelector('.voy-body'));
@@ -104,7 +105,7 @@ function waterCard() {
         <div class="card-main">
             <div class="card-title">La citerne · <span class="oa-l">${litres(w)}</span> / ${cap} L</div>
             ${bar(0, 'oa-bar', 'oawater')}
-            <div class="oa-flow"><span class="chip ok">${ico(['ui', 'oaSource'])}+${src} L/h</span><span class="chip${drink > src ? ' bad' : ''}">${ico(['ui', 'drop'])}−${fmt(Math.round(drink))} L/h</span>${hot ? `<span class="chip bad">${ico(['ui', 'oaMidi'])}Midi : soif × 2 au soleil</span>` : ''}</div>
+            <div class="oa-flow"><span class="chip ok">${ico(['ui', 'oaSource'])}+${src} L/h</span><span class="chip${drink > src ? ' bad' : ''}">${ico(['ui', 'drop'])}${Math.round(drink) ? `−${fmt(Math.round(drink))} L/h` : 'rien ne boit'}</span>${hot ? `<span class="chip bad">${ico(['ui', 'oaMidi'])}Midi : soif × 2 au soleil</span>` : ''}</div>
             ${dry ? `<p class="card-sub oa-dry">La citerne est vide : les plantes attendent l’eau${G.chadoufOpen() && left ? ', le chadouf peut aider' : ''}.</p>` : ''}
             <div class="actions wrap">${chad}${btn('Améliorer', { act: 'open', data: { sheet: 'oasisWater' }, size: 'sm', icon: ['ui', 'oaPuits'] })}</div>
         </div>
@@ -118,7 +119,7 @@ function cellHtml(k, nextLocked) {
     if (!p.open) {
         if (k !== nextLocked) return '<div class="oa-cell void"></div>';
         const cost = G.oasisCellCost();
-        return `<button class="oa-cell locked next${state.money >= cost ? ' can' : ''}" data-act="buyOasisCell" data-anchor="${anc}">
+        return `<button class="oa-cell locked next${state.money >= cost ? ' can' : ''}" data-act="buyOasisCell" data-anchor="${anc}" aria-label="Débloquer une case : ${fmt(cost)} pièces">
             <span class="lock-ico">${art('ui', 'lock')}</span><span class="price-chip">${ico(['ui', 'coin'])}${fmt(cost)}</span></button>`;
     }
     const shade = G.isShaded(k);
@@ -138,15 +139,15 @@ function cellHtml(k, nextLocked) {
                 : t.ground
                   ? fruitTag(t, full)
                   : '';
-        return `<button class="${cls} tree ${st}" data-act="tree" data-z="oasis" data-k="${k}" data-anchor="${anchorOf('oasis', k)}">
+        return `<button class="${cls} tree ${st}" data-act="tree" data-z="oasis" data-k="${k}" data-anchor="${anchorOf('oasis', k)}" aria-label="${cellName(p, t)}">
             ${tag}<span class="oa-art">${treeArt(t)}</span>${st === 'dead' ? '' : bar(0, 'oa-pbar', `tree:oasis-${k}`)}${mark}</button>`;
     }
     if (!p.id)
-        return `<button class="${cls} empty" data-act="open" data-sheet="plantOasis" data-k="${k}" data-anchor="${anc}">
+        return `<button class="${cls} empty" data-act="open" data-sheet="plantOasis" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p, t)}">
             <span class="o-plus">${ico(['ui', 'plus'])}</span>${p.last ? `<small>${ITEMS[p.last].name}</small>` : ''}${mark}</button>`;
     const v = p.v && state.genetics && state.genetics.vars[p.v];
     const a = art('plant', `${p.id}:${cropStage(p)}`);
-    return `<button class="${cls} crop${p.ready ? ' ready' : ''}" data-act="oasisCell" data-k="${k}" data-anchor="${anc}">
+    return `<button class="${cls} crop${p.ready ? ' ready' : ''}" data-act="oasisCell" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p, t)}">
         <span class="oa-art">${v ? genWrap(a, v.g) : a}</span>${p.ready ? '' : bar(0, 'oa-pbar', `oacell:${k}`)}${mark}</button>`;
 }
 
@@ -185,7 +186,7 @@ function renderOasis(el) {
             'top',
             !on1 && !on2
                 ? ''
-                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestOasis', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantOasis', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'oasis' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
+                : `<div class="view-top"><div class="actions wrap">${btn(lab('Récolter', pick), { act: 'harvestOasis', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn(lab('Replanter', empty), { act: 'replantOasis', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'oasis' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
         ],
         ['h1', on1 ? section('La palmeraie', `<small class="o-count small">${plots.filter(p => p.open).length} cases</small>`) : ''],
         ['grid', on1 ? `<div class="oa-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>` : ''],
@@ -227,9 +228,9 @@ function penHtml() {
         ? ''
         : `<div class="line">${ico(['ui', 'oaEnclos'])}<div>Agrandir la palissade : ${PEN.cap[1]} places. ${costRow(G.costParts(PEN.upCost))}</div>${btn('Agrandir', { act: 'penUp', size: 'sm', kind: G.hasCost(PEN.upCost) ? 'green' : '', disabled: !G.hasCost(PEN.upCost) })}</div>`;
     return `<div class="card oa-pen">
-        <div class="oa-flow"><span class="chip">${ico(['ui', 'drop'])}−${String(Math.round(G.penDrink() * 10) / 10).replace('.', ',')} L/h</span><span class="chip ok">${ico(['ui', 'oaOmbre'])}${shade} à l’ombre</span>${hot ? `<span class="chip bad">${ico(['ui', 'oaMidi'])}Midi : moitié moins vite au soleil</span>` : ''}</div>
+        <div class="oa-flow"><span class="chip">${ico(['ui', 'drop'])}${G.penDrink() ? `−${String(Math.round(G.penDrink() * 10) / 10).replace('.', ',')} L/h` : 'personne ne boit'}</span><span class="chip ok">${ico(['ui', 'oaOmbre'])}${shade} à l’ombre</span>${hot ? `<span class="chip bad">${ico(['ui', 'oaMidi'])}Midi : moitié moins vite au soleil</span>` : ''}</div>
         
-        <div class="actions wrap">${btn('Nourrir', { act: 'feedAll', kind: 'gold', size: 'sm', icon: ['item', 'feed'] })}${btn('Ramasser', { act: 'collectAnimals', kind: 'green', size: 'sm', icon: ['ui', 'basket'] })}</div>
+        <div class="actions wrap">${btn(lab('Nourrir', G.hungryN()), { act: 'feedAll', kind: G.hungryN() ? 'gold' : '', size: 'sm', icon: ['item', 'feed'], disabled: !G.hungryN() })}${btn(lab('Ramasser', G.productsN()), { act: 'collectAnimals', kind: G.productsN() ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !G.productsN() })}</div>
         ${birthRow(PEN.key)}${assocRow(PEN.key)}${noria}${big}
         <p class="card-sub">Chaque sorgho debout abrite ${PEN.shadePerCrop} bêtes du soleil de midi. Le mouton barbarin ne craint pas la chaleur.</p>
     </div>`;
@@ -285,7 +286,7 @@ defineSheet('caravanLoad', {
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="caravanAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * CARAVAN.perLoad * G.caravanMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.caravanLoad)} ».</p>`;
+            .join('')}</div>${pg.more}` : noHit('caravanLoad');
         return [
             ['head', head + on],
             ['search', all.length > 12 ? searchBox('caravanLoad', 'Chercher un produit') : ''],

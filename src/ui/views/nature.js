@@ -54,10 +54,17 @@ function slots(kind) {
                     : '';
             const max = G.slotHp(kind, sl);
             const hp = up && Math.min(sl.hp, max) < max ? `<div class="hp"><div style="width:${(Math.min(sl.hp, max) / max) * 100}%"></div></div>` : '';
-            return `<button class="res-slot ${kind}${up ? '' : ' down'}${sl.big && up ? ' big' : ''}${sl.gem && up && kind === 'mine' ? ' vein' : ''}" data-res="${kind}" data-k="${k}" data-anchor="res:${kind}${k}" ${locked ? 'disabled' : ''}>
+            return `<button class="res-slot ${kind}${up ? '' : ' down'}${sl.big && up ? ' big' : ''}${sl.gem && up && kind === 'mine' ? ' vein' : ''}" data-res="${kind}" data-k="${k}" data-anchor="res:${kind}${k}" ${locked ? 'disabled' : ''} aria-label="${slotName(kind, sl, up)}">
                 <div class="res-art">${a}</div>${hp}${up ? '' : `<div class="regrow">${timer(sl.until)}</div>`}</button>`;
         })
         .join('');
+}
+
+// 1.295 : ce qu'on touche, pour les lecteurs d'écran
+const TREE_FR = { oak: 'Chêne', pine: 'Pin', birch: 'Bouleau', chestnut: 'Châtaignier' };
+function slotName(kind, sl, up) {
+    if (kind === 'forest') return up ? `${sl.big ? 'Gros arbre' : TREE_FR[sl.sp] || 'Chêne'} à couper` : 'Souche : l’arbre repousse';
+    return up ? `${sl.gem ? 'Veine de pierres précieuses' : sl.ore && ITEMS[sl.ore] ? ITEMS[sl.ore].name : 'Rocher'} à casser` : 'Le rocher revient bientôt';
 }
 
 // un ouvrier : embauche, charges prêtes, amélioration

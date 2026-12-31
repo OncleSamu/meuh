@@ -57,7 +57,7 @@ export function tierRows(tiers) {
         .slice(0, 2)
         .map(
             t => `<div class="fm-tier${t.can ? ' can' : ''}">
-                <div class="fm-tier-main"><b>${esc(t.name)}</b><small>${esc(t.reward)}</small></div>
+                <div class="fm-tier-main"><b>${esc(t.name)}</b><small class="tier-rew">${t.reward}</small></div>
                 ${t.can ? t.action : `<span class="chip">${t.have}/${t.need}</span>`}
             </div>`,
         )

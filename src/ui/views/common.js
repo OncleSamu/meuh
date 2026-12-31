@@ -38,6 +38,13 @@ export function pinBar() {
         .join('')}<b>${ready ? 'Prête !' : `${fmt(q.gold)}${ico(['ui', 'coin'])}`}</b></button>`;
 }
 
+// 1.295 : le nom d'une case de terre pour les lecteurs d'écran (une case vide n'avait qu'un « + »)
+export function cellName(p, t) {
+    if (t) return ITEMS[t.id] ? `Arbre : ${ITEMS[t.id].name}` : 'Arbre';
+    if (p && p.id) return `${ITEMS[p.id].name}${p.ready ? ', à récolter' : ', en train de pousser'}`;
+    return 'Case libre : planter';
+}
+
 // 1.202 : les places libres d'un atelier de création tiennent sur une ligne (« 5 cuves libres »), pour laisser la place aux réglages
 export const freeSlots = (icon, n, one, many) =>
     n ? `<div class="brew-vat empty free-line">${ico(icon)}<span>${n > 1 ? `${n} ${many}` : one}</span></div>` : '';

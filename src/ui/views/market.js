@@ -11,7 +11,7 @@ import { SEASONS } from '../../data/world.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, artImg, qStar } from '../icons.js';
-import { btn, card, chip, section, empty, toggle, pips, timer, hearts, tip15, bar } from '../kit.js';
+import { emptyGo, btn, card, chip, section, empty, toggle, pips, timer, hearts, tip15, bar } from '../kit.js';
 import { defineView, ui } from '../app.js';
 import { defineSheet, closeSheet, sheetOpts } from '../sheets.js';
 import { pinBar } from './common.js';
@@ -22,7 +22,7 @@ import { RIVALS } from '../../data/village.js';
 import { PASSERS, REPUTATION } from '../../data/elevage.js';
 import { renameBtn } from '../sheets/rename.js';
 import { genWrap, genHasLook, animalKey, looksText } from '../genlook.js';
-import { page, queryOf, matchQ, sortOf, listBar, searchBox } from '../pager.js';
+import { page, queryOf, matchQ, sortOf, listBar, searchBox, noHit } from '../pager.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const matChips = m =>
@@ -228,6 +228,7 @@ function seeds() {
     // 1.74 : 15 graines par page (une catégorie peut en compter 80)
     const open2 = rows.filter(r => !r.locked);
     const pg = page('seeds:' + tab + ':' + sort, open2, 15, { foot: true });
+    if (!rows.length) return head + noHit('shopSeeds', 'Aucune graine dans cette catégorie.');
     return head + pg.top + tidy([...pg.items, ...(pg.cur >= pg.pages - 1 ? rows.filter(r => r.locked) : [])]) + pg.more;
 }
 
@@ -443,7 +444,7 @@ function asksList() {
         .map((a, n) => (!a.ready ? askCard(a, n) : ''))
         .filter(Boolean)
         .join('');
-    const askHead = `<div class="card nm-askhead"><span class="offer-art">${artImg('ui', 'nmDemande')}</span><div class="card-main"><div class="card-title">Demande d’achat</div><div class="card-sub">Un voisin vous livre ce qui vous manque · ${m.asks.length}/${G.askSlots()}&nbsp;en&nbsp;cours</div></div>${btn('Demander', { act: 'open', data: { sheet: 'nmAsk' }, kind: 'gold', size: 'sm', disabled: m.asks.length >= G.askSlots() })}</div>`;
+    const askHead = `<div class="card nm-askhead"><span class="offer-art">${artImg('ui', 'nmDemande')}</span><div class="card-main"><div class="card-title">Demande d’achat</div><div class="card-sub">Un voisin vous livre ce qui vous manque${m.asks.length ? ` · ${m.asks.length}/${G.askSlots()}&nbsp;en&nbsp;cours` : ''}</div></div>${btn('Demander', { act: 'open', data: { sheet: 'nmAsk' }, kind: 'gold', size: 'sm', disabled: m.asks.length >= G.askSlots() })}</div>`;
     return (readyAsks ? section('Livraisons prêtes') + readyAsks : '') + askHead + pendingAsks;
 }
 function neighborsList() {
@@ -547,7 +548,7 @@ function stallCard() {
     const free = slots.map((x, k) => (x ? -1 : k)).filter(k => k >= 0);
     // 1.137 : un étal vide tient sur une ligne, pour laisser la place aux produits
     if (free.length === slots.length)
-        return `<button class="card stall-card compact" data-act="open" data-sheet="stall" data-k="${free[0]}">${ico(['ui', 'stall'], 'ico big')}<span class="card-main"><b class="card-title">L’étal · ${free.length} place${free.length > 1 ? 's' : ''} libre${free.length > 1 ? 's' : ''}</b><small class="card-sub">Vous fixez le prix, les passants achètent peu à peu.</small></span><span class="btn sm gold">Vendre</span></button>`;
+        return `<button class="card stall-card compact" data-act="open" data-sheet="stall" data-k="${free[0]}">${ico(['ui', 'stall'], 'ico big')}<span class="card-main"><b class="card-title">L’étal · ${free.length} place${free.length > 1 ? 's' : ''} libre${free.length > 1 ? 's' : ''}</b><small class="card-sub">Vous fixez le prix.</small></span><span class="btn sm gold">Vendre</span></button>`;
     return `<div class="card stall-card">
         <div class="card-head">${ico(['ui', 'stall'], 'ico big')}<div class="card-main"><div class="card-title">${G.farmName() === G.DEFAULT_FARM ? 'L’étal de la ferme' : `L’étal · ${esc(G.farmName())}`}</div><div class="card-sub">${sold ? `${sold} vente${sold > 1 ? 's' : ''} · ${fmt(slots.reduce((a, x) => a + (x && x.sold ? x.qty * x.price : 0), 0))}${COIN()}` : 'Vous fixez le prix, les passants achètent peu à peu.'}</div></div>
         ${sold ? btn('Encaisser', { act: 'collectStalls', kind: 'gold', size: 'sm' }) : ''}</div>
@@ -586,7 +587,7 @@ function banners(hotOnTop) {
         html += `<div class="hot-line">${ico(['item', hot])}<span>Produit du jour : <b>${ITEMS[hot].name}</b> · +50 %${state.inventory[hot] ? '' : ' (aucun en stock)'}</span></div>`;
     const rp = G.renomPts();
     if (rp)
-        html += `<div class="hot-line renom">${ico(['ui', 'star'])}<span>Renom : <b>+${rp} %</b> au grossiste${G.renomNext() ? ` · −1 pt dans ${fmtTime(G.renomNext() / 1000)}` : ' · permanent'}</span></div>`;
+        html += `<div class="hot-line renom">${ico(['ui', 'star'])}<span>Renom : <b>+${rp} %</b> au grossiste${G.renomNext() ? ` · −1 point dans ${fmtTime(G.renomNext() / 1000)}` : ' · permanent'}</span></div>`;
     if (G.eventActive('ete'))
         html += `<div class="hot-line fair">${ico(['ui', 's_summer'])}<span>Fête de l’été : <b>+25 %</b> sur toutes les ventes</span></div>`;
     return html || null;
@@ -636,7 +637,7 @@ const sellChips = (fams, f, n) =>
 function goodsGrid() {
     G.clampAllQuality();
     const all = G.sellableKeys();
-    if (!all.length) return empty('Rien à vendre pour l’instant. Récoltez des cultures ou ramassez des produits pour remplir vos caisses.');
+    if (!all.length) return emptyGo('Rien à vendre pour l’instant. Récoltez des cultures ou ramassez des produits.', 'Aller au champ', 'farm/field');
     const hot = state.market.hot;
     const { fams, f, ok } = activeSellFam(all);
     const q = queryOf('sell');
@@ -644,7 +645,7 @@ function goodsGrid() {
     const sorted = all
         .filter(k => ok(ITEMS[k].type, ITEMS[k]) && matchQ(q, ITEMS[k].name))
         .sort((a, b) => (b === hot) - (a === hot) || cmp(a, b));
-    if (!sorted.length && q) return `${sellChips(fams, f, all.length)}${empty(`Aucun produit ne correspond à « ${esc(ui.sel.q.sell)} ».`)}`;
+    if (!sorted.length && q) return `${sellChips(fams, f, all.length)}${noHit('sell')}`;
     // 1.74.7 : par pages de 15, comme les graines
     const pg = page('sell:' + f, sorted, GOODS_PAGE, { foot: true });
     const keys = pg.items;
@@ -824,7 +825,7 @@ defineSheet('nmAsk', {
         const search = ['search', searchBox('nmAsk', 'Chercher un produit')];
         const grid = `<div class="chips-row wrap nm-who">${ks.map(k => `<button class="pick-chip${!q && o.k === k ? ' on' : ''}" data-act="nmWho" data-k="${k}"><i class="avatar xs">${artImg('villager', RIVALS[k].avatar)}</i>${RIVALS[k].owner}</button>`).join('')}</div>
             <small class="nm-spec">${q ? 'Chez tous les voisins' : NMARKET.specs[o.k]}</small>
-            ${ids.length ? '' : empty(`Aucun produit ne correspond à « ${esc(ui.sel.q.nmAsk)} ».`)}<div class="barn-goods">${ids.map(id => `<button class="bgood${o.id === id ? ' sel' : ''}" data-act="nmPick" data-id="${id}" title="${ITEMS[id].name}">${ico(['item', id])}<b>${state.inventory[id] || 0}</b></button>`).join('')}</div>`;
+            ${ids.length ? '' : noHit('nmAsk')}<div class="barn-goods">${ids.map(id => `<button class="bgood${o.id === id ? ' sel' : ''}" data-act="nmPick" data-id="${id}" title="${ITEMS[id].name}">${ico(['item', id])}<b>${state.inventory[id] || 0}</b></button>`).join('')}</div>`;
         if (!o.id) return [search, ['grid', grid + (ids.length ? '<p class="card-sub center">Choisissez le produit qu’il vous manque.</p>' : '')], ['form', '']];
         const k = G.sellerOf(o.id);
         const max = G.askMaxQty(k);
@@ -836,7 +837,7 @@ defineSheet('nmAsk', {
             <div class="card-head">${ico(['item', o.id], 'ico big')}<div class="card-main"><div class="card-title">${ITEMS[o.id].name}</div><div class="card-sub">valeur ${fmt(G.neighborValue(o.id))} · ${state.inventory[o.id] || 0} en stock · livré par ${RIVALS[k].owner}</div></div></div>
             <div class="form-row"><span>Quantité</span><div class="stepper">${btn('', { act: 'nmQty', data: { d: -step }, size: 'sm', icon: ['ui', 'minus'], title: 'Moins' })}<b>${o.qty}</b>${btn('', { act: 'nmQty', data: { d: step }, size: 'sm', icon: ['ui', 'plus'], title: 'Plus' })}${btn('Max', { act: 'nmQty', data: { d: 999 }, size: 'sm' })}</div></div>
             <div class="form-row"><span>Prix</span><div class="chips-row nm-mult">${ASK_MULTS.map(m => `<button class="pick-chip${o.mult === m ? ' on' : ''}" data-act="nmMult" data-m="${m}">${String(m).replace('.', ',')} ×</button>`).join('')}</div></div>
-            <div class="stall-sum"><span><b>${fmt(price)}${COIN()}</b> à la livraison (max ${max})</span><small>Livraison dans ${delay >= 60 ? `${Math.floor(delay / 60)} h ${String(delay % 60).padStart(2, '0')}` : `${delay} min`} environ${G.nHearts(k) ? ` · amitié de ${RIVALS[k].owner} : −${Math.round(NMARKET.ask.heartCut * G.nHearts(k) * 100)} %` : ''}</small></div>
+            <div class="stall-sum"><span><b>${fmt(price)}${COIN()}</b> à la livraison (${max} au plus)</span><small>Livraison dans ${delay >= 60 ? `${Math.floor(delay / 60)} h ${String(delay % 60).padStart(2, '0')}` : `${delay} min`} environ${G.nHearts(k) ? ` · amitié de ${RIVALS[k].owner} : −${Math.round(NMARKET.ask.heartCut * G.nHearts(k) * 100)} %` : ''}</small></div>
         </div>`;
         return [search, ['grid', grid], ['form', form]];
     },
@@ -875,7 +876,7 @@ defineSheet('stall', {
         const grid = !all.length
             ? empty('Rien à vendre : les produits gardés pour les commandes ou verrouillés ne sont pas proposés.')
             : !shown.length
-              ? `${chips}${empty(q ? `Aucun produit ne correspond à « ${esc(ui.sel.q.stall)} ».` : 'Rien dans cette famille.')}`
+              ? `${chips}${noHit('stall', 'Rien dans cette famille.')}`
               : `${chips}${pg.top}<div class="barn-goods">${list.map(id => `<button class="bgood${o.id === id ? ' sel' : ''}" data-act="stallPick" data-id="${id}" title="${ITEMS[id].name}">${ico(['item', id])}<b>${G.sellableQty(id)}</b></button>`).join('')}</div>`;
         const search = ['search', all.length > 12 ? listBar('stall', { search: 'Chercher un produit', sorts: GOODS_SORTS }) : ''];
         if (!o.id || !all.includes(o.id)) return [search, ['grid', grid + (all.length ? '<p class="card-sub center">Choisissez un produit à mettre en vente.</p>' : '')], ['form', '']];
@@ -947,7 +948,7 @@ export function setupMarket() {
             d.type === 'machine'
                 ? askBuy(
                       {
-                          title: `Acheter : ${MACHINES[d.id].name.toLowerCase()}`,
+                          title: MACHINES[d.id].name,
                           icon: ['machine', d.id],
                           text: 'Une nouvelle machine pour l’atelier.',
                           cost: MACHINES[d.id].cost,

@@ -53,7 +53,7 @@ export const TABLE_SLOTS = [
         id: 'spice',
         name: 'Touche d’Épicerie fine',
         req: false,
-        hint: 'Un pot d’Épicerie fine sublime tout le menu (+20 % à +35 % et +1 Toque)',
+        hint: 'Un pot d’Épicerie fine relève tout le menu (+20 % à +35 % et +1 Toque)',
         machines: [],
         allowEpicerie: true,
     },

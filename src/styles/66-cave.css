@@ -465,7 +465,7 @@
     font:
         700 28px/1 Georgia,
         serif;
-    color: var(--brown, #3a2618);
+    color: var(--ink);
 }
 .cave-slot .ico[data-sheet='bottle'],
 .reserve-row .ico[data-sheet='bottle'] {

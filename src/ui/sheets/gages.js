@@ -9,7 +9,7 @@ import { vacheGala } from '../../art/casino/gages.js';
 import { actions, esc } from '../dom.js';
 import { art, ico } from '../icons.js';
 import { btn, card, empty, lines, timer } from '../kit.js';
-import { listBar, matchQ, page, queryOf } from '../pager.js';
+import { listBar, matchQ, page, queryOf, noHit } from '../pager.js';
 import { animalKey } from '../genlook.js';
 import { closeSheet, defineSheet, sheetOpts } from '../sheets.js';
 import { bodyOf } from '../views/animals.js';
@@ -98,7 +98,7 @@ defineSheet('plats', {
                                 side: btn(o.back ? 'Apporter' : 'Poser', { act: 'platPick', data: { id: x.id }, kind: 'green', size: 'sm', disabled: !ok }),
                             });
                         })
-                        .join('') || empty('Aucun plat de ce nom.')),
+                        .join('') || noHit('plats', 'Aucun plat à poser.')),
             ],
             ['more', p.more],
         ];

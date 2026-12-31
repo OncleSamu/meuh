@@ -1,5 +1,5 @@
 // Atelier | Machines : chaque machine en vignette, et son tiroir de recettes.
-import { searchBox, queryOf, matchQ, page } from '../pager.js';
+import { searchBox, queryOf, matchQ, page, noHit } from '../pager.js';
 import { planCard } from '../sheets/plan.js';
 import { state } from '../../core/state.js';
 import { fmt, formatDuration } from '../../core/format.js';
@@ -9,7 +9,7 @@ import { QUALITY } from '../../data/farm.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, byId, esc } from '../dom.js';
 import { ico, artImg, qStar } from '../icons.js';
-import { btn, bar, empty, toggle, tip15, card, timer } from '../kit.js';
+import { emptyGo, btn, bar, toggle, tip15, card, timer } from '../kit.js';
 import { NIGHT_BATCH, MACH_CHAR } from '../../data/progress.js';
 import { defineView, defineLive, defineLiveText, ui, refresh } from '../app.js';
 import { longPress } from '../longpress.js';
@@ -224,8 +224,8 @@ function renderWorkshop(el) {
         [
             'grid',
             prod.length
-                ? `${machineFilter(wanted)}${list.length ? `<div class="mgrid">${tiles.map(([m, i]) => tile(m, i, wanted)).join('')}</div>` : empty('Aucun atelier ne correspond à ce filtre.')}`
-                : empty('Aucune machine pour le moment. Le moulin s’achète au marché dès le niveau 3.'),
+                ? `${machineFilter(wanted)}${list.length ? `<div class="mgrid">${tiles.map(([m, i]) => tile(m, i, wanted)).join('')}</div>` : noHit('workshop', 'Aucun atelier dans ce filtre.')}`
+                : emptyGo('Aucune machine pour le moment. Le moulin s’achète au marché dès le niveau 3.', 'Voir les machines', 'market/shop#machines'),
         ],
         ['hint', tip15('Touchez l’étoile d’une machine pour l’épingler en favori. Dans son tiroir, choisissez ×1, ×3 ou Max pour remplir la file d’un geste.')],
     ]);
@@ -413,7 +413,7 @@ defineSheet('machine', {
                 'grid',
                 list.length
                     ? `<div class="recipe-grid">${tiles}</div>`
-                    : empty(q ? `Aucune recette ne correspond à « ${esc(ui.sel.q.rec)} ».` : f === 'can' ? 'Aucune recette faisable avec votre stock.' : 'Aucune commande ne demande un produit de cette machine.'),
+                    : noHit('rec', f === 'can' ? 'Aucune recette faisable avec votre stock.' : 'Aucune commande ne demande un produit de cette machine.'),
             ],
         ];
     },
@@ -506,7 +506,7 @@ defineSheet('night', {
                 `<div class="chips-row">${L.map((d, i) => `<button class="pick-chip${i === k ? ' on' : ''}" data-act="nbLen" data-k="${i}">${d.hours} h · ${d.lots} lots au plus</button>`).join('')}</div>`,
             ],
             ['search', all.length > 12 ? searchBox('night', 'Chercher une recette') : ''],
-            ['list', rows ? rows + p.more : empty(q ? 'Aucune recette faisable ne correspond.' : 'Il manque des ingrédients : récoltez ou ramassez d’abord de quoi remplir le four.')],
+            ['list', rows ? rows + p.more : noHit('night', 'Il manque des ingrédients : récoltez ou ramassez d’abord de quoi remplir le four.')],
         ];
     },
 });

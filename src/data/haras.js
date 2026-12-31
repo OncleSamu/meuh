@@ -280,7 +280,7 @@ export const SHOW_PREPS = [
         prefDiscs: ['galop', 'endurance'],
         prefBonus: 8,
         miniBoost: 0.06,
-        desc: '+5 pts note (+8 en Galop ou Endurance).',
+        desc: '+5 points de note (+8 en Galop ou Endurance).',
     },
     {
         id: 'groom',
@@ -293,7 +293,7 @@ export const SHOW_PREPS = [
         prefDiscs: ['dressage'],
         prefBonus: 8,
         miniBoost: 0.06,
-        desc: '+5 pts note (+8 en Dressage).',
+        desc: '+5 points de note (+8 en Dressage).',
     },
     {
         id: 'shoe',
@@ -306,7 +306,7 @@ export const SHOW_PREPS = [
         prefDiscs: ['saut', 'galop'],
         prefBonus: 8,
         miniBoost: 0.06,
-        desc: '+5 pts note (+8 en Saut ou Galop).',
+        desc: '+5 points de note (+8 en Saut ou Galop).',
     },
     {
         id: 'recon',
@@ -319,7 +319,7 @@ export const SHOW_PREPS = [
         prefDiscs: [],
         prefBonus: 4,
         miniBoost: 0.12,
-        desc: '+4 pts note dans toute discipline et mini-jeu plus tolérant.',
+        desc: '+4 points de note dans toute discipline et mini-jeu plus tolérant.',
     },
 ];
 
@@ -355,7 +355,7 @@ export const SHOW_SHOP = [
     },
     {
         id: 'booster',
-        name: 'Pack Prestige & MeuhCG',
+        name: 'Pack Prestige et MeuhCG',
         cost: 5,
         icon: ['ui', 'ribbon'],
         desc: 'Reçoit +1 booster MeuhCG gratuit et +1 ruban de Prestige.',
@@ -387,7 +387,7 @@ export const SHOW_PALM_TIERS = [
         note: 0,
         rubans: 2,
         spurs: 5,
-        desc: '+10 % bourses & saillies, -10 % temps de forme.',
+        desc: '+10 % bourses et saillies, -10 % temps de forme.',
     },
     {
         id: 't3',
@@ -400,7 +400,7 @@ export const SHOW_PALM_TIERS = [
         note: 2,
         rubans: 3,
         spurs: 8,
-        desc: '+15 % vitesse du crin et +2 pts sur toutes les notes de concours.',
+        desc: '+15 % vitesse du crin et +2 points sur toutes les notes de concours.',
     },
     {
         id: 't4',
@@ -413,7 +413,7 @@ export const SHOW_PALM_TIERS = [
         note: 0,
         rubans: 5,
         spurs: 12,
-        desc: '+15 % entraînement et +15 % bourses & saillies.',
+        desc: '+15 % entraînement et +15 % bourses et saillies.',
     },
     {
         id: 't5',
@@ -426,7 +426,7 @@ export const SHOW_PALM_TIERS = [
         note: 4,
         rubans: 8,
         spurs: 20,
-        desc: '+20 % entraînement/bourses/saillies/crin, -15 % temps de forme et +4 pts de note.',
+        desc: '+20 % entraînement/bourses/saillies/crin, -15 % temps de forme et +4 points de note.',
     },
 ];
 

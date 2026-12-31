@@ -8,7 +8,7 @@ import { actions, anchorEl } from '../dom.js';
 import { closeSheet, openSheet, defineSheet } from '../sheets.js';
 import { foldWrap } from '../fold.js';
 import { ico } from '../icons.js';
-import { btn, lines, hint } from '../kit.js';
+import { emptyGo, btn, lines, hint } from '../kit.js';
 import { seasonLine, remLine } from './orchard3.js';
 
 const costOf = c =>
@@ -88,7 +88,7 @@ defineSheet('cuttings', {
     title: 'Mes boutures',
     render() {
         const list = state.orchard.cuttings || [];
-        if (!list.length) return '<p class="empty">Aucune bouture. Un arbre mûr qu’on abat en laisse une.</p>';
+        if (!list.length) return emptyGo('Aucune bouture. Un arbre mûr qu’on abat en laisse une.', 'Aller au verger', 'farm/orchard');
         const ids = [...new Set(list.map(c => c.id))].sort((a, b) => ITEMS[a].seedName.localeCompare(ITEMS[b].seedName, 'fr'));
         const plainAll = list.filter(G.cuttingPlain);
         const head =
@@ -175,7 +175,7 @@ export function orchardCards() {
             ),
         (state.orchard.cuttings || []).length > 0 &&
             `<div class="card" data-act="cuttingsSheet" role="button" tabindex="0"><div class="card-head">${ico(['item', 'cutting'], 'ico big')}<div class="card-main"><div class="card-title">Mes boutures · ${state.orchard.cuttings.length}</div><div class="card-sub">Les voir, vendre celles en trop</div></div>${btn('Ouvrir', { act: 'cuttingsSheet', size: 'sm' })}</div></div>`,
-        G.nurseryOpen() && foldWrap('nursery', ['ui', 'nursery'], 'La pépinière', `${stock} greffon${stock > 1 ? 's' : ''} en stock`, nurseryCard()),
+        G.nurseryOpen() && foldWrap('nursery', ['ui', 'nursery'], 'La pépinière', stock ? `${stock} greffon${stock > 1 ? 's' : ''} en stock` : 'aucun greffon', nurseryCard()),
         G.pickerOpen() && foldWrap('picker', ['villager', 'picker'], 'Le cueilleur', lvl ? (G.pickerPaused() ? 'En pause' : `Niveau ${lvl}`) : 'À embaucher', pickerCard()),
     ]
         .filter(Boolean)

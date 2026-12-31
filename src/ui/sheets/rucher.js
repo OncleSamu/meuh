@@ -11,7 +11,7 @@ import { REINES, REINE_LANDS, REINE_TRAITS, VOEUX, VOEU_TIERS } from '../../data
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
 import { artImg, ico } from '../icons.js';
-import { bar, btn, card, chip, coins, costRow, empty, line, section, timer, toggle, navRow } from '../kit.js';
+import { emptyGo, bar, btn, card, chip, coins, costRow, empty, line, section, timer, toggle, navRow } from '../kit.js';
 import { foldCard } from '../fold.js';
 import { innerTabs } from '../innertabs.js';
 import { confirmTap } from '../confirm.js';
@@ -195,7 +195,7 @@ function ruchesTab(o) {
     const wait = lands.reduce((a, l) => a + G.rucherReady(l) - G.rucherReady(l, true), 0);
     return [
         ['hive', hiveLine(o.hive)],
-        ['all', lands.length ? `<div class="rn-all">${btn(n ? `Tout récolter (${fmt(n)})` : 'Tout récolter', { act: 'rucherAll', kind: n ? 'green' : '', wide: true, icon: ['item', 'honey'], disabled: !n })}${wait ? `<p class="card-sub center">${fmt(wait)} mûrissent encore, jusqu’à l’or.</p>` : ''}</div>` : empty('Posez votre première ruche : les abeilles butinent ce qui pousse autour et en font du miel.')],
+        ['all', lands.length ? `<div class="rn-all">${btn(n ? `Tout récolter (${fmt(n)})` : 'Tout récolter', { act: 'rucherAll', kind: n ? 'green' : '', wide: true, icon: ['item', 'honey'], disabled: !n })}${wait ? `<p class="card-sub center">${fmt(wait)} mûrissent encore, jusqu’à l’or.</p>` : ''}</div>` : emptyGo('Posez votre première ruche au champ : les abeilles butinent ce qui pousse autour et en font du miel.', 'Voir les décorations', 'market/shop#decos')],
         ...lands.map(l => ['r-' + l, rucherCard(l)]),
         ['voisins', friendsCard()],
         ['grow', grow.length ? (lands.length ? foldCard('rucherGrow', ['ui', 'upgrade'], 'Ajouter des ruches', `${grow.length} possible${s(grow.length)}`, grow.join('')) : grow.join('')) : ''],
@@ -337,7 +337,7 @@ function evHtml(land) {
         .join('')}</div>`;
 }
 function reineTab() {
-    if (!G.ruchers().length) return [['none', empty('Une reine s’installera avec votre première ruche.')]];
+    if (!G.ruchers().length) return [['none', emptyGo('Une reine s’installera avec votre première ruche.', 'Voir les ruches', 'sheet:rucher')]];
     const land = landOf(),
         q = G.reineOf(land),
         out = [['lands', landPick(land)]];

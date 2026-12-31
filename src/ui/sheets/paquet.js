@@ -11,7 +11,7 @@ import { ico } from '../icons.js';
 import { btn, section, hint } from '../kit.js';
 import { defineSheet, closeSheet, sheetOpts } from '../sheets.js';
 import { renameBtn } from './rename.js';
-import { page, filterOf, filterChips, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { pkHtml } from '../paquets.js';
 
 const left = (o, id) => (state.inventory[id] || 0) - o.slots.filter(x => x === id).length;
@@ -70,7 +70,7 @@ defineSheet('paquet', {
             ['grid', v.full ? '' : section('Vos produits')],
             ['search', !v.full && all.length > 15 ? searchBox('pk', 'Chercher un produit') : ''],
             ['chips', v.full ? '' : filterChips('pk', opts, cur)],
-            ['cells', v.full ? '' : list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : '<p class="empty">Aucun produit ne correspond.</p>'],
+            ['cells', v.full ? '' : list.length ? `${pg.top}<div class="pick-grid">${cells}</div>${pg.more}` : noHit('pk', 'Aucun produit dans cette famille.')],
         ];
     },
     foot: o => {

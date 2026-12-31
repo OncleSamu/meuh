@@ -164,8 +164,8 @@ export const TASKS = [
     { id: 'market', name: 'Au marché', icon: ['ui', 'stall'], text: 'tout se vend plus cher au grossiste' },
     // 1.190 : 3 nouveaux postes reliés aux ateliers récents
     { id: 'creations', name: 'Aux créations', icon: ['ui', 'sparkle'], text: 'Brasserie, Épicerie, Confiserie et Parfums vont plus vite' },
-    { id: 'cave', name: 'Cave & Verger', icon: ['ui', 'cave'], text: 'la cave et les arbres du verger avancent plus vite' },
-    { id: 'voyages', name: 'Contrées & Pêche', icon: ['ui', 'boat'], text: 'les contrées et le vivier avancent plus vite' },
+    { id: 'cave', name: 'Cave et Verger', icon: ['ui', 'cave'], text: 'la cave et les arbres du verger avancent plus vite' },
+    { id: 'voyages', name: 'Contrées et Pêche', icon: ['ui', 'boat'], text: 'les contrées et le vivier avancent plus vite' },
 ];
 export const KID_NAMES = {
     girl: ['Louise', 'Jeanne', 'Alice', 'Chloé', 'Lina', 'Mila', 'Zoé', 'Camille', 'Anna', 'Margot', 'Léonie', 'Adèle', 'Romane', 'Juliette', 'Clémence', 'Suzanne'],
@@ -340,5 +340,5 @@ export const FAMILY_MILESTONES = [
     { id: 'meals5', name: 'Table animée', desc: 'Partager 5 repas de famille', coins: 600000, renom: 1 },
     { id: 'outings3', name: 'Carnets de voyage', desc: 'Faire 3 sorties en famille', coins: 750000, renom: 1 },
     { id: 'adult', name: 'Noces d’argent', desc: '25 jours de mariage ou 1 enfant adulte', coins: 1200000, renom: 2 },
-    { id: 'dynasty', name: 'Grande lignée', desc: '1 petit-enfant ou 10 sorties & repas cumulés', coins: 2000000, renom: 2 },
+    { id: 'dynasty', name: 'Grande lignée', desc: '1 petit-enfant ou 10 sorties et repas cumulés', coins: 2000000, renom: 2 },
 ];

@@ -495,7 +495,7 @@ button.bgood {
     gap: 6px;
 }
 .fair-buyer.ready {
-    border-color: var(--green, #3f8f2e);
+    border-color: var(--leaf);
 }
 .fair-price {
     display: inline-flex;

@@ -6,8 +6,8 @@ import { BUILDINGS, BLD_IDS, BLD_MAX, TIER_NAMES } from '../../data/buildings.js
 import * as G from '../../systems/index.js';
 import { actions } from '../dom.js';
 import { ico } from '../icons.js';
-import { btn, pips, hint, empty } from '../kit.js';
-import { page, listBar, queryOf, matchQ } from '../pager.js';
+import { btn, pips, hint } from '../kit.js';
+import { page, listBar, queryOf, matchQ, noHit } from '../pager.js';
 import { innerTabs } from '../innertabs.js';
 import { defineSheet, openSheet } from '../sheets.js';
 
@@ -81,7 +81,7 @@ defineSheet('upgrades', {
             ['tabs', machines.length ? T.html : ''],
             ['bld', bld ? `<div class="card up-list">${open.map(id => bldLine('b', id)).join('')}</div>` : ''],
             ['search', !bld && machines.length > 12 ? listBar('upm', { search: 'Chercher une machine' }) : ''],
-            ['mach', bld ? '' : `${pg.top}${list.length ? `<div class="card up-list">${pg.items.map(id => bldLine('m', id)).join('')}</div>` : empty('Aucune machine de ce nom.')}${pg.more}`],
+            ['mach', bld ? '' : `${pg.top}${list.length ? `<div class="card up-list">${pg.items.map(id => bldLine('m', id)).join('')}</div>` : noHit('upm')}${pg.more}`],
         ];
     },
 });

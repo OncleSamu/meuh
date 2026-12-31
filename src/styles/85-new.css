@@ -787,7 +787,7 @@
     list-style: none;
     margin: 6px 0 2px;
     padding: 0;
-    font-size: 13px;
+    font-size: 0.8125rem;
 }
 .runs .run {
     display: flex;
@@ -1042,7 +1042,7 @@
     z-index: 5;
     left: 4px;
     top: 2px;
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1;
 }
 .pk.sm .pk-q {
@@ -1077,7 +1077,7 @@
 }
 .pk-slot > i:not(.ico) {
     font-style: normal;
-    font-size: 26px;
+    font-size: 1.625rem;
     opacity: 0.35;
 }
 .pk-slot .ico {
@@ -1102,12 +1102,12 @@
     min-width: 0;
 }
 .pk-pick b {
-    font-size: 0.78em;
+    font-size: max(0.68rem, 0.78em);
     line-height: 1.15;
     text-align: center;
 }
 .pk-pick small {
-    font-size: 0.7em;
+    font-size: max(0.68rem, 0.7em);
     opacity: 0.7;
     min-height: 1em;
 }
@@ -1265,7 +1265,7 @@ button.cm-spot:active {
     display: grid;
     place-items: center;
     font-weight: 900;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1;
     padding: 2px;
     box-sizing: border-box;
@@ -1283,7 +1283,7 @@ button.cm-spot:active {
 .cm-bub.plus {
     background: #e8e2d4;
     color: #5a4a30;
-    font-size: 16px;
+    font-size: 1rem;
 }
 .cm-flame {
     transform-origin: 32px 46px;
@@ -1365,7 +1365,7 @@ button.cm-spot:active {
     height: 20px;
 }
 .maison-emb.more small {
-    font-size: 0.65em;
+    font-size: max(0.68rem, 0.65em);
     font-weight: 800;
 }
 .cm-bub {
@@ -1378,7 +1378,7 @@ button.cm-spot:active {
     height: 18px;
     right: -7px;
     top: -7px;
-    font-size: 12px;
+    font-size: 0.75rem;
     padding: 0;
 }
 .vl-job {
@@ -1470,7 +1470,7 @@ button.cm-spot:active {
 }
 .cm-visits {
     background: #fffaf0;
-    font-size: 10px;
+    font-size: 0.6875rem;
     font-weight: 900;
     color: #3a2618;
 }
@@ -1487,7 +1487,7 @@ button.cm-spot:active {
     gap: 4px;
     white-space: nowrap;
     font:
-        800 11px/1 system-ui,
+        800 0.7rem/1 system-ui,
         sans-serif;
     color: #3a2618;
     background: #fff2b0;
@@ -1551,7 +1551,7 @@ html.night .cm-scene .cm-visits {
 .q-tag {
     white-space: nowrap;
     font-style: normal;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 800;
     padding: 1px 6px;
     border-radius: 999px;
@@ -1912,7 +1912,7 @@ html.night .cm-scene .cm-win rect {
     flex: 1;
     min-width: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
+    font-size: 0.8125rem;
     padding: 8px 10px;
     border: 2px solid rgba(58, 38, 24, 0.35);
     border-radius: 10px;
@@ -1959,7 +1959,7 @@ html.night .cm-scene .cm-win rect {
     min-width: 0;
 }
 .me-card small {
-    color: var(--muted, #8a7a66);
+    color: var(--ink-soft);
 }
 
 /* 1.114 : le métier de la ferme */
@@ -1970,7 +1970,7 @@ html.night .cm-scene .cm-win rect {
     margin-top: 8px;
 }
 .metier-pick.on {
-    outline: 3px solid var(--green, #5fae4f);
+    outline: 3px solid var(--leaf);
 }
 .metier-pick.cur {
     opacity: 0.7;
@@ -1988,7 +1988,7 @@ html.night .cm-scene .cm-win rect {
     margin-top: 8px;
 }
 .metier-lesson.done span {
-    color: var(--green-d, #3c7d33);
+    color: var(--leaf-d);
     font-weight: 700;
 }
 .metier-perk {
@@ -2040,13 +2040,13 @@ html.night .cm-scene .cm-win rect {
     background: #fffaf0;
     color: var(--ink);
     font: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
     cursor: pointer;
 }
 .me-metier-tile.on {
-    border-color: var(--green-d, #3c7d33);
+    border-color: var(--leaf-d);
     background: #eaf6e2;
-    box-shadow: 0 0 0 2px var(--green, #5fae4f);
+    box-shadow: 0 0 0 2px var(--leaf);
 }
 .me-metier-desc {
     min-height: 2.6em;
@@ -2098,7 +2098,7 @@ html.night .cm-scene .cm-win rect {
     border-radius: 999px;
     background: rgba(200, 69, 58, 0.12);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 0.8125rem;
 }
 .metier-need.ok {
     background: rgba(95, 174, 79, 0.18);
@@ -2139,7 +2139,7 @@ html.night .cm-scene .cm-win rect {
     border-radius: 10px;
     background: rgba(95, 174, 79, 0.15);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 0.8125rem;
     text-align: center;
 }
 .cave-state-row {
@@ -2151,7 +2151,7 @@ html.night .cm-scene .cm-win rect {
     border-radius: 10px;
     background: rgba(58, 38, 24, 0.06);
     font-weight: 700;
-    font-size: 13px;
+    font-size: 0.8125rem;
 }
 .cave-state-row.warn {
     background: rgba(200, 69, 58, 0.14);
@@ -2171,7 +2171,7 @@ html.night .cm-scene .cm-win rect {
 .fav-star {
     border: none;
     background: none;
-    font-size: 22px;
+    font-size: 1.375rem;
     line-height: 1;
     padding: 0 4px;
     color: #b8a07a;
@@ -2199,17 +2199,17 @@ html.night .cm-scene .cm-win rect {
     background: #fffaf0;
     color: var(--ink);
     font: inherit;
-    font-size: 11px;
+    font-size: 0.6875rem;
     text-align: center;
 }
 .carte-item b {
     line-height: 1.1;
 }
 .carte-item small {
-    color: var(--muted, #8a7a66);
+    color: var(--ink-soft);
 }
 .pick-cell.on {
-    outline: 3px solid var(--green, #5fae4f);
+    outline: 3px solid var(--leaf);
 }
 
 /* 1.119 : la lignée se lit : deux caractères par ancêtre, et une fiche au toucher */
@@ -2253,12 +2253,12 @@ button.ln-node:active {
     margin: 0 auto 4px;
 }
 .ln-up {
-    color: var(--good, #2e7d32);
+    color: var(--leaf-d);
 }
 
 /* 1.120 : catalogue de semences */
 .row.on {
-    border-color: var(--good, #2e7d32);
+    border-color: var(--leaf-d);
     background: #eef8e4;
 }
 .cat-line {
@@ -2334,7 +2334,7 @@ button.ln-node:active {
     padding: 8px 4px;
     border-radius: 14px;
     border: 2px solid var(--line, #d8c39a);
-    background: var(--card, #fff8e8);
+    background: var(--paper-l);
     font: inherit;
     color: inherit;
     cursor: pointer;
@@ -2790,7 +2790,7 @@ button.fm-gk.bday .gk-b {
     gap: 10px;
     width: 100%;
     text-align: left;
-    background: var(--paper-2, #fff7e0);
+    background: var(--paper-l);
     border: 2px dashed var(--line, rgba(58, 38, 24, 0.35));
     border-radius: 14px;
     padding: 8px 12px;

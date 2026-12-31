@@ -56,6 +56,8 @@ export const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 
 // « s » si pluriel
 export const s = n => (n > 1 ? 's' : '');
+// 1.295 : « 1 robe trouvée », « 12 robes trouvées »
+export const nb = (n, one, many) => `${fmt(n)} ${n > 1 ? many : one}`;
 
 // textes à trous des données : {n} nombre formaté, {s} pluriel, {x} valeur
 export const fill = (text, n, x) =>

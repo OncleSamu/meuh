@@ -362,7 +362,7 @@ export function turnInQuest(i, at) {
         }
         giveRare(pickRand(RARE), 1, at);
         addRenom(RENOM.streak, 'streak', false);
-        if (view.started) toast(`Série de ${cur} commandes : +${sBonus} pièces, +1 matériau rare et +1 Renom !`, ['ui', 'star']);
+        if (view.started) toast(`Série de ${cur} commandes : +${sBonus} pièces, +1 matériau rare et +1 de renom !`, ['ui', 'star']);
     }
     state.quests[i] = emptyOrder(now() + ORDER_REFILL);
     return true;

@@ -160,7 +160,7 @@ function mainPage(o) {
                                   )
                                 : '') +
                             (matchMedia('(hover: hover)').matches
-                                ? '<p class="card-sub">Au clavier : 1 à 5 pour les onglets, A pour arroser, R pour récolter ou ramasser, N pour nourrir, V pour tout vendre, Échap pour fermer.</p>'
+                                ? '<p class="card-sub">Au clavier : 1 à 5 pour les onglets, A pour arroser, R pour récolter ou ramasser, N pour nourrir, V pour tout vendre. M ouvre le menu, G la grange, J le journal, T Tout Meuh, F la ronde, / la recherche et ? l’aide de l’écran. Échap ferme.</p>'
                                 : ''),
                     ),
                     group(

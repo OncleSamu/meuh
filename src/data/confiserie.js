@@ -33,7 +33,7 @@ export const CONF_KINDS = {
     berlingot: {
         id: 'berlingot',
         name: 'Berlingots',
-        title: 'Sucre cuit & Berlingots',
+        title: 'Sucre cuit et Berlingots',
         maxIngs: 2,
         batch: 10,
         baseTime: 420, // 7 min + 2 min par ingrédient
@@ -46,7 +46,7 @@ export const CONF_KINDS = {
     nougat: {
         id: 'nougat',
         name: 'Nougats',
-        title: 'Nougats & Calissons',
+        title: 'Nougats et Calissons',
         maxIngs: 2,
         batch: 7,
         baseTime: 540, // 9 min + 2 min 30 par ingrédient
@@ -160,7 +160,7 @@ export const CONF_BASES = {
         col2: '#c93c61',
         taste: [4, 0, 0, 0, 0],
         likes: [1, 3],
-        text: 'sublimé par les agrumes, la menthe et les baies vives',
+        text: 'relevé par les agrumes, la menthe et les baies vives',
     },
     cane: {
         id: 'cane',
@@ -198,7 +198,7 @@ export const CONF_BASES = {
         col2: '#dfd2b5',
         taste: [4, 0, 0, 0, 2],
         likes: [0, 1, 4],
-        text: 'aérien et fondant, sublime pistache, fruits confits et lavande',
+        text: 'aérien et fondant, va bien avec la pistache, les fruits confits et lavande',
     },
     nougatNoir: {
         id: 'nougatNoir',
@@ -325,7 +325,7 @@ export const CONF_CLASSICS = [
         bases: ['salted'],
         any: ['vanilla', 'hazelnut', 'almond'],
         name: 'Caramel Beurre Salé Royal',
-        hint: 'Base Beurre Salé sublimée par vanille, noisette ou amande',
+        hint: 'Base Beurre Salé relevée de vanille, noisette ou amande',
         text: 'Fondant, salé juste ce qu’il faut, avec une pointe de vanille ou de fruit sec.',
     },
     {
@@ -371,7 +371,7 @@ export const CONF_CLASSICS = [
         any: ['pistachio', 'walnut', 'chestnut'],
         name: 'Caramel Croquant aux Noix',
         hint: 'Caramel crème ou beurre salé aux éclats de pistache, noix ou châtaigne',
-        text: 'Alliance irrésistible du fondant beurré et du croquant doré.',
+        text: 'Le fondant du beurre et le croquant du doré.',
     },
 
     // Berlingots (6)

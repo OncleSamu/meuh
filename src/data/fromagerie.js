@@ -23,7 +23,7 @@ export const FROMAGE_BOARDS = [
     { id: 'ardoise', name: 'Ardoise des monts', col: '#4a5568' },
     { id: 'feuille', name: 'Feuille de châtaignier', col: '#4b8f42' },
     { id: 'cloche', name: 'Cloche en verre', col: '#6aaed6' },
-    { id: 'or', name: 'Plateau d’or & ruban', col: '#d49a24' },
+    { id: 'or', name: 'Plateau d’or et ruban', col: '#d49a24' },
 ];
 
 // 5 sceaux / cachets d'artisan imprimés sur la meule ou le plateau
@@ -156,7 +156,7 @@ export const FROMAGE_CLASSICS = [
     { id: 'brie_truffe', name: 'Brie Royal à la Truffe', milk: 'milk', rind: 'fleurie', heart: 'truffle', shape: 'meule', board: 'or', seal: 'royal', desc: 'Le joyau crémeux de la vallée, strié de truffe noire.' },
     { id: 'buche_cendree', name: 'Bûche Cendrée du Chevrier', milk: 'goatMilk', rind: 'cendree', heart: null, shape: 'buche', board: 'ardoise', seal: 'vallee', desc: 'Un grand classique au lait de chèvre et charbon végétal.' },
     { id: 'pyramide_thym', name: 'Pyramide au Thym des Collines', milk: 'goatMilk', rind: 'fleurie', heart: 'thyme', shape: 'pyramide', board: 'feuille', seal: 'vallee', desc: 'Frais, parfumé et moulé à la louche.' },
-    { id: 'coeur_lavande', name: 'Cœur Fermier Miel & Lavande', milk: 'goatMilk', rind: 'fleurie', heart: 'lavender', shape: 'coeur', board: 'feuille', seal: 'terroir', desc: 'Tendre cœur fleuri aux notes de Provence.' },
+    { id: 'coeur_lavande', name: 'Cœur Fermier Miel et Lavande', milk: 'goatMilk', rind: 'fleurie', heart: 'lavender', shape: 'coeur', board: 'feuille', seal: 'terroir', desc: 'Tendre cœur fleuri aux notes de Provence.' },
     { id: 'tomme_abbaye', name: 'Tomme Lavée de l’Abbaye', milk: 'milk', rind: 'lavee_biere', heart: null, shape: 'tomme', board: 'planche', seal: 'abbaye', desc: 'Brossée chaque matin à la bière ambrée.' },
     { id: 'comte_alpage', name: 'Grande Meule d’Alpage', milk: 'alpineMilk', rind: 'pressee', heart: null, shape: 'meule', board: 'planche', seal: 'alpage', desc: 'Pâte pressée dorée aux arômes de fleurs d’estive.' },
     { id: 'bleu_noix', name: 'Bleu d’Alpage aux Noix', milk: 'alpineMilk', rind: 'persillee', heart: 'walnut', shape: 'tomme', board: 'ardoise', seal: 'alpage', desc: 'Persillage franc adouci par le croquant des noix.' },

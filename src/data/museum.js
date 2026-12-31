@@ -124,12 +124,12 @@ export const MUSEUM_BY_WING = Object.fromEntries(MUSEUM_WINGS.map(w => [w.id, RA
 export const MUSEUM_MILESTONES = [
     { at: 4, coins: 3000, xp: 200, label: 'Vitrine inaugurale' },
     { at: 8, coins: 8000, xp: 450, label: 'Première galerie' },
-    { at: 12, coins: 20000, xp: 900, deco: 'museumFossil', label: 'Moulage d’ammonite (déco)' },
+    { at: 12, coins: 20000, xp: 900, deco: 'museumFossil', label: 'Moulage d’ammonite (décoration)' },
     { at: 16, coins: 45000, xp: 1600, rubans: 1, label: 'Moitié du Musée (+1 ruban)' },
     { at: 20, coins: 90000, xp: 2500, label: 'Aile des merveilles' },
-    { at: 24, coins: 180000, xp: 4000, deco: 'museumCrystal', rubans: 1, label: 'Colonne de cristal (déco + 1 ruban)' },
+    { at: 24, coins: 180000, xp: 4000, deco: 'museumCrystal', rubans: 1, label: 'Colonne de cristal (décoration + 1 ruban)' },
     { at: 28, coins: 350000, xp: 6000, label: 'Conservateur émérite' },
-    { at: 32, coins: 750000, xp: 10000, deco: 'museumTrophy', rubans: 2, label: 'Musée complet (déco + 2 rubans)' },
+    { at: 32, coins: 750000, xp: 10000, deco: 'museumTrophy', rubans: 2, label: 'Musée complet (décoration + 2 rubans)' },
 ];
 
 // Géode du jour achetable au Musée (1 par jour réel)

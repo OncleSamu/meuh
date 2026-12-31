@@ -16,7 +16,7 @@ import { freeSlots } from './common.js';
 import { defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { page, filterOf, filterChips, filterSelect, listBar, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, filterSelect, listBar, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { row, studioTop, studioHero, studioCost, studioSteps, NO_BEST } from '../studio.js';
 
@@ -189,7 +189,7 @@ export function candleStockHtml() {
         .filter(c => matchQ(q, c.name, ...c.layers.map(l => l.name), ...c.layers.map(l => FAMILIES[l.fam].name)))
         .sort((a, b) => G.candleStock(b.id) - G.candleStock(a.id) || b.stars - a.stars || b.value - a.value);
     const pg = page('candles:' + f, list, 10);
-    return `${all.length > 5 ? listBar('candles', { search: 'Chercher une bougie ou une senteur' }) : ''}${filterChips('candles', opts, f)}${list.length ? '' : empty('Aucune bougie ne correspond.')}${pg.top}<div class="list">${pg.items
+    return `${all.length > 5 ? listBar('candles', { search: 'Chercher une bougie ou une senteur' }) : ''}${filterChips('candles', opts, f)}${list.length ? '' : noHit('candles', 'Aucune bougie dans ce filtre.')}${pg.top}<div class="list">${pg.items
         .map(c => {
             const n = G.candleStock(c.id),
                 price = G.candlePrice(c.id),
@@ -267,7 +267,7 @@ defineSheet('candlePick', {
                 'cells',
                 list.length
                     ? `<div class="pick-grid">${list.map(l => `<button class="pick-cell${l.src === cur ? ' locked' : ''}" data-act="cdSet" data-k="${o.k}" data-src="${l.src}">${l.perfume ? ico(['ui', 'perfume'], 'ico big') : ico(['item', l.src.slice(2)], 'ico big')}<b>${esc(l.name)}</b><small>×${l.have} · ${FAMILIES[l.fam].name}</small></button>`).join('')}</div>`
-                    : empty('Aucune senteur ne correspond.'),
+                    : noHit('candleNote', 'Aucune senteur dans ce filtre.'),
             ],
         ];
     },

@@ -243,7 +243,7 @@ export const CIDER_BASES = {
         glass: '#8c655c',
         taste: [2, 2, 0, 0, 0],
         likes: [1, 0, 3],
-        text: 'frais et acidulé : sublime petits fruits rouges, fleurs et agrumes',
+        text: 'frais et acidulé : va avec les petits fruits rouges, les fleurs et les agrumes',
     },
 };
 export const CIDER_IDS = Object.keys(CIDER_BASES);
@@ -315,7 +315,7 @@ export const SAKE_BASES = {
         ceramic: '#2a5a78',
         taste: [2, 1, 0, 0, 2],
         likes: [0, 1],
-        text: 'riz très poli, cristallin et floral : sublime nashi, yuzu, poire et fleurs fines',
+        text: 'riz très poli, cristallin et floral : va avec le nashi, le yuzu, la poire et les fleurs fines',
     },
     nigori: {
         id: 'nigori',
@@ -339,7 +339,7 @@ export const SAKE_BASES = {
         ceramic: '#693b24',
         taste: [2, 0, 1, 1, 3],
         likes: [2, 3, 4],
-        text: 'ambré et soyeux : sublime prune ume, châtaigne, épices chaudes et noix',
+        text: 'ambré et soyeux : va avec la prune ume, la châtaigne, les épices chaudes et la noix',
     },
 };
 export const SAKE_IDS = Object.keys(SAKE_BASES);

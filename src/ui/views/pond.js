@@ -12,7 +12,7 @@ import { BAIT_CRAFTS, VIVIER, SEA_ZONES, SEA_ZONE_IDS, SEA_UPS, SEA_FISH_IDS } f
 import * as G from '../../systems/index.js';
 import { byId, blocks, actions, run, $ } from '../dom.js';
 import { ico, art } from '../icons.js';
-import { btn, timer, coins, tip15 } from '../kit.js';
+import { emptyGo, btn, timer, coins, tip15 } from '../kit.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { foldWrap } from '../fold.js';
 import { innerTabs } from '../innertabs.js';
@@ -184,7 +184,7 @@ function contestCard() {
     return `<div class="card contest-card on">${ico(['item', c.id], 'ico big')}<div class="card-main">
         <div class="card-title">Concours : ${G.heaviest(c.id)}</div>
         <div class="card-sub">Fin du concours dans ${timer(G.weekendEnd())}. Votre meilleure prise compte.</div>
-        <ol class="podium-list">${list.map((x, k) => `<li class="${x.me ? 'me' : ''}"><i>${k + 1}.</i><span>${x.name}</span><b>${x.w ? G.kgText(x.w) : '—'}</b></li>`).join('')}</ol></div>
+        <ol class="podium-list">${list.map((x, k) => `<li class="${x.me ? 'me' : ''}"><i>${k + 1}.</i><span>${x.name}</span><b>${x.w ? G.kgText(x.w) : 'pas encore'}</b></li>`).join('')}</ol></div>
         ${btn('Y aller', { act: 'pondGo', data: { id: c.id }, kind: 'blue', size: 'sm' })}</div>`;
 }
 
@@ -228,7 +228,7 @@ function trapsCard() {
     const ready = G.trapsReady();
     return `<div class="card traps-card"><div class="nature-head">${ico(['ui', 'trap'])}<div class="card-main"><div class="card-title">Les nasses</div>
         <div class="card-sub">2 à 4 poissons par relevée, même jeu fermé. Elles se posent au coin choisi, avec l’appât en main.</div></div>
-        ${ready > 1 ? btn('Tout relever', { act: 'pondHaulAll', kind: 'gold', size: 'sm' }) : ''}</div>
+        ${ready > 1 ? btn(`Tout relever (${ready})`, { act: 'pondHaulAll', kind: 'gold', size: 'sm' }) : ''}</div>
         ${rows}${buy}</div>`;
 }
 
@@ -252,11 +252,11 @@ function vivierCard() {
         : '';
     const A = VIVIER.aerator;
     const aeratorRow = v.aerator
-        ? `<div class="trap">${ico(['ui', 'vivier'])}<span><b>${A.name}</b> · actif (−25 % de temps, +1 poisson)</span></div>`
-        : `<div class="trap buy">${ico(['ui', 'vivier'])}<span><b>${A.name}</b>${state.level < A.lvl ? ` (niv. ${A.lvl})` : ''} · ${A.desc}</span>${btn(costChips(A.cost), { act: 'vivierBuyAerator', kind: state.level >= A.lvl && canPay(A.cost) ? 'green' : '', size: 'sm', disabled: state.level < A.lvl })}</div>`;
+        ? `<div class="trap">${ico(['ui', 'vivier'])}<span><b>${A.name}</b><small>En marche : 25 % de temps en moins, un poisson de plus</small></span></div>`
+        : `<div class="trap buy">${ico(['ui', 'vivier'])}<span><b>${A.name}${state.level < A.lvl ? ` (niv. ${A.lvl})` : ''}</b><small>${A.desc}</small></span>${btn(costChips(A.cost), { act: 'vivierBuyAerator', kind: state.level >= A.lvl && canPay(A.cost) ? 'green' : '', size: 'sm', disabled: state.level < A.lvl })}</div>`;
     return `<div class="card vivier-card"><div class="nature-head">${ico(['ui', 'vivier'])}<div class="card-main"><div class="card-title">Le Vivier d’élevage</div>
         <div class="card-sub">Un poisson attrapé à la canne s’y multiplie toutes les ${v.aerator ? '3 h' : '4 h'} (même jeu fermé). L’esturgeon donne parfois du caviar.</div></div>
-        ${ready > 1 ? btn('Tout récolter', { act: 'vivierHarvestAll', kind: 'green', size: 'sm' }) : ''}</div>
+        ${ready > 1 ? btn(`Tout récolter (${ready})`, { act: 'vivierHarvestAll', kind: 'green', size: 'sm' }) : ''}</div>
         <div class="viv-list">${slotsHtml}</div>${buySlotRow}${aeratorRow}</div>`;
 }
 
@@ -268,7 +268,7 @@ defineSheet('vivierPick', {
             .filter(id => G.vivierSpeciesOk(id) && (state.inventory[id] || 0) >= 1)
             .sort((a, b) => (FISH[b].sell || 0) - (FISH[a].sell || 0));
         if (!list.length)
-            return '<p class="empty">Aucun poisson disponible en grange. Pêchez-en un à la canne, ou gardez-en un avant de vendre.</p>';
+            return emptyGo('Aucun poisson dans la grange. Pêchez-en un à la canne, ou gardez-en un avant de vendre.', 'Pêcher à la canne', 'farm/pond#rod');
         return `<p class="card-sub center">Choisissez 1 poisson à installer dans le bassin ${slot + 1}. Les espèces rares (esturgeon, langouste, crabe royal, fugu, poisson doré) sont particulièrement rentables.</p>
             <div class="pick-grid trees">${list
                 .map(
@@ -299,7 +299,7 @@ function logCard() {
         .join('');
     const seaTiles = SEA_FISH_IDS.map(id => {
         const n = G.caught(id);
-        const hintSea = id === 'monkfish' ? 'Large & Abysses' : id === 'swordfish' ? 'Abysses (niv. 70)' : 'Filet en mer';
+        const hintSea = id === 'monkfish' ? 'Large et Abysses' : id === 'swordfish' ? 'Abysses (niv. 70)' : 'Filet en mer';
         if (!n) return `<div class="log-tile unknown"><span class="log-art">${ico(['item', id])}</span><b>???</b><small>${hintSea}</small></div>`;
         return `<div class="log-tile"><span class="log-art">${ico(['item', id])}</span><b>${fname(id)}</b><small>×${fmt(n)}</small><small>${hintSea}</small></div>`;
     }).join('');
@@ -313,7 +313,7 @@ function logCard() {
         'rod',
     );
     return `<div class="card log-card"><div class="nature-head">${ico(['ui', 'book'])}<div class="card-main"><div class="card-title">${totalGot}/${totalAll} espèces</div>
-        <div class="card-sub">Record de poids, médailles de taille et récompenses à la 10e et à la 50e prise (+1 ruban).${tr ? ` · ${tr} coffre${tr > 1 ? 's' : ''} englouti${tr > 1 ? 's' : ''}` : ''}</div></div></div>
+        <div class="card-sub">Record de poids, médailles de taille et récompenses à la dixième et à la cinquantième prise (+1 ruban).${tr ? ` · ${tr} coffre${tr > 1 ? 's' : ''} englouti${tr > 1 ? 's' : ''}` : ''}</div></div></div>
     </div>${T.html}<div class="log-grid fish">${T.cur === 'sea' ? seaTiles : rodTiles}</div>`;
 }
 
@@ -349,7 +349,7 @@ function netCard() {
         const done = G.hasNetUp(u.id);
         if (done) return `<div class="trap">${ico(['ui', 'net'])}<span><b>${u.name}</b> · installé</span></div>`;
         const open = state.level >= u.lvl;
-        return `<div class="trap buy">${ico(['ui', 'net'])}<span><b>${u.name}</b>${open ? '' : ` (niv. ${u.lvl})`} · ${u.desc}</span>${btn(costChips(u.cost), { act: 'buyNetUp', data: { id: u.id }, kind: open && canPay(u.cost) ? 'green' : '', size: 'sm', disabled: !open })}</div>`;
+        return `<div class="trap buy">${ico(['ui', 'net'])}<span><b>${u.name}${open ? '' : ` (niv. ${u.lvl})`}</b><small>${u.desc}</small></span>${btn(costChips(u.cost), { act: 'buyNetUp', data: { id: u.id }, kind: open && canPay(u.cost) ? 'green' : '', size: 'sm', disabled: !open })}</div>`;
     }).join('');
     return `<div class="card nature-card net-card">
         <div class="nature-head">${ico(['ui', 'net'])}<div class="card-main"><div class="card-title">Pêche en mer · ${Z.name}</div>

@@ -448,7 +448,7 @@ body.wide #tabs {
     background: var(--paper-l);
     color: var(--ink);
     font-family: inherit;
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 900;
     line-height: 1;
     box-shadow: 0 3px 0 rgba(58, 38, 24, 0.4);

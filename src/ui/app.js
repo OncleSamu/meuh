@@ -129,6 +129,9 @@ const wideFarmSub = () => {
 };
 
 // ---------------- navigation ----------------
+const SEEN_AT = {}; // chemin : où l'on était dans la page, et quand
+const BACK_MS = 120000;
+
 // go('village/orders'), go('market'), go('sheet:book')
 export function go(path, opts = {}) {
     if (!path) return;
@@ -178,7 +181,7 @@ export function go(path, opts = {}) {
         const cur = ui.sub.farm;
         sub = cur && cur !== 'field' && !subLocked('farm', cur) ? cur : wideFarmSub();
         if (!sub) {
-            emit('toast', { text: `Terres (Nature & Verger) : s’ouvre au niveau ${NATURE.forest.lvl}. Votre champ est déjà à gauche !`, icon: ['ui', 'lock'] });
+            emit('toast', { text: `Terres (Nature et Verger) : s’ouvre au niveau ${NATURE.forest.lvl}. Votre champ est déjà à gauche !`, icon: ['ui', 'lock'] });
             emit('sfx', 'error');
             return;
         }
@@ -195,6 +198,14 @@ export function go(path, opts = {}) {
         return;
     }
     const changed = ui.tab !== tab || (sub && ui.sub[tab] !== sub);
+    // 1.295 : toucher l'onglet déjà ouvert remonte en haut de l'écran ; revenir sur un écran quitté depuis peu le rend où il était
+    const from = currentPath(),
+        fromEl = viewEl(from);
+    if (changed && fromEl) SEEN_AT[from] = { y: fromEl.scrollTop, at: Date.now() };
+    if (!changed && !hash) {
+        const v = viewEl(from);
+        if (v && v.scrollTop > 0) v.scrollTo({ top: 0, behavior: state.settings.calm ? 'auto' : 'smooth' });
+    }
     // écran large : le champ reste à gauche, on n'y « va » pas
     if (view.wide && tab === 'farm' && (sub || ui.sub.farm) === 'field') {
         byId('view-farm').scrollTop = 0;
@@ -213,6 +224,11 @@ export function go(path, opts = {}) {
         if (v) v.scrollTop = 0;
     }
     refresh();
+    const back = changed && !hash && SEEN_AT[currentPath()];
+    if (back && back.y > 0 && Date.now() - back.at < BACK_MS) {
+        const v = viewEl(currentPath());
+        if (v) v.scrollTop = back.y;
+    }
     if (changed && !state.settings.calm) {
         const el = viewEl(currentPath());
         if (el) {
@@ -234,7 +250,7 @@ function renderHud() {
     const full = G.xpReserveFull();
     const xpText =
         state.level >= MAX_LEVEL
-            ? `<span class="rw-long">Renommée</span><span class="rw-short">Renom</span> ${state.renown || 0}`
+            ? `<span class="rw-long">Renommée</span><span class="rw-short">${ico(['ui', 'star'])}</span> ${state.renown || 0}`
             : full
               ? 'Réserve pleine'
               : `${fmtK(state.xp)} / ${fmtK(req)}`;
@@ -243,7 +259,7 @@ function renderHud() {
     const menuN = ui.counts.menu || 0;
     patch(
         byId('hud'),
-        `<button class="lvl${state.legend ? ' legend' : ''}" data-act="open" data-sheet="levels" aria-label="Niveau ${state.level}${state.level >= MAX_LEVEL ? `, renommée ${state.renown || 0}, ${Math.floor(p * 100)} % vers l’étoile suivante` : ''}, voir les niveaux" title="${state.level >= MAX_LEVEL ? `Renommée : ${state.renown || 0} étoile(s), ${Math.floor(p * 100)} % vers la suivante` : ''}">
+        `<button class="lvl${state.legend ? ' legend' : ''}" data-act="open" data-sheet="levels" aria-label="Niveau ${state.level}${state.level >= MAX_LEVEL ? `, renommée ${state.renown || 0}, ${Math.floor(p * 100)} % vers l’étoile suivante` : ''}, voir les niveaux" title="${state.level >= MAX_LEVEL ? `Renommée : ${state.renown || 0} étoile${state.renown > 1 ? 's' : ''}, ${Math.floor(p * 100)} % vers la suivante` : ''}">
             <span class="lvl-star">${ico(['ui', 'star'])}<b${state.level > 99 ? ' class="two three"' : state.level > 9 ? ' class="two"' : ''}>${state.level}</b></span>
             <span class="xp-bar${state.level >= MAX_LEVEL ? ' renown' : ''}${full ? ' full' : ''}"><i style="width:${(p * 100).toFixed(1)}%"></i><small>${xpText}</small></span>
         </button>
@@ -571,6 +587,18 @@ function handleKey(e) {
     }
     if (momentShown() || anySheet()) return;
     if (/^[1-5]$/.test(e.key)) return go(TABS[+e.key - 1].id);
+    // 1.295 : les fenêtres qu'on ouvre le plus, d'une touche
+    const sheet = { m: 'menu', g: 'barn', j: 'todo', t: 'tout', f: G.rondeOpen() ? 'ronde' : null }[e.key.toLowerCase()];
+    if (sheet) return openSheet(sheet);
+    if (e.key === '/') {
+        e.preventDefault();
+        return openSheet('guide', { focusSearch: true });
+    }
+    if (e.key === '?') {
+        const help = document.querySelector('#subnav .sub-help');
+        if (help) help.click();
+        return;
+    }
     const k = e.key.toLowerCase(),
         p = currentPath();
     const press = act => {
@@ -655,7 +683,7 @@ export function setupApp() {
     if (last && state.tutorial.done) {
         const [tab, sub0] = String(last).split('/');
         let sub = sub0;
-        if (tab === 'machines' && ['brew', 'fromagerie', 'epicerie', 'confiserie', 'perfume'].includes(sub)) {
+        if (tab === 'machines' && ['brew', 'fromagerie', 'epicerie', 'confiserie', 'perfume', 'patisserie'].includes(sub)) {
             ui.sel.creations = sub;
             sub = 'creations';
         }

@@ -81,7 +81,7 @@
     align-items: center;
     gap: 4px;
     font-size: 0.69rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .dw-axis span {
     flex: 0 0 52px;
@@ -136,7 +136,7 @@
 }
 .dw-blend-name small {
     font-size: 0.68rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .dw-blend-ctrl {
     display: flex;
@@ -168,7 +168,7 @@
     background: #fbf3df;
     text-align: center;
     font-size: 0.76rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 
 /* ---------------- Feuille Bouteille en grand (Cave -> Bottle) ---------------- */
@@ -200,7 +200,7 @@
 .dw-field > span {
     font-size: 0.74rem;
     font-weight: 700;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .dw-chips {
     display: flex;
@@ -294,7 +294,7 @@ html.night .dw-focus-art svg {
     padding-top: 20px;
     font-size: 0.72rem;
     font-weight: 700;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .dw-step:last-child {
     transform: translateX(-100%);
@@ -323,7 +323,7 @@ html.night .dw-focus-art svg {
     margin-top: 9px;
     font-size: 0.78rem;
     line-height: 1.45;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 
 .dw-wx {
@@ -339,7 +339,7 @@ html.night .dw-focus-art svg {
     font-size: 0.78rem;
     line-height: 1.35;
     display: block;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .dw-wx-fav {
     display: flex;
@@ -399,7 +399,7 @@ html.night .dw-focus-art svg {
 .dw-row-txt > small,
 .dw-row-stock small {
     font-size: 0.74rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .dw-row-stock {
     text-align: center;
@@ -574,7 +574,7 @@ html.night .dw-focus-art svg {
 }
 .dw-shelf-slot small {
     font-size: 0.72rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 button.dw-zoomable {
     display: flex;

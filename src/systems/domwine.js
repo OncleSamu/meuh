@@ -925,7 +925,7 @@ export function careDomWineVat(idx, at) {
     v.q = Math.min(4, (v.q || 0) + 1);
     sfx('pop');
     burst(at, 'gold', 8);
-    toast('Soutirage & bâtonnage effectués : −15 % de temps, +25 % de valeur et +1 qualité !', ['ui', 'domWine']);
+    toast('Soutirage et bâtonnage effectués : −15 % de temps, +25 % de valeur et +1 qualité !', ['ui', 'domWine']);
     emit('domWine');
     return true;
 }
@@ -1205,7 +1205,7 @@ export function addToOenotheque(cid, at) {
     addRenom(1);
     sfx('level');
     burst(at, 'gold', 10);
-    toast(`« ${c.name} » entre à l’Œnothèque du Domaine (+1 Renom) !`, ['ui', 'star']);
+    toast(`« ${c.name} » entre à l’Œnothèque du Domaine (+1 de renom) !`, ['ui', 'star']);
     emit('domWine');
     return true;
 }
@@ -1331,7 +1331,7 @@ export function deliverDomWineOrder(oid, cid, at) {
     D.sold = (D.sold || 0) + o.qty;
     sfx('coin');
     burst(at, 'gold', 10);
-    toast(`Commande de sommelier livrée (+${pay} pièces, +1 Renom) !`, ['ui', 'domWine']);
+    toast(`Commande de sommelier livrée (+${pay} pièces, +1 de renom) !`, ['ui', 'domWine']);
     emit('domWine');
     return true;
 }

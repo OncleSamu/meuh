@@ -27,11 +27,11 @@ import { fromageSvg } from '../../art/fromagerie.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, bar, timer, empty, hint, section } from '../kit.js';
+import { emptyGo, btn, bar, timer, empty, hint, section, nextAsk } from '../kit.js';
 import { defineView, defineLive, ui } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
-import { listBar, queryOf, matchQ } from '../pager.js';
+import { listBar, queryOf, matchQ, noHit } from '../pager.js';
 import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
 import { sec, chips, studioSteps, classicRow, tierRows, orgFold, NO_BEST } from '../studio.js';
@@ -118,7 +118,7 @@ function shelvesHtml() {
     });
     const emptyBar =
         emptyCount > 0
-            ? `<div class="fm-empty-strip">${ico(['ui', 'fromagerie'])}<span>${emptyCount} claie${emptyCount > 1 ? 's' : ''} en bois libre${emptyCount > 1 ? 's' : ''} sur ${F.shelves.length}</span></div>`
+            ? `<div class="brew-vat empty free-line">${ico(['ui', 'fromagerie'])}<span>${emptyCount} claie${emptyCount > 1 ? 's' : ''} libre${emptyCount > 1 ? 's' : ''}</span></div>`
             : '';
     return `${allBtn}<div class="fm-shelves">${activeCards.join('')}${emptyBar}</div>`;
 }
@@ -233,7 +233,7 @@ function composerHtml() {
         pv.freeShelf < 0
             ? 'Toutes les claies occupées'
             : pv.atCap
-              ? 'Plateau plein (32 max)'
+              ? 'Plateau plein : 32 au plus'
               : pv.missItems.length
                 ? 'Ingrédients manquants'
                 : `Affiner ×${pv.batch} (${formatDuration(pv.time)})`;
@@ -264,7 +264,7 @@ function composerHtml() {
             <div class="fm-pedestal-meta">
                 <div class="fm-stars-row">${stars(pv.stars)} ${badges}</div>
                 <div class="fm-price-row">
-                    <b>${COIN()}${fmt(pv.value)}</b><small>/u. · ${fmt(pv.value * pv.batch)} p. la claie</small>
+                    <b>${COIN()}${fmt(pv.value)}</b><small>l’unité · ${COIN()}${fmt(pv.value * pv.batch)} la claie</small>
                 </div>
                 <div class="fm-meta-sub">${esc(pv.milkDef.name)} · ${esc(pv.rindDef.name)}${pv.heartDef ? ` · ${esc(pv.heartDef.name)}` : ' · Pur lait'}</div>
                 <div class="fm-reasons">${pv.reasons.map(r => `<small>${esc(r)}</small>`).join('')}</div>
@@ -290,7 +290,7 @@ function composerHtml() {
 function stockHtml() {
     const list = G.myFromages();
     if (!list.length) {
-        return empty('Votre plateau d’artisan est encore vide. Façonnez et affinez votre premier fromage sur mesure !');
+        return emptyGo('Votre plateau est encore vide. Affinez un premier fromage : il viendra ici.', 'Affiner un fromage', 'machines/fromagerie#make');
     }
     const q = queryOf('fromages');
     const filtered = list
@@ -302,7 +302,7 @@ function stockHtml() {
         })
         .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || G.fromageStock(b.id) - G.fromageStock(a.id) || G.fromagePrice(b.id) - G.fromagePrice(a.id));
 
-    if (!filtered.length) return empty('Aucun fromage ne correspond à votre recherche.');
+    if (!filtered.length) return noHit('fromages');
 
     return `<div class="fm-plateau">${filtered
         .map(c => {
@@ -339,7 +339,7 @@ function stockHtml() {
                         <div class="card-sub">${esc(mName)} · ${esc(rName)} · ${esc(hName)}</div>
                         <div class="fm-item-stats">
                             <span><b>×${st}</b> en cave</span>
-                            <span>${COIN()}${fmt(price)}/u.</span>
+                            <span>${COIN()}${fmt(price)}</span>
                             ${qBadges ? `<span class="fm-qbadges">${qBadges}</span>` : ''}
                         </div>
                     </div>
@@ -368,7 +368,7 @@ function stockHtml() {
 function ordersHtml() {
     const F = G.ensureFromagerie();
     if (!F.orders.length) {
-        return `<div class="card">${empty('Les villageois préparent leurs prochaines commandes de fromages… (une nouvelle demande arrive toutes les 15 min).')}</div>`;
+        return `<div class="card">${empty('Les villageois préparent leurs prochaines commandes de fromages…')}</div>`;
     }
     return `<div class="list">${F.orders
         .map(o => {
@@ -382,7 +382,7 @@ function ordersHtml() {
                           return `<div class="fm-ord-match">
                               <span class="fm-om-svg">${fromageSvg(c, 'sm')}</span>
                               <div class="fm-om-txt"><b>${esc(c.name)}</b><small>Stock : ${G.fromageStock(c.id)}</small></div>
-                              ${btn(`Livrer (${fmt(pay)} p.)`, { act: 'fmOrder', data: { oid: o.id, cid: c.id }, kind: 'green', size: 'sm' })}
+                              ${btn(`Livrer · ${fmt(pay)}${COIN()}`, { act: 'fmOrder', data: { oid: o.id, cid: c.id }, kind: 'green', size: 'sm' })}
                           </div>`;
                       })
                       .join('')}</div>`
@@ -393,7 +393,7 @@ function ordersHtml() {
                     <div class="card-main">
                         <div class="card-title">${esc(v.name)}</div>
                         <div class="card-sub">${esc(G.fromageOrderText(o))}</div>
-                        <small class="fm-ord-bonus">Paiement ×1,75 · +1 Renom · +4 amitié</small>
+                        <small class="fm-ord-bonus">Paiement ×1,75 · +1 de renom · +4 amitié</small>
                     </div>
                 </div>
                 ${matchRows}
@@ -416,7 +416,7 @@ function carnetHtml() {
             need: t.need,
             done: !!F.claimed[t.id],
             can: !F.claimed[t.id] && got >= t.need,
-            reward: `${fmt(t.coins)} p. · +${t.renom} Renom${t.rubans ? ` · +${t.rubans} Ruban` : ''}`,
+            reward: `${fmt(t.coins)}${COIN()} · +${t.renom} de renom${t.rubans ? ` · +${t.rubans}${ico(['ui', 'ribbon'])}` : ''}`,
             action: btn('Réclamer', { act: 'fmClaim', data: { id: t.id }, kind: 'gold', size: 'sm' }),
         })),
     );
@@ -507,7 +507,7 @@ export function renderFromagerie(el) {
         ['hint', t === 'make' ? hint('Astuce : pendant l’affinage, touchez « Retourner » (gratuit) pour gagner −15 % de temps, +25 % de valeur et +1 qualité ! Vos fromages s’accordent aussi avec les vins de la Cave à la Table d’hôtes (+20 %).') : ''],
         ['stockSearch', t === 'stock' && count > 4 ? listBar('fromages', { search: 'Chercher un fromage, un lait ou un cœur' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
-        ['orders', t === 'orders' ? ordersHtml() : ''],
+        ['orders', t === 'orders' ? ordersHtml() + (state.fromagerie.orders.length < 3 ? nextAsk(state.fromagerie.nextOrderAt) : '') : ''],
         ['carnet', t === 'carnet' ? carnetHtml() : ''],
     ]);
 }

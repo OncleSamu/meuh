@@ -56,7 +56,7 @@ function fameHtml(tier) {
                 t && MAISON.slots[t] !== MAISON.slots[t - 1] ? `${MAISON.slots[t]} paquets à la suite` : '',
             ].filter(Boolean);
             const st = t <= tier ? 'done' : t === tier + 1 ? 'next' : 'off';
-            return `<div class="fame-row ${st}"><span class="fame-n">${t + 1}</span><span><b>${t ? `${need} de réputation` : 'Au départ'}</b><small>${gets.join(' · ') || '—'}</small></span>${t <= tier ? ico(['ui', 'check']) : ''}</div>`;
+            return `<div class="fame-row ${st}"><span class="fame-n">${t + 1}</span><span><b>${t ? `${need} de réputation` : 'Au départ'}</b><small>${gets.join(' · ') || 'Le début de l’aventure'}</small></span>${t <= tier ? ico(['ui', 'check']) : ''}</div>`;
         })
         .join('');
 }
@@ -135,7 +135,7 @@ function prestigeTab() {
         return `<div class="card camp-card">
             <div class="card-head">${ico(icon, 'ico big')}<div class="card-main">
                 <div class="card-title">${title}</div>
-                <div class="card-sub">${cur ? `${esc(cur.name)} (${fmt(cur.val)} p.)` : list.length ? 'Choisissez une création en stock' : 'Aucune création en stock dans cet atelier'}</div>
+                <div class="card-sub">${cur ? `${esc(cur.name)} (${fmt(cur.val)}${COIN()})` : list.length ? 'Choisissez une création en stock' : 'Aucune création en stock dans cet atelier'}</div>
             </div></div>
             ${opts.length ? `<div class="chips-row" style="margin-top:6px">${opts.map(x => `<button class="pick-chip${cur && cur.ref === x.ref ? ' on' : ''}" data-act="pboxSlot" data-slot="${slotKey}" data-ref="${esc(x.ref)}">${ico(x.icon)}${esc(x.name)}</button>`).join('')}</div>` : ''}
         </div>`;
@@ -144,9 +144,9 @@ function prestigeTab() {
         ? `<div class="card camp-card">
             <div class="card-head">${ico(['ui', 'maison'], 'ico big')}<div class="card-main">
                 <div class="card-title">${esc(pv.theme.name)}${pv.isNew ? ' · Nouveau !' : ''}</div>
-                <div class="card-sub">${esc(pv.theme.desc)} · ×${String(pv.theme.mult).replace('.', ',')} · +${fmt(pv.gold)}${COIN()} · +${fmt(pv.xp)} XP · +${pv.renom} Renom</div>
+                <div class="card-sub">${esc(pv.theme.desc)} · ×${String(pv.theme.mult).replace('.', ',')} · +${fmt(pv.gold)}${COIN()} · +${fmt(pv.xp)} d’expérience · +${pv.renom} de renom</div>
             </div></div>
-            <div class="od-foot" style="margin-top:8px">${btn(`Composer & Vendre · ${fmt(pv.gold)}${COIN()}`, { act: 'pboxCraft', kind: 'gold', wide: true, icon: ['ui', 'maison'] })}</div>
+            <div class="od-foot" style="margin-top:8px">${btn(`Composer et Vendre · ${fmt(pv.gold)}${COIN()}`, { act: 'pboxCraft', kind: 'gold', wide: true, icon: ['ui', 'maison'] })}</div>
         </div>`
         : `<div class="card camp-card"><p class="card-sub">Réunissez <b>1 cuvée</b> (Brasserie ou Cave), <b>1 confiserie</b> et <b>1 parfum ou création d’Épicerie fine</b> pour composer un Coffret Prestige multi-ateliers vendu jusqu’à ×2,85 avec bonus de Renom !</p></div>`;
     const found = G.prestigeBookCount();
@@ -158,7 +158,7 @@ function prestigeTab() {
         </div>${canClaim ? btn('Réclamer +2 Rubans', { act: 'pboxClaimBook', kind: 'gold', size: 'sm', icon: ['ui', 'ribbon'] }) : ''}</div>
         <div class="rneeds" style="margin-top:8px">${PRESTIGE_COFFRETS.map(t => {
             const n = PB.book[t.id] || 0;
-            return `<div class="rneed${n ? ' ok' : ''}"><span class="rneed-art">${art('ui', n ? 'star' : 'lock')}</span><span class="row-main"><b>${esc(t.name)}</b><small>${esc(t.desc)} · ×${String(t.mult).replace('.', ',')} · +${t.renom} Renom${n ? ` · créé ×${n}` : ''}</small></span></div>`;
+            return `<div class="rneed${n ? ' ok' : ''}"><span class="rneed-art">${art('ui', n ? 'star' : 'lock')}</span><span class="row-main"><b>${esc(t.name)}</b><small>${esc(t.desc)} · ×${String(t.mult).replace('.', ',')} · +${t.renom} de renom${n ? ` · créé ×${n}` : ''}</small></span></div>`;
         }).join('')}</div>
     </div>`;
     return (

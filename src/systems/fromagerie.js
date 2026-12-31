@@ -308,7 +308,7 @@ export function fromagePreview(draftOverride = null) {
     }
     if (crossTerroir) {
         stars = Math.min(3, stars + 1);
-        reasons.push('Terroirs croisés : lait & cœur de deux régions (+20 %)');
+        reasons.push('Terroirs croisés : lait et cœur de deux régions (+20 %)');
     }
     if (rind.need) {
         stars = Math.min(3, stars + 1);
@@ -772,7 +772,7 @@ export function fromageDeliverOrder(oid, cid, at) {
     state.stats.fromageOrders = (state.stats.fromageOrders || 0) + 1;
     sfx('level');
     burst(at, 'sparkle', 10);
-    toast(`Commande fromagère livrée à ${VILLAGERS[o.vid]?.name || 'un client'} : +${total.toLocaleString('fr-FR')} pièces et +1 Renom !`, ['ui', 'fromagerie']);
+    toast(`Commande fromagère livrée à ${VILLAGERS[o.vid]?.name || 'un client'} : +${total.toLocaleString('fr-FR')} pièces et +1 de renom !`, ['ui', 'fromagerie']);
     emit('changed', 'fromagerie');
     return true;
 }
@@ -833,7 +833,7 @@ export function fromageBookClaim(tierId, at) {
     sfx('level');
     burst(at, 'sparkle', 16);
     toast(
-        `${tier.name} : +${tier.coins.toLocaleString('fr-FR')} pièces, +${tier.renom} Renom${tier.rubans ? ` et +${tier.rubans} Ruban` : ''} !`,
+        `${tier.name} : +${tier.coins.toLocaleString('fr-FR')} pièces, +${tier.renom} de renom${tier.rubans ? ` et +${tier.rubans} Ruban` : ''} !`,
         ['ui', 'fromagerie'],
     );
     emit('changed', 'fromagerie');

@@ -51,7 +51,7 @@
     border-radius: 12px;
     border: 1.5px dashed rgba(145, 96, 46, 0.42);
     background: #fbf3df;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
     font-size: 0.78rem;
     font-weight: 700;
 }
@@ -173,7 +173,7 @@
 }
 .fm-price-row small {
     font-size: 0.74rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .fm-meta-sub {
     font-size: 0.77rem;
@@ -187,7 +187,7 @@
 }
 .fm-reasons small {
     font-size: 0.72rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
     line-height: 1.25;
 }
 
@@ -205,7 +205,7 @@
 .fm-cost-lbl {
     font-size: 0.76rem;
     font-weight: 800;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 .fm-cost-pills {
     display: flex;
@@ -280,7 +280,7 @@
 }
 .fm-sec-h small {
     font-size: 0.72rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
     text-align: right;
 }
 
@@ -518,7 +518,7 @@
 }
 .fm-om-txt small {
     font-size: 0.72rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 
 /* ---------------- Carnet (5 paliers + 18 Grands Classiques) ---------------- */
@@ -552,7 +552,7 @@
 }
 .fm-tier-main small {
     font-size: 0.72rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
 }
 
 .fm-ing-book {
@@ -608,7 +608,7 @@
 }
 .fm-cl-desc {
     font-size: 0.69rem;
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
     line-height: 1.25;
     flex: 1;
 }

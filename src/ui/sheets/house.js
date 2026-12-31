@@ -89,7 +89,7 @@ function theoCard() {
     if (!hl) {
         return teamCard({
             portrait: 'theo',
-            title: 'Théo · Champs & Serre',
+            title: 'Théo · Champs et Serre',
             lvl: 0,
             desc: 'Réparez le pont du hameau (chapitre 5) : Théo viendra récolter, replanter et arroser votre champ.',
         });
@@ -110,7 +110,7 @@ function theoCard() {
     </div>`;
     return teamCard({
         portrait: 'theo',
-        title: 'Théo · Champs & Serre',
+        title: 'Théo · Champs et Serre',
         lvl: hl,
         paused: G.handPaused(),
         toggleAct: 'toggleHand',
