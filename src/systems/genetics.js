@@ -45,13 +45,14 @@ import { projectDone, storyOk } from './story.js';
 import { isAdult, newAnimal } from './animals.js';
 import { placeAnimal, herdFull, fullText } from './pastures.js';
 import { unitPrice } from './market.js';
-import { qual, clampQuality } from './farm.js';
+import { backQuality, qual, clampQuality } from './farm.js';
 import { QX, QUALITY } from '../data/farm.js';
 import { HONEYS } from '../data/honey.js';
 import { tip } from './tips.js';
 import { domStepSum } from './estate.js';
 import { season } from './world.js';
 import { fait } from './faits.js';
+import { elvNe } from './eleveur.js';
 
 export const FLAVOR_IDS = PLANT_TRAITS.filter(t => t.flavor).map(t => t.id);
 export const PLANT_IDS = PLANT_TRAITS.map(t => t.id);
@@ -1244,7 +1245,15 @@ export function takeIngredientsFull(rid, pick = null) {
         state.inventory[k] -= n;
         clampQuality(k);
     }
-    return { q: pl.q, vars: pl.vars };
+    return { q: pl.q, vars: pl.vars, takes: pl.takes };
+}
+// 1.299 : rend les ingrédients d'un lot annulé, chacun avec son rang et sa variété
+export function giveIngredients(rid, takes) {
+    for (const [k, n] of Object.entries(RECIPES[rid].ing)) state.inventory[k] = (state.inventory[k] || 0) + n;
+    for (const [k, vid, rk, n] of takes) {
+        backQuality(k, rk, n);
+        if (vid) giveVarRank(vid, rk, n);
+    }
 }
 
 export const scoreTier = score => (score >= QX.diamScore ? 4 : score >= QX.platScore ? 3 : score >= GX.goldScore ? 2 : score >= GX.silverScore ? 1 : 0);
@@ -1386,6 +1395,7 @@ function birth(a, b, type, aim = null) {
     if (type === 'horse') studBorn(baby, a, b);
     if (mutated) baby.mut = true;
     if (a.race && a.race === b.race) baby.race = a.race;
+    elvNe(baby, a, b);
     placeAnimal(baby);
     state.animals.push(baby);
     fait('selection');

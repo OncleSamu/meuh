@@ -37,6 +37,7 @@ import { kidFx } from './family.js';
 import { compSpeed, plotFx, compHarvest } from './companions.js';
 import { scentMult } from './lantern.js';
 import { fait } from './faits.js';
+import { maraVitesse, maraQualite, maraRecolte, maraCompost, maraSuivante } from './maraicher.js';
 
 const COIN = ['ui', 'coin'];
 
@@ -58,6 +59,7 @@ export const plotRate = (p, i) =>
           masterySpeed(p.itemId) *
           (p.v ? varGrowth(p.v) : 1) *
           compSpeed(i) * // 1.25 : les cultures compagnes
+          maraVitesse(i) * // la ferme du maraîcher : la terre et le jardin conservatoire
           kidFx('field') * // 1.124 : un enfant de la famille aide au potager
           scentMult('aromatique'); // 1.236 : la bougie de la lanterne
 
@@ -565,6 +567,13 @@ export const qual = id => {
 // le nombre d'unités de rang minimal « min » (1 : argent ou mieux, 2 : or ou mieux…)
 export const qCount = (o, min = 1) => QX.keys.reduce((a, k, r) => (k && r >= min ? a + (o[k] || 0) : a), 0);
 
+// le plus haut rang que n unités peuvent toutes tenir (1.299 : 3 platine et 3 diamant font un lot de 6 en platine)
+export function lotRank(o, n) {
+    if (!o || !(n > 0)) return 0;
+    for (const r of [4, 3, 2, 1]) if (qCount(o, r) >= n) return r;
+    return 0;
+}
+
 export function clampQuality(id) {
     const q = state.quality[id];
     if (!q) return;
@@ -582,6 +591,11 @@ export function clampQuality(id) {
 export function clampAllQuality() {
     if (!state.quality) return;
     Object.keys(state.quality).forEach(clampQuality);
+}
+
+// des unités reviennent avec leur rang (lot annulé) : elles ne comptent pas comme de nouvelles belles pièces
+export function backQuality(id, q, n) {
+    if (q) qual(id)[QX.keys[q]] += n;
 }
 
 export function addQuality(id, q, n) {
@@ -618,6 +632,7 @@ export function rollQuality(plot) {
     x += plotFx(plotIdx(plot)).quality; // 1.25 : cultures compagnes
     if (soilFits(gi, plot.itemId)) x += SOIL_BONUS.quality;
     else if (plot.v) x += SOIL_BONUS.quality * varSoilShare(plot.v);
+    x += maraQualite(plot.itemId); // la lune du jardinier
     x += rank('expert') * 0.05;
     if (gi >= 0 && nearDeco(gi, 'flowers')) x += 0.1;
     if (gi >= 0 && nearDeco(gi, 'oakBench')) x += 0.1;
@@ -640,7 +655,7 @@ export function harvestPlot(plot) {
     const pi = plotIdx(plot);
     const comp = d.type === 'crop' ? plotFx(pi) : null;
     if (comp) compHarvest(pi);
-    const qty = rollYield('crop') + bonusYield(plot, d, gi) + (vid ? varExtra(vid) : 0) + (comp && Math.random() < comp.extra ? 1 : 0);
+    const qty = rollYield('crop') + bonusYield(plot, d, gi) + (vid ? varExtra(vid) : 0) + (comp && Math.random() < comp.extra ? 1 : 0) + maraRecolte(plot, d.id, gi);
     plot.lastCrop = d.id;
     plot.lastAt = now();
     state.inventory[plot.itemId] += qty;
@@ -680,8 +695,9 @@ export function harvestPlot(plot) {
             plot.v = vid;
             plot.isWatered = inGreenhouse(plot) || varSelfWater(vid);
         } else if (state.settings.autoReplant) {
-            autoReplant(plot, d);
-            const pv = plot.itemId === d.id && !plot.v && preferSeed(d.id);
+            const suite = maraSuivante(d.id); // le plan de rotation du maraîcher ; ailleurs, la même culture
+            autoReplant(plot, gi >= 0 ? ITEMS[suite] : d);
+            const pv = (plot.itemId === d.id || plot.itemId === suite) && !plot.v && preferSeed(plot.itemId);
             if (pv) plot.v = pv;
         }
     }
@@ -715,6 +731,7 @@ export function applyCompost(i, at) {
     }
     state.inventory.fertilizer--;
     p.fert = true;
+    maraCompost(p, i);
     sfx('plant');
     burst(at, 'leaf', 8);
     burst(at, 'sparkle', 4, -6);

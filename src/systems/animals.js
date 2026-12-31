@@ -43,6 +43,7 @@ import { reineSpeed } from './reinefx.js';
 import { comiceAnimalMult, comiceQualityBoost, withComiceCache } from './comice.js';
 import { showHorseAnimalMult, showHorseQualityBoost } from './showfx.js';
 import { scentMult, ambOn } from './lantern.js';
+import { elvMult, elvPlus, elvQualite, elvSobre } from './eleveur.js';
 
 export const maxFood = () => MAX_FOOD + rank('trough') * 2 + troughBonus();
 export const isAdult = a => a.adult !== false;
@@ -59,6 +60,7 @@ export const animalMult = a =>
     asieBeastMult(a) *
     kidFx('animals') * // 1.124 : un enfant de la famille aide aux bêtes
     scentMult('boreal') * // 1.236 : la bougie de la lanterne
+    elvMult(a) * // la ferme de l'éleveur : le chien, le caractère du troupeau, la race
     comiceAnimalMult(a) * // 1.179 : bête primée, aura de championne, Palmarès et Foin d'or
     showHorseAnimalMult(a); // 1.180 : cheval titré et Palmarès hippique
 export const animalTime = a => ANIMALS[a.type].time / (speedMult() * (1 + blessing('beasts')) * animalMult(a) * masterySpeed(ANIMALS[a.type].prodId));
@@ -125,13 +127,14 @@ export function collectAnimal(a) {
     const d = ANIMALS[a.type];
     let qty = a.stack * rollYield('animal');
     if (Math.random() < animalYieldGene(a)) qty++;
+    qty += elvPlus(a);
     // vœu d'étoile filante : le double pendant 10 minutes
     if (wishAnimals()) qty *= 2;
     state.inventory[d.prodId] += qty;
     // 1.82 : la page Élevage du livre
     collect('a_' + d.prodId);
     // de bons gènes (+ bête primée, Palmarès Comice & cheval titré) donnent des produits de qualité
-    const q = showHorseQualityBoost(a, comiceQualityBoost(a, ascend(d.prodId, animalQuality(a))));
+    const q = elvQualite(a, showHorseQualityBoost(a, comiceQualityBoost(a, ascend(d.prodId, animalQuality(a)))));
     if (q) addQuality(d.prodId, q, qty);
     // 1.63 : le lait d'une race fixée garde sa race (pour les fromages de race)
     if (a.race && state.genetics && state.genetics.races[a.race]) harvestVariety(raceProd(a.race, d.prodId), qty, q);
@@ -379,7 +382,7 @@ export function animalsTick() {
             if (anim.prodProgress < req) return;
             anim.prodProgress = 0;
             anim.stack++;
-            if (!animalSaves(anim)) anim.food--;
+            if (!animalSaves(anim) && !elvSobre(anim)) anim.food--;
             changed = true;
             if (viewShown('animals')) sfx('pop');
         });
@@ -406,7 +409,7 @@ export function animalsOffline(elapsed) {
                     t -= need;
                     anim.prodProgress = 0;
                     anim.stack++;
-                    if (!animalSaves(anim)) anim.food--;
+                    if (!animalSaves(anim) && !elvSobre(anim)) anim.food--;
                     products++;
                     autoFeed(anim);
                 } else {

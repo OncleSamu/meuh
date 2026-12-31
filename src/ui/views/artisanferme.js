@@ -60,7 +60,7 @@ function reparer() {
             const M = AF_MAINS[c.main],
                 cout = choses(M.cost),
                 ok = cout.every(x => x.ok);
-            return `<div class="cut-row af-casse">${ico(['villager', c.who], 'ico big')}<span class="br-txt"><b>${c.name}</b><small>${c.text}</small><small class="af-main">${ico(M.icon)}${M.name} +${AF_REPARE.pts}</small></span>${btn(`Réparer ${costRow(cout)}`, { act: 'afReparer', data: { id: c.id }, kind: ok ? 'green' : '', size: 'sm' })}</div>`;
+            return `<div class="cut-row af-ligne af-casse">${ico(['villager', c.who], 'ico big')}<span class="br-txt"><b>${c.name}</b><small>${c.text}</small><small class="af-main">${ico(M.icon)}${M.name} +${AF_REPARE.pts}</small></span>${btn(`Réparer ${costRow(cout)}`, { act: 'afReparer', data: { id: c.id }, kind: ok ? 'green' : '', size: 'sm' })}</div>`;
         })
         .join('')}</div>`;
 }
@@ -89,7 +89,7 @@ function clients() {
         .map((o, i) => {
             const x = G.afPourClient(o),
                 juste = x && x.n === 3;
-            return `<div class="cut-row af-client">${ico(['villager', o.who], 'ico big')}<span class="br-txt"><b>${VILLAGERS[o.who].name}</b><small>${G.afDemande(o)}</small>${x ? `<small class="af-propose">${vignette(x.p)}${juste ? 'Exactement ce qu’il faut' : 'Presque : un détail ne va pas'}</small>` : ''}</span><span class="af-actes">${btn(x ? `${fmt(G.afClientPaie(x))} ${COIN}` : 'Livrer', { act: 'afServir', data: { i }, kind: juste ? 'green' : '', size: 'sm', disabled: !x, title: 'Livrer' })}${btn('Passer', { act: 'afPasser', data: { i }, kind: 'ghost', size: 'sm' })}</span></div>`;
+            return `<div class="cut-row af-ligne af-client">${ico(['villager', o.who], 'ico big')}<span class="br-txt"><b>${VILLAGERS[o.who].name}</b><small>${G.afDemande(o)}</small>${x ? `<small class="af-propose">${vignette(x.p)}${juste ? 'Exactement ce qu’il faut' : 'Presque : un détail ne va pas'}</small>` : ''}</span><span class="af-actes">${btn(x ? `${fmt(G.afClientPaie(x))} ${COIN}` : 'Livrer', { act: 'afServir', data: { i }, kind: juste ? 'green' : '', size: 'sm', disabled: !x, title: 'Livrer' })}${btn('Passer', { act: 'afPasser', data: { i }, kind: 'ghost', size: 'sm' })}</span></div>`;
         })
         .join('')}${l.length < 3 ? nextAsk(C.next, 'Prochaine demande') : ''}</div>`;
 }
@@ -151,7 +151,7 @@ function etagere() {
     return `${section('Vos pièces')}<div class="card">${P.items
         .map(
             p =>
-                `<div class="cut-row">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}${p.n > 1 ? ` ×${p.n}` : ''}</b>${etoiles(p.stars)}</span>${btn(`${fmt(G.afValeur(p))} ${COIN}`, { act: 'afVendre', data: { key: p.key }, kind: 'gold', size: 'sm', title: 'Vendre une pièce' })}</div>`,
+                `<div class="cut-row af-ligne">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}${p.n > 1 ? ` ×${p.n}` : ''}</b>${etoiles(p.stars)}</span>${btn(`${fmt(G.afValeur(p))} ${COIN}`, { act: 'afVendre', data: { key: p.key }, kind: 'gold', size: 'sm', title: 'Vendre une pièce' })}</div>`,
         )
         .join('')}</div>${P.more}`;
 }
@@ -160,7 +160,7 @@ function eleve() {
     const E = G.afEtat().eleve,
         pret = G.afElevePret();
     const corps = E.job
-        ? `<div class="cut-row">${vignette(G.afPiece(E.job.key))}<span class="br-txt"><b>${G.afNom(G.afPiece(E.job.key))} ×${AF_ELEVE.lot}</b><small>${pret ? 'C’est prêt.' : `Prêt dans ${timer(E.job.end)}`}</small></span>${pret ? btn('Récupérer', { act: 'afEleveRendre', kind: 'green', size: 'sm' }) : ''}</div>`
+        ? `<div class="cut-row af-ligne">${vignette(G.afPiece(E.job.key))}<span class="br-txt"><b>${G.afNom(G.afPiece(E.job.key))} ×${AF_ELEVE.lot}</b><small>${pret ? 'C’est prêt.' : `Prêt dans ${timer(E.job.end)}`}</small></span>${pret ? btn('Récupérer', { act: 'afEleveRendre', kind: 'green', size: 'sm' }) : ''}</div>`
         : `<p class="card-sub">Confiez-lui un modèle que vous avez déjà fait ${AF_ELEVE.connu} fois. Elle en fait ${AF_ELEVE.lot} en seize heures.</p>${btn('Choisir un modèle', { act: 'open', data: { sheet: 'afEleve' }, kind: G.afEleveModeles().length ? 'green' : '', wide: true, disabled: !G.afEleveModeles().length })}`;
     return foldCard(
         'afEleve',
@@ -187,7 +187,7 @@ function savoirs() {
                 const r = G.afRang(k),
                     N = AF_RANGS[r + 1],
                     p = G.afMainPts(k);
-                return `<div class="need-row af-savoir">${ico(AF_MAINS[k].icon)}<b>${AF_MAINS[k].name}</b><span class="af-prog">${bar(N ? (p - AF_RANGS[r].pts) / (N.pts - AF_RANGS[r].pts) : 1, 'gold')}</span><small>${AF_RANGS[r].name}${N ? ` · ${p}/${N.pts}` : ''}</small></div>`;
+                return `<div class="need-row af-ligne af-savoir">${ico(AF_MAINS[k].icon)}<b>${AF_MAINS[k].name}</b><span class="af-prog">${bar(N ? (p - AF_RANGS[r].pts) / (N.pts - AF_RANGS[r].pts) : 1, 'gold')}</span><small>${AF_RANGS[r].name}${N ? ` · ${p}/${N.pts}` : ''}</small></div>`;
             })
             .join('')}`,
     );
@@ -240,7 +240,7 @@ defineSheet('afEleve', {
             .map(k => {
                 const p = G.afPiece(`${k}.${G.afEleveEtoiles(k.split('.')[0])}`),
                     cout = choses(G.afEleveBesoin(k));
-                return `<div class="cut-row">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}</b>${etoiles(p.stars)}<small>${costRow(cout)}</small></span>${btn('Confier', { act: 'afEleveConfier', data: { k }, kind: 'green', size: 'sm', disabled: cout.some(x => !x.ok) })}</div>`;
+                return `<div class="cut-row af-ligne">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}</b>${etoiles(p.stars)}<small>${costRow(cout)}</small></span>${btn('Confier', { act: 'afEleveConfier', data: { k }, kind: 'green', size: 'sm', disabled: cout.some(x => !x.ok) })}</div>`;
             })
             .join('')}${P.more}`;
     },
@@ -267,12 +267,12 @@ function vitrine() {
                 ? `Prochain passant dans ${timer(V.next)}. Touchez une pièce pour la reprendre.`
                 : 'Exposez une pièce : un passant achète toutes les deux heures.'
         }</div></div>${btn('Encaisser', { act: 'afEncaisser', kind: V.caisse ? 'gold' : '', size: 'sm', disabled: !V.caisse })}</div>
-        <div class="card"><div class="need-row">${ico(env.icon)}<b>Cette semaine, on cherche ${env.name.replace(/^L/, 'l')}</b><small>+20 %</small></div>${Object.entries(
+        <div class="card"><div class="need-row af-ligne">${ico(env.icon)}<b>Cette semaine, on cherche ${env.name.replace(/^L/, 'l')}</b><small>+20 %</small></div>${Object.entries(
             AF_ACCORDS,
         )
             .map(
                 ([id, a]) =>
-                    `<div class="need-row af-accord${V.accord === id ? ' on' : ''}">${ico(['ui', V.accord === id ? 'check' : 'star'])}<span class="br-txt"><b>${a.name}</b><small>${maj(a.text)}</small></span><small>+${Math.round(a.plus * 100)} %</small></div>`,
+                    `<div class="need-row af-ligne af-accord${V.accord === id ? ' on' : ''}">${ico(['ui', V.accord === id ? 'check' : 'star'])}<span class="br-txt"><b>${a.name}</b><small>${maj(a.text)}</small></span><small>+${Math.round(a.plus * 100)} %</small></div>`,
             )
             .join(
                 '',
@@ -335,7 +335,7 @@ defineSheet('afVitrine', {
         return `<p class="card-sub center">${V.list.length} sur ${G.afPlaces()} en vitrine</p>${P.items
             .map(
                 p =>
-                    `<div class="cut-row">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}${p.n > 1 ? ` ×${p.n}` : ''}</b>${etoiles(p.stars)}</span>${btn('Exposer', { act: 'afExposer', data: { key: p.key }, kind: 'green', size: 'sm' })}</div>`,
+                    `<div class="cut-row af-ligne">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}${p.n > 1 ? ` ×${p.n}` : ''}</b>${etoiles(p.stars)}</span>${btn('Exposer', { act: 'afExposer', data: { key: p.key }, kind: 'green', size: 'sm' })}</div>`,
             )
             .join('')}${P.more}`;
     },
@@ -364,26 +364,26 @@ function horlogeBlocs() {
             const g = H.given[id] || 0,
                 left = G.afHorlogeReste(id),
                 a = state.inventory[id] || 0;
-            return `<div class="need-row">${ico(['item', id])}<b>${ITEMS[id].name}</b>${bar(g / N.need[id])}<small>${fmt(g)}/${fmt(N.need[id])}</small>${left ? btn('Donner', { act: 'afDon', data: { id }, size: 'sm', kind: a ? 'green' : '', disabled: tot || !a }) : ico(['ui', 'check'])}</div>`;
+            return `<div class="need-row af-ligne">${ico(['item', id])}<b>${ITEMS[id].name}</b>${bar(g / N.need[id])}<small>${fmt(g)}/${fmt(N.need[id])}</small>${left ? btn('Donner', { act: 'afDon', data: { id }, size: 'sm', kind: a ? 'green' : '', disabled: tot || !a }) : ico(['ui', 'check'])}</div>`;
         });
         for (const k of Object.keys(N.pieces)) {
             const mis = H.pieces[k] && G.afPiece(H.pieces[k]),
                 peut = !tot && G.afHorlogePieces(k).length;
             lignes.push(
-                `<div class="need-row af-need">${mis ? vignette(mis) : ico(AF_MAINS[k].icon)}<span class="br-txt"><b>${mis ? G.afNom(mis) : `Une pièce : ${AF_MAINS[k].name.toLowerCase()}`}</b>${mis ? '' : etoiles(N.pieces[k])}</span>${mis ? ico(['ui', 'check']) : btn('Choisir', { act: 'open', data: { sheet: 'afPoser', k }, size: 'sm', kind: peut ? 'green' : '', disabled: !peut })}</div>`,
+                `<div class="need-row af-ligne af-need">${mis ? vignette(mis) : ico(AF_MAINS[k].icon)}<span class="br-txt"><b>${mis ? G.afNom(mis) : `Une pièce : ${AF_MAINS[k].name.toLowerCase()}`}</b>${mis ? '' : etoiles(N.pieces[k])}</span>${mis ? ico(['ui', 'check']) : btn('Choisir', { act: 'open', data: { sheet: 'afPoser', k }, size: 'sm', kind: peut ? 'green' : '', disabled: !peut })}</div>`,
             );
         }
         if (N.senteur) {
             const peut = !tot && G.afParfums().length;
             lignes.push(
-                `<div class="need-row af-need">${ico(['ui', 'senteurs'])}<span class="br-txt"><b>${H.senteur ? esc(H.senteur) : 'Un de vos parfums'}</b>${H.senteur ? '' : '<small>Créé aux Senteurs (Atelier, Créations)</small>'}</span>${H.senteur ? ico(['ui', 'check']) : btn('Choisir', { act: 'open', data: { sheet: 'afPoser', k: 'senteur' }, size: 'sm', kind: peut ? 'green' : '', disabled: !peut })}</div>`,
+                `<div class="need-row af-ligne af-need">${ico(['ui', 'senteurs'])}<span class="br-txt"><b>${H.senteur ? esc(H.senteur) : 'Un de vos parfums'}</b>${H.senteur ? '' : '<small>Créé aux Senteurs (Atelier, Créations)</small>'}</span>${H.senteur ? ico(['ui', 'check']) : btn('Choisir', { act: 'open', data: { sheet: 'afPoser', k: 'senteur' }, size: 'sm', kind: peut ? 'green' : '', disabled: !peut })}</div>`,
             );
         }
         const pret = G.afHorlogePrete();
         suite = `${section(`La suite : ${N.name.toLowerCase()}`)}<div class="card af-suite">${tot ? `<p class="state-line">S’ouvre au niveau ${N.lvl}.</p>` : ''}${lignes.join('')}
             <div class="card-sub">Ensuite, toutes vos machines iront ${N.rate} % plus vite.</div>${btn(`Bâtir ${costRow([pieces(N.coins)])}`, { act: 'afBatir', kind: pret ? 'green' : '', wide: true, disabled: !pret })}</div>`;
     }
-    const faites = AF_HORLOGE.slice(1, age + 1).map(x => `<div class="need-row"><b>${x.name}</b><small>${x.text}</small></div>`);
+    const faites = AF_HORLOGE.slice(1, age + 1).map(x => `<div class="need-row af-ligne"><b>${x.name}</b><small>${x.text}</small></div>`);
     return [
         ['scene', scene],
         ['suite', suite],
@@ -401,7 +401,7 @@ defineSheet('afPoser', {
                 ? l
                       .map(
                           p =>
-                              `<div class="cut-row">${ico(['ui', 'senteurs'], 'ico big')}<span class="br-txt"><b>${esc(p.name)}</b></span>${btn('Choisir', { act: 'afParfumer', data: { id: p.id }, kind: 'green', size: 'sm' })}</div>`,
+                              `<div class="cut-row af-ligne">${ico(['ui', 'senteurs'], 'ico big')}<span class="br-txt"><b>${esc(p.name)}</b></span>${btn('Choisir', { act: 'afParfumer', data: { id: p.id }, kind: 'green', size: 'sm' })}</div>`,
                       )
                       .join('')
                 : empty('Aucun de vos parfums en stock.');
@@ -412,7 +412,7 @@ defineSheet('afPoser', {
         return `<p class="card-sub center">Elle restera dans l’horloge pour toujours.</p>${P.items
             .map(
                 p =>
-                    `<div class="cut-row">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}</b>${etoiles(p.stars)}</span>${btn('Choisir', { act: 'afPoser', data: { key: p.key }, kind: 'green', size: 'sm' })}</div>`,
+                    `<div class="cut-row af-ligne">${vignette(p)}<span class="br-txt"><b>${G.afNom(p)}</b>${etoiles(p.stars)}</span>${btn('Choisir', { act: 'afPoser', data: { key: p.key }, kind: 'green', size: 'sm' })}</div>`,
             )
             .join('')}${P.more}`;
     },

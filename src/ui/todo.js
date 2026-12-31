@@ -121,7 +121,12 @@ export function todoList() {
         for (const land of G.ruchers()) {
             const t = G.reineTodo(land),
                 q = G.reineOf(land);
-            if (t) add('sheet:rucher', q ? G.reineArt(q) : ['ui', 'celluleRoyale'], { offer: 'Une reine à choisir', heir: 'Une succession', ev: 'Un imprévu' }[t] + ' ' + REINE_LANDS[land].at);
+            if (t)
+                add(
+                    'sheet:rucher',
+                    q ? G.reineArt(q) : ['ui', 'celluleRoyale'],
+                    { offer: 'Une reine à choisir', heir: 'Une succession', ev: 'Un imprévu' }[t] + ' ' + REINE_LANDS[land].at,
+                );
         }
     // le verger : un arbre au sol plein compte comme une tâche
     if (state.orchard) {
@@ -154,6 +159,12 @@ export function todoList() {
     if (G.arbreAttend()) add('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre attend son soin');
     // la ferme de l'artisan
     if (G.afRepareAttend()) add('machines/workshop#etabli', ['ui', 'afEtabli'], 'Un objet à réparer vous attend à l’établi');
+    // la ferme du cuisinier
+    if (G.cuArdoiseAttend()) add('machines/counter#resto', ['ui', 'cuArdoise'], 'Le plat du jour à écrire à l’ardoise');
+    // la ferme du maraîcher
+    if (G.maraAPlanter()) add('sheet:maraJardin', ['ui', 'maraJardin'], 'Une plante à mettre au jardin');
+    // la ferme de l'éleveur
+    if (G.elvChienAttend()) add('animals/pasture#chien', ['ui', 'dog'], `${esc(G.elvAuTravail())} attend son troupeau du jour`);
     if (G.levainHungry()) add('machines/workshop', G.levainArt(), G.levainAsleep() ? 'Le levain s’est endormi' : 'Le levain a faim');
     const idle = state.machines.filter(m => !G.machineBusy(m) && G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && G.canCook(r.id))).length;
     if (idle) push('machines/workshop', ['machine', 'mill'], `${idle} machine${s(idle)} à l’arrêt`, 0, { cat: 'craft' });
@@ -249,6 +260,15 @@ export function todoList() {
         if (wc) push('village/domaine#chai', ['ui', 'domWine'], `${wc} cuve${s(wc)} du chai à soutirer`, wc);
         const wo = G.domWineOrdersReady();
         if (wo) push('village/domaine#caveau', ['ui', 'domWine'], `${wo} sélection${s(wo)} de sommelier à livrer`, wo);
+        // la ferme du vigneron
+        if (G.vignoAttend()) add('village/domaine#vignoble', ['ui', 'vignoFruit'], 'La vigne attend son geste du jour');
+        if (G.vignoBapteme()) push('village/domaine#vignoble', ['ui', 'vignoFruit'], 'Un millésime à baptiser', 1);
+        const vis = G.vignoVisitesPretes() + (G.vignoGrandePrete() ? 1 : 0);
+        if (vis) push('village/domaine#crus', ['ui', 'vignoVerre'], `${vis} visite${s(vis)} de cave à recevoir`, vis);
+        if (G.vignoLivrePret()) push('village/domaine#crus', ['ui', 'vignoVerre'], 'Une récompense au livre d’or', 1);
+        if (G.vignoCouchePrete()) push('village/domaine#crus', ['ui', 'vignoFoudre'], 'Une couche à verser dans le foudre du siècle', 1);
+        if (G.vignoSieclePret()) push('village/domaine#crus', ['ui', 'vignoFoudre'], 'La Cuvée du siècle est à tirer', 1);
+        if (G.vignoRangPret()) push('village/domaine#crus', ['ui', 'trophy'], 'Un grand cru à présenter au classement', 1);
         if (G.domWineBookClaimable()) push('village/domaine#caveau', ['ui', 'domWine'], 'Récompense du Carnet du Maître de Chai', 1);
     }
     // 1.19.1 : Armand
@@ -338,6 +358,12 @@ export function todoList() {
     const viv = G.vivierReadyCount();
     if (viv) push('farm/pond#vivier', ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`, viv);
     if (G.bldReady()) push('sheet:upgrades', ['ui', 'granary'], 'Un bâtiment peut être amélioré', 0);
+    // 1.300 : la ferme du pêcheur
+    if (G.pchBateauPret()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Le nouveau bateau peut être mis à l’eau', 1);
+    if (G.pchAuLarge()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Votre bateau est encore au large', 1);
+    if (G.pchSortiePrete()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Le bateau peut repartir au large', 0);
+    if (G.pchPiedPret()) push('farm/pond#sea', ['ui', 'pchMaree'], 'Marée basse : le sable est à fouiller', 1);
+    if (G.pchCrieePrete()) push('farm/pond#sea', ['ui', 'pchCriee'], 'La vente à la criée attend un lot', 0);
     // 1.298 : la ferme de l'arboriculteur
     if (G.arbrePret()) push('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre peut grandir', 1);
     if (G.arbreCadeau()) push('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Un cadeau au pied de l’arbre millénaire', 1);
@@ -355,8 +381,36 @@ export function todoList() {
         if (banc) push('machines/workshop#etabli', ['ui', 'afEtabli'], `${banc} ouvrage${s(banc)} fini${s(banc)} à l’établi`, banc);
         if (cli) push('machines/workshop#etabli', ['ui', 'afEtabli'], `${cli} commande${s(cli)} sur mesure à livrer`, cli);
         if (af.boutique) push('machines/workshop#boutique', ['ui', 'afVitrine'], 'Du nouveau à la boutique', af.boutique);
-        if (af.horloge) push('machines/workshop#horloge', ['ui', 'afHorloge'], G.afCadeauPret() ? 'Un présent au pied de la grande horloge' : 'La grande horloge peut avancer', 1);
+        if (af.horloge)
+            push(
+                'machines/workshop#horloge',
+                ['ui', 'afHorloge'],
+                G.afCadeauPret() ? 'Un présent au pied de la grande horloge' : 'La grande horloge peut avancer',
+                1,
+            );
     }
+    // la ferme du cuisinier
+    if (G.cuFerme()) {
+        if (G.cuCahierPret()) push('machines/counter#resto', ['ui', 'cuCahier'], 'Un palier du cahier à réclamer', 1);
+        if (G.cuArticleNeuf()) push('machines/counter#resto', ['ui', 'cuCritique'], 'Le critique a écrit sur votre table', 1);
+        if (G.cuTableePrete()) push('sheet:cuBanquet', ['ui', 'cuBanquet'], 'Une tablée du banquet est prête', 1);
+        if (G.cuPanierPret()) push('sheet:cuBanquet', ['ui', 'cuBanquet'], 'Le panier des invités du banquet', 1);
+        if (G.cuCaisse() && !G.cuPortions()) push('machines/counter#resto', ['ui', 'cuResto'], 'Le restaurant n’a plus rien à servir', 1);
+    }
+    // la ferme du maraîcher
+    if (G.maraAInaugurer().length) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Un carré du jardin à inaugurer', 1);
+    if (G.maraCadeau()) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Le cadeau du jardin vous attend', 1);
+    if (G.maraTourneePrete()) push('sheet:maraPaniers', ['ui', 'maraPanier'], 'Les abonnés attendent leur panier', 1);
+    if (G.maraVisiteLa()) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Des visiteurs au jardin', 1);
+    // la ferme de l'éleveur
+    if (G.elvRangPret()) push('animals/pasture#chien', ['ui', 'dog'], `${esc(state.dog.name)} peut passer un rang`, 1);
+    if (G.elvConcoursPret()) push('animals/pasture#chien', ['ui', 'trophy'], 'Le concours des chiens de berger', 1);
+    const dem = G.elvDemPretes();
+    if (dem) push('animals/pasture#herd', ['ui', 'heart'], `${dem} bête${s(dem)} demandée${s(dem)} à confier`, dem);
+    const pages = G.elvAEcrire().length;
+    if (pages) push('animals/pasture#lignee', ['ui', 'elvLivre'], `${pages} page${s(pages)} à écrire au livre`, pages);
+    if (G.elvEtapePrete()) push('animals/pasture#lignee', ['ui', 'elvLivre'], 'Votre race peut franchir une étape', 1);
+    if (G.elvCadeauPret()) push('animals/pasture#lignee', ['ui', 'ribbon'], 'Le cadeau de votre race vous attend', 1);
     if (G.odileReady()) push('farm/orchard', ['villager', 'odile'], 'Défi d’Odile réussi', 1);
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
     if (G.vendReady()) push('farm/orchard', ['item', 'grape'], 'Les vendanges sont finies', 1);

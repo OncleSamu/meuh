@@ -23,6 +23,8 @@ const WHAT = {
     fromagerie: { title: 'Renommer le fromage', max: 36, get: id => G.fromageOf(id), name: o => o.name, set: (id, n) => G.fromageRename(id, n) },
     patisserie: { title: 'Renommer la pâtisserie', max: 32, get: id => G.patOf(id), name: o => o.name, set: (id, n) => G.renamePat(id, n) },
     domwine: { title: 'Renommer la cuvée', max: 26, get: id => G.domWineOf(id), name: o => o.name, set: (id, n) => G.updateDomWineLabel(id, { name: n }) },
+    cuMaison: { title: 'Nommer le plat de la maison', max: 28, where: 'Il s’écrit en bas de votre carte.', get: () => (G.cuNomMaison() ? { name: G.cuNomMaison() } : null), name: o => o.name, set: (id, n) => G.cuRenommerMaison(n) },
+    vignoaoc: { title: 'Nommer l’appellation', max: 24, where: 'Vos vins la portent quand ils suivent sa règle.', get: () => G.vigno().aoc, name: () => G.vignoAocNom(), set: (id, n) => G.vignoAocRenommer(n) },
     levain: { title: 'Nommer le levain', max: 18, get: () => state.levain, name: o => o.name, set: (id, n) => G.renameLevain(n) },
     reine: { title: 'Renommer la reine', max: 18, get: id => G.reineById(id), name: o => o.name, set: (id, n) => G.renameReine(id, n) },
     stud: { title: 'Nom d’élevage', get: () => state.haras && state.haras.stud, name: o => o.name, set: (id, n) => G.setStudName(n) },
@@ -33,6 +35,8 @@ const WHAT = {
     paquet: { title: 'Nommer le paquet', max: 30, get: () => sheetOpts('paquet'), name: o => o.name || '', set: (id, n) => ((sheetOpts('paquet').name = String(n).trim().slice(0, 30)), !!String(n).trim()) },
     recette: { title: 'Nommer le paquet', max: 30, get: id => G.recipeAt(+id), name: o => o.name, set: (id, n) => G.renameRecipe(id, n) },
     kid: { title: 'Renommer l’enfant', max: 16, get: id => G.kidById(id), name: o => o.name, set: (id, n) => G.renameKid(id, n) },
+    elvrace: { title: 'Renommer la race', get: () => G.elvRace(), name: o => o.name, set: (id, n) => G.elvRenameRace(n) },
+    elvchien: { title: 'Renommer le chien', max: 16, get: () => G.elvSecond(), name: o => o.name, set: (id, n) => G.elvRenameSecond(n) },
     race: { title: 'Renommer la race', get: id => state.genetics && state.genetics.races[id], name: o => o.name, set: (id, n) => G.renameRace(id, n) },
 };
 

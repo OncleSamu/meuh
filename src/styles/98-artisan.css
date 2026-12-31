@@ -15,13 +15,13 @@
     width: 100%;
     height: 100%;
 }
-.cut-row:has(> .br-txt) {
+.af-ligne.cut-row:has(> .br-txt) {
     flex-wrap: nowrap;
 }
-.cut-row > :is(.ico, .af-vig):first-child {
+.af-ligne.cut-row > :is(.ico, .af-vig):first-child {
     flex: none;
 }
-.cut-row > .br-txt {
+.af-ligne.cut-row > .br-txt {
     flex: 1;
     min-width: 0;
 }
@@ -253,7 +253,7 @@
     height: 18px;
     vertical-align: -3px;
 }
-.need-row > .br-txt {
+.af-ligne.need-row > .br-txt {
     flex: 1;
     min-width: 0;
 }
