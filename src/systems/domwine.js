@@ -3,7 +3,6 @@
 // Studio Bouteille & Étiquette SVG (nom & année personnalisables), Œnothèque permanente,
 // Carnet des 18 Grands Crus, Commandes de Sommelier et passerelles Cave / Table / Maison / Armand.
 
-import { maFerme } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { toast, sfx, emit, burst } from '../core/bus.js';
@@ -48,7 +47,6 @@ import { domLvl, domStepSum, workLvl, workFx } from './estate.js';
 import { metierCellar } from './metier.js';
 import { kidFx } from './family.js';
 import { presentVillagers } from './home.js';
-import { vignoAnnee, vignoMarque, vignoMult } from './vignoferme.js';
 import { plainRanks, QK, varName } from './genetics.js';
 
 const pickRand = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -80,12 +78,6 @@ export function domWineOrdersMax() {
     return workLvl('oenotheque') >= 2 ? 4 : 3;
 }
 
-// une ferme de vigneron commence le vin bien plus tôt : ses premières bouteilles valent moins, puis le prix rejoint celui du jeu
-function jeuneVin() {
-    const v = maFerme() && maFerme().vin;
-    return v ? clamp(v.min + ((1 - v.min) * (state.level - v.from)) / (v.to - v.from), v.min, 1) : 1;
-}
-
 export function vineAgeOf(harvests = 0) {
     let cur = VINE_AGES[0];
     for (const a of VINE_AGES) if (harvests >= a.min) cur = a;
@@ -93,8 +85,6 @@ export function vineAgeOf(harvests = 0) {
 }
 
 export function vintageWeather(y = curYear()) {
-    const mien = vignoAnnee(); // la ferme du vigneron fait ses millésimes elle-même
-    if (mien) return mien;
     const h = Math.abs(Math.sin(y * 17.31 + 2.71) * 43758.5453) % 1;
     if (h < 0.14) return VINTAGE_WEATHERS[3]; // Millésime du Siècle
     if (h < 0.44) return VINTAGE_WEATHERS[0]; // Solaire
@@ -670,9 +660,7 @@ export function previewDomWine(rawDraft) {
             tonBonus *
             oenoBonus *
             galBonus *
-            metierCellar() *
-            vignoMult(d) *
-            jeuneVin(),
+            metierCellar(),
     );
 
     const speedMult = (workLvl('tonnellerie') >= 3 ? 0.85 : 1) * (1 - 0.06 * skill('cellarMaster')) / kidFx('cave');
@@ -690,7 +678,6 @@ export function previewDomWine(rawDraft) {
     return {
         ...d,
         year,
-        ...(vignoMarque() ? { mil: vignoMarque() } : {}),
         name: autoDomWineName(d, classic),
         axes,
         harmony,
@@ -849,7 +836,7 @@ function consumeForWine(d) {
 
 function findOrCreateWine(pv) {
     const D = ensureDomWine();
-    const sig = `${pv.family}|${pv.blend.map(b => `${b.src}:${b.pct}`).join(',')}|${pv.harvest}|${pv.touch || ''}|${pv.method}|${pv.vessel}|${pv.toast}|${pv.bottle}|${pv.glass}|${pv.seal}|${pv.labelShape}|${pv.paper}|${pv.crest}|${pv.yearFmt}|${pv.customYear}|${pv.name}${pv.mil ? `|m${pv.mil.n}` : ''}`;
+    const sig = `${pv.family}|${pv.blend.map(b => `${b.src}:${b.pct}`).join(',')}|${pv.harvest}|${pv.touch || ''}|${pv.method}|${pv.vessel}|${pv.toast}|${pv.bottle}|${pv.glass}|${pv.seal}|${pv.labelShape}|${pv.paper}|${pv.crest}|${pv.yearFmt}|${pv.customYear}|${pv.name}`;
     for (const c of Object.values(D.creations)) {
         if (c && c.sig === sig && c.year === pv.year) return c;
     }
@@ -890,7 +877,6 @@ function findOrCreateWine(pv) {
         unitPrice: pv.unitPrice,
         batch: pv.batch,
         timeSec: pv.timeSec,
-        ...(pv.mil ? { mil: pv.mil } : {}),
     };
     D.creations[id] = c;
     return c;
@@ -953,12 +939,6 @@ export function toggleDomWineLoop(idx) {
     return v.loop;
 }
 
-// une cuvée en boucle prend le millésime du moment
-function memeCuvee(c) {
-    const m = vignoMarque();
-    return !m || (c.mil && c.mil.n === m.n) ? c : findOrCreateWine(previewDomWine(c));
-}
-
 function finalizeVat(v, at, quiet = false) {
     const D = ensureDomWine();
     const c = D.creations[v.cid];
@@ -1001,8 +981,7 @@ export function collectDomWineVat(idx, at) {
     if (wasLoop && c && canCraftDomWine(c)) {
         const baseQ = consumeForWine(c);
         const t = now();
-        const m = memeCuvee(c);
-        D.vats[idx] = { cid: m.id, startedAt: t, endAt: t + m.timeSec * 1000, dur: m.timeSec * 1000, q: baseQ, cared: false, loop: true };
+        D.vats[idx] = { cid: c.id, startedAt: t, endAt: t + c.timeSec * 1000, dur: c.timeSec * 1000, q: baseQ, cared: false, loop: true };
     } else {
         D.vats[idx] = null;
     }
@@ -1123,7 +1102,6 @@ export function sellDomWine(cid, n = 1, at) {
     earn(gain, at);
     state.income.domwine = (state.income.domwine || 0) + gain;
     D.sold = (D.sold || 0) + qty;
-    state.stats.domWineSold = (state.stats.domWineSold || 0) + qty;
     const prev = D.demand[cid];
     const curDrop = prev ? (1 - domWineDemandMult(cid)) : 0;
     D.demand[cid] = { drop: Math.min(1 - DEMAND_FLOOR, curDrop + DEMAND_DROP * qty), at: now() };
@@ -1154,7 +1132,7 @@ export function updateDomWineLabel(cid, patch = {}) {
 export function loadDomWineIntoDraft(cid) {
     const c = domWineOf(cid);
     const D = ensureDomWine();
-    if (!c || c.siecle) return false;
+    if (!c) return false;
     D.draft = {
         family: c.family,
         blend: c.blend.map(b => ({ ...b })),
@@ -1351,7 +1329,6 @@ export function deliverDomWineOrder(oid, cid, at) {
     addRenom(1);
     D.orders.splice(i, 1);
     D.sold = (D.sold || 0) + o.qty;
-    state.stats.domWineSold = (state.stats.domWineSold || 0) + o.qty;
     sfx('coin');
     burst(at, 'gold', 10);
     toast(`Commande de sommelier livrée (+${pay} pièces, +1 de renom) !`, ['ui', 'domWine']);
@@ -1397,8 +1374,7 @@ export function domWineTick() {
         finalizeVat(v, null, true);
         if (c && canCraftDomWine(c)) {
             const baseQ = consumeForWine(c);
-            const m = memeCuvee(c);
-            D.vats[i] = { cid: m.id, startedAt: t, endAt: t + m.timeSec * 1000, dur: m.timeSec * 1000, q: baseQ, cared: false, loop: true };
+            D.vats[i] = { cid: c.id, startedAt: t, endAt: t + c.timeSec * 1000, dur: c.timeSec * 1000, q: baseQ, cared: false, loop: true };
         } else {
             D.vats[i] = null;
         }
@@ -1425,8 +1401,7 @@ export function domWineOffline() {
                 done++;
                 if (c && canCraftDomWine(c)) {
                     const baseQ = consumeForWine(c);
-                    const m = memeCuvee(c);
-                    D.vats[i] = { cid: m.id, startedAt: endT, endAt: endT + m.timeSec * 1000, dur: m.timeSec * 1000, q: baseQ, cared: false, loop: true };
+                    D.vats[i] = { cid: c.id, startedAt: endT, endAt: endT + c.timeSec * 1000, dur: c.timeSec * 1000, q: baseQ, cared: false, loop: true };
                 } else {
                     D.vats[i] = null;
                 }

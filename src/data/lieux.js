@@ -1,6 +1,5 @@
 // Tous les lieux et toutes les activités de Meuh, rangés par onglet : ce que montre « Tout Meuh ».
 // id, nom, dessin, niveau, chantier du village à finir s'il en faut un, chemin (celui de go()), et une phrase qui dit ce qu'on y fait.
-import { lieuLa, maFerme } from '../core/ferme.js';
 import { ANIMALS } from './animals.js';
 import { MACHINES } from './machines.js';
 import { GH, ORCHARD } from './farm.js';
@@ -13,13 +12,6 @@ import { BLANCHE } from './blanche.js';
 import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
-import { ARBO } from './arboferme.js';
-import { AF } from './artisanferme.js';
-import { CUISI } from './cuisiferme.js';
-import { MARA } from './maraicher.js';
-import { ELV } from './eleveur.js';
-import { VIGNO } from './vignoferme.js';
-import { PCH } from './pecheferme.js';
 import { CHAMPI_LVL } from './champi.js';
 import { TRAPS } from './fishing.js';
 import { VIVIER } from './ajouts/peche-moderne.js';
@@ -64,9 +56,6 @@ export const LIEUX = {
                 L('maison', 'La maison', ['ui', 'house'], 1, 'sheet:house', 'L’agrandir, choisir son style et embaucher une équipe.'),
                 L('ronde', 'La ronde', ['ui', 'dog'], RONDE_LVL, 'sheet:ronde', 'Passer partout ramasser ce qui est prêt, d’un seul geste.'),
                 L('compagnes', 'Cultures compagnes', ['ui', 'cpCarnet'], COMP_LVL, 'sheet:companions', 'Des cultures qui s’entraident quand elles se touchent.'),
-                L('conservatoire', 'Le jardin conservatoire', ['ui', 'maraJardin'], MARA.jardin, 'sheet:maraJardin', 'Une plante par jour, jusqu’au jardin de toutes vos cultures.', { seul: 'maraicher' }),
-                L('rotation', 'La rotation', ['ui', 'maraTerre'], MARA.terre, 'sheet:maraTerre', 'Changer de famille à chaque semis pour enrichir la terre.', { seul: 'maraicher' }),
-                L('paniers', 'Les paniers de saison', ['ui', 'maraPanier'], MARA.paniers, 'sheet:maraPaniers', 'Un panier à composer, et des abonnés à contenter.', { seul: 'maraicher' }),
                 L('chantier', 'Chantier de la ferme', ['ui', 'granary'], 14, 'sheet:upgrades', 'Améliorer les bâtiments et les machines.'),
                 L('serre', 'La serre', ['ui', 'greenhouse'], GH.lvl, 'farm/field', 'Des cultures toujours de saison.', { build: 1 }),
                 L('geant', 'Le Géant', ['ui', 'giant'], GIANT.lvl, 'sheet:giantNew', 'Un légume gardé des semaines, à soigner et à peser.', { data: { zone: 'champ', sp: '', seed: '' } }),
@@ -77,8 +66,6 @@ export const LIEUX = {
             [
                 L('verger', 'Le verger', ['item', 'apple'], ORCHARD.lvl, 'farm/orchard', 'Des arbres qui donnent longtemps, et le défi d’Odile.'),
                 L('greffes', 'Les greffes', ['ui', 'orchardBook'], BRANCH.lvl, 'sheet:orchardLog', 'Deux branches de fruits voisins sur un même tronc.'),
-                L('arbre', 'Le vieil arbre', ['ui', 'vieilArbre'], ARBO.arbre, 'farm/orchard#arbre', 'Un geste par jour, de la souche à l’arbre millénaire.', { seul: 'arbo' }),
-                L('cidrerie', 'La cidrerie', ['ui', 'cidrePressoir'], ARBO.cidre, 'farm/orchard#cidre', 'Assembler ses fruits, tirer son cidre et servir ses clients.', { seul: 'arbo' }),
                 L('foret', 'La forêt', ['item', 'wood'], NATURE.forest.lvl, 'farm/nature#surface', 'Couper du bois et relever le défi de Gaspard.'),
                 L('carriere', 'La carrière', ['item', 'stone'], NATURE.mine.lvl, 'farm/nature#quarry', 'Pierre, fer, or et pierres précieuses.'),
                 L('mine', 'La mine', ['ui', 'mineDeep'], MINE_DEEP.lvl, 'farm/nature#deep', 'Quarante étages à explorer à la lanterne.'),
@@ -92,9 +79,6 @@ export const LIEUX = {
                 L('nasses', 'Les nasses', ['ui', 'trap'], TRAPS.lvl, 'farm/pond#traps', 'Des pièges posés, à relever deux heures après.'),
                 L('vivier', 'Le vivier', ['ui', 'vivier'], VIVIER.lvl, 'farm/pond#vivier', 'Élever ses poissons rares.'),
                 L('mer', 'La pêche en mer', ['ui', 'net'], chap('lighthouse'), 'farm/pond#sea', 'Jeter le filet au large.', { need: 'lighthouse' }),
-                L('epave', 'Le vieux bateau', ['ui', 'pchBateau'], PCH.bateau, 'farm/pond#bateau', 'Une épave à remettre à flot, puis des sorties au large.', { seul: 'pecheur' }),
-                L('maree', 'La marée', ['ui', 'pchMaree'], PCH.maree, 'farm/pond#sea', 'Fouiller le sable quand la mer se retire.', { seul: 'pecheur' }),
-                L('criee', 'La vente à la criée', ['ui', 'pchCriee'], PCH.criee, 'farm/pond#sea', 'Vendre ses poissons aux enchères.', { seul: 'pecheur' }),
             ],
         ],
         [
@@ -115,8 +99,6 @@ export const LIEUX = {
                 L('pres', 'Les prés', ['animal', 'cow'], ANIMALS.chicken.reqLvl, 'animals/pasture', 'Nourrir, caresser et ramasser.'),
                 L('rucher', 'Le rucher', ['ui', 'hive'], DECOS.hive.reqLvl, 'sheet:rucher', 'Toutes vos ruches, leurs reines et leurs miels.'),
                 L('chien', 'Le chien', ['ui', 'dog'], DOG.reqLvl, 'market/shop#decos', 'Il chasse les corbeaux et rapporte des trouvailles.'),
-                L('berger', 'Le chien de berger', ['ui', 'dog'], ELV.chien, 'animals/pasture#chien', 'Un troupeau à rentrer chaque jour, et des rangs à passer.', { seul: 'eleveur' }),
-                L('race', 'Le livre des lignées', ['ui', 'elvLivre'], ELV.livre, 'animals/pasture#lignee', 'Votre propre race, jusqu’au grand Salon.', { seul: 'eleveur' }),
                 L('robes', 'Carnet de l’élevage', ['ui', 'cpCarnet'], ROBEBOOK.lvl, 'sheet:herdbook', 'Toutes les robes, et les espèces qui s’entendent.'),
                 L('selection', 'Étable de sélection', ['ui', 'heart'], GENETICS.lvl, 'machines/lab#breed', 'Choisir les parents pour créer une race.', { need: GENETICS.animalProject }),
             ],
@@ -142,14 +124,8 @@ export const LIEUX = {
             'La production',
             [
                 L('production', 'Les machines', ['machine', 'mill'], MACHINES.bakery.reqLvl, 'machines/workshop', 'Transformer les récoltes en plus de mille produits.'),
-                L('etabli', 'L’établi', ['ui', 'afEtabli'], AF.repare, 'machines/workshop#etabli', 'Réparer un objet par jour, puis fabriquer sur mesure.', { seul: 'artisan' }),
-                L('horloge', 'La grande horloge', ['ui', 'afHorloge'], AF.horloge, 'machines/workshop#horloge', 'Le chef-d’œuvre de l’artisan, posé pièce après pièce.', { seul: 'artisan' }),
-                L('boutique', 'La boutique', ['ui', 'afVitrine'], AF.boutique, 'machines/workshop#boutique', 'Une vitrine à composer, et des passants.', { seul: 'artisan' }),
                 L('levain', 'Le levain', ['ui', 'lv_deborde_doux_1'], LEVAIN.lvl, 'sheet:levain', 'Un bocal à nourrir, qui donne son goût au pain.'),
                 L('comptoir', 'Le comptoir', ['machine', 'counter'], MACHINES.counter.reqLvl, 'machines/counter#salon', 'Servir les clients au salon.'),
-                L('ardoise', 'L’ardoise', ['ui', 'cuArdoise'], CUISI.ardoise, 'machines/counter#resto', 'Un plat du jour à servir au village, selon son envie.', { seul: 'cuisinier' }),
-                L('resto', 'Le restaurant', ['ui', 'cuResto'], CUISI.resto, 'machines/counter#resto', 'Une carte par semaine, des habitués et un critique.', { seul: 'cuisinier' }),
-                L('banquet', 'Le banquet de la vallée', ['ui', 'cuBanquet'], CUISI.banquet, 'sheet:cuBanquet', 'Six tablées à servir, jusqu’au grand banquet.', { seul: 'cuisinier' }),
                 L('table', 'La table d’hôtes', ['ui', 'tableHotes'], TABLE_LVL, 'machines/counter#table', 'Composer un menu et gagner des Toques.'),
             ],
         ],
@@ -198,9 +174,6 @@ export const LIEUX = {
                 L('famille', 'La famille', ['ui', 'fmHome'], FAMILY.lvl, 'village/family', 'Faire la cour, se marier, élever ses enfants.'),
                 L('domaine', 'Le domaine', ['ui', 'granary'], DOMAINE_LVL, 'village/domaine#dom', 'De grands bâtiments à agrandir.'),
                 L('vignoble', 'Le vignoble', ['ui', 'domWine'], DOMWINE_LVL, 'village/domaine#vignoble', 'Cinq terroirs, un chai et vos cuvées.'),
-                L('millesimes', 'Le millésime', ['ui', 'vignoFruit'], VIGNO.mil, 'village/domaine#vignoble', 'Un geste par jour, selon le temps, pour faire l’année de vos vins.', { seul: 'vigneron' }),
-                L('visites', 'Les visites de cave', ['ui', 'vignoVerre'], VIGNO.visites, 'village/domaine#crus', 'Trois verres, dans le bon ordre, et un livre d’or.', { seul: 'vigneron' }),
-                L('foudre', 'Le foudre du siècle', ['ui', 'vignoFoudre'], VIGNO.foudre, 'village/domaine#crus', 'Dix couches de vos millésimes, jusqu’à la Cuvée du siècle.', { seul: 'vigneron' }),
                 L('camping', 'Le camping', ['ui', 'tent'], CAMPING.lvl, 'village/camping', 'Accueillir des campeurs et préparer la fête.'),
             ],
         ],
@@ -239,14 +212,5 @@ export const LIEUX = {
         ],
     ],
 };
-// ceux de la partie en cours : une ferme de métier n'en a qu'une partie, et certains s'ouvrent plus tôt
-export const lieuxOf = tab =>
-    LIEUX[tab]
-        .flatMap(([, list]) => list)
-        .filter(l => (l.seul ? l.seul === (maFerme() || {}).id : lieuLa(l.id)))
-        .map(l => {
-            const tot = maFerme() && (maFerme().ouvre || {})[l.id];
-            return tot ? { ...l, lvl: tot } : l;
-        });
-export const ALL_LIEUX = Object.keys(LIEUX).flatMap(tab => LIEUX[tab].flatMap(([, list]) => list).filter(l => !l.seul).map(l => ({ ...l, tab })));
-export const mesLieux = () => Object.keys(LIEUX).flatMap(tab => lieuxOf(tab).map(l => ({ ...l, tab })));
+export const lieuxOf = tab => LIEUX[tab].flatMap(([, list]) => list);
+export const ALL_LIEUX = Object.keys(LIEUX).flatMap(tab => lieuxOf(tab).map(l => ({ ...l, tab })));

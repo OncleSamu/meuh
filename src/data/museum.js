@@ -1,7 +1,6 @@
 // 1.172 : Le Musée de la vallée — 4 ailes, 32 spécimens uniques, paliers de récompenses et bonus permanents.
 
-export let MUSEUM_LVL = 8; // accessible dès que la Mine ouvre
-export const setMUSEUM_LVL = v => (MUSEUM_LVL = v); // la ferme de métier (systems/ferme.js)
+export const MUSEUM_LVL = 8; // accessible dès que la Mine ouvre
 
 export const MUSEUM_WINGS = [
     {

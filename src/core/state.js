@@ -57,8 +57,6 @@ export function newState() {
         brew: null, // 1.6 : la brasserie de l'abbaye
         cargo: null, // 1.8 : l'avion-cargo
         me: null, // 1.113 : la carte de visite { look, farm }
-        ferme: null, // la ferme choisie : vide pour la ferme entière, sinon un métier (data/fermes.js)
-        fermeChoisie: false,
         metier: { id: null, r: {}, c: {}, changes: 0, at: 0 }, // 1.114 : la spécialité de la ferme
         works: {}, // 1.107 : niveaux des grands travaux du domaine { table: n, … }
         domaine: {}, // 1.20 : paliers du domaine par branche { barn: n, … }
@@ -79,13 +77,6 @@ export function newState() {
         haras: null, // 1.23 : les grandes écuries (niveau, fiches des chevaux logés)
         machines: [],
         levain: null, // 1.272 : le levain du four à pain (goûts, repas, jour du dernier)
-        eleveur: null, // ce que la ferme de l'éleveur a en propre (le chien de berger, les meneuses, les demandes, le livre des lignées)
-        peche: null, // 1.300 : ce que la ferme du pêcheur a en propre (le bateau, les sorties, les légendes, la criée)
-        arbo: null, // 1.298 : ce que la ferme de l'arboriculteur a en propre (le vieil arbre, la cidrerie, les plants)
-        artisan: null, // 1.305 : ce que la ferme de l'artisan a en propre (savoir-faire, établi, boutique, grande horloge)
-        cuisi: null, // ce que la ferme du cuisinier a en propre (l'ardoise, le restaurant, le banquet)
-        mara: null, // ce que la ferme du maraîcher a en propre (le jardin conservatoire, la rotation, les paniers)
-        vigno: null, // ce que la ferme du vigneron a en propre (millésimes, visites, foudre du siècle, classement, appellation)
         reines: null, // les reines du rucher (règnes, vœux, ruchettes, arbre de famille)
         nbatch: null, // 1.219 : la fournée de nuit (recette, lots, heure de fin)
         quests: [],

@@ -4,7 +4,6 @@ import { fmt, formatDuration, nb } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { RECIPES } from '../../data/machines.js';
 import { DAYS_PER_SEASON, WEATHER } from '../../data/world.js';
-import { lieuLa } from '../../core/ferme.js';
 import { RARE } from '../../data/commerce.js';
 import { MAX_LEVEL } from '../../data/progress.js';
 import { NAT_LOG_IDS } from '../../data/nature.js';
@@ -42,7 +41,7 @@ defineSheet('carnets', {
     render() {
         const row = (t, sheet, icon, sub, n) => navRow(t, 'open', { sheet }, icon, n ? dot(n) : '›', sub);
         if (!carnetsOpen())
-            return state.ferme ? '<p class="empty">Les carnets s’ouvrent au fil du jeu.</p>' : '<p class="empty">Les carnets s’ouvrent au fil du jeu : l’élevage au niveau 8, la pêche et le potager au niveau 9, le verger, la forêt et la mine au niveau 20.</p>';
+            return '<p class="empty">Les carnets s’ouvrent au fil du jeu : l’élevage au niveau 8, la pêche et le potager au niveau 9, le verger, la forêt et la mine au niveau 20.</p>';
         return `<div class="menu-grid">
             ${G.pondOpen() ? row('Carnet de pêche', 'fishLog', ['ui', 'book'], 'Records de poids et médailles de taille') : ''}
             ${G.natLogOpen() ? row('Carnet du bûcheron et du mineur', 'natLog', ['item', 'ruby'], 'Paliers de bois, pierres et minerais', natReady() ? 1 : 0) : ''}
@@ -106,7 +105,7 @@ defineSheet('menu', {
             ? `<button class="me-card todo-card" data-act="open" data-sheet="todo" aria-label="À faire"><span class="avatar">${ico(ui.todo[0].icon || ['ui', 'scroll'], 'ico big')}</span><span class="card-main"><b>À faire · ${todoN} tâche${todoN > 1 ? 's' : ''}</b><small>${esc(ui.todo[0].text)}${todoN > 1 ? ` et ${todoN - 1} autre${todoN > 2 ? 's' : ''}` : ''}</small></span>${todoUrg ? '<span class="dot">!</span>' : dot(todoN)}</button>`
             : '';
         const puzzles = Object.keys(PUZZLES).reduce((n, k) => n + (G.puzzleOpen(k) ? G.puzzleTodo(k) : 0), 0);
-        const card = `<button class="me-card" data-act="open" data-sheet="identity" aria-label="Votre carte de visite"><span class="avatar">${art('villager', G.meLook())}</span><span class="card-main"><b>${esc(G.farmName())}</b><small>Niveau ${state.level} · toucher pour changer de tête ou de nom</small></span></button><button class="me-card metier-card" data-act="metierOpen" aria-label="Le métier de la ferme"><span class="avatar">${ico(G.metierId() ? METIERS[G.metierId()].icon : ['ui', 'star'], 'ico big')}</span><span class="card-main"><b>${G.metierId() ? G.metierTitle() : 'Choisir un métier'}</b><small>${G.metierId() ? (G.metierCanRank() ? 'Un rang à passer !' : state.ferme ? 'Leçons, bonus et rangs' : 'Leçons, bonus, changer de métier') : 'La spécialité de votre ferme'}</small></span>${(!G.metierId() && state.level >= 3) || G.metierCanRank() ? '<span class="dot">!</span>' : ''}</button>${todoCard}`;
+        const card = `<button class="me-card" data-act="open" data-sheet="identity" aria-label="Votre carte de visite"><span class="avatar">${art('villager', G.meLook())}</span><span class="card-main"><b>${esc(G.farmName())}</b><small>Niveau ${state.level} · toucher pour changer de tête ou de nom</small></span></button><button class="me-card metier-card" data-act="metierOpen" aria-label="Le métier de la ferme"><span class="avatar">${ico(G.metierId() ? METIERS[G.metierId()].icon : ['ui', 'star'], 'ico big')}</span><span class="card-main"><b>${G.metierId() ? G.metierTitle() : 'Choisir un métier'}</b><small>${G.metierId() ? (G.metierCanRank() ? 'Un rang à passer !' : 'Leçons, bonus, changer de métier') : 'La spécialité de votre ferme'}</small></span>${(!G.metierId() && state.level >= 3) || G.metierCanRank() ? '<span class="dot">!</span>' : ''}</button>${todoCard}`;
         const news = freshLieux();
         const toutCard = `<button class="me-card tout-card" data-act="open" data-sheet="tout" aria-label="Tout Meuh"><span class="avatar">${ico(['ui', 'village'], 'ico big')}</span><span class="card-main"><b>Tout Meuh</b><small>Tous les lieux du jeu${news ? `, dont ${news} à découvrir` : ', ouverts ou à venir'}</small></span></button>`;
         return (
@@ -118,7 +117,7 @@ defineSheet('menu', {
                 tile('Mes bonus', 'bonus', ['ui', 'upgrade']),
                 tile('Statistiques', 'stats', ['ui', 'chart']),
                 tile('La maison', 'house', ['ui', 'house'], G.houseCanUp() ? 1 : 0, G.houseCanUp() ? 'À agrandir' : 'Style, équipe'),
-                G.rucherOpen() && lieuLa('rucher') ? tile('Le rucher', 'rucher', ['ui', 'hive'], 0, potsN ? `${potsN} pot${potsN > 1 ? 's' : ''} de miel` : 'Ruches et reines') : '',
+                G.rucherOpen() ? tile('Le rucher', 'rucher', ['ui', 'hive'], 0, potsN ? `${potsN} pot${potsN > 1 ? 's' : ''} de miel` : 'Ruches et reines') : '',
             ]) +
             group('Collections', [
                 tile('MeuhCG', 'tcg', ['ui', 'meuhcg'], G.tcgBadge(), G.tcgSub()),
@@ -138,12 +137,12 @@ defineSheet('menu', {
                           puzzles ? `${puzzles} grille${puzzles > 1 ? 's' : ''} du jour` : 'Fini pour aujourd’hui',
                       )
                     : '',
-                lieuLa('musee') && tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
+                tile('Musée', 'museum', ['ui', 'museum'], G.museumBadge(), G.museumOpen() ? G.museumSub() : 'Niveau 8'),
                 G.casinoOpen() ? tile('Le casino', 'casino', ['ui', 'casino'], 0, 'Le Trèfle d’or') : '',
                 tile('Livre de la ferme', 'book', ['ui', 'book'], book),
                 carnetsOpen() ? tile('Carnets', 'carnets', ['ui', 'cpCarnet'], carnetsReady()) : '',
                 G.defiOpen() ? tile('La Coupe', 'cup', ['ui', 'cupRank' + G.cupRank()], 0, G.cupRankName()) : '',
-                (lieuLa('ecuries') && state.level >= lv100(lv80(58))) || G.caveLegends().length ? tile('Trophées', 'trophies', ['ui', 'cupGold']) : '',
+                state.level >= lv100(lv80(58)) || G.caveLegends().length ? tile('Trophées', 'trophies', ['ui', 'cupGold']) : '',
                 state.genetics && G.geneticsOpen() ? tile('Mes créations', 'creations', ['ui', 'flowers']) : '',
             ]) +
             group('Aide et réglages', [

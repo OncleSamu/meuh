@@ -4,6 +4,7 @@ import { residentTick } from './residents.js';
 import { maisonTick, maisonReady } from './maison.js';
 import { state, setState, newState, fromSave, fillGrid, readSave, lvOk, getStore, SAVE_KEY, BROKEN_KEY } from '../core/state.js';
 import { readBackups } from './savecodes.js';
+import { uneSeuleFerme, effacerRetirees } from './parties.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
 import { s, fmt, formatDuration } from '../core/format.js';
@@ -21,13 +22,11 @@ import { ensureAnimalData, animalsTick, growTick, animalsOffline } from './anima
 import { ensureNature } from './nature.js';
 import { migrateCounter, counterTick, counterOffline } from './counter.js';
 import { tableTick, tableOffline } from './table.js';
-import { cuTick } from './cuisiferme.js';
 import { ensureMachChar } from './machchar.js';
 import { ensureMachineData, ensureRecipeMoves, workshopTick, advanceMachine } from './workshop.js';
 import { ensureQuests, truckTick, balloonTick, checkQuestReady } from './orders.js';
 import { ensureStall, stallTick, neighborTick, neighborsReady } from './stall.js';
 import { scheduleFind, decoTool, eggTick, wellTick, honeyTick, crowTick, dogTick } from './farmlife.js';
-import { poserFerme, fermeTick } from './ferme.js';
 import { projectDone, storyOk, syncStory, chapterDone } from './story.js';
 import { newDay, weatherTick, season, weather, rollWeather, seasonOfDay } from './world.js';
 import { nbReady } from './nightbatch.js';
@@ -94,12 +93,14 @@ import { projetTick } from './projets.js';
 // ---------------- chargement ----------------
 // Lit la sauvegarde (ou commence une partie neuve) et complète ce qui manque
 export function loadGame() {
+    fermeRendue = uneSeuleFerme();
     const saved = readSave();
     let fresh = !saved;
     loadIssue = null;
     if (saved) {
         try {
             applySave(saved);
+            effacerRetirees();
         } catch (e) {
             // 1.44 : une sauvegarde abîmée n'est plus remplacée par une ferme neuve : on la met de côté
             // et on repart de la plus récente copie de secours lisible
@@ -119,6 +120,8 @@ export function loadGame() {
 
 // ce qui s'est passé au chargement : { restored: date de la copie } ou { lost: true }
 export let loadIssue = null;
+// 1.307 : la ferme d'origine vient d'être rouverte (systems/parties.js)
+export let fermeRendue = '';
 
 function applySave(sv) {
     if (!sv || typeof sv !== 'object' || !Array.isArray(sv.grid) || !Number.isFinite(sv.money) || (sv.level !== undefined && (!Number.isFinite(sv.level) || sv.level < 1)))
@@ -127,7 +130,6 @@ function applySave(sv) {
     finishLoad();
 }
 function finishLoad() {
-    poserFerme(); // la ferme de métier règle les tables avant tout le reste
     fillGrid();
     state.stats.maxLevel = Math.max(state.stats.maxLevel, state.level);
     state.stats.maxPlots = Math.max(state.stats.maxPlots, state.unlockedPlots);
@@ -412,7 +414,6 @@ function tickDeliveries() {
     if (domWineTick()) changed = true;
     if (patisserieTick()) changed = true;
     if (tableTick()) changed = true;
-    if (cuTick()) changed = true;
     if (cargoTick()) changed = true;
     if (armandTick()) changed = true;
     if (pondTick()) changed = true;
@@ -437,7 +438,6 @@ function tickDeliveries() {
     }
     if (nmarketTick()) changed = true;
     if (specialTick()) changed = true;
-    fermeTick();
     if (syncStory()) changed = true;
     return changed;
 }

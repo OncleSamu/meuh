@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.307",
+  "title": "Une seule ferme",
+  "date": "31 décembre 2026",
+  "items": [
+   "Les fermes de métier sont retirées, avec leurs nouveautés, l’écran de choix au début d’une partie et les fermes d’essai au niveau 100. Il n’y a plus qu’une ferme, la vôtre, avec tous ses lieux.",
+   "Si une ferme de métier était ouverte, votre ferme d’origine se rouvre toute seule, comme vous l’aviez laissée. Les parties commencées dans les fermes de métier sont alors effacées de l’appareil.",
+   "Si vous n’aviez qu’une ferme de métier, elle devient une ferme entière : son niveau, ses pièces et ses bêtes restent.",
+   "Les Fermes d’un jour et les règles de qualité de la 1.299 ne changent pas."
+  ]
+ },
+ {
   "v": "1.306",
   "title": "Sept fermes de métier à essayer au niveau 100",
   "date": "31 décembre 2026",

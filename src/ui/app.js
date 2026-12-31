@@ -12,11 +12,6 @@ import { ORCHARD } from '../data/farm.js';
 import { ISLAND } from '../data/island.js';
 import { GENETICS } from '../data/genetics.js';
 import { ABBEY } from '../data/abbey.js';
-import { PAT_LVL } from '../data/patisserie.js';
-import { EPICERIE_LVL } from '../data/epicerie.js';
-import { CONF_LVL } from '../data/confiserie.js';
-import { PERFUME_LVL } from '../data/perfume.js';
-import { PRESTIGE_BOX_LVL } from '../data/maison.js';
 import { FROMAGE_LVL } from '../data/fromagerie.js';
 import { CAVE_LVL } from '../data/cave.js';
 import { HARAS_LVL } from '../data/haras.js';
@@ -25,8 +20,6 @@ import { COMICE, FAIR } from '../data/elevage.js';
 import { NMARKET } from '../data/commerce.js';
 import { DOMAINE_LVL } from '../data/domaine.js';
 import { MAX_LEVEL } from '../data/progress.js';
-import { DOMWINE_LVL } from '../data/domwine.js';
-import { cheminLa, estHors, lieuLa, maFerme } from '../core/ferme.js';
 import * as G from '../systems/index.js';
 import { $$, byId, patch, setupActions, afterAction, actions, QUIET } from './dom.js';
 import { ico, parts } from './icons.js';
@@ -78,11 +71,11 @@ export const TABS = [
         lock: () => Math.min(...Object.values(MACHINES).map(m => m.reqLvl || 1)),
         subs: [
             ['workshop', 'Production', ['machine', 'mill']],
-            ['counter', 'Comptoir', ['machine', 'counter'], () => G.cuVolet()], // la ferme du cuisinier l'ouvre dès l'ardoise
+            ['counter', 'Comptoir', ['machine', 'counter'], () => MACHINES.counter.reqLvl],
             ['cave', 'Cave', ['ui', 'cave'], () => CAVE_LVL],
-            ['creations', 'Créations', ['ui', 'sparkle'], () => Math.min(ABBEY.lvl, FROMAGE_LVL, PAT_LVL, EPICERIE_LVL, CONF_LVL, PERFUME_LVL)], // 1.267 : la Fromagerie d'Artisan passe avant la brasserie
+            ['creations', 'Créations', ['ui', 'sparkle'], () => Math.min(ABBEY.lvl, FROMAGE_LVL)], // 1.267 : la Fromagerie d'Artisan passe avant la brasserie
             ['lab', 'Labo', ['ui', 'flowers'], () => GENETICS.lvl],
-            ['maison', 'Maison', ['ui', 'maison'], () => PRESTIGE_BOX_LVL],
+            ['maison', 'Maison', ['ui', 'maison'], () => 62],
         ],
     },
     {
@@ -92,7 +85,7 @@ export const TABS = [
         subs: [
             ['orders', 'Commandes', ['ui', 'scroll']],
             ['village', 'Village', ['ui', 'village']],
-            ['domaine', 'Domaine', ['ui', 'domWine'], () => Math.min(DOMAINE_LVL, DOMWINE_LVL)],
+            ['domaine', 'Domaine', ['ui', 'domWine'], () => DOMAINE_LVL],
             // 1.103 : le camping, ce sont des gens (campeurs, résidents, la fête) : il rejoint le Village
             ['camping', 'Camping', ['ui', 'tent'], () => CAMPING.lvl],
             // 1.123 : la famille
@@ -118,9 +111,6 @@ const subLockLvl = (tab, sub) => {
     const s = (tabDef(tab).subs || []).find(x => x[0] === sub);
     return s && s[3] ? s[3]() : 1;
 };
-// les volets de cette partie : une ferme de métier n'a pas ceux des lieux absents
-const subName = s => (s[0] === 'domaine' && maFerme() && !lieuLa('domaine') ? 'Vignoble' : s[1]);
-const subsOf = id => (tabDef(id).subs || []).filter(s => !estHors(subLockLvl(id, s[0]))).map(s => (subName(s) === s[1] ? s : [s[0], subName(s), ...s.slice(2)]));
 export const subLocked = (tab, sub) => state.level < subLockLvl(tab, sub);
 export const currentPath = () => (tabDef(ui.tab).subs ? `${ui.tab}/${ui.sub[ui.tab]}` : ui.tab);
 
@@ -133,7 +123,7 @@ const VIEWS = {};
 export const defineView = (path, fn) => (VIEWS[path] = fn);
 
 const wideFarmSub = () => {
-    const subs = subsOf('farm').filter(([id]) => id !== 'field');
+    const subs = (tabDef('farm').subs || []).filter(([id]) => id !== 'field');
     const open = subs.find(([id]) => !subLocked('farm', id));
     return open ? open[0] : null;
 };
@@ -144,7 +134,7 @@ const BACK_MS = 120000;
 
 // go('village/orders'), go('market'), go('sheet:book')
 export function go(path, opts = {}) {
-    if (!path || !cheminLa(path)) return; // un lieu absent de cette ferme
+    if (!path) return;
     // 1.259 : les casse-tête partagent un tiroir
     const pz = path.match(/^sheet:(enclos|ruches|tournee|nuit|irrigation|sentiers)$/);
     if (pz) {
@@ -174,7 +164,6 @@ export function go(path, opts = {}) {
         path = 'machines/creations';
     }
     // « market/shop#neighbors » ou « machines/cave#sales » : ouvre le volet sur un rayon ou onglet interne
-    if (path === 'machines/workshop') ui.sel['it:workshop'] = 'machines'; // un lien vers les machines ne tombe pas sur l'établi de l'artisan
     const [path0, hash] = path.split('#');
     const [tab, sub0] = path0.split('/');
     // 1.209 : « farm/island#nord-trade » : la contrée, puis son onglet
@@ -203,8 +192,7 @@ export function go(path, opts = {}) {
         return;
     }
     if (sub && subLocked(tab, sub)) {
-        const s = subsOf(tab).find(x => x[0] === sub);
-        if (!s) return;
+        const s = tabDef(tab).subs.find(x => x[0] === sub);
         emit('toast', { text: `${s[1]} : s’ouvre au niveau ${subLockLvl(tab, sub)}`, icon: ['ui', 'lock'] });
         emit('sfx', 'error');
         return;
@@ -224,7 +212,7 @@ export function go(path, opts = {}) {
         return;
     }
     // 1.75 : un court glissement entre les volets (vers la gauche ou la droite selon leur ordre), un fondu entre les onglets
-    const subs = subsOf(tab);
+    const subs = tabDef(tab).subs || [];
     const idx = s => subs.findIndex(x => x[0] === s);
     const dir = ui.tab !== tab ? 'f' : idx(sub || ui.sub[tab]) > idx(ui.sub[tab]) ? 'r' : 'l';
     ui.tab = tab;
@@ -339,7 +327,7 @@ function renderSubnav() {
         return;
     }
     el.hidden = false;
-    const subs = view.wide && t.id === 'farm' ? subsOf(t.id).filter(([id]) => id !== 'field') : subsOf(t.id);
+    const subs = view.wide && t.id === 'farm' ? t.subs.filter(([id]) => id !== 'field') : t.subs;
     const help =
         currentPath() === 'farm/island' && ui.sel.island === 'blanche'
             ? 'blanche'

@@ -55,7 +55,6 @@ import { renameBtn } from '../sheets/rename.js';
 import { innerTabs } from '../innertabs.js';
 import { labelPickers } from '../winepick.js';
 import { chateauCard } from './chateau.js';
-import { setupVignoFerme, vignoMilCard, vignoMilTxt } from './vignoferme.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const stars = n => `<span class="brew-stars">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -198,12 +197,12 @@ export function domWineVignobleHtml() {
     return `<div class="dw-vignoble">
         <div class="dw-scene-box">${vignobleScene(D.plots, seasonId, { stages, pcts, selectedId, level: state.level })}</div>
         ${plotFocusHtml(VINE_TERROIR_BY_ID[selectedId], D, stages[selectedId], seasonId)}
-        ${G.vignoMilOpen() ? vignoMilCard() : `<div class="card dw-wx">
+        <div class="card dw-wx">
             <div class="dw-wx-main"><b>${esc(wx.name)}</b><small>${esc(wx.desc)}</small></div>
             <div class="dw-wx-fav">${WINE_FAMILIES.filter(f => wx.fav.includes(f.id))
                 .map(f => `<span><i class="fm-dot" style="background:${f.wineCol}"></i>${esc(f.short)}</span>`)
                 .join('')}<b>×${dec(wx.mult)}</b></div>
-        </div>`}
+        </div>
         ${section('Les autres parcelles', freeTxt)}
         <div class="card dw-rows">${VINE_TERROIRS.filter(tr => tr.id !== selectedId)
             .map(tr => plotRowHtml(tr, D, stages[tr.id]))
@@ -541,7 +540,7 @@ function caveauReserveHtml(D) {
             ${ico(['ui', 'domWine'], 'ico big')}
             <div class="card-main">
                 <div class="card-title">Œnothèque du Domaine (${D.oenotheque.length}/${cap})</div>
-                <div class="card-sub">Vos plus belles bouteilles, gardées ${state.ferme ? 'pour toujours' : 'même après un Prestige'}.</div>
+                <div class="card-sub">Vos plus belles bouteilles, gardées même après un Prestige.</div>
             </div>
         </div>
         ${
@@ -597,7 +596,7 @@ function caveauReserveHtml(D) {
                     const botName = BOTTLE_SHAPE_BY_ID[c.bottle]?.name || '';
                     const inOeno = oenoIds.has(c.id);
                     const more = ui.sel.dwMore === c.id;
-                    const canRemake = !c.siecle && G.canCraftDomWine(c) && D.vats.some(v => !v);
+                    const canRemake = G.canCraftDomWine(c) && D.vats.some(v => !v);
 
                     return `<div class="card fm-item${c.classic ? ' classic' : ''}">
                         <div class="fm-item-top">
@@ -613,7 +612,7 @@ function caveauReserveHtml(D) {
                                     ${c.classic ? '<span class="chip gold">Grand Cru</span>' : ''}
                                     ${inOeno ? '<span class="chip ok">Œnothèque</span>' : ''}
                                 </div>
-                                <div class="card-sub">${esc(formatWineYear(c))} · ${esc(famName)} · ${esc(vesName)} · ${esc(botName)}${c.mil ? `<br>${vignoMilTxt(c)}` : ''}${G.vignoSuit(c) ? ` · ${esc(G.vignoAocNom())}` : ''}</div>
+                                <div class="card-sub">${esc(formatWineYear(c))} · ${esc(famName)} · ${esc(vesName)} · ${esc(botName)}</div>
                                 <div class="fm-item-stats">
                                     <span>${st ? `<b>×${st}</b> en caveau` : '<b>Épuisée</b>'}</span>
                                     <span>${COIN()}${fmt(pr)}</span>
@@ -636,7 +635,7 @@ function caveauReserveHtml(D) {
                             ${freeCaveSlot >= 0 && st ? btn('Mettre en cave', { act: 'dwToCave', data: { id: c.id, slot: freeCaveSlot }, size: 'sm' }) : ''}
                             ${canOenoMore && st ? btn('Exposer', { act: 'dwOenoAdd', data: { id: c.id }, size: 'sm' }) : ''}
                             ${st ? btn('Offrir', { act: 'dwGiftOpen', data: { id: c.id }, size: 'sm' }) : ''}
-                            ${c.siecle ? '' : btn('Modifier', { act: 'dwLoad', data: { id: c.id }, size: 'sm' })}
+                            ${btn('Modifier', { act: 'dwLoad', data: { id: c.id }, size: 'sm' })}
                             ${st ? '' : btn('Supprimer', { act: 'dwDel', data: { id: c.id }, kind: 'ghost', size: 'sm' })}
                         </div>`
                                 : ''
@@ -852,7 +851,6 @@ defineSheet('dwBottle', {
                 ${stars(c.stars || 1)}
                 <div class="card-sub">${[WINE_FAMILY_BY_ID[c.family]?.name, WINE_VESSEL_BY_ID[c.vessel]?.name, BOTTLE_SHAPE_BY_ID[c.bottle]?.name].filter(Boolean).map(esc).join(' · ')}</div>
                 <div class="card-sub">${blend}</div>
-                ${c.mil ? `<div class="card-sub">${vignoMilTxt(c)}</div>` : ''}
                 ${cl ? `<div class="card-sub"><b>Grand Cru : ${esc(cl.name)}</b></div>` : ''}
             </div>
             ${axesBarsHtml(c.axes)}
@@ -903,7 +901,6 @@ function syncLiveBottle() {
 }
 
 export function setupDomWine() {
-    setupVignoFerme();
     document.addEventListener('input', e => {
         const t = e.target;
         if (!t) return;

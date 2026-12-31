@@ -3,7 +3,6 @@
 // 18 Grands Classiques, claies d'affinage avec geste gratuit « Retourner & Brosser » (Affinage Maître),
 // mode Boucle hors-ligne, Commandes de la vallée, Cadeaux, Carnet (5 paliers, +2 Rubans) et passerelles Table/Maison.
 
-import { jeune } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { bestKnown } from './bestknown.js';
 import { now } from '../core/clock.js';
@@ -610,7 +609,7 @@ export function fromagePrice(cid) {
     const c = fromageOf(cid);
     if (!c) return 0;
     const F = ensureFromagerie();
-    return Math.max(40, Math.round((c.value * fromageDemandMult(F, cid) * metierArtisan() * jeune('fromagerie')) / 5) * 5);
+    return Math.max(40, Math.round((c.value * fromageDemandMult(F, cid) * metierArtisan()) / 5) * 5);
 }
 
 export function fromageSell(cid, qty = 1, at) {
@@ -701,7 +700,7 @@ export function fromageGift(vid, cid) {
 function makeFromageOrder(t) {
     const pool = presentVillagers().filter(v => VILLAGERS[v]);
     const vid = pool.length ? pickRand(pool) : 'claire';
-    const prefRind = FROMAGE_RINDS.some(r => r.id === FROMAGE_RIND_PREFS[vid]) && FROMAGE_RIND_PREFS[vid];
+    const prefRind = FROMAGE_RIND_PREFS[vid];
     const rind = Math.random() < 0.65 && prefRind ? prefRind : Math.random() < 0.55 ? pickRand(FROMAGE_RINDS).id : null;
     const needHeart = Math.random() < 0.45;
     const minStars = Math.random() < 0.45 ? 2 : 1;

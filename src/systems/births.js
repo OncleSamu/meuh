@@ -14,7 +14,6 @@ import { crossGenomes, lineSnap, breeding, animalBase } from './genetics.js';
 import { addXp } from './player.js';
 import { tip } from './tips.js';
 import { applyComiceBirthBonus, comiceElixirCount } from './comice.js';
-import { elvNaissance, elvNe } from './eleveur.js';
 
 export const birthsOpen = () => state.level >= BIRTHS.lvl;
 export const birthsOn = k => !!(penOf(k) && penOf(k).births);
@@ -75,7 +74,7 @@ export function nextBirthIn(k) {
     if (!birthsOn(k)) return null;
     const p = penOf(k),
         t = now();
-    const waits = Object.keys(birthPairs(k)).map(type => (p.nb && p.nb[type] ? Math.max(0, p.nb[type] - t) : birthHours(type) * elvNaissance(k) * 3600000));
+    const waits = Object.keys(birthPairs(k)).map(type => (p.nb && p.nb[type] ? Math.max(0, p.nb[type] - t) : birthHours(type) * 3600000));
     return waits.length ? Math.min(...waits) : null;
 }
 
@@ -113,7 +112,6 @@ function bornInPasture(k, type, list) {
     baby.born = 'pre';
     // deux parents de la même race fixée : le petit la garde (le travail du labo se prolonge au pré)
     if (a.race && a.race === b.race) baby.race = a.race;
-    elvNe(baby, a, b);
     baby.p = k;
     state.animals.push(baby);
     state.stats.births = (state.stats.births || 0) + 1;
@@ -136,11 +134,11 @@ export function birthsTick(max = BIRTHS.catchUp) {
         // une espèce qui n'a plus de couple repart de zéro le jour où elle en retrouve un
         for (const type in p.nb) if (!pairs[type]) delete p.nb[type];
         for (const type in pairs) {
-            if (!p.nb[type]) p.nb[type] = t + birthHours(type) * elvNaissance(k) * 3600000;
+            if (!p.nb[type]) p.nb[type] = t + birthHours(type) * 3600000;
             let n = 0;
             while (t >= p.nb[type] && n < max && pastureFree(k) > 0 && p.births && (!birthLimit() || p.left > 0)) {
                 born.push(bornInPasture(k, type, pairs[type]));
-                p.nb[type] += birthHours(type) * elvNaissance(k) * 3600000;
+                p.nb[type] += birthHours(type) * 3600000;
                 n++;
                 // 1.78 : le nombre voulu est atteint, les naissances s'éteignent
                 if (birthLimit()) {
@@ -154,7 +152,7 @@ export function birthsTick(max = BIRTHS.catchUp) {
             }
             if (!p.births) break;
             // pré plein ou trop de retard : la prochaine attend son tour normal
-            if (t >= p.nb[type]) p.nb[type] = t + birthHours(type) * elvNaissance(k) * 3600000;
+            if (t >= p.nb[type]) p.nb[type] = t + birthHours(type) * 3600000;
         }
     });
     if (stopped.length && view.started) toast(`${stopped.join(', ')} : le nombre de petits voulu est atteint, naissances éteintes`, ['ui', 'heart']);

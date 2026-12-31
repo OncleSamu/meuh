@@ -2,7 +2,7 @@
 import { state } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { emit, toast, sfx } from '../core/bus.js';
-import { ALL_LIEUX, mesLieux } from '../data/lieux.js';
+import { ALL_LIEUX } from '../data/lieux.js';
 import { PROJETS, VALLEE } from '../data/projets.js';
 import { BLESS } from '../data/blanche.js';
 import { VILLAGERS } from '../data/village.js';
@@ -115,7 +115,7 @@ export const projetsIdeas = () =>
 // ---------------- les lieux délaissés ----------------
 function lookAround(t = now()) {
     const V = ensureProjets();
-    for (const l of mesLieux()) {
+    for (const l of ALL_LIEUX) {
         const n = lieuUsed(l.id),
             v = V.vu[l.id];
         if (!v) V.vu[l.id] = [n, n || (TRACES[l.id] && TRACES[l.id]()) ? t : 0];
@@ -131,7 +131,7 @@ export const freshCount = p => p.steps.filter(s => stepOpen(s) && lieuAway(s.lie
 // une ferme d'avant les tableaux : les lieux où elle a déjà fait quelque chose ne sont pas « à découvrir »
 export function knownLieux() {
     const m = {};
-    for (const l of mesLieux()) if (lieuUsed(l.id) || (TRACES[l.id] && TRACES[l.id]())) m[l.id] = 1;
+    for (const l of ALL_LIEUX) if (lieuUsed(l.id) || (TRACES[l.id] && TRACES[l.id]())) m[l.id] = 1;
     return m;
 }
 

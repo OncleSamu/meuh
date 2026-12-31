@@ -1,13 +1,12 @@
 // 1.192 : La Table d'hôtes — menus gastronomiques complets (Entrée, Plat, Dessert + Boisson & Épicerie fine),
 // convives attablés, souhait d'Invité d'honneur, thèmes culinaires du jour et Livre d'Or aux 5 Toques.
-import { lieuLa, maFerme } from '../core/ferme.js';
 import { state } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
 import { emit, toast, sfx, burst, float } from '../core/bus.js';
 import { pickRand } from '../core/format.js';
 import { ITEMS } from '../data/items.js';
-import { MACHINES, RECIPES } from '../data/machines.js';
+import { RECIPES } from '../data/machines.js';
 import { VILLAGERS } from '../data/village.js';
 import { QUALITY } from '../data/farm.js';
 import { TABLE_LVL, TABLE_CFG, TABLE_SLOTS, TABLE_EXCLUDE, TABLE_THEMES, TABLE_WISHES, TABLE_TOQUES, TABLE_MACHINE_REGION, TABLE_PROJECT_REGION, TABLE_FISH_REGION } from '../data/table.js';
@@ -79,8 +78,6 @@ export const tableDailyLeft = () => {
 // ---------------- Thème gastronomique & Souhait d'honneur ----------------
 function regionOpen(r) {
     if (!r) return true;
-    // dans une ferme de métier, la cuisine d'une contrée arrive avec sa première machine
-    if (r && maFerme() && !lieuLa('ile')) return Object.values(MACHINES).some(m => TABLE_MACHINE_REGION[m.id] === r && state.level >= m.reqLvl);
     if (r === 'island') return islandOpen();
     if (r === 'oasis') return oasisOpen();
     if (r === 'nord') return nordOpen();

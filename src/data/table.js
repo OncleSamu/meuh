@@ -1,8 +1,7 @@
 // 1.192 : La Table d'hôtes — grands menus gastronomiques (Entrée, Plat, Dessert + Boisson & Épicerie fine),
 // convives attablés, thèmes culinaires du jour, souhaits d'honneur et Livre d'Or aux 5 Toques.
 
-export let TABLE_LVL = 38;
-export const setTABLE_LVL = v => (TABLE_LVL = v); // la ferme de métier (systems/ferme.js)
+export const TABLE_LVL = 38;
 
 export const TABLE_CFG = {
     baseSec: 45 * 60, // 45 min de service

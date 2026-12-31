@@ -1,6 +1,5 @@
 // Mamie Odette présente chaque nouveauté la première fois qu'elle apparaît (une seule fois par partie),
 // et « Mes bonus » fait le total de tous les bonus permanents.
-import { lieuLa } from '../core/ferme.js';
 import { state } from '../core/state.js';
 import { emit } from '../core/bus.js';
 import { TIPS } from '../data/texts.js';
@@ -114,7 +113,6 @@ export function bonusLines() {
                 ['Reliques (prix)', msSell],
                 ['Trésors (nature et pêche)', msNat],
             ]),
-            'musee',
         ],
         [
             ['ui', 'barn'],
@@ -136,8 +134,8 @@ export function bonusLines() {
                 ['Places à l’étal', extraStall() ? `+${extraStall()}` : 0],
                 ['Commandes', houseLvl() >= 5 ? '+10 %' : 0],
                 ['Moulin et huilerie', projectDone('windmill') ? '+25 % de vitesse' : 0],
-                [lieuLa('montgolfiere') ? 'Train et montgolfière' : 'Train', projectDone('stud') ? '+15 %' : 0],
-                ['Concours', projectDone('bandstand') && lieuLa('concours') ? '+25 % de points' : 0],
+                ['Train et montgolfière', projectDone('stud') ? '+15 %' : 0],
+                ['Concours', projectDone('bandstand') ? '+25 % de points' : 0],
             ]),
         ],
         [
@@ -146,5 +144,5 @@ export function bonusLines() {
             `${goldMasteries()}`,
             'Chaque étoile de maîtrise : +5 % sur le prix du produit ; l’or le rend 15 % plus rapide.',
         ],
-    ].filter(l => !l[4] || lieuLa(l[4]));
+    ];
 }

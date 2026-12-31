@@ -2,7 +2,6 @@
 // Exploite 60 ingrédients des 6 terroirs (+ variétés du Labo), bonus Terroirs croisés, 24 Grands Classiques,
 // bocaux d'infusion actifs avec geste gratuit « Agiter » (Cuvée d'épicier), Comptoir, cadeaux et Carnet.
 
-import { jeune } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { bestKnown } from './bestknown.js';
 import { kidFx } from './family.js';
@@ -614,7 +613,7 @@ export function epiceriePrice(cid) {
     const c = epicerieOf(cid);
     if (!c) return 0;
     const E = ensureEpicerie();
-    return Math.max(15, Math.round((c.value * epicerieDemandMult(E, cid) * metierArtisan() * jeune('epicerie')) / 5) * 5);
+    return Math.max(15, Math.round((c.value * epicerieDemandMult(E, cid) * metierArtisan()) / 5) * 5);
 }
 
 export function sellEpicerie(cid, qty = 1, at) {

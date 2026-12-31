@@ -1,7 +1,6 @@
 // Animaux | Comice 2.0 (1.179) : Concours express quotidiens, Grand Comice de la semaine
 // (préparation tactique, brossage & Parade du Jury), Boutique des Cocardes et Palmarès à paliers.
 
-import { lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { fmt, formatDuration } from '../../core/format.js';
 import { sfx, buzz } from '../../core/bus.js';
@@ -203,7 +202,7 @@ function palmHtml(c) {
 
     const tiers = `<div class="card">
         <div class="card-title">Paliers permanents du Palmarès · ${nWins} espèce${nWins > 1 ? 's' : ''} primée${nWins > 1 ? 's' : ''}</div>
-        <div class="card-sub">Bonus actifs en permanence${lieuLa('aucun') ? ' (conservés au Prestige)' : ''} : +${Math.round(totals.speed * 100)} % vitesse · +${Math.round(totals.qual * 100)} % qualité · +${Math.round(totals.rare * 100)} % robes rares.</div>
+        <div class="card-sub">Bonus actifs en permanence (conservés au Prestige) : +${Math.round(totals.speed * 100)} % vitesse · +${Math.round(totals.qual * 100)} % qualité · +${Math.round(totals.rare * 100)} % robes rares.</div>
         ${bar(Math.min(1, nWins / COMICE_PALM_TIERS[COMICE_PALM_TIERS.length - 1].need))}
         <div class="com2-tiers">${COMICE_PALM_TIERS.map((t, i) => {
             const reached = nWins >= t.need;

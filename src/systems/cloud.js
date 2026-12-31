@@ -3,15 +3,13 @@
 import { state, getStore, serializeState } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { toast } from '../core/bus.js';
-import { packSave, readCode, replaceSave, saveSummary } from './savecodes.js';
+import { packSave, readCode, replaceSave, saveSummary, fermeRetiree } from './savecodes.js';
 
 export const CLOUD_URL = 'https://jhoebnumlyylkfddcgaf.supabase.co';
 const CLOUD_KEY = 'sb_publishable_bpMywlWP29uSmKPihw_RMw_5fBUO0l5';
 export const CLOUD_STORE_KEY = 'meuh_cloud_v1';
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
-let arret = false; // on change de ferme (systems/parties.js) : plus aucun envoi avant le rechargement
-export const cloudStop = (v = true) => (arret = v);
 let fetcher = (...args) => globalThis.fetch(...args);
 let busy = false;
 let pendingConflict = null; // { token, payload, json, updatedAt, meta, device, linking }
@@ -255,7 +253,7 @@ async function pushCore({ force = false, keepalive = false, silent = true, onlyI
 
 export async function cloudPush(opts = {}) {
     const cfg = readCfg();
-    if (!cfg.token || arret) return false;
+    if (!cfg.token) return false;
     if (busy) return false;
     if (!opts.keepalive) {
         busy = true;
@@ -273,7 +271,7 @@ export async function cloudPush(opts = {}) {
 
 export async function cloudSync({ autoApply = true, silent = true } = {}) {
     const cfg = readCfg();
-    if (!cfg.token || busy || arret) return { ok: false };
+    if (!cfg.token || busy) return { ok: false };
     busy = true;
     lastAutoCheckAt = now();
     notifyHook();
@@ -311,7 +309,8 @@ export async function cloudSync({ autoApply = true, silent = true } = {}) {
             const parsed = await readCode(res.payload);
             const localChanged = localMod > lastSync + 5000;
             const justAutoReloaded = !!(cfg.lastAutoReloadAt && now() - cfg.lastAutoReloadAt < 15000);
-            if (autoApply && !localChanged && !justAutoReloaded) {
+            // 1.307 : une ferme de métier envoyée par un appareil pas encore à jour ne remplace rien sans le demander
+            if (autoApply && !localChanged && !justAutoReloaded && !fermeRetiree(parsed.save)) {
                 if (replaceSave(parsed.json)) {
                     writeCfg(
                         {

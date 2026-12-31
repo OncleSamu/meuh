@@ -13,8 +13,6 @@ import { SoundEngine } from '../sound.js';
 import { confirmTap } from '../confirm.js';
 import { updateScene } from '../scene.js';
 import { installState, installApp } from '../pwa.js';
-import { FERMES, FERME_IDS } from '../../data/fermes.js';
-import { buildFermeMax } from '../../systems/fermemax.js';
 import { CHANGELOG } from '../../data/changelog.js';
 import { innerTabs } from '../innertabs.js';
 
@@ -26,24 +24,6 @@ const set = state => state.settings;
 const group = (title, rows) => `<div class="set-group"><div class="set-title">${title}</div>${rows}</div>`;
 const slider = (label, key, act) =>
     `<label class="row slider"><span class="row-main"><span>${label}</span></span><input type="range" min="0" max="100" step="5" value="${Math.round((state.settings[key] === undefined ? (key === 'ambVol' ? 0.6 : 0.8) : state.settings[key]) * 100)}" data-input="${act}" data-key="${key}"></label>`;
-
-// 1.296 : plusieurs fermes sur le même appareil, une seule ouverte à la fois
-function fermesSection() {
-    const autres = G.autresFermes();
-    return (
-        `<div class="set-sub">Ouverte : <b>${esc(G.maFermeNom())}</b></div>` +
-        autres
-            .map(
-                f =>
-                    navRow(esc(f.name), 'fermeOuvre', { id: f.id }, ['ui', 'house'], '›', `${f.sum} · jouée ${G.backupAgo(f.at)}`) +
-                    `<div class="card-foot" style="margin:0 0 10px">${btn('Effacer cette ferme', { act: 'fermeEfface', data: { id: f.id }, size: 'sm' })}</div>`,
-            )
-            .join('') +
-        (G.peutOuvrirFerme()
-            ? navRow('Commencer une autre ferme', 'fermeNeuve', null, ['ui', 'village'], '›', 'La vôtre est gardée de côté et ne bouge pas pendant ce temps')
-            : `<p class="card-sub">Trois fermes au plus sur cet appareil.</p>`)
-    );
-}
 
 function cloudSection(o) {
     const cs = G.cloudStatus();
@@ -69,10 +49,9 @@ function cloudSection(o) {
             : cs.lastError
               ? `<span class="cloud-st bad">${ico(['ui', 'info'], 'ico sm')}${esc(cs.lastError)}</span>`
               : `<span class="cloud-st ok">${ico(['ui', 'check'], 'ico sm')}Synchronisée ${cs.lastSyncAt ? G.backupAgo(cs.lastSyncAt) : ''} · ${esc(cs.device)}</span>`;
-        const linkForm =
-            o && o.showCloudLink
-                ? `<div class="cloud-link-row"><input type="text" id="cloud-token-in" placeholder="MEUH-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">${btn('Lier', { act: 'cloudLink', kind: 'green', size: 'sm' })}</div>`
-                : '';
+        const linkForm = o && o.showCloudLink
+            ? `<div class="cloud-link-row"><input type="text" id="cloud-token-in" placeholder="MEUH-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">${btn('Lier', { act: 'cloudLink', kind: 'green', size: 'sm' })}</div>`
+            : '';
         return `<div class="cloud-box on">
             ${statusLine}
             <div class="cloud-code-row">
@@ -194,7 +173,6 @@ function mainPage(o) {
                 ]
               : t === 'save'
                 ? [
-                      group('Mes fermes', fermesSection()),
                       group('Synchro cloud (PC et téléphone)', cloudSection(o)),
                       group(
                           'Sauvegarde manuelle',
@@ -238,11 +216,6 @@ function mainPage(o) {
                                 'Atelier secret de test',
                                 '<p class="card-sub">Charge une ferme complète de niveau 100 (50 M pièces, 50 Rubans, tous les terroirs, machines, Domaine Viticole et Haute Pâtisserie prêts). Votre ferme actuelle est gardée dans Copies de secours.</p>' +
                                     btn('Charger la ferme de test (Niv. 100)', { act: 'loadTestFarm100', kind: 'gold', wide: true }),
-                            ) +
-                            group(
-                                'Les fermes de métier au niveau 100',
-                                FERME_IDS.map(id => navRow(FERMES[id].name, 'fermeMax', { id }, FERMES[id].icon)).join('') +
-                                    '<p class="card-sub">Votre ferme est gardée de côté : vous la rouvrez dans Mes fermes, onglet Copies. Ouvrir une autre ferme d’essai remplace celle-ci.</p>',
                             )
                           : '',
                       `<p class="card-sub center set-foot" data-act="secretVer">Meuh ${VERSION} · fait avec amour · synchro cloud facultative, sans compte ni mot de passe.</p>`,
@@ -308,10 +281,7 @@ defineSheet('settings', {
         if (o.tab) ui.sel['it:settings'] = o.tab;
         G.tip('theme');
     },
-    title: o =>
-        o.page === 'main'
-            ? 'Réglages'
-            : `<button class="back" data-act="setPage" data-p="main" aria-label="Retour">${ico(['ui', 'back'])}</button>${PAGES[o.page][0]}`,
+    title: o => (o.page === 'main' ? 'Réglages' : `<button class="back" data-act="setPage" data-p="main" aria-label="Retour">${ico(['ui', 'back'])}</button>${PAGES[o.page][0]}`),
     render: o => PAGES[o.page][1](o),
 });
 
@@ -440,21 +410,6 @@ export function setupSettings() {
             if (!b || !confirmTap('restore' + d.k, el, 'Touchez encore pour restaurer')) return;
             if (G.replaceSave(b.data)) reload();
         },
-        fermeNeuve: el => {
-            if (!confirmTap('fermeNeuve', el, 'Touchez encore pour commencer')) return;
-            const err = G.changerFerme();
-            if (err) return toast(err, ['ui', 'info']);
-            reload();
-        },
-        fermeOuvre: (el, d) => {
-            if (!confirmTap('fermeOuvre' + d.id, el, 'Touchez encore pour ouvrir cette ferme')) return;
-            const err = G.changerFerme(d.id);
-            if (err) return toast(err, ['ui', 'info']);
-            reload();
-        },
-        fermeEfface: (el, d) => {
-            if (confirmTap('fermeEfface' + d.id, el, 'Touchez encore pour tout effacer')) G.effacerFerme(d.id);
-        },
         resetGame: el => {
             if (!confirmTap('reset', el, 'Touchez encore pour tout effacer')) return;
             G.eraseSave();
@@ -495,11 +450,7 @@ export function setupSettings() {
             if (!url) return;
             if (navigator.share) {
                 try {
-                    await navigator.share({
-                        title: 'Synchroniser ma ferme Meuh',
-                        text: 'Ouvre ce lien sur ton autre appareil pour synchroniser ta ferme Meuh :',
-                        url,
-                    });
+                    await navigator.share({ title: 'Synchroniser ma ferme Meuh', text: 'Ouvre ce lien sur ton autre appareil pour synchroniser ta ferme Meuh :', url });
                     return;
                 } catch {
                     // fallback copie
@@ -542,12 +493,6 @@ export function setupSettings() {
                 refresh();
             }
             return QUIET;
-        },
-        fermeMax: (el, d) => {
-            if (!confirmTap('fermeMax' + d.id, el, 'Touchez encore pour ouvrir')) return QUIET;
-            const err = G.essayerFerme(buildFermeMax(d.id));
-            if (err) return toast(err, ['ui', 'info']);
-            reload();
         },
         loadTestFarm100: el => {
             if (!confirmTap('testFarm100', el, 'Touchez encore pour charger')) return QUIET;

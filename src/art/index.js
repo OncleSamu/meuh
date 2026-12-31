@@ -86,13 +86,6 @@ import './verger/fruits-sur-arbre.js';
 import './oasis/sorgho.js';
 import './verger/contrees.js';
 import { graftedTree } from './verger/greffes.js';
-import './verger/vignoferme.js';
-import './peche/pecheferme.js';
-import { formeTree } from './verger/arboferme.js';
-import './artisanferme.js';
-import './cuisine/cuisiferme.js';
-import './champ/maraicher.js';
-import './eleveur.js';
 
 // --- 4. Ajouts tardifs et retouches prioritaires (passent en dernier) ---
 import './retouches/fromages.js';
@@ -214,8 +207,6 @@ export const SPR = {
         return memoSpr(`fh:${cl}:${roof || ''}`, () => svg(farmhouseArt(cl, roof), '0 0 64 64', 'farmhouse'));
     },
     plant(id, stage) {
-        // 1.298 : « apple+pear@palmette » : un arbre conduit, dans la ferme de l'arboriculteur
-        if (id.includes('@')) return svg(formeTree(id.split('@')[0], stage, id.split('@')[1]), '0 0 64 64', 'plant');
         // 1.235 : « apple+pear+quince- » : un arbre et ses branches greffées
         if (id.includes('+')) return svg(graftedTree(id, stage), '0 0 64 64', 'plant');
         const d = ITEMS[id];

@@ -3,8 +3,7 @@
 // 7 couches personnalisables (architecture, base, crème, 0-2 inserts, glaçage style×couleur, 0-2 décors, présentoir),
 // 4 axes de texture, 18 Grands Classiques illustrés, Commandes de Cérémonie et passerelles Salon / Table / Camping / Maison.
 
-export let PAT_LVL = 42;
-export const setPAT_LVL = v => (PAT_LVL = v); // la ferme de métier (systems/ferme.js)
+export const PAT_LVL = 42;
 export const PAT_MAX_CREATIONS = 60;
 export const PAT_CARE_REDUCE = 0.15;
 

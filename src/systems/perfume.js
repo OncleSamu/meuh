@@ -1,7 +1,6 @@
 // 1.142 : L'Atelier du Parfumeur (L'Orgue à parfums).
 // Pyramide olfactive (Tête · Cœur · Fond), 3 méthodes d'extraction, 3 concentrations,
 // macération active en 3 étapes avec soins, flacons SVG sur mesure, salon de commandes et Orgue à remplir.
-import { jeune } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { bestKnown } from './bestknown.js';
 import { kidFx } from './family.js';
@@ -644,11 +643,11 @@ const demandNow = pid => {
 export const perfumeDemandMult = pid => Math.max(PERFUME.demandFloor, 1 - PERFUME.demandPer * demandNow(pid));
 export const perfumePrice = pid => {
     const p = perfumeOf(pid);
-    return p ? Math.max(10, Math.round((p.value * perfumeDemandMult(pid) * metierArtisan() * jeune('senteurs')) / 5) * 5) : 0;
+    return p ? Math.max(10, Math.round((p.value * perfumeDemandMult(pid) * metierArtisan()) / 5) * 5) : 0;
 };
 export const perfumeDealPrice = (pid, rank = 0, mult = 1) => {
     const p = perfumeOf(pid);
-    return p ? Math.max(10, Math.round((p.value * QUALITY[rank].mult * mult * jeune('senteurs')) / 5) * 5) : 0;
+    return p ? Math.max(10, Math.round((p.value * QUALITY[rank].mult * mult) / 5) * 5) : 0;
 };
 
 export function sellPerfume(pid, n, at, dealer = null) {
