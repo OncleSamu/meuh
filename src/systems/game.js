@@ -21,6 +21,7 @@ import { ensureAnimalData, animalsTick, growTick, animalsOffline } from './anima
 import { ensureNature } from './nature.js';
 import { migrateCounter, counterTick, counterOffline } from './counter.js';
 import { tableTick, tableOffline } from './table.js';
+import { cuTick } from './cuisiferme.js';
 import { ensureMachChar } from './machchar.js';
 import { ensureMachineData, ensureRecipeMoves, workshopTick, advanceMachine } from './workshop.js';
 import { ensureQuests, truckTick, balloonTick, checkQuestReady } from './orders.js';
@@ -411,6 +412,7 @@ function tickDeliveries() {
     if (domWineTick()) changed = true;
     if (patisserieTick()) changed = true;
     if (tableTick()) changed = true;
+    if (cuTick()) changed = true;
     if (cargoTick()) changed = true;
     if (armandTick()) changed = true;
     if (pondTick()) changed = true;

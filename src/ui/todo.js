@@ -152,6 +152,8 @@ export function todoList() {
     if (G.nbReady()) add('machines/workshop', ['ui', 'lantern'], 'Fournée de nuit prête', 1);
     // 1.298 : la ferme de l'arboriculteur
     if (G.arbreAttend()) add('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre attend son soin');
+    // la ferme du cuisinier
+    if (G.cuArdoiseAttend()) add('machines/counter#resto', ['ui', 'cuArdoise'], 'Le plat du jour à écrire à l’ardoise');
     if (G.levainHungry()) add('machines/workshop', G.levainArt(), G.levainAsleep() ? 'Le levain s’est endormi' : 'Le levain a faim');
     const idle = state.machines.filter(m => !G.machineBusy(m) && G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && G.canCook(r.id))).length;
     if (idle) push('machines/workshop', ['machine', 'mill'], `${idle} machine${s(idle)} à l’arrêt`, 0, { cat: 'craft' });
@@ -345,6 +347,14 @@ export function todoList() {
     if (cli) push('farm/orchard#cidre', ['ui', 'cidreBouteille'], `${cli} client${s(cli)} à servir à la cidrerie`, cli);
     const pla = G.plantsPrets();
     if (pla) push('farm/orchard#trees', ['item', 'cutting'], `${pla} plant${s(pla)} à livrer`, pla);
+    // la ferme du cuisinier
+    if (G.cuFerme()) {
+        if (G.cuCahierPret()) push('machines/counter#resto', ['ui', 'cuCahier'], 'Un palier du cahier à réclamer', 1);
+        if (G.cuArticleNeuf()) push('machines/counter#resto', ['ui', 'cuCritique'], 'Le critique a écrit sur votre table', 1);
+        if (G.cuTableePrete()) push('sheet:cuBanquet', ['ui', 'cuBanquet'], 'Une tablée du banquet est prête', 1);
+        if (G.cuPanierPret()) push('sheet:cuBanquet', ['ui', 'cuBanquet'], 'Le panier des invités du banquet', 1);
+        if (G.cuCaisse() && !G.cuPortions()) push('machines/counter#resto', ['ui', 'cuResto'], 'Le restaurant n’a plus rien à servir', 1);
+    }
     if (G.odileReady()) push('farm/orchard', ['villager', 'odile'], 'Défi d’Odile réussi', 1);
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
     if (G.vendReady()) push('farm/orchard', ['item', 'grape'], 'Les vendanges sont finies', 1);

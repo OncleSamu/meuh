@@ -78,7 +78,7 @@ export const TABS = [
         lock: () => Math.min(...Object.values(MACHINES).map(m => m.reqLvl || 1)),
         subs: [
             ['workshop', 'Production', ['machine', 'mill']],
-            ['counter', 'Comptoir', ['machine', 'counter'], () => MACHINES.counter.reqLvl],
+            ['counter', 'Comptoir', ['machine', 'counter'], () => G.cuVolet()], // la ferme du cuisinier l'ouvre dès l'ardoise
             ['cave', 'Cave', ['ui', 'cave'], () => CAVE_LVL],
             ['creations', 'Créations', ['ui', 'sparkle'], () => Math.min(ABBEY.lvl, FROMAGE_LVL, PAT_LVL, EPICERIE_LVL, CONF_LVL, PERFUME_LVL)], // 1.267 : la Fromagerie d'Artisan passe avant la brasserie
             ['lab', 'Labo', ['ui', 'flowers'], () => GENETICS.lvl],

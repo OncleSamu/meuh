@@ -80,6 +80,7 @@ export function newState() {
         machines: [],
         levain: null, // 1.272 : le levain du four à pain (goûts, repas, jour du dernier)
         arbo: null, // 1.298 : ce que la ferme de l'arboriculteur a en propre (le vieil arbre, la cidrerie, les plants)
+        cuisi: null, // ce que la ferme du cuisinier a en propre (l'ardoise, le restaurant, le banquet)
         reines: null, // les reines du rucher (règnes, vœux, ruchettes, arbre de famille)
         nbatch: null, // 1.219 : la fournée de nuit (recette, lots, heure de fin)
         quests: [],

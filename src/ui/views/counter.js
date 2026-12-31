@@ -17,20 +17,24 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, esc, byId } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
-import { emptyGo, btn, bar, hint, segmented, section, hearts, costRow, timer } from '../kit.js';
+import { emptyGo, btn, bar, hint, segmented, section, hearts, costRow, timer, tabDot } from '../kit.js';
 import { defineView, defineLive, refresh, ui } from '../app.js';
 import { openBrew } from '../brew.js';
 import { openSheet, closeSheet, defineSheet } from '../sheets.js';
 import { page, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { foldCard, foldWrap } from '../fold.js';
 import { tableHtml, setupTableActions } from './table.js';
+import { restoBlocks, setupCuisiFerme } from './cuisiferme.js';
 
 const tab = () => {
-    if (ui.sel.counter === 'table') {
-        ui.sel.counterTab = 'table';
+    if (ui.sel.counter === 'table' || ui.sel.counter === 'resto') {
+        ui.sel.counterTab = ui.sel.counter;
         ui.sel.counter = '';
     }
-    return ui.sel.counterTab || 'salon';
+    // le restaurant n'existe que dans la ferme du cuisinier, et s'y ouvre avant le comptoir
+    const resto = G.cuArdoiseOpen();
+    if (resto && !ui.sel.counterTab) return 'resto';
+    return ui.sel.counterTab === 'resto' && !resto ? 'salon' : ui.sel.counterTab || 'salon';
 };
 const COIN = () => ico(['ui', 'coin']);
 
@@ -432,8 +436,9 @@ function batHtml() {
 const AUTO_BREW_SLOTS = k => AUTO_BREW.baseSlots + k;
 
 function renderCounter(el) {
-    if (!G.counterOwned()) return blocks(el, [['closed', closedCard()]]);
-    const t = tab();
+    const t = tab(),
+        resto = G.cuArdoiseOpen();
+    if (!G.counterOwned()) return blocks(el, [...(resto ? restoBlocks() : []), ['closed', closedCard()]]);
     setView({ salon: t === 'salon' });
     const salonDot = G.counterSeats().length + G.salonDailyClaimableCount();
     const tableDot = G.tableWaiting();
@@ -444,6 +449,7 @@ function renderCounter(el) {
             'seg',
             segmented(
                 [
+                    ...(resto ? [['resto', 'Restaurant', ['ui', 'cuResto'], tabDot(G.cuAFaire() ? 1 : 0, G.cuPresse())]] : []),
                     ['salon', 'Salon', ['ui', 'heart'], salonDot],
                     ['table', 'Table', ['ui', 'tableHotes'], tableDot],
                     ['atelier', 'Recettes', ['machine', 'counter'], recDot],
@@ -453,13 +459,14 @@ function renderCounter(el) {
                 'counterTab',
             ),
         ],
-        ...(t === 'atelier' ? atelierBlocks() : t === 'salon' ? salonBlocks() : [['body', t === 'table' ? tableHtml() : batHtml()]]),
+        ...(t === 'resto' ? restoBlocks() : t === 'atelier' ? atelierBlocks() : t === 'salon' ? salonBlocks() : [['body', t === 'table' ? tableHtml() : batHtml()]]),
     ]);
 }
 defineView('machines/counter', renderCounter);
 
 export function setupCounter() {
     setupTableActions();
+    setupCuisiFerme();
     // 1.265 : rester appuyé sur « Infuser » remplit la file de cette boisson
     longPress(byId('view-machines') || document.body, '[data-act="autoBrew"]:not([disabled])', el => {
         if (G.autoBrewFill(el.dataset.id, el)) refresh();

@@ -14,6 +14,7 @@ import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
 import { ARBO } from './arboferme.js';
+import { CUISI } from './cuisiferme.js';
 import { CHAMPI_LVL } from './champi.js';
 import { TRAPS } from './fishing.js';
 import { VIVIER } from './ajouts/peche-moderne.js';
@@ -130,6 +131,9 @@ export const LIEUX = {
                 L('production', 'Les machines', ['machine', 'mill'], MACHINES.bakery.reqLvl, 'machines/workshop', 'Transformer les récoltes en plus de mille produits.'),
                 L('levain', 'Le levain', ['ui', 'lv_deborde_doux_1'], LEVAIN.lvl, 'sheet:levain', 'Un bocal à nourrir, qui donne son goût au pain.'),
                 L('comptoir', 'Le comptoir', ['machine', 'counter'], MACHINES.counter.reqLvl, 'machines/counter#salon', 'Servir les clients au salon.'),
+                L('ardoise', 'L’ardoise', ['ui', 'cuArdoise'], CUISI.ardoise, 'machines/counter#resto', 'Un plat du jour à servir au village, selon son envie.', { seul: 'cuisinier' }),
+                L('resto', 'Le restaurant', ['ui', 'cuResto'], CUISI.resto, 'machines/counter#resto', 'Une carte par semaine, des habitués et un critique.', { seul: 'cuisinier' }),
+                L('banquet', 'Le banquet de la vallée', ['ui', 'cuBanquet'], CUISI.banquet, 'sheet:cuBanquet', 'Six tablées à servir, jusqu’au grand banquet.', { seul: 'cuisinier' }),
                 L('table', 'La table d’hôtes', ['ui', 'tableHotes'], TABLE_LVL, 'machines/counter#table', 'Composer un menu et gagner des Toques.'),
             ],
         ],
