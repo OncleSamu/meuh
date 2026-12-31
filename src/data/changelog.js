@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.306",
+  "title": "Sept fermes de métier à essayer au niveau 100",
+  "date": "31 décembre 2026",
+  "items": [
+   "L’atelier secret de test, dans Réglages, ouvre maintenant chaque ferme de métier au niveau 100 : vigneron, maraîcher, éleveur, arboriculteur, cuisinier, pêcheur et artisan.",
+   "Tout y est construit, les bêtes sont adultes, la grange est garnie, et ce que chaque ferme a en propre est mené presque au bout.",
+   "Votre ferme est gardée de côté pendant l’essai : vous la rouvrez dans Mes fermes, à l’onglet Copies des Réglages. Ouvrir une autre ferme d’essai remplace la précédente."
+  ]
+ },
+ {
   "v": "1.305",
   "title": "L’établi et la grande horloge",
   "date": "31 décembre 2026",

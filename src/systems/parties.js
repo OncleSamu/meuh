@@ -85,6 +85,25 @@ export function changerFerme(id = null) {
     return '';
 }
 
+// Ouvre une ferme d'essai (fermemax.js). La vôtre est mise de côté comme dans changerFerme ; d'un essai à l'autre, on remplace l'essai.
+// Il faut ensuite recharger. Renvoie '' si c'est fait, sinon la raison.
+export function essayerFerme(json) {
+    const s = getStore();
+    if (!json) return 'Cette ferme est illisible';
+    if (!s || !state.essai) {
+        const err = changerFerme();
+        if (err) return err;
+    }
+    try {
+        s.setItem(SAVE_KEY, json);
+    } catch {
+        return 'Il n’y a plus assez de place sur cet appareil';
+    }
+    s.removeItem(BACKUP_KEY);
+    s.removeItem(BACKUP_KEY + '_at');
+    return '';
+}
+
 export function effacerFerme(id) {
     const s = getStore();
     if (!s || !ids().includes(id)) return false;

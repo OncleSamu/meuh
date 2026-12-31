@@ -13,6 +13,8 @@ import { SoundEngine } from '../sound.js';
 import { confirmTap } from '../confirm.js';
 import { updateScene } from '../scene.js';
 import { installState, installApp } from '../pwa.js';
+import { FERMES, FERME_IDS } from '../../data/fermes.js';
+import { buildFermeMax } from '../../systems/fermemax.js';
 import { CHANGELOG } from '../../data/changelog.js';
 import { innerTabs } from '../innertabs.js';
 
@@ -67,9 +69,10 @@ function cloudSection(o) {
             : cs.lastError
               ? `<span class="cloud-st bad">${ico(['ui', 'info'], 'ico sm')}${esc(cs.lastError)}</span>`
               : `<span class="cloud-st ok">${ico(['ui', 'check'], 'ico sm')}Synchronisée ${cs.lastSyncAt ? G.backupAgo(cs.lastSyncAt) : ''} · ${esc(cs.device)}</span>`;
-        const linkForm = o && o.showCloudLink
-            ? `<div class="cloud-link-row"><input type="text" id="cloud-token-in" placeholder="MEUH-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">${btn('Lier', { act: 'cloudLink', kind: 'green', size: 'sm' })}</div>`
-            : '';
+        const linkForm =
+            o && o.showCloudLink
+                ? `<div class="cloud-link-row"><input type="text" id="cloud-token-in" placeholder="MEUH-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">${btn('Lier', { act: 'cloudLink', kind: 'green', size: 'sm' })}</div>`
+                : '';
         return `<div class="cloud-box on">
             ${statusLine}
             <div class="cloud-code-row">
@@ -235,6 +238,11 @@ function mainPage(o) {
                                 'Atelier secret de test',
                                 '<p class="card-sub">Charge une ferme complète de niveau 100 (50 M pièces, 50 Rubans, tous les terroirs, machines, Domaine Viticole et Haute Pâtisserie prêts). Votre ferme actuelle est gardée dans Copies de secours.</p>' +
                                     btn('Charger la ferme de test (Niv. 100)', { act: 'loadTestFarm100', kind: 'gold', wide: true }),
+                            ) +
+                            group(
+                                'Les fermes de métier au niveau 100',
+                                FERME_IDS.map(id => navRow(FERMES[id].name, 'fermeMax', { id }, FERMES[id].icon)).join('') +
+                                    '<p class="card-sub">Votre ferme est gardée de côté : vous la rouvrez dans Mes fermes, onglet Copies. Ouvrir une autre ferme d’essai remplace celle-ci.</p>',
                             )
                           : '',
                       `<p class="card-sub center set-foot" data-act="secretVer">Meuh ${VERSION} · fait avec amour · synchro cloud facultative, sans compte ni mot de passe.</p>`,
@@ -300,7 +308,10 @@ defineSheet('settings', {
         if (o.tab) ui.sel['it:settings'] = o.tab;
         G.tip('theme');
     },
-    title: o => (o.page === 'main' ? 'Réglages' : `<button class="back" data-act="setPage" data-p="main" aria-label="Retour">${ico(['ui', 'back'])}</button>${PAGES[o.page][0]}`),
+    title: o =>
+        o.page === 'main'
+            ? 'Réglages'
+            : `<button class="back" data-act="setPage" data-p="main" aria-label="Retour">${ico(['ui', 'back'])}</button>${PAGES[o.page][0]}`,
     render: o => PAGES[o.page][1](o),
 });
 
@@ -484,7 +495,11 @@ export function setupSettings() {
             if (!url) return;
             if (navigator.share) {
                 try {
-                    await navigator.share({ title: 'Synchroniser ma ferme Meuh', text: 'Ouvre ce lien sur ton autre appareil pour synchroniser ta ferme Meuh :', url });
+                    await navigator.share({
+                        title: 'Synchroniser ma ferme Meuh',
+                        text: 'Ouvre ce lien sur ton autre appareil pour synchroniser ta ferme Meuh :',
+                        url,
+                    });
                     return;
                 } catch {
                     // fallback copie
@@ -527,6 +542,12 @@ export function setupSettings() {
                 refresh();
             }
             return QUIET;
+        },
+        fermeMax: (el, d) => {
+            if (!confirmTap('fermeMax' + d.id, el, 'Touchez encore pour ouvrir')) return QUIET;
+            const err = G.essayerFerme(buildFermeMax(d.id));
+            if (err) return toast(err, ['ui', 'info']);
+            reload();
         },
         loadTestFarm100: el => {
             if (!confirmTap('testFarm100', el, 'Touchez encore pour charger')) return QUIET;
