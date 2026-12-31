@@ -14,6 +14,7 @@ import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
 import { ARBO } from './arboferme.js';
+import { VIGNO } from './vignoferme.js';
 import { CHAMPI_LVL } from './champi.js';
 import { TRAPS } from './fishing.js';
 import { VIVIER } from './ajouts/peche-moderne.js';
@@ -178,6 +179,9 @@ export const LIEUX = {
                 L('famille', 'La famille', ['ui', 'fmHome'], FAMILY.lvl, 'village/family', 'Faire la cour, se marier, élever ses enfants.'),
                 L('domaine', 'Le domaine', ['ui', 'granary'], DOMAINE_LVL, 'village/domaine#dom', 'De grands bâtiments à agrandir.'),
                 L('vignoble', 'Le vignoble', ['ui', 'domWine'], DOMWINE_LVL, 'village/domaine#vignoble', 'Cinq terroirs, un chai et vos cuvées.'),
+                L('millesimes', 'Le millésime', ['ui', 'vignoFruit'], VIGNO.mil, 'village/domaine#vignoble', 'Un geste par jour, selon le temps, pour faire l’année de vos vins.', { seul: 'vigneron' }),
+                L('visites', 'Les visites de cave', ['ui', 'vignoVerre'], VIGNO.visites, 'village/domaine#crus', 'Trois verres, dans le bon ordre, et un livre d’or.', { seul: 'vigneron' }),
+                L('foudre', 'Le foudre du siècle', ['ui', 'vignoFoudre'], VIGNO.foudre, 'village/domaine#crus', 'Dix couches de vos millésimes, jusqu’à la Cuvée du siècle.', { seul: 'vigneron' }),
                 L('camping', 'Le camping', ['ui', 'tent'], CAMPING.lvl, 'village/camping', 'Accueillir des campeurs et préparer la fête.'),
             ],
         ],

@@ -77,8 +77,8 @@ export const FERMES = {
         name: 'La ferme du vigneron',
         icon: ['ui', 'domWine'],
         text: 'Une ferme complète, tournée vers le vin et la bière.',
-        goal: 'Le grand but : relever le château de Margaux.',
-        lieux: ['vignoble', 'cave', 'encheres', 'brasserie'],
+        goal: 'Le grand but : remplir le foudre du siècle, millésime après millésime.',
+        lieux: ['vignoble', 'cave', 'encheres', 'brasserie', 'millesimes', 'visites', 'foudre'],
         // les lieux du métier s'ouvrent tôt
         seuils: { DOMWINE_LVL: 5, CAVE_LVL: 9, ABBEY: 24, MEAD: 28, CIDER: 24, SAKE: 27 },
         ouvre: { vignoble: 5, cave: 9, encheres: 9, brasserie: 24 }, // pour « Tout Meuh »
@@ -106,6 +106,17 @@ export const FERMES = {
         intros: {
             17: 'Derrière les coteaux, une vieille abbaye garde une brasserie endormie. Frère Hugues et Agnès la malteuse rêvent de la rallumer : vos bières, à vous de les inventer.',
         },
+        annonces: {
+            6: [['village/domaine#vignoble', ['ui', 'vignoFruit'], 'Le millésime : chaque jour, un geste selon le temps. Au bout de cinq, vos vins portent son nom (Village | Vignoble)']],
+            40: [['village/domaine#crus', ['ui', 'vignoVerre'], 'Les visites de cave : trois verres à servir dans le bon ordre, et un livre d’or à remplir']],
+            50: [['village/domaine#crus', ['ui', 'vignoFoudre'], 'Le foudre du siècle : dix couches de vos millésimes, jusqu’au niveau 100']],
+            62: [['village/domaine#crus', ['ui', 'trophy'], 'Le classement des grands crus : douze maisons à dépasser, une bouteille à la fois']],
+            72: [['village/domaine#crus', ['ui', 'vignoSceau'], 'Votre appellation : écrivez la règle de vos vins, ils se vendent plus cher']],
+            82: [['village/domaine#crus', ['ui', 'vignoVerre'], 'La grande dégustation : cinq verres, une fois par semaine']],
+            90: [['village/domaine#crus', ['ui', 'vignoFoudre'], 'Le foudre du siècle attend sa neuvième couche']],
+            100: [['village/domaine#crus', ['ui', 'vignoFoudre'], 'La dixième couche, d’un Grand millésime, et la Cuvée du siècle']],
+        },
+        fin: 'Toute l’histoire du village est écrite. Il vous reste le foudre du siècle, à remplir millésime après millésime jusqu’à la Cuvée du siècle.',
         // les chantiers dont la liste ou la récompense dépendait d'un lieu absent
         chantiers: {
             chai: { need: { grape: 20, wood: 40, stone: 30, plank: 8 } },
@@ -173,11 +184,18 @@ export const FERMES = {
                     h: 'Le métier, lieu après lieu',
                     b: [
                         'Niveau 5 : le vignoble. Une première parcelle est déjà plantée. Vendangez, puis composez votre vin au chai.',
+                        'Niveau 6 : le millésime. Chaque jour, le temps change et vous choisissez entre deux gestes. Cinq jours font un millésime, qui favorise certaines robes. Cinq jours du même côté font un Grand millésime.',
                         'Niveau 9 : la cave et ses enchères. Un vin gardé prend de la valeur.',
                         'Niveau 11 : la cuverie, avec le chapitre du domaine des Coteaux.',
                         'Niveau 24 : l’abbaye et sa brasserie. Vos bières, vos cidres et vos hydromels.',
                         'Niveau 30 : l’alambic, pour les eaux-de-vie.',
+                        'Niveau 40 : les visites de cave. Trois cuvées différentes, du plus léger au plus puissant, et une envie à combler.',
                         'Niveaux 45 et 58 : le château de Margaux et ses grands crus.',
+                        'Niveau 50 : le foudre du siècle. Dix couches de douze bouteilles, chacune d’un millésime plus récent. Chaque couche fait monter le prix de tous vos vins.',
+                        'Niveau 62 : le classement des grands crus. Une bouteille par jour, contre la maison juste au-dessus de vous.',
+                        'Niveau 72 : votre appellation. De une à quatre règles, qui font monter le prix des vins qui les suivent.',
+                        'Niveau 82 : la grande dégustation, cinq verres une fois par semaine.',
+                        'Niveau 100 : la dernière couche du foudre, puis six magnums de Cuvée du siècle chaque semaine.',
                     ],
                 },
                 {
@@ -193,7 +211,7 @@ export const FERMES = {
             see: ['domwine', 'cave', 'brewery', 'chateau'],
         },
         niveauxGuide: { domwine: 5, cave: 9, brewery: 24, chateau: 45 },
-        desc: 'Le vignoble, la cave, les enchères, la brasserie et l’alambic.',
+        desc: 'Le vignoble et ses millésimes, la cave, les enchères, la brasserie, l’alambic et le foudre du siècle.',
     },
     maraicher: {
         id: 'maraicher',
@@ -545,6 +563,7 @@ export const CHEMINS = [
     [/^village\/family/, 'famille'],
     [/^village\/camping/, 'camping'],
     [/^village\/domaine$/, 'vignoble'], // le volet lui-même
+    [/^village\/domaine#crus/, 'visites'],
     [/^village\/domaine#(vignoble|chai|caveau)/, 'vignoble'],
     [/^(village\/domaine|sheet:domaine)/, 'domaine'],
     [/^village\/village#contest/, 'concours'],

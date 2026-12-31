@@ -247,6 +247,15 @@ export function todoList() {
         if (wc) push('village/domaine#chai', ['ui', 'domWine'], `${wc} cuve${s(wc)} du chai à soutirer`, wc);
         const wo = G.domWineOrdersReady();
         if (wo) push('village/domaine#caveau', ['ui', 'domWine'], `${wo} sélection${s(wo)} de sommelier à livrer`, wo);
+        // la ferme du vigneron
+        if (G.vignoAttend()) add('village/domaine#vignoble', ['ui', 'vignoFruit'], 'La vigne attend son geste du jour');
+        if (G.vignoBapteme()) push('village/domaine#vignoble', ['ui', 'vignoFruit'], 'Un millésime à baptiser', 1);
+        const vis = G.vignoVisitesPretes() + (G.vignoGrandePrete() ? 1 : 0);
+        if (vis) push('village/domaine#crus', ['ui', 'vignoVerre'], `${vis} visite${s(vis)} de cave à recevoir`, vis);
+        if (G.vignoLivrePret()) push('village/domaine#crus', ['ui', 'vignoVerre'], 'Une récompense au livre d’or', 1);
+        if (G.vignoCouchePrete()) push('village/domaine#crus', ['ui', 'vignoFoudre'], 'Une couche à verser dans le foudre du siècle', 1);
+        if (G.vignoSieclePret()) push('village/domaine#crus', ['ui', 'vignoFoudre'], 'La Cuvée du siècle est à tirer', 1);
+        if (G.vignoRangPret()) push('village/domaine#crus', ['ui', 'trophy'], 'Un grand cru à présenter au classement', 1);
         if (G.domWineBookClaimable()) push('village/domaine#caveau', ['ui', 'domWine'], 'Récompense du Carnet du Maître de Chai', 1);
     }
     // 1.19.1 : Armand
