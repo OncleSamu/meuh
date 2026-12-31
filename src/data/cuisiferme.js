@@ -20,15 +20,15 @@ export const MIJOTE = 360; // secondes de cuisson, au moins
 export const VITE = 120; // au plus
 
 // ---------------- l'ardoise : un plat du jour ----------------
-export const ARDOISE = { plates: 5, per: 10, pay: 1.3, regal: 1.6 }; // une assiette de plus tous les dix niveaux
-// le cahier : les plats déjà écrits à l'ardoise ; pay : ce qu'il ajoute au prix de l'ardoise et du restaurant
+export const ARDOISE = { plates: 5, per: 10, pay: 1.3, regal: 1.6, merci: 60, xp: 6 }; // une assiette de plus tous les dix niveaux ; merci, xp : par éloge et par niveau
+// le cahier : les plats déjà servis, à l'ardoise ou au restaurant ; pay : ce qu'il ajoute au prix de l'ardoise et du restaurant
 export const CAHIER = [
     { n: 5, coins: 400, pay: 0.02 },
     { n: 12, coins: 2500, pay: 0.04 },
-    { n: 25, coins: 15000, pay: 0.06 },
-    { n: 45, coins: 60000, pay: 0.09 },
-    { n: 70, coins: 180000, pay: 0.12 },
-    { n: 100, coins: 450000, pay: 0.15 },
+    { n: 20, coins: 15000, pay: 0.06 },
+    { n: 32, coins: 60000, pay: 0.09 },
+    { n: 45, coins: 180000, pay: 0.12 },
+    { n: 60, coins: 450000, pay: 0.15 },
 ];
 
 // ---------------- le restaurant ----------------
@@ -40,6 +40,7 @@ export const RESTO = {
     every: 1200, // un client toutes les vingt minutes
     pay: 1.2,
     star: 0.1, // par étoile de la carte
+    xp: 0.8, // par client et par niveau
     eloge: 60, // un client laisse un soixantième d'éloge par étoile
     ateliers: 4,
     saison: 2,
@@ -86,11 +87,11 @@ export const BRIG = { commis: 4, salle: 0.85, saucier: 0.06, patissier: 0.12 };
 // ---------------- le banquet de la vallée ----------------
 // chaque tablée : son niveau, les éloges à avoir reçus en tout, ce qu'elle mange ; qui : les têtes autour de la table
 export const TABLEES = [
-    { lvl: 50, name: 'La tablée des anciens', text: 'Ils ont connu la place sans fontaine. Ils viendront avec leur couteau.', eloges: 40, need: { bread: 40, potAuFeu: 12, tatin: 12 }, coins: 80000, qui: ['odette', 'marcel'] },
-    { lvl: 60, name: 'La tablée de l’école', text: 'Trente enfants, et trente tabliers à laver.', eloges: 90, need: { crepes: 40, pizza: 15, strawberryIce: 20 }, coins: 160000, qui: ['lucie', 'jules'] },
-    { lvl: 70, name: 'La tablée du marché', text: 'Ils ferment leurs étals une fois par an. Ce sera ce soir-là.', eloges: 160, need: { baguette: 60, cassoulet: 15, blackberryTart: 12 }, coins: 280000, qui: ['paul', 'rose'] },
-    { lvl: 80, name: 'La tablée du hameau', text: 'Ils descendent à pied, avec des lampions pour le retour.', eloges: 240, need: { quiche: 40, truffleTagliatelle: 15, coconutFlan: 25 }, coins: 450000, qui: ['odile', 'gaspard'] },
-    { lvl: 90, name: 'La tablée des voyageurs', text: 'On ne sait pas d’où ils viennent. On sait qu’ils ont faim.', eloges: 330, need: { harira: 30, pizzaHawaii: 15, baklava: 15 }, coins: 650000, qui: ['victor', 'gaston'] },
-    { lvl: 100, name: 'Le grand banquet', text: 'Toute la vallée à la même table, et vous au bout.', eloges: 430, need: { bread: 200, mechoui: 30, giantPavlova: 20 }, coins: 1000000, qui: [] },
+    { lvl: 50, name: 'La tablée des anciens', text: 'Ils ont connu la place sans fontaine. Ils viendront avec leur couteau.', eloges: 40, need: { bread: 40, potAuFeu: 12, tatin: 12 }, coins: 250000, qui: ['odette', 'marcel'] },
+    { lvl: 60, name: 'La tablée de l’école', text: 'Trente enfants, et trente tabliers à laver.', eloges: 90, need: { crepes: 40, pizza: 15, strawberryIce: 20 }, coins: 500000, qui: ['lucie', 'jules'] },
+    { lvl: 70, name: 'La tablée du marché', text: 'Ils ferment leurs étals une fois par an. Ce sera ce soir-là.', eloges: 160, need: { baguette: 60, cassoulet: 15, blackberryTart: 12 }, coins: 900000, qui: ['paul', 'rose'] },
+    { lvl: 80, name: 'La tablée du hameau', text: 'Ils descendent à pied, avec des lampions pour le retour.', eloges: 240, need: { quiche: 40, truffleTagliatelle: 15, coconutFlan: 25 }, coins: 1400000, qui: ['odile', 'gaspard'] },
+    { lvl: 90, name: 'La tablée des voyageurs', text: 'On ne sait pas d’où ils viennent. On sait qu’ils ont faim.', eloges: 330, need: { harira: 30, pizzaHawaii: 15, baklava: 15 }, coins: 2000000, qui: ['victor', 'gaston'] },
+    { lvl: 100, name: 'Le grand banquet', text: 'Toute la vallée à la même table, et vous au bout.', eloges: 430, need: { bread: 200, mechoui: 30, giantPavlova: 20 }, coins: 3000000, qui: [] },
 ];
-export const BANQUET = { pay: 0.03, jours: 7, coins: 2500 }; // par tablée ; ensuite, le panier des invités chaque semaine
+export const BANQUET = { pay: 0.03, xp: 120, jours: 7, coins: 2500 }; // par tablée ; ensuite, le panier des invités chaque semaine

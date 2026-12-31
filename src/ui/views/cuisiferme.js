@@ -55,16 +55,21 @@ function cahierHtml() {
     const n = G.cuPages(),
         T = G.cuCahierPalier(),
         l = Object.keys(G.cuisi().ardoise.pages);
-    const body = `<p class="card-sub">Chaque plat écrit une première fois à l’ardoise entre au cahier, et rapporte un éloge de plus.</p>${
+    const body = `<p class="card-sub">Chaque plat que vous servez, à l’ardoise ou au restaurant, entre au cahier.</p>${
         T
             ? `<div class="need-row"><b>${T.n} plats</b>${bar(n / T.n)}<small>${n}/${T.n}</small>${btn('Réclamer', { act: 'cuCahier', kind: 'gold', size: 'sm', disabled: !G.cuCahierPret() })}</div><p class="card-sub">${fmt(T.coins)} ${COIN()} et vos plats payés ${pct(T.pay)} de plus, à l’ardoise et au restaurant.</p>`
             : `<p class="card-sub">Le cahier est rempli : vos plats se paient ${pct(CAHIER[CAHIER.length - 1].pay)} de plus.</p>`
     }${l.length ? `<div class="cu-pages">${l.slice(-24).map(id => `<span title="${ITEMS[id].name}">${ico(['item', id])}</span>`).join('')}</div>${l.length > 24 ? `<p class="card-sub center">Et ${l.length - 24} de plus.</p>` : ''}` : ''}`;
-    return foldCard('cuCahier', ['ui', 'cuCahier'], 'Le cahier de l’ardoise', `${n} plat${s(n)}`, body, G.cuCahierPret());
+    return foldCard('cuCahier', ['ui', 'cuCahier'], 'Le cahier des plats', `${n} plat${s(n)}`, body, G.cuCahierPret());
 }
 
 // ---------------- la carte de la semaine ----------------
 const etoilesHtml = l => `<div class="cu-etoiles">${l.map(x => `<div class="${x.ok ? 'ok' : ''}">${ico(['ui', x.ok ? 'check' : 'star'])}<span>${x.text}</span></div>`).join('')}</div>`;
+// les habitués dont on connaît déjà le goût, et que cette carte fait venir
+function attendus(ids) {
+    const l = G.cuHabituesOpen() ? G.cuAttires([...ids, G.cuisi().resto.maison]).filter(h => G.cuVisites(h.id)) : [];
+    return l.length ? `<div class="cu-viendront"><small>Ils viendront</small>${l.map(h => `<span title="${VILLAGERS[h.id].name}">${ico(['villager', h.id])}</span>`).join('')}</div>` : '';
+}
 function composer() {
     const r = G.cuisi().resto,
         places = G.cuPlaces(),
@@ -78,7 +83,7 @@ function composer() {
         .join('');
     return `${section('La carte de la semaine')}<div class="card cu-carte"><div class="cut-row"><p class="card-sub">${places.length} plats pour toute la semaine. Elle ne change plus avant lundi.</p>${btn('Proposer', { act: 'cuAuto', kind: 'gold', size: 'sm' })}</div>
         <div class="cu-lignes">${lignes}</div>
-        ${r.draft.some(Boolean) ? etoilesHtml(l.filter(x => x.id !== 'beaute')) : ''}
+        ${r.draft.some(Boolean) ? etoilesHtml(l.filter(x => x.id !== 'beaute')) + attendus(r.draft) : ''}
         ${btn('Ouvrir avec cette carte', { act: 'cuOuvrir', kind: plein ? 'green' : '', wide: true, disabled: !plein, icon: ['ui', 'cuCarte'] })}${r.open ? `<div class="center">${btn('Garder la carte actuelle', { act: 'cuAnnuler', kind: 'ghost', size: 'sm' })}</div>` : ''}</div>`;
 }
 function cuisine() {
@@ -95,7 +100,7 @@ function cuisine() {
         })
         .join('');
     return `<div class="card cu-caisse"><div class="cut-row"><span class="br-txt"><b>${fmt(r.caisse)} ${COIN()} en caisse</b><small>${r.clients} client${s(r.clients)} servi${s(r.clients)}${r.rates ? ` · ${fmt(r.rates)} reparti${s(r.rates)} sans manger` : ''}</small></span>${btn('Encaisser', { act: 'cuEncaisser', kind: 'gold', disabled: !r.caisse })}</div>
-        ${vide ? '<p class="state-line">La cuisine est vide. Garnissez vos plats pour rouvrir.</p>' : `<p class="card-sub">Un client toutes les ${formatDuration(Math.round(G.cuRythme()))}. Prochain dans ${timer(r.next)}.</p>`}</div>
+        ${vide ? '<p class="state-line">La cuisine est vide. Garnissez vos plats pour rouvrir.</p>' : `<p class="card-sub">Un client toutes les ${formatDuration(Math.round(G.cuRythme()))}. De quoi servir pendant ${formatDuration(G.cuTient())}.</p>`}</div>
         ${section('La carte de la semaine', etoiles(n))}
         <div class="card cu-cuisine">${plats}${reste > 1 ? btn(`Tout garnir (${reste})`, { act: 'cuGarnirTout', kind: 'green', wide: true }) : ''}
         <p class="card-sub center">Changement de carte dans ${timer(G.cuFinSemaine())}.</p></div>
@@ -180,7 +185,10 @@ function terrasse() {
     });
 }
 function banquetCard() {
-    if (!G.cuBanquetOpen()) return G.cuRestoOpen() ? '' : null;
+    if (!G.cuBanquetOpen())
+        return G.cuEloges()
+            ? card({ icon: ['ui', 'cuBanquet'], title: `${fmt(G.cuEloges())} éloge${s(G.cuEloges())} reçu${s(G.cuEloges())}`, sub: `Le village parle de votre cuisine. Vos éloges compteront pour le banquet de la vallée, au niveau ${CUISI.banquet}.` })
+            : '';
     const n = G.cuisi().banquet.n,
         p = G.cuTableePrete() || G.cuPanierPret();
     return card({
@@ -196,7 +204,7 @@ export const restoBlocks = () => [
     ['cuArdoise', ardoiseHtml()],
     ['cuCarte', carteHtml()],
     ['cuCritique', critique()],
-    ['cuBanquet', banquetCard() || ''],
+    ['cuBanquet', banquetCard()],
     ['cuTerrasse', terrasse()],
     ['cuMaison', maison()],
     ['cuHabitues', habitues()],

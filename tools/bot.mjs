@@ -1,5 +1,7 @@
 // Robot de jeu : joue efficacement en accéléré, sans interface, et mesure le temps pour chaque niveau.
-// usage : node tools/bot.mjs [heures=60] [graine=777]
+// usage : node tools/bot.mjs [heures=60] [graine=777] [--seances=3x20]
+// FERME=cuisinier : joue une ferme de métier ; tools/bot/<ferme>.mjs, s'il existe, joue ce qu'elle a en propre.
+// --seances=3x20 : trois séances de vingt minutes par jour, jeu fermé entre elles (sinon, on joue sans s'arrêter)
 import { setClock } from '../src/core/clock.js';
 import { state, setStore } from '../src/core/state.js';
 import { setView } from '../src/core/view.js';
@@ -18,6 +20,7 @@ import { CAVE_ITEMS, CAVE_SHELVES, CAVE_GEAR } from '../src/data/cave.js';
 import { BALANCE } from '../src/data/progress.js';
 import { MALT_IDS } from '../src/data/abbey.js';
 import { SKILLS, ACHIEVEMENTS } from '../src/data/meta.js';
+import { existsSync } from 'node:fs';
 import { pickRand } from '../src/core/format.js';
 
 const hours = +(process.argv[2] || 60),
@@ -41,6 +44,11 @@ G.loadGame();
 setView({ tab: 'none', started: true, hidden: false });
 state.tutorial.done = true;
 if (process.env.FERME) G.choisirFerme(process.env.FERME); // une ferme de métier (data/fermes.js)
+
+// ce que la ferme de métier a en propre : { besoins(ajoute), joue(tag), bilan() }
+const fichier = new URL(`./bot/${process.env.FERME}.mjs`, import.meta.url);
+const metier = process.env.FERME && existsSync(fichier) ? await import(fichier) : null;
+const seances = (process.argv.find(a => a.startsWith('--seances=')) || '').slice(10).split('x').map(Number);
 
 const xpBy = {};
 const levels = { 1: 0 };
@@ -114,6 +122,7 @@ const need = () => {
         if (!G.goalDone(g) && g.kind === 'make') add(g.id, (state.inventory[g.id] || 0) + (g.n || 1));
         if (!G.goalDone(g) && g.kind === 'mead') add('honey', 12);
     });
+    if (metier) metier.besoins(add);
     // ingrédients des produits demandés, sur trois étages (flan coco → lait de coco → noix de coco)
     let level = Object.keys(n);
     for (let d = 0; d < 3 && level.length; d++) {
@@ -287,6 +296,10 @@ function orders() {
     if (RARE.every(id => state.inventory[id] >= G.barnUpCost(state.barn.lvl)[id]) && state.money > G.barnUpCost(state.barn.lvl).coins * 2) G.upgradeBarn();
 }
 
+// les recettes où sert chaque produit
+const usedBy = {};
+Object.values(RECIPES).forEach(r => Object.keys(r.ing).forEach(k => (usedBy[k] ||= []).push(r)));
+
 function sell() {
     // l'étal : encaisser, puis remettre en vente le surplus le plus précieux au prix normal
     G.ensureStall();
@@ -302,7 +315,7 @@ function sell() {
     Object.keys(ITEMS).forEach(id => {
         const it = ITEMS[id];
         if (!it.sell || !state.inventory[id]) return;
-        const usedInRecipe = Object.values(RECIPES).some(r => r.ing[id] && G.hasMachine(r.machine) && G.recipeUnlocked(r.id));
+        const usedInRecipe = (usedBy[id] || []).some(r => r.ing[id] && G.hasMachine(r.machine) && G.recipeUnlocked(r.id));
         const keep = (nd[id] || 0) + (usedInRecipe && !full ? 4 : 0);
         const n = state.inventory[id] - keep;
         if (n > 0 && (full || !G.inBarn(id) || !usedInRecipe)) {
@@ -684,6 +697,7 @@ function step() {
     defis();
     animals();
     machines();
+    if (metier) metier.joue(tag, t, now);
     orders();
     sell();
     progress();
@@ -699,6 +713,14 @@ for (let k = 0; k < total; k++) {
     now += 1000;
     G.gameTick();
     if (t % 5 === 0) step();
+    if (seances[1] && t % (seances[1] * 60) === 0) {
+        // fin de séance : la dernière du jour est suivie de la nuit
+        const n = t / (seances[1] * 60),
+            jour = 14 * 3600 - seances[1] * 60;
+        state.lastSaved = now;
+        now += 1000 * (n % seances[0] ? Math.round(jour / Math.max(1, seances[0] - 1)) - seances[1] * 60 : 10 * 3600);
+        G.offlineProgress();
+    }
     if (!levels[state.level]) levels[state.level] = t;
     if (process.argv.includes('--progress') && t % 3600 === 0) process.stderr.write(`${t / 3600} h : niveau ${state.level} · ${G.levelGoals().filter(g => !G.goalDone(g)).map(G.lvGoalText).join(' ; ') || 'objectifs faits'} · ${Math.round(state.money)} pièces\n`);
     if (contestLog && t % 3600 === 0) {
@@ -756,6 +778,7 @@ else {
     console.log('revenus :', out.income, '· activité :', out.stats);
     console.log('monde :', JSON.stringify(out.world));
     log.slice(process.argv.includes('--chapters') ? 0 : -5).forEach(l => console.log('  chantier :', l));
+    if (metier) metier.bilan();
     if (process.argv.includes('--debug'))
         console.log(
             'debug :',

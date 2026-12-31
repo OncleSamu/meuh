@@ -151,3 +151,18 @@
     font-weight: 900;
     line-height: 1;
 }
+.cu-viendront {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 6px 0 10px;
+}
+.cu-viendront small {
+    margin-right: 2px;
+    font-weight: 700;
+}
+.cu-viendront .ico {
+    width: 30px;
+    height: 30px;
+}

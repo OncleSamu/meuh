@@ -130,8 +130,9 @@ const cahierPay = () => (CAHIER[cuisi().ardoise.tiers - 1] || { pay: 0 }).pay;
 export const cuCahierPay = cahierPay;
 export function cuArdoiseEssai(id) {
     const n = Math.min(cuAssiettes(), Math.max(0, sellableQty(id))),
-        regal = cuGouts(id).includes(cuEnvie());
-    return { n, regal, eloges: (regal ? 2 : 1) + (cuNouveau(id) ? 1 : 0), mult: (regal ? ARDOISE.regal : ARDOISE.pay) + cahierPay() };
+        regal = cuGouts(id).includes(cuEnvie()),
+        eloges = (regal ? 2 : 1) + (cuNouveau(id) ? 1 : 0);
+    return { n, regal, eloges, merci: eloges * state.level * ARDOISE.merci, mult: (regal ? ARDOISE.regal : ARDOISE.pay) + cahierPay() };
 }
 export function cuEcrire(id, at) {
     if (!cuArdoiseOpen() || cuArdoiseFaite() || !cuEstPlat(id)) return false;
@@ -139,13 +140,13 @@ export function cuEcrire(id, at) {
     if (!e.n) return non('Ce plat n’est plus en grange', ['item', id]);
     const { value } = prendre(id, e.n),
         A = cuisi().ardoise,
-        gain = Math.round(value * e.n * e.mult);
+        gain = Math.round(value * e.n * e.mult) + e.merci;
     A.pages[id] = 1;
     Object.assign(A, { last: today(), id, n: e.n, regal: e.regal });
     cuisi().eloges += e.eloges;
     state.stats.ardoises = (state.stats.ardoises || 0) + 1;
     earn(gain, at);
-    addXp(10 + state.level * 4, at);
+    addXp(e.eloges * (10 + state.level * ARDOISE.xp), at);
     sfx(e.regal ? 'level' : 'coin');
     buzz(12);
     burst(at, 'crumbs', 10);
@@ -215,10 +216,15 @@ export function cuMeilleureCarte() {
     if (cuCarteFixe()) return 0;
     const r = R();
     r.draft = [];
-    const pris = [];
+    const pris = [],
+        neufs = () => r.draft.filter(id => id && !r.avant.includes(id)).length;
     cuPlaces().forEach((p, i) => {
+        // les goûts d'habitués que la carte ne sert pas encore, et qui n'ont pas encore leur table
+        const servis = new Set(cuAttires(r.draft).map(h => h.id)),
+            manque = cuHabituesOpen() ? HABITUES.filter(h => !servis.has(h.id) && cuVisites(h.id) < HABITUE.table).map(h => h.gout) : [],
+            la = new Set(manque.length ? cuPourPlace(p).filter(id => cuGouts(id).some(g => manque.includes(g))) : []);
         // ce que l'on a en grange, puis le nouveau, un autre atelier, une culture de saison, et le prix
-        const l = cuPourPlace(p).map(id => [id, Math.min(cuPortionsMax(), Math.max(0, sellableQty(id))) * 3 + (r.avant.includes(id) ? 0 : 12) + (pris.includes(RECIPES[id].machine) ? 0 : 9) + (saisonnier(id) ? 6 : 0) + Math.log10(ITEMS[id].sell + 1) * 4 + (p !== 'dessert' && !viande(id) && !r.draft.some(x => x && cuGouts(x).includes('jardin')) ? 6 : 0)]);
+        const l = cuPourPlace(p).map(id => [id, (Math.min(cuPortionsMax(), Math.max(0, sellableQty(id))) / cuPortionsMax()) * 30 + (r.avant.includes(id) || neufs() >= RESTO.neufs ? 0 : 20) + (pris.includes(RECIPES[id].machine) ? 0 : 9) + (saisonnier(id) ? 6 : 0) + Math.log10(ITEMS[id].sell + 1) * 4 + (la.has(id) ? 8 : 0) + (p !== 'dessert' && !viande(id) && !r.draft.some(x => x && cuGouts(x).includes('jardin')) ? 6 : 0)]);
         l.sort((a, b) => b[1] - a[1]);
         r.draft[i] = l.length ? l[0][0] : null;
         if (l.length) pris.push(RECIPES[l[0][0]].machine);
@@ -296,8 +302,12 @@ export function cuGarnirTout() {
     if (n) changed('machines');
     return n;
 }
+// combien de temps la cuisine tient sans vous, en secondes
+export const cuTient = () => Math.round(cuPortions() * cuRythme());
 export const cuPortions = () => R().plats.reduce((a, p) => a + p.n, 0);
 const pick = l => l[Math.floor(Math.random() * l.length)];
+// les habitués qu'une liste de plats fait venir
+export const cuAttires = ids => HABITUES.filter(h => ids.some(id => id && cuGouts(id).includes(h.gout)));
 export const cuVisites = vid => (R().hab[vid] || { n: 0 }).n;
 export const cuHabituesOpen = () => des(CUISI.habitues);
 
@@ -324,6 +334,7 @@ function servir(t) {
     r.caisse += cuPrixPlat(p);
     p.n--;
     r.servis[p.id] = (r.servis[p.id] || 0) + 1;
+    cuisi().ardoise.pages[p.id] ||= 1;
     r.clients++;
     cuisi().eloges += etoilesOuvertes() / RESTO.eloge;
     return true;
@@ -362,7 +373,7 @@ export function cuEncaisser(at) {
     if (!r.caisse) return false;
     const n = r.caisse;
     earn(n, at);
-    addXp(Math.round(20 + Math.min(r.clients, 200) * (2 + state.level / 10)), at);
+    addXp(Math.round(20 + Math.min(r.clients, 200) * (4 + state.level * RESTO.xp)), at);
     state.stats.restoClients = (state.stats.restoClients || 0) + r.clients;
     Object.assign(r, { caisse: 0, clients: 0, rates: 0 });
     sfx('coin');
@@ -504,7 +515,7 @@ export function cuDresser(at) {
     B.given = {};
     B.gift = today();
     earn(T.coins, at);
-    addXp(80 + T.lvl * 14, at);
+    addXp(T.lvl * BANQUET.xp, at);
     sfx('level');
     buzz(40);
     burst(at, 'sparkle', 22);

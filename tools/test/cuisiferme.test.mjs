@@ -179,6 +179,34 @@ test('les belles assiettes promises à une commande restent en grange', () => {
     assert.equal(state.quality.pizza.g, 3);
 });
 
+test('un plat servi au restaurant entre aussi au cahier', () => {
+    const r = ouvrir();
+    assert.equal(G.cuPages(), 0);
+    t += JOUR;
+    G.cuTick();
+    assert.equal(G.cuPages(), Object.keys(r.servis).length);
+    assert.ok(G.cuPages() > 0);
+    assert.ok(G.cuTient() < RESTO.every * RESTO.portions * RESTO.carte.length);
+});
+
+test('la carte proposée garde quatre nouveautés et cherche les goûts qui manquent', () => {
+    ouvrir(60);
+    t += 7 * JOUR;
+    remplir();
+    G.cuMeilleureCarte();
+    const r = G.cuisi().resto;
+    assert.ok(r.draft.filter(id => !r.avant.includes(id)).length >= RESTO.neufs);
+    assert.ok(G.cuAttires(r.draft).length >= HABITUES.length - 2);
+});
+
+test('l’ardoise remercie selon les éloges et le niveau', () => {
+    ferme('cuisinier', 20);
+    state.inventory.bread = 20;
+    const e = G.cuArdoiseEssai('bread');
+    assert.equal(e.merci, e.eloges * 20 * ARDOISE.merci);
+    assert.ok(G.cuEcrire('bread') > e.merci);
+});
+
 test('changer de carte rend les portions non servies', () => {
     const r = ouvrir(60);
     const id = r.plats[0].id,
