@@ -152,6 +152,8 @@ export function todoList() {
     if (G.nbReady()) add('machines/workshop', ['ui', 'lantern'], 'Fournée de nuit prête', 1);
     // 1.298 : la ferme de l'arboriculteur
     if (G.arbreAttend()) add('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre attend son soin');
+    // la ferme du maraîcher
+    if (G.maraAPlanter()) add('sheet:maraJardin', ['ui', 'maraJardin'], 'Une plante à mettre au jardin');
     if (G.levainHungry()) add('machines/workshop', G.levainArt(), G.levainAsleep() ? 'Le levain s’est endormi' : 'Le levain a faim');
     const idle = state.machines.filter(m => !G.machineBusy(m) && G.recipesOf(m.type).some(r => G.recipeUnlocked(r.id) && G.canCook(r.id))).length;
     if (idle) push('machines/workshop', ['machine', 'mill'], `${idle} machine${s(idle)} à l’arrêt`, 0, { cat: 'craft' });
@@ -345,6 +347,11 @@ export function todoList() {
     if (cli) push('farm/orchard#cidre', ['ui', 'cidreBouteille'], `${cli} client${s(cli)} à servir à la cidrerie`, cli);
     const pla = G.plantsPrets();
     if (pla) push('farm/orchard#trees', ['item', 'cutting'], `${pla} plant${s(pla)} à livrer`, pla);
+    // la ferme du maraîcher
+    if (G.maraAInaugurer().length) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Un carré du jardin à inaugurer', 1);
+    if (G.maraCadeau()) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Le cadeau du jardin vous attend', 1);
+    if (G.maraTourneePrete()) push('sheet:maraPaniers', ['ui', 'maraPanier'], 'Les abonnés attendent leur panier', 1);
+    if (G.maraVisiteLa()) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Des visiteurs au jardin', 1);
     if (G.odileReady()) push('farm/orchard', ['villager', 'odile'], 'Défi d’Odile réussi', 1);
     if (G.harvestReady()) push('farm/orchard', ['item', 'apple'], 'Grande cueillette réussie', 1);
     if (G.vendReady()) push('farm/orchard', ['item', 'grape'], 'Les vendanges sont finies', 1);
