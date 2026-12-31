@@ -86,8 +86,11 @@ import './verger/fruits-sur-arbre.js';
 import './oasis/sorgho.js';
 import './verger/contrees.js';
 import { graftedTree } from './verger/greffes.js';
+import './verger/vignoferme.js';
+import './peche/pecheferme.js';
 import { formeTree } from './verger/arboferme.js';
 import './champ/maraicher.js';
+import './eleveur.js';
 
 // --- 4. Ajouts tardifs et retouches prioritaires (passent en dernier) ---
 import './retouches/fromages.js';

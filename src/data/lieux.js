@@ -15,6 +15,9 @@ import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
 import { ARBO } from './arboferme.js';
 import { MARA } from './maraicher.js';
+import { ELV } from './eleveur.js';
+import { VIGNO } from './vignoferme.js';
+import { PCH } from './pecheferme.js';
 import { CHAMPI_LVL } from './champi.js';
 import { TRAPS } from './fishing.js';
 import { VIVIER } from './ajouts/peche-moderne.js';
@@ -87,6 +90,9 @@ export const LIEUX = {
                 L('nasses', 'Les nasses', ['ui', 'trap'], TRAPS.lvl, 'farm/pond#traps', 'Des pièges posés, à relever deux heures après.'),
                 L('vivier', 'Le vivier', ['ui', 'vivier'], VIVIER.lvl, 'farm/pond#vivier', 'Élever ses poissons rares.'),
                 L('mer', 'La pêche en mer', ['ui', 'net'], chap('lighthouse'), 'farm/pond#sea', 'Jeter le filet au large.', { need: 'lighthouse' }),
+                L('epave', 'Le vieux bateau', ['ui', 'pchBateau'], PCH.bateau, 'farm/pond#bateau', 'Une épave à remettre à flot, puis des sorties au large.', { seul: 'pecheur' }),
+                L('maree', 'La marée', ['ui', 'pchMaree'], PCH.maree, 'farm/pond#sea', 'Fouiller le sable quand la mer se retire.', { seul: 'pecheur' }),
+                L('criee', 'La vente à la criée', ['ui', 'pchCriee'], PCH.criee, 'farm/pond#sea', 'Vendre ses poissons aux enchères.', { seul: 'pecheur' }),
             ],
         ],
         [
@@ -107,6 +113,8 @@ export const LIEUX = {
                 L('pres', 'Les prés', ['animal', 'cow'], ANIMALS.chicken.reqLvl, 'animals/pasture', 'Nourrir, caresser et ramasser.'),
                 L('rucher', 'Le rucher', ['ui', 'hive'], DECOS.hive.reqLvl, 'sheet:rucher', 'Toutes vos ruches, leurs reines et leurs miels.'),
                 L('chien', 'Le chien', ['ui', 'dog'], DOG.reqLvl, 'market/shop#decos', 'Il chasse les corbeaux et rapporte des trouvailles.'),
+                L('berger', 'Le chien de berger', ['ui', 'dog'], ELV.chien, 'animals/pasture#chien', 'Un troupeau à rentrer chaque jour, et des rangs à passer.', { seul: 'eleveur' }),
+                L('race', 'Le livre des lignées', ['ui', 'elvLivre'], ELV.livre, 'animals/pasture#lignee', 'Votre propre race, jusqu’au grand Salon.', { seul: 'eleveur' }),
                 L('robes', 'Carnet de l’élevage', ['ui', 'cpCarnet'], ROBEBOOK.lvl, 'sheet:herdbook', 'Toutes les robes, et les espèces qui s’entendent.'),
                 L('selection', 'Étable de sélection', ['ui', 'heart'], GENETICS.lvl, 'machines/lab#breed', 'Choisir les parents pour créer une race.', { need: GENETICS.animalProject }),
             ],
@@ -182,6 +190,9 @@ export const LIEUX = {
                 L('famille', 'La famille', ['ui', 'fmHome'], FAMILY.lvl, 'village/family', 'Faire la cour, se marier, élever ses enfants.'),
                 L('domaine', 'Le domaine', ['ui', 'granary'], DOMAINE_LVL, 'village/domaine#dom', 'De grands bâtiments à agrandir.'),
                 L('vignoble', 'Le vignoble', ['ui', 'domWine'], DOMWINE_LVL, 'village/domaine#vignoble', 'Cinq terroirs, un chai et vos cuvées.'),
+                L('millesimes', 'Le millésime', ['ui', 'vignoFruit'], VIGNO.mil, 'village/domaine#vignoble', 'Un geste par jour, selon le temps, pour faire l’année de vos vins.', { seul: 'vigneron' }),
+                L('visites', 'Les visites de cave', ['ui', 'vignoVerre'], VIGNO.visites, 'village/domaine#crus', 'Trois verres, dans le bon ordre, et un livre d’or.', { seul: 'vigneron' }),
+                L('foudre', 'Le foudre du siècle', ['ui', 'vignoFoudre'], VIGNO.foudre, 'village/domaine#crus', 'Dix couches de vos millésimes, jusqu’à la Cuvée du siècle.', { seul: 'vigneron' }),
                 L('camping', 'Le camping', ['ui', 'tent'], CAMPING.lvl, 'village/camping', 'Accueillir des campeurs et préparer la fête.'),
             ],
         ],

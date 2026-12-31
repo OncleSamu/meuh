@@ -1,6 +1,62 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.303",
+  "title": "Le jardin conservatoire et les paniers de saison",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme du maraîcher va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le jardin conservatoire, dès le niveau 6 : une plante à y mettre chaque jour, deux si c’est son jour de lune. Chaque carré fini fait pousser tout le champ plus vite, jusqu’au carré de vos propres variétés au niveau 100.",
+   "La rotation, au niveau 10 : changer de famille à chaque semis enrichit la terre, répéter la même la fatigue. Au niveau 20, un plan fait tourner quatre cultures tout seul.",
+   "Les paniers de saison, au niveau 40 : des légumes variés pour vos abonnés. Leurs petits mots arrivent au niveau 48, le grand panier au niveau 70 et la charrette au niveau 80.",
+   "Les graines anciennes, au niveau 52 : douze légumes oubliés dorment dans les terres riches.",
+   "Les visites du jardin, au niveau 60 : trois questions, et des pièces pour chaque bonne réponse.",
+   "Dans cette ferme, le casino ouvre au niveau 54 sans chantier : l’histoire finit avec le jardin conservatoire."
+  ]
+ },
+ {
+  "v": "1.302",
+  "title": "Le chien de berger et votre propre race",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme de l’éleveur va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le chien de berger, dès le niveau 6 : un troupeau à rentrer chaque jour, en peu de pas. Il passe sept rangs, jusqu’au chien de légende au niveau 80, et chaque rang accélère toutes vos bêtes.",
+   "Le caractère des bêtes, au niveau 12 : vive, calme, généreuse, sobre ou tendre. Nommez une meneuse, et tout le pré lui ressemble.",
+   "Le livre des lignées, au niveau 40 : fondez votre race avec deux bêtes, écrivez une page par génération, et menez-la jusqu’au grand Salon, au niveau 100.",
+   "Les bêtes demandées par le village au niveau 46, le concours des chiens de berger au niveau 60, et un second chien au niveau 70.",
+   "Dans cette ferme, le casino ouvre au niveau 54 sans chantier : l’histoire finit avec votre race."
+  ]
+ },
+ {
+  "v": "1.301",
+  "title": "Le millésime et le foudre du siècle",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme du vigneron va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le millésime, dès le niveau 6 : chaque jour, le temps change dans les vignes et vous choisissez entre deux gestes. Au bout de cinq jours, vos vins portent le millésime que vous avez fait, et certaines robes valent plus cher.",
+   "Les visites de cave, au niveau 40 : trois verres à servir du plus léger au plus puissant, une envie à combler et un livre d’or à remplir. La grande dégustation suit au niveau 82, une fois par semaine.",
+   "Le foudre du siècle, au niveau 50 : dix couches de vos millésimes, jusqu’au niveau 100. Chaque couche fait monter le prix de tous vos vins. Une fois plein, il donne la Cuvée du siècle.",
+   "Le classement des grands crus, au niveau 62 : douze maisons à dépasser, une bouteille par jour.",
+   "Votre appellation, au niveau 72 : vous écrivez la règle, et les vins qui la suivent valent plus cher.",
+   "Les visites, le foudre, le classement et l’appellation sont dans Village, Vignoble, volet Renommée."
+  ]
+ },
+ {
+  "v": "1.300",
+  "title": "Le vieux bateau et les légendes",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme du pêcheur va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le vieux bateau, dès le niveau 6 : une épave à refaire avec votre bois, vos toiles et vos métaux. Il change dix fois de visage, jusqu’à La Belle Marée au niveau 100.",
+   "Les sorties au large, au niveau 15 : une carte à découvrir case par case, où chaque nombre compte les bancs de poissons qui touchent la case. Cinq mers, des écueils, des courants, des épaves, et une carte au trésor au niveau 70.",
+   "La marée, au niveau 20 : à marée basse, le sable se fouille. À marée haute, le bateau va plus loin.",
+   "Les poissons de légende, au niveau 40 : trois indices dans les bouteilles à la mer, puis la rencontre. Douze portraits pour le mur, et chacun fait payer vos poissons 1 % de plus.",
+   "La vente à la criée, au niveau 48 : trois lots par jour. Le prix monte tant que les acheteurs écoutent, mais qui hésite peut partir.",
+   "L’équipage, au niveau 60 : la vigie, le mousse et le maître treuil.",
+   "Dans cette ferme, le casino ouvre au niveau 56 sans chantier : l’histoire finit avec le bateau."
+  ]
+ },
+ {
   "v": "1.299",
   "title": "Argent, or, platine, diamant : des qualités qui tiennent",
   "date": "31 décembre 2026",
