@@ -78,9 +78,9 @@ function concoursCarte() {
         m = E.medailles || [0, 0, 0];
     const med = m.some(Boolean) ? `<p class="elv-med">Vos médailles : ${['medalG', 'medalS', 'medalB'].map((id, i) => (m[i] ? `${ico(['ui', id])}${m[i]}` : '')).join(' ')}</p>` : '';
     const body = G.elvConcoursFait()
-        ? `<p class="card-sub">${c.rang === 1 ? 'Premier prix' : `${c.rang}e place`} cette saison, avec ${c.gestes} pas pour ${c.court} au plus court.${c.coins ? ` ${fmt(c.coins)} pièces et ${c.cocardes} cocardes.` : ''} Le prochain concours a lieu à la saison suivante.</p>
+        ? `<p class="card-sub">${c.rang === 1 ? 'Premier prix' : `${c.rang}e place`} cette semaine, avec ${c.gestes} pas pour ${c.court} au plus court.${c.coins ? ` ${fmt(c.coins)} pièces et ${c.cocardes} cocardes.` : ''} Le prochain concours a lieu lundi.</p>
             ${[...c.rivaux.map(r => [r.name, r.note]), [state.dog.name, c.note, true]].sort((a, b) => b[1] - a[1]).map(([n, x, moi], i) => `<div class="need-row${moi ? ' elv-moi' : ''}"><small>${i + 1}</small><b>${esc(n)}</b>${bar(x / 100)}<small>${x}/100</small></div>`).join('')}`
-        : `<p class="card-sub">Une fois par saison, un pré difficile. Chaque pas compte, même celui qu’on reprend.</p>${btn(E.essai && E.essai.gestes && G.elvJeu('concours').gestes ? 'Reprendre' : 'Se présenter', { act: 'elvOuvre', data: { quoi: 'concours' }, kind: 'green', wide: true })}`;
+        : `<p class="card-sub">Une fois par semaine, un pré difficile. Chaque pas compte, même celui qu’on reprend.</p>${btn(E.essai && E.essai.gestes && G.elvJeu('concours').gestes ? 'Reprendre' : 'Se présenter', { act: 'elvOuvre', data: { quoi: 'concours' }, kind: 'green', wide: true })}`;
     return foldCard('elvConcours', ['ui', 'trophy'], 'Le concours des chiens de berger', G.elvConcoursFait() ? 'Passé' : 'Ouvert', body + med, G.elvConcoursPret());
 }
 export const elvChienBlocs = () => [
@@ -304,7 +304,7 @@ function lignee() {
         p = page('elvTroupeau', tri, 12, { foot: true });
     const betes = `${section('Les bêtes de la race', `<small>${l.length} adulte${s(l.length)}${jeunes ? `, ${jeunes} petit${s(jeunes)}` : ''}</small>`)}<div class="card">${
         l.length ? p.items.map(a => tete(a, `<span class="elv-note">${G.elvNote(a).score}<small>/100</small></span>${btn('Voir', { act: 'elvVoir', data: { id: a.uid }, size: 'sm' })}`, `Génération ${a.lg}`)).join('') + p.more : '<p class="card-sub">Plus aucune bête de la race à la ferme. Faites-en entrer deux pour la relancer.</p>'
-    }<p class="card-sub elv-note-bas">Un petit entre au livre quand ses deux parents y sont. Sa génération : la moyenne de ses parents, plus une. Mettez les plus avancées ensemble, dans un pré à part, et allumez les naissances.</p>${G.elvFondables(R.type).length ? btn('Faire entrer une bête', { act: 'open', data: { sheet: 'elvEntrer' }, size: 'sm' }) : ''}</div>`;
+    }<p class="card-sub elv-note-bas">Un petit entre au livre quand ses deux parents y sont. Sa génération : la moyenne des leurs, plus une. Au pré, il garde leurs bons gènes. À l’étable de sélection, il peut en gagner.</p>${G.elvFondables(R.type).length ? btn('Faire entrer une bête', { act: 'open', data: { sheet: 'elvEntrer' }, size: 'sm' }) : ''}</div>`;
     const livre = R.pages.length
         ? foldCard('elvPages', ['ui', 'elvLivre'], 'Les pages du livre', `${R.pages.length} page${s(R.pages.length)}`, `<div class="elv-pages">${R.pages.map(x => `<div class="elv-page"><span class="elv-art">${portrait({ type: R.type, g: x.g })}</span><b>${esc(x.name)}</b><small>Génération ${x.gen}</small><small>${x.note}/100</small></div>`).join('')}</div>`)
         : '';

@@ -315,7 +315,7 @@ export const FERMES = {
             46: [['animals/pasture#herd', ['ui', 'heart'], 'Les bêtes demandées : au village, on cherche une bête pour son caractère']],
             50: [['animals/pasture#lignee', ['ui', 'elvLivre'], 'Votre race peut se faire connaître du village']],
             60: [
-                ['animals/pasture#chien', ['ui', 'trophy'], 'Le concours des chiens de berger : un pré difficile, une fois par saison'],
+                ['animals/pasture#chien', ['ui', 'trophy'], 'Le concours des chiens de berger : un pré difficile, une fois par semaine'],
                 ['animals/pasture#lignee', ['ui', 'elvLivre'], 'Le standard de votre race : choisissez sa robe'],
             ],
             70: [
@@ -350,9 +350,9 @@ export const FERMES = {
                 'Niveau 40 : le livre des lignées. Vous fondez votre race avec deux bêtes. Un petit y entre si ses deux parents y sont, et chaque génération a sa page.',
                 'Niveau 46 : les bêtes demandées. Un habitant cherche une bête pour son caractère.',
                 'Niveau 52 : l’alpage et la transhumance.',
-                'Niveau 60 : le concours des chiens de berger, une fois par saison, et la robe de votre race.',
+                'Niveau 60 : le concours des chiens de berger, une fois par semaine, et la robe de votre race.',
                 'Niveau 70 : un second chien, et deux troupeaux à rentrer par jour.',
-                'Niveau 100 : votre race devant le grand Salon, le grand but de la ferme. Il faut 12 générations au livre et cinq bêtes notées 70 ou plus.',
+                'Niveau 100 : votre race devant le grand Salon, le grand but de la ferme. Il faut 12 générations au livre et cinq bêtes notées 75 ou plus.',
             ],
             'Chaque rang fait payer les produits de vos bêtes un peu plus cher.',
             'Fernand',

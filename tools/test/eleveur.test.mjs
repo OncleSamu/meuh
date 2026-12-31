@@ -127,7 +127,9 @@ test('un pas repris ne compte pas au pré, mais compte au concours', () => {
     assert.ok(G.elvEtat().concours.note > 85);
     assert.equal(G.elvPas('concours', 'h'), false);
     state.day += 12;
-    assert.ok(G.elvConcoursPret(), 'un concours par saison');
+    assert.equal(G.elvConcoursPret(), false, 'une saison ne dure qu’une heure : elle ne rouvre pas le concours');
+    saute(7 * JOUR);
+    assert.ok(G.elvConcoursPret(), 'un concours par semaine');
 });
 
 test('la meneuse donne son caractère au pré, plus fort quand on lui ressemble', () => {
@@ -225,6 +227,11 @@ test('au livre : la moyenne des parents plus une, et les deux parents du livre',
     assert.equal(ne(a, b), 2);
     assert.equal(ne(a, c), undefined);
     assert.equal(ne({ ...a, lg: 5 }, b), 4);
+    assert.equal(ne({ ...a, lg: 7 }, { ...b, lg: 6 }), 8, 'arrondie au-dessus : la lignée ne piétine pas');
+    // le livre a douze pages : au-delà, plus rien à écrire ni à gagner
+    const vieille = bete('cow', { lg: 13 });
+    assert.ok(!G.elvAEcrire().includes(13));
+    state.animals.splice(state.animals.indexOf(vieille), 1);
     assert.equal(G.elvChoisirRobe(0), false, 'la robe attend son niveau');
     // une étape ne vient pas avant son niveau
     G.elvRace().pages = [{ gen: 9 }];
@@ -253,4 +260,18 @@ test('l’histoire finit avec la race : pas de chapitre du casino, une nouveaut�
     ferme('eleveur', 54);
     G.fermeTick();
     assert.ok(state.projects[Object.keys(state.projects)[0]]);
+});
+
+test('au pré, un petit du livre garde les bons gènes de ses parents', () => {
+    ferme('eleveur', 60);
+    const [a, b, c] = [bete('cow'), bete('cow'), bete('cow')];
+    assert.ok(!G.elvGarde(a, b));
+    G.elvFonder({ type: 'cow', name: 'Test', vise: 'rich', uids: [a.uid, b.uid] });
+    assert.ok(G.elvGarde(a, b));
+    assert.ok(!G.elvGarde(a, c));
+    for (const x of [a, b]) for (const k in x.g.t) x.g.t[k] = [[5, 1], [5, 1]];
+    for (let i = 0; i < 30; i++) {
+        const g = G.naturalGenome(a, b, 'cow', G.elvGarde(a, b));
+        assert.ok(Object.values(g.t).every(t => t.every(([v]) => v === 5)));
+    }
 });

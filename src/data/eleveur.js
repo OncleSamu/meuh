@@ -20,9 +20,9 @@ export const ELV_CONCOURS = {
     jeu: [3, 6, 12, 22],
     rivals: 4,
     prize: [
-        { coins: lvl => 14000 + lvl * 700, cocardes: 8 },
-        { coins: lvl => 7000 + lvl * 350, cocardes: 4 },
-        { coins: lvl => 3500 + lvl * 175, cocardes: 2 },
+        { coins: lvl => 40000 + lvl * 2000, cocardes: 8 },
+        { coins: lvl => 20000 + lvl * 1000, cocardes: 4 },
+        { coins: lvl => 10000 + lvl * 500, cocardes: 2 },
     ],
 };
 export const ELV_SECOND = { coins: 150000, name: 'Réglisse' };
@@ -41,7 +41,7 @@ export const ELV_HERITE = 0.8; // chance qu'un petit tienne son caractère d'un 
 export const ELV_MENEUSE = 3; // cœurs qu'il faut à une meneuse
 
 // ---------------- les bêtes demandées ----------------
-export const ELV_DEMANDES = { max: 3, every: 10800, pay: 1.8, perLvl: 0.006, min: 1500, who: ['odile', 'rose', 'gaston', 'marcel', 'jules', 'lucie', 'paul', 'odette', 'victor', 'gaspard'] };
+export const ELV_DEMANDES = { max: 3, every: 10800, pay: 1.8, perLvl: 0.006, min: lvl => lvl * 80, who: ['odile', 'rose', 'gaston', 'marcel', 'jules', 'lucie', 'paul', 'odette', 'victor', 'gaspard'] };
 export const ELV_ENVIES = {
     vive: 'Il lui faut une bête qui a de l’entrain.',
     calme: 'Il y a des enfants à la maison : une bête calme, surtout.',
@@ -53,9 +53,10 @@ export const ELV_ENVIES = {
 // ---------------- le livre des lignées ----------------
 export const ELV_LIVRE = {
     fondatrices: 2,
+    pages: 12, // le livre s'arrête là : au-delà, les générations continuent sans page
     page: g => 2000 * g * g, // pièces pour une page : la génération, au carré
     // la note d'une bête sur 100
-    note: { genes: 40, vise: 20, robe: 20, hearts: 20, genesFull: 6, viseFull: 2 },
+    note: { genes: 40, vise: 20, robe: 20, hearts: 20, genesFull: 12, viseFull: 3 },
     cadeau: 7, // jours : une fois la race reconnue
     cadeauCocardes: 10,
 };
@@ -67,5 +68,5 @@ export const ELV_ETAPES = [
     { lvl: 70, name: 'Inscrite au canton', text: 'Le canton lui a ouvert un registre, avec un beau tampon.', gen: 6, tetes: 6, notes: [2, 45], coins: 220000, rate: 15 },
     { lvl: 80, name: 'Réputée dans la région', text: 'Des éleveurs font la route pour la voir de près.', gen: 8, tetes: 6, notes: [3, 55], coins: 360000, rate: 20 },
     { lvl: 90, name: 'Attendue à la capitale', text: 'Une lettre est arrivée, avec un sceau rouge.', gen: 10, tetes: 8, notes: [3, 62], prime: true, coins: 550000, rate: 30 },
-    { lvl: 100, name: 'Reconnue au grand Salon', text: 'Son nom est gravé à côté des plus vieilles races du pays.', gen: 12, tetes: 8, notes: [5, 70], prime: true, coins: 1000000, rate: 50 },
+    { lvl: 100, name: 'Reconnue au grand Salon', text: 'Son nom est gravé à côté des plus vieilles races du pays.', gen: 12, tetes: 8, notes: [5, 75], prime: true, coins: 1000000, rate: 50 },
 ];

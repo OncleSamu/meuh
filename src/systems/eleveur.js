@@ -5,7 +5,6 @@ import { now } from '../core/clock.js';
 import { fmt } from '../core/format.js';
 import { emit, toast, sfx, buzz, burst, changed } from '../core/bus.js';
 import { ANIMALS, BIRTHS } from '../data/animals.js';
-import { DAYS_PER_SEASON } from '../data/world.js';
 import { RIVALS } from '../data/village.js';
 import {
     ELV, ELV_RANGS, ELV_CONCOURS, ELV_SECOND, ELV_CARACTERES, ELV_CA_IDS, ELV_HERITE, ELV_MENEUSE,
@@ -28,7 +27,7 @@ export function elvEtat() {
     return E; // E.race : le livre, une fois ouvert
 }
 const jourTel = () => Math.floor((now() / 60000 - new Date(now()).getTimezoneOffset()) / 1440); // le jour du téléphone
-const saison = () => Math.floor((state.day - 1) / DAYS_PER_SEASON);
+const semaine = () => Math.floor((jourTel() + 3) / 7); // du lundi au dimanche, comme au Comice
 const pick = l => l[Math.floor(Math.random() * l.length)];
 const commune = a => !!a && !BIRTHS.skip.includes(a.type); // ni chevaux (le haras) ni ruches
 const refus = (texte, icon, at) => {
@@ -100,7 +99,7 @@ export function elvJeu(quoi = 'jour') {
     const E = elvEtat();
     if (quoi === 'concours') {
         if (!elvConcoursOpen()) return null;
-        if (!E.essai || E.essai.s !== saison()) E.essai = { s: saison(), g: conduiteGrille(saison() * 7919 + 77, ELV_CONCOURS.jeu), type: espece(), pas: '', gestes: 0, fini: false };
+        if (!E.essai || E.essai.s !== semaine()) E.essai = { s: semaine(), g: conduiteGrille(semaine() * 7919 + 77, ELV_CONCOURS.jeu), type: espece(), pas: '', gestes: 0, fini: false };
         return E.essai;
     }
     if (!elvChienLa()) return null;
@@ -164,9 +163,9 @@ function finJour(j, at) {
 // ce qui attend : un troupeau à rentrer
 export const elvChienAttend = () => elvJourReste() > 0;
 
-// ---------------- le concours des chiens de berger, une fois par saison ----------------
+// ---------------- le concours des chiens de berger, une fois par semaine ----------------
 export const elvConcoursOpen = () => des(ELV.concours) && state.dog.owned;
-export const elvConcoursFait = () => !!(elvFerme() && state.eleveur && state.eleveur.concours && state.eleveur.concours.s === saison());
+export const elvConcoursFait = () => !!(elvFerme() && state.eleveur && state.eleveur.concours && state.eleveur.concours.s === semaine());
 export const elvConcoursPret = () => elvConcoursOpen() && !elvConcoursFait();
 function finConcours(j, at) {
     const E = elvEtat();
@@ -177,7 +176,7 @@ function finConcours(j, at) {
         .slice(0, ELV_CONCOURS.rivals)
         .map(r => ({ name: r.owner, note: 55 + Math.floor(Math.random() * 40) }));
     const rang = 1 + rivaux.filter(r => r.note > note).length;
-    E.concours = { s: saison(), note, rang, rivaux, gestes: j.gestes, court: j.g.court };
+    E.concours = { s: semaine(), note, rang, rivaux, gestes: j.gestes, court: j.g.court };
     const P = ELV_CONCOURS.prize[rang - 1];
     if (P) {
         E.medailles ||= [0, 0, 0];
@@ -187,7 +186,7 @@ function finConcours(j, at) {
         earn(E.concours.coins, at);
         ensureComice().cocardes += P.cocardes;
     }
-    addXp(120 + state.level * 7, at);
+    addXp(500 + state.level * 30, at);
     sfx(P ? 'level' : 'pop');
     if (P) burst(at, 'sparkle', 18);
     changed('animals');
@@ -249,13 +248,15 @@ export const elvPlus = a => (Math.random() < force(a, 'genereuse') ? 1 : 0);
 export const elvSobre = a => Math.random() < force(a, 'sobre');
 export const elvQualite = (a, q) => (q < 4 && Math.random() < force(a, 'calme') ? q + 1 : q);
 export const elvNaissance = k => (elvHumeur(k) && elvHumeur(k).ca === 'tendre' ? 1 - elvHumeur(k).force : 1); // × l'attente entre deux petits
+// deux parents du livre : leur petit, même né au pré, garde leurs bons gènes
+export const elvGarde = (a, b) => elvDeRace(a) && elvDeRace(b);
 // un petit vient de naître (au pré ou à l'étable) : le caractère d'un parent le plus souvent, et sa place dans la lignée
 export function elvNe(baby, a, b) {
     if (!elvFerme() || !commune(baby)) return;
     if (Math.random() < ELV_HERITE) baby.ca = elvCaDe(Math.random() < 0.5 ? a : b);
     else baby.ca = pick(ELV_CA_IDS);
     const R = elvRace();
-    if (R && baby.type === R.type && a.lg && b.lg) baby.lg = Math.floor((a.lg + b.lg) / 2) + 1;
+    if (R && baby.type === R.type && a.lg && b.lg) baby.lg = Math.ceil((a.lg + b.lg) / 2) + 1;
 }
 
 // ======================= les bêtes demandées =======================
@@ -271,7 +272,7 @@ export function elvDemandes() {
         const type = pick(chez.length && Math.random() < 0.75 ? chez : tous.length ? tous : chez);
         if (!type) break;
         const who = pick(ELV_DEMANDES.who.filter(w => !D.list.some(o => o.who === w)));
-        const pay = Math.round(Math.max(ELV_DEMANDES.min, ANIMALS[type].cost * ELV_DEMANDES.pay * (1 + state.level * ELV_DEMANDES.perLvl)) / 50) * 50;
+        const pay = Math.round(Math.max(ELV_DEMANDES.min(state.level), ANIMALS[type].cost * ELV_DEMANDES.pay * (1 + state.level * ELV_DEMANDES.perLvl)) / 50) * 50;
         D.list.push({ type, ca: pick(ELV_CA_IDS), who, pay });
         D.next = Math.max(D.next + ELV_DEMANDES.every * 1000, now() - ELV_DEMANDES.every * 1000);
     }
@@ -386,7 +387,7 @@ export const elvGenEcrite = () => (elvRace() ? elvRace().pages.reduce((m, p) => 
 export const elvAEcrire = () => {
     if (!elvRace()) return [];
     const ecrites = elvRace().pages.map(p => p.gen);
-    return [...new Set(elvTroupeau().map(a => a.lg))].filter(g => !ecrites.includes(g)).sort((a, b) => a - b);
+    return [...new Set(elvTroupeau().map(a => a.lg))].filter(g => g <= ELV_LIVRE.pages && !ecrites.includes(g)).sort((a, b) => a - b);
 };
 export const elvCandidates = gen => elvTroupeau().filter(a => a.lg === gen).sort((a, b) => elvNote(b).score - elvNote(a).score);
 export function elvEcrire(uid, at) {

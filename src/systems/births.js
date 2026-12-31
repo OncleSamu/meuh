@@ -14,7 +14,7 @@ import { crossGenomes, lineSnap, breeding, animalBase } from './genetics.js';
 import { addXp } from './player.js';
 import { tip } from './tips.js';
 import { applyComiceBirthBonus, comiceElixirCount } from './comice.js';
-import { elvNaissance, elvNe } from './eleveur.js';
+import { elvGarde, elvNaissance, elvNe } from './eleveur.js';
 
 export const birthsOpen = () => state.level >= BIRTHS.lvl;
 export const birthsOn = k => !!(penOf(k) && penOf(k).births);
@@ -104,7 +104,7 @@ function bornInPasture(k, type, list) {
         b = pickParent(list, a);
     const baby = newAnimal(type);
     const hasElixir = comiceElixirCount() > 0;
-    baby.g = a.g && b.g ? naturalGenome(a, b, type, hasElixir) : baby.g;
+    baby.g = a.g && b.g ? naturalGenome(a, b, type, hasElixir || elvGarde(a, b)) : baby.g;
     // 1.179 : lignée d'élite des bêtes Primées, Palmarès Comice & Élixir de lignée
     applyComiceBirthBonus(baby, a, b);
     baby.gen = Math.max(a.gen || 0, b.gen || 0) + 1;
