@@ -371,6 +371,8 @@ export const GUIDE_PAGES = [
                     'Export et import par code : pour changer de téléphone ou garder une copie.',
                     'Trois copies de secours automatiques, restaurables en un geste. Si la sauvegarde s’abîme (coupure, téléphone plein), le jeu repart tout seul de la plus récente et vous prévient.',
                     'Les Réglages indiquent la date de votre dernier export : un code gardé ailleurs reste la meilleure protection.',
+                    'Jusqu’à trois fermes sur le même appareil (Réglages, Copies, Mes fermes). Une seule est ouverte ; les autres attendent, avec leurs copies et leur code de synchro.',
+                    'Au début d’une partie, vous choisissez la ferme entière ou la ferme du vigneron. Ce choix vaut pour toute la partie.',
                     'Tout effacer repart de zéro (à utiliser avec précaution).',
                 ],
             },

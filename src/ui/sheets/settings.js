@@ -25,6 +25,24 @@ const group = (title, rows) => `<div class="set-group"><div class="set-title">${
 const slider = (label, key, act) =>
     `<label class="row slider"><span class="row-main"><span>${label}</span></span><input type="range" min="0" max="100" step="5" value="${Math.round((state.settings[key] === undefined ? (key === 'ambVol' ? 0.6 : 0.8) : state.settings[key]) * 100)}" data-input="${act}" data-key="${key}"></label>`;
 
+// 1.296 : plusieurs fermes sur le même appareil, une seule ouverte à la fois
+function fermesSection() {
+    const autres = G.autresFermes();
+    return (
+        `<div class="set-sub">Ouverte : <b>${esc(G.maFermeNom())}</b></div>` +
+        autres
+            .map(
+                f =>
+                    navRow(esc(f.name), 'fermeOuvre', { id: f.id }, ['ui', 'house'], '›', `${f.sum} · jouée ${G.backupAgo(f.at)}`) +
+                    `<div class="card-foot" style="margin:0 0 10px">${btn('Effacer cette ferme', { act: 'fermeEfface', data: { id: f.id }, size: 'sm' })}</div>`,
+            )
+            .join('') +
+        (G.peutOuvrirFerme()
+            ? navRow('Commencer une autre ferme', 'fermeNeuve', null, ['ui', 'village'], '›', 'La vôtre est gardée de côté et ne bouge pas pendant ce temps')
+            : `<p class="card-sub">Trois fermes au plus sur cet appareil.</p>`)
+    );
+}
+
 function cloudSection(o) {
     const cs = G.cloudStatus();
     if (cs.conflict) {
@@ -173,6 +191,7 @@ function mainPage(o) {
                 ]
               : t === 'save'
                 ? [
+                      group('Mes fermes', fermesSection()),
                       group('Synchro cloud (PC et téléphone)', cloudSection(o)),
                       group(
                           'Sauvegarde manuelle',
@@ -409,6 +428,21 @@ export function setupSettings() {
             const b = G.readBackups()[+d.k];
             if (!b || !confirmTap('restore' + d.k, el, 'Touchez encore pour restaurer')) return;
             if (G.replaceSave(b.data)) reload();
+        },
+        fermeNeuve: el => {
+            if (!confirmTap('fermeNeuve', el, 'Touchez encore pour commencer')) return;
+            const err = G.changerFerme();
+            if (err) return toast(err, ['ui', 'info']);
+            reload();
+        },
+        fermeOuvre: (el, d) => {
+            if (!confirmTap('fermeOuvre' + d.id, el, 'Touchez encore pour ouvrir cette ferme')) return;
+            const err = G.changerFerme(d.id);
+            if (err) return toast(err, ['ui', 'info']);
+            reload();
+        },
+        fermeEfface: (el, d) => {
+            if (confirmTap('fermeEfface' + d.id, el, 'Touchez encore pour tout effacer')) G.effacerFerme(d.id);
         },
         resetGame: el => {
             if (!confirmTap('reset', el, 'Touchez encore pour tout effacer')) return;

@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.296",
+  "title": "Choisir sa ferme",
+  "date": "31 décembre 2026",
+  "items": [
+   "Au début d’une partie, vous choisissez votre ferme : la ferme entière, comme aujourd’hui, ou la ferme du vigneron.",
+   "La ferme du vigneron garde le champ, le verger, les bêtes et les machines, puis se tourne vers le vin : le vignoble au niveau 5, la cave et les enchères au niveau 9, la brasserie au niveau 24. Les voyages, la pêche, le labo, les concours, la famille et le camping n’y sont pas.",
+   "Mes fermes, dans Réglages, volet Copies : jusqu’à trois fermes sur le même appareil. Commencer une autre ferme met la vôtre de côté, et vous y revenez quand vous voulez.",
+   "Les parties en cours restent des fermes entières : rien n’y change."
+  ]
+ },
+ {
   "v": "1.295",
   "title": "La ferme en 300 points",
   "date": "31 décembre 2026",

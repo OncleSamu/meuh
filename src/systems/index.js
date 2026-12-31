@@ -60,6 +60,7 @@ export * from './player.js';
 export * from './port.js';
 export * from './prestige.js';
 export * from './savecodes.js';
+export * from './parties.js';
 export * from './stall.js';
 export * from './story.js';
 export * from './style.js';
