@@ -19,7 +19,7 @@ import { MAP_BG } from '../../art/maps.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions } from '../dom.js';
 import { ico, artImg } from '../icons.js';
-import { btn, bar, timer, hearts, card } from '../kit.js';
+import { btn, bar, timer, hearts, card, tabDot } from '../kit.js';
 import { defineView, go, ui } from '../app.js';
 import { itemLine, rewardHtml } from './common.js';
 import { giantFairCard } from './giants.js';
@@ -29,6 +29,7 @@ import { DOMAINE, DOMAINE_IDS, DOMAINE_LVL, PLAN_UPGRADE, WORKS, WORK_IDS, WORKS
 import { VINE_TERROIR_BY_ID } from '../../data/domwine.js';
 import { costRow, segmented, hint } from '../kit.js';
 import { domaineScene, domThumb, worksScene, workThumb } from '../../art/village/domaine.js';
+import { vignoCrusHtml } from './vignoferme.js';
 import { domWineVignobleHtml, domWineChaiHtml, domWineCaveauHtml } from './domwine.js';
 import { villagersCard } from './villagers.js';
 import { innerTabs } from '../innertabs.js';
@@ -586,7 +587,8 @@ function renderDomaineHtml() {
         tab = 'dom';
         ui.sel.domSub = 'works';
     }
-    if (!['vignoble', 'chai', 'caveau', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
+    if (tab === 'crus' && !G.vignoVisitesOpen()) tab = 'vignoble';
+    if (!['vignoble', 'chai', 'caveau', 'crus', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
     if (tab === 'dom' && !lieuLa('domaine')) tab = 'vignoble';
     if (!wineOpen && tab !== 'dom') tab = 'dom';
 
@@ -599,9 +601,10 @@ function renderDomaineHtml() {
     const readyCaveau = D ? G.domWineOrdersReady() + (G.domWineBookClaimable() ? 1 : 0) : 0;
 
     const tabs = [
-        ['vignoble', 'Vignoble', null, readyVines, !wineOpen],
+        ['vignoble', 'Vignoble', null, G.vignoMilOpen() ? tabDot(G.vignoAttend(), readyVines + G.vignoPret().vigne) : readyVines, !wineOpen],
         ['chai', 'Chai', null, readyVats, !wineOpen],
         ['caveau', 'Caveau', null, readyCaveau, !wineOpen],
+        ...(G.vignoVisitesOpen() ? [['crus', 'Renommée', null, G.vignoPret().crus]] : []),
         ['dom', 'Bâtiments', null, nb + nw + trib],
     ].filter(x => x[0] !== 'dom' || lieuLa('domaine'));
     const spent = G.domSpent();
@@ -612,6 +615,8 @@ function renderDomaineHtml() {
         body = domWineChaiHtml();
     } else if (tab === 'caveau') {
         body = domWineCaveauHtml();
+    } else if (tab === 'crus') {
+        body = vignoCrusHtml();
     } else {
         const sub = ui.sel.domSub === 'works' && G.worksOpen() ? 'works' : 'dom';
         const isWorks = sub === 'works';
@@ -656,7 +661,7 @@ function renderDomaineHtml() {
 
 function renderDomaineView(el) {
     if (ui.sel.domaine) {
-        if (['vignoble', 'chai', 'caveau', 'dom', 'works'].includes(ui.sel.domaine)) {
+        if (['vignoble', 'chai', 'caveau', 'crus', 'dom', 'works'].includes(ui.sel.domaine)) {
             ui.sel.domTab = ui.sel.domaine;
         }
         ui.sel.domaine = null;
