@@ -17,6 +17,7 @@ import { emptyGo, btn, timer, coins, tip15 } from '../kit.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { foldWrap } from '../fold.js';
 import { innerTabs } from '../innertabs.js';
+import { bateauBlocs, merBlocs, setupPecheFerme } from './pecheferme.js';
 import { defineView, currentPath, viewEl, go, ui } from '../app.js';
 
 const MEDAL = { small: 'medalB', nice: 'medalS', trophy: 'medalG' };
@@ -392,10 +393,12 @@ function renderPond(el) {
         ['rod', 'À la canne', null, (G.marcelReady() ? 1 : 0) + (G.runReady() ? 1 : 0) + (G.contestResultReady() ? 1 : 0)],
         ...(state.level >= TRAPS.lvl ? [['traps', 'Nasses', null, G.trapsReady()]] : []),
         ...(G.vivierOpen() ? [['vivier', 'Vivier', null, G.vivierReadyCount()]] : []),
-        ...(net ? [['sea', 'En mer', null, G.netReady() ? 1 : 0]] : []),
+        ...(G.pchBateauOpen() ? [['bateau', 'Bateau', null, G.pchPret()]] : []), // 1.299 : la ferme du pêcheur
+        ...(net || G.pchMareeOpen() ? [['sea', 'En mer', null, (G.netReady() ? 1 : 0) + (G.pchPiedPret() ? 1 : 0)]] : []),
     ];
     const T = innerTabs('pond', tabs, 'rod');
     const t = T.cur;
+    if (t === 'bateau') return blocks(el, [['tabs', T.html], ...bateauBlocs()]);
     const rod = t === 'rod';
     const idle = traps.some(x => !x.start);
     blocks(el, [
@@ -411,6 +414,7 @@ function renderPond(el) {
         ['gear', rod ? foldWrap('gear', ['ui', 'rod'], 'Le matériel', G.rodNow().name, gearCard()) : ''],
         ['traps', t === 'traps' ? trapsCard() : ''],
         ['vivier', t === 'vivier' ? vivierCard() : ''],
+        ...(t === 'sea' ? merBlocs() : []),
         ['net', t === 'sea' ? netCard() : ''],
         ['hint', rod ? tip15('L’étang : la canne pour les gros poissons et les records, le vivier pour multiplier vos espèces rares, les nasses et la mer pour le quotidien.') : ''],
     ]);
@@ -472,6 +476,7 @@ export function goFish(id) {
 const eachTrap = (list, fn) => String(list).split('-').forEach(i => fn(+i));
 
 export function setupPond() {
+    setupPecheFerme();
     actions({
         fish: () => {
             G.fishAction($('#pond'));

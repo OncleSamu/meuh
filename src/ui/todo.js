@@ -336,6 +336,12 @@ export function todoList() {
     const viv = G.vivierReadyCount();
     if (viv) push('farm/pond#vivier', ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`, viv);
     if (G.bldReady()) push('sheet:upgrades', ['ui', 'granary'], 'Un bâtiment peut être amélioré', 0);
+    // 1.299 : la ferme du pêcheur
+    if (G.pchBateauPret()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Le nouveau bateau peut être mis à l’eau', 1);
+    if (G.pchAuLarge()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Votre bateau est encore au large', 1);
+    if (G.pchSortiePrete()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Le bateau peut repartir au large', 0);
+    if (G.pchPiedPret()) push('farm/pond#sea', ['ui', 'pchMaree'], 'Marée basse : le sable est à fouiller', 1);
+    if (G.pchCrieePrete()) push('farm/pond#sea', ['ui', 'pchCriee'], 'La vente à la criée attend un lot', 0);
     // 1.298 : la ferme de l'arboriculteur
     if (G.arbrePret()) push('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre peut grandir', 1);
     if (G.arbreCadeau()) push('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Un cadeau au pied de l’arbre millénaire', 1);

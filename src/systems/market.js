@@ -32,6 +32,7 @@ import { levainPrice } from './levain.js';
 import { planReserve } from './plan.js';
 import { cargoHere } from './cargo.js';
 import { armandHere, armandSlots, armandOrder, armandDealt, armandOff, armandInfo } from './armand.js';
+import { pchPrix } from './pecheferme.js';
 import { ambShare } from './lantern.js';
 import { fait } from './faits.js';
 
@@ -47,6 +48,7 @@ export const craftMult = id =>
     talentPrice(id) *
     metierPrice(id) *
     levainPrice(id) *
+    pchPrix(id) *
     kidMetierMult(id); // 1.114 : le métier de la ferme ; 1.125 : celui d'un enfant
 export const sellPrice = id => Math.floor(ITEMS[id].sell * masteryMult(id) * marketMult() * priceMult() * craftMult(id));
 export const demand = id => (state.market.f[id] === undefined ? 1 : state.market.f[id]);
