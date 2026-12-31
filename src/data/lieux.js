@@ -14,6 +14,7 @@ import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
 import { ARBO } from './arboferme.js';
+import { PCH } from './pecheferme.js';
 import { CHAMPI_LVL } from './champi.js';
 import { TRAPS } from './fishing.js';
 import { VIVIER } from './ajouts/peche-moderne.js';
@@ -83,6 +84,9 @@ export const LIEUX = {
                 L('nasses', 'Les nasses', ['ui', 'trap'], TRAPS.lvl, 'farm/pond#traps', 'Des pièges posés, à relever deux heures après.'),
                 L('vivier', 'Le vivier', ['ui', 'vivier'], VIVIER.lvl, 'farm/pond#vivier', 'Élever ses poissons rares.'),
                 L('mer', 'La pêche en mer', ['ui', 'net'], chap('lighthouse'), 'farm/pond#sea', 'Jeter le filet au large.', { need: 'lighthouse' }),
+                L('epave', 'Le vieux bateau', ['ui', 'pchBateau'], PCH.bateau, 'farm/pond#bateau', 'Une épave à remettre à flot, puis des sorties au large.', { seul: 'pecheur' }),
+                L('maree', 'La marée', ['ui', 'pchMaree'], PCH.maree, 'farm/pond#sea', 'Fouiller le sable quand la mer se retire.', { seul: 'pecheur' }),
+                L('criee', 'La vente à la criée', ['ui', 'pchCriee'], PCH.criee, 'farm/pond#sea', 'Vendre ses poissons aux enchères.', { seul: 'pecheur' }),
             ],
         ],
         [
