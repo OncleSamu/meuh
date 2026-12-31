@@ -1,4 +1,4 @@
-// 1.299 : les écrans de la ferme du pêcheur, dans Ferme | Pêche : le bateau, les sorties au large et le mur des légendes
+// 1.300 : les écrans de la ferme du pêcheur, dans Ferme | Pêche : le bateau, les sorties au large et le mur des légendes
 // (onglet « Bateau »), la marée et la criée (onglet « En mer », au-dessus du filet).
 import { state } from '../../core/state.js';
 import { fmt, qtyName, s } from '../../core/format.js';

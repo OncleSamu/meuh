@@ -1,4 +1,4 @@
-// 1.299 : la ferme du pêcheur. Le bateau à remettre à flot, les sorties au large (une carte à découvrir case après case),
+// 1.300 : la ferme du pêcheur. Le bateau à remettre à flot, les sorties au large (une carte à découvrir case après case),
 // la marée et la pêche à pied, les poissons de légende et la criée. Tout est dans state.peche, et n'existe que dans cette ferme.
 import { state } from '../core/state.js';
 import { now } from '../core/clock.js';

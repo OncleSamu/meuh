@@ -1,6 +1,21 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.300",
+  "title": "Le vieux bateau et les légendes",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme du pêcheur va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le vieux bateau, dès le niveau 6 : une épave à refaire avec votre bois, vos toiles et vos métaux. Il change dix fois de visage, jusqu’à La Belle Marée au niveau 100.",
+   "Les sorties au large, au niveau 15 : une carte à découvrir case par case, où chaque nombre compte les bancs de poissons qui touchent la case. Cinq mers, des écueils, des courants, des épaves, et une carte au trésor au niveau 70.",
+   "La marée, au niveau 20 : à marée basse, le sable se fouille. À marée haute, le bateau va plus loin.",
+   "Les poissons de légende, au niveau 40 : trois indices dans les bouteilles à la mer, puis la rencontre. Douze portraits pour le mur, et chacun fait payer vos poissons 1 % de plus.",
+   "La vente à la criée, au niveau 48 : trois lots par jour. Le prix monte tant que les acheteurs écoutent, mais qui hésite peut partir.",
+   "L’équipage, au niveau 60 : la vigie, le mousse et le maître treuil.",
+   "Dans cette ferme, le casino ouvre au niveau 56 sans chantier : l’histoire finit avec le bateau."
+  ]
+ },
+ {
   "v": "1.299",
   "title": "Argent, or, platine, diamant : des qualités qui tiennent",
   "date": "31 décembre 2026",

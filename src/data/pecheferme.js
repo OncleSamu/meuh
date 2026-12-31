@@ -1,4 +1,4 @@
-// 1.299 : ce que la ferme du pêcheur est seule à avoir : l'épave à remettre à flot, les sorties au large, la marée,
+// 1.300 : ce que la ferme du pêcheur est seule à avoir : l'épave à remettre à flot, les sorties au large, la marée,
 // les poissons de légende et la criée. La ferme entière et les autres métiers n'en voient rien.
 
 export const PCH = { bateau: 6, sortie: 15, maree: 20, legendes: 40, criee: 48, equipage: 60, carte: 70 };

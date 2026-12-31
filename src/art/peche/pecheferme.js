@@ -1,4 +1,4 @@
-// 1.299 : la ferme du pêcheur : le bateau à ses dix âges, les douze légendes, et les signes de la carte de mer.
+// 1.300 : la ferme du pêcheur : le bateau à ses dix âges, les douze légendes, et les signes de la carte de mer.
 import { C, E, F, FC, FE, HL, L, O, P, R, SHADOW, ui } from '../kit.js';
 
 // ======================= le bateau =======================

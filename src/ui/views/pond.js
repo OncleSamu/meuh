@@ -393,7 +393,7 @@ function renderPond(el) {
         ['rod', 'À la canne', null, (G.marcelReady() ? 1 : 0) + (G.runReady() ? 1 : 0) + (G.contestResultReady() ? 1 : 0)],
         ...(state.level >= TRAPS.lvl ? [['traps', 'Nasses', null, G.trapsReady()]] : []),
         ...(G.vivierOpen() ? [['vivier', 'Vivier', null, G.vivierReadyCount()]] : []),
-        ...(G.pchBateauOpen() ? [['bateau', 'Bateau', null, G.pchPret()]] : []), // 1.299 : la ferme du pêcheur
+        ...(G.pchBateauOpen() ? [['bateau', 'Bateau', null, G.pchPret()]] : []), // 1.300 : la ferme du pêcheur
         ...(net || G.pchMareeOpen() ? [['sea', 'En mer', null, (G.netReady() ? 1 : 0) + (G.pchPiedPret() ? 1 : 0)]] : []),
     ];
     const T = innerTabs('pond', tabs, 'rod');

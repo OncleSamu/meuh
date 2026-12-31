@@ -1,4 +1,4 @@
-/* 1.299 : la ferme du pêcheur : la carte de mer, le combat, les légendes, la marée et la criée */
+/* 1.300 : la ferme du pêcheur : la carte de mer, le combat, les légendes, la marée et la criée */
 .ph-carte {
     display: grid;
     grid-template-columns: repeat(6, 1fr);

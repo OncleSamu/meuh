@@ -336,7 +336,7 @@ export function todoList() {
     const viv = G.vivierReadyCount();
     if (viv) push('farm/pond#vivier', ['ui', 'vivier'], `${viv} bassin${s(viv)} prêt${s(viv)} au vivier`, viv);
     if (G.bldReady()) push('sheet:upgrades', ['ui', 'granary'], 'Un bâtiment peut être amélioré', 0);
-    // 1.299 : la ferme du pêcheur
+    // 1.300 : la ferme du pêcheur
     if (G.pchBateauPret()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Le nouveau bateau peut être mis à l’eau', 1);
     if (G.pchAuLarge()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Votre bateau est encore au large', 1);
     if (G.pchSortiePrete()) push('farm/pond#bateau', ['ui', 'pchBateau'], 'Le bateau peut repartir au large', 0);

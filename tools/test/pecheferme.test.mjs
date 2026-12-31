@@ -1,4 +1,4 @@
-// 1.299 : la ferme du pêcheur : le bateau, les sorties au large, la marée, les légendes et la criée.
+// 1.300 : la ferme du pêcheur : le bateau, les sorties au large, la marée, les légendes et la criée.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { state, setState, newState, fromSave, serializeState, setStore } from '../../src/core/state.js';
