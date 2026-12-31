@@ -1,6 +1,21 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.304",
+  "title": "Le restaurant et le banquet de la vallée",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme du cuisinier va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "L’ardoise, dès le niveau 6 : chaque jour, le village a une envie et vous choisissez le plat du jour. Chaque plat servi pour la première fois entre au cahier.",
+   "Le restaurant, au niveau 40 : une carte à composer pour la semaine, des étoiles à gagner, et des clients qui viennent même quand le jeu est fermé.",
+   "Les habitués, au niveau 48 : huit villageois ont chacun leur goût. Ils gagnent leur rond de serviette, puis une table à leur nom.",
+   "Le critique, au niveau 55 : il passe sans prévenir, et vous lisez son article ensuite.",
+   "Le plat de la maison au niveau 65, la brigade au niveau 75, la terrasse au niveau 85.",
+   "Le banquet de la vallée, du niveau 50 au niveau 100 : six tablées à servir, et l’histoire finit avec la dernière.",
+   "Dans cette ferme, le Comptoir s’ouvre dès le niveau 6, et le casino au niveau 54 sans chantier."
+  ]
+ },
+ {
   "v": "1.303",
   "title": "Le jardin conservatoire et les paniers de saison",
   "date": "31 décembre 2026",

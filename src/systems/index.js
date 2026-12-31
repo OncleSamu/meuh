@@ -141,6 +141,7 @@ export * from './blanche.js';
 export * from './sentiers.js';
 export * from './levain.js';
 export * from './arboferme.js';
+export * from './cuisiferme.js';
 export * from './maraicher.js';
 export * from './conduite.js';
 export * from './eleveur.js';

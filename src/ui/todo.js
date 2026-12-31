@@ -152,6 +152,8 @@ export function todoList() {
     if (G.nbReady()) add('machines/workshop', ['ui', 'lantern'], 'Fournée de nuit prête', 1);
     // 1.298 : la ferme de l'arboriculteur
     if (G.arbreAttend()) add('farm/orchard#arbre', ['ui', 'vieilArbre'], 'Le vieil arbre attend son soin');
+    // la ferme du cuisinier
+    if (G.cuArdoiseAttend()) add('machines/counter#resto', ['ui', 'cuArdoise'], 'Le plat du jour à écrire à l’ardoise');
     // la ferme du maraîcher
     if (G.maraAPlanter()) add('sheet:maraJardin', ['ui', 'maraJardin'], 'Une plante à mettre au jardin');
     // la ferme de l'éleveur
@@ -364,6 +366,14 @@ export function todoList() {
     if (cli) push('farm/orchard#cidre', ['ui', 'cidreBouteille'], `${cli} client${s(cli)} à servir à la cidrerie`, cli);
     const pla = G.plantsPrets();
     if (pla) push('farm/orchard#trees', ['item', 'cutting'], `${pla} plant${s(pla)} à livrer`, pla);
+    // la ferme du cuisinier
+    if (G.cuFerme()) {
+        if (G.cuCahierPret()) push('machines/counter#resto', ['ui', 'cuCahier'], 'Un palier du cahier à réclamer', 1);
+        if (G.cuArticleNeuf()) push('machines/counter#resto', ['ui', 'cuCritique'], 'Le critique a écrit sur votre table', 1);
+        if (G.cuTableePrete()) push('sheet:cuBanquet', ['ui', 'cuBanquet'], 'Une tablée du banquet est prête', 1);
+        if (G.cuPanierPret()) push('sheet:cuBanquet', ['ui', 'cuBanquet'], 'Le panier des invités du banquet', 1);
+        if (G.cuCaisse() && !G.cuPortions()) push('machines/counter#resto', ['ui', 'cuResto'], 'Le restaurant n’a plus rien à servir', 1);
+    }
     // la ferme du maraîcher
     if (G.maraAInaugurer().length) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Un carré du jardin à inaugurer', 1);
     if (G.maraCadeau()) push('sheet:maraJardin', ['ui', 'maraJardin'], 'Le cadeau du jardin vous attend', 1);
