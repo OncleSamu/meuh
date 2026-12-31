@@ -3,6 +3,7 @@
 // - Onglet Boutique : Boutique des Éperons d'or (Avoine dorée, Soin complet, Manuel de maître écuyer, Élixir de galop, Pack Prestige & MeuhCG)
 // - Onglet Palmarès : Étagère, pouvoirs permanents des chevaux Titrés & Grands Champions, et 5 paliers conservés au Prestige.
 
+import { lieuLa } from '../../core/ferme.js';
 import { fmt } from '../../core/format.js';
 import { emit } from '../../core/bus.js';
 import {
@@ -288,7 +289,7 @@ function shopTab(lod) {
     }).join('');
     return `${section(`Boutique des Éperons d’or · ${fmt(spurs)} disponible${spurs > 1 ? 's' : ''}`)}
         <div class="sh-shop-list">${items}</div>
-        ${hint('Les Éperons d’or se gagnent sur les podiums des Concours Express (jusqu’à +4), du Concours hebdomadaire (+6), du Grand Prix (+12) et des paliers du Palmarès. Ils sont conservés au Prestige.')}`;
+        ${hint('Les Éperons d’or se gagnent sur les podiums des Concours Express (jusqu’à +4), du Concours hebdomadaire (+6), du Grand Prix (+12) et des paliers du Palmarès.' + (lieuLa('aucun') ? ' Ils sont conservés au Prestige.' : ''))}`;
 }
 
 // ---------------- Onglet Palmarès & Pouvoirs permanents ----------------

@@ -1,7 +1,6 @@
 // Choisir sa ferme, au tout début de la partie : la ferme entière, ou une ferme de métier (data/fermes.js).
 import * as G from '../../systems/index.js';
 import { FERMES, FERME_IDS } from '../../data/fermes.js';
-import { METIERS, METIER_IDS } from '../../data/metiers.js';
 import { LIEUX } from '../../data/lieux.js';
 import { actions } from '../dom.js';
 import { ui, save, refresh } from '../app.js';
@@ -41,14 +40,13 @@ defineSheet('ferme', {
         ui.sel.ferme = null;
     },
     render() {
-        const later = METIER_IDS.filter(id => !FERME_IDS.includes(id));
         return `<p class="card-sub center">Votre choix vaut pour toute la partie.</p>
             ${choice('entiere', ['ui', 'village'], 'La ferme entière', 'Tout ce que Meuh sait faire, lieu après lieu.', [...BASE, ...PLUS], 'Pour qui aime avoir beaucoup de choses à mener.')}
+            <p class="card-sub center ferme-note">Ou une ferme de métier. Champ, verger, bêtes et machines y restent ; de tout le reste, elle ne garde que ces lieux :</p>
             ${FERME_IDS.map(id => {
                 const F = FERMES[id];
-                return choice(id, F.icon, F.name, F.text, [...BASE, ...F.lieux.map(lieu).map(l => [l.name, l.icon])], F.goal);
-            }).join('')}
-            <div class="card ferme-later"><div class="card-title">Bientôt</div><div class="ferme-lieux">${later.map(id => place([METIERS[id].name, METIERS[id].icon])).join('')}</div></div>`;
+                return choice(id, F.icon, F.name, F.text, F.lieux.map(lieu).filter(Boolean).map(l => [l.name, l.icon]), F.goal);
+            }).join('')}`;
     },
     foot: () => btn('Commencer', { act: 'fermeOk', kind: ui.sel.ferme ? 'green' : '', wide: true, disabled: !ui.sel.ferme }),
 });

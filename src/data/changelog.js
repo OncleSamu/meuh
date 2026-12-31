@@ -1,6 +1,22 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.297",
+  "title": "Une ferme pour chaque métier",
+  "date": "31 décembre 2026",
+  "items": [
+   "Au début d’une partie, les sept métiers ont maintenant leur ferme. Toutes gardent le champ, le verger, les bêtes et les machines, puis se tournent vers leur métier. Les autres lieux n’y sont pas.",
+   "La ferme du maraîcher : les cultures compagnes, le Géant, les champignons, les fermes voisines, le labo des plantes et l’épicerie fine.",
+   "La ferme de l’éleveur : la foire, le Comice, la fromagerie, le haras, l’étable de sélection et l’alpage.",
+   "La ferme de l’arboriculteur : le verger dès le niveau 4, le rucher, les greffes, le labo des plantes et la confiserie.",
+   "La ferme du cuisinier : le levain, le plat de Mamie, le comptoir dès le niveau 12, Armand, la table d’hôtes et la pâtisserie.",
+   "La ferme du pêcheur : l’étang dès le niveau 4, les nasses, le vivier, la pêche en mer, le bateau et l’île.",
+   "La ferme de l’artisan : la mine et le Musée dès le niveau 5, la bijouterie, les Senteurs et la Maison.",
+   "Chaque ferme a ses niveaux, son histoire au village et les leçons de son métier. Pour en commencer une sans perdre la vôtre : Réglages, volet Copies, Mes fermes.",
+   "Les parties en cours restent comme elles sont."
+  ]
+ },
+ {
   "v": "1.296",
   "title": "Choisir sa ferme",
   "date": "31 décembre 2026",

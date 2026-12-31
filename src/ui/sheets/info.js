@@ -94,7 +94,7 @@ defineSheet('stats', {
         const r = state.records || {};
         const recs =
             Object.entries(RECORDS)
-                .filter(([k]) => k !== 'contest' || lieuLa('concours'))
+                .filter(([, def]) => !def.lieu || lieuLa(def.lieu))
                 .map(([k, def]) => `<div class="rec-row">${ico(def.icon)}<span>${def.name}</span><b>${r[k] ? G.recordText(k, r[k]) : '<span class="soft-no">pas encore</span>'}</b></div>`)
                 .join('') +
             (max > 1 ? `<div class="rec-row">${ico(['ui', 'coin'])}<span>Meilleure journée (10 derniers jours)</span><b>${fmt(max)} pièces</b></div>` : '');

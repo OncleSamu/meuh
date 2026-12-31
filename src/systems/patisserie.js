@@ -4,6 +4,7 @@
 // Commandes de Cérémonie à critères visuels + gustatifs, Livre de recettes sauvegardées,
 // Vitrine du Salon (3 gâteaux exposés), Carnet 18 Grands Classiques et passerelles Table/Camping/Maison/Armand.
 
+import { jeune } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { ITEMS } from '../data/items.js';
 import { bestKnown } from './bestknown.js';
@@ -666,7 +667,7 @@ export function patPrice(cid) {
     if (!c) return 0;
     const q = patQual(cid);
     const careMult = c.cared ? 1.25 : 1.0;
-    return Math.round(c.unitPrice * QUALITY[q].mult * careMult * patDemandMult(cid) * (ambOn('gouter') ? 1.05 : 1));
+    return Math.round(c.unitPrice * QUALITY[q].mult * careMult * patDemandMult(cid) * (ambOn('gouter') ? 1.05 : 1) * jeune('patisserie'));
 }
 
 export function takePatUnitsForUse(cid, n = 1) {

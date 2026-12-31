@@ -6,7 +6,16 @@ export { HORS };
 export const maFerme = () => (state.ferme && FERMES[state.ferme]) || null; // vide : la ferme entière
 const OUVERTS = Object.fromEntries(Object.values(FERMES).map(f => [f.id, new Set([...SOCLE, ...JEUX, ...f.lieux])]));
 // ce lieu (nom de data/lieux.js) existe-t-il dans la partie ?
-export const lieuLa = id => !maFerme() || OUVERTS[state.ferme].has(id);
+export const lieuLa = id => !maFerme() || (Array.isArray(id) ? id : [id]).some(x => OUVERTS[state.ferme].has(x)); // une liste : l'un d'eux suffit
+export const ouvreA = (id, sinon) => (maFerme() && maFerme().ouvre[id]) || sinon;
+// un atelier de création ouvert plus tôt que d'habitude vend d'abord moins cher ; le prix rejoint celui du jeu avec les niveaux
+export const AVANCES = {}; // lieu : [niveau dans cette ferme, niveau d'habitude], posé par systems/ferme.js
+export function jeune(lieu) {
+    const a = maFerme() && AVANCES[lieu];
+    if (!a || a[0] >= a[1]) return 1;
+    const min = Math.max(0.3, (a[0] + 5) / (a[1] + 5));
+    return Math.min(1, Math.max(min, min + ((1 - min) * (state.level - a[0])) / (a[1] - a[0])));
+}
 export const estHors = lvl => lvl >= HORS;
 // ce chemin de go() mène-t-il quelque part dans cette partie ?
 export function cheminLa(path) {
