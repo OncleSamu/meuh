@@ -112,10 +112,11 @@ export function takeCepage(cid, n, best = false) {
     }
     return got;
 }
-// le plus haut rang dont le stock couvre tout un lot de n bouteilles
+// le plus haut rang que n bouteilles peuvent toutes tenir
 export function cepPutQuality(cid, n) {
     const s = cepRanks(cid);
-    for (const r of [4, 3, 2, 1]) if (s[r] >= n) return r;
+    let have = 0;
+    for (const r of [4, 3, 2, 1]) if ((have += s[r]) >= n) return r;
     return 0;
 }
 
