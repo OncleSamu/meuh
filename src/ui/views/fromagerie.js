@@ -3,6 +3,7 @@
 // 20 cœurs de terroir, 5 supports (dont Cloche en verre et Plateau d'or), 5 sceaux héraldiques,
 // claies d'affinage en bois avec geste gratuit « Retourner & Brosser », Plateau, Commandes et Carnet (18 Grands Classiques).
 
+import { lieuLa } from '../../core/ferme.js';
 import { toast } from '../../core/bus.js';
 import { state } from '../../core/state.js';
 import { now } from '../../core/clock.js';
@@ -504,7 +505,7 @@ export function renderFromagerie(el) {
         ['tabs', T.html],
         ['shelves', t === 'make' ? shelvesHtml() : ''],
         ['compose', t === 'make' ? composerHtml() : ''],
-        ['hint', t === 'make' ? hint('Astuce : pendant l’affinage, touchez « Retourner » (gratuit) pour gagner −15 % de temps, +25 % de valeur et +1 qualité ! Vos fromages s’accordent aussi avec les vins de la Cave à la Table d’hôtes (+20 %).') : ''],
+        ['hint', t === 'make' ? hint(`Astuce : pendant l’affinage, touchez « Retourner » (gratuit) pour gagner −15 % de temps, +25 % de valeur et +1 qualité !${lieuLa('table') ? ' Vos fromages s’accordent aussi avec les vins de la Cave à la Table d’hôtes (+20 %).' : ''}`) : ''],
         ['stockSearch', t === 'stock' && count > 4 ? listBar('fromages', { search: 'Chercher un fromage, un lait ou un cœur' }) : ''],
         ['stock', t === 'stock' ? stockHtml() : ''],
         ['orders', t === 'orders' ? ordersHtml() + (state.fromagerie.orders.length < 3 ? nextAsk(state.fromagerie.nextOrderAt) : '') : ''],

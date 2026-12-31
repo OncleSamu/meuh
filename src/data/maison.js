@@ -21,7 +21,7 @@ export const MAISON = {
 export const MAISON_CLIENTS = [
     { id: 'neighbors', name: 'Les voisins', tier: 0, pay: 1.0, minQ: 0, say: 'Un petit cadeau pour la fête des voisins' },
     // 1.103 : les vrais campeurs du camping, un paquet chacun par séjour (un remarquable veut de l'argent au moins et paie plus)
-    { id: 'campers', name: 'Les campeurs', tier: 1, pay: 1.2, minQ: 0, camp: true, say: 'Un souvenir de la vallée, un paquet par campeur et par séjour' },
+    { id: 'campers', name: 'Les campeurs', tier: 1, pay: 1.2, minQ: 0, camp: true, lieu: 'camping', say: 'Un souvenir de la vallée, un paquet par campeur et par séjour' },
     { id: 'souk', name: 'Le souk de l’oasis', tier: 2, pay: 1.3, minQ: 1, say: 'Les marchands du souk veulent du beau' },
     { id: 'chateau', name: 'Le château', tier: 3, pay: 1.5, minQ: 1, say: 'Octave cherche un cadeau pour ses invités' },
     { id: 'vitrine', name: 'La vitrine du village', tier: 4, pay: 1.8, minQ: 3, say: 'Une vitrine aux couleurs de votre maison' },

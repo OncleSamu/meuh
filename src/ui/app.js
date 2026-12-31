@@ -12,6 +12,11 @@ import { ORCHARD } from '../data/farm.js';
 import { ISLAND } from '../data/island.js';
 import { GENETICS } from '../data/genetics.js';
 import { ABBEY } from '../data/abbey.js';
+import { PAT_LVL } from '../data/patisserie.js';
+import { EPICERIE_LVL } from '../data/epicerie.js';
+import { CONF_LVL } from '../data/confiserie.js';
+import { PERFUME_LVL } from '../data/perfume.js';
+import { PRESTIGE_BOX_LVL } from '../data/maison.js';
 import { FROMAGE_LVL } from '../data/fromagerie.js';
 import { CAVE_LVL } from '../data/cave.js';
 import { HARAS_LVL } from '../data/haras.js';
@@ -21,7 +26,7 @@ import { NMARKET } from '../data/commerce.js';
 import { DOMAINE_LVL } from '../data/domaine.js';
 import { MAX_LEVEL } from '../data/progress.js';
 import { DOMWINE_LVL } from '../data/domwine.js';
-import { HORS, cheminLa, estHors, lieuLa, maFerme } from '../core/ferme.js';
+import { cheminLa, estHors, lieuLa, maFerme } from '../core/ferme.js';
 import * as G from '../systems/index.js';
 import { $$, byId, patch, setupActions, afterAction, actions, QUIET } from './dom.js';
 import { ico, parts } from './icons.js';
@@ -75,9 +80,9 @@ export const TABS = [
             ['workshop', 'Production', ['machine', 'mill']],
             ['counter', 'Comptoir', ['machine', 'counter'], () => MACHINES.counter.reqLvl],
             ['cave', 'Cave', ['ui', 'cave'], () => CAVE_LVL],
-            ['creations', 'Créations', ['ui', 'sparkle'], () => Math.min(ABBEY.lvl, FROMAGE_LVL)], // 1.267 : la Fromagerie d'Artisan passe avant la brasserie
+            ['creations', 'Créations', ['ui', 'sparkle'], () => Math.min(ABBEY.lvl, FROMAGE_LVL, PAT_LVL, EPICERIE_LVL, CONF_LVL, PERFUME_LVL)], // 1.267 : la Fromagerie d'Artisan passe avant la brasserie
             ['lab', 'Labo', ['ui', 'flowers'], () => GENETICS.lvl],
-            ['maison', 'Maison', ['ui', 'maison'], () => (lieuLa('marque') ? 62 : HORS)],
+            ['maison', 'Maison', ['ui', 'maison'], () => PRESTIGE_BOX_LVL],
         ],
     },
     {

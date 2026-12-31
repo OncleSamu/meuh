@@ -40,11 +40,6 @@
     width: 34px;
     height: 34px;
 }
-.ferme-later {
-    margin-top: 10px;
-}
-.ferme-later .ferme-lieux {
-    grid-template-columns: repeat(3, 1fr);
-    margin-bottom: 0;
-    opacity: 0.65;
+.ferme-note {
+    margin: 14px 0 0;
 }

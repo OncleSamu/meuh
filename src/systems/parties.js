@@ -13,7 +13,7 @@ export const FERMES_MAX = 3; // la ferme ouverte comprise
 const SUIT = [SAVE_KEY, BACKUP_KEY, BACKUP_KEY + '_at', CLOUD_STORE_KEY]; // ce qui part et revient avec une ferme
 
 export const nomFerme = sv => `${(sv.me && sv.me.farm) || DEFAULT_FARM}${sv.ferme && FERMES[sv.ferme] ? ` · ${METIER_NOM(sv.ferme)}` : ''}`;
-const METIER_NOM = id => FERMES[id].name.replace(/^La ferme du /, '');
+const METIER_NOM = id => FERMES[id].name.replace(/^La ferme (du |de l’)/, '');
 
 const ids = () => {
     try {

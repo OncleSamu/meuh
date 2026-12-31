@@ -12,13 +12,22 @@ import { METIERS } from '../../src/data/metiers.js';
 import { STEPS } from '../../src/data/niveaux.js';
 import { cheminLa } from '../../src/core/ferme.js';
 import * as SEUILS from '../../src/data/seuils.js';
+import * as FISHING from '../../src/data/fishing.js';
+import * as FROMAGE from '../../src/data/fromagerie.js';
+import * as PATISSERIE from '../../src/data/patisserie.js';
+import * as EPICERIE from '../../src/data/epicerie.js';
+import * as PARFUM from '../../src/data/perfume.js';
+import * as GEANTS from '../../src/data/giants.js';
+import * as CHAMPIS from '../../src/data/champi.js';
+import { MINE_STRATA } from '../../src/data/mine.js';
+import { lieuxOf } from '../../src/data/lieux.js';
 import { memStore } from './helpers.mjs';
 
 const nette = () => {
     setState(newState());
     G.poserFerme();
 };
-const tables = () => structuredClone(JSON.parse(JSON.stringify({ RECIPES, MACHINES, ITEMS, ANIMALS, PROJECTS, CHAPTERS, CHAPTER_ORDER, METIERS, STEPS, SEUILS: { ...SEUILS } })));
+const tables = () => structuredClone(JSON.parse(JSON.stringify({ RECIPES, MACHINES, ITEMS, ANIMALS, PROJECTS, CHAPTERS, CHAPTER_ORDER, METIERS, STEPS, SEUILS: { ...SEUILS }, MINE_STRATA, FISHING, FROMAGE, PATISSERIE, EPICERIE, PARFUM, GEANTS, CHAMPIS, CONF: G.CONF_ING_IDS })));
 
 test('la ferme entière ne change rien, et se retrouve à l’identique après une ferme de métier', () => {
     nette();
@@ -89,6 +98,12 @@ for (const id of FERME_IDS)
             state.quests = [];
             G.ensureQuests();
             for (const q of state.quests) for (const x of (q && q.items) || []) assert.ok(!G.produitHors(x.id), `niveau ${l} : commande de ${x.id}`);
+        }
+        // chaque lieu du métier est annoncé, et sa commande ne demande que ce qui existe ici
+        for (const l of ['farm', 'animals', 'machines', 'village', 'market'].flatMap(lieuxOf)) assert.ok(l.lvl < HORS, `${l.id} n’ouvre jamais`);
+        for (let l = 5; l <= 100; l += 5) {
+            state.level = l;
+            for (let k = 0; k < 40; k++) G.gameTick();
         }
         state.level = 100;
         assert.equal(G.canPrestige(), false);

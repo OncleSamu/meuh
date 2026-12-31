@@ -1,6 +1,7 @@
 // 1.178 : Moteur de l'Atelier Confiserie (Chocolat, Caramel & Berlingots).
 // Composition libre avec variétés du Labo + miels de fleurs, 3 mini-jeux inédits, qualités Ordinaire→Diamant, Grimoire, Commandes, Cadeaux & Coffre-fort.
 
+import { jeune } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { bestKnown } from './bestknown.js';
 import { kidFx } from './family.js';
@@ -636,7 +637,7 @@ export function confPrice(cid) {
     const c = confOf(cid);
     if (!c) return 0;
     const C = ensureConf();
-    return Math.max(10, Math.round((c.value * demandMult(C, cid) * metierArtisan()) / 5) * 5);
+    return Math.max(10, Math.round((c.value * demandMult(C, cid) * metierArtisan() * jeune('confiserie')) / 5) * 5);
 }
 
 export function sellConf(cid, qty = 1) {

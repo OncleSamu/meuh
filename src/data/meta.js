@@ -571,9 +571,9 @@ export const LEGEND_RUBANS = 20;
 export const RECORDS = {
     order: { name: 'Plus grosse commande', unit: 'pièces', icon: ['ui', 'scroll'] },
     harvest: { name: 'Plus belle récolte d’un coup', unit: 'produits', icon: ['ui', 'basket'] },
-    contest: { name: 'Meilleur score au concours', unit: 'points', icon: ['ui', 'podium'] },
-    auction: { name: 'Plus belle vente aux enchères', unit: 'pièces', icon: ['ui', 'gavel'] },
-    lot: { name: 'Plus beau lot sorti de la cave', unit: 'pièces', icon: ['ui', 'cave'] },
+    contest: { name: 'Meilleur score au concours', unit: 'points', icon: ['ui', 'podium'], lieu: 'concours' },
+    auction: { name: 'Plus belle vente aux enchères', unit: 'pièces', icon: ['ui', 'gavel'], lieu: 'cave' },
+    lot: { name: 'Plus beau lot sorti de la cave', unit: 'pièces', icon: ['ui', 'cave'], lieu: 'cave' },
     streak: { name: 'Plus longue série de cadeaux du jour', unit: 'jour', icon: ['ui', 'calendar'] },
 };
 

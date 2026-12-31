@@ -1,5 +1,6 @@
 // Ferme | Voyages : l'île et l'oasis (1.48), deux choix en tête comme au haras.
 // L'oasis : une grille de cases (cultures et arbres), la citerne, la source, le chadouf, l'ombre du sorgho.
+import { lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { fmt, formatDuration } from '../../core/format.js';
 import { on, sfx, buzz, toast } from '../../core/bus.js';
@@ -34,22 +35,23 @@ import { lv100 } from '../../data/lv100.js';
 
 // ---------------- le volet Voyages ----------------
 const PICKS = [
-    ['isle', 'L’île', ['item', 'pineapple']],
-    ['oasis', 'L’oasis', ['ui', 'oaOasis']],
-    ['nord', 'Le Nord', ['ui', 'noNord']],
-    ['asie', 'L’Asie', ['ui', 'asAsie']],
-    ['blanche', 'La carte', ['ui', 'bl_carte']],
+    ['isle', 'L’île', ['item', 'pineapple'], 'ile'],
+    ['oasis', 'L’oasis', ['ui', 'oaOasis'], 'oasis'],
+    ['nord', 'Le Nord', ['ui', 'noNord'], 'nord'],
+    ['asie', 'L’Asie', ['ui', 'asAsie'], 'asie'],
+    ['blanche', 'La carte', ['ui', 'bl_carte'], 'blanche'],
 ];
 function renderVoyages(el) {
-    const cur = PICKS.some(p => p[0] === ui.sel.island) ? ui.sel.island : 'isle';
+    const picks = PICKS.filter(p => lieuLa(p[3]));
+    const cur = picks.some(p => p[0] === ui.sel.island) ? ui.sel.island : 'isle';
     const locked = id => (id === 'oasis' && !G.oasisLvlOk()) || (id === 'nord' && !G.nordLvlOk()) || (id === 'asie' && !G.asieLvlOk());
     const pick = segmented(
-        PICKS.map(([id, name, icon]) => [id, name, locked(id) ? ['ui', 'lock'] : icon, 0, locked(id)]),
+        picks.map(([id, name, icon]) => [id, name, locked(id) ? ['ui', 'lock'] : icon, 0, locked(id)]),
         cur,
         'voyPick',
     );
     blocks(el, [
-        ['vpick', pick, 'voyages-seg'],
+        ['vpick', picks.length > 1 ? pick : '', 'voyages-seg'],
         ['vbody-' + cur, '<div class="voy-body"></div>'],
     ]);
     (cur === 'oasis' ? renderOasis : cur === 'nord' ? renderNord : cur === 'asie' ? renderAsie : cur === 'blanche' ? renderBlanche : renderIsland)(el.querySelector('.voy-body'));

@@ -1,4 +1,5 @@
 // 1.192 : Atelier | Comptoir › Table — La Table d'hôtes (menus gastronomiques complets, tablées, Livre d'Or aux 5 Toques).
+import { maFerme } from '../../core/ferme.js';
 import { fmt, formatDuration } from '../../core/format.js';
 import { VILLAGERS } from '../../data/village.js';
 import { TABLE_LVL, TABLE_SLOTS, TABLE_TOQUES, TABLE_THEMES, TABLE_REGION_NAMES } from '../../data/table.js';
@@ -73,7 +74,7 @@ function lockedCard() {
     return `<div class="card island-closed">
         <div class="ic-art">${ico(['ui', 'tableHotes'], 'ico huge')}</div>
         <div class="card-title">La Table d’hôtes</div>
-        <p class="card-sub">Au niveau ${TABLE_LVL}, dressez de vrais repas gastronomiques (Entrée, Plat, Dessert, accord Cave ou Brasserie et touche d’Épicerie fine) pour les tablées du village. Le Salon, à côté, garde les boissons rapides.</p>
+        <p class="card-sub">Au niveau ${TABLE_LVL}, dressez de vrais repas gastronomiques (Entrée, Plat, Dessert${maFerme() ? ' et une boisson en accord' : ', accord Cave ou Brasserie et touche d’Épicerie fine'}) pour les tablées du village. Le Salon, à côté, garde les boissons rapides.</p>
     </div>`;
 }
 
@@ -226,7 +227,7 @@ export function tableHtml() {
     </div></div>
     ${mainBlock}
     ${livreDorHtml(T)}
-    ${hint('Au Comptoir › Salon, servez vite thés et cafés. À la Table d’hôtes, dressez des repas complets avec vos plus beaux plats, vins de Cave, cuvées de Brasserie, Confiseries et Épicerie fine !')}`;
+    ${hint(`Au Comptoir › Salon, servez vite thés et cafés. À la Table d’hôtes, dressez des repas complets avec vos plus beaux plats${maFerme() ? ', vos boissons et vos pâtisseries' : ', vins de Cave, cuvées de Brasserie, Confiseries et Épicerie fine'} !`)}`;
 }
 
 export function setupTableActions() {

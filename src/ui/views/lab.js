@@ -1,5 +1,6 @@
 // Atelier | Labo : croiser des plantes, élever des animaux, suivre ses variétés, fixer et nommer ses créations, le concours du potager.
 // Lisible avant tout : des icônes et des jauges, jamais de tableau de génétique.
+import { lieuLa, maFerme } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { now } from '../../core/clock.js';
 import { fmt } from '../../core/format.js';
@@ -75,7 +76,7 @@ function closedCard() {
             lvl
                 ? `Au niveau ${GX.lvl}, la docteure Agathe et Victor le vétérinaire rouvrent la vieille station : croisez plantes et animaux, et créez vos propres variétés et races.`
                 : !G.chapterOpen(15)
-                  ? `Finissez d’abord le chapitre ${G.chapterNum(G.chapterAfter(15))} (l’île) : la station est au bout du chemin des vergers.`
+                  ? `Finissez d’abord le chapitre ${G.chapterNum(G.chapterAfter(15))}${maFerme() ? '' : ' (l’île)'} : la station est au bout du chemin des vergers.`
                   : 'Aidez Agathe et Victor à rénover la station (volet Village, carte « La station ») : la serre de pollinisation ouvre les croisements de plantes, l’étable de sélection l’élevage.'
         }</p>
         ${lvl ? '' : btn('Voir la station', { act: 'goStation', kind: 'gold', wide: true, icon: ['ui', 'village'] })}
@@ -438,16 +439,22 @@ function renderLab(el) {
     const junk = G.plantLabOpen() ? G.junkVarieties().length : 0;
     // 1.73 : des onglets : croiser (et les portées), élever (1.230), mes variétés, le concours
     const litters = littersHtml();
+    const plantes = lieuLa('labo'),
+        betes = lieuLa('selection');
     const T = innerTabs(
         'lab',
         [
-            ['cross', 'Croiser', null, litters ? 1 : 0],
-            ['breed', 'Élever', null, 0],
-            ['vars', 'Variétés', null, 0],
-            ['salon', 'Concours', null, 0],
-            ...(G.catOpen() ? [['cat', 'Catalogue', null, G.catReady()]] : []),
+            ...(plantes ? [['cross', 'Croiser', null, litters ? 1 : 0]] : []),
+            ...(betes ? [['breed', 'Élever', null, 0]] : []),
+            ...(plantes
+                ? [
+                      ['vars', 'Variétés', null, 0],
+                      ['salon', 'Concours', null, 0],
+                  ]
+                : []),
+            ...(plantes && G.catOpen() ? [['cat', 'Catalogue', null, G.catReady()]] : []),
         ],
-        'cross',
+        plantes ? 'cross' : 'breed',
     );
     const t = T.cur;
     blocks(el, [

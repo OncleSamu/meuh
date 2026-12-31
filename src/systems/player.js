@@ -1,5 +1,6 @@
 // Le joueur : argent, expérience et niveaux, équipement, compétences, succès et cadeau du jour.
 import { JOUR } from '../data/jour.js';
+import { PRESTIGE_BOX_LVL } from '../data/maison.js';
 import { PUZZLES } from '../data/puzzles.js';
 import { GIANT, GIANT_SIZES, GIANT_SPECIES } from '../data/giants.js';
 import { state, lvOk } from '../core/state.js';
@@ -568,9 +569,11 @@ export function unlocksAt(lvl) {
     if (lvl === 30) addGo('sheet:house', ['villager', 'milo'], 'L’Équipe du Domaine : Milo pour les nasses, le filet de mer, les ruches, le verger et la forêt (Maison › Équipe)');
     if (lvl === 32) addGo('sheet:house', ['villager', 'henri'], 'L’Équipe du Domaine : Henri à l’atelier pour maintenir vos stocks (Maison › Équipe)');
     if (lvl === 60) addGo('farm/nature#deep', ['ui', 'mineDeep'], 'Mine souterraine : les abysses d’obsidienne (étages 31 à 40)');
-    if (lvl === 62) addGo('machines/maison', ['ui', 'maison'], 'La Maison Prestige : composez des Coffrets Prestige multi-ateliers (Cave/Brasserie + Confiserie + Parfum)');
+    if (lvl === PRESTIGE_BOX_LVL && maFerme()) bigGo('machines/maison', ['ui', 'maison'], 'Grande étape : la Maison. Composez des paquets de trois produits et vendez-les sous votre marque (Atelier › Maison)');
+    if (lvl === 62 && !maFerme()) addGo('machines/maison', ['ui', 'maison'], 'La Maison Prestige : composez des Coffrets Prestige multi-ateliers (Cave/Brasserie + Confiserie + Parfum)');
     if (lvl === 65) addGo('sheet:house', ['villager', 'camille'], 'L’Équipe du Domaine : Camille, intendante des contrées (Maison › Équipe)');
     if (lvl === 3) addGo('sheet:metier', ['ui', 'star'], 'Votre métier : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu, Métiers)');
+    for (const [go, icon, name] of (maFerme() && maFerme().annonces && maFerme().annonces[lvl]) || []) addGo(go, icon, name);
     if (lvl === LANE2_LVL) addGo('machines/workshop', ['machine', 'mill'], 'Le deuxième poste : une machine fait deux lots à la fois (fiche de la machine)');
     if (lvl === MACH_CHAR.lvl) addGo('machines/workshop', ['ui', 'plVive'], `Le caractère des machines : après ${MACH_CHAR.lots[0]} lots, une machine devient vive, économe ou soignée (fiche de la machine)`);
     if (lvl === NIGHT_BATCH.lvl) addGo('machines/workshop', ['ui', 'lantern'], 'La fournée de nuit : une recette en grande quantité, prête à votre retour (Atelier | Production)');

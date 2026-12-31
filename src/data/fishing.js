@@ -99,7 +99,7 @@ export const TRAPS = {
     lvl: 12,
     every: 7200000,
     catch: [2, 4],
-    max: lvl => (lvl >= 75 ? 8 : lvl >= 50 ? 6 : lvl >= 14 ? 4 : lvl >= 12 ? 2 : 0),
+    max: lvl => (lvl >= 75 ? 8 : lvl >= 50 ? 6 : lvl >= 14 ? 4 : lvl >= TRAPS.lvl ? 2 : 0),
     cost: { coins: 300, wood: 8, nail: 3 },
     minOdds: 10, // seuls les poissons courants entrent dans une nasse
 };

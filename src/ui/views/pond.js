@@ -1,6 +1,7 @@
 // Ferme | Pêche (1.10 + 1.187) : 6 coins de pêche, appâts & amorces, canne et mini-jeu,
 // nasses, Vivier d'élevage, défis de Marcel, concours du week-end, carnet complet (canne + mer)
 // et pêche en mer à 3 profondeurs avec équipements.
+import { estHors } from '../../core/ferme.js';
 import { pondScene } from '../../art/peche/scenes.js';
 import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
@@ -77,7 +78,7 @@ const shortLock = id => {
 };
 function spotsRow() {
     const p = state.pond;
-    return `<div class="spot-row">${SPOT_IDS.map(id => {
+    return `<div class="spot-row">${SPOT_IDS.filter(id => !estHors(SPOTS[id].lvl)).map(id => {
         const open = G.spotOpen(id);
         return `<button class="spot${p.spot === id ? ' on' : ''}${open ? '' : ' locked'}" data-act="pondSpot" data-id="${id}">
             <span class="spot-art">${pondScene(id)}</span><b>${SPOTS[id].name}</b>${open ? '' : `<small>${ico(['ui', 'lock'])}${shortLock(id)}</small>`}</button>`;
