@@ -13,7 +13,7 @@ import { extraStall } from './home.js';
 import { cupHas } from './cup.js';
 import { masteryMult } from './mastery.js';
 import { priceMult, earn, addXp } from './player.js';
-import { eventSellMult, sellableQty, sellBatch, rememberSale } from './market.js';
+import { eventSellMult, sellableQty, heldRanks, sellBatch, rememberSale } from './market.js';
 import { inBarn, giveRare } from './barn.js';
 import { qual, clampQuality } from './farm.js';
 import { eventProgress } from './events.js';
@@ -52,7 +52,7 @@ export function stallQualityStock(id, q = 0) {
     clampQuality(id);
     const sellable = sellableQty(id);
     if (!q) return sellable;
-    const rankHave = qual(id)[QX.keys[q]] || 0;
+    const rankHave = (qual(id)[QX.keys[q]] || 0) - heldRanks(id)[q];
     return Math.min(sellable, rankHave);
 }
 export const stallMax = (id, q = 0) => Math.min(stallCap(), stallQualityStock(id, q));

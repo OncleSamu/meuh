@@ -1,6 +1,18 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.298",
+  "title": "Argent, or, platine, diamant : des qualités qui tiennent",
+  "date": "31 décembre 2026",
+  "items": [
+   "Un plat fait seulement d’ingrédients en argent sort enfin en argent. Avant, il sortait normal. La brasserie et le parfumeur suivent la même règle.",
+   "Vendre le surplus garde l’argent et l’or promis à une commande du village, à la montgolfière ou au grand défi.",
+   "À la cave, un lot mélangé prend le rang que toutes ses unités atteignent : trois fromages en platine et trois en diamant font un lot en platine.",
+   "Annuler un lot à l’atelier ou au percolateur rend chaque ingrédient avec sa qualité et sa variété. Une machine économe aussi.",
+   "Le guide du fermier est à jour sur ces règles."
+  ]
+ },
+ {
   "v": "1.297",
   "title": "Une ferme pour chaque métier",
   "date": "31 décembre 2026",

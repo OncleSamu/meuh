@@ -45,7 +45,7 @@ import { projectDone, storyOk } from './story.js';
 import { isAdult, newAnimal } from './animals.js';
 import { placeAnimal, herdFull, fullText } from './pastures.js';
 import { unitPrice } from './market.js';
-import { qual, clampQuality } from './farm.js';
+import { backQuality, qual, clampQuality } from './farm.js';
 import { QX, QUALITY } from '../data/farm.js';
 import { HONEYS } from '../data/honey.js';
 import { tip } from './tips.js';
@@ -1244,7 +1244,15 @@ export function takeIngredientsFull(rid, pick = null) {
         state.inventory[k] -= n;
         clampQuality(k);
     }
-    return { q: pl.q, vars: pl.vars };
+    return { q: pl.q, vars: pl.vars, takes: pl.takes };
+}
+// 1.298 : rend les ingrédients d'un lot annulé, chacun avec son rang et sa variété
+export function giveIngredients(rid, takes) {
+    for (const [k, n] of Object.entries(RECIPES[rid].ing)) state.inventory[k] = (state.inventory[k] || 0) + n;
+    for (const [k, vid, rk, n] of takes) {
+        backQuality(k, rk, n);
+        if (vid) giveVarRank(vid, rk, n);
+    }
 }
 
 export const scoreTier = score => (score >= QX.diamScore ? 4 : score >= QX.platScore ? 3 : score >= GX.goldScore ? 2 : score >= GX.silverScore ? 1 : 0);

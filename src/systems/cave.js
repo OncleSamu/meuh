@@ -50,7 +50,7 @@ import { record, collect } from './book.js';
 import { addPhoto } from './style.js';
 import { addFriendship } from './village.js';
 import { hasMats } from './market.js';
-import { clampQuality } from './farm.js';
+import { clampQuality, lotRank } from './farm.js';
 import { BARRELS } from '../data/abbey.js';
 import { beerOf, beerValue, beerStock, ensureBrew, barrelOk, cellarOpen, takeFromBarrel, cellarTick, beerQual, beerPutQuality } from './brewery.js';
 import { caveBonus } from './buildings.js';
@@ -461,16 +461,7 @@ export const caveVinegars = () =>
               .sort((a, b) => (b.value || 0) - (a.value || 0))
         : [];
 export function vinPutQuality(eid, n) {
-    const qq = epicerieQual(eid);
-    if (!qq || !(n > 0)) return 0;
-    for (const [r, f] of [
-        [4, 'd'],
-        [3, 'p'],
-        [2, 'g'],
-        [1, 's'],
-    ])
-        if ((qq[f] || 0) >= n) return r;
-    return 0;
+    return lotRank(epicerieQual(eid), n);
 }
 export function putVinegarInCave(slot, eid, n, at) {
     const c = state.cave;
@@ -518,7 +509,7 @@ export function putBeerInCave(slot, bid, n, k, at) {
         spend(bar.cost);
     }
     const lq = beerPutQuality(bid, n);
-    if (lq) beerQual(bid)[QX.keys[lq]] -= n;
+    if (lq) takeRanks(beerQual(bid), lq, n);
     B.stock[bid] -= n;
     const t = now();
     c.slots[slot] = { uid: caveUid(), id: 'beer', bid, k, n, rank: 0, bad: false, next: t + caveStep('beer'), care: t, boost: 0, put: t, q: lq };
@@ -528,18 +519,18 @@ export function putBeerInCave(slot, bid, n, k, at) {
     return true;
 }
 
-// la qualité qu'aurait un lot de n unités : le plus haut rang dont le stock couvre tout le lot
+// prend n unités classées à partir du rang r, les moins hautes d'abord
+function takeRanks(o, r, n) {
+    for (let k = r; k <= 4 && n > 0; k++) {
+        const t = Math.min(n, o[QX.keys[k]] || 0);
+        o[QX.keys[k]] -= t;
+        n -= t;
+    }
+}
+
+// la qualité qu'aurait un lot de n unités : le plus haut rang que toutes ses unités peuvent tenir
 export function putQuality(id, n) {
-    const qq = state.quality[id];
-    if (!qq || !(n > 0)) return 0;
-    for (const [r, f] of [
-        [4, 'd'],
-        [3, 'p'],
-        [2, 'g'],
-        [1, 's'],
-    ])
-        if ((qq[f] || 0) >= n) return r;
-    return 0;
+    return lotRank(state.quality[id], n);
 }
 
 export function putInCave(slot, id, n, at) {
@@ -551,7 +542,7 @@ export function putInCave(slot, id, n, at) {
     fait('cave');
     // les produits de qualité partent en premier : un lot tout en or (ou en argent) vieillit mieux
     const lq = putQuality(id, n);
-    if (lq) state.quality[id][QX.keys[lq]] -= n;
+    if (lq) takeRanks(state.quality[id], lq, n);
     state.inventory[id] -= n;
     clampQuality(id);
     const t = now();
@@ -576,10 +567,10 @@ export function putCepageInCave(slot, cid, n, at) {
     if (!e || c.slots[slot] || !(cepCount(cid) >= n)) return false;
     c.seen[e.item] = true;
     const lq = cepPutQuality(cid, n);
-    // le lot prend les bouteilles de son rang d'abord, puis les meilleures
+    // le lot prend les bouteilles de son rang d'abord, puis celles juste au-dessus
     const s = cepRanks(cid);
     let left = n;
-    for (const r of [lq, 4, 3, 2, 1, 0]) {
+    for (let r = lq; r <= 4; r++) {
         const t = Math.min(left, s[r]);
         s[r] -= t;
         left -= t;

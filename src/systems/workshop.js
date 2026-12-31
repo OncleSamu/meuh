@@ -20,7 +20,7 @@ import { masterySpeed, addMastery } from './mastery.js';
 import { clampAllQuality, addQuality } from './farm.js';
 import { inBarn, barnBlocked, rollRare } from './barn.js';
 import { collect } from './book.js';
-import { takeIngredients, varName, vdef } from './genetics.js';
+import { takeIngredientsFull, giveIngredients, varName, vdef } from './genetics.js';
 import { isCepRecipe, cepVarOk, cepFruit, addCepage } from './cepage.js';
 import { qtyName } from '../core/format.js';
 import { mTimeMult, mExtraYield } from './buildings.js';
@@ -107,7 +107,7 @@ export function ensureRecipeMoves() {
 }
 
 // une recette en file, avec la qualité promise par ses ingrédients
-function pushJob(m, id, q, vid = null, fw = false) {
+function pushJob(m, id, { q, vid, takes }, fw = false) {
     m.queue.push(id);
     m.used = now(); // 1.38 : la dernière fois qu'on s'en est servi (tri de l'atelier)
     m.qq = m.qq || [];
@@ -124,19 +124,26 @@ function pushJob(m, id, q, vid = null, fw = false) {
         while (m.qfw.length < m.queue.length - 1) m.qfw.push(0);
         m.qfw.push(fw ? 1 : 0);
     }
+    // 1.298 : les rangs et les variétés pris, pour les rendre tels quels si le lot est annulé
+    if (takes.length || m.qt) {
+        m.qt = m.qt || [];
+        while (m.qt.length < m.queue.length - 1) m.qt.push(null);
+        m.qt.push(takes.length ? takes : null);
+    }
 }
 // 1.62 : le cépage choisi à la machine, s'il convient à cette recette et qu'il y a assez de ses fruits
 const cepPick = (m, id) => (m.cep && isCepRecipe(id) && cepVarOk(id, m.cep) ? m.cep : null);
 const takeFor = (m, id) => {
     const vid = cepPick(m, id);
-    return vid ? { q: takeIngredients(id, { [cepFruit(id)]: vid }), vid } : { q: takeIngredients(id), vid: null };
+    const { q, takes } = takeIngredientsFull(id, vid ? { [cepFruit(id)]: vid } : null);
+    return { q, vid, takes };
 };
 
 // 1.219 : la fournée de nuit prend ses lots et les rend comme une machine
 export function takeLot(m, id) {
     const t = takeFor(m, id);
     clampAllQuality();
-    pushJob(m, id, t.q, t.vid);
+    pushJob(m, id, t);
 }
 export function finishLots(m, extra = 0) {
     const id = m.queue[0];
@@ -152,7 +159,7 @@ export function loopRefill(m) {
     const t = takeFor(m, r.id);
     if (!m.queue.length) m.progress = 0;
     if (m.queue.length < 2) m.progress2 = 0;
-    pushJob(m, r.id, t.q, t.vid);
+    pushJob(m, r.id, t);
     return true;
 }
 
@@ -165,7 +172,7 @@ export function queueQuiet(i, id) {
     clampAllQuality();
     if (!m.queue.length) m.progress = 0;
     if (m.queue.length < 2) m.progress2 = 0;
-    pushJob(m, id, t.q, t.vid);
+    pushJob(m, id, t);
     m.last = id;
     return true;
 }
@@ -288,6 +295,14 @@ export function buyLane2(i, at) {
 }
 const laneB = m => !!m.lane2 && m.queue.length > 1;
 
+// ce qu'un lot avait pris (undefined : un lot lancé avant la 1.298)
+function pullTakes(m, k) {
+    if (!m.qt) return undefined;
+    const t = m.qt.splice(k, 1)[0];
+    if (!m.qt.some(Boolean)) delete m.qt;
+    return t || undefined;
+}
+
 // une recette terminée : elle attend dans la sortie de la machine
 function finishJob(m, k) {
     const id = m.queue.splice(k, 1)[0];
@@ -298,6 +313,7 @@ function finishJob(m, k) {
         m.qfw.splice(k, 1);
         if (!m.qfw.some(Boolean)) delete m.qfw;
     }
+    pullTakes(m, k);
     const n = 1 + (Math.random() < 0.04 * skill('doubleBatch') ? 1 : 0);
     m.out[id] = (m.out[id] || 0) + n;
     // 1.62 : les lots de cépage (leur variété et leur rang), mis à part à la récupération
@@ -316,7 +332,7 @@ function finishJob(m, k) {
 
 // un lot sort de la machine : son caractère peut rendre les ingrédients ou relever la qualité
 function endJob(m, k) {
-    const lot = { id: m.queue[k], q: (m.qq && m.qq[k]) || 0, vid: m.qv ? m.qv[k] : null, fw: !!(m.qfw && m.qfw[k]) };
+    const lot = { id: m.queue[k], q: (m.qq && m.qq[k]) || 0, vid: m.qv ? m.qv[k] : null, fw: !!(m.qfw && m.qfw[k]), takes: (m.qt && m.qt[k]) || undefined };
     const back = charBeforeFinish(m, k);
     finishJob(m, k);
     if (back) giveBack(lot);
@@ -324,7 +340,8 @@ function endJob(m, k) {
 }
 
 // rend les ingrédients d'un lot (annulé, ou épargné par une machine économe)
-function giveBack({ id, q, vid, fw }) {
+function giveBack({ id, q, vid, fw, takes }) {
+    if (takes) return giveIngredients(id, takes);
     // les fruits d'une variété lui sont rendus (en produits normaux)
     if (vid && vdef(vid)) state.genetics.stock[vid] = (state.genetics.stock[vid] || 0) + (RECIPES[id].ing[cepFruit(id)] || 0);
     Object.entries(RECIPES[id].ing).forEach(([key, n]) => {
@@ -416,7 +433,7 @@ export function queueRecipe(i, id, at) {
     clampAllQuality();
     if (!m.queue.length) m.progress = 0;
     if (m.queue.length < 2) m.progress2 = 0;
-    pushJob(m, id, q, t.vid, fw);
+    pushJob(m, id, { ...t, q }, fw);
     if (t.vid) toast(`${ITEMS[id].name} ${vdef(t.vid).kind === 'race' ? 'de race' : 'de cépage'} : ${varName(vdef(t.vid))}`, ['item', id]);
     m.last = id;
     sfx('machine');
@@ -437,7 +454,7 @@ export function cancelQueued(i, k) {
     if (m.qfw && !m.qfw.some(Boolean)) delete m.qfw;
     if (k === 1) m.progress2 = 0;
     if (fw) state.inventory.fruitWood = (state.inventory.fruitWood || 0) + 1;
-    giveBack({ id, q, vid, fw });
+    giveBack({ id, q, vid, fw, takes: pullTakes(m, k) });
     sfx('click');
     toast(`${ITEMS[id].name} retiré de la file, ingrédients rendus`, ['item', id]);
     return true;
@@ -539,7 +556,7 @@ export function restartAllMachines(at) {
         const id = m.last;
         if (m.type === 'counter' || machineBusy(m) || !id || !RECIPES[id] || !recipeUnlocked(id) || !canCook(id)) return;
         const t = takeFor(m, id);
-        pushJob(m, id, t.q, t.vid);
+        pushJob(m, id, t);
         m.progress = 0;
         burst(anchor('machine', i), 'smoke', 5, -20);
         n++;

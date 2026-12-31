@@ -1540,7 +1540,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'Mettre en cave',
-                t: 'Onglet Atelier, puis Cave. À chaque étape de l’affinage, un lot peut bien vieillir (sa valeur grimpe), mal vieillir (il tourne) ou se perdre. Un lot entièrement en argent, en or, en platine ou en diamant garde sa qualité : il vieillit un peu mieux et se vend plus cher (un vin légendaire en or est le meilleur de la cave).',
+                t: 'Onglet Atelier, puis Cave. À chaque étape de l’affinage, un lot peut bien vieillir (sa valeur grimpe), mal vieillir (il tourne) ou se perdre. Un lot prend le rang que toutes ses unités atteignent (argent, or, platine ou diamant) : il vieillit un peu mieux et se vend plus cher (un vin légendaire en or est le meilleur de la cave).',
             },
             {
                 h: 'Les vins de cépage',
@@ -1924,7 +1924,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'À l’atelier (plats et produits fabriqués)',
-                t: 'Un plat prend la qualité de ses ingrédients. Allumez « Meilleurs ingrédients d’abord » (Atelier › Production, dès que le labo est ouvert) : le jeu prend vos plus beaux ingrédients. On fait la moyenne des ingrédients (argent 1 point, or 2, platine 3, diamant 4) : à partir de 1,2 le plat sort en argent, à partir de 1,8 en or. Une variété savoureuse ajoute des points. Une étoile sur la recette annonce le rang du lot avant de le lancer.',
+                t: 'Un plat prend la qualité de ses ingrédients. Allumez « Meilleurs ingrédients d’abord » (Atelier › Production, dès que le labo est ouvert) : le jeu prend vos plus beaux ingrédients. On fait la moyenne des ingrédients (argent 1 point, or 2, platine 3, diamant 4) : à partir de 1 le plat sort en argent, à partir de 1,8 en or. Une variété savoureuse ajoute des points. Une étoile sur la recette annonce le rang du lot avant de le lancer.',
             },
             {
                 h: 'Au comptoir',
@@ -1936,7 +1936,7 @@ export const GUIDE_PAGES = [
             },
             {
                 h: 'À la cave',
-                t: 'Un lot garde le rang que toutes ses unités partagent : six fromages en or font un lot en or ; cinq en or et un normal, un lot normal. Un lot de qualité vieillit un peu mieux et se vend plus cher. Mettez donc en cave des produits du même rang.',
+                t: 'Un lot prend le rang que toutes ses unités atteignent : six fromages en or font un lot en or ; trois en platine et trois en diamant, un lot en platine ; cinq en or et un normal, un lot normal. Un lot de qualité vieillit un peu mieux et se vend plus cher. Mettez donc en cave des produits du même rang.',
             },
             {
                 h: 'Où le voir',
@@ -1952,7 +1952,7 @@ export const GUIDE_PAGES = [
         icon: ['item', 'sapphire'],
         lvl: 20,
         go: 'machines/workshop',
-        intro: 'Au-dessus de l’or : le platine (×2,1 le prix) et le diamant (×2,8). Rien ne sort en platine ou en diamant tout seul : il faut une maîtrise, ou des ingrédients de ce rang.',
+        intro: 'Au-dessus de l’or : le platine (×2,1 le prix) et le diamant (×2,8). Rien ne sort en platine ou en diamant tout seul : il faut une maîtrise, ou des ingrédients de ce rang. Deux exceptions : les champignons, et les bêtes grâce au Comice ou au haras.',
         secs: [
             {
                 h: 'La règle de base : la maîtrise',

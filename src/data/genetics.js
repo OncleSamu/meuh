@@ -425,7 +425,7 @@ export const GENETICS = {
     // revente d'une variété : × (1 + gain de saveur / 4), plafonné à ×3 (1.7)
     varietySellCap: 3,
     // une recette faite avec de meilleurs ingrédients : argent puis or (déjà ×1,25 et ×1,6)
-    silverScore: 1.2,
+    silverScore: 1, // des ingrédients tous en argent donnent un plat en argent
     goldScore: 1.8, // des ingrédients tous en or suffisent ; les variétés savoureuses aident à y arriver
     // 1.7 : une portée de jeunes plants par croisement, on en garde un
     litter: 3,
