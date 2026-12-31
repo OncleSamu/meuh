@@ -42,7 +42,7 @@ import { VILLAGERS } from '../data/village.js';
 import { addFriendship } from './village.js';
 import { projectDone } from './story.js';
 import { earn, addXp } from './player.js';
-import { clampQuality, qual } from './farm.js';
+import { clampQuality, lotRank, qual } from './farm.js';
 import { QUALITY, QX } from '../data/farm.js';
 import { vatBonus } from './buildings.js';
 import { varName, traitOf, FLAVOR_IDS, clampVarieties, scoreTier, takeVarUnits, varRanks, plainRanks, QK, vdef, vdefMult } from './genetics.js';
@@ -212,11 +212,9 @@ export const beerQual = bid => {
     }
     return q;
 };
-// le plus haut rang dont le stock couvre tout un lot de n bouteilles
+// le plus haut rang que n bouteilles peuvent toutes tenir
 export function beerPutQuality(bid, n) {
-    const q = beerQual(bid);
-    for (const [r, f] of TIERS) if (q[f] >= n) return r;
-    return 0;
+    return lotRank(beerQual(bid), n);
 }
 // les variétés qu'on peut mettre dans une bière : celles d'une espèce brassable, avec des produits en stock
 export const brewVarieties = () => (state.genetics ? Object.values(state.genetics.vars).filter(v => BREWABLE.includes(v.base) && ingHave(v.id) > 0) : []);

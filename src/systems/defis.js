@@ -512,6 +512,12 @@ export function defiNeed(id) {
     if (!d || d.awarded) return 0;
     return d.steps.reduce((a, st) => a + (st.kind === 'give' && !st.done ? st.items.filter(x => x.id === id).reduce((b, x) => b + x.n - x.got, 0) : 0), 0);
 }
+// 1.299 : les mêmes demandes, avec le rang exigé : [[rang, quantité]]
+export function defiNeedQ(id) {
+    const d = curDefi();
+    if (!d || d.awarded) return [];
+    return d.steps.flatMap(st => (st.kind === 'give' && !st.done ? st.items.filter(x => x.id === id && x.n > x.got).map(x => [giveQ(d, st), x.n - x.got]) : []));
+}
 export function defiWanted() {
     const d = curDefi();
     if (!d || d.awarded) return [];

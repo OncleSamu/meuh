@@ -429,7 +429,7 @@ function grapeBunchSvg(x, y, col, scale, { gold = false } = {}) {
 
 // Un cep palissé. Pied à (0, 0), feuillage de -24 à -48. phase : ce que montre la vigne
 // 'bourgeon' (après la vendange), 'fleur', 'vert' (grains verts), puis 'precoce', 'maturite', 'tardive'
-function vineStock({ pal, grapeCol, phase, harvests = 0, fine = false }) {
+export function vineStock({ pal, grapeCol, phase, harvests = 0, fine = false }) {
     const w = harvests >= 35 ? 6.4 : harvests >= 15 ? 5 : harvests >= 5 ? 3.9 : 2.8;
     const trunk = harvests >= 15 ? 'M1 0 C-5 -7 6 -12 -1 -20 Q-2 -24 0 -27' : 'M0 0 C-3 -8 3 -14 0 -26';
     const arms = 'M0 -25 Q-8 -29 -20 -27 M0 -25 Q8 -29 20 -27';
@@ -467,7 +467,7 @@ function phaseOf(stage, pct) {
 }
 
 // piquets et fils de palissage derrière un rang
-function trellis(x0, x1, y, s, posts) {
+export function trellis(x0, x1, y, s, posts) {
     let out = '';
     for (const h of [27, 42]) out += `<path d="M${x0} ${(y - h * s).toFixed(1)} H${x1}" stroke="#6b5d4d" stroke-width="${(1.5 * s).toFixed(2)}"/>`;
     for (let k = 0; k < posts; k++) {
@@ -477,7 +477,7 @@ function trellis(x0, x1, y, s, posts) {
     return out;
 }
 
-function seasonLeafPalette(seasonId = 'ete', tardive = false) {
+export function seasonLeafPalette(seasonId = 'ete', tardive = false) {
     if (seasonId === 'hiver') return { leaf: '#8a9f72', leafDark: '#5d7350', leafHi: '#b3bf92', sky: '#cfe6f3', far: '#b9cfd6', hill: '#dfeaec', grass: '#cfdfe0', snow: true };
     if (tardive || seasonId === 'automne') return { leaf: '#e08a2c', leafDark: '#a84a1c', leafHi: '#f8bf4e', sky: '#fbdcae', far: '#c9a578', hill: '#c8b85a', grass: '#a9a848' };
     if (seasonId === 'printemps') return { leaf: '#79c94c', leafDark: '#469430', leafHi: '#b2ec7c', sky: '#bfe8fc', far: '#9ccfb4', hill: '#a3dc74', grass: '#86cb58' };
