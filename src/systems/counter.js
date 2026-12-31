@@ -32,7 +32,7 @@ import {
 import { heartsOf, addFriendship } from './village.js';
 import { presentVillagers, hasCost, payCost } from './home.js';
 import { recipeUnlocked, canCook, missingFor, hasMachine, newMachine } from './workshop.js';
-import { takeIngredients } from './genetics.js';
+import { takeIngredients, takeIngredientsFull, giveIngredients } from './genetics.js';
 import { addQuality, clampAllQuality, qual, qCount } from './farm.js';
 import { rollYield, addXp, earn, speedMult } from './player.js';
 import { addRenom } from './renom.js';
@@ -187,10 +187,10 @@ export function autoBrewQueue(id, at) {
         sfx('error');
         return false;
     }
-    const q = takeIngredients(id);
+    const { q, takes } = takeIngredientsFull(id);
     clampAllQuality();
     if (!C.queue.length) C.prog = 0;
-    C.queue.push({ id, q: q || 0 });
+    C.queue.push({ id, q: q || 0, ...(takes.length ? { takes } : {}) });
     sfx('machine');
     if (at) float(at, ['En infusion'], '', -18);
     return true;
@@ -200,7 +200,7 @@ export function autoBrewCancel(k) {
     if (k < 1 || !C.queue[k]) return false;
     const job = C.queue.splice(k, 1)[0];
     const r = RECIPES[job.id];
-    if (r) Object.entries(r.ing).forEach(([key, n]) => (state.inventory[key] = (state.inventory[key] || 0) + n));
+    if (r) giveIngredients(job.id, job.takes || []);
     sfx('click');
     if (view.started) toast(`${ITEMS[job.id].name} retiré de la file, ingrédients rendus`, ['item', job.id]);
     return true;
