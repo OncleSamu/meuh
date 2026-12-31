@@ -78,7 +78,7 @@ export const RECIPES_152 = [
     // muscadier (île)
     ['nutmegSauce', 'Béchamel à la muscade', 'stove', { nutmeg: 1, butter: 1, flour: 2, milk: 1 }, 500, 52],
     ['nutmegCake', 'Pain d’épices à la muscade', 'islandBakery', { nutmeg: 1, cinnamon: 1, honey: 2, flour: 2 }, 380, 52],
-    ['nutmegElixir', 'Élixir muscade & vanille', 'perfumery', { nutmeg: 2, vanilla: 2 }, 420, 55],
+    ['nutmegElixir', 'Élixir muscade et vanille', 'perfumery', { nutmeg: 2, vanilla: 2 }, 420, 55],
     // capybara : cresson d'eau
     ['cressSoup', 'Velouté au cresson', 'marmite', { watercress: 2, cream: 1, potato: 1 }, 340, 34],
     ['cressButter', 'Beurre au cresson', 'dairy', { watercress: 2, butter: 1, lemon: 1 }, 480, 34],

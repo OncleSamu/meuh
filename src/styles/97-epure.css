@@ -2668,7 +2668,7 @@ html.season-hiver .fh-scene {
 
 /* ---------------- la ferme d'un jour (1.294) ---------------- */
 .jr-head.last {
-    border-color: var(--red-d, #b8452f);
+    border-color: var(--red);
 }
 .jr-head.last .jr-time {
     background: var(--gold);

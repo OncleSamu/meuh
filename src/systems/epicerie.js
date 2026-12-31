@@ -247,7 +247,7 @@ export function epicerieHarmony(kind, base, ings) {
     let score = 1;
     if (pair) {
         score += 1;
-        reasons.push(`Accord ${EPICERIE_NOTES[pair[0]].toLowerCase()} & ${EPICERIE_NOTES[pair[1]].toLowerCase()}.`);
+        reasons.push(`Accord ${EPICERIE_NOTES[pair[0]].toLowerCase()} et ${EPICERIE_NOTES[pair[1]].toLowerCase()}.`);
     }
     if (terroirs.length >= 3) {
         score += 1;
@@ -849,7 +849,7 @@ export function claimEpicerieCarnet(step, at) {
         extra = ' + 1 ruban de Prestige';
     }
     sfx('level');
-    toast(`Carnet de l’Épicier (${target}/${epicerieCarnetTotal()}) : +${coins} pièces, +${renom} Renom${extra} !`, ['ui', 'epicerie']);
+    toast(`Carnet de l’Épicier (${target}/${epicerieCarnetTotal()}) : +${coins} pièces, +${renom} de renom${extra} !`, ['ui', 'epicerie']);
     emit('changed', 'epicerie');
     return true;
 }

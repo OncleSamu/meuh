@@ -102,7 +102,7 @@ function detail(i) {
     const v = VILLAGERS[q.vid];
     const ok = G.checkQuestReady(q);
     return `<div class="card order-detail${q.goldOrder ? ' gold-detail' : ''}">
-        <div class="card-head"><div class="avatar sm">${artImg('villager', q.vid)}</div><div class="card-main"><div class="card-title">${v.name}${q.goldOrder ? ' <span class="gold-pill">Commande dorée</span>' : ''}</div><div class="card-sub">${q.goldOrder ? 'Qualité exigée · prime +45 % pièces, +35 % XP et +1 amitié' : v.role}</div></div></div>
+        <div class="card-head"><div class="avatar sm">${artImg('villager', q.vid)}</div><div class="card-main"><div class="card-title">${v.name}${q.goldOrder ? ' <span class="gold-pill">Commande dorée</span>' : ''}</div><div class="card-sub">${q.goldOrder ? 'Qualité exigée · prime +45 % pièces, +35 % d’expérience et +1 amitié' : v.role}</div></div></div>
         <div class="olines">${q.items.map(x => itemLine(x, G.itemHave(x))).join('')}</div>
         <div class="od-foot">${rewardHtml(q.gold, q.xp, q.mat ? [q.mat] : [])}</div>
         <div class="row-btns">${btn(q.pinned ? 'Détacher' : 'Épingler', { act: 'pin', data: { i }, size: 'sm', icon: ['ui', 'pin'], cls: q.pinned ? 'on' : '' })}${!ok && G.canPlanOrder('quest', i) ? btn('Planifier', { act: 'planOrder', data: { kind: 'quest', ref: i }, size: 'sm', kind: 'gold', icon: ['ui', 'loop'] }) : ''}${btn('Jeter', { act: 'trash', data: { i }, size: 'sm', icon: ['ui', 'shovel'] })}${btn('Livrer', { act: 'deliver', data: { i }, kind: ok ? 'green' : '', disabled: !ok, anchor: 'deliver' })}</div>
@@ -280,7 +280,7 @@ function agendaCard() {
     const open = agendaOpen(),
         first = list[0];
     const head = `<button class="agenda-bar" data-act="agendaToggle" aria-expanded="${open}" aria-label="Agenda : ${open ? 'replier' : 'déplier'}">${ico(['ui', 'calendar'])}<b>Agenda</b>
-        ${open ? '<span class="agenda-sum">Ce qui est là, ce qui arrive</span>' : `<span class="agenda-sum">${first.here ? 'là : ' : 'bientôt : '}${first.title} · ${timer(first.at)}</span>`}<i class="agenda-chev${open ? ' up' : ''}" aria-hidden="true">▾</i></button>`;
+        ${open ? '<span class="agenda-sum">Ce qui est là, ce qui arrive</span>' : `<span class="agenda-sum">${first.here ? `${first.title}, encore ` : `${first.title} dans `}${timer(first.at)}</span>`}<i class="agenda-chev${open ? ' up' : ''}" aria-hidden="true">▾</i></button>`;
     return `<div class="card agenda-card${open ? ' open' : ''}">${head}${open ? `<div class="agenda-list">${list.map(agendaRow).join('')}</div>` : ''}</div>`;
 }
 
@@ -532,7 +532,7 @@ function boatCard() {
         <span class="timer-pill">${ico(['ui', 'clock'])}${timer(b.expiresAt)}</span></div>
         ${boatPortPicker()}
         <div class="holds">${crates}</div>
-        <div class="truck-reward"><span>Cargo plein : bonus</span>${rewardHtml(G.boatBonus(), G.boatBonusXp())}${port.renom ? `<span class="renom-pill">+${port.renom} Renom</span>` : ''}<span class="reward mat">${port.mats}×${ico(['item', 'plank'])}</span>
+        <div class="truck-reward"><span>Cargo plein : bonus</span>${rewardHtml(G.boatBonus(), G.boatBonusXp())}${port.renom ? `<span class="renom-pill">+${port.renom} de renom</span>` : ''}<span class="reward mat">${port.mats}×${ico(['item', 'plank'])}</span>
         ${allOk && leftCrates.length > 1 ? btn('Tout charger', { act: 'sendBoat', size: 'sm', kind: 'green' }) : ''}${!allOk && G.canPlanOrder('boat') ? btn('Planifier', { act: 'planOrder', data: { kind: 'boat' }, size: 'sm', kind: 'gold', icon: ['ui', 'loop'] }) : ''}${btn('Faire partir', { act: 'dismissBoat', size: 'sm', kind: 'ghost' })}</div>
     </div>`;
 }
@@ -600,16 +600,16 @@ function balloonCard() {
     if (!G.balloonOpen()) return null;
     const b = state.balloon;
     if (b.status !== 'here')
-        return `<div class="card away">${ico(['ui', 'balloon'], 'ico big')}<div class="card-main"><div class="card-title">Montgolfière express</div><div class="card-sub">Elle revient dans ${timer(b.arriveAt, 'b')} · courrier léger de prestige (+2 Renom)</div></div></div>`;
+        return `<div class="card away">${ico(['ui', 'balloon'], 'ico big')}<div class="card-main"><div class="card-title">Montgolfière express</div><div class="card-sub">Elle revient dans ${timer(b.arriveAt, 'b')} · courrier léger de prestige (+2 de renom)</div></div></div>`;
     const ok = G.hasAll(b.items);
     const lines = (b.items || []).map(x => (x.pf || x.cf || x.br || x.ep || x.pk || x.pt || x.dw ? balloonSpecLine(x) : itemLine(x, G.itemHave(x)))).join('');
     return `<div class="card delivery-card balloon-card here">
         <div class="delivery-art">${SPR.balloon()}</div>
         <div class="card-main">
             <div class="card-head"><div class="card-title">Montgolfière express${b.prestige ? ' <span class="gold-pill">Prestige</span>' : ''}</div><span class="timer-pill">${ico(['ui', 'clock'])}${timer(b.expiresAt)}</span></div>
-            <div class="card-sub">Petite nacelle de prestige : qualité fine et créations d’atelier, payées fort + ${b.renom || 2} Renom.</div>
+            <div class="card-sub">Petite nacelle de prestige : qualité fine et créations d’atelier, payées fort + ${b.renom || 2} de renom.</div>
             <div class="olines">${lines}</div>
-            <div class="od-foot">${rewardHtml(b.gold, b.xp, b.mats)}<span class="renom-pill">+${b.renom || 2} Renom</span></div>
+            <div class="od-foot">${rewardHtml(b.gold, b.xp, b.mats)}<span class="renom-pill">+${b.renom || 2} de renom</span></div>
             <div class="row-btns">${!ok && G.canPlanOrder('balloon') ? btn('Planifier', { act: 'planOrder', data: { kind: 'balloon' }, size: 'sm', kind: 'gold', icon: ['ui', 'loop'] }) : ''}${btn('Faire partir', { act: 'dismissBalloon', size: 'sm', kind: 'ghost' })}${btn('Envoyer', { act: 'sendBalloon', kind: ok ? 'green' : '', disabled: !ok })}</div>
         </div></div>`;
 }
@@ -841,7 +841,7 @@ const ROWS = [
         title: () => 'Montgolfière express',
         sub: () => {
             const b = state.balloon;
-            return b.status === 'here' ? `Courrier de prestige (+2 Renom) · repart dans ${left(b.expiresAt)}` : `Revient dans ${left(b.arriveAt)}`;
+            return b.status === 'here' ? `Courrier de prestige (+2 de renom) · repart dans ${left(b.expiresAt)}` : `Revient dans ${left(b.arriveAt)}`;
         },
         ready: () => state.balloon.status === 'here' && G.hasAll(state.balloon.items),
         here: () => state.balloon.status === 'here',
@@ -973,7 +973,7 @@ function renderOrders(el) {
     const cur = GROUPS.some(g => g[0] === want) ? want : (GROUPS.find(g => readyOf(g[0])) || GROUPS[0])[0];
     const st = G.orderStreak();
     const stProg = st % ORDER_STREAK.step;
-    const streakBadge = `<span class="streak-pill" title="Bonus tous les ${ORDER_STREAK.step} livraisons du jour : +15 % pièces, 1 rare, +1 Renom">Série ${stProg}/${ORDER_STREAK.step}${st >= ORDER_STREAK.step ? ` (${st})` : ''}</span>`;
+    const streakBadge = `<span class="streak-pill" title="Bonus tous les ${ORDER_STREAK.step} livraisons du jour : +15 % pièces, 1 rare, +1 de renom">Série ${stProg}/${ORDER_STREAK.step}${st >= ORDER_STREAK.step ? ` (${st})` : ''}</span>`;
     const board = `<div class="card hub-board"><div class="hub-board-head">${ico(['ui', 'scroll'])}<b>Commandes du village</b>${streakBadge}<small>${boardReady() ? `${boardReady()} prête${boardReady() > 1 ? 's' : ''}` : 'aucune prête'}</small></div>${boardHtml()}</div>`;
     blocks(el, [
         ['agenda', agendaCard()],

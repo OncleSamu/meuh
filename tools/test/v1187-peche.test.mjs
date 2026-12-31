@@ -81,7 +81,7 @@ test('1.187 : 5 cannes, jusqu’à 8 nasses de base et timer netFast aligné', (
     assert.ok(G.buyRod());
     assert.ok(G.buyRod());
     assert.ok(G.buyRod());
-    assert.equal(G.rodNow().name, 'Canne en frêne & titane');
+    assert.equal(G.rodNow().name, 'Canne en frêne et titane');
     assert.ok(G.buyRod());
     assert.equal(G.rodNow().name, 'Canne de maître Marcel');
     assert.equal(G.buyRod(), false);

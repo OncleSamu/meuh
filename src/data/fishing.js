@@ -90,7 +90,7 @@ export const RODS = [
     { name: 'Canne en bambou', lvl: 9, zone: 1, weight: 1 },
     { name: 'Canne en carbone', lvl: 14, zone: 1.25, weight: 1.08, cost: { coins: 2500, tools: 2 } },
     { name: 'Canne de compétition', lvl: 20, zone: 1.5, weight: 1.15, cost: { coins: 9000, tools: 4, plank: 4 } },
-    { name: 'Canne en frêne & titane', lvl: 50, zone: 1.75, weight: 1.25, cost: { coins: 85000, tools: 8, plank: 12, ironIngot: 6 } },
+    { name: 'Canne en frêne et titane', lvl: 50, zone: 1.75, weight: 1.25, cost: { coins: 85000, tools: 8, plank: 12, ironIngot: 6 } },
     { name: 'Canne de maître Marcel', lvl: 75, zone: 2.0, weight: 1.4, cost: { coins: 450000, tools: 15, plank: 20, goldIngot: 8 } },
 ];
 
@@ -151,7 +151,7 @@ export const POND_UNLOCKS = [
     [22, 'Le Vivier d’élevage (jusqu’à 4 bassins pour multiplier vos poissons rares)'],
     [35, 'Treuil en bronze pour la pêche en mer (+3 prises)'],
     [45, 'Pêche en mer au Large (45 min) et Aérateur de vivier'],
-    [50, 'Canne en frêne & titane et 2 nasses de plus (6)'],
+    [50, 'Canne en frêne et titane, et 2 nasses de plus (6)'],
     [lv80(38), 'Le lagon de l’île et les crevettes comme appât (Ferme | Pêche)'],
     [65, 'Sondeur à écho pour la pêche en mer'],
     [70, 'Pêche en mer aux Abysses (lottes de mer, espadons et trésors)'],

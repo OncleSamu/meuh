@@ -424,7 +424,7 @@ html.night .sal-night {
 }
 .cb-read.big {
     top: 110px;
-    font-size: 40px;
+    font-size: 2.5rem;
 }
 .cb-bar {
     position: absolute;
@@ -548,10 +548,10 @@ html.night .sal-night {
     min-width: 0;
 }
 .agenda-row b {
-    font-size: 14px;
+    font-size: 0.875rem;
 }
 .agenda-row small {
-    font-size: 11px;
+    font-size: 0.6875rem;
     opacity: 0.75;
 }
 .agenda-row .timer-pill {
@@ -949,13 +949,13 @@ html.dark .dom-tribute-card {
     flex: none;
 }
 .agenda-bar b {
-    font-size: 14px;
+    font-size: 0.875rem;
     flex: none;
 }
 .agenda-sum {
     flex: 1;
     min-width: 0;
-    font-size: 12px;
+    font-size: 0.75rem;
     opacity: 0.8;
     white-space: nowrap;
     overflow: hidden;
@@ -977,7 +977,7 @@ html.dark .dom-tribute-card {
 .agenda-chev {
     flex: none;
     font-style: normal;
-    font-size: 14px;
+    font-size: 0.875rem;
     transition: transform 0.2s;
 }
 .agenda-chev.up {

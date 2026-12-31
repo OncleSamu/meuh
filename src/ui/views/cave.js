@@ -3,7 +3,7 @@ import { state } from '../../core/state.js';
 import { now } from '../../core/clock.js';
 import { fmt, formatDuration } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
-import { CAVE_FAMILIES, CAVE_IDEAL, CAVE_SHELVES, CAVE_GEAR, CAVE_MULT, NEGOCIANT, BIDDERS, AUCTION_FINDS } from '../../data/cave.js';
+import { CAVE_FAMILIES, CAVE_IDEAL, CAVE_SHELVES, CAVE_GEAR, CAVE_MULT, NEGOCIANT, BIDDERS, AUCTION_FINDS, CAVE_ORDERS } from '../../data/cave.js';
 import { BARRELS } from '../../data/abbey.js';
 import { VILLAGERS } from '../../data/village.js';
 import { beerSvg } from '../../art/abbey.js';
@@ -17,7 +17,7 @@ import { blocks, actions, esc } from '../dom.js';
 import { DAYS_PER_SEASON } from '../../data/world.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
-import { btn, bar, timer, card, section, empty } from '../kit.js';
+import { emptyGo, btn, bar, timer, card, section, empty, nextAsk } from '../kit.js';
 import { defineView, defineLive, go, ui } from '../app.js';
 import { foldWrap } from '../fold.js';
 import { page } from '../pager.js';
@@ -321,7 +321,7 @@ function chateauFold() {
     if (!html) return null;
     const c = G.ensureChateau();
     const serve = G.shopOpen() ? c.vis.filter(v => G.haveWine(v)).length : 0;
-    const sum = `${G.repStars()} étoile${G.repStars() > 1 ? 's' : ''}${G.shopOpen() ? ` · ${c.vis.length} visiteur${c.vis.length > 1 ? 's' : ''}${serve ? `, ${serve} à servir` : ''}` : ''}`;
+    const sum = `${G.repStars() ? `${G.repStars()} étoile${G.repStars() > 1 ? 's' : ''}` : 'pas encore d’étoile'}${G.shopOpen() && c.vis.length ? ` · ${c.vis.length} visiteur${c.vis.length > 1 ? 's' : ''}${serve ? `, ${serve} à servir` : ''}` : ''}`;
     return foldWrap('chateau', ['ui', 'star'], 'Le château de Margaux', sum, html, serve > 0);
 }
 
@@ -394,12 +394,12 @@ function renderCave(el) {
         ['sale', t === 'sales' ? saleHtml() : ''],
         [
             'reserve',
-            t === 'sales' ? reserveHtml() || empty('La réserve est vide : sortez un lot de la cave pour le vendre, l’envoyer aux enchères ou au coffre.') : '',
+            t === 'sales' ? reserveHtml() || emptyGo('La réserve est vide : sortez un lot de la cave pour le vendre, l’envoyer aux enchères ou au coffre.', 'Voir les lots', 'machines/cave#lots') : '',
         ],
         ['chateau', t === 'sales' ? chateauFold() : ''],
         ['mill', t === 'sales' ? millHtml() : ''],
         ['legends', t === 'sales' ? legendsHtml() : ''],
-        ['orders', t === 'orders' ? ordersHtml() || empty('Pas de commande pour le moment : les habitués de la cave passent régulièrement.') : ''],
+        ['orders', t === 'orders' ? (ordersHtml() || empty('Pas de commande pour le moment : les habitués de la cave passent régulièrement.')) + ((state.cave.orders || []).length < CAVE_ORDERS.max ? nextAsk(state.cave.nextOrder) : '') : ''],
         ['gear', t === 'gear' ? gearHtml() : ''],
     ]);
     c.slots.forEach(l => l && (l.flash = 0));

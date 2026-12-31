@@ -1072,7 +1072,7 @@ export function applyBestAccord() {
 }
 
 // ---------------- 1.183 : les boissons de la Brasserie dans les transports (train, avion-cargo, montgolfière) ----------------
-const BR_DRINK_NAMES = { beer: 'Bière d’abbaye', cider: 'Cidre & Poiré', mead: 'Hydromel', sake: 'Saké artisanal' };
+const BR_DRINK_NAMES = { beer: 'Bière d’abbaye', cider: 'Cidre et Poiré', mead: 'Hydromel', sake: 'Saké artisanal' };
 const BR_DRINK_SHORT = { beer: 'bière', cider: 'cidre', mead: 'hydromel', sake: 'saké' };
 const brDrinkOf = b => (isSake(b.malt) ? 'sake' : isCider(b.malt) ? 'cider' : isMead(b.malt) ? 'mead' : 'beer');
 export const brTransportOk = () => brewOpen() && myBeers().some(b => (b.made || 0) > 0);

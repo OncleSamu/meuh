@@ -8,7 +8,7 @@ import * as G from '../../systems/index.js';
 import { byId, blocks, esc, actions, glide, QUIET } from '../dom.js';
 import { confirmTap } from '../confirm.js';
 import { ico, art, artImg } from '../icons.js';
-import { btn, hearts, bar, timer, lines, segmented, tip15 } from '../kit.js';
+import { btn, lab, hearts, bar, timer, lines, segmented, tip15 } from '../kit.js';
 import { foldCard } from '../fold.js';
 import { defineView, defineLive, ui, currentPath, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
@@ -313,7 +313,7 @@ function renderAnimals(el) {
     blocks(el, [
         [
             'controls',
-            `<div class="view-top end"><div class="actions">${btn('Nourrir', { act: 'feedAll', kind: 'gold', size: 'sm', icon: ['item', 'feed'], anchor: 'btn:feed' })}${btn('Ramasser', { act: 'collectAnimals', kind: 'green', size: 'sm', icon: ['ui', 'basket'], anchor: 'btn:collect' })}</div></div>${modeBar}${pasControls}`,
+            `<div class="view-top end"><div class="actions">${btn(lab('Nourrir', G.hungryN()), { act: 'feedAll', kind: G.hungryN() ? 'gold' : '', size: 'sm', icon: ['item', 'feed'], disabled: !G.hungryN(), anchor: 'btn:feed' })}${btn(lab('Ramasser', G.productsN()), { act: 'collectAnimals', kind: G.productsN() ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !G.productsN(), anchor: 'btn:collect' })}</div></div>${modeBar}${pasControls}`,
             'animals-sticky',
         ],
         ['pin', pinBar()],

@@ -205,9 +205,9 @@ body.dark .chip.ep-cuvee {
     border-radius: 11px;
     border: 1.5px solid var(--line, rgba(92, 62, 32, 0.18));
     background: var(--paper-l, #fffaf0);
-    color: var(--ink-m, #6b543c);
+    color: var(--ink-soft);
     font: inherit;
-    font-size: 10.5px;
+    font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1.15;
     cursor: pointer;
@@ -250,7 +250,7 @@ body.dark .chip.ep-cuvee {
 }
 
 .crea-lvl {
-    font-size: 9.5px;
+    font-size: 0.6875rem;
     font-weight: 600;
     opacity: 0.85;
 }
@@ -266,7 +266,7 @@ body.dark .chip.ep-cuvee {
     background: #d94b38;
     color: #fff;
     font-style: normal;
-    font-size: 10px;
+    font-size: 0.6875rem;
     font-weight: 800;
     line-height: 16px;
     text-align: center;

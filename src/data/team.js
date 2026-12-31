@@ -80,7 +80,7 @@ export const TEAM_MILO = [
         every: 45,
         forest: false,
         lands: false,
-        desc: 'Nasses, filet de mer, ruches du champ & verger (ferme) · 45 s',
+        desc: 'Nasses, filet de mer, ruches du champ et verger (ferme) · 45 s',
         cost: { coins: 75000, tools: 4, hardwood: 8 },
     },
     {
@@ -143,19 +143,19 @@ export const TEAM_CAMILLE = [
 ];
 
 export const LINA_MODES = [
-    ['both', 'Nourrir & ramasser'],
+    ['both', 'Nourrir et ramasser'],
     ['collect', 'Ramasser seulement'],
     ['feed', 'Nourrir seulement'],
 ];
 
 export const MILO_MODES = [
     ['all', 'Tout ramasser'],
-    ['wild', 'Nasses, Ruches & Forêt'],
+    ['wild', 'Nasses, Ruches et Forêt'],
     ['orchard', 'Verger seulement'],
 ];
 
 export const CAMILLE_MODES = [
-    ['both', 'Récolter & replanter'],
+    ['both', 'Récolter et replanter'],
     ['harvest', 'Récolter seulement'],
 ];
 

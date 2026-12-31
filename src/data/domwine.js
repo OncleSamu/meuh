@@ -80,7 +80,7 @@ export const VINE_TERROIRS = [
         lvl: 70,
         cost: 550000,
         mats: { beam: 20, ironIngot: 12 },
-        desc: 'Basalte noir riche en minéraux rares : complexité fumée d’exception.',
+        desc: 'Basalte noir riche en minéraux rares : un goût fumé rare.',
         col: '#58535c',
         grapeCol: '#38102b',
         grapeName: 'Raisin Volcanique',
@@ -178,7 +178,7 @@ export const WINE_FAMILIES = [
     },
     {
         id: 'champagne',
-        name: 'Champagne & Bulles',
+        name: 'Champagne et Bulles',
         short: 'Bulles',
         caveFam: 'champagne',
         wineCol: '#f5dc78',
@@ -192,7 +192,7 @@ export const WINE_FAMILIES = [
     },
     {
         id: 'sweet',
-        name: 'Liquoreux & Paille',
+        name: 'Liquoreux et Paille',
         short: 'Liquoreux',
         caveFam: 'wine',
         wineCol: '#d99622',
@@ -206,7 +206,7 @@ export const WINE_FAMILIES = [
     },
     {
         id: 'mutated',
-        name: 'Vin muté & Réserve',
+        name: 'Vin muté et Réserve',
         short: 'Muté',
         caveFam: 'wine',
         wineCol: '#4f0f1f',
@@ -289,7 +289,7 @@ export const BOTTLE_SEALS = [
     { id: 'cireOr', name: 'Cire dorée coulée', col: '#dfad32', dark: '#9c7112', wax: true },
     { id: 'cireNoire', name: 'Cire noire coulée', col: '#2c282b', dark: '#141214', wax: true },
     { id: 'cireVerte', name: 'Cire émeraude', col: '#2b7345', dark: '#174528', wax: true },
-    { id: 'muselet', name: 'Coiffe & muselet or', col: '#efc248', dark: '#a67d18', foil: true },
+    { id: 'muselet', name: 'Coiffe et muselet or', col: '#efc248', dark: '#a67d18', foil: true },
 ];
 export const BOTTLE_SEAL_BY_ID = Object.fromEntries(BOTTLE_SEALS.map(s => [s.id, s]));
 
@@ -330,7 +330,7 @@ export const YEAR_FORMAT_BY_ID = Object.fromEntries(YEAR_FORMATS.map(y => [y.id,
 // Météo du millésime (liée de façon déterministe à l'année de jeu + saison)
 export const VINTAGE_WEATHERS = [
     { id: 'solaire', name: 'Année solaire', desc: 'Été chaud et radieux : idéal pour les rouges de garde, les galets et les liquoreux.', fav: ['red', 'sweet', 'mutated'], mult: 1.15 },
-    { id: 'fraiche', name: 'Année fraîche', desc: 'Brises vives et acidité ciselée : sublime les blancs secs, rosés et champagnes.', fav: ['white', 'rose', 'champagne'], mult: 1.15 },
+    { id: 'fraiche', name: 'Année fraîche', desc: 'Brises vives et acidité ciselée : favorable aux blancs secs, rosés et champagnes.', fav: ['white', 'rose', 'champagne'], mult: 1.15 },
     { id: 'equilibree', name: 'Année d’équilibre', desc: 'Pluies douces puis beau soleil : toutes les familles brillent au chai.', fav: ['red', 'white', 'rose', 'champagne', 'sweet', 'mutated'], mult: 1.1 },
     { id: 'exception', name: 'Millésime du Siècle', desc: 'Conditions rarissimes : concentration et fraîcheur parfaites sur tout le coteau !', fav: ['red', 'white', 'rose', 'champagne', 'sweet', 'mutated'], mult: 1.28 },
 ];
@@ -347,14 +347,14 @@ export const DOMWINE_CLASSICS = [
     { id: 'bulles_altitude', name: 'Cuvée des Sommets', family: 'champagne', terroir: 'altitude', vessel: 'acacia', desc: 'Effervescence aérienne élevée sous bois d’acacia.' },
     { id: 'vendange_tardive', name: 'Nectar de Vendanges Tardives', family: 'sweet', harvest: 'tardive', desc: 'Grappe dorée cueillie sur souche en fin d’automne.' },
     { id: 'vin_de_paille', name: 'Vin de Paille d’Or', family: 'sweet', method: 'passerillage', desc: 'Passerillé lentement sur claies, arômes de miel et d’abricot.' },
-    { id: 'miel_acacia', name: 'Liquoreux d’Acacia & Miel', family: 'sweet', vessel: 'acacia', touch: 'honey', desc: 'Douceur florale d’une richesse envoûtante.' },
+    { id: 'miel_acacia', name: 'Liquoreux d’Acacia et Miel', family: 'sweet', vessel: 'acacia', touch: 'honey', desc: 'Douceur florale d’une richesse envoûtante.' },
     { id: 'cuvee_amphore', name: 'Cuvée d’Amphore Antique', family: 'red', vessel: 'amphora', desc: 'Élevage en terre cuite révélant toute la sève du fruit.' },
     { id: 'blanc_amphore', name: 'Blanc Minéral en Amphore', family: 'white', vessel: 'amphora', desc: 'Pureté vibrante sans boisé, signature de grand vigneron.' },
     { id: 'basalte_noir', name: 'Grand Cru Volcanique', family: 'red', terroir: 'volcan', vessel: 'foudre', desc: 'Fumé, profond et majestueux en foudre centenaire.' },
     { id: 'mute_cerise', name: 'Vin Muté aux Cerises Noires', family: 'mutated', touch: 'cherry', desc: 'Robe encre et notes de griotte confite pour la garde.' },
     { id: 'or_safran', name: 'Élixir Doré au Safran', family: 'sweet', touch: 'saffron', desc: 'Mariage solaire des vendanges du Domaine et de l’Oasis.' },
     { id: 'yuzu_bulles', name: 'Effervescent Yuzu d’Asie', family: 'champagne', touch: 'yuzu', desc: 'Bulles ciselées aux agrumes rares des Terres d’Asie.' },
-    { id: 'magnum_siecle', name: 'Magnum du Siècle', bottle: 'magnum', vessel: 'foudre', desc: 'Le flacon d’apparat ultime du Domaine, taillé pour les enchères.' },
+    { id: 'magnum_siecle', name: 'Magnum du Siècle', bottle: 'magnum', vessel: 'foudre', desc: 'Le grand flacon de fête du domaine, taillé pour les enchères.' },
 ];
 export const DOMWINE_CLASSIC_BY_ID = Object.fromEntries(DOMWINE_CLASSICS.map(c => [c.id, c]));
 

@@ -22,7 +22,7 @@ export const PAT_SHAPES = [
         id: 'tarte',
         name: 'Tarte Haute Couture',
         short: 'Tarte',
-        sub: 'Fond sablé cannelé & dôme crémeux · ×3',
+        sub: 'Fond sablé cannelé et dôme crémeux · ×3',
         basePrice: 500,
         time: 280,
         batch: 3,
@@ -89,7 +89,7 @@ export const PAT_INSERT_BY_ID = Object.fromEntries(PAT_INSERTS.map(x => [x.id, x
 
 // 5 Styles de glaçage
 export const PAT_GLAZE_STYLES = [
-    { id: 'miroir', name: 'Glaçage miroir', short: 'Miroir', mult: 1.14, desc: 'Reflet brillant ultra-lisse.' },
+    { id: 'miroir', name: 'Glaçage miroir', short: 'Miroir', mult: 1.14, desc: 'Lisse et brillant.' },
     { id: 'velours', name: 'Velours poudré', short: 'Velours', mult: 1.16, desc: 'Finition mate au pistolet beurre de cacao.' },
     { id: 'drip', name: 'Drip coulant', short: 'Drip', mult: 1.12, desc: 'Coulées brillantes qui nappent les bords.' },
     { id: 'naked', name: 'Naked cake', short: 'Naked', mult: 1.08, desc: 'Strates apparentes sans glaçage opaque.' },
@@ -127,7 +127,7 @@ export const PAT_DECOR_BY_ID = Object.fromEntries(PAT_DECORS.map(x => [x.id, x])
 // 6 Présentoirs (rendus avec boutons visuels SVG comme les plateaux de la Fromagerie)
 export const PAT_STANDS = [
     { id: 'porcelaine', name: 'Porcelaine bord or', short: 'Porcelaine', mult: 1.0 },
-    { id: 'dore', name: 'Socle or & ruban', short: 'Socle or', mult: 1.05 },
+    { id: 'dore', name: 'Socle or et ruban', short: 'Socle or', mult: 1.05 },
     { id: 'marbre', name: 'Plateau marbre', short: 'Marbre', mult: 1.06 },
     { id: 'bois', name: 'Rondin de chêne', short: 'Chêne', mult: 1.02 },
     { id: 'pied', name: 'Présentoir sur pied', short: 'Sur pied', mult: 1.08 },
@@ -251,7 +251,7 @@ export const PAT_CLASSICS = [
     },
     {
         id: 'yuzuImperial',
-        name: 'Tarte Yuzu & Thé Vert',
+        name: 'Tarte Yuzu et Thé Vert',
         shape: 'tarte',
         base: 'pistachio',
         cream: 'yuzu',
@@ -301,7 +301,7 @@ export const PAT_CLASSICS = [
     },
     {
         id: 'veloursFigue',
-        name: 'Velours Figue & Miel',
+        name: 'Velours Figue et Miel',
         shape: 'entremet',
         base: 'walnut',
         cream: 'honey',
@@ -353,7 +353,7 @@ export const PAT_CLASSICS = [
     },
     {
         id: 'pieceRoyale',
-        name: 'Pièce Montée Or & Choux',
+        name: 'Pièce Montée Or et Choux',
         shape: 'pieceMontee',
         base: 'hazelnut',
         cream: 'pralines',

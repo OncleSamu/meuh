@@ -93,7 +93,7 @@ defineSheet('stats', {
         const r = state.records || {};
         const recs =
             Object.entries(RECORDS)
-                .map(([k, def]) => `<div class="rec-row">${ico(def.icon)}<span>${def.name}</span><b>${r[k] ? G.recordText(k, r[k]) : '—'}</b></div>`)
+                .map(([k, def]) => `<div class="rec-row">${ico(def.icon)}<span>${def.name}</span><b>${r[k] ? G.recordText(k, r[k]) : '<span class="soft-no">pas encore</span>'}</b></div>`)
                 .join('') +
             (max > 1 ? `<div class="rec-row">${ico(['ui', 'coin'])}<span>Meilleure journée (10 derniers jours)</span><b>${fmt(max)} pièces</b></div>` : '');
         const block = (t, h) => `<div class="chart-block"><div class="chart-title">${t}</div>${h}</div>`;
@@ -123,7 +123,7 @@ defineSheet('bonus', {
         const row = ([icon, name, v, from]) => line(icon, `<div class="card-title">${name} <b>${G.bonusValue(v)}</b></div><div class="card-sub">${from}</div>`);
         return `<p class="card-sub center">Le total de vos compétences, de l’équipement, des rubans et du village.</p>${on.length ? `<div class="lines">${on.map(row).join('')}</div>` : ''}${
             off.length
-                ? `<p class="card-sub center">${on.length ? 'Pas encore de bonus : ' : 'Aucun bonus pour l’instant : '}${off.map(l => String(l[1]).toLowerCase()).join(', ')}.</p>`
+                ? `<p class="card-sub center">${on.length ? 'Pas encore de bonus : ' : 'Aucun bonus pour l’instant : '}${off.map(l => String(l[1]).toLowerCase().replace(/\s*:$/, '')).join(', ')}.</p>`
                 : ''
         }`;
     },

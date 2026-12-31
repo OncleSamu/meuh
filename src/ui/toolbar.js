@@ -10,8 +10,8 @@ import { genWrap } from './genlook.js';
 import { ico, art, COIN } from './icons.js';
 import { currentPath, setToolbar, ui } from './app.js';
 import { defineSheet, closeSheet } from './sheets.js';
-import { hint, empty } from './kit.js';
-import { searchBox, queryOf, matchQ } from './pager.js';
+import { hint } from './kit.js';
+import { searchBox, queryOf, matchQ, noHit } from './pager.js';
 
 const isSeed = t => ITEMS[t] && ITEMS[t].type === 'crop';
 
@@ -118,7 +118,7 @@ defineSheet('seeds', {
                 ['search', searchBox('seeds', 'Chercher une graine')],
                 ['recent', ''],
                 ['tabs', ''],
-                ['grid', cells ? `<div class="seed-grid">${cells}</div>` : empty(`Aucune graine ne correspond à « ${esc(ui.sel.q.seeds)} ».`)],
+                ['grid', cells ? `<div class="seed-grid">${cells}</div>` : noHit('seeds')],
                 ['hint', ''],
             ];
         }

@@ -176,13 +176,13 @@ function sceneHtml() {
 const BONUS_TXT = {
     gap: c => `arrivées +${c} %`,
     stay: c => `séjours +${c} %`,
-    tip: c => `pourboires +${c} pts`,
+    tip: c => `pourboires +${c} points`,
     pay: c => `prix +${c} %`,
     fish: c => `poisson +${c} %`,
     till: c => `épicerie +${c} %`,
     xp: c => `expérience +${c} %`,
     order: c => `commandes +${c} %`,
-    star: c => `remarquables +${c} pts`,
+    star: c => `remarquables +${c} points`,
 };
 // 1.131 : la réputation du camping
 export function repHtml() {
@@ -190,7 +190,7 @@ export function repHtml() {
         t = G.campRepTier(),
         nx = G.campRepNext();
     const from = CAMP_REP.tiers[t].n;
-    const fx = t ? ` · pourboires +${Math.round(CAMP_REP.tip * t * 100)} %, remarquables +${Math.round(CAMP_REP.starChance * t * 100)} pts` : '';
+    const fx = t ? ` · pourboires +${Math.round(CAMP_REP.tip * t * 100)} %, remarquables +${Math.round(CAMP_REP.starChance * t * 100)} points` : '';
     return `<div class="od-line cm-rep">${ico(['ui', 'trophy'])}<span><b>${G.campRepName()}</b><small>${nx ? `${rep - from} / ${nx.n - from} vers « ${nx.name} »` : 'Le plus beau camping de la région'}${fx}</small>${nx ? bar((rep - from) / (nx.n - from), 'thin') : ''}</span></div>`;
 }
 function infoHtml() {
@@ -262,8 +262,8 @@ defineSheet('campfire', {
         }).join('');
         return `<div class="card camp-card">
             <p class="card-sub">${left ? `Prochaine veillée possible dans ${timer(now() + left)}.` : 'Choisissez un thème pour rassembler campeurs et résidents autour du feu !'}</p>
-            ${brasero ? '<p class="card-sub"><b>Brasero &amp; Guinguette actif</b> : recharge 8 h et +25 % sur tous les bonus.</p>' : ''}
-            ${couple ? '<p class="card-sub"><b>Visite familiale</b> : vos enfants mariés passent à la veillée (+2 réputation et +25 % XP).</p>' : ''}
+            ${brasero ? '<p class="card-sub"><b>Brasero et Guinguette actif</b> : recharge 8 h et +25 % sur tous les bonus.</p>' : ''}
+            ${couple ? '<p class="card-sub"><b>Visite familiale</b> : vos enfants mariés passent à la veillée (+2 réputation et +25 % d’expérience).</p>' : ''}
             ${rows}
         </div>`;
     },

@@ -144,7 +144,7 @@ export const COMICE_EXPRESS = {
 // 1.179 : Préparation tactique pour viser le critère préféré du jury (+6 pts avant ×1,5 du jury)
 export const COMICE_PREPS = {
     groom: { id: 'groom', name: 'Toilettage de gala', stat: 'beauty', bonus: 6, cost: 600, desc: '+6 Beauté (amplifié si le jury aime la beauté)' },
-    ration: { id: 'ration', name: 'Ration championne', stat: 'genes', bonus: 6, cost: 600, desc: '+6 Gènes & vigueur (amplifié si le jury aime les gènes)' },
+    ration: { id: 'ration', name: 'Ration championne', stat: 'genes', bonus: 6, cost: 600, desc: '+6 Gènes et vigueur (amplifié si le jury aime les gènes)' },
     bond: { id: 'bond', name: 'Séance complicité', stat: 'hearts', bonus: 6, cost: 600, desc: '+6 Affection (amplifié si le jury aime l’affection)' },
 };
 export const COMICE_PREP_IDS = Object.keys(COMICE_PREPS);
@@ -173,7 +173,7 @@ export const COMICE_SHOP = [
         cost: 3,
         icon: ['ui', 'heart'],
         needBeast: true,
-        desc: 'Ajoute instantanément +1 cœur d’affection à la bête de votre choix (max 5).',
+        desc: 'Ajoute instantanément +1 cœur d’affection à la bête de votre choix (5 au plus).',
     },
     {
         id: 'elixir',
@@ -194,7 +194,7 @@ export const COMICE_SHOP = [
         name: 'Bête de lignée championne',
         cost: 12,
         icon: ['ui', 'ribbon'],
-        desc: 'Accueille une bête adulte d’élite (+4 pts de gènes, robe & finition rares) dans un pré libre.',
+        desc: 'Accueille une bête adulte d’élite (+4 points de gènes, robe et finition rares) dans un pré libre.',
     },
 ];
 // les noms des catégories

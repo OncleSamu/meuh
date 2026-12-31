@@ -118,7 +118,7 @@ defineSheet('vault', {
         return [
             [
                 'meter',
-                `<div class="barn-meter"><b>${G.vaultUsed()} / ${G.vaultSlots()}</b><span class="card-sub">Valeur du coffre : ${fmt(G.vaultTotal())}${COIN()}</span></div>`,
+                `<div class="barn-meter"><b>${G.vaultUsed()} / ${G.vaultSlots()}</b><span class="card-sub">${G.vaultUsed() ? `Valeur du coffre : ${fmt(G.vaultTotal())}${COIN()}` : 'Le coffre est vide'}</span></div>`,
             ],
             ['grid', `<div class="vault-grid">${list.map((s, i) => slotHtml(s, i, sel)).join('')}</div>`],
             ['item', detail(sel != null ? list[sel] : null, sel)],

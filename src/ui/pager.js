@@ -37,6 +37,8 @@ function setup() {
         },
         clearSearch: (el, d) => {
             if (ui.sel.q) ui.sel.q[d.k] = '';
+            // 1.295 : le champ garde le clavier (et son texte) : on le vide aussi
+            document.querySelectorAll('.list-search input').forEach(i => i.dataset.k === d.k && (i.value = ''));
             firstPage(d.k);
         },
     });
@@ -55,11 +57,23 @@ export const matchQ = (q, ...texts) => !q || texts.some(t => norm(t).includes(q)
 // 1.136 : la même barre partout. Une loupe, le champ, la croix pour effacer ; et à côté, le tri, de la même taille.
 const LOUPE = '<svg class="ls-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>';
 const TRI = '<svg class="ls-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 V20 M7 20 L3.5 16 M7 20 L10.5 16 M17 20 V4 M17 4 L13.5 8 M17 4 L20.5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// 1.295 : la loupe dit déjà « Chercher » : le champ montre seulement quoi, il ne se coupe plus à côté du tri
+const shortHint = t => {
+    const s = t.replace(/^Chercher /, '');
+    return s[0].toUpperCase() + s.slice(1);
+};
+// 1.295 : une recherche sans résultat dit ce qu'on a tapé et s'efface d'un bouton ; sans recherche, le texte donné (un filtre vide)
+export function noHit(key, text = 'Rien ici pour le moment.') {
+    const typed = String((ui.sel.q && ui.sel.q[key]) || '').trim();
+    if (!typed) return `<p class="empty">${text}</p>`;
+    setup();
+    return `<div class="empty empty-go"><span>Rien pour « ${esc(typed)} ».</span><button class="btn sm" data-act="clearSearch" data-k="${esc(key)}"><span>Effacer la recherche</span></button></div>`;
+}
 // un champ de recherche (à mettre dans son propre bloc, à part des résultats : il n'est pas redessiné pendant qu'on écrit)
 export function searchBox(key, placeholder, { input = 'searchList', value } = {}) {
     setup();
     const v = value !== undefined ? value : (ui.sel.q && ui.sel.q[key]) || '';
-    return `<div class="list-search">${LOUPE}<input type="search" placeholder="${esc(placeholder)}" value="${esc(v)}" data-input="${input}" data-k="${key}" autocomplete="off" enterkeyhint="search" aria-label="${esc(placeholder)}">${
+    return `<div class="list-search">${LOUPE}<input type="search" placeholder="${esc(shortHint(placeholder))}" value="${esc(v)}" data-input="${input}" data-k="${key}" autocomplete="off" enterkeyhint="search" aria-label="${esc(placeholder)}">${
         v && input === 'searchList' ? `<button class="ls-clear" data-act="clearSearch" data-k="${key}" aria-label="Effacer">×</button>` : ''
     }</div>`;
 }

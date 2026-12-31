@@ -11,9 +11,9 @@ import { VILLAGERS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
 import { ico, art, qStar, SPR } from '../icons.js';
-import { btn, bar, segmented, empty, hint } from '../kit.js';
+import { emptyGo, btn, bar, segmented, empty, hint } from '../kit.js';
 import { defineSheet, sheetOpts } from '../sheets.js';
-import { page as pager, searchBox, queryOf, matchQ, filterOf, filterChips } from '../pager.js';
+import { page as pager, searchBox, queryOf, matchQ, filterOf, filterChips, noHit } from '../pager.js';
 import { PACK } from '../../data/paquets.js';
 import { QUALITY } from '../../data/farm.js';
 import { pkHtml } from '../paquets.js';
@@ -140,7 +140,7 @@ function pageView(page) {
             return `<button class="entry" data-act="open" data-sheet="bookEntry" data-key="${e.key}"><span class="entry-ico">${pic}${f && e.star && e.kind !== 'variety' ? qStar(2, 'entry-star') : ''}</span><b>${esc(e.name)}</b>${starsOf(bs)}<small>${sub}</small>${dots(e)}</button>`;
         })
         .join('');
-    return `<button class="bk-back" data-act="bookBack">‹ Toutes les pages</button>${head}${empty}${pg.top}<div class="book-grid">${grid}</div>${pg.more}${hidden ? `<p class="card-sub center">… et ${hidden} autre${hidden > 1 ? 's' : ''} à découvrir.</p>` : ''}`;
+    return `<button class="bk-back" data-act="bookBack">‹ Toutes les pages</button>${head}${empty}${q && !found.length ? noHit('book:' + page.id) : ''}${pg.top}<div class="book-grid">${grid}</div>${pg.more}${hidden ? `<p class="card-sub center">… et ${hidden} autre${hidden > 1 ? 's' : ''} à découvrir.</p>` : ''}`;
 }
 
 function collection(o) {
@@ -207,11 +207,13 @@ function masteryBlock(id) {
 function exploits() {
     const shelf = `<div class="trophy-shelf">${SEASONS.map(sv => {
         const n = state.trophies[sv.id] || 0;
-        return `<div class="trophy-slot${n ? '' : ' empty'}"><span class="t-ico">${art('ui', 'trophy')}<span class="t-season">${art('ui', sv.icon)}</span></span><small>${EVENTS[sv.id].name}</small><b>${n ? '×' + n : '—'}</b></div>`;
+        return `<div class="trophy-slot${n ? '' : ' empty'}"><span class="t-ico">${art('ui', 'trophy')}<span class="t-season">${art('ui', sv.icon)}</span></span><small>${EVENTS[sv.id].name}</small><b>${n ? '×' + n : 'À gagner'}</b></div>`;
     }).join('')}</div>`;
     // 1.71 : les succès : à réclamer d'abord, par filtre et par pages
+    // 1.295 : les plus avancés d'abord
+    const near = a => G.achValue(a) / a.tiers[Math.min(G.achClaimed(a), 2)];
     const can0 = ACHIEVEMENTS.filter(G.achClaimable),
-        todo = ACHIEVEMENTS.filter(a => G.achClaimed(a) < 3 && !G.achClaimable(a)),
+        todo = ACHIEVEMENTS.filter(a => G.achClaimed(a) < 3 && !G.achClaimable(a)).sort((a, b) => near(b) - near(a)),
         full = ACHIEVEMENTS.filter(a => G.achClaimed(a) >= 3);
     const opts = [
         ['todo', 'En cours', can0.length + todo.length],
@@ -231,7 +233,7 @@ function exploits() {
             <div class="card-main"><div class="card-title">${a.name}${medals(done)}</div>
             <div class="card-sub">${max ? 'Tous les paliers sont atteints.' : G.achDesc(a, target)}</div>
             ${max ? '' : `<div class="ach-bar">${bar(val / target)}<small>${fmt(Math.min(val, target))} / ${fmt(target)}</small></div>`}</div>
-            ${max ? '' : `<div class="card-side col"><span class="reward">${fmt(r.coins)}${COIN()}</span>${r.ruban ? `<span class="reward">+${r.ruban}${ico(['ui', 'ribbon'])}</span>` : ''}${btn('Réclamer', { act: 'claimAch', data: { id: a.id }, kind: can ? 'gold' : '', size: 'sm', disabled: !can })}</div>`}</div>`;
+            ${max ? '' : `<div class="card-side col"><span class="reward">${fmt(r.coins)}${COIN()}</span>${r.ruban ? `<span class="reward">+${r.ruban}${ico(['ui', 'ribbon'])}</span>` : ''}${can ? btn('Réclamer', { act: 'claimAch', data: { id: a.id }, kind: 'gold', size: 'sm' }) : ''}</div>`}</div>`;
         })
         .join('');
     // 1.74.7 : les succès d'abord, l'étagère des trophées de saison en bas
@@ -326,12 +328,13 @@ function defisPage() {
     const count = m => H.filter(h => h.medal === m).length;
     const top = `<div class="card book-quarters"><div class="bq-head"><b>${Object.values(T).filter(t => t.n).length} défi${Object.values(T).filter(t => t.n).length > 1 ? 's' : ''} joué${Object.values(T).filter(t => t.n).length > 1 ? 's' : ''} sur ${Object.keys(DEFIS).length}</b><span>${H.length} partie${H.length > 1 ? 's' : ''}</span></div>
         <div class="card-sub">${DEFI.medals.map((m, k) => `${m.name} ${count(k + 1)}`).join(' · ')}${count(0) ? ` · sans médaille ${count(0)}` : ''}</div></div>`;
+    let hidden = 0;
     const sheets = Object.entries(DEFIS)
         .map(([id, def]) => {
             const t = T[id];
             const runs = G.defiHistory(id);
             if (!t && !runs.length)
-                return `<div class="card ach"><div class="ico big">${ico(['ui', 'lock'])}</div><div class="card-main"><div class="card-title">???</div><div class="card-sub">Pas encore joué : la feuille s’ouvrira à la première partie.</div></div></div>`;
+                return hidden++, ''; // 1.295 : les défis jamais joués se comptent, au lieu de remplir la page
             const best = (t && t.best) || Math.max(0, ...runs.map(r => r.medal));
             const before = Math.max(0, ((t && t.n) || 0) - runs.filter(r => r.medal).length);
             const mine = cur && cur.id === id;
@@ -343,7 +346,7 @@ function defisPage() {
                 ${before > 0 && !runs.length ? `<div class="card-sub">Parties jouées avant le journal : ${before}</div>` : ''}</div></div>`;
         })
         .join('');
-    return `${top}${yearCard()}${seasonTrophies()}<div class="list">${sheets}</div>`;
+    return `${top}${yearCard()}${seasonTrophies()}<div class="list">${sheets}</div>${hidden ? `<p class="card-sub center">${hidden > 1 ? `${hidden} défis restent à jouer : leur feuille s’ouvrira` : 'Un défi reste à jouer : sa feuille s’ouvrira'} à la première partie.</p>` : ''}`;
 }
 
 // 1.101 : la page des paquets de la Maison : toutes les recettes de paquets que l'on a composées, nommées par le joueur
@@ -355,7 +358,7 @@ function paquetsTile() {
 function paquetsPage() {
     const back = `<button class="bk-back" data-act="bookBack">‹ Toutes les pages</button>`;
     const list = G.recipes().slice().reverse();
-    if (!list.length) return back + empty('Aucun paquet pour l’instant : composez-en un depuis la Maison (Atelier), il viendra s’inscrire ici avec son nom.');
+    if (!list.length) return back + emptyGo('Aucun paquet pour l’instant : chaque paquet composé s’inscrit ici avec son nom.', 'Composer un paquet', 'machines/maison');
     const rows = list
         .map(r => {
             const ok = G.canRemake(r);

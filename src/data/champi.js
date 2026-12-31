@@ -80,7 +80,7 @@ export const CHAMPI_SUBSTRATES = {
     ash: {
         id: 'ash',
         name: 'Terreau cendré',
-        short: 'Cendre & compost',
+        short: 'Cendre et compost',
         desc: 'Pousse 20 % plus vite · favori des pleurotes dorés et enokis',
         cost: { coal: 2, fertilizer: 1 },
         speedMult: 1.2,

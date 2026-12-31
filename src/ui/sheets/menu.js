@@ -1,6 +1,6 @@
 // Le menu (en haut à droite), les niveaux, l'almanach et la grange.
 import { state, lvOk } from '../../core/state.js';
-import { fmt, formatDuration } from '../../core/format.js';
+import { fmt, formatDuration, nb } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { RECIPES } from '../../data/machines.js';
 import { DAYS_PER_SEASON, WEATHER } from '../../data/world.js';
@@ -14,9 +14,9 @@ import { genWrap, looksText } from '../genlook.js';
 import { flavorMini } from '../views/lab.js';
 import { varRankChips } from '../genlook.js';
 import { ico, art, qStar } from '../icons.js';
-import { btn, navRow, lines, line, bar, dot } from '../kit.js';
+import { emptyGo, btn, navRow, lines, line, bar, dot } from '../kit.js';
 import { go, ui } from '../app.js';
-import { queryOf, matchQ, listBar, sortOf, page } from '../pager.js';
+import { queryOf, matchQ, listBar, sortOf, page, noHit } from '../pager.js';
 import { toast } from '../../core/bus.js';
 import { defineSheet, openSheet, closeSheet, closeAll, sheetOpts } from '../sheets.js';
 import { produce } from '../navigate.js';
@@ -45,9 +45,14 @@ defineSheet('carnets', {
         return `<div class="menu-grid">
             ${G.pondOpen() ? row('Carnet de pêche', 'fishLog', ['ui', 'book'], 'Records de poids et médailles de taille') : ''}
             ${G.natLogOpen() ? row('Carnet du bûcheron et du mineur', 'natLog', ['item', 'ruby'], 'Paliers de bois, pierres et minerais', natReady() ? 1 : 0) : ''}
-            ${G.compOpen() ? row('Carnet du potager', 'companions', ['ui', 'flowers'], `${G.seenCount()} associations découvertes`, G.tierReady() ? 1 : 0) : ''}
+            ${G.compOpen() ? row('Carnet du potager', 'companions', ['ui', 'flowers'], G.seenCount() ? nb(G.seenCount(), 'association découverte', 'associations découvertes') : 'Aucune association découverte', G.tierReady() ? 1 : 0) : ''}
             ${G.logOpen() ? row('Carnet du verger', 'orchardLog', ['ui', 'orchardBook'], 'Une page par espèce, des médailles de fruits', G.logReady() ? 1 : 0) : ''}
-            ${G.robebookOpen() ? row('Carnet de l’élevage', 'herdbook', ['ui', 'cpCarnet'], `${BOOK_ROBES()} robes trouvées${G.assocOpen() ? ` · ${BOOK_PAIRS()} associations au pré` : ''}`) : ''}
+            ${G.robebookOpen() ? row('Carnet de l’élevage', 'herdbook', ['ui', 'cpCarnet'], [
+                BOOK_ROBES() ? nb(BOOK_ROBES(), 'robe trouvée', 'robes trouvées') : 'Aucune robe trouvée',
+                G.assocOpen() && BOOK_PAIRS() ? nb(BOOK_PAIRS(), 'association au pré', 'associations au pré') : '',
+            ]
+                .filter(Boolean)
+                .join(' · ')) : ''}
         </div>`;
     },
 });
@@ -55,15 +60,19 @@ defineSheet('carnets', {
 // ---------------- 1.149 → 1.185 : Journal du matin (4 catégories repliables) ----------------
 const TODO_CATS = [
     ['urgent', 'Urgences', ['ui', 'clock'], true],
-    ['farm', 'Récoltes & Contrées', ['item', 'wheat'], true],
-    ['craft', 'Ateliers & Commandes', ['machine', 'bakery'], true],
-    ['daily', 'Quotidien & Loisirs', ['ui', 'star'], false],
+    ['farm', 'Récoltes et Contrées', ['item', 'wheat'], true],
+    ['craft', 'Ateliers et Commandes', ['machine', 'bakery'], true],
+    ['daily', 'Quotidien et Loisirs', ['ui', 'star'], false],
 ];
 defineSheet('todo', {
     title: `${ico(['ui', 'scroll'])}Journal du matin`,
     render() {
-        if (!ui.todo.length) return '<p class="empty">Tout est calme à la ferme pour l’instant.</p>';
-        return TODO_CATS.map(([id, label, icon, open]) => {
+        if (!ui.todo.length) return emptyGo('Tout est calme à la ferme. Un lieu où vous n’êtes pas encore allé ?', 'Tout Meuh', 'sheet:tout');
+        const n = G.rondeTodo();
+        const ronde = n
+            ? `<div class="card rd-card"><div class="card-head">${ico(['ui', 'dog'], 'ico big')}<div class="card-main"><div class="card-title">La ronde de la ferme</div><div class="card-sub">${n} arrêt${n > 1 ? 's' : ''} où ramasser, d’un seul geste</div></div>${btn('Voir', { act: 'open', data: { sheet: 'ronde' }, kind: 'green', size: 'sm' })}</div></div>`
+            : '';
+        return ronde + TODO_CATS.map(([id, label, icon, open]) => {
             const items = ui.todo.filter(t => (t.cat || (t.urgent ? 'urgent' : 'daily')) === id);
             if (!items.length) return '';
             const isOpen = open || items.some(t => t.urgent) || ui.todo.length <= 8;
@@ -89,6 +98,7 @@ defineSheet('menu', {
             const t = tiles.filter(Boolean);
             return t.length ? `<h4 class="mgroup">${title}</h4><div class="menu-tiles">${t.join('')}</div>` : '';
         };
+        const potsN = G.rucherOpen() ? Math.floor(G.ruchersReady()) : 0;
         const todoN = ui.todo.length;
         const todoUrg = ui.todo.some(t => t.urgent);
         const todoCard = todoN
@@ -106,6 +116,8 @@ defineSheet('menu', {
                 tile('Niveaux', 'levels', ['ui', 'star'], 0, `Niveau ${state.level}`),
                 tile('Mes bonus', 'bonus', ['ui', 'upgrade']),
                 tile('Statistiques', 'stats', ['ui', 'chart']),
+                tile('La maison', 'house', ['ui', 'house'], G.houseCanUp() ? 1 : 0, G.houseCanUp() ? 'À agrandir' : 'Style, équipe'),
+                G.rucherOpen() ? tile('Le rucher', 'rucher', ['ui', 'hive'], 0, potsN ? `${potsN} pot${potsN > 1 ? 's' : ''} de miel` : 'Ruches et reines') : '',
             ]) +
             group('Collections', [
                 tile('MeuhCG', 'tcg', ['ui', 'meuhcg'], G.tcgBadge(), G.tcgSub()),
@@ -364,10 +376,10 @@ defineSheet('barn', {
                               )
                               .join('')
                         : q
-                          ? `<p class="empty">Aucun produit ne correspond à « ${esc(ui.sel.q.barn)} ».</p>`
+                          ? noHit('barn')
                           : all.length
                             ? '<p class="empty">Rien dans cette famille.</p>'
-                            : '<p class="empty">La grange est vide.</p>'
+                            : emptyGo('La grange est vide.', 'Aller au champ', 'farm/field')
                 }</div>`,
             ],
             [

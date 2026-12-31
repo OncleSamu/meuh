@@ -12,7 +12,7 @@ import { PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc, QUIET } from '../dom.js';
 import { ico, art } from '../icons.js';
-import { btn, hint, timer, section, bar, empty } from '../kit.js';
+import { emptyGo, btn, hint, timer, section, bar, empty } from '../kit.js';
 import { defineView, ui, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
@@ -20,7 +20,7 @@ import { genWrap, looksText, animalArt, lineageHtml, varRankChips, nodeTraits, l
 import { renameBtn } from '../sheets/rename.js';
 import { NOTE_COL } from '../../data/abbey.js';
 import { chefCard } from './orders.js';
-import { page, filterOf, filterChips, filterSelect, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, filterSelect, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { innerTabs } from '../innertabs.js';
 
 const pct = x => `${Math.round(x * 100)} %`;
@@ -144,7 +144,7 @@ const aimIcon = k => (k === 'robe' ? ['ui', 'flowers'] : PLANT_TRAITS.find(t => 
 const aimHint = k =>
     k === 'robe' ? 'une apparence nouvelle, plus souvent' : PLANT_TRAITS.find(t => t.id === k).hint || 'de meilleurs plats, et une meilleure revente';
 const aimRow = aim =>
-    `<button class="row lab-aim" data-act="open" data-sheet="aimPick">${ico(aim ? aimIcon(aim) : ['ui', 'search'])}<span class="row-main"><span>${aim ? `But : ${G.plantAimName(aim).toLowerCase()}` : 'Viser un caractère'}</span><small>${aim ? aimHint(aim) : 'il passe plus souvent aux jeunes plants, et gagne parfois un point'}</small></span><b>›</b></button>`;
+    `<button class="row lab-aim" data-act="open" data-sheet="aimPick">${ico(aim ? aimIcon(aim) : ['ui', 'search'])}<span class="row-main"><span>${aim ? `But : ${G.plantAimName(aim).toLowerCase()}` : 'Viser un caractère'}</span><small>${aim ? aimHint(aim) : 'Il passe plus souvent aux jeunes plants, et gagne parfois un point'}</small></span><b>›</b></button>`;
 defineSheet('aimPick', {
     title: 'Viser un caractère',
     render() {
@@ -361,7 +361,7 @@ function varietiesBlock() {
     const q = queryOf('labVars');
     const found = list.filter(v => matchQ(q, G.varName(v), ITEMS[v.base].name));
     const pg = page('labVars:' + f, found, 20);
-    return `${found.length ? '' : empty('Aucune variété de ce nom.')}${pg.top}<div class="v-grid">${pg.items.map(varTile).join('')}</div>${pg.more}`;
+    return `${found.length ? '' : noHit('labVars', 'Aucune variété de cette espèce.')}${pg.top}<div class="v-grid">${pg.items.map(varTile).join('')}</div>${pg.more}`;
 }
 // la recherche et le tri par espèce, dans leur propre bloc (ils gardent le clavier et la liste déroulante pendant qu'on s'en sert)
 function varToolsBlock() {
@@ -488,7 +488,7 @@ function renderLab(el) {
         ['varSearch', t === 'vars' ? varToolsBlock() : ''],
         ['vars', t === 'vars' ? varietiesBlock() : ''],
         ['cat', t === 'cat' ? catHtml() : ''],
-        ['salon', t === 'salon' ? salonCard() || '<p class="empty">Le concours du potager s’ouvre avec vos premières variétés.</p>' : ''],
+        ['salon', t === 'salon' ? salonCard() || emptyGo('Le concours du potager s’ouvre avec vos premières variétés.', 'Croiser des plantes', 'machines/lab#cross') : ''],
         [
             'hint',
             t === 'vars'
@@ -534,7 +534,7 @@ defineSheet('parentPick', {
                                       `<button class="pick-cell" data-act="setParent" data-kind="animal" data-slot="${o.slot}" data-id="${a.uid}"><span class="pc-art">${animalArtOf(a)}</span><b>${esc(a.name)}</b><small>${ANIMALS[a.type].name}${a.gen ? ` · gén. ${a.gen}` : ''}${G.animalGain(a) ? ` · +${G.animalGain(a)}` : ''}</small></button>`,
                               )
                               .join('')}</div>${pg.more}`
-                        : empty('Aucune bête ne correspond à cette recherche.'),
+                        : noHit('ppA', 'Aucune bête de cette espèce.'),
                 ],
             ];
         }
@@ -588,7 +588,7 @@ defineSheet('parentPick', {
                     ? `${section('Espèces', `<small>${wf.length}</small>`)}${wpg.top}<div class="pick-grid">${wpg.items.map(cell).join('')}</div>${wpg.more}`
                     : vf.length
                       ? ''
-                      : empty('Rien ne correspond à cette recherche.'),
+                      : noHit('pp', 'Rien dans ce filtre.'),
             ],
         ];
     },
@@ -718,7 +718,7 @@ defineSheet('creations', {
         const allVars = G.fixedVarieties(),
             allRaces = Object.values(state.genetics.races);
         if (!allVars.length && !allRaces.length)
-            return empty('Fixez une variété ou une race au laboratoire : elle apparaîtra ici, avec le nom que vous lui donnez.');
+            return emptyGo('Fixez une variété ou une race au laboratoire : elle viendra ici, avec le nom que vous lui donnez.', 'Aller au labo', 'machines/lab');
         // 1.64 : des cartes courtes (le détail des goûts est dans la fiche), par espèce et par paquets
         const kOpts = [
             ['v', 'Variétés', allVars.length],
@@ -763,7 +763,7 @@ defineSheet('creations', {
             ['search', (many ? searchBox('crea', 'Chercher une création') : '') + (vb ? vb.chips : rb ? rb.chips : '')],
             [
                 'list',
-                `${vb ? section('Variétés', `<small>${allVars.length}</small>`) + vpg.top + `<div class="list">${vHtml}</div>${vpg.more}` : ''}${rb ? section('Races', `<small>${allRaces.length}</small>`) + rpg.top + `<div class="list">${rHtml}</div>${rpg.more}` : ''}
+                `${q && !vl.length && !rl.length ? noHit('crea') : ''}${vb ? section('Variétés', `<small>${allVars.length}</small>`) + vpg.top + `<div class="list">${vHtml}</div>${vpg.more}` : ''}${rb ? section('Races', `<small>${allRaces.length}</small>`) + rpg.top + `<div class="list">${rHtml}</div>${rpg.more}` : ''}
             ${G.seedbankOpen() ? '' : hint('Avec le conservatoire des semences (carte « La station »), vous pourrez racheter graines et petits de vos créations.')}`,
             ],
         ];

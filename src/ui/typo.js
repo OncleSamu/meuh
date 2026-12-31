@@ -9,6 +9,12 @@ const RE_DUR = /(\d) (h|min|s|j|ms)(?= |$|[^\p{L}])/gu;
 const RE_DUR2 = /(\d\u00a0(?:h|min|j)) (\d)/g;
 // « 1 / 3 », « 40 / 40 » : un compte ne se coupe pas
 const RE_FRAC = /(\d) \/ (\d)/g;
+// 1.295 : « 30 % », « 20 °C », « 12 pièces », « ×3 » : l'unité reste avec son nombre
+const RE_PCT = /(\d) (%|°C|kg|cm|m²|L\/h|L)(?![\p{L}\d])/gu;
+// « niveau 12 », « étage 3 », « rang 2 », « n° 4 » : le numéro reste avec son mot
+const RE_NUM = /(^|[^\p{L}])(niveau|niv\.|étage|rang|chapitre|n°|ch\.) (\d)/giu;
+// « blé · maïs · orge » : le point médian finit la ligne, il n'en commence jamais une
+const RE_DOT = / · /g;
 // un grand nombre se lit par groupes de trois chiffres (« 13 113 », « 1 299 138 »)
 const RE_BIG = /(^|[^\p{L}\d,.\u202f])(\d{5,})(?![\d,.])/gu;
 // 1.59 : l'apostrophe typographique, même dans les textes gardés par une vieille sauvegarde (« L'école »)
@@ -27,6 +33,9 @@ export function frenchSpaces(s) {
         .replace(RE, `$1${NB}$2`)
         .replace(RE_DUR, `$1${NB}$2`)
         .replace(RE_DUR2, `$1${NB}$2`)
+        .replace(RE_PCT, `$1${NB}$2`)
+        .replace(RE_NUM, `$1$2${NB}$3`)
+        .replace(RE_DOT, `${NB}· `)
         .replace(RE_FRAC, `$1${NB}/${NB}$2`);
 }
 

@@ -11,7 +11,7 @@ import { ico, art } from '../icons.js';
 import { btn, bar, hint, hearts, segmented, empty } from '../kit.js';
 import { defineSheet, openSheet, sheetOpts, closeSheet } from '../sheets.js';
 import { foldCard } from '../fold.js';
-import { page, filterOf, filterChips, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, filterOf, filterChips, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { setupResFiche, resHeartsHtml } from '../sheets/resfiche.js';
 import { pkHtml } from '../paquets.js';
 import { go } from '../app.js';
@@ -208,7 +208,7 @@ function giftTabParts(vid) {
         <h4 class="vf-h">Ce qu’il ou elle aime${love ? ' (et adore)' : ''}</h4>${topLiked}${pkGifts(vid)}${perfumeGifts(vid)}${candleGifts(vid)}
         <h4 class="vf-h">Autre chose ?</h4><p class="card-sub">Peut-être son produit adoré… ou un « bof ». Les produits déjà essayés n’apparaissent plus.</p>`,
         search: allOthers.length > 12 || q ? searchBox('vgift', 'Chercher un produit') : '',
-        list: `${pg.top}<div class="pick-grid">${pg.items.map(id => giftCell(vid, id)).join('')}</div>${pg.more}`,
+        list: q && !others.length ? noHit('vgift') : `${pg.top}<div class="pick-grid">${pg.items.map(id => giftCell(vid, id)).join('')}</div>${pg.more}`,
     };
 }
 function tasteTab(vid) {

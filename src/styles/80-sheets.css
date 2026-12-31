@@ -1996,7 +1996,7 @@ button.short.link {
     align-items: center;
     flex-wrap: wrap;
     gap: 2px;
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 .plan-gh .ico {
     width: 18px;
@@ -2074,7 +2074,7 @@ button.short.link {
 .fp-love {
     display: inline-flex;
     align-items: center;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 800;
 }
 .fp-check {

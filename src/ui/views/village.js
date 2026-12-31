@@ -61,7 +61,7 @@ export function rareCard() {
     if (r.type === 'critic') {
         const have = state.inventory[r.dish] || 0;
         body = `<div class="pline">${ico(['item', r.dish], 'ico big')}<div class="card-main"><div class="card-title">${ITEMS[r.dish].name}</div>
-            <div class="card-sub">${have ? `En stock : ${have}` : `Produit à l’atelier · ${MACHINES[RECIPES[r.dish].machine].name}`} · maîtrise ${'★'.repeat(G.masteryStars(r.dish)) || '—'}</div></div>
+            <div class="card-sub">${have ? `En stock : ${have}` : `Produit à l’atelier · ${MACHINES[RECIPES[r.dish].machine].name}`} · ${G.masteryStars(r.dish) ? `maîtrise ${'★'.repeat(G.masteryStars(r.dish))}` : 'pas encore maîtrisé'}</div></div>
             ${r.served ? '<span class="card-sub">Servi</span>' : have ? btn('Servir', { act: 'serveCritic', kind: 'gold', size: 'sm' }) : btn('Produire', { act: 'produce', data: { id: r.dish }, size: 'sm' })}</div>`;
     }
     return `<div class="card rare-card">${head(['ui', E.icon], E.name, E.text, pill(['ui', 'clock'], timer(r.until)))}${body}</div>`;
@@ -106,7 +106,7 @@ function storyCard() {
         })
         .join('');
     const top = cc
-        ? `<div class="card-title">Chapitre ${G.chapterNum(cc.n)} · ${cc.name}</div><div class="card-sub">${G.chapterOpen(cc.n) ? `${cc.intro} (${G.chapterProjects(cc.n).filter(p => G.projectDone(p.id)).length} / ${G.chapterProjects(cc.n).length})` : `Ce chapitre s’ouvre au niveau ${cc.lvl}${G.chapterAfter(cc.n) ? `, après le chapitre ${G.chapterNum(G.chapterAfter(cc.n))}` : ''}.`}</div>${m === 'casino' && G.casinoOpen() ? `<div class="actions">${btn('Entrer au casino', { act: 'open', data: { sheet: 'casino' }, kind: 'green', size: 'sm', icon: ['ui', 'casino'] })}</div>` : ''}`
+        ? `<div class="card-title">Chapitre ${G.chapterNum(cc.n)} · ${cc.name}</div><div class="card-sub">${G.chapterOpen(cc.n) ? `${cc.intro} (${G.chapterProjects(cc.n).filter(p => G.projectDone(p.id)).length} / ${G.chapterProjects(cc.n).length})` : `Ce chapitre s’ouvre au niveau ${cc.lvl}${G.chapterAfter(cc.n) ? `, après le chapitre ${G.chapterNum(G.chapterAfter(cc.n))}` : ''}.`}</div>${m === 'casino' && G.casinoOpen() ? `<div class="actions">${btn('Entrer au casino', { act: 'open', data: { sheet: 'casino' }, kind: 'green', size: 'sm', icon: ['ui', 'casino'] })}</div>` : ''}`
         : m === 'abbey'
           ? '<div class="card-title">L’abbaye brasse de nouveau !</div><div class="card-sub">Malterie, salle de brassage, cuves, cellier, étiqueterie et fête de la bière : Frère Hugues et Agnès lèvent leur chope à votre santé.</div>'
           : m === 'island'
@@ -404,7 +404,7 @@ function domaineCard() {
     const ip = G.planUpLvl() ? ` · intendance ${G.planUpLvl()} / ${G.planUpMax()}` : '';
     const vinTxt = G.domWineOpen() ? ` · ${G.domWineBookCount()}/18 Grands Crus` : '';
     return `<div class="card domaine-card"><div class="dom-banner">${domaineScene(state.domaine, { plan: G.planUpLvl() })}</div>${head(['ui', 'house'], 'Le Grand Domaine', `${G.domTotal()} / ${DOMAINE_IDS.length * G.domMax()} paliers${ip}${G.worksOpen() ? ` · ${G.worksTotal()} / ${WORK_IDS.length * G.workMax()} dépendances` : ''}${vinTxt}`, ready ? `<span class="dot">${ready}</span>` : '')}
-        <div class="od-foot">${G.domWineOpen() ? btn('Vignoble & Chai', { act: 'domaineWine', icon: ['ui', 'domWine'], kind: G.domWineBadge() ? 'gold' : '', size: 'sm' }) : ''}${btn('Ouvrir le domaine', { act: 'domaine', kind: G.domReady() ? 'green' : '', size: 'sm' })}</div></div>`;
+        <div class="od-foot">${G.domWineOpen() ? btn('Vignoble et Chai', { act: 'domaineWine', icon: ['ui', 'domWine'], kind: G.domWineBadge() ? 'gold' : '', size: 'sm' }) : ''}${btn('Ouvrir le domaine', { act: 'domaine', kind: G.domReady() ? 'green' : '', size: 'sm' })}</div></div>`;
 }
 const stepName = (b, k) => DOMAINE[b].steps[k][0];
 // 1.107.3 : ce qui manque pour construire, écrit en rouge sous le prix
@@ -444,7 +444,7 @@ const domTotalText = b =>
         treilles: () =>
             `Vignes ${Math.round(G.domStepSum('treilles', 'speed') * 100)} % plus rapides${G.domStepSum('treilles', 'yield') ? ` et +${G.domStepSum('treilles', 'yield')} raisin${G.domStepSum('treilles', 'yield') > 1 ? 's' : ''} par vendange` : ''}`,
         galerie: () =>
-            `+${Math.round(G.domStepSum('galerie', 'val') * 100)} % valeur créations & crus${G.domStepSum('galerie', 'patSlot') ? `, +${G.domStepSum('galerie', 'patSlot')} vitrine pâtissière` : ''}${G.domStepSum('galerie', 'chaiVat') ? `, +${G.domStepSum('galerie', 'chaiVat')} cuve au chai` : ''}`,
+            `+${Math.round(G.domStepSum('galerie', 'val') * 100)} % valeur créations et crus${G.domStepSum('galerie', 'patSlot') ? `, +${G.domStepSum('galerie', 'patSlot')} vitrine pâtissière` : ''}${G.domStepSum('galerie', 'chaiVat') ? `, +${G.domStepSum('galerie', 'chaiVat')} cuve au chai` : ''}`,
     })[b]();
 const domStepsBar = (l, max) =>
     `<div class="dom-steps" role="progressbar" aria-valuenow="${l}" aria-valuemin="0" aria-valuemax="${max}">${Array.from({ length: max }, (_, k) => `<i class="${k < l ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -454,7 +454,7 @@ function domCardHtml({ thumb, title, desc, l, max, unit, activeText, nextTitle, 
     const maxed = l >= max;
     const cls = `card branch-card dom-card${maxed ? ' is-max' : ''}`;
     const pill = maxed
-        ? `<span class="dom-lvl-pill max">Max · ${l}/${max}</span>`
+        ? `<span class="dom-lvl-pill max">Complet · ${l}/${max}</span>`
         : `<span class="dom-lvl-pill">${unit} ${l}/${max}</span>`;
     return `<div class="${cls}" id="dom-focus">
         <div class="dom-card-head">

@@ -240,7 +240,7 @@
     border: 1.5px solid var(--wc, #f4c84a);
     background: rgba(18, 22, 32, 0.9);
     color: var(--wg, #fff);
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: 800;
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -256,7 +256,7 @@
     background: rgba(15, 19, 28, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: rgba(244, 239, 228, 0.92);
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-weight: 800;
     white-space: nowrap;
     pointer-events: none;

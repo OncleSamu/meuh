@@ -6,6 +6,7 @@ import { state, lvOk } from '../core/state.js';
 import { today, now } from '../core/clock.js';
 import { fmt, dateKey, fill } from '../core/format.js';
 import { emit, toast, sfx, buzz, burst, float } from '../core/bus.js';
+import { RONDE_LVL } from '../data/ronde.js';
 import { ITEMS } from '../data/items.js';
 import { ANIMALS, BIRTHS } from '../data/animals.js';
 import { FAIR, COMICE, ASSOC_LVL } from '../data/elevage.js';
@@ -590,7 +591,7 @@ export function unlocksAt(lvl) {
         bigGo(
             'machines/counter#table',
             ['ui', 'toque'],
-            'Grande étape : la Table d’hôtes (menus gastronomiques en 5 choix, accords Mets & Vins et Livre d’Or à 5 Toques), Atelier › Comptoir',
+            'Grande étape : la Table d’hôtes (menus gastronomiques en 5 choix, accords Mets et Vins et Livre d’Or à 5 Toques), Atelier › Comptoir',
         );
     if (lvl === PAT_LVL)
         bigGo(
@@ -624,6 +625,7 @@ export function unlocksAt(lvl) {
     if (lvl === OASIS.lvl) bigGo('farm/island#oasis', ['ui', 'oaVoyages'], 'Grande étape : l’oasis, après « La source d’Idris » (Ferme › Voyages)');
     if (lvl === NORD.lvl) bigGo('farm/island#nord', ['ui', 'noTraineau'], 'Grande étape : le Grand Nord, après « Le poêle de Tuomas » (Ferme › Voyages)');
     if (lvl === VALLEE.lvl) addGo('sheet:vallee', ['ui', 'village'], 'Les projets de la vallée : un villageois a une idée, et il lui faut l’aide de huit lieux de la ferme');
+    if (lvl === RONDE_LVL) addGo('sheet:ronde', ['ui', 'dog'], 'La ronde de la ferme : un seul geste pour ramasser partout, avec le bilan au bout (Menu)');
     if (lvl === LEVAIN.lvl) addGo('sheet:levain', ['ui', 'lv_deborde_doux_1'], 'Le levain : un bocal à nourrir chaque jour, qui donne son goût à vos pains (Atelier, four à pain)');
     if (lvl === REINES.lvl) addGo('sheet:rucher', ['ui', 'reine'], 'Les reines du rucher : un caractère, un vœu et une lignée pour vos ruches (touchez une ruche vide)');
     if (lvl === BLANCHE.lvl) addGo('farm/island#blanche', ['ui', 'bl_carte'], 'La carte blanche : une terre inconnue à explorer chaque semaine (Ferme › Voyages)');

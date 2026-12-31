@@ -17,11 +17,11 @@ import * as G from '../../systems/index.js';
 import { blocks, actions, esc, byId } from '../dom.js';
 import { ico, art, qStar } from '../icons.js';
 import { QUALITY } from '../../data/farm.js';
-import { btn, bar, hint, segmented, section, hearts, costRow, timer } from '../kit.js';
+import { emptyGo, btn, bar, hint, segmented, section, hearts, costRow, timer } from '../kit.js';
 import { defineView, defineLive, refresh, ui } from '../app.js';
 import { openBrew } from '../brew.js';
 import { openSheet, closeSheet, defineSheet } from '../sheets.js';
-import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { foldCard, foldWrap } from '../fold.js';
 import { tableHtml, setupTableActions } from './table.js';
 
@@ -171,8 +171,8 @@ function spiceHtml() {
         sp ? `Assaisonnement : ${esc(sp.name)}` : 'Assaisonnement d’Épicerie fine'
     }</div><div class="card-sub">${
         sp
-            ? `${sp.left} service${sp.left > 1 ? 's' : ''} restant${sp.left > 1 ? 's' : ''} · +${pct} % paiement & +2 amitié par client`
-            : 'Posez un pot d’Épicerie fine sur le comptoir : 5 services parfumés (+25 % à +40 % paiement & +2 amitié).'
+            ? `${sp.left} service${sp.left > 1 ? 's' : ''} restant${sp.left > 1 ? 's' : ''} · +${pct} % de paiement et +2 d’amitié par client`
+            : 'Posez un pot d’Épicerie fine sur le comptoir : 5 services parfumés (+25 % à +40 % de paiement et +2 d’amitié).'
     }</div></div></div>${btn(sp ? 'Changer' : 'Poser un pot', { act: 'open', data: { sheet: 'counterSpice' }, size: 'sm', kind: sp ? '' : 'gold', disabled: !hasStock })}</div></div>`;
 }
 defineSheet('counterSpice', {
@@ -182,7 +182,7 @@ defineSheet('counterSpice', {
             .filter(c => G.epicerieStock(c.id) > 0)
             .sort((a, b) => (b.stars || 1) - (a.stars || 1) || (b.cuvee ? 1 : 0) - (a.cuvee ? 1 : 0) || (b.value || 0) - (a.value || 0));
         if (!list.length)
-            return '<p class="empty">Aucune création d’Épicerie fine en stock. Préparez un mélange d’épices, un sel, un vinaigre ou une huile dans Atelier › Créations › Épicerie.</p>';
+            return emptyGo('Aucun pot d’Épicerie fine en stock.', 'Composer un bocal', 'machines/epicerie#make');
         return `${hint('Consomme 1 unité de votre stock pour parfumer les 5 prochains clients servis au salon (+25 % à +40 % paiement et +2 amitié).')}<div class="pick-grid">${list
             .map(c => {
                 const pct = Math.round((0.2 + 0.05 * (c.stars || 1) + (c.cuvee ? 0.05 : 0)) * 100);
@@ -218,14 +218,14 @@ function dailyTiersHtml() {
         const claimed = G.salonDailyClaimed(idx);
         const ready = G.salonDailyClaimable(idx);
         const coins = Math.round(t.coins * G.salonStandingMult());
-        const rew = `${fmt(coins)}${COIN()}${t.gift ? ' + 2 aromates' : ''}${t.renom ? ` + ${t.renom} Renom` : ''}`;
-        return `<div class="sl-tier${claimed ? ' done' : ready ? ' ready' : ''}"><div><b>${t.pts} pts · ${t.name}</b><small>${rew}</small></div>${
+        const rew = `${fmt(coins)}${COIN()}${t.gift ? ' + 2 aromates' : ''}${t.renom ? ` + ${t.renom} de renom` : ''}`;
+        return `<div class="sl-tier${claimed ? ' done' : ready ? ' ready' : ''}"><div><b>${t.pts} points · ${t.name}</b><small>${rew}</small></div>${
             claimed
                 ? '<span class="chip ok">Reçu</span>'
                 : btn(ready ? 'Réclamer' : `${pts}/${t.pts}`, { act: 'claimSalonDaily', data: { idx }, kind: ready ? 'gold' : '', size: 'sm', disabled: !ready })
         }</div>`;
     }).join('');
-    return `<div class="sl-daily"><div class="sl-daily-head"><b>${pts} / ${maxPts} pts</b><small>1 pt par client, 2 avec une Pause gourmande</small></div>${bar(Math.min(1, pts / maxPts), 'thin good')}<small class="sl-tips">Pourboires du jour : ${G.ensureCounter().tips} / ${G.salonTipMax()}</small><div class="sl-tiers">${tiers}</div></div>`;
+    return `<div class="sl-daily"><div class="sl-daily-head"><b>${pts} / ${maxPts} points</b><small>1 point par client, 2 avec une Pause gourmande</small></div>${bar(Math.min(1, pts / maxPts), 'thin good')}<small class="sl-tips">Pourboires du jour : ${G.ensureCounter().tips} / ${G.salonTipMax()}</small><div class="sl-tiers">${tiers}</div></div>`;
 }
 function patVitrineHtml() {
     if (!G.patisserieOpen()) return '';
@@ -234,7 +234,7 @@ function patVitrineHtml() {
     const thumbs = shown.length
         ? `<div class="pat-show-grid" style="margin-top:6px">${shown.map(c => `<div class="pat-show-slot on">${patisserieSvg(c, 'sm')}<b>${esc(c.name)}</b></div>`).join('')}</div>`
         : '';
-    return `<div class="card carte-card"><div class="cut-row"><div class="card-head" style="margin:0">${ico(['ui', 'patisserie'], 'ico big')}<div class="card-main"><div class="card-title">Vitrine Haute Pâtisserie${pct ? ` <span class="chip ok">+${pct} %</span>` : ''}</div><div class="card-sub">${shown.length ? `${shown.length}/3 créations exposées · booste toutes les Pauses gourmandes du Salon` : 'Exposez jusqu’à 3 gâteaux depuis Atelier › Créations › Pâtisserie pour doper les Pauses gourmandes.'}</div></div></div>${btn('Gérer', { act: 'go', data: { path: 'machines/patisserie#vitrine' }, size: 'sm', kind: shown.length ? '' : 'gold' })}</div>${thumbs}</div>`;
+    return `<div class="card carte-card"><div class="cut-row"><div class="card-head" style="margin:0">${ico(['ui', 'patisserie'], 'ico big')}<div class="card-main"><div class="card-title">Vitrine Haute Pâtisserie${pct ? ` <span class="chip ok">+${pct} %</span>` : ''}</div><div class="card-sub">${shown.length ? `${shown.length}/3 créations exposées · chaque Pause gourmande paie mieux du Salon` : 'Exposez jusqu’à 3 gâteaux depuis Atelier › Créations › Pâtisserie pour doper les Pauses gourmandes.'}</div></div></div>${btn('Gérer', { act: 'go', data: { path: 'machines/patisserie#vitrine' }, size: 'sm', kind: shown.length ? '' : 'gold' })}</div>${thumbs}</div>`;
 }
 function salonBlocks() {
     const C = G.ensureCounter(),
@@ -262,7 +262,7 @@ function salonBlocks() {
             `<div class="card sal-day"><div class="card-main"><div class="sal-day-row">${ico(['ui', 'sparkle'])}<div><b>${th.name}</b><small>${th.txt}</small></div><span class="chip">${C.served} / ${G.salonDailyMax()} clients</span></div>${quick ? `<div class="actions sl-quick">${quick}</div>` : ''}</div></div>`,
         ],
         ['seat', picked >= 0 ? seatCard(seats[picked], picked) : `<div class="cseat empty"><span>${nobody}</span></div>`],
-        ['daily', foldCard('slDaily', ['ui', 'trophy'], 'Service du jour', `${G.salonServicePts()} / ${max} pts`, dailyTiersHtml(), G.salonDailyClaimableCount() > 0)],
+        ['daily', foldCard('slDaily', ['ui', 'trophy'], 'Service du jour', `${G.salonServicePts()} / ${max} points`, dailyTiersHtml(), G.salonDailyClaimableCount() > 0)],
         ['carte', foldWrap('slCarte', ['item', 'coffee'], 'La carte du salon', `${G.counterCarte().length} / ${G.carteMax()} boissons`, carteHtml())],
         ['spice', foldWrap('slSpice', ['ui', 'epicerie'], 'Assaisonnement', G.counterSpice() ? `${G.counterSpice().left} service${G.counterSpice().left > 1 ? 's' : ''}` : 'Aucun pot posé', spiceHtml())],
         ['vitrine', foldWrap('slVitrine', ['ui', 'patisserie'], 'Vitrine de pâtisserie', `${G.salonPatShowcase().filter(Boolean).length} / 3 gâteaux`, patVitrineHtml())],
@@ -353,7 +353,7 @@ function atelierBlocks() {
                 .join('')}</div>`,
         ],
         ['search', all.length > 20 ? searchBox('counterR', 'Boisson ou ingrédient') : ''],
-        ['list', `${pg.top}<div class="drows">${rows || '<p class="empty">Aucune boisson ici.</p>'}</div>${pg.more}`],
+        ['list', `${pg.top}<div class="drows">${rows || noHit('counterR', 'Aucune boisson ici.')}</div>${pg.more}`],
         [
             'hint',
             hint(
@@ -406,7 +406,7 @@ function batHtml() {
     const later = open.length - shown.length;
     const milestones = shown.map(m => {
         const ready = G.favMilestoneClaimable(m.n);
-        const rew = `${fmt(m.coins)}${COIN()} · +${m.renom} Renom${m.ruban ? ' · +1 Ruban de Prestige' : ''}`;
+        const rew = `${fmt(m.coins)}${COIN()} · +${m.renom} de renom${m.ruban ? ' · +1 Ruban de Prestige' : ''}`;
         return `<div class="fm-ms${ready ? ' ready' : ''}"><div><b>${m.n} préférées · ${m.name}</b><small>${rew}</small></div>${
             btn(ready ? 'Réclamer' : `${nf}/${m.n}`, { act: 'claimFavMs', data: { n: m.n }, kind: ready ? 'gold' : '', size: 'sm', disabled: !ready })
         }</div>`;
@@ -414,7 +414,7 @@ function batHtml() {
     return `<div class="salon-art">${salonScene(C.lvl, C.decor, { seats: G.salonDef().seats })}</div>
         <div class="card salon-lv"><div class="card-title">Salon niveau ${C.lvl + 1} · standing ×${G.salonStandingMult().toFixed(2).replace('.', ',')}</div>
         <div class="hlevels">${levels}</div>${up}</div>
-        ${section('Décors & ambiance', `<small>${G.decorCount()} / ${Object.keys(DECORS).length}</small>`)}
+        ${section('Décors et ambiance', `<small>${G.decorCount()} / ${Object.keys(DECORS).length}</small>`)}
         <div class="card-sub sal-note">Chacun rend aussi les clients ${Math.round(DECOR_PATIENCE * 100)} % plus patients.</div>
         <div class="deco-grid">${decors}</div>
         ${section('Le carnet du salon')}

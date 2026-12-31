@@ -8,7 +8,7 @@ import { actions } from '../dom.js';
 import { defineSheet } from '../sheets.js';
 import { foldWrap } from '../fold.js';
 import { ico, art } from '../icons.js';
-import { btn, segmented } from '../kit.js';
+import { emptyGo, btn, segmented } from '../kit.js';
 import { graftTab } from './branches.js';
 import { plantRobesTab } from '../sheets/herdbook.js';
 
@@ -118,7 +118,7 @@ function basketCard() {
         const rivals = G.basketRivals(c),
             rk = G.basketRank(c);
         body = `<div class="card-sub">Ce week-end : le plus beau panier de ${ITEMS[c.id].name.toLowerCase()}. Un fruit vaut 1 point, argent 2, or 4.</div>
-            <div class="basket-board"><div class="you"><b>Vous</b><span>${c.score} pts${rk ? ` · ${rk}${rk === 1 ? 'er' : 'e'}` : ''}</span></div>${rivals.map(r => `<div><b>${r.owner}</b><span>${r.w} pts</span></div>`).join('')}</div>`;
+            <div class="basket-board"><div class="you"><b>Vous</b><span>${c.score} points${rk ? ` · ${rk}${rk === 1 ? 'er' : 'e'}` : ''}</span></div>${rivals.map(r => `<div><b>${r.owner}</b><span>${r.w} points</span></div>`).join('')}</div>`;
     } else
         body = `<div class="card-sub">Chaque week-end : le plus beau panier de la saison contre les fermes voisines.${G.basketResultReady() ? '' : ' Rendez-vous samedi.'}</div>`;
     return `<div class="card basket-card${G.basketResultReady() ? ' on' : ''}"><div class="nature-head">${ico(['ui', 'basket'], 'ico big')}<div class="card-main"><div class="card-title">Le concours du plus beau panier</div></div></div>${body}</div>`;
@@ -138,7 +138,7 @@ export function lifeCards() {
                   'basket',
                   ['ui', 'basket'],
                   'Plus beau panier',
-                  G.basketResultReady() ? 'Résultat à voir !' : c ? `Vous : ${c.score} pts` : 'Chaque week-end',
+                  G.basketResultReady() ? 'Résultat à voir !' : c ? `Vous : ${c.score} points` : 'Chaque week-end',
                   basket,
                   G.basketResultReady(),
               )
@@ -172,7 +172,7 @@ defineSheet('orchardLog', {
 function fruitsTab() {
     {
         const ids = G.logIds();
-        if (!ids.length) return '<p class="empty">Ramassez des fruits : chaque espèce aura sa page.</p>';
+        if (!ids.length) return emptyGo('Ramassez des fruits : chaque espèce aura sa page.', 'Aller au verger', 'farm/orchard');
         const rem = state.stats.remarkable || 0;
         return `<div class="log-grid">${ids
             .map(id => {

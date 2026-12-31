@@ -165,7 +165,7 @@
 .nb-special.done {
     opacity: 0.7;
     background: #e8f3d6;
-    border-color: var(--green);
+    border-color: var(--leaf);
 }
 .nb-special .reward .ico {
     width: 14px;

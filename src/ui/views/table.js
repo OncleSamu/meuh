@@ -7,7 +7,7 @@ import { actions, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
 import { btn, bar, hint, section, timer } from '../kit.js';
 import { defineLive } from '../app.js';
-import { filterChips, filterOf, matchQ, page, queryOf, searchBox } from '../pager.js';
+import { filterChips, filterOf, matchQ, page, queryOf, searchBox, noHit } from '../pager.js';
 import { openSheet, closeSheet, defineSheet } from '../sheets.js';
 
 const COIN = () => ico(['ui', 'coin']);
@@ -64,7 +64,7 @@ defineSheet('tablePick', {
             ['hint', `${hint(sl.hint)}${clearBtn}`],
             ['search', list.length > 12 ? searchBox(key, 'Chercher un produit') : ''],
             ['chips', many ? filterChips(key, opts, f) : ''],
-            ['cells', shown.length ? `${pg.top}<div class="pick-grid th-pick-grid">${cells}</div>${pg.more}` : '<p class="empty">Aucun produit ne correspond.</p>'],
+            ['cells', shown.length ? `${pg.top}<div class="pick-grid th-pick-grid">${cells}</div>${pg.more}` : noHit(key, 'Aucun produit dans ce filtre.')],
         ];
     },
 });
@@ -86,7 +86,7 @@ function readyCard(svc) {
         <div class="card-sub">La tablée s’est régalée${svc.themeHit ? ` · Thème « ${svc.themeName} » réussi` : ''}${svc.wishHit ? ' · Souhait d’honneur comblé !' : ''}</div>
         ${guestStrip(svc.guests)}
         <div class="th-courses">${courses}</div>
-        <div class="th-rew-line"><b>+${fmt(svc.coins)}${COIN()}</b> · +${svc.renom} Renom · +${svc.friendPts} amitié/convive · +${svc.bookPts} pts Livre d’Or</div>
+        <div class="th-rew-line"><b>+${fmt(svc.coins)}${COIN()}</b> · +${svc.renom} de renom · +${svc.friendPts} d’amitié par convive · +${svc.bookPts} points Livre d’Or</div>
         ${btn('Encaisser le service', { act: 'tableCollect', kind: 'gold', wide: true, icon: ['ui', 'coin'] })}
     </div></div>`;
 }
@@ -112,7 +112,7 @@ function composerCard(T) {
     const wishBox = wish && VILLAGERS[wish.vid]
         ? `<div class="th-wish${pv.wishHit ? ' hit' : ''}">
             <span class="th-wish-art">${art('villager', wish.vid)}</span>
-            <div><b>Souhait d’honneur · ${VILLAGERS[wish.vid].name}</b><small>${wish.label} ${pv.wishHit ? '<em class="ok">· Comblé !</em>' : `· optionnel (+${Math.round((wish.mult - 1) * 100)} % & +1 Renom)`}</small></div>
+            <div><b>Souhait d’honneur · ${VILLAGERS[wish.vid].name}</b><small>${wish.label} ${pv.wishHit ? '<em class="ok">· Comblé !</em>' : `· optionnel (+${Math.round((wish.mult - 1) * 100)} % et +1 de renom)`}</small></div>
         </div>`
         : '';
 
@@ -141,7 +141,7 @@ function composerCard(T) {
         ? `<div class="th-preview">
             <div class="th-head-row"><b>Note du menu</b>${toquesHtml(pv.toques)}</div>
             ${tagsHtml}
-            <div class="th-rew-line"><b class="th-val">${fmt(pv.coins)}${COIN()}</b> · +${pv.renom} Renom · +${pv.friendPts} amitié/convive · +${pv.bookPts} pts</div>
+            <div class="th-rew-line"><b class="th-val">${fmt(pv.coins)}${COIN()}</b> · +${pv.renom} de renom · +${pv.friendPts} d’amitié par convive · +${pv.bookPts} points</div>
         </div>`
         : `<div class="th-preview empty">Sélectionnez une <b>Entrée</b>, un <b>Plat principal</b> et un <b>Dessert</b> pour voir la note en Toques et lancer le service (1 unité consommée par choix).</div>`;
 
@@ -172,7 +172,7 @@ function livreDorHtml(T) {
         const claimed = G.tableToqueClaimed(m.n);
         const ready = G.tableToqueClaimable(m.n);
         const ord = m.n === 1 ? '1re' : `${m.n}e`;
-        const rew = `+${Math.round(m.permBonus * 100)} % prix Table · ${fmt(m.coins)}${COIN()} · +${m.renom} Renom${m.ruban ? ' · +1 Ruban de Prestige' : ''}`;
+        const rew = `+${Math.round(m.permBonus * 100)} % prix Table · ${fmt(m.coins)}${COIN()} · +${m.renom} de renom${m.ruban ? ' · +1 Ruban de Prestige' : ''}`;
         return `<div class="fm-ms${claimed ? ' done' : ready ? ' ready' : ''}"><div><b>${ord} Toque · ${m.name}</b><small>${rew}</small></div>${
             claimed
                 ? '<span class="chip ok">Obtenue</span>'
@@ -194,7 +194,7 @@ function livreDorHtml(T) {
         ? `<div class="card-sub">Dépendance du Domaine « La table d’hôtes » niv. ${domLvl} : +${Math.round((G.tableDomLvl() ? [0, 15, 30, 50][domLvl] : 0))} % prix, −${domLvl * 10} % durée${domLvl >= 2 ? ', +1 service/jour' : ''} et +1 convive.</div>`
         : '<div class="card-sub">Astuce : la dépendance du Domaine « La table d’hôtes » accélère vos services, ajoute +1 convive et +15 % à +50 % de gains !</div>';
 
-    return `${section('Le Livre d’Or · 5 Toques', `<small>${T.pts} pts</small>`)}
+    return `${section('Le Livre d’Or · 5 Toques', `<small>${T.pts} points</small>`)}
         <div class="card"><div class="card-main">
             <div class="tiles four">${[
                 [fmt(T.total || 0), 'services'],

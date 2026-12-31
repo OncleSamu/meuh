@@ -595,7 +595,7 @@ function scoreMenu(items, { theme, wish, base }) {
                 if (matchSea || matchLand) {
                     mult *= 1.18;
                     score += 0.35;
-                    tags.push({ id: 'domPair', label: 'Accord Mets & Vins +18 %', kind: 'gold' });
+                    tags.push({ id: 'domPair', label: 'Accord Mets et Vins +18 %', kind: 'gold' });
                 }
             }
         } else if (items.drink.kind === 'cave') {
@@ -615,7 +615,7 @@ function scoreMenu(items, { theme, wish, base }) {
         if (items.starter && items.starter.kind === 'fromage' && ['cave', 'beer', 'domwine'].includes(items.drink.kind)) {
             mult *= 1.2;
             score += 0.45;
-            tags.push({ id: 'fromageAccord', label: 'Accord Fromage & Cuvée +20 %', kind: 'gold' });
+            tags.push({ id: 'fromageAccord', label: 'Accord Fromage et Cuvée +20 %', kind: 'gold' });
         }
     }
 
@@ -627,7 +627,7 @@ function scoreMenu(items, { theme, wish, base }) {
         if (items.drink) {
             mult *= 1.25;
             score += 0.4;
-            tags.push({ id: 'patDrink', label: 'Accord Dessert & Boisson +25 %', kind: 'gold' });
+            tags.push({ id: 'patDrink', label: 'Accord Dessert et Boisson +25 %', kind: 'gold' });
         }
     }
 
@@ -855,7 +855,7 @@ export function tableCollect(at) {
     if (at) burst(at, 'sparkle', 22);
     if (view.started)
         toast(
-            `Service encaissé : +${svc.coins.toLocaleString('fr-FR')} pièces · +${svc.renom} Renom · +${svc.bookPts} pts Livre d’Or`,
+            `Service encaissé : +${svc.coins.toLocaleString('fr-FR')} pièces · +${svc.renom} de renom · +${svc.bookPts} points Livre d’Or`,
             ['ui', 'tableHotes'],
         );
     emit('changed', 'table');

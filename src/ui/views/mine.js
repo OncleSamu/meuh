@@ -72,7 +72,7 @@ export function renderMineDeep(el) {
                 </div>
                 ${bar(energy / maxE, 'thin')}
                 <div class="actions wrap ap-acts">
-                    ${btn(snackLeft ? `Recharger (${MINE_DEEP.snackCoal} charb.) · reste ${snackLeft}` : 'Recharge demain', { act: 'mineSnack', kind: snackLeft && energy < maxE && coal >= MINE_DEEP.snackCoal ? 'gold' : '', size: 'sm', icon: ['ui', 'mineLantern'], disabled: !snackLeft || energy >= maxE || coal < MINE_DEEP.snackCoal })}
+                    ${btn(snackLeft ? `Recharger (${MINE_DEEP.snackCoal} charbons) · reste ${snackLeft}` : 'Recharge demain', { act: 'mineSnack', kind: snackLeft && energy < maxE && coal >= MINE_DEEP.snackCoal ? 'gold' : '', size: 'sm', icon: ['ui', 'mineLantern'], disabled: !snackLeft || energy >= maxE || coal < MINE_DEEP.snackCoal })}
                     ${btn('Améliorer', { act: 'open', data: { sheet: 'mineUps' }, size: 'sm', icon: ['ui', 'pickaxe'] })}
                     ${btn(msBadge ? `Musée · ${msBadge} prêt${msBadge > 1 ? 's' : ''}` : 'Musée', { act: 'open', data: { sheet: 'museum' }, kind: msBadge ? 'green' : '', size: 'sm', icon: ['ui', 'museum'] })}
                 </div>
@@ -81,8 +81,8 @@ export function renderMineDeep(el) {
     </div>`;
 
     const toolsBar = `<div class="mn-tools">
-        ${btn(ui.sel.mineBomb ? 'Dynamite armée · toucher un rocher' : `Dynamite (${bombCost.coal} charb. · ${fmt(bombCost.coins)} p.)`, { act: 'mineToggleBomb', kind: ui.sel.mineBomb ? 'red' : canBomb ? 'gold' : '', size: 'sm', icon: ['ui', 'mineBomb'], disabled: !ui.sel.mineBomb && !canBomb })}
-        ${btn(D.sonarUsed ? 'Boussole activée' : `Boussole (${MINE_DEEP.sonarCost.coal} charb. · ${fmt(MINE_DEEP.sonarCost.coins)} p.)`, { act: 'mineSonar', kind: canSonar ? 'green' : '', size: 'sm', icon: ['ui', 'mineSonar'], disabled: !canSonar })}
+        ${btn(ui.sel.mineBomb ? 'Dynamite armée · toucher un rocher' : `Dynamite (${bombCost.coal}${ico(['item', 'coal'])} ${fmt(bombCost.coins)}${ico(['ui', 'coin'])})`, { act: 'mineToggleBomb', kind: ui.sel.mineBomb ? 'red' : canBomb ? 'gold' : '', size: 'sm', icon: ['ui', 'mineBomb'], disabled: !ui.sel.mineBomb && !canBomb })}
+        ${btn(D.sonarUsed ? 'Boussole activée' : `Boussole (${MINE_DEEP.sonarCost.coal}${ico(['item', 'coal'])} ${fmt(MINE_DEEP.sonarCost.coins)}${ico(['ui', 'coin'])})`, { act: 'mineSonar', kind: canSonar ? 'green' : '', size: 'sm', icon: ['ui', 'mineSonar'], disabled: !canSonar })}
         ${stairFound ? btn(`Descendre → Ét. ${nextFloor}`, { act: 'mineStairs', kind: 'gold', size: 'sm', icon: ['ui', 'mineStairs'] }) : ''}
     </div>`;
 

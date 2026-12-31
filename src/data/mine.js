@@ -166,7 +166,7 @@ export const MINE_UPS = [
         id: 'headlamp',
         name: 'Lampe frontale de géologue',
         icon: 'lamp',
-        desc: '+15 coups max et repère automatiquement un gisement rare à chaque étage.',
+        desc: '+15 coups au plus et repère automatiquement un gisement rare à chaque étage.',
         cost: { coins: 18000, copperIngot: 6, quartz: 3 },
         lvl: 22,
     },

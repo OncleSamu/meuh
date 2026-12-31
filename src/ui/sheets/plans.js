@@ -3,7 +3,7 @@ import { fmt, qtyName, s } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import * as G from '../../systems/index.js';
 import { actions, esc } from '../dom.js';
-import { btn, empty } from '../kit.js';
+import { emptyGo, btn } from '../kit.js';
 import { ico } from '../icons.js';
 import { defineSheet } from '../sheets.js';
 import { confirmTap } from '../confirm.js';
@@ -51,7 +51,7 @@ function slot(k) {
 defineSheet('plans', {
     title: () => 'Plans du champ',
     render() {
-        if (!G.planOpen()) return empty('Achetez le Plan du champ au magasin (Améliorations).');
+        if (!G.planOpen()) return emptyGo('Le Plan du champ s’achète au magasin, au rayon Équipement.', 'Aller au magasin', 'market/shop#gear');
         G.tip('plans');
         return `<p class="card-sub">Un plan se souvient de la place de chaque culture. « Replanter » sème sur les parcelles vides et labourées : il ne remplace rien et ne laboure pas. Les graines se paient comme d’habitude, plus une main-d’œuvre de ${fmt(G.planFee())} pièces par replantage (elle monte de 10 tous les 5 niveaux).</p>
             ${Array.from({ length: G.planSlots() }, (_, k) => slot(k)).join('')}`;

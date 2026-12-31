@@ -120,7 +120,7 @@ function expressSection(st, lod) {
     const activePrep = sel ? G.prepOf(sel.uid) : null;
 
     const horsePicker = lod.length
-        ? `<div class="card sh-picker"><div class="card-sub">Cheval sélectionné pour les épreuves Express & l’échauffement :</div>
+        ? `<div class="card sh-picker"><div class="card-sub">Cheval sélectionné pour les épreuves Express et l’échauffement :</div>
             <div class="chips-row wrap">${lod
                 .map(a => {
                     const f = G.formOf(a);
@@ -306,9 +306,9 @@ function powersSummary(lod) {
     return `<div class="card sh-powers">
         <div class="card-title">${ico(['ui', 'hCouronne'])}Pouvoirs permanents actifs</div>
         <ul class="sh-pow-list">
-            <li><b>Chevaux Titrés (${titled})</b> : forme -20 % temps, crin +25 % vitesse & +15 % qualité, randonnées +1 trouvaille (+50 % quantité), +8 pts transmis aux poulains.</li>
+            <li><b>Chevaux Titrés (${titled})</b> : forme -20 % temps, crin +25 % vitesse et +15 % qualité, randonnées +1 trouvaille (+50 % quantité), +8 points transmis aux poulains.</li>
             <li><b>Grands Champions aux boxes (${champs})</b> : Aura d’écurie active <b>+${Math.round(aura.train * 100)} % entraînement</b> et <b>-${Math.round(aura.form * 100)} % temps de forme</b> pour les autres boxes (+1 gène transmis aux poulains).</li>
-            <li><b>Bonus Palmarès cumulés</b> : +${Math.round(palm.train * 100)} % entraînement · +${Math.round(palm.purse * 100)} % bourses/saillies · -${Math.round(palm.form * 100)} % temps forme · +${Math.round(palm.crin * 100)} % crin · +${palm.note} pts note.</li>
+            <li><b>Bonus Palmarès cumulés</b> : +${Math.round(palm.train * 100)} % entraînement · +${Math.round(palm.purse * 100)} % bourses/saillies · -${Math.round(palm.form * 100)} % temps forme · +${Math.round(palm.crin * 100)} % crin · +${palm.note} points de note.</li>
         </ul>
     </div>`;
 }

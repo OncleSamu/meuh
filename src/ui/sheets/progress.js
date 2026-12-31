@@ -157,7 +157,7 @@ function nodeDetailHtml(b, k, pts) {
     const full = r >= sk.max;
     const can = !full && !req && pts > 0;
     const curDesc = r ? G.skillDesc(sk, r) + '.' : 'Pas encore appris.';
-    const nextDesc = full ? 'Rang maximum atteint.' : `Prochain rang : ${G.skillDesc(sk, r + 1)}.`;
+    const nextDesc = full ? 'Appris jusqu’au bout.' : r ? `Prochain rang : ${G.skillDesc(sk, r + 1)}.` : `${sk.max} rang${sk.max > 1 ? 's' : ''} à apprendre.`;
     return `<div class="sk-detail" style="--wc:${wing.color};--wg:${wing.glow}">
         <div class="sk-det-top">
             <div class="sk-det-ico" style="border-color:${wing.color}">${ico(sk.icon)}</div>
@@ -169,7 +169,7 @@ function nodeDetailHtml(b, k, pts) {
         </div>
         <div class="sk-det-foot">
             <div class="card-sub" style="flex:1;min-width:140px">${req ? `<b>Verrouillé :</b> ${req}.` : nextDesc}</div>
-            ${full ? `<span class="chip ok">${ico(['ui', 'check'])} Maîtrisé</span>` : btn(can ? 'Apprendre (1 pt)' : pts < 1 && !req ? '0 point' : 'Apprendre', { act: 'learn', data: { b, k }, kind: can ? 'green' : '', size: 'sm', disabled: !can })}
+            ${full ? `<span class="chip ok">${ico(['ui', 'check'])} Maîtrisé</span>` : btn(can ? 'Apprendre (1 point)' : pts < 1 && !req ? 'Aucun point' : 'Apprendre', { act: 'learn', data: { b, k }, kind: can ? 'green' : '', size: 'sm', disabled: !can })}
         </div>
     </div>`;
 }
@@ -221,10 +221,10 @@ function skills() {
 
     const hud = `<div class="sk-hud">
         <div class="sk-hud-main">
-            <span class="sk-pts${pts ? '' : ' zero'}">${ico(['ui', 'skillbook'])}${pts} pt${pts > 1 ? 's' : ''}</span>
+            <span class="sk-pts${pts ? '' : ' zero'}">${ico(['ui', 'skillbook'])}${pts} point${pts > 1 ? 's' : ''}</span>
             <span class="sk-spent">${spent} / ${total} rangs</span>
         </div>
-        ${spent ? btn(`Réinitialiser · ${fmt(G.respecCost())}`, { act: 'respec', size: 'sm', icon: ['ui', 'coin'] }) : '<span class="sk-spent">1 pt par niveau · choisissez vos voies</span>'}
+        ${spent ? btn(`Réinitialiser · ${fmt(G.respecCost())}`, { act: 'respec', size: 'sm', icon: ['ui', 'coin'] }) : '<span class="sk-spent">1 point par niveau · choisissez vos voies</span>'}
     </div>`;
 
     const wingTabs = `<div class="sk-wings">
@@ -379,7 +379,7 @@ defineSheet('prestige', {
         return `<p>Vous repartez de zéro sur une nouvelle ferme, avec des rubans de concours qui rendent tout plus rentable.</p>
             <div class="prestige-gain">+${gain}${ico(['ui', 'ribbon'])}</div>
             <p class="card-sub center">${state.challenge ? `Défi « ${CHALLENGES[state.challenge].name} » réussi : ${CHALLENGE_BONUS} rubans en plus. ` : ''}Après : +${Math.round(effAfter * 5)} % de ventes et +${Math.round(effAfter * 3)} % de vitesse.</p>
-            <div class="keep-lose"><div class="line ok"><div><b>Vous gardez</b><br>Rubans, Boutique des Rubans, succès, métier, domaine, Maison & Coffrets Prestige, amitiés, chien, décorations, village rénové, grange, livre, carnets, trophées des fêtes, cave (étagères et cote), musée, mine, équipe, carte blanche (terres, bienfaits, bêtes, rang), levain, reines du rucher et leur lignée, statistiques</div></div>
+            <div class="keep-lose"><div class="line ok"><div><b>Vous gardez</b><br>Rubans, Boutique des Rubans, succès, métier, domaine, Maison et Coffrets Prestige, amitiés, chien, décorations, village rénové, grange, livre, carnets, trophées des fêtes, cave (étagères et cote), musée, mine, équipe, carte blanche (terres, bienfaits, bêtes, rang), levain, reines du rucher et leur lignée, statistiques</div></div>
             <div class="line bad"><div><b>Vous perdez</b><br>Pièces, niveau, compétences, champs, serre, animaux, machines, stocks, améliorations</div></div></div>
             <div class="set-title">Défi pour la prochaine ferme (facultatif)</div>
             <div class="choice-list"><button class="choice${o.ch ? '' : ' on'}" data-act="pickChallenge" data-c="">Aucun défi</button>${Object.entries(

@@ -92,7 +92,7 @@ export const ACHIEVEMENTS = [
 export const SKILL_WINGS = [
     {
         id: 'terre',
-        name: 'Terre & Nature',
+        name: 'Terre et Nature',
         short: 'Terre',
         color: '#46c46e',
         glow: '#88f4aa',
@@ -101,7 +101,7 @@ export const SKILL_WINGS = [
     },
     {
         id: 'domaine',
-        name: 'Domaine & Élevage',
+        name: 'Domaine et Élevage',
         short: 'Domaine',
         color: '#f0a832',
         glow: '#ffe082',
@@ -110,7 +110,7 @@ export const SKILL_WINGS = [
     },
     {
         id: 'horizon',
-        name: 'Commerce & Exploration',
+        name: 'Commerce et Exploration',
         short: 'Horizon',
         color: '#4ba3e8',
         glow: '#92d6ff',
@@ -226,7 +226,7 @@ export const SKILLS = {
         ],
     },
     fish: {
-        name: 'Pêche & Mer',
+        name: 'Pêche et Mer',
         wing: 'terre',
         icon: ['ui', 'rod'],
         lvl: 6,
@@ -238,7 +238,7 @@ export const SKILLS = {
         ],
     },
     team: {
-        name: 'Domaine & Équipe',
+        name: 'Domaine et Équipe',
         wing: 'domaine',
         icon: ['villager', 'theo'],
         lvl: 25,
@@ -275,7 +275,7 @@ export const SKILLS = {
         ],
     },
     mine: {
-        name: 'Mine & Musée',
+        name: 'Mine et Musée',
         wing: 'horizon',
         icon: ['ui', 'museum'],
         lvl: 8,

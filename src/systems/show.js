@@ -365,7 +365,7 @@ export function buyShowShop(itemId, uid = null, at = null) {
             r.pts[target] = Math.min(cap, before + 6);
             const gained = r.pts[target] - before;
             sfx('level');
-            toast(`${a.name} progresse : +${gained} pts en ${DISC[target].name.toLowerCase()} !`, DISC[target].icon);
+            toast(`${a.name} progresse : +${gained} points en ${DISC[target].name.toLowerCase()} !`, DISC[target].icon);
         }
     } else if (itemId === 'elixir') {
         s.elixirs = (s.elixirs || 0) + 1;

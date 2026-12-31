@@ -184,7 +184,7 @@ function finish() {
     const w = M().work;
     M().n++;
     const uid = M().n;
-    const nm = w.name || `Coffret ${ITEMS[w.items[0]].name} & ${ITEMS[w.items[1]].name}`;
+    const nm = w.name || `Coffret ${ITEMS[w.items[0]].name} et ${ITEMS[w.items[1]].name}`;
     const pack = w.pack || 'carton';
     M().stock.push({ uid, name: nm, items: w.items, q: w.q, pack, rid: w.rid || 0, value: coffretValue(w.items, w.q, pack), made: Math.min(now(), w.ready) });
     const rc = recipeAt(w.rid);
@@ -431,7 +431,7 @@ export function prestigeDrinks() {
                 ref: 'cave:' + idx,
                 idx,
                 name: l.name || (it ? it.name : l.id),
-                sub: `Cave (réserve) · ${lotValue(l)} p.`,
+                sub: `Cave (réserve) · ${lotValue(l)} pièces`,
                 val: lotValue(l),
                 kind: 'cave',
                 stars: Math.min(3, (l.stage || 1)),
@@ -653,7 +653,7 @@ export function craftPrestigeBox(at) {
     sfx('level');
     burst(at, 'sparkle', 18);
     toast(
-        `${pv.theme.name} vendu : +${pv.gold.toLocaleString('fr-FR')} pièces, +${pv.renom} Renom${pv.isNew ? ' (nouveau au catalogue !)' : ''} !`,
+        `${pv.theme.name} vendu : +${pv.gold.toLocaleString('fr-FR')} pièces, +${pv.renom} de renom${pv.isNew ? ' (nouveau au catalogue !)' : ''} !`,
         ['ui', 'maison'],
     );
     return pv;

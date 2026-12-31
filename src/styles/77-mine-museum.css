@@ -231,7 +231,7 @@ html.calm .mn-cell.cleared.stairs {
     padding: 8px 6px;
     border: 2.5px solid var(--ink);
     border-radius: 14px;
-    background: var(--card, #fffaf0);
+    background: var(--paper-l);
     text-align: left;
     cursor: pointer;
     box-shadow: 0 3px 0 rgba(58, 38, 24, 0.25);
@@ -350,7 +350,7 @@ html.calm .mn-cell.cleared.stairs {
     padding: 10px;
     border: 2.5px solid var(--ink);
     border-radius: 14px;
-    background: var(--card, #fffaf0);
+    background: var(--paper-l);
     margin-bottom: 8px;
 }
 .ms-geode-row.empty {
@@ -372,7 +372,7 @@ html.calm .mn-cell.cleared.stairs {
     padding: 9px 11px;
     border: 2px solid var(--ink);
     border-radius: 13px;
-    background: var(--card, #fffaf0);
+    background: var(--paper-l);
     margin-bottom: 7px;
 }
 .ms-mile.done {

@@ -85,15 +85,15 @@ function wingsTab() {
                 <div class="card-sub"><b>Où la trouver :</b> ${ex.source}</div>
                 <p class="card-sub">${known ? `« ${ex.note} », Prof. Anatole` : 'Creusez la mine ou ouvrez des géodes pour la découvrir.'}</p>
                 <div class="actions wrap ap-acts">
-                    ${!donated && bag > 0 ? btn(`Donner au Musée (+${ex.xp} XP)`, { act: 'msDonate', data: { id: selId }, kind: 'green', size: 'sm', icon: ['ui', 'museum'] }) : ''}
-                    ${donated ? `<span class="chip ok">Exposé · doublon vaut ${fmt(G.museumDupePrice(selId))} p.</span>` : ''}
+                    ${!donated && bag > 0 ? btn(`Donner au Musée (+${ex.xp}${ico(['ui', 'xp'])})`, { act: 'msDonate', data: { id: selId }, kind: 'green', size: 'sm', icon: ['ui', 'museum'] }) : ''}
+                    ${donated ? `<span class="chip ok">Exposé · doublon vaut ${fmt(G.museumDupePrice(selId))}${ico(['ui', 'coin'])}</span>` : ''}
                 </div>
             </div>
         </div></div>`;
     }
 
     const wingBonus = G.museumWingBonusPct(curWing);
-    const wingHead = `<p class="card-sub center"><b>${wDef.name}</b> · ${wDef.desc} Bonus : <b>+${wingBonus} %</b> ${wDef.bonusName.toLowerCase()} (palier à 4 : +${wDef.halfPct} %, complet à 8 : +${wDef.fullPct} %).</p>`;
+    const wingHead = `<p class="card-sub center"><b>${wDef.name}</b> · ${wDef.desc} ${wingBonus ? `Bonus : <b>+${wingBonus} %</b> ${wDef.bonusName.toLowerCase()}` : `Bonus à gagner : ${wDef.bonusName.toLowerCase()}`} (palier à 4 : +${wDef.halfPct} %, complet à 8 : +${wDef.fullPct} %).</p>`;
     return wingBtns + wingHead + grid + detail;
 }
 
@@ -110,7 +110,7 @@ function geodesTab() {
                 <div class="card-title">${g.name} · <b>${n}</b></div>
                 <div class="card-sub">${g.desc}</div>
                 <div class="actions wrap ap-acts">
-                    ${btn(`Ouvrir (${fmt(g.crackCost)} p.)`, { act: 'msCrack', data: { id }, kind: can ? 'gold' : '', size: 'sm', disabled: !can })}
+                    ${btn(`Ouvrir · ${fmt(g.crackCost)}${ico(['ui', 'coin'])}`, { act: 'msCrack', data: { id }, kind: can ? 'gold' : '', size: 'sm', disabled: !can })}
                     ${n > 1 ? btn(`Tout ouvrir (${n})`, { act: 'msCrackAll', data: { id }, kind: can ? 'green' : '', size: 'sm', disabled: !can }) : ''}
                 </div>
             </div>
@@ -126,7 +126,7 @@ function geodesTab() {
     const dupeVal = G.museumDupeValue();
     const dupeCard = `<div class="card"><div class="card-title">Doublons en poche</div>
         <div class="card-sub">${dupes.length ? `${dupeN} doublon${dupeN > 1 ? 's' : ''} à revendre, pour <b>${fmt(dupeVal)} pièces</b>.` : 'Aucun doublon à revendre pour l’instant.'}</div>
-        ${dupes.length ? `<div class="actions wrap ap-acts">${btn(`Vendre les doublons (+${fmt(dupeVal)} p.)`, { act: 'msSellDupes', kind: 'gold', size: 'sm', icon: ['ui', 'coin'] })}</div>` : ''}</div>`;
+        ${dupes.length ? `<div class="actions wrap ap-acts">${btn(`Vendre les doublons · +${fmt(dupeVal)}${ico(['ui', 'coin'])}`, { act: 'msSellDupes', kind: 'gold', size: 'sm', icon: ['ui', 'coin'] })}</div>` : ''}</div>`;
 
     const shopId = G.museumShopGeodeId();
     const shopDef = GEODES[shopId];
@@ -135,14 +135,14 @@ function geodesTab() {
     const shopCard = `<div class="card"><div class="card-head"><span class="oa-up-art">${art('ui', shopDef.icon)}</span><div class="card-main">
         <div class="card-title">Géode mystère du jour · ${shopDef.name}</div>
         <div class="card-sub">Une géode de votre strate maximale disponible chaque jour chez Anatole.</div>
-        <div class="actions wrap ap-acts">${btn(shopLeft ? `Acheter (${fmt(shopPrice)} p.)` : 'Déjà prise aujourd’hui', { act: 'msBuyGeode', kind: shopLeft && state.money >= shopPrice ? 'green' : '', size: 'sm', icon: ['ui', 'coin'], disabled: !shopLeft || state.money < shopPrice })}</div>
+        <div class="actions wrap ap-acts">${btn(shopLeft ? `Acheter · ${fmt(shopPrice)}${ico(['ui', 'coin'])}` : 'Déjà prise aujourd’hui', { act: 'msBuyGeode', kind: shopLeft && state.money >= shopPrice ? 'green' : '', size: 'sm', disabled: !shopLeft || state.money < shopPrice })}</div>
     </div></div></div>`;
 
     const totalGeodes = GEODE_IDS.reduce((a, id) => a + (bag[id] || 0), 0);
     const totalCost = GEODE_IDS.reduce((a, id) => a + (bag[id] || 0) * GEODES[id].crackCost, 0);
     const crackAllTop =
         totalGeodes > 1
-            ? `<div class="actions wrap ap-acts" style="margin:6px 0 10px">${btn(`Tout casser (${totalGeodes} géodes · ${fmt(totalCost)} p.)`, { act: 'msCrackEvery', kind: 'green', wide: true, icon: ['ui', 'geodeCrystal'] })}</div>`
+            ? `<div class="actions wrap ap-acts" style="margin:6px 0 10px">${btn(`Tout casser (${totalGeodes} géodes) · ${fmt(totalCost)}${ico(['ui', 'coin'])}`, { act: 'msCrackEvery', kind: 'green', wide: true, icon: ['ui', 'geodeCrystal'] })}</div>`
             : '';
 
     return last + section('Atelier de géodes', `<small class="o-count small">${M.geodesCracked || 0} ouvertes</small>`) + crackAllTop + rows + dupeCard + shopCard;
@@ -164,7 +164,7 @@ function bonusesTab() {
     const miles = MUSEUM_MILESTONES.map(m => {
         const claimed = !!(M.claimed && M.claimed[m.at]);
         const ready = done >= m.at && !claimed;
-        const rew = [`${fmt(m.coins)} p.`, `+${fmt(m.xp)} XP`, m.rubans ? `+${m.rubans} ruban${m.rubans > 1 ? 's' : ''}` : '', m.deco ? '1 déco rare' : '']
+        const rew = [`${fmt(m.coins)}${ico(['ui', 'coin'])}`, `+${fmt(m.xp)} d’expérience`, m.rubans ? `+${m.rubans} ruban${m.rubans > 1 ? 's' : ''}` : '', m.deco ? '1 décoration rare' : '']
             .filter(Boolean)
             .join(' · ');
         return `<div class="ms-mile${claimed ? ' done' : ''}${ready ? ' ready' : ''}">
@@ -204,7 +204,7 @@ function expedTab() {
             const haveG = (state.mineDeep && state.mineDeep.geodes && state.mineDeep.geodes[e.geode]) || 0;
             costParts.push(`${GEODES[e.geode].name} ×1 (${haveG})`);
         }
-        const rewards = [`${fmt(e.coins)} p.`, `+${fmt(e.xp)} XP`, `+${e.renom} Renom`, `+${e.gemQty} gemmes`];
+        const rewards = [`${fmt(e.coins)}${ico(['ui', 'coin'])}`, `+${fmt(e.xp)} d’expérience`, `+${e.renom} de renom`, `+${e.gemQty} gemmes`];
         if (e.packs) rewards.push(`+${e.packs} booster${e.packs > 1 ? 's' : ''} MeuhCG`);
         if (e.rubanChance) rewards.push('25 % chance Ruban');
         return `<div class="ms-mile${can ? ' ready' : ''}">

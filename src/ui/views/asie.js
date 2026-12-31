@@ -8,11 +8,12 @@ import { ITEMS } from '../../data/items.js';
 import { ASIE, PAVILION, JUNK } from '../../data/asie.js';
 import { penModeBar, penBodyHtml, renderPenCritters, birthRow, assocRow } from './animals.js';
 import * as G from '../../systems/index.js';
+import { cellName } from './common.js';
 import { blocks, actions, anchorEl, esc, byId } from '../dom.js';
-import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, hint, section, costRow, timer } from '../kit.js';
+import { btn, lab, bar, hint, section, costRow, timer } from '../kit.js';
 import { defineLive, ui, go, refresh } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
 import { burstAt } from '../fx.js';
@@ -65,7 +66,7 @@ function waterCard() {
         <div class="card-main">
             <div class="card-title">Le bassin · <span class="oa-l">${fmt(water)} / ${fmt(cap)} L</span></div>
             ${bar(0, 'oa-bar', 'asbasin')}
-            <div class="oa-flow"><span class="chip ok">${ico(['ui', 'asEau'])}+${fmtDec(inflow)} L/h</span><span class="chip${drain > inflow ? ' bad' : ''}">${ico(['ui', 'asRigoleOn'])}-${fmtDec(drain)} L/h</span><span class="chip">${ico(['ui', 'asRigole'])}${canals} rigole${canals > 1 ? 's' : ''}</span>${G.monsoonOn() ? `<span class="chip ok">${ico(['ui', 'asMousson'])}Mousson : tout est irrigué, source ×2,5</span>` : ''}${G.hanamiOn() ? `<span class="chip ok">${ico(['ui', 'asHanami'])}Hanami : tout pousse ×1,5</span>` : ''}</div>
+            <div class="oa-flow"><span class="chip ok">${ico(['ui', 'asEau'])}+${fmtDec(inflow)} L/h</span><span class="chip${drain > inflow ? ' bad' : ''}">${ico(['ui', 'asRigoleOn'])}${drain ? `−${fmtDec(drain)} L/h` : 'rien ne boit'}</span><span class="chip">${ico(['ui', 'asRigole'])}${canals} rigole${canals > 1 ? 's' : ''}</span>${G.monsoonOn() ? `<span class="chip ok">${ico(['ui', 'asMousson'])}Mousson : tout est irrigué, source ×2,5</span>` : ''}${G.hanamiOn() ? `<span class="chip ok">${ico(['ui', 'asHanami'])}Hanami : tout pousse ×1,5</span>` : ''}</div>
             ${dry ? `<p class="card-sub oa-dry">${dry} terrasse${dry > 1 ? 's' : ''} au sec : posez une rigole de bambou en amont ou remplissez le bassin.</p>` : !canals ? '<p class="card-sub oa-dry">La rangée du haut boit au bassin. Posez une rigole en bambou pour faire ruisseler l’eau en cascade vers le bas (+10 % par palier).</p>' : ''}
             <div class="actions wrap">${wheel}${btn('Améliorer', { act: 'open', data: { sheet: 'asieUps' }, size: 'sm', icon: ['ui', 'asRigoleOn'] })}</div>
         </div>
@@ -79,12 +80,12 @@ function cellHtml(k, nextLocked) {
     if (!p.open) {
         if (k !== nextLocked) return '<div class="oa-cell as-cell void"></div>';
         const cost = G.asieCellCost();
-        return `<button class="oa-cell as-cell locked next${state.money >= cost ? ' can' : ''}" data-act="buyAsieCell" data-anchor="${anc}">
+        return `<button class="oa-cell as-cell locked next${state.money >= cost ? ' can' : ''}" data-act="buyAsieCell" data-anchor="${anc}" aria-label="Débloquer une case : ${fmt(cost)} pièces">
             <span class="lock-ico">${art('ui', 'lock')}</span><span class="price-chip">${ico(['ui', 'coin'])}${fmt(cost)}</span></button>`;
     }
     if (G.canalAt(k)) {
         const flowing = G.isIrrigated(k);
-        return `<button class="oa-cell as-cell canal ${flowing ? 'flowing' : 'dry'}" data-act="open" data-sheet="canal" data-k="${k}" data-anchor="${anc}">
+        return `<button class="oa-cell as-cell canal ${flowing ? 'flowing' : 'dry'}" data-act="open" data-sheet="canal" data-k="${k}" data-anchor="${anc}" aria-label="${flowing ? 'Rigole en eau' : 'Rigole à sec'}">
             <span class="oa-art">${art('ui', flowing ? 'asRigoleOn' : 'asRigole')}</span></button>`;
     }
     if (p.giant) return giantTile(k, `oa-cell as-cell${G.giantCells().some(G.isIrrigated) ? ' irrigated' : ''}`);
@@ -106,15 +107,15 @@ function cellHtml(k, nextLocked) {
                 : t.ground
                   ? fruitTag(t, full)
                   : '';
-        return `<button class="${cls} tree ${stg}" data-act="tree" data-z="asie" data-k="${k}" data-anchor="${anchorOf('asie', k)}">
+        return `<button class="${cls} tree ${stg}" data-act="tree" data-z="asie" data-k="${k}" data-anchor="${anchorOf('asie', k)}" aria-label="${cellName(p, t)}">
             ${tag}${cTag}<span class="oa-art">${treeArt(t)}</span>${stg === 'dead' ? '' : bar(0, 'oa-pbar', `tree:asie-${k}`)}${mark}</button>`;
     }
     if (!p.id)
-        return `<button class="${cls} empty" data-act="open" data-sheet="plantAsie" data-k="${k}" data-anchor="${anc}">
+        return `<button class="${cls} empty" data-act="open" data-sheet="plantAsie" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p, t)}">
             ${cTag}<span class="o-plus">${ico(['ui', 'plus'])}</span>${p.last ? `<small>${ITEMS[p.last].name}</small>` : ''}${mark}</button>`;
     const v = p.v && state.genetics && state.genetics.vars[p.v];
     const a = art('plant', `${p.id}:${cropStage(p)}`);
-    return `<button class="${cls} crop${p.ready ? ' ready' : ''}" data-act="asieCell" data-k="${k}" data-anchor="${anc}">
+    return `<button class="${cls} crop${p.ready ? ' ready' : ''}" data-act="asieCell" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p, t)}">
         ${cTag}<span class="oa-art">${v ? genWrap(a, v.g) : a}</span>${p.ready ? '' : bar(0, 'oa-pbar', `ascell:${k}`)}${mark}</button>`;
 }
 
@@ -153,7 +154,7 @@ export function renderAsie(el) {
             'top',
             !on1 && !on2
                 ? ''
-                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestAsie', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn('Replanter', { act: 'replantAsie', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'asie' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
+                : `<div class="view-top"><div class="actions wrap">${btn(lab('Récolter', pick), { act: 'harvestAsie', kind: pick ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !pick })}${btn(lab('Replanter', empty), { act: 'replantAsie', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${dead > 1 ? btn(`Débiter (${dead})`, { act: 'fellDead', data: { z: 'asie' }, size: 'sm', icon: ['item', 'wood'] }) : ''}</div></div>`,
         ],
         ['h1', on1 ? section('Les rizières en terrasses', `<small class="o-count small">${plots.filter(p => p.open).length} terrasses</small>`) : ''],
         ['grid', on1 ? `<div class="oa-grid as-grid">${plots.map((p, k) => cellHtml(k, next)).join('')}</div>` : ''],
@@ -219,7 +220,7 @@ defineSheet('junkLoad', {
                 ([id, p]) =>
                     `<button class="pick-cell" data-act="junkAdd" data-id="${id}"><span class="pc-art">${art('item', id)}</span><b>${ITEMS[id].name}</b><small>${fmt(Math.round(p * JUNK.perLoad * G.junkMult(id)))}${ico(['ui', 'coin'])} la charge</small><span class="pc-cost">${state.inventory[id]} en grange</span></button>`,
             )
-            .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit chargeable ne correspond à « ${esc(ui.sel.q.junkLoad)} ».</p>`;
+            .join('')}</div>${pg.more}` : noHit('junkLoad');
         return [
             ['head', head + on],
             ['search', all.length > 12 ? searchBox('junkLoad', 'Chercher un produit') : ''],
@@ -242,7 +243,7 @@ function pavilionHtml() {
         : `<div class="line">${ico(['ui', 'asPavillon'])}<div>Agrandir le pavillon : ${PAVILION.cap[1]} places. ${costRow(G.costParts(PAVILION.upCost))}</div>${btn('Agrandir', { act: 'pavilionUp', size: 'sm', kind: G.hasCost(PAVILION.upCost) ? 'green' : '', disabled: !G.hasCost(PAVILION.upCost) })}</div>`;
     return `<div class="card oa-pen">
         <div class="oa-flow"><span class="chip${dryAir ? ' bad' : ' ok'}">${ico(['ui', dryAir ? 'asSec' : 'asEau'])}${dryAir ? 'Bassin à sec : vers à soie deux fois moins vite' : 'Air humide : les vers à soie filent à plein régime'}</span></div>
-        <div class="actions wrap">${btn('Nourrir', { act: 'feedAll', kind: 'gold', size: 'sm', icon: ['item', 'feed'] })}${btn('Ramasser', { act: 'collectAnimals', kind: 'green', size: 'sm', icon: ['ui', 'basket'] })}</div>
+        <div class="actions wrap">${btn(lab('Nourrir', G.hungryN()), { act: 'feedAll', kind: G.hungryN() ? 'gold' : '', size: 'sm', icon: ['item', 'feed'], disabled: !G.hungryN() })}${btn(lab('Ramasser', G.productsN()), { act: 'collectAnimals', kind: G.productsN() ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !G.productsN() })}</div>
         ${birthRow(PAVILION.key)}${assocRow(PAVILION.key)}${big}
         <p class="card-sub">Cerfs sika et poules soie vivent au pavillon sans craindre la sécheresse. Les vers à soie aiment l’air frais du bassin rempli.</p>
     </div>`;
@@ -262,7 +263,7 @@ defineSheet('plantAsie', {
         }</p>`;
         const cc = ASIE.canal.cost;
         const canalCard = `<div class="card oa-up"><span class="oa-up-art">${art('ui', 'asRigoleOn')}</span><div class="card-main"><div class="card-title">Poser une rigole en bambou</div>
-            <div class="card-sub">Elle capte l’eau de la terrasse et la fait ruisseler sur les côtés et en cascade vers les paliers inférieurs (+10 % par palier, max +30 %).</div>${costRow(G.costParts(cc))}
+            <div class="card-sub">Elle capte l’eau de la terrasse et la fait ruisseler sur les côtés et en cascade vers les paliers inférieurs (+10 % par palier, +30 % au plus).</div>${costRow(G.costParts(cc))}
             ${btn('Poser la rigole', { act: 'buildCanal', data: { k }, kind: G.hasCost(cc) ? 'green' : '', size: 'sm', disabled: !G.hasCost(cc) })}</div></div>`;
         const vars = state.genetics
             ? G.varieties().filter(v => ITEMS[v.base].asie && ITEMS[v.base].type === 'crop' && (state.genetics.seeds[v.id] || 0) > 0)
@@ -324,7 +325,7 @@ defineSheet('asieUps', {
                     <div class="card-sub">${text}</div>${done ? '<div class="card-sub"><b>Fait</b></div>' : `${costRow(G.costParts(cost))}${btn('Améliorer', { act: 'upAsie', data: { id }, kind: G.hasCost(cost) ? 'green' : '', size: 'sm', disabled: !G.hasCost(cost) })}`}</div></div>`;
             })
             .join('');
-        return `${cards}<p class="card-sub center">La rangée du haut boit au bassin de source. Les rigoles en bambou font descendre l’eau d’une terrasse à l’autre avec +10 % de vitesse par palier (max +30 %). Une terrasse au sec pousse au tiers de sa vitesse.</p>`;
+        return `${cards}<p class="card-sub center">La rangée du haut boit au bassin de source. Les rigoles en bambou font descendre l’eau d’une terrasse à l’autre avec +10 % de vitesse par palier (+30 % au plus). Une terrasse au sec pousse au tiers de sa vitesse.</p>`;
     },
 });
 

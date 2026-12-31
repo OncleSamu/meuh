@@ -266,7 +266,7 @@ export const CARTE = { max: 4, maxUp: 6, share: 0.7, pay: 0.1, fans: 0.5, away: 
 // ---------------- 1.191 : Salon 2.0 ----------------
 // Effet actif de chaque décor (en plus des +10 % de patience)
 export const DECOR_FX = {
-    plant: { label: '+12 % prix des thés & tisanes', teaPay: 0.12 },
+    plant: { label: '+12 % prix des thés et tisanes', teaPay: 0.12 },
     lamp: { label: '+25 % pourboires', tipMult: 0.25 },
     rug: { label: '+1 amitié par client servi', friendAdd: 1 },
     garland: { label: '+15 % clients « Pause gourmande »', treatChance: 0.15 },
@@ -277,8 +277,8 @@ export const DECOR_FX = {
 export const SALON_THEMES = [
     { id: 'coffee', name: 'Matinée Torréfaction', mult: 1.75, txt: 'Les cafés se paient ×1,75 au salon' },
     { id: 'tea', name: 'Heure du Thé', mult: 1.75, txt: 'Les thés se paient ×1,75 au salon' },
-    { id: 'other', name: 'Pause Tisanes & Laits', mult: 1.75, txt: 'Tisanes, infusions et laits ×1,75 au salon' },
-    { id: 'world', name: 'Saveurs des Contrées', mult: 2.0, txt: 'Boissons de l’Île, Oasis, Nord & Asie ×2 au salon' },
+    { id: 'other', name: 'Pause Tisanes et Laits', mult: 1.75, txt: 'Tisanes, infusions et laits ×1,75 au salon' },
+    { id: 'world', name: 'Saveurs des Contrées', mult: 2.0, txt: 'Boissons de l’Île, Oasis, Nord et Asie ×2 au salon' },
 ];
 
 // 1.265 : ce que dit un client en commandant (le premier cas qui convient ; les autres phrases tournent)

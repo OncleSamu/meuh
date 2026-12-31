@@ -34,7 +34,7 @@ export function todoList() {
     if (G.giantTodo()) add('sheet:giant', ['ui', 'giant'], G.giantTodo());
     if (state.egg) add('farm/field', ['item', 'paintedEgg'], 'Un œuf caché !');
     const honey = state.grid.reduce((a, p) => a + (p.deco === 'hive' ? Math.floor(p.honey || 0) : 0), 0);
-    add('farm/field', ['item', 'honey'], `${honey} pot${s(honey)} de miel`, honey);
+    add('sheet:rucher', ['item', 'honey'], `${honey} pot${s(honey)} de miel`, honey, { cat: 'farm' });
     if (state.dog.found) add('farm/field', ['ui', 'dog'], `${esc(state.dog.name)} a trouvé quelque chose`);
     if (G.houseCanUp()) push('sheet:house', ['ui', 'house'], 'Maison à agrandir', 0);
     // l'île : cultures prêtes, fruits au pied des arbres
@@ -378,8 +378,8 @@ export function todoList() {
     add('sheet:book', ['ui', 'trophy'], `${ach} succès à réclamer`, ach, { cat: 'daily' });
     add('sheet:book', ['ui', 'book'], 'Page du livre complète', bookCounts().pages, { cat: 'daily' });
     if (G.legendReady()) add('sheet:book', ['ui', 'goldCow'], 'Ferme légendaire !', 1, { cat: 'daily' });
-    for (const t of list) if (!t.cat) t.cat = todoCat(t);
     if (G.projetReady()) add('sheet:vallee', ['ui', 'village'], 'Un projet de la vallée à inaugurer');
+    for (const t of list) if (!t.cat) t.cat = todoCat(t);
     return list;
 }
 
@@ -391,7 +391,7 @@ export function todoCat(t) {
 }
 
 // total par onglet (farm, animals, machines, village, market, menu) et par volet (farm/nature, machines/cave…)
-const CREA_PATHS = new Set(['machines/brew', 'machines/fromagerie', 'machines/epicerie', 'machines/confiserie', 'machines/perfume']);
+const CREA_PATHS = new Set(['machines/brew', 'machines/fromagerie', 'machines/patisserie', 'machines/epicerie', 'machines/confiserie', 'machines/perfume']);
 export function todoCounts(list) {
     const c = {};
     for (const t of list) {

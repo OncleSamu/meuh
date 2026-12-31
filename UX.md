@@ -63,6 +63,10 @@ Presque tout est dans `src/ui/kit.js`. Ne pas réécrire à la main ce qu'il fab
 | Liste d'informations | `lines()` |
 | Étiquette, coût, minuterie, jauge | `chip()`, `costRow()`, `timer()`, `bar()` |
 | Titre de partie, liste vide | `section()`, `empty()` |
+| Liste vide avec le bouton qui mène au bon écran | `emptyGo()` |
+| Recherche ou filtre sans résultat, avec « Effacer la recherche » | `noHit()` dans `pager.js` |
+| Verbe et nombre d'un bouton : « Récolter (4) » | `lab()` |
+| Prochaine commande d'un atelier | `nextAsk()` |
 | Bloc repliable | `foldCard()` dans `fold.js` |
 | Recherche et tri | `listBar()` dans `pager.js` |
 | Filtres, longues listes | `filterChips()`, `page()` dans `pager.js` |

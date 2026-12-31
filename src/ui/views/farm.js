@@ -12,7 +12,7 @@ import * as G from '../../systems/index.js';
 import { byId, blocks, actions, run, esc, glide } from '../dom.js';
 import { ico, art, artImg, COIN } from '../icons.js';
 import { genWrap, genHasLook } from '../genlook.js';
-import { btn, bar, timer, tip15 } from '../kit.js';
+import { btn, lab, bar, timer, tip15 } from '../kit.js';
 import { defineView, defineLive, ui, refresh, save } from '../app.js';
 import { reduceMotion } from '../fx.js';
 import { pinBar } from './common.js';
@@ -262,9 +262,11 @@ function topHtml() {
     const h = Math.floor(state.gameTimeMinutes / 60),
         m = Math.floor(state.gameTimeMinutes % 60);
     const night = G.isNight() && ['sun', 'cloudy', 'heat'].includes(state.weather);
+    const dry = state.grid.filter(p => p.isUnlocked && p.itemId && !p.isReady && !p.isWatered).length,
+        ripe = G.allPlots().filter(([p]) => p.isUnlocked && p.itemId && p.isReady).length;
     return `<div class="view-top">
         <button class="pill clock" data-act="open" data-sheet="almanac" aria-label="Heure de la ferme (une journée de jeu dure environ 5 minutes) : almanach" title="Heure de la ferme, pas l’heure réelle">${night ? moonSvg : ico(['ui', G.weather().icon])}<b id="farm-clock-txt">${String(h).padStart(2, '0')}:${String(m - (m % 10)).padStart(2, '0')}</b>${ico(['ui', G.season().icon])}</button>
-        <div class="actions">${btn('Arroser', { act: 'waterAll', kind: 'blue', size: 'sm', icon: ['ui', 'can'], anchor: 'btn:water' })}${btn('Récolter', { act: 'harvestAll', kind: 'green', size: 'sm', icon: ['ui', 'basket'], anchor: 'btn:harvest' })}${G.planOpen() ? btn('Plans', { act: 'open', data: { sheet: 'plans' }, size: 'sm', icon: ['ui', 'plan'] }) : ''}${ITEMS[state.selectedTool]?.type === 'crop' ? btn('Semer', { act: 'plantAll', size: 'sm', icon: ['item', state.selectedTool] }) : ''}</div>
+        <div class="actions">${btn(lab('Arroser', dry), { act: 'waterAll', kind: dry ? 'blue' : '', size: 'sm', icon: ['ui', 'can'], disabled: !dry && state.tutorial.done, anchor: 'btn:water' })}${btn(lab('Récolter', ripe), { act: 'harvestAll', kind: ripe ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !ripe && state.tutorial.done, anchor: 'btn:harvest' })}${G.planOpen() ? btn('Plans', { act: 'open', data: { sheet: 'plans' }, size: 'sm', icon: ['ui', 'plan'] }) : ''}${ITEMS[state.selectedTool]?.type === 'crop' ? btn('Semer', { act: 'plantAll', size: 'sm', icon: ['item', state.selectedTool] }) : ''}</div>
     </div>`;
 }
 const moonSvg = `<i class="ico"><svg viewBox="0 0 64 64" class="spr"><path d="M40 10 C24 12 16 26 20 40 C24 52 40 58 52 50 C36 50 28 36 32 24 C34 18 36 14 40 10Z" fill="#fffbe8" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/></svg></i>`;
@@ -344,7 +346,10 @@ function todoHtml() {
         ui.todo.length > 4
             ? `<button class="todo-chip soft" data-act="go" data-path="sheet:todo">${ico(['ui', 'scroll'])}<span>Journal (${ui.todo.length})</span></button>`
             : '';
-    return `<div class="todo" aria-label="À faire">${shown
+    const rn = G.rondeTodo();
+    const ronde =
+        rn >= G.RONDE.chip ? `<button class="todo-chip rd-chip" data-act="open" data-sheet="ronde">${ico(['ui', 'dog'])}<span>Faire la ronde (${rn})</span></button>` : '';
+    return `<div class="todo" aria-label="À faire">${ronde}${shown
         .map(
             t =>
                 `<button class="todo-chip${t.urgent ? ' urgent' : ''}${t.n ? '' : ' soft'}" data-act="go" data-path="${t.go}">${t.icon ? ico(t.icon) : ''}<span>${t.text}</span></button>`,

@@ -64,7 +64,7 @@ export const CAMP_EVENTS = [
     { id: 'degust', name: 'Dégustation', kinds: ['cheese', 'drink'], txt: 'Fromages et boissons se vendent 30 % plus cher' },
     { id: 'banquet', name: 'Grand banquet', kinds: ['plat'], txt: 'Les plats se vendent 30 % plus cher' },
     // 1.190 : 2 nouvelles soirées reliées aux ateliers de Créations
-    { id: 'brasserie', name: 'Soirée Brasserie & Épices', kinds: ['drink'], craftKinds: ['brew', 'epicerie'], txt: 'Boissons et créations Brasserie/Épicerie +30 %' },
+    { id: 'brasserie', name: 'Soirée Brasserie et Épices', kinds: ['drink'], craftKinds: ['brew', 'epicerie'], txt: 'Boissons et créations Brasserie/Épicerie +30 %' },
     { id: 'gourmand', name: 'Veillée Gourmande', kinds: ['sweet'], craftKinds: ['confiserie', 'perfume'], txt: 'Douceurs et créations Confiserie/Parfums +30 %' },
 ];
 export const EVENT_BONUS = 1.3;
@@ -111,7 +111,7 @@ export const CAMP_UPGRADES = {
     shop: { name: 'Épicerie du camping', desc: 'Elle vend vos produits même quand vous n’êtes pas là : une caisse à encaisser', cost: { coins: 1200000, plank: 100, beam: 30 }, till: true },
     // 1.190 : 3 nouveaux aménagements haut niveau
     chalets: { name: 'Chalets des Terroirs', desc: 'Attire des voyageurs venus de vos contrées ouvertes et augmente les pourboires (+15 %)', cost: { coins: 2200000, plank: 120, beam: 40, stone: 80 }, tip: 0.15, chalets: true },
-    brasero: { name: 'Brasero & Guinguette', desc: 'Veillées au feu de camp toutes les 8 h (au lieu de 12 h) avec +25 % de récompenses', cost: { coins: 1800000, stone: 100, beam: 30, tools: 10 }, brasero: true },
+    brasero: { name: 'Brasero et Guinguette', desc: 'Veillées au feu de camp toutes les 8 h (au lieu de 12 h) avec +25 % de récompenses', cost: { coins: 1800000, stone: 100, beam: 30, tools: 10 }, brasero: true },
     terroirs: { name: 'Comptoir des Terroirs', desc: 'Double la capacité de la caisse de l’épicerie (16 h) et ajoute +10 % par palier de réputation', cost: { coins: 2600000, plank: 140, beam: 40, tools: 15 }, tillHours: 2, tillRep: 0.1 },
 };
 
@@ -132,7 +132,7 @@ export const CAMPFIRE_WAIT_FAST = 8 * 3600000;
 export const CAMPFIRE_THEMES = [
     {
         id: 'contes',
-        name: 'Contes & Cidre',
+        name: 'Contes et Cidre',
         icon: ['ui', 'beer'],
         wood: 8,
         needKind: 'drink',
@@ -144,7 +144,7 @@ export const CAMPFIRE_THEMES = [
     },
     {
         id: 'grillades',
-        name: 'Grillades & Épices',
+        name: 'Grillades et Épices',
         icon: ['ui', 'epicerie'],
         wood: 8,
         needKind: 'plat',
@@ -156,7 +156,7 @@ export const CAMPFIRE_THEMES = [
     },
     {
         id: 'lanternes',
-        name: 'Douceurs & Lanternes',
+        name: 'Douceurs et Lanternes',
         icon: ['ui', 'confiserie'],
         wood: 8,
         needKind: 'sweet',
@@ -168,7 +168,7 @@ export const CAMPFIRE_THEMES = [
     },
     {
         id: 'veilleeGourmande',
-        name: 'Veillée Gourmande & Gâteau de fête',
+        name: 'Veillée Gourmande et Gâteau de fête',
         icon: ['ui', 'patisserie'],
         wood: 8,
         needKind: 'sweet',

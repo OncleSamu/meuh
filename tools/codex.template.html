@@ -2284,7 +2284,7 @@ function evalPerfume(head, heart, base, method, conc) {
   const prefix = conc === 'extrait' ? 'Extrait' : conc === 'toilette' ? 'Parfum' : 'Eau';
   const hn = (DATA.items[heart]?.name || heart).toLowerCase(), bn = (DATA.items[base]?.name || base).toLowerCase();
   // « Eau de fleur d’oranger », pas « Eau eau de fleur d’oranger »
-  const name = classic ? classic.name : prefix === 'Eau' && hn.startsWith('eau') ? `E${hn.slice(1)} & ${bn}` : `${prefix} ${hn} & ${bn}`;
+  const name = classic ? classic.name : prefix === 'Eau' && hn.startsWith('eau') ? `E${hn.slice(1)} et ${bn}` : `${prefix} ${hn} et ${bn}`;
   return { profile, classic, family, stars, reasons, value, deepVal, color, stageSec, totalSec: stageSec * 3, bottles: c.bottles, qty: c.qty, name };
 }
 function renderPerfumery() {
@@ -2908,7 +2908,7 @@ function evalEpicerie(kind, baseId, ings, cuvee) {
   const reasons = [];
   let stars = ings.length ? 1 : 0;
   if (ings.length) {
-    if (pair) { stars += 1; reasons.push(`Accord ${E.notes[pair[0]].toLowerCase()} & ${E.notes[pair[1]].toLowerCase()}.`); }
+    if (pair) { stars += 1; reasons.push(`Accord ${E.notes[pair[0]].toLowerCase()} et ${E.notes[pair[1]].toLowerCase()}.`); }
     if (terroirs.length >= 3) { stars += 1; reasons.push(`Terroirs croisés (${terroirs.length} régions : +30 % valeur).`); }
     else if (terroirs.length === 2) { stars += 1; reasons.push('Terroirs croisés (2 régions : +15 % valeur).'); }
     if (classic) { stars = 3; reasons.unshift(`Grand Classique : ${classic.name} (+20 % valeur).`); }
@@ -3212,7 +3212,7 @@ function evalFromagerie(spec, cared) {
   let stars = 1;
   const reasons = [];
   if (classic) { stars = 3; reasons.push(`Grand Classique : ${classic.name} (+30 % valeur)`); }
-  if (cross) { stars = Math.min(3, stars + 1); reasons.push('Terroirs croisés : lait & cœur de deux régions (+20 %)'); }
+  if (cross) { stars = Math.min(3, stars + 1); reasons.push('Terroirs croisés : lait et cœur de deux régions (+20 %)'); }
   if (rind.need) { stars = Math.min(3, stars + 1); reasons.push(`Affinage noble : ${rind.name.toLowerCase()}`); }
   else if (heart && !cross && !classic) { stars = Math.min(3, stars + 1); reasons.push(`Garniture : ${heart.name}`); }
   if (!reasons.length) reasons.push('Pur lait traditionnel — ajoutez un cœur ou une croûte lavée pour enrichir.');
@@ -3237,7 +3237,7 @@ function renderFromagerie() {
   window.__lastFmSvg = svgStr;
   const REG_LBL = { ferme: 'Vallée', alpage: 'Alpage', oasis: 'Oasis', nord: 'Nord', asie: 'Asie' };
   const SHAPE_SHORT = { meule: 'Meule', tomme: 'Tomme', buche: 'Bûche', pyramide: 'Pyramide', coeur: 'Cœur', etoile: 'Étoile' };
-  const BOARD_SHORT = { planche: 'Chêne', ardoise: 'Ardoise', feuille: 'Feuille', cloche: 'Cloche', or: 'Or & ruban' };
+  const BOARD_SHORT = { planche: 'Chêne', ardoise: 'Ardoise', feuille: 'Feuille', cloche: 'Cloche', or: 'Or et ruban' };
 
   $('#main').innerHTML = `
     <div class="space-y-4">

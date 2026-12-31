@@ -82,7 +82,7 @@ export const WEATHER = {
         crop: 1.2,
         gray: 0.62,
         waters: true,
-        desc: 'Tout est arrosé et la pousse est boostée de 20 %, mais la foudre peut brûler une culture : un paratonnerre protège tout le champ.',
+        desc: 'Tout est arrosé et tout pousse 20 % plus vite, mais la foudre peut brûler une culture : un paratonnerre protège tout le champ.',
     },
     snow: {
         name: 'Neige',

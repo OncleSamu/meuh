@@ -577,6 +577,10 @@ export function statsData() {
                 ['Jour de la ferme', state.day, ['ui', 'calendar']],
                 ['Pièces gagnées', n('earned'), ['ui', 'coin']],
                 ['Ventes de fermes', n('prestiges'), ['ui', 'ribbon']],
+                // 1.295 : la ronde de la ferme
+                ['Rondes faites', n('rondes'), ['ui', 'dog']],
+                ['Produits ramenés en ronde', n('rondeItems'), ['ui', 'basket']],
+                ['Plus belle ronde', n('rondeBest'), ['ui', 'medalG']],
             ],
         ],
         [

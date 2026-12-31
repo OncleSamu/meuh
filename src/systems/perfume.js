@@ -273,9 +273,9 @@ export function perfumeHarmony(head, heart, base, method = 'enfleurage') {
     const targetTop = topIdx(perfumeNoteVec(targetId));
     if (targetTop === m.facet) {
         score += 1;
-        reasons.push(`La ${m.name.toLowerCase()} sublime l’étage ${m.tier === 'head' ? 'de tête' : m.tier === 'heart' ? 'de cœur' : 'de fond'}.`);
+        reasons.push(`${METHOD_THE[m.id]} met en valeur l’étage ${m.tier === 'head' ? 'de tête' : m.tier === 'heart' ? 'de cœur' : 'de fond'}.`);
     } else {
-        reasons.push(`La ${m.name.toLowerCase()} apporte une touche ${FACETS[m.facet].toLowerCase()}.`);
+        reasons.push(`${METHOD_THE[m.id]} apporte une touche ${FACETS[m.facet].toLowerCase()}.`);
     }
 
     // 4. Richesse de la pyramide (3 étages aux facettes variées)
@@ -287,6 +287,9 @@ export function perfumeHarmony(head, heart, base, method = 'enfleurage') {
 
     return { stars: Math.max(0, Math.min(3, score)), reasons, classic: classic ? classic.id : null };
 }
+
+// l’article de chaque méthode
+const METHOD_THE = { steam: 'La distillation', enfleurage: 'L’enfleurage', maceration: 'La macération' };
 
 export function perfumeCost(head, heart, base, conc = 'fraiche') {
     const qty = (CONCENTRATIONS[conc] || CONCENTRATIONS.fraiche).qty;
@@ -322,8 +325,8 @@ export function perfumeAutoName(head, heart, base, conc, classicId) {
     const bn = perfumeNoteName(base).toLowerCase();
     const hn = perfumeNoteName(heart).toLowerCase();
     // pas de « Eau eau de fleur d’oranger » : le nom de la note suffit
-    if (prefix === 'Eau' && hn.startsWith('eau')) return `E${hn.slice(1)} & ${bn}`;
-    return `${prefix} ${hn} & ${bn}`;
+    if (prefix === 'Eau' && hn.startsWith('eau')) return `E${hn.slice(1)} et ${bn}`;
+    return `${prefix} ${hn} et ${bn}`;
 }
 
 const sigOf = d => `${d.head}|${d.heart}|${d.base}|${d.method}|${d.conc}`;

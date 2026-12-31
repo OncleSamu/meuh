@@ -8,11 +8,12 @@ import { COVE, COVE_BEASTS } from '../../data/crique.js';
 import { ANIMALS } from '../../data/animals.js';
 import { PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
+import { cellName } from './common.js';
 import { blocks, actions, anchorEl, esc } from '../dom.js';
-import { page, searchBox, queryOf, matchQ } from '../pager.js';
+import { page, searchBox, queryOf, matchQ, noHit } from '../pager.js';
 import { genWrap } from '../genlook.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, section, tip15, timer, costRow } from '../kit.js';
+import { btn, lab, bar, section, tip15, timer, costRow } from '../kit.js';
 import { defineLive, ui, go } from '../app.js';
 import { defineSheet, closeSheet } from '../sheets.js';
 import { burstAt } from '../fx.js';
@@ -32,14 +33,14 @@ function plotHtml(p, k, nextLocked) {
     if (!p.open) {
         if (k !== nextLocked) return '';
         const cost = G.islandPlotCost();
-        return `<button class="plot locked next${state.money >= cost ? ' can' : ''}" data-act="buyIslandPlot" data-anchor="${anc}">
+        return `<button class="plot locked next${state.money >= cost ? ' can' : ''}" data-act="buyIslandPlot" data-anchor="${anc}" aria-label="Débloquer une parcelle : ${fmt(cost)} pièces">
             <div class="lock-ico">${art('ui', 'lock')}</div><div class="price-chip">${ico(['ui', 'coin'])}${fmt(cost)}</div></button>`;
     }
     if (p.giant) return giantTile(k, 'plot plowed watered');
     if (!p.id)
-        return `<button class="plot plowed watered i-empty" data-act="open" data-sheet="plantIsland" data-k="${k}" data-anchor="${anc}">
+        return `<button class="plot plowed watered i-empty" data-act="open" data-sheet="plantIsland" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p)}">
             <span class="o-plus">${ico(['ui', 'plus'])}</span>${p.last ? `<small>${ITEMS[p.last].name}</small>` : ''}</button>`;
-    return `<button class="plot plowed watered planted${p.ready ? ' ready' : ''}" data-act="islandPlot" data-k="${k}" data-anchor="${anc}">
+    return `<button class="plot plowed watered planted${p.ready ? ' ready' : ''}" data-act="islandPlot" data-k="${k}" data-anchor="${anc}" aria-label="${cellName(p)}">
         <div class="spr-wrap">${p.v && state.genetics && state.genetics.vars[p.v] ? genWrap(art('plant', `${p.id}:${plotStage(p)}`), state.genetics.vars[p.v].g) : art('plant', `${p.id}:${plotStage(p)}`)}</div>
         ${p.ready ? '' : bar(0, 'pbar', `isle:${k}`)}
     </button>`;
@@ -100,12 +101,12 @@ function schoonerCard() {
     return `<div class="card">
         <div class="card-head">${ico(['ui', 'schooner'], 'ico big')}<div class="card-main">
             <div class="card-title">Goélette des îles · ${loaded} / ${SCHOONER.cap}</div>
-            <div class="card-sub">Exporte vos produits tropicaux & poissons à ×${dec(SCHOONER.mult)} (min. ${SCHOONER.minLoad} unités) · 3 h · +épices rares & Renom</div>
+            <div class="card-sub">Exporte vos produits tropicaux et poissons à ×${dec(SCHOONER.mult)} (au moins ${SCHOONER.minLoad} unités) · 3 h · rapporte des épices rares et du renom</div>
         </div></div>
         ${chips}
         <div class="actions wrap" style="margin-top:6px">
             ${btn('Charger', { act: 'open', data: { sheet: 'schoonerLoad' }, size: 'sm', icon: ['ui', 'plus'], disabled: loaded >= SCHOONER.cap })}
-            ${btn(loaded >= SCHOONER.minLoad ? `Expédier (${fmt(val)} p.)` : `Min. ${SCHOONER.minLoad} unités`, { act: 'schoonerSend', kind: loaded >= SCHOONER.minLoad ? 'gold' : '', size: 'sm', icon: ['ui', 'schooner'], disabled: loaded < SCHOONER.minLoad })}
+            ${btn(loaded >= SCHOONER.minLoad ? `Expédier · ${fmt(val)}${ico(['ui', 'coin'])}` : `Encore ${SCHOONER.minLoad - loaded} à charger`, { act: 'schoonerSend', kind: loaded >= SCHOONER.minLoad ? 'gold' : '', size: 'sm', icon: ['ui', 'schooner'], disabled: loaded < SCHOONER.minLoad })}
         </div>
     </div>`;
 }
@@ -120,7 +121,7 @@ function coveHtml() {
         : `<div class="line">${ico(['ui', 'cove'])}<div>Agrandir la crique : ${COVE.cap[1]} places. ${costRow(G.costParts(COVE.upCost))}</div>${btn('Agrandir', { act: 'coveUp', size: 'sm', kind: G.hasCost(COVE.upCost) ? 'green' : '', disabled: !G.hasCost(COVE.upCost) })}</div>`;
     return `<div class="card oa-pen">
         ${G.covePearls() ? `<div class="oa-flow"><span class="chip ok">${ico(['item', 'culturedPearl'])}Une huître porte chance au lagon</span></div>` : ''}
-        <div class="actions wrap">${btn('Nourrir', { act: 'feedAll', kind: 'gold', size: 'sm', icon: ['item', 'feed'] })}${btn('Ramasser', { act: 'collectAnimals', kind: 'green', size: 'sm', icon: ['ui', 'basket'] })}</div>
+        <div class="actions wrap">${btn(lab('Nourrir', G.hungryN()), { act: 'feedAll', kind: G.hungryN() ? 'gold' : '', size: 'sm', icon: ['item', 'feed'], disabled: !G.hungryN() })}${btn(lab('Ramasser', G.productsN()), { act: 'collectAnimals', kind: G.productsN() ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !G.productsN() })}</div>
         ${birthRow(COVE.key)}${assocRow(COVE.key)}${big}
     </div>`;
 }
@@ -156,7 +157,7 @@ export function renderIsland(el) {
             'top',
             on3 || on4
                 ? ''
-                : `<div class="view-top"><div class="actions wrap">${btn('Récolter', { act: 'harvestIsland', kind: ready ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !ready })}${btn('Replanter', { act: 'replantIsland', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${btn('Ramasser', { act: 'pickAllTrees', data: { z: 'island' }, kind: fruits ? 'gold' : '', size: 'sm', icon: ['item', 'banana'], disabled: !fruits })}</div></div>`,
+                : `<div class="view-top"><div class="actions wrap">${btn(lab('Récolter', ready), { act: 'harvestIsland', kind: ready ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !ready })}${btn(lab('Replanter', empty), { act: 'replantIsland', size: 'sm', icon: ['ui', 'loop'], disabled: !empty })}${btn(lab('Ramasser', fruits), { act: 'pickAllTrees', data: { z: 'island' }, kind: fruits ? 'gold' : '', size: 'sm', icon: ['item', 'banana'], disabled: !fruits })}</div></div>`,
         ],
         [
             'plots',
@@ -226,9 +227,9 @@ defineSheet('schoonerLoad', {
                     const mult = G.schoonerMult(id);
                     const unit = Math.round((ITEMS[id].sell || 0) * mult * G.priceMult());
                     const maxAdd = Math.min(room, have);
-                    return `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${ITEMS[id].name} <small>×${fmt(have)}</small></b><small>${fmt(unit)} p./u. (×${dec(mult)})</small></span><span class="cut-btns">${btn('+1', { act: 'schoonerAdd', data: { id, n: 1 }, size: 'sm' })}${maxAdd > 1 ? btn(`+${Math.min(5, maxAdd)}`, { act: 'schoonerAdd', data: { id, n: Math.min(5, maxAdd) }, kind: 'gold', size: 'sm' }) : ''}</span></div>`;
+                    return `<div class="rneed"><span class="rneed-art">${art('item', id)}</span><span class="row-main"><b>${ITEMS[id].name} <small>×${fmt(have)}</small></b><small>${fmt(unit)}${ico(['ui', 'coin'])} l’unité (×${dec(mult)})</small></span><span class="cut-btns">${btn('+1', { act: 'schoonerAdd', data: { id, n: 1 }, size: 'sm' })}${maxAdd > 1 ? btn(`+${Math.min(5, maxAdd)}`, { act: 'schoonerAdd', data: { id, n: Math.min(5, maxAdd) }, kind: 'gold', size: 'sm' }) : ''}</span></div>`;
                 })
-                .join('')}</div>${pg.more}` : `<p class="empty">Aucun produit ne correspond à « ${esc(ui.sel.q.schoonerLoad)} ».</p>`;
+                .join('')}</div>${pg.more}` : noHit('schoonerLoad');
         return [
             ['head', head],
             ['search', all.length > 12 ? searchBox('schoonerLoad', 'Chercher un produit') : ''],

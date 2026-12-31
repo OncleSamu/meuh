@@ -56,7 +56,7 @@ export const METHODS = {
         boost: 2,
         timeMult: 1.05,
         valMult: 1.15,
-        desc: 'À froid : délicat et soyeux, sublime la note de cœur.',
+        desc: 'À froid : délicat et soyeux, il renforce la note de cœur.',
     },
     maceration: {
         id: 'maceration',
@@ -127,11 +127,11 @@ export const STAGES = [
         ],
     },
     {
-        name: 'Glaçage & filtrage',
-        care: 'Glacer & filtrer',
+        name: 'Glaçage et filtrage',
+        care: 'Glacer et filtrer',
         desc: 'Le jus devient limpide et prêt à mettre en flacon.',
         choices: [
-            { id: 'quick', name: 'Glacer & filtrer', speed: 0.15, bonus: 0.12, hint: '−15 % temps · +12 %' },
+            { id: 'quick', name: 'Glacer et filtrer', speed: 0.15, bonus: 0.12, hint: '−15 % temps · +12 %' },
             { id: 'deep', name: 'Soutirer sur lie', speed: 0, bonus: 0.18, hint: '+18 % valeur' },
         ],
     },

@@ -237,6 +237,9 @@ export function tapAnimal(i, at) {
     return true;
 }
 
+// ce que « Nourrir » et « Ramasser » ont à faire : les mangeoires qui ont de la place, les produits au sol
+export const hungryN = () => state.animals.filter(a => a.food < maxFood()).length;
+export const productsN = () => state.animals.reduce((a, x) => a + x.stack, 0);
 export function feedAll(at) {
     if (!state.animals.length) {
         toast('Aucun animal pour le moment');

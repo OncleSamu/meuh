@@ -16,7 +16,7 @@ import { ANIMALS } from '../../data/animals.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions, esc } from '../dom.js';
 import { ico, art } from '../icons.js';
-import { btn, bar, hint, timer, empty } from '../kit.js';
+import { emptyGo, btn, bar, hint, timer, empty } from '../kit.js';
 import { foldCard } from '../fold.js';
 import { page } from '../pager.js';
 import { defineView, refresh, ui } from '../app.js';
@@ -56,7 +56,7 @@ function partBars(parts, jury) {
 function expressHtml() {
     const list = G.comiceExpressList();
     if (!list.length || list.every(ev => !ev.type)) {
-        return empty('Il vous faut au moins une bête adulte au pré pour participer aux concours cantonaux express.');
+        return emptyGo('Il faut au moins une bête adulte au pré pour les concours express.', 'Voir le pré', 'animals/pasture');
     }
     return `${hint('3 concours cantonaux par jour, jugement immédiat. Gagnez pièces, réputation et cocardes : une 1re place à ≥ 75/100 décerne même la plaque « Primée » !')}<div class="list">${list
         .map(ev => {
@@ -73,7 +73,7 @@ function expressHtml() {
                         <div class="card-main">
                             <div class="card-title">${esc(COMICE_CAT[ev.type] || ev.type)} · ${esc(ev.themeName)}</div>
                             <div class="card-sub">${r.rank <= 3 ? ico(['ui', MEDAL[r.rank]]) : ''} <b>${r.rank}${r.rank === 1 ? 're' : 'e'} place</b> avec ${esc(r.animalName)} (${r.score}/100)</div>
-                            <div class="card-sub">+${fmt(r.coins)}${COIN()} · +${r.cocardes} cocarde${r.cocardes > 1 ? 's' : ''}${r.rep ? ` · +${r.rep} rép.` : ''}${r.gotPrize ? ' · <span class="chip ok">Plaque Primée !</span>' : ''}</div>
+                            <div class="card-sub">+${fmt(r.coins)}${COIN()} · +${r.cocardes} cocarde${r.cocardes > 1 ? 's' : ''}${r.rep ? ` · +${r.rep} de réputation` : ''}${r.gotPrize ? ' · <span class="chip ok">Plaque Primée !</span>' : ''}</div>
                         </div>
                         <span class="chip ok">Terminée</span>
                     </div>
@@ -137,7 +137,7 @@ function weekCatCard(cat) {
 
     return `<div class="card comice-cat${rank === 1 ? ' lead' : ''}">
         <div class="cm-title"><span class="card-title">${G.catName(cat)}</span><span class="cm-jury">${ico(['ui', 'star'])}Le jury regarde surtout ${G.JURY[cat.jury] || ''}</span></div>
-        <div class="cm-body">${stage}<div class="cm-side"><div class="comice-note"><b>${score || '—'}</b><small>${rank ? `${rank}${rank === 1 ? 're' : 'e'} place pour l’instant` : 'sur 100'}${entry && entry.paradePts ? ` (Parade +${entry.paradePts})` : ''}</small></div>${partBars(entry && entry.parts, cat.jury)}</div></div>
+        <div class="cm-body">${stage}<div class="cm-side"><div class="comice-note"><b>${score || 'pas encore'}</b><small>${rank ? `${rank}${rank === 1 ? 're' : 'e'} place pour l’instant` : 'sur 100'}${entry && entry.paradePts ? ` (Parade +${entry.paradePts})` : ''}</small></div>${partBars(entry && entry.parts, cat.jury)}</div></div>
         ${prepRow}
         <div class="com2-act-btns">
             ${btn(cat.entry ? 'Changer de bête' : 'Inscrire', { act: 'comicePick', data: { cat: cat.id }, kind: cat.entry ? '' : 'gold', size: 'sm', disabled: !G.comiceCandidates(cat.id).length })}
@@ -149,7 +149,7 @@ function weekCatCard(cat) {
 }
 
 function weekHtml(c) {
-    if (!c.cats.length) return empty('Il faut des bêtes adultes pour concourir : le Comice tire ses catégories parmi vos espèces.');
+    if (!c.cats.length) return emptyGo('Il faut des bêtes adultes pour concourir : le Comice tire ses catégories parmi vos espèces.', 'Voir le pré', 'animals/pasture');
     const curCatId = c.cats.some(x => x.id === ui.sel.comiceCat) ? ui.sel.comiceCat : (c.cats.find(x => !x.entry) || c.cats[0]).id;
     const cat = c.cats.find(x => x.id === curCatId) || c.cats[0];
     const seg = `<div class="com2-cats">${c.cats
@@ -176,7 +176,7 @@ function shopHtml() {
                 <div class="card-sub">${esc(item.desc)}</div>
             </div>
             <div class="card-side">
-                ${btn(`${item.cost} coc.`, { act: item.needBeast ? 'comiceTreatOpen' : 'comiceBuy', data: { id: item.id }, kind: can ? 'gold' : '', size: 'sm', disabled: !can, icon: ['ui', 'ribbon'] })}
+                ${btn(`${item.cost}`, { act: item.needBeast ? 'comiceTreatOpen' : 'comiceBuy', data: { id: item.id }, kind: can ? 'gold' : '', size: 'sm', disabled: !can, icon: ['ui', 'ribbon'] })}
             </div>
         </div>`;
     }).join('')}</div>`;
@@ -216,7 +216,7 @@ function palmHtml(c) {
 
     const grid = types.length
         ? `<div class="card comice-palm"><div class="card-title">Espèces primées (${nWins}/${types.length})</div><div class="cm-palm">${types
-              .map(t => `<span class="cm-cup${c.wins[t] ? ' won' : ''}">${art('animal', t)}${c.wins[t] ? `<i>${ico(['ui', 'ribbon'])}×${c.wins[t]}</i>` : '<i>—</i>'}</span>`)
+              .map(t => `<span class="cm-cup${c.wins[t] ? ' won' : ''}">${art('animal', t)}${c.wins[t] ? `<i>${ico(['ui', 'ribbon'])}×${c.wins[t]}</i>` : ''}</span>`)
               .join('')}</div></div>`
         : '';
 
@@ -234,7 +234,7 @@ function renderComice(el) {
         return blocks(el, [
             [
                 'closed',
-                `<div class="card island-closed"><div class="card-title">Le Comice agricole</div><p class="card-sub">Au niveau ${COMICE.lvl}, participez aux concours express quotidiens et au Grand Comice pour primer vos bêtes, gagner des Cocardes et booster tous vos prés.</p></div>`,
+                `<div class="card island-closed"><div class="card-title">Le Comice agricole</div><p class="card-sub">Au niveau ${COMICE.lvl}, participez aux concours express quotidiens et au Grand Comice pour primer vos bêtes, gagner des cocardes et aider tous vos prés.</p></div>`,
             ],
         ]);
     }
@@ -286,7 +286,7 @@ defineSheet('comicePick', {
         const cat = G.catOf(o.cat);
         if (!cat) return '<p class="empty">Cette catégorie est terminée.</p>';
         const list = G.comiceCandidates(o.cat);
-        if (!list.length) return '<p class="empty">Aucun candidat pour l’instant.</p>';
+        if (!list.length) return emptyGo('Aucune bête adulte de cette catégorie.', 'Voir le pré', 'animals/pasture');
         return `<div class="list">${list
             .slice(0, 30)
             .map(
@@ -498,7 +498,7 @@ function openParade(opts) {
             sfx(norm >= 0.7 ? 'level' : 'pop');
             stage.innerHTML = `<div class="com2-done">
                 <b>Allure devant le jury : ${Math.round(norm * 100)} %</b>
-                <p>Bonus de Parade : +${bonus} / ${COMICE.paradeMax} pts · Note actuelle : ${G.catScore(cat)}/100</p>
+                <p>Bonus de Parade : +${bonus} / ${COMICE.paradeMax} points · Note actuelle : ${G.catScore(cat)}/100</p>
                 <button type="button" class="btn green wide" id="com2-ok">Parfait !</button>
             </div>`;
         } else {

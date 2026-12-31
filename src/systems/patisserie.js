@@ -201,7 +201,7 @@ export function autoPatName(d, classic = null) {
     const sh = PAT_SHAPE_BY_ID[d.shape] || PAT_SHAPES[0];
     const cr = PAT_CREAM_BY_ID[d.cream] || PAT_CREAMS[0];
     const ins1 = d.inserts && d.inserts[0] ? PAT_INSERT_BY_ID[d.inserts[0]] : null;
-    return `${sh.short} ${cr.short}${ins1 ? ` & ${ins1.short}` : ''}`.slice(0, 40);
+    return `${sh.short} ${cr.short}${ins1 ? ` et ${ins1.short}` : ''}`.slice(0, 40);
 }
 
 export function previewPat(rawDraft) {
@@ -483,7 +483,7 @@ export function carePatSlot(idx, at) {
     s.q = Math.min(4, (s.q || 0) + 1);
     sfx('pop');
     burst(at, 'gold', 8);
-    toast('Glaçage & finition réussis : −15 % de temps, +25 % de valeur et +1 qualité !', ['ui', 'patisserie']);
+    toast('Glaçage et finition réussis : −15 % de temps, +25 % de valeur et +1 qualité !', ['ui', 'patisserie']);
     emit('patisserie');
     return true;
 }
@@ -892,7 +892,7 @@ export function deliverPatOrder(oid, cid, at) {
     P.sold = (P.sold || 0) + o.qty;
     sfx('level');
     burst(at, 'gold', 12);
-    toast(`${o.title} honoré (+${pay} pièces, +${o.renom || 1} Renom) !`, ['ui', 'patisserie']);
+    toast(`${o.title} honoré (+${pay} pièces, +${o.renom || 1} de renom) !`, ['ui', 'patisserie']);
     emit('patisserie');
     return true;
 }

@@ -90,7 +90,7 @@ export function confBaseDef(baseId) {
         col2: '#a86a18',
         taste: mb ? [...mb.taste] : [4, 1, 0, 0, 1],
         likes: mb ? [...mb.likes] : [0, 1, 3, 4],
-        text: (mb && mb.text) || 'rondeur miellée, sublime fleurs, épices et fruits du verger',
+        text: (mb && mb.text) || 'rondeur de miel, va avec les fleurs, les épices et les fruits du verger',
         isHoney: true,
         honey: h,
     };
@@ -897,7 +897,7 @@ export function claimConfGrimoire() {
         state.prestige.rubans = (state.prestige.rubans || 0) + 1;
         toast('Grimoire du Confiseur complet : +1 ruban de Prestige !', ['ui', 'confiserie']);
     } else {
-        toast(`Grimoire du Confiseur : +${CONF_GRIMOIRE.coins} pièces et +${CONF_GRIMOIRE.xp} XP !`, ['ui', 'confiserie']);
+        toast(`Grimoire du Confiseur : +${CONF_GRIMOIRE.coins} pièces et +${CONF_GRIMOIRE.xp} d’expérience !`, ['ui', 'confiserie']);
     }
     sfx('level');
     emit('changed', 'confiserie');

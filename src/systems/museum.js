@@ -153,7 +153,7 @@ export function museumDonate(id, at = null, quiet = false) {
             toast(`Aile ${w.name} : +${wingAfter} % ${w.bonusName.toLowerCase()} !`, ['ui', w.icon]);
             tip('museumWing');
         } else {
-            toast(`${ex.name} exposé au Musée ! (+${ex.xp} XP)`, ['ui', ex.id]);
+            toast(`${ex.name} exposé au Musée ! (+${ex.xp} d’expérience)`, ['ui', ex.id]);
         }
     }
     if (museumDonatedCount() === MUSEUM_EXHIBIT_IDS.length) {
@@ -492,7 +492,7 @@ export function museumClaimExped(at = null) {
     sfx('level');
     buzz(22);
     burst(at, 'sparkle', 18);
-    const bits = [`+${fmt(def.coins)} p.`, `+${def.renom} Renom`, `+${def.gemQty} ${ITEMS[gemId]?.name || gemId}`];
+    const bits = [`+${fmt(def.coins)} pièces`, `+${def.renom} de renom`, `+${def.gemQty} ${ITEMS[gemId]?.name || gemId}`];
     if (def.packs) bits.push(`+${def.packs} booster${s(def.packs)} MeuhCG`);
     if (gotRuban) bits.push('+1 Ruban !');
     toast(`${def.name} terminée : ${bits.join(' · ')}`, ['ui', 'museum']);

@@ -64,7 +64,7 @@ defineSheet('cup', {
         }).join('');
         const ranks = CUP_RANKS.map(
             (r, i) =>
-                `<div class="cup-rank${i <= k ? ' on' : ''}">${ico(['ui', 'cupRank' + i])}<div class="card-main"><b>${r.name}</b><small>${r.pts} points${r.bonus ? ` · ${r.bonus}` : ''}</small></div>${i <= k ? ico(['ui', 'check']) : ''}</div>`,
+                `<div class="cup-rank${i <= k ? ' on' : ''}">${ico(['ui', 'cupRank' + i])}<div class="card-main"><b>${r.name}</b><small>${r.pts ? `${r.pts} points` : 'Au départ'}${r.bonus ? ` · ${r.bonus}` : ''}</small></div>${i <= k ? ico(['ui', 'check']) : ''}</div>`,
         ).join('');
         // 1.74.1 : trois onglets au lieu d'une feuille de cinq écrans
         const canW = CUP_WORKS.filter(w => !G.workDone(w.id) && G.workCan(w.id)).length;

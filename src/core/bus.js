@@ -7,7 +7,21 @@ export function on(type, fn) {
     return () => (listeners[type] = listeners[type].filter(f => f !== fn));
 }
 
+// 1.295 : pendant la ronde de la ferme, vingt gestes s'enchaînent : leurs messages, bruits et envols se taisent,
+// un seul bilan les remplace. Les grands moments (niveau, étoile) et les changements passent toujours.
+const LOUD = new Set(['toast', 'sfx', 'buzz', 'burst', 'float', 'fly', 'squish', 'shake']);
+let hushed = 0;
+export function hush(fn) {
+    hushed++;
+    try {
+        return fn();
+    } finally {
+        hushed--;
+    }
+}
+
 export function emit(type, payload) {
+    if (hushed && (LOUD.has(type) || type.endsWith('Fx'))) return;
     const list = listeners[type];
     if (list) for (const fn of [...list]) fn(payload);
 }
