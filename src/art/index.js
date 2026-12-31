@@ -87,6 +87,7 @@ import './oasis/sorgho.js';
 import './verger/contrees.js';
 import { graftedTree } from './verger/greffes.js';
 import './verger/vignoferme.js';
+import './peche/pecheferme.js';
 import { formeTree } from './verger/arboferme.js';
 
 // --- 4. Ajouts tardifs et retouches prioritaires (passent en dernier) ---

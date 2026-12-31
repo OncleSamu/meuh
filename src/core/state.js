@@ -79,6 +79,7 @@ export function newState() {
         haras: null, // 1.23 : les grandes écuries (niveau, fiches des chevaux logés)
         machines: [],
         levain: null, // 1.272 : le levain du four à pain (goûts, repas, jour du dernier)
+        peche: null, // 1.300 : ce que la ferme du pêcheur a en propre (le bateau, les sorties, les légendes, la criée)
         arbo: null, // 1.298 : ce que la ferme de l'arboriculteur a en propre (le vieil arbre, la cidrerie, les plants)
         vigno: null, // ce que la ferme du vigneron a en propre (millésimes, visites, foudre du siècle, classement, appellation)
         reines: null, // les reines du rucher (règnes, vœux, ruchettes, arbre de famille)

@@ -142,6 +142,7 @@ export * from './sentiers.js';
 export * from './levain.js';
 export * from './arboferme.js';
 export * from './vignoferme.js';
+export * from './pecheferme.js';
 export * from './reinefx.js';
 export * from './reines.js';
 export * from './rucher.js';
