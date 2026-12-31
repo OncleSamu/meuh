@@ -8,7 +8,7 @@ import { emit, on, toast, sfx, buzz, float, squish } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { ANIMALS } from '../data/animals.js';
 import { MACHINES } from '../data/machines.js';
-import { DECOS, MAT, QUALITY } from '../data/farm.js';
+import { DECOS, MAT, QUALITY, QX } from '../data/farm.js';
 import { HOT_MULT, MARKET_RECOVER, UNDO_MS } from '../data/commerce.js';
 import { BALANCE } from '../data/progress.js';
 import { masteryMult, dropMult, demandFloor } from './mastery.js';
@@ -23,7 +23,7 @@ import { hasMachine, newMachine } from './workshop.js';
 import { newAnimal } from './animals.js';
 import { plainRanks, dropVarRanks, giveVarRank } from './genetics.js';
 import { tip } from './tips.js';
-import { defiNeed } from './defis.js';
+import { defiNeed, defiNeedQ } from './defis.js';
 import { talentPrice } from './friends.js';
 import { renomMult } from './renom.js';
 import { kidFx, kidMetierMult } from './family.js';
@@ -71,6 +71,29 @@ export const unitPrice = (id, q = 0, f = demand(id)) =>
     );
 export const sellableKeys = () => Object.keys(ITEMS).filter(k => ITEMS[k].sell && state.inventory[k] > 0);
 
+// 1.299 : les unités classées promises aux commandes, à la montgolfière et au grand défi, par rang [_, argent, or, platine, diamant].
+// Comme à la livraison, chaque demande prend le plus bas rang qui convient.
+export function heldRanks(id) {
+    const held = [0, 0, 0, 0, 0];
+    if (!state.settings.reserve || !state.tutorial.done) return held;
+    const need = defiNeedQ(id).filter(([q]) => q > 0);
+    const add = x => x.id === id && x.q > 0 && need.push([x.q, x.qty]);
+    state.quests.forEach(q => isOpen(q) && q.items.forEach(add));
+    if (state.balloon.status === 'here') state.balloon.items.forEach(add);
+    const o = qual(id);
+    // les plus exigeantes d'abord : l'argent ne prend pas l'or attendu ailleurs
+    need.sort((a, b) => b[0] - a[0]);
+    for (const [q, n] of need) {
+        let left = n;
+        for (let r = q; r <= 4 && left > 0; r++) {
+            const t = Math.min(left, o[QX.keys[r]] - held[r]);
+            held[r] += t;
+            left -= t;
+        }
+    }
+    return held;
+}
+
 // Vend n unités (or d'abord, puis argent, puis ordinaire) ; sans apply, calcule seulement
 // 1.83.4 : dealer = { mult } (ou { multAt(k) } : le coefficient de la k-ième pièce) : un acheteur à qui l'on livre (Mamie) : le prix du jour sans l'effet de la demande ni du produit du jour,
 // multiplié par mult, payé tout de suite ; il ne fait pas baisser la demande du marché
@@ -86,17 +109,23 @@ export function sellBatch(id, n, apply, dealer) {
     const all = [Math.max(0, inv - q.s - q.g - q.p - q.d), q.s, q.g, q.p, q.d];
     const seq = [],
         fromVar = [0, 0, 0, 0, 0];
-    for (const r of [4, 3, 2, 1, 0]) {
-        const t = Math.min(left, plain[r]);
-        left -= t;
-        seq.push([r, t]);
-    }
-    for (const r of [4, 3, 2, 1, 0]) {
-        const t = Math.min(left, Math.max(0, all[r] - plain[r]));
-        left -= t;
-        fromVar[r] = t;
-        seq.push([r, t]);
-    }
+    // 1.299 : ce qui est promis à une commande part en tout dernier
+    const held = heldRanks(id),
+        vars = all.map((c, r) => Math.max(0, c - plain[r])),
+        heldPlain = held.map((c, r) => Math.min(c, plain[r])),
+        heldVar = held.map((c, r) => Math.min(c - heldPlain[r], vars[r]));
+    const sellFrom = (stock, isVar) => {
+        for (const r of [4, 3, 2, 1, 0]) {
+            const t = Math.min(left, stock[r]);
+            left -= t;
+            if (isVar) fromVar[r] += t;
+            seq.push([r, t]);
+        }
+    };
+    sellFrom(plain.map((c, r) => c - heldPlain[r]), false);
+    sellFrom(vars.map((c, r) => c - heldVar[r]), true);
+    sellFrom(heldPlain, false);
+    sellFrom(heldVar, true);
     const tot = r => seq.reduce((a, [x, c]) => (x === r ? a + c : a), 0);
     const take = { d: tot(4), p: tot(3), g: tot(2), s: tot(1), n: tot(0) };
     // 1.59 : le même calcul que unitPrice, dans le même ordre, mais les facteurs fixes ne sont lus qu'une fois
