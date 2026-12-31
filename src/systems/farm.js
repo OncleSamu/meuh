@@ -565,6 +565,13 @@ export const qual = id => {
 // le nombre d'unités de rang minimal « min » (1 : argent ou mieux, 2 : or ou mieux…)
 export const qCount = (o, min = 1) => QX.keys.reduce((a, k, r) => (k && r >= min ? a + (o[k] || 0) : a), 0);
 
+// le plus haut rang que n unités peuvent toutes tenir (1.299 : 3 platine et 3 diamant font un lot de 6 en platine)
+export function lotRank(o, n) {
+    if (!o || !(n > 0)) return 0;
+    for (const r of [4, 3, 2, 1]) if (qCount(o, r) >= n) return r;
+    return 0;
+}
+
 export function clampQuality(id) {
     const q = state.quality[id];
     if (!q) return;
@@ -582,6 +589,11 @@ export function clampQuality(id) {
 export function clampAllQuality() {
     if (!state.quality) return;
     Object.keys(state.quality).forEach(clampQuality);
+}
+
+// des unités reviennent avec leur rang (lot annulé) : elles ne comptent pas comme de nouvelles belles pièces
+export function backQuality(id, q, n) {
+    if (q) qual(id)[QX.keys[q]] += n;
 }
 
 export function addQuality(id, q, n) {
