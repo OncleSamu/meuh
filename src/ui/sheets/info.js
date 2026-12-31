@@ -13,7 +13,6 @@ import { EVENTS } from '../../data/world.js';
 import { RARE } from '../../data/commerce.js';
 import { COLS } from '../../data/farm.js';
 import { GUIDE_CATS, GUIDE_PAGES } from '../../data/guide.js';
-import { estHors, guideDe, lieuLa } from '../../core/ferme.js';
 import { RECORDS, FISH } from '../../data/meta.js';
 import * as G from '../../systems/index.js';
 import { actions, esc, QUIET } from '../dom.js';
@@ -94,7 +93,6 @@ defineSheet('stats', {
         const r = state.records || {};
         const recs =
             Object.entries(RECORDS)
-                .filter(([, def]) => !def.lieu || lieuLa(def.lieu))
                 .map(([k, def]) => `<div class="rec-row">${ico(def.icon)}<span>${def.name}</span><b>${r[k] ? G.recordText(k, r[k]) : '<span class="soft-no">pas encore</span>'}</b></div>`)
                 .join('') +
             (max > 1 ? `<div class="rec-row">${ico(['ui', 'coin'])}<span>Meilleure journée (10 derniers jours)</span><b>${fmt(max)} pièces</b></div>` : '');
@@ -213,8 +211,7 @@ const GUIDE_QUICK = [
     ['time', 'Jeu fermé', ['ui', 'firefly']],
     ['meuhcg', 'MeuhCG', ['ui', 'meuhcg']],
 ];
-const mesPages = () => guideDe(GUIDE_PAGES);
-const guideById = id => mesPages().find(g => g.id === id);
+const guideById = id => GUIDE_PAGES.find(g => g.id === id);
 const pagePath = g => GUIDE_GO[g.go] || g.go || 'farm/field';
 const cleanGuide = s =>
     String(s || '')
@@ -259,15 +256,15 @@ function guideCard(g, snippet) {
 
 function guideHome(o) {
     const cat = o.cat || GUIDE_CATS[0].id;
-    const quick = `<div class="guide-quick">${GUIDE_QUICK.filter(([id]) => mesPages().some(g => g.id === id)).map(
+    const quick = `<div class="guide-quick">${GUIDE_QUICK.map(
         ([id, lbl, ic]) => `<button class="guide-qbtn" data-act="guidePage" data-p="${id}">${ico(ic, 'ico sm')}<span>${lbl}</span></button>`,
     ).join('')}</div>`;
-    const chips = GUIDE_CATS.filter(c => mesPages().some(g => g.cat === c.id)).map(c => {
-        const list = mesPages().filter(g => g.cat === c.id);
+    const chips = GUIDE_CATS.map(c => {
+        const list = GUIDE_PAGES.filter(g => g.cat === c.id);
         const openN = list.filter(g => state.level >= g.lvl).length;
         return `<button class="chip${c.id === cat ? ' on' : ''}" data-act="guideCat" data-c="${c.id}">${ico(c.icon, 'ico sm')}<span>${c.name}</span><i class="gc-cnt">${openN}/${list.length}</i></button>`;
     }).join('');
-    const inCat = mesPages().filter(g => g.cat === cat);
+    const inCat = GUIDE_PAGES.filter(g => g.cat === cat);
     const unlocked = inCat.filter(g => state.level >= g.lvl);
     const later = inCat.filter(g => state.level < g.lvl);
     const laterBlock = later.length
@@ -362,17 +359,15 @@ function animalCard(a) {
 function guideResults(q) {
     q = norm(q || '').trim();
     const machs = Object.values(MACHINES)
-        .filter(m => !estHors(m.reqLvl))
         .filter(m => norm(m.name).includes(q) || norm(m.desc || '').includes(q))
         .slice(0, 5);
     const anims = Object.values(ANIMALS)
-        .filter(a => !estHors(a.reqLvl))
         .filter(a => norm(a.name).includes(q))
         .slice(0, 5);
     const items = Object.keys(ITEMS)
-        .filter(id => norm(ITEMS[id].name).includes(q) && ITEMS[id].type !== 'junk' && !G.produitHors(id))
+        .filter(id => norm(ITEMS[id].name).includes(q) && ITEMS[id].type !== 'junk')
         .slice(0, 10);
-    const pages = mesPages().filter(g => norm(guideText(g)).includes(q));
+    const pages = GUIDE_PAGES.filter(g => norm(guideText(g)).includes(q));
     return (
         (machs.length ? `<div class="set-title">Ateliers</div>${machs.map(machineCard).join('')}` : '') +
         (anims.length ? `<div class="set-title">Animaux</div>${anims.map(animalCard).join('')}` : '') +

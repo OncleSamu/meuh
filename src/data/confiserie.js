@@ -1,8 +1,7 @@
 // 1.178 : L'Atelier Confiserie (Chocolat, Caramel & Berlingots — composition libre, 3 mini-jeux inédits, 18 Grands Classiques, Grimoire & Commandes).
 // Débloqué au niveau 54 (palier calme après la Brasserie niv. 36 et l'Hydromel niv. 47, avant la Parfumerie niv. 58).
 
-export let CONF_LVL = 54;
-export const setCONF_LVL = v => (CONF_LVL = v); // la ferme de métier (systems/ferme.js)
+export const CONF_LVL = 54;
 
 export const CONF_KINDS = {
     chocolate: {

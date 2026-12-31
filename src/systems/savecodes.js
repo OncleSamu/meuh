@@ -70,6 +70,9 @@ export async function readCode(text) {
     return { json, save: sv };
 }
 
+// 1.307 : une partie des versions 1.296 à 1.306, dans une ferme de métier ou une ferme d'essai de l'atelier secret
+export const fermeRetiree = sv => !!(sv && (sv.ferme || sv.essai));
+
 export function saveSummary(sv) {
     const lvl = Number.isFinite(Number(sv.level)) ? Math.max(1, Math.floor(Number(sv.level))) : 1;
     const money = Number.isFinite(Number(sv.money)) ? Number(sv.money) : 0;

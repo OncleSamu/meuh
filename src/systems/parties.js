@@ -1,114 +1,94 @@
-// Mes fermes : la partie ouverte reste sous SAVE_KEY, comme toujours. Les autres attendent chacune sous leur propre clé,
-// avec leurs copies de secours et leur code de synchro. Rien ne s'efface avant que la copie mise de côté ait été relue.
-import { state, SAVE_KEY, BACKUP_KEY, getStore, writeSave } from '../core/state.js';
+// 1.307 : une seule ferme. De la 1.296 à la 1.306, on pouvait ouvrir une ferme de métier ou d'essai, et la ferme d'origine
+// attendait sous sa propre clé. Au lancement, on la rouvre. La partie qu'elle remplace est mise de côté à son tour : rien ne s'efface.
+import { SAVE_KEY, BACKUP_KEY, getStore } from '../core/state.js';
 import { now } from '../core/clock.js';
-import { FERMES } from '../data/fermes.js';
-import { DEFAULT_FARM } from './identity.js';
-import { saveSummary } from './savecodes.js';
-import { CLOUD_STORE_KEY, cloudStatus, cloudStop } from './cloud.js';
+import { CLOUD_STORE_KEY } from './cloud.js';
+import { fermeRetiree } from './savecodes.js';
 
 const PRE = 'meuhFerme_';
 const LISTE = 'meuhFermes';
-export const FERMES_MAX = 3; // la ferme ouverte comprise
+const FAIT = 'meuhUneFerme'; // le premier passage est fait : une ferme entière ouverte ne sera plus jamais remplacée
 const SUIT = [SAVE_KEY, BACKUP_KEY, BACKUP_KEY + '_at', CLOUD_STORE_KEY]; // ce qui part et revient avec une ferme
 
-export const nomFerme = sv => `${(sv.me && sv.me.farm) || DEFAULT_FARM}${sv.ferme && FERMES[sv.ferme] ? ` · ${METIER_NOM(sv.ferme)}` : ''}`;
-const METIER_NOM = id => FERMES[id].name.replace(/^La ferme (du |de l’)/, '');
-
-const ids = () => {
+const lireJson = raw => {
     try {
-        const v = JSON.parse(getStore().getItem(LISTE) || '[]');
-        return Array.isArray(v) ? v : [];
-    } catch {
-        return [];
-    }
-};
-const lire = id => {
-    try {
-        const v = JSON.parse(getStore().getItem(PRE + id));
-        return v && typeof v[SAVE_KEY] === 'string' ? v : null;
+        return JSON.parse(raw);
     } catch {
         return null;
     }
 };
-// les fermes mises de côté, la dernière jouée d'abord : [{ id, at, name, sum }]
-export const autresFermes = () =>
-    ids()
-        .map(id => {
-            const v = lire(id);
-            if (!v) return null;
-            try {
-                const sv = JSON.parse(v[SAVE_KEY]);
-                return { id, at: v.at, name: nomFerme(sv), sum: saveSummary(sv) };
-            } catch {
-                return null;
-            }
-        })
-        .filter(Boolean)
-        .sort((a, b) => b.at - a.at);
-export const peutOuvrirFerme = () => autresFermes().length + 1 < FERMES_MAX;
+const joue = sv => Number(sv && sv.stats && sv.stats.playSec) || 0;
+const lisible = sv => !!(sv && Array.isArray(sv.grid) && Number.isFinite(sv.money));
 
-// Met la ferme ouverte de côté et ouvre celle-ci (sans id : une ferme toute neuve). Il faut ensuite recharger.
-// Renvoie '' si c'est fait, sinon la raison ; dans ce cas, rien n'a bougé.
-export function changerFerme(id = null) {
+// les fermes entières mises de côté, la plus jouée d'abord (une ferme à peine ouverte, restée au niveau 1, ne compte pas)
+function entieres(s, liste) {
+    return liste
+        .map(id => {
+            const colis = lireJson(s.getItem(PRE + id));
+            return { id, colis, sv: colis && lireJson(colis[SAVE_KEY]) };
+        })
+        .filter(f => lisible(f.sv) && !fermeRetiree(f.sv) && f.sv.level > 1)
+        .sort((a, b) => joue(b.sv) - joue(a.sv));
+}
+
+// À appeler avant de lire la sauvegarde. Renvoie 'rouverte', 'entiere' (la ferme de métier devient une ferme entière),
+// 'place' (l'appareil est plein : rien n'a bougé, on réessaiera au prochain lancement) ou ''.
+export function uneSeuleFerme() {
     const s = getStore();
-    if (!s) return 'Cet appareil ne garde pas les sauvegardes';
-    if (!id && !peutOuvrirFerme()) return `Vous avez déjà ${FERMES_MAX} fermes`;
-    if (cloudStatus().busy) return 'La synchro est en cours, réessayez dans un instant';
-    const cible = id ? lire(id) : {};
-    if (!cible) return 'Cette ferme est illisible';
-    if (!writeSave()) return 'Il n’y a plus assez de place sur cet appareil';
+    if (!s) return '';
+    try {
+        const brut = s.getItem(SAVE_KEY),
+            sv = lireJson(brut),
+            ids = lireJson(s.getItem(LISTE)),
+            liste = Array.isArray(ids) ? ids : [];
+        const retiree = fermeRetiree(sv);
+        if (!retiree && (!liste.length || s.getItem(FAIT))) return '';
+        const f = entieres(s, liste)[0];
+        if (f && (retiree || !sv || joue(f.sv) > joue(sv))) {
+            if (!rouvrir(s, liste, f, brut)) return 'place';
+            s.setItem(FAIT, '1');
+            return 'rouverte';
+        }
+        if (retiree) {
+            s.setItem(SAVE_KEY, JSON.stringify({ ...sv, ferme: null, essai: undefined }));
+        }
+        if (liste.length) s.setItem(FAIT, '1');
+        return retiree ? 'entiere' : '';
+    } catch {
+        return 'place';
+    }
+}
+
+function rouvrir(s, liste, f, brut) {
     const avant = Object.fromEntries(SUIT.map(k => [k, s.getItem(k)]));
-    const liste = ids();
+    const poser = src => SUIT.forEach(k => (src[k] == null ? s.removeItem(k) : s.setItem(k, src[k])));
     let n = now();
     while (liste.includes(String(n))) n++;
-    const moi = String(n),
-        colis = JSON.stringify({ at: now(), ...avant });
-    const poser = src => SUIT.forEach(k => (src[k] == null ? s.removeItem(k) : s.setItem(k, src[k])));
+    const moi = String(n);
+    const garder = colis => {
+        try {
+            s.setItem(PRE + moi, colis);
+            return s.getItem(PRE + moi) === colis;
+        } catch {
+            return false;
+        }
+    };
     try {
-        s.setItem(PRE + moi, colis);
-        if (s.getItem(PRE + moi) !== colis) throw new Error('relecture');
-        s.setItem(LISTE, JSON.stringify([...liste, moi]));
-        poser(cible);
+        // la partie ouverte part de côté : avec ses copies de secours, ou sans elles si la place manque
+        if (brut) {
+            if (!garder(JSON.stringify({ at: now(), ...avant })) && !garder(JSON.stringify({ at: now(), [SAVE_KEY]: brut, [CLOUD_STORE_KEY]: avant[CLOUD_STORE_KEY] })))
+                throw new Error('place');
+            s.setItem(LISTE, JSON.stringify([...liste, moi]));
+        }
+        poser(f.colis);
+        if (s.getItem(SAVE_KEY) !== f.colis[SAVE_KEY]) throw new Error('relecture');
     } catch {
-        // plus de place : on remet tout comme avant
         s.removeItem(PRE + moi);
         s.setItem(LISTE, JSON.stringify(liste));
         poser(avant);
-        return 'Il n’y a plus assez de place sur cet appareil';
+        return false;
     }
-    if (id) {
-        s.setItem(LISTE, JSON.stringify([...liste.filter(x => x !== id), moi]));
-        s.removeItem(PRE + id);
-    }
-    cloudStop(); // la ferme encore en mémoire ne doit pas partir sous le code de l'autre
-    return '';
-}
-
-// Ouvre une ferme d'essai (fermemax.js). La vôtre est mise de côté comme dans changerFerme ; d'un essai à l'autre, on remplace l'essai.
-// Il faut ensuite recharger. Renvoie '' si c'est fait, sinon la raison.
-export function essayerFerme(json) {
-    const s = getStore();
-    if (!json) return 'Cette ferme est illisible';
-    if (!s || !state.essai) {
-        const err = changerFerme();
-        if (err) return err;
-    }
-    try {
-        s.setItem(SAVE_KEY, json);
-    } catch {
-        return 'Il n’y a plus assez de place sur cet appareil';
-    }
-    s.removeItem(BACKUP_KEY);
-    s.removeItem(BACKUP_KEY + '_at');
-    return '';
-}
-
-export function effacerFerme(id) {
-    const s = getStore();
-    if (!s || !ids().includes(id)) return false;
-    s.setItem(LISTE, JSON.stringify(ids().filter(x => x !== id)));
-    s.removeItem(PRE + id);
+    // son paquet reste, allégé de ses copies de secours : un onglet resté ouvert sur l'ancienne version pourrait encore écrire par-dessus
+    s.setItem(PRE + f.id, JSON.stringify({ at: f.colis.at, [SAVE_KEY]: f.colis[SAVE_KEY], [CLOUD_STORE_KEY]: f.colis[CLOUD_STORE_KEY] }));
     return true;
 }
-export const maFermeNom = () => nomFerme(state);

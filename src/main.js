@@ -33,7 +33,6 @@ import { setupHaras } from './ui/views/haras.js';
 import { setupShow } from './ui/views/show.js';
 import { setupStud } from './ui/views/stud.js';
 import { setupCompanions } from './ui/views/companions.js';
-import { setupMaraicher } from './ui/views/maraicher.js';
 import { setupGiants } from './ui/views/giants.js';
 import { setupAnimals, wanderAnimals } from './ui/views/animals.js';
 import { setupWorkshop } from './ui/views/workshop.js';
@@ -90,7 +89,6 @@ import { setupRucher } from './ui/sheets/rucher.js';
 import { setupRonde } from './ui/sheets/ronde.js';
 import { setupRename } from './ui/sheets/rename.js';
 import { randomFace, setupIdentity } from './ui/sheets/identity.js';
-import { setupFerme } from './ui/sheets/ferme.js';
 import { setupMetier } from './ui/sheets/metier.js';
 import { setupPlans } from './ui/sheets/plans.js';
 import { setupTcg } from './ui/sheets/tcg.js';
@@ -153,7 +151,6 @@ function start() {
     setupShow();
     setupStud();
     setupCompanions();
-    setupMaraicher();
     setupGiants();
     setupAnimals();
     setupWorkshop();
@@ -198,7 +195,6 @@ function start() {
     setupSettings();
     setupRename();
     setupIdentity();
-    setupFerme();
     setupMetier();
     setupPlans();
     setupTcg();
@@ -223,7 +219,16 @@ function start() {
     if (!G.identitySet()) {
         G.setIdentity(randomFace(), '');
         openSheet('identity', { first: true });
-    } else if (G.peutChoisirFerme() && !tutoDone()) openSheet('ferme'); // la page fermée avant d'avoir choisi
+    }
+    // 1.307 : une seule ferme
+    if (G.fermeRendue === 'rouverte')
+        pushMoment('notice', { icon: ['ui', 'house'], title: 'Votre ferme est rouverte', text: ['Les fermes de métier sont retirées du jeu. Vous retrouvez votre ferme comme vous l’aviez laissée.'] });
+    else if (G.fermeRendue === 'place')
+        pushMoment('notice', {
+            icon: ['ui', 'info'],
+            title: 'Votre ferme n’a pas pu se rouvrir',
+            text: ['Il manque de la place sur cet appareil. Rien n’est perdu : libérez un peu de place, puis relancez le jeu.'],
+        });
     // 1.44 : la sauvegarde était abîmée
     if (G.loadIssue && G.loadIssue.restored)
         pushMoment('notice', {

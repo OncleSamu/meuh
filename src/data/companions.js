@@ -2,8 +2,7 @@
 // Une association lie deux cultures (ou deux familles) ; `to` : 'both' (les deux en profitent) ou 'b' (seulement la seconde).
 // Effets : p pousse, q qualité, r récolte en plus, n moins de nuisibles, t les trois sœurs ; mp, mq, mn : les malus.
 
-export let COMP_LVL = 9;
-export const setCOMP_LVL = v => (COMP_LVL = v); // la ferme de métier (systems/ferme.js)
+export const COMP_LVL = 9;
 export const FAMILY = {
     leg: ['peas', 'greenBean', 'lentil', 'soy'], // légumineuses
     cer: ['wheat', 'corn', 'barley', 'rice', 'buckwheat'], // céréales

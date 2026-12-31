@@ -6,7 +6,7 @@ import { ITEMS } from '../../data/items.js';
 import { ANIMALS } from '../../data/animals.js';
 import { MACHINES, RECIPES } from '../../data/machines.js';
 import { DECOS } from '../../data/farm.js';
-import { VILLAGERS, PROJECTS, CHAPTERS, CHAPTER_ORDER, RIVALS, NEIGHBOR_LVL } from '../../data/village.js';
+import { VILLAGERS, PROJECTS, CHAPTERS, RIVALS, NEIGHBOR_LVL } from '../../data/village.js';
 import { HOLIDAYS, GAME_MIN_PER_SEC } from '../../data/world.js';
 import { RARE_EVENTS } from '../../data/surprises.js';
 import { CONTEST_LVL, CONTRACT_LVL, NMARKET } from '../../data/commerce.js';
@@ -19,7 +19,7 @@ import { MAP_BG } from '../../art/maps.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions } from '../dom.js';
 import { ico, artImg } from '../icons.js';
-import { btn, bar, timer, hearts, card, tabDot } from '../kit.js';
+import { btn, bar, timer, hearts, card } from '../kit.js';
 import { defineView, go, ui } from '../app.js';
 import { itemLine, rewardHtml } from './common.js';
 import { giantFairCard } from './giants.js';
@@ -29,11 +29,9 @@ import { DOMAINE, DOMAINE_IDS, DOMAINE_LVL, PLAN_UPGRADE, WORKS, WORK_IDS, WORKS
 import { VINE_TERROIR_BY_ID } from '../../data/domwine.js';
 import { costRow, segmented, hint } from '../kit.js';
 import { domaineScene, domThumb, worksScene, workThumb } from '../../art/village/domaine.js';
-import { vignoCrusHtml } from './vignoferme.js';
 import { domWineVignobleHtml, domWineChaiHtml, domWineCaveauHtml } from './domwine.js';
 import { villagersCard } from './villagers.js';
 import { innerTabs } from '../innertabs.js';
-import { lieuLa, maFerme } from '../../core/ferme.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const head = (icon, title, sub, side = '') =>
@@ -80,7 +78,7 @@ function storyCard() {
     // l'île a son propre fil d'histoire
     const cc = G.currentChapter(m);
     const M = STORY_MAPS.find(x => x.id === m);
-    const projs = Object.values(PROJECTS).filter(p => G.mapOf(p) === m && CHAPTER_ORDER.includes(p.ch));
+    const projs = Object.values(PROJECTS).filter(p => G.mapOf(p) === m);
     let sel = ui.sel.proj;
     if (!PROJECTS[sel] || G.mapOf(PROJECTS[sel]) !== m) {
         const open = projs.find(p => G.projectOpen(p.id) && G.projectComplete(p.id)) || projs.find(p => G.projectOpen(p.id));
@@ -123,7 +121,7 @@ function storyCard() {
                 ? '<div class="card-title">Le souk de l’oasis est ouvert !</div><div class="card-sub">Puits, chadouf, palmeraie, enclos, caravansérail et étals : Idris et Yasmine vous remercient, et la caravane repart au souk.</div>'
                 : m === 'station'
                   ? '<div class="card-title">La station est au complet !</div><div class="card-sub">Serre, étable, laboratoire, conservatoire, ruche et salle du Salon : Agathe et Victor vous remercient.</div>'
-                  : `<div class="card-title">Toute la vallée est rénovée !</div><div class="card-sub">${maFerme() ? 'Tous les chantiers sont finis' : 'Village, hameau, port, alpage et domaine'} : merci, citoyen d’honneur. Tout le canton vous adore.</div>`;
+                  : '<div class="card-title">Toute la vallée est rénovée !</div><div class="card-sub">Village, hameau, port, alpage et domaine : merci, citoyen d’honneur. Tout le canton vous adore.</div>';
     return `<div class="card story-card"><div class="chapter-head">${top}</div>${switcher}
         <div class="vmap ${M.id}${party ? ' party' : ''}">${MAP_BG[M.id]}${party ? '<div class="bunting"></div>' : ''}${blds}</div>${projectDetail(sel)}</div>`;
 }
@@ -587,9 +585,7 @@ function renderDomaineHtml() {
         tab = 'dom';
         ui.sel.domSub = 'works';
     }
-    if (tab === 'crus' && !G.vignoVisitesOpen()) tab = 'vignoble';
-    if (!['vignoble', 'chai', 'caveau', 'crus', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
-    if (tab === 'dom' && !lieuLa('domaine')) tab = 'vignoble';
+    if (!['vignoble', 'chai', 'caveau', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
     if (!wineOpen && tab !== 'dom') tab = 'dom';
 
     const nb = DOMAINE_IDS.filter(G.domCan).length + (G.planUpCan() ? 1 : 0);
@@ -601,12 +597,11 @@ function renderDomaineHtml() {
     const readyCaveau = D ? G.domWineOrdersReady() + (G.domWineBookClaimable() ? 1 : 0) : 0;
 
     const tabs = [
-        ['vignoble', 'Vignoble', null, G.vignoMilOpen() ? tabDot(G.vignoAttend(), readyVines + G.vignoPret().vigne) : readyVines, !wineOpen],
+        ['vignoble', 'Vignoble', null, readyVines, !wineOpen],
         ['chai', 'Chai', null, readyVats, !wineOpen],
         ['caveau', 'Caveau', null, readyCaveau, !wineOpen],
-        ...(G.vignoVisitesOpen() ? [['crus', 'Renommée', null, G.vignoPret().crus]] : []),
         ['dom', 'Bâtiments', null, nb + nw + trib],
-    ].filter(x => x[0] !== 'dom' || lieuLa('domaine'));
+    ];
     const spent = G.domSpent();
     let body;
     if (tab === 'vignoble') {
@@ -615,8 +610,6 @@ function renderDomaineHtml() {
         body = domWineChaiHtml();
     } else if (tab === 'caveau') {
         body = domWineCaveauHtml();
-    } else if (tab === 'crus') {
-        body = vignoCrusHtml();
     } else {
         const sub = ui.sel.domSub === 'works' && G.worksOpen() ? 'works' : 'dom';
         const isWorks = sub === 'works';
@@ -661,7 +654,7 @@ function renderDomaineHtml() {
 
 function renderDomaineView(el) {
     if (ui.sel.domaine) {
-        if (['vignoble', 'chai', 'caveau', 'crus', 'dom', 'works'].includes(ui.sel.domaine)) {
+        if (['vignoble', 'chai', 'caveau', 'dom', 'works'].includes(ui.sel.domaine)) {
             ui.sel.domTab = ui.sel.domaine;
         }
         ui.sel.domaine = null;
@@ -690,7 +683,7 @@ function renderVillage(el) {
             ['story', 'Histoire', null, 0],
             ['people', 'Villageois', null, gift],
             ['contest', 'Concours', null, 0],
-        ].filter(x => x[0] !== 'contest' || lieuLa('concours')),
+        ],
         'story',
     );
     const t = T.cur;
@@ -698,7 +691,7 @@ function renderVillage(el) {
         ['tabs', T.html],
         // 1.9 : tout ce qu'on livre est dans Commandes, le marchand au Marché ; ici, le village et ses habitants
         ['story', t === 'story' ? storyCard() : ''],
-        ['domaine', t === 'story' && lieuLa('domaine') ? domaineCard() : ''],
+        ['domaine', t === 'story' ? domaineCard() : ''],
         ['contest', t === 'contest' ? contestCard() : ''],
         ['giantfair', t === 'contest' ? giantFairCard() : ''],
         ['villagers', t === 'people' ? villagersCard(true) : ''],

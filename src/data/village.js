@@ -1645,8 +1645,7 @@ export const STORIES = {
     },
 };
 
-export let NEIGHBOR_LVL = 6;
-export const setNEIGHBOR_LVL = v => (NEIGHBOR_LVL = v); // la ferme de métier (systems/ferme.js)
+export const NEIGHBOR_LVL = 6;
 
 export const NEIGHBOR_HEARTS = [2, 5, 9, 14, 20];
 

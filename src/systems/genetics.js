@@ -52,7 +52,6 @@ import { tip } from './tips.js';
 import { domStepSum } from './estate.js';
 import { season } from './world.js';
 import { fait } from './faits.js';
-import { elvNe } from './eleveur.js';
 
 export const FLAVOR_IDS = PLANT_TRAITS.filter(t => t.flavor).map(t => t.id);
 export const PLANT_IDS = PLANT_TRAITS.map(t => t.id);
@@ -1395,7 +1394,6 @@ function birth(a, b, type, aim = null) {
     if (type === 'horse') studBorn(baby, a, b);
     if (mutated) baby.mut = true;
     if (a.race && a.race === b.race) baby.race = a.race;
-    elvNe(baby, a, b);
     placeAnimal(baby);
     state.animals.push(baby);
     fait('selection');

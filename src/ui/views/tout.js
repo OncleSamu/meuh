@@ -2,7 +2,7 @@
 // Les lieux sont décrits dans data/lieux.js ; un lieu ouvert une fois est retenu dans state.lieux.
 import { state } from '../../core/state.js';
 import { emit } from '../../core/bus.js';
-import { lieuxOf, mesLieux } from '../../data/lieux.js';
+import { lieuxOf, ALL_LIEUX } from '../../data/lieux.js';
 import { PROJECTS } from '../../data/village.js';
 import * as G from '../../systems/index.js';
 import { actions, QUIET } from '../dom.js';
@@ -15,7 +15,7 @@ import { valleeCard, stepLine } from './vallee.js';
 const seenMap = () => (state.lieux ||= G.knownLieux());
 const ready = l => state.level >= l.lvl && (!l.need || G.projectDone(l.need));
 const fresh = l => ready(l) && !seenMap()[l.id];
-export const freshLieux = () => mesLieux().filter(fresh).length;
+export const freshLieux = () => ALL_LIEUX.filter(fresh).length;
 
 // ce qui attend dans un lieu : les lignes de « À faire » qui mènent au même endroit
 const base = p => p.split('#')[0];
@@ -58,23 +58,23 @@ function tile(l) {
 defineSheet('tout', {
     title: 'Tout Meuh',
     render() {
-        const open = mesLieux().filter(ready).length,
-            news = mesLieux().filter(fresh);
+        const open = ALL_LIEUX.filter(ready).length,
+            news = ALL_LIEUX.filter(fresh);
         // un lieu jamais ouvert est mis en avant, avec ce qu'on y fait
         const pick = news[0];
         const f = ui.sel.toutF || 'all';
         const keep = l => (f === 'new' ? fresh(l) : f === 'todo' ? ready(l) && todoOf(l).length : f === 'later' ? !ready(l) : true);
         const chips = [
-            ['all', 'Tout', mesLieux().length],
+            ['all', 'Tout', ALL_LIEUX.length],
             ['new', 'À découvrir', news.length],
-            ['todo', 'À faire', mesLieux().filter(l => ready(l) && todoOf(l).length).length],
-            ['later', 'Plus tard', mesLieux().length - open],
+            ['todo', 'À faire', ALL_LIEUX.filter(l => ready(l) && todoOf(l).length).length],
+            ['later', 'Plus tard', ALL_LIEUX.length - open],
         ];
         return [
             ['vallee', valleeCard()],
             [
                 'count',
-                `<div class="lieu-count"><b>${open} lieux ouverts</b><span>sur ${mesLieux().length}</span></div>${bar(open / mesLieux().length)}${
+                `<div class="lieu-count"><b>${open} lieux ouverts</b><span>sur ${ALL_LIEUX.length}</span></div>${bar(open / ALL_LIEUX.length)}${
                     pick
                         ? `<div class="lieu-pick">${ico(pick.icon, 'ico big')}<div class="card-main"><div class="card-title">${pick.name}</div><div class="card-sub">${pick.text}</div></div>${btn('Y aller', { act: 'lieu', data: { id: pick.id }, kind: 'green', size: 'sm' })}</div>`
                         : ''
@@ -112,14 +112,14 @@ export function setupTout() {
     actions({
         toutF: (el, d) => (ui.sel.toutF = d.f),
         lieu: (el, d) => {
-            const l = mesLieux().find(x => x.id === d.id);
+            const l = ALL_LIEUX.find(x => x.id === d.id);
             seenMap()[l.id] = 1;
             closeAll();
             go(l.go, { ...(l.data || {}) });
             return QUIET;
         },
         lieuLock: (el, d) => {
-            const l = mesLieux().find(x => x.id === d.id);
+            const l = ALL_LIEUX.find(x => x.id === d.id);
             emit('toast', { text: `${l.name}. ${l.text} ${lockText(l)}.`, icon: l.icon });
             return QUIET;
         },

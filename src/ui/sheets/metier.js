@@ -3,7 +3,6 @@ import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import * as G from '../../systems/index.js';
 import { METIERS, METIER_IDS, METIER_RANKS, METIER_CLIENT, METIER_SIGN, METIER_CHANGE } from '../../data/metiers.js';
-import { maFerme } from '../../core/ferme.js';
 import { ITEMS } from '../../data/items.js';
 import { randomId } from '../../art/habitants.js';
 import { actions } from '../dom.js';
@@ -84,13 +83,13 @@ function dashboard() {
         ${signatureHtml()}
         ${foldCard('metierPerks', ['ui', 'star'], 'Les bonus du métier', r ? `Rang ${r} sur ${METIER_RANKS}` : 'Dès le rang 1', perks)}
         ${asleep.length ? `<div class="card"><div class="card-title">Métiers endormis</div><div class="card-sub">${asleep.map(k => `${METIERS[k].name} (rang ${G.metierRankOf(k)})`).join(', ')}. Leurs rangs sont gardés, leurs bonus dorment.</div></div>` : ''}
-        ${maFerme() ? '' : `<div class="card"><div class="card-title">Changer de métier</div><div class="card-sub">${
+        <div class="card"><div class="card-title">Changer de métier</div><div class="card-sub">${
             wait > 0
                 ? `Encore ${timer(changeUntil)} avant de pouvoir changer.`
                 : cost
                   ? `Changer coûte ${fmt(cost)} pièces, puis il faut attendre 7 jours avant de changer encore.`
                   : 'Le premier changement est gratuit : vous avez choisi sans connaître le jeu.'
-        } Le métier quitté garde ses rangs.</div><div class="od-foot">${btn('Voir les autres métiers', { act: 'metierOther', size: 'sm', disabled: wait > 0 })}</div></div>`}`;
+        } Le métier quitté garde ses rangs.</div><div class="od-foot">${btn('Voir les autres métiers', { act: 'metierOther', size: 'sm', disabled: wait > 0 })}</div></div>`;
 }
 defineSheet('metier', {
     cls: 'metier-sheet',

@@ -8,7 +8,6 @@ import { EPICERIE_LVL } from '../../data/epicerie.js';
 import { CONF_LVL } from '../../data/confiserie.js';
 import { PERFUME_LVL } from '../../data/perfume.js';
 import { PAT_LVL } from '../../data/patisserie.js';
-import { estHors } from '../../core/ferme.js';
 import * as G from '../../systems/index.js';
 import { blocks, actions } from '../dom.js';
 import { ico } from '../icons.js';
@@ -81,8 +80,7 @@ function renderCreations(el) {
     // sans choix fait : le premier atelier ouvert
     const def = ATELIERS.find(a => a.id === ui.sel.creations) || ATELIERS.find(a => state.level >= a.lvl()) || ATELIERS[0];
     const cur = def.id;
-    const mine = ATELIERS.filter(a => !estHors(a.lvl()));
-    const tiles = mine.map(a => {
+    const tiles = ATELIERS.map(a => {
         const req = a.lvl();
         const locked = state.level < req;
         const n = locked ? 0 : a.badge();
@@ -94,7 +92,7 @@ function renderCreations(el) {
     }).join('');
 
     blocks(el, [
-        ['cpick', mine.length < 2 ? '' : `<div class="crea-pick" role="tablist" aria-label="Ateliers de création">${tiles}</div>`],
+        ['cpick', `<div class="crea-pick" role="tablist" aria-label="Ateliers de création">${tiles}</div>`],
         ['cbody-' + cur, '<div class="crea-body"></div>'],
     ]);
     def.render(el.querySelector('.crea-body'));

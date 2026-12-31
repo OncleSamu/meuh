@@ -1,6 +1,5 @@
 // Le Comptoir (1.17 · Salon 2.0 en 1.191) : thés et cafés préparés à la main (mini-jeu bonus) ou via le Percolateur auto,
 // formules Pause gourmande, thème du jour, décors actifs, paliers de service et Carnet des préférées récompensé.
-import { CONF_LVL } from '../data/confiserie.js';
 import { state, skill } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
@@ -327,7 +326,7 @@ function pickTreat() {
     const C = ensureCounter();
     const chance = 0.35 + (C.decor.garland ? DECOR_FX.garland.treatChance : 0);
     if (Math.random() >= chance) return null;
-    if (state.level >= CONF_LVL && Math.random() < 0.3) return 'confiserie';
+    if (state.level >= 54 && Math.random() < 0.3) return 'confiserie';
     const open = TREAT_POOL.filter(id => ITEMS[id] && (!RECIPES[id] || recipeUnlocked(id)));
     if (!open.length) return null;
     const inStock = open.filter(id => (state.inventory[id] || 0) > 0);

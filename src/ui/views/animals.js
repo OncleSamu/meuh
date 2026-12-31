@@ -8,7 +8,7 @@ import * as G from '../../systems/index.js';
 import { byId, blocks, esc, actions, glide, QUIET } from '../dom.js';
 import { confirmTap } from '../confirm.js';
 import { ico, art, artImg } from '../icons.js';
-import { btn, lab, hearts, bar, timer, lines, segmented, tabDot, tip15 } from '../kit.js';
+import { btn, lab, hearts, bar, timer, lines, segmented, tip15 } from '../kit.js';
 import { foldCard } from '../fold.js';
 import { defineView, defineLive, ui, currentPath, go } from '../app.js';
 import { defineSheet, openSheet, closeSheet } from '../sheets.js';
@@ -22,8 +22,6 @@ import { longPress } from '../longpress.js';
 import { renameBtn } from '../sheets/rename.js';
 import { askBuy } from '../sheets/askbuy.js';
 import { PASTURE } from '../../data/farm.js';
-import { innerTabs } from '../innertabs.js';
-import { elvCaRow, elvChienBlocs, elvDemandesCard, elvFiche, elvLigneeBlocs, setupEleveur } from './eleveur.js';
 
 // les bêtes du pré de l'onglet Animaux, et celles du pré de l'enclos ou de l'étable (vues oasis et Nord)
 const main = { els: [], key: '' },
@@ -95,15 +93,14 @@ function renderCritters(meadow = byId('pasture'), k = meadowPasture(), hold = ma
         build(meadow, idx, hold);
         hold.key = key;
     }
-    const mf = G.maxFood(),
-        mene = G.elvMeneuse(k);
+    const mf = G.maxFood();
     idx.forEach(i => {
         const a = state.animals[i];
         const el = hold.els[i],
             d = ANIMALS[a.type];
         const adult = G.isAdult(a);
         const bodySig = `${a.type}|${adult}|${a.g ? JSON.stringify(G.looksOf(a.g)) : ''}|${a.g && a.g.coat ? G.coatKey(a.g) : ''}|${a.type === 'horse' && !adult ? (G.growPct(a) < STUD.stages[0] ? 0 : 1) : ''}`;
-        const sig = `${bodySig}|${esc(a.name)}|${a.race || ''}|${a.prize || 0}|${a.love}|${a.star ? 1 : 0}|${G.isAway(a) ? 1 : 0}|${mene === a ? 1 : 0}|${a.stack}|${a.food}|${mf}|${a.sick ? 1 : 0}`;
+        const sig = `${bodySig}|${esc(a.name)}|${a.race || ''}|${a.prize || 0}|${a.love}|${a.star ? 1 : 0}|${G.isAway(a) ? 1 : 0}|${a.stack}|${a.food}|${mf}|${a.sick ? 1 : 0}`;
         if (el._sig === sig) return;
         el._sig = sig;
         el.classList.toggle('baby', !adult);
@@ -117,7 +114,7 @@ function renderCritters(meadow = byId('pasture'), k = meadowPasture(), hold = ma
             el.querySelector('.critter-body').innerHTML = bodyOf(a);
         }
         el.querySelector('.critter-name').innerHTML =
-            `${mene === a ? ico(['ui', 'elvCloche']) : ''}${a.prize ? ico(['ui', 'medalG']) : ''}${a.star ? ico(['ui', 'star']) : ''}${a.race ? ico(['ui', 'ribbon']) : ''}${a.love ? ico(['ui', 'heart']) : ''}${esc(a.name)}`;
+            `${a.prize ? ico(['ui', 'medalG']) : ''}${a.star ? ico(['ui', 'star']) : ''}${a.race ? ico(['ui', 'ribbon']) : ''}${a.love ? ico(['ui', 'heart']) : ''}${esc(a.name)}`;
         const bubble = el.querySelector('.bubble');
         let b = '';
         if (a.sick) b = ico(['ui', 'sick']);
@@ -291,24 +288,10 @@ function pastureBar(mode, cur) {
         ? `<button class="pas-chip add${G.herdFull() ? ' urge' : ''}" data-act="buyPasture">${ico(['ui', 'plus'])}<span>Nouveau pré</span><small>${fmt(G.pastureCost())}${ico(['ui', 'coin'])}</small></button>`
         : '';
     const ren = typeof cur === 'number' && state.pastures[cur] ? `<span class="pas-ren">${renameBtn('pasture', cur, 'Renommer ce pré')}</span>` : '';
-    return `<div class="pas-bar">${all}${chips}${ren}${add}</div>${typeof cur === 'number' ? birthRow(cur) + elvCaRow(cur) + assocRow(cur) : ''}`;
+    return `<div class="pas-bar">${all}${chips}${ren}${add}</div>${typeof cur === 'number' ? birthRow(cur) + assocRow(cur) : ''}`;
 }
 
 function renderAnimals(el) {
-    // la ferme de l'éleveur a son chien de berger et son livre des lignées ; ailleurs, un seul volet
-    const pret = G.elvChienOpen() ? G.elvPret() : null;
-    const T =
-        pret &&
-        innerTabs(
-            'pasture',
-            [
-                ['herd', 'Les prés', null, tabDot(G.productsN(), G.elvDemPretes())],
-                ['chien', 'Le chien', null, tabDot(G.elvChienAttend(), pret.chien)],
-                ...(G.elvLivreOpen() ? [['lignee', 'La lignée', null, tabDot(!G.elvRace(), pret.lignee)]] : []),
-            ],
-            'herd',
-        );
-    if (T && T.cur !== 'herd') return blocks(el, [['tabs', T.html], ...(T.cur === 'chien' ? elvChienBlocs() : elvLigneeBlocs())]);
     const n = state.animals.length;
     const mode = n > 0 ? ui.sel.animalMode || (n > 16 ? 'stable' : 'meadow') : 'meadow';
     let k = shownPasture();
@@ -328,7 +311,6 @@ function renderAnimals(el) {
             : '';
     const pasControls = n || state.pastures.length > 1 ? pastureBar(mode, k) : '';
     blocks(el, [
-        ...(T ? [['tabs', T.html]] : []),
         [
             'controls',
             `<div class="view-top end"><div class="actions">${btn(lab('Nourrir', G.hungryN()), { act: 'feedAll', kind: G.hungryN() ? 'gold' : '', size: 'sm', icon: ['item', 'feed'], disabled: !G.hungryN(), anchor: 'btn:feed' })}${btn(lab('Ramasser', G.productsN()), { act: 'collectAnimals', kind: G.productsN() ? 'green' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !G.productsN(), anchor: 'btn:collect' })}</div></div>${modeBar}${pasControls}`,
@@ -344,7 +326,6 @@ function renderAnimals(el) {
                     : 'Touchez une bête pour ramasser ou la nourrir (un sac = une production). Restez appuyé pour ouvrir sa fiche : câlin, nom et pré.',
             ),
         ],
-        ['demandes', elvDemandesCard()],
         ['trans', transCard()],
     ]);
     if (mode === 'meadow') renderCritters();
@@ -503,7 +484,6 @@ defineSheet('animal', {
                           .join('')}</div>`
                     : ''
             }
-            ${elvFiche(a)}
             ${geneBlock(a, i)}
             <div class="rename"><input type="text" maxlength="16" value="${esc(a.name)}" aria-label="Nom de l’animal" id="rename-animal">${btn('Renommer', { act: 'renameAnimal', data: { i }, size: 'sm' })}</div>
             <div class="row-btns">${
@@ -531,7 +511,6 @@ const setupLongPress = () => {
 };
 
 export function setupAnimals() {
-    setupEleveur();
     actions({
         noriaToggle: (el, d) => G.toggleNoria(d.uid),
         beeRest: (el, d) => G.toggleBeeRest(d.uid),

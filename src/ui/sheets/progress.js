@@ -1,5 +1,4 @@
 // Progrès : arbre de compétences visuel (constellation 3 voies), prestige (vendre la ferme), défis et fermes à thème.
-import { lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { SKILLS, SKILL_WINGS, CHALLENGES } from '../../data/meta.js';
@@ -325,14 +324,14 @@ function prestigeCard() {
     return card({
         icon: ['ui', 'ribbon'],
         title: `${r} ruban${r > 1 ? 's' : ''} de concours${titleBadge}`,
-        sub: `Bonus actuel : +${Math.round(eff * 5)} % de ventes, +${Math.round(eff * 3)} % de vitesse (rendement doux au-delà de 15 rubans). ${state.ferme ? '' : state.level < PRESTIGE_LVL ? `Vendre la ferme est possible à partir du niveau ${PRESTIGE_LVL}.` : `En vendant maintenant : <b>+${gain} ruban${gain > 1 ? 's' : ''}</b> (selon les pièces gagnées depuis le début de cette ferme).`}`,
-        body: state.ferme ? '' : `<div class="card-foot">${btn('Vendre la ferme', { act: 'open', data: { sheet: 'prestige' }, kind: can ? 'red' : '', size: 'sm', disabled: !can })}</div>`,
+        sub: `Bonus actuel : +${Math.round(eff * 5)} % de ventes, +${Math.round(eff * 3)} % de vitesse (rendement doux au-delà de 15 rubans). ${state.level < PRESTIGE_LVL ? `Vendre la ferme est possible à partir du niveau ${PRESTIGE_LVL}.` : `En vendant maintenant : <b>+${gain} ruban${gain > 1 ? 's' : ''}</b> (selon les pièces gagnées depuis le début de cette ferme).`}`,
+        body: `<div class="card-foot">${btn('Vendre la ferme', { act: 'open', data: { sheet: 'prestige' }, kind: can ? 'red' : '', size: 'sm', disabled: !can })}</div>`,
     });
 }
 
 function ribbonShopCard() {
     const r = state.prestige.rubans || 0;
-    const rows = G.RIBBON_SHOP.filter(p => (p.id !== 'titleBaron' || !state.ferme) && (p.id !== 'vaultPlus' || lieuLa('coffre'))).map(p => {
+    const rows = G.RIBBON_SHOP.map(p => {
         const owned = G.ribbonHas(p.id);
         const can = !owned && r >= p.cost;
         return `<div class="rneed${owned ? ' ok' : ''}"><span class="rneed-art">${ico(p.icon, 'ico big')}</span><span class="row-main"><b>${p.name}</b><small>${p.desc}</small></span>${owned ? `<span class="chip ok">${ico(['ui', 'check'])}Acquis</span>` : btn(`${p.cost}${ico(['ui', 'ribbon'])}`, { act: 'buyRibbon', data: { id: p.id }, kind: can ? 'gold' : '', size: 'sm', disabled: !can })}</div>`;
@@ -354,14 +353,14 @@ defineSheet('progress', {
             'progress',
             [
                 ['skills', 'Compétences', null, G.skillPoints() ? 1 : 0],
-                ['prestige', state.ferme ? 'Rubans' : 'Prestige', null, 0],
+                ['prestige', 'Prestige', null, 0],
             ],
             'skills',
         );
         return [
             ['tabs', T.html],
             ['skills', T.cur === 'skills' ? skills() : ''],
-            ['prestige', T.cur === 'prestige' ? `<div class="list">${prestigeCard()}${ribbonShopCard()}${state.ferme ? '' : challengeCard()}</div>` : ''],
+            ['prestige', T.cur === 'prestige' ? `<div class="list">${prestigeCard()}${ribbonShopCard()}${challengeCard()}</div>` : ''],
         ];
     },
 });

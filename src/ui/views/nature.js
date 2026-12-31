@@ -1,5 +1,4 @@
 // Ferme | Nature : forêt et mine (l'étang et le filet en mer ont leur volet, Ferme | Pêche).
-import { lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { NATURE, TOOL_MAX, DEPTHS, MINE_GEAR, KILN, WORKERS, workerCap, NAT_LOG, NAT_LOG_IDS } from '../../data/nature.js';
@@ -173,22 +172,21 @@ export function logCard() {
 
 defineSheet('natLog', { title: 'Carnet du bûcheron et du mineur', render: () => logCard() });
 
-const natLa = t => t === 'quarry' || (t === 'deep' && lieuLa('mine')) || (t === 'champi' && lieuLa('champi'));
 function renderNature(el) {
     G.ensureNature();
     if (ui.sel.nature === 'deep' || ui.sel.nature === 'champi' || ui.sel.nature === 'surface' || ui.sel.nature === 'quarry') {
         ui.sel.natTab = ui.sel.nature;
         delete ui.sel.nature;
     }
-    const cur = natLa(ui.sel.natTab) ? ui.sel.natTab : 'surface';
+    const cur = ['quarry', 'deep', 'champi'].includes(ui.sel.natTab) ? ui.sel.natTab : 'surface';
     const pick = segmented(
         [
             ['surface', 'Forêt', ['item', 'wood'], G.loadsReady('lumber') + (G.kilnReady() ? 1 : 0) + (G.gaspardReady() ? 1 : 0)],
             // 1.207 : la carrière a son onglet, au lieu de suivre la forêt
             ['quarry', 'Carrière', ['item', 'stone'], G.loadsReady('miner'), state.level < NATURE.mine.lvl],
-            ['deep', 'Mine', ['ui', 'mineDeep'], G.museumGeodeTotal(), !G.mineDeepOpen(), 'mine'],
-            ['champi', 'Champis', ['ui', 'champi'], G.champiReadyCount() + G.champiCarnetClaimable(), !G.champiOpen(), 'champi'],
-        ].filter(x => !x[5] || lieuLa(x[5])),
+            ['deep', 'Mine', ['ui', 'mineDeep'], G.museumGeodeTotal(), !G.mineDeepOpen()],
+            ['champi', 'Champis', ['ui', 'champi'], G.champiReadyCount() + G.champiCarnetClaimable(), !G.champiOpen()],
+        ],
         cur,
         'natTab',
     );

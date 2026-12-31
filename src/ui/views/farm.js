@@ -26,7 +26,6 @@ import { askBuy } from '../sheets/askbuy.js';
 import { compCard } from './companions.js';
 import { METIERS } from '../../data/metiers.js';
 import { LANTERN, renderLantern, setupLantern } from './lantern.js';
-import { maraRows, maraTerreHtml } from './maraicher.js';
 import { renderGiant, giantRow, giantYard } from './giants.js';
 import { openSheet } from '../sheets.js';
 
@@ -102,7 +101,7 @@ function renderPlots() {
         let sig;
         if (!p.isUnlocked) sig = i >= visibleLimit ? 'H' : `L|${i === nextLocked ? cost : ''}`;
         else
-            sig = p.giant ? 'G' : `${p.terrain}|${p.isWatered}|${p.itemId}|${p.itemId ? G.plotStage(p) : ''}|v:${p.v || ''}|${p.pest ? 'pest' : ''}|${state.crow && state.crow.plot === i ? 'crow' : ''}|${G.eggAt(i) ? 'egg' : ''}|${p.fert ? 'f' : ''}|d:${p.deco || ''}|h:${p.deco === 'hive' ? Math.floor(p.honey || 0) : ''}|${pins.has(p.itemId) ? 'pin' : ''}|${zone.has(i) ? 'z' : ''}|${(auras && G.hasAura(i)) || flash.has(i) ? 'a' : ''}|cp:${compCode(i, 6, state.grid.length, 0)}${G.maraTerreOpen() ? `|te${G.maraTerre(i)}` : ''}`;
+            sig = p.giant ? 'G' : `${p.terrain}|${p.isWatered}|${p.itemId}|${p.itemId ? G.plotStage(p) : ''}|v:${p.v || ''}|${p.pest ? 'pest' : ''}|${state.crow && state.crow.plot === i ? 'crow' : ''}|${G.eggAt(i) ? 'egg' : ''}|${p.fert ? 'f' : ''}|d:${p.deco || ''}|h:${p.deco === 'hive' ? Math.floor(p.honey || 0) : ''}|${pins.has(p.itemId) ? 'pin' : ''}|${zone.has(i) ? 'z' : ''}|${(auras && G.hasAura(i)) || flash.has(i) ? 'a' : ''}|cp:${compCode(i, 6, state.grid.length, 0)}`;
         if (plotSig[i] === sig) return;
         const prev = plotSig[i];
         plotSig[i] = sig;
@@ -131,14 +130,13 @@ function renderPlots() {
         el.className = `plot ${p.terrain}${p.isWatered ? ' watered' : ''}${p.itemId ? ' planted' : ''}${p.isReady ? ' ready' : ''}${p.pest ? ' pested' : ''}${pins.has(p.itemId) ? ' pinned' : ''}${zone.has(i) ? ' hand' : ''}${p.deco ? ' has-deco' : ''}${aura}`;
         const cp = compHtml(compCode(i, 6, state.grid.length, 0));
         if (!p.itemId) {
-            el.innerHTML = maraTerreHtml(i) + soilHtml(i) + deco + egg(i) + cp;
+            el.innerHTML = soilHtml(i) + deco + egg(i) + cp;
             return;
         }
         const stage = G.plotStage(p);
         // l'animation de pousse ne se joue que si le stade change vraiment
         const stageChanged = !prev || prev.split('|')[2] !== String(p.itemId) || prev.split('|')[3] !== String(stage);
         el.innerHTML =
-            maraTerreHtml(i) +
             soilHtml(i, p.itemId) +
             `<div class="spr-wrap${stageChanged ? ' pop' : ''}${p.v ? ' var' : ''}">${plantArt(p, stage)}</div>` +
             (p.pest ? `<div class="pest">${artImg('ui', 'pest')}</div>` : '') +
@@ -384,7 +382,6 @@ export function renderFarm(el) {
         ['field', FIELD],
         ['ghcard', greenhouseHtml()],
         ['gh', state.greenhouse.built ? GH_BOX : null],
-        ['mara', maraRows()],
         ['giant', giantRow()],
         ['comp', compCard()],
         ['yard', farmyardHtml()],

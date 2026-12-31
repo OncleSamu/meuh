@@ -79,9 +79,9 @@ for (const id of ['banana', 'papaya', 'coconut', 'date']) LEAVES[id] = ['#72cf60
 ['citron', 'crabapple', 'mirabelle', 'mulberry', 'argan', 'kaki', 'nutmeg', 'almond', 'elderberry', 'aronia', 'hazelnut', 'carob', 'tamarind'].forEach(
     id => (fruitExtra[id] = FRUITS[id]),
 );
-export const fruitOf = id => FRUITS[id] || baseFruit(id);
+const fruitOf = id => FRUITS[id] || baseFruit(id);
 const OLD = ['#d6d468', '#b4b84a', '#868c2e'];
-export const leavesOf = (id, old) => {
+const leavesOf = (id, old) => {
     if (old) return OLD;
     if (LEAVES[id]) return LEAVES[id];
     const p = PALETTES[TREE_FAMILY[id]] || PALETTES.orchard;

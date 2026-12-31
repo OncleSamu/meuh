@@ -1,5 +1,4 @@
 // 1.100 (étape 3) : la carte de la Maison, votre marque.
-import { maFerme, lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { MAISON, MAISON_CLIENTS, EMBLEMS, PALETTES, MAISON_ORDERS, ORDER_KIND_TXT, PRESTIGE_COFFRETS } from '../../data/maison.js';
@@ -51,7 +50,7 @@ function fameHtml(tier) {
     return MAISON.rep
         .map((need, t) => {
             const gets = [
-                ...MAISON_CLIENTS.filter(k => k.tier === t && (!k.lieu || lieuLa(k.lieu))).map(k => `client : ${k.name.toLowerCase()}`),
+                ...MAISON_CLIENTS.filter(k => k.tier === t).map(k => `client : ${k.name.toLowerCase()}`),
                 ...PACKS.filter(p => p.tier === t).map(p => p.name.toLowerCase()),
                 t && MAISON.times[t] !== MAISON.times[t - 1] ? `atelier en ${MAISON.times[t] / 60000} min` : '',
                 t && MAISON.slots[t] !== MAISON.slots[t - 1] ? `${MAISON.slots[t]} paquets à la suite` : '',
@@ -85,7 +84,7 @@ function atelierTab(m) {
 function shelfTab(m) {
     if (!m.stock.length) return '<div class="card camp-card"><p class="card-sub">L’étagère est vide. Composez des paquets à l’atelier.</p></div>';
     const n = G.pkBuyers();
-    return `<div class="card camp-card"><div class="card-title">Sur l’étagère (${m.stock.length}/${MAISON.stock})</div>${G.maisonTier() >= 1 && lieuLa('camping') ? `<p class="card-sub">${n ? `${n} campeur${n > 1 ? 's' : ''} au camping peu${n > 1 ? 'vent' : 't'} acheter un paquet.` : 'Aucun campeur à servir pour l’instant.'}</p>` : ''}<div class="pk-shelf">${m.stock.map(coffretRow).join('')}</div></div>`;
+    return `<div class="card camp-card"><div class="card-title">Sur l’étagère (${m.stock.length}/${MAISON.stock})</div>${G.maisonTier() >= 1 ? `<p class="card-sub">${n ? `${n} campeur${n > 1 ? 's' : ''} au camping peu${n > 1 ? 'vent' : 't'} acheter un paquet.` : 'Aucun campeur à servir pour l’instant.'}</p>` : ''}<div class="pk-shelf">${m.stock.map(coffretRow).join('')}</div></div>`;
 }
 function orderRow(o, i) {
     if (o.due) return `<div class="od-line off">${ico(['ui', 'clock'])}<span><b>Une nouvelle commande</b><small>arrive dans ${timer(o.due)}</small></span></div>`;
@@ -113,11 +112,11 @@ function brandTab(m, tier) {
         quick.map(id => `<button class="maison-emb${m.emblem === id ? ' on' : ''}" data-act="maisonEmblem" data-id="${id}" aria-label="Emblème">${emblemIco(id)}</button>`).join('') +
         `<button class="maison-emb more" data-act="open" data-sheet="emblem" aria-label="Tous les dessins du jeu">${ico(['ui', 'search'])}<small>Tous</small></button>`;
     const pals = PALETTES.map((p, i) => `<button class="maison-pal${m.palette === i ? ' on' : ''}" data-act="maisonPalette" data-i="${i}" style="background:${p.bg};color:${p.fg}" aria-label="${p.name}">A</button>`).join('');
-    const clients = MAISON_CLIENTS.filter(k => !k.lieu || lieuLa(k.lieu)).map(k => `<div class="od-line"><span><b>${k.name}</b><small>${k.tier <= tier ? `${k.say} · paie ×${String(k.pay).replace('.', ',')}, ${QN[k.minQ]}` : `S’ouvre au ${tierName(k.tier)}`}</small></span></div>`).join('');
+    const clients = MAISON_CLIENTS.map(k => `<div class="od-line"><span><b>${k.name}</b><small>${k.tier <= tier ? `${k.say} · paie ×${String(k.pay).replace('.', ',')}, ${QN[k.minQ]}` : `S’ouvre au ${tierName(k.tier)}`}</small></span></div>`).join('');
     return `<div class="card camp-card"><div class="od-line"><span><b>Emblème</b></span></div><div class="maison-row">${emblems}</div>
         <div class="od-line"><span><b>Couleurs</b></span></div><div class="maison-row">${pals}</div></div>
         <div class="card camp-card"><div class="card-title">La renommée</div>${fameHtml(tier)}</div>
-        <div class="card camp-card"><div class="card-title">Vos clients</div>${clients}${hint(`Un client revient ${MAISON.wait / 3600000} h après un achat${lieuLa('camping') ? ' ; chaque campeur achète un paquet par séjour' : ''}.`)}</div>
+        <div class="card camp-card"><div class="card-title">Vos clients</div>${clients}${hint(`Un client revient ${MAISON.wait / 3600000} h après un achat ; chaque campeur achète un paquet par séjour.`)}</div>
         ${hint(`Un paquet vaut ses trois produits (avec leur qualité) ×${String(MAISON.base).replace('.', ',')}, plus si les trois sont de genres différents, dans une belle boîte, ou si la réputation est haute. Chaque vente fait monter la réputation.`)}`;
 }
 const TABS = [
@@ -175,18 +174,17 @@ export function maisonCard() {
     if (!G.maisonOpen()) return null;
     if (!G.maisonBuilt()) {
         const ok = G.canFoundMaison();
-        return `<div class="card camp-card"><div class="card-head">${ico(['ui', 'maison'], 'ico big')}<div class="card-main"><div class="card-title">La Maison</div><div class="card-sub">Votre propre marque : un atelier où composer des paquets de trois produits à votre étiquette, ${maFerme() ? 'pour les voisins, le souk et le château' : 'pour les voisins, les campeurs, le souk, le château'}.</div></div></div>
+        return `<div class="card camp-card"><div class="card-head">${ico(['ui', 'maison'], 'ico big')}<div class="card-main"><div class="card-title">La Maison</div><div class="card-sub">Votre propre marque : un atelier où composer des paquets de trois produits à votre étiquette, pour les voisins, les campeurs, le souk, le château.</div></div></div>
             <div class="od-foot">${btn(`Fonder · ${costHtml(MAISON.cost)}`, { act: 'maisonFound', kind: ok ? 'green' : '', size: 'sm', disabled: !ok })}</div></div>`;
     }
     const m = state.maison;
     const tier = G.maisonTier();
     const next = G.maisonNext();
-    const tabs = TABS.filter(t => t[0] !== 'prestige' || !maFerme()); // les Coffrets Prestige demandent quatre ateliers de métiers différents
-    const cur = tabs.some(t => t[0] === ui.sel.maison) ? ui.sel.maison : 'atelier';
+    const cur = TABS.some(t => t[0] === ui.sel.maison) ? ui.sel.maison : 'atelier';
     const sellable = m.stock.filter(c => G.clientsOpen().some(k => G.canSellTo(c, k))).length;
     const ordOk = G.orders().filter(o => G.orderReady(o)).length;
     const seg = segmented(
-        tabs.map(([id, name]) => [id, name, null, id === 'shelf' ? sellable : id === 'orders' ? ordOk : id === 'prestige' && G.prestigeBookClaimable() ? 1 : 0]),
+        TABS.map(([id, name]) => [id, name, null, id === 'shelf' ? sellable : id === 'orders' ? ordOk : id === 'prestige' && G.prestigeBookClaimable() ? 1 : 0]),
         cur,
         'maisonTab',
     );
@@ -237,7 +235,6 @@ defineView('machines/maison', el => {
     if (G.maisonBuilt()) {
         return blocks(el, [['m', maisonCard()]]);
     }
-    if (maFerme()) return blocks(el, [['m', `<div class="camps">${maisonCard() || ''}</div>`]]);
     const base = maisonCard() || `<div class="card"><p class="card-sub">Votre marque complète et ses paquets s’ouvrent au niveau ${CAMPING.lvl} avec le camping de la vallée. En attendant, composez déjà vos <b>Coffrets Prestige</b> multi-ateliers ci-dessous !</p></div>`;
     blocks(el, [['m', `<div class="camps">${base}${prestigeTab()}</div>`]]);
 });

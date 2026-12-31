@@ -1,5 +1,4 @@
 // 1.100 (étape 3) : la Maison, votre marque (voir data/maison.js).
-import { maFerme, lieuLa } from '../core/ferme.js';
 import { state } from '../core/state.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
@@ -32,8 +31,7 @@ import { ecoLvl } from '../core/state.js';
 import { giftScent } from './lantern.js';
 
 const M = () => state.maison;
-// dans une ferme de métier, elle ouvre avec son niveau : il n'y a pas de camping
-export const maisonOpen = () => (maFerme() ? state.level >= PRESTIGE_BOX_LVL && lieuLa('marque') : campBuilt());
+export const maisonOpen = () => campBuilt();
 export const prestigeBoxOpen = () => state.level >= PRESTIGE_BOX_LVL || !!state.maison;
 export const maisonBuilt = () => !!state.maison;
 export const canFoundMaison = () => maisonOpen() && !state.maison && hasCost(MAISON.cost);
@@ -58,7 +56,7 @@ export const maisonTier = () => (M() ? MAISON.rep.filter(v => M().rep >= v).leng
 export const maisonNext = () => (M() ? MAISON.rep[maisonTier() + 1] : null);
 // 1.101.2 : un emblème est un dessin du jeu, au choix : « genre:id » (ou un simple produit)
 export const emblemOk = e => /^(item|animal|machine|villager|ui):[\w-]+$/.test(String(e)) || !!ITEMS[e];
-export const clientsOpen = () => MAISON_CLIENTS.filter(c => c.tier <= maisonTier() && (!c.lieu || lieuLa(c.lieu)));
+export const clientsOpen = () => MAISON_CLIENTS.filter(c => c.tier <= maisonTier());
 export function setEmblem(id) {
     if (!M() || !emblemOk(id)) return false;
     M().emblem = id;

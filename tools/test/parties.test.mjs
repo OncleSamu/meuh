@@ -1,84 +1,123 @@
-// Mes fermes : changer de ferme ne perd rien, et ne mélange pas les synchros.
+// 1.307 : une seule ferme. La ferme d'origine se rouvre, et aucune partie enregistrée ne disparaît.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state, SAVE_KEY, BACKUP_KEY, setStore, writeSave } from '../../src/core/state.js';
+import { state, SAVE_KEY, BACKUP_KEY, setStore, writeSave, newState, serializeState } from '../../src/core/state.js';
 import * as G from '../../src/systems/index.js';
-import { memStore, clock } from './helpers.mjs';
+import { fermeRendue } from '../../src/systems/game.js';
+import { uneSeuleFerme } from '../../src/systems/parties.js';
+import { memStore } from './helpers.mjs';
 
 const CLOUD = 'meuh_cloud_v1';
-const depart = () => {
+const partie = (plus, playSec = 0) => {
+    const s = JSON.parse(serializeState(newState()));
+    return JSON.stringify({ ...s, ...plus, stats: { ...s.stats, playSec } });
+};
+const colis = (save, code = null) => JSON.stringify({ at: 1, [SAVE_KEY]: save, [BACKUP_KEY]: JSON.stringify([{ at: 1, data: save }]), [BACKUP_KEY + '_at']: '1', [CLOUD]: code });
+const ORIGINE = partie({ level: 62, money: 987654, ferme: null, fermeChoisie: true }, 90000);
+const METIER = partie({ level: 9, money: 4321, ferme: 'vigneron', fermeChoisie: true, vigno: { m: 3 } }, 500);
+const ESSAI = partie({ level: 100, money: 5e7, ferme: 'pecheur', essai: true }, 0);
+const code = JSON.stringify({ token: 'MEUH-AAAA-BBBB-CCCC' });
+const appareil = (ouverte, cote, cloud = null) => {
     const s = memStore();
+    s.setItem(SAVE_KEY, ouverte);
+    if (cloud) s.setItem(CLOUD, cloud);
+    cote.forEach((c, i) => s.setItem('meuhFerme_' + (i + 1), c));
+    if (cote.length) s.setItem('meuhFermes', JSON.stringify(cote.map((_, i) => String(i + 1))));
     setStore(s);
-    G.cloudStop(false);
-    G.loadGame();
-    state.level = 40;
-    state.money = 123456;
-    state.me = { ...(state.me || {}), farm: 'Les Tilleuls' };
-    writeSave();
-    s.setItem(BACKUP_KEY, JSON.stringify([{ at: clock.t, data: s.getItem(SAVE_KEY) }]));
-    s.setItem(CLOUD, JSON.stringify({ token: 'MEUH-AAAA-BBBB-CCCC' }));
     return s;
 };
-const ouvrir = id => {
-    const err = G.changerFerme(id);
-    if (!err) {
-        G.cloudStop(false);
-        G.loadGame();
-    }
-    return err;
-};
+const toutes = s => [...s.m.values()].join('\n');
 
-test('une ferme mise de côté revient telle quelle, avec ses copies et son code', () => {
-    const s = depart();
-    const secours = s.getItem(BACKUP_KEY);
-    assert.equal(ouvrir(), '');
-    assert.equal(state.level, 1);
-    assert.equal(s.getItem(CLOUD), null, 'la ferme neuve n’a pas de code de synchro');
-    assert.equal(G.choisirFerme('vigneron'), true);
-    state.level = 7;
-    writeSave();
-    const [a] = G.autresFermes();
-    assert.match(a.name, /Les Tilleuls/);
-    assert.equal(ouvrir(a.id), '');
-    assert.equal(state.level, 40);
-    assert.equal(state.money, 123456);
-    assert.equal(state.ferme, null);
-    assert.equal(s.getItem(BACKUP_KEY), secours);
-    assert.match(s.getItem(CLOUD), /AAAA/);
-    const [b] = G.autresFermes();
-    assert.equal(ouvrir(b.id), '');
-    assert.equal(state.ferme, 'vigneron');
-    assert.equal(state.level, 7);
+for (const [nom, ouverte] of [['de métier', METIER], ['d’essai', ESSAI]]) // prettier-ignore
+    test(`une ferme ${nom} est ouverte : la ferme d’origine revient avec ses copies et son code`, () => {
+        const s = appareil(ouverte, [colis(METIER), colis(ORIGINE, code)]);
+        G.loadGame();
+        assert.equal(fermeRendue, 'rouverte');
+        assert.equal(state.level, 62);
+        assert.equal(state.money, 987654);
+        assert.equal(s.getItem(CLOUD), code);
+        assert.equal(JSON.parse(s.getItem(BACKUP_KEY))[0].data, ORIGINE);
+        const liste = JSON.parse(s.getItem('meuhFermes'));
+        assert.equal(liste.length, 3);
+        assert.ok(liste.some(id => JSON.parse(s.getItem('meuhFerme_' + id))[SAVE_KEY] === ouverte), 'la partie remplacée est gardée');
+        // au lancement suivant, plus rien ne bouge
+        writeSave();
+        G.loadGame();
+        assert.equal(fermeRendue, '');
+        assert.equal(state.level, 62);
+    });
+
+test('la ferme d’origine est déjà ouverte : rien ne change', () => {
+    const s = appareil(ORIGINE, [colis(METIER)], code);
+    const avant = s.getItem('meuhFerme_1');
+    G.loadGame();
+    assert.equal(fermeRendue, '');
+    assert.equal(state.level, 62);
+    assert.equal(s.getItem('meuhFerme_1'), avant);
+    assert.equal(s.getItem(CLOUD), code);
 });
 
-test('sans place, rien ne bouge', () => {
-    const s = depart();
-    const dit = s.setItem;
+test('une ferme entière à peine commencée laisse la place à la ferme d’origine, une seule fois', () => {
+    const s = appareil(partie({ level: 1 }), [colis(ORIGINE)]);
+    G.loadGame();
+    assert.equal(state.level, 62);
+    // recommencer à zéro plus tard ne ramène pas l'ancienne
+    s.setItem(SAVE_KEY, partie({ level: 1 }));
+    G.loadGame();
+    assert.equal(state.level, 1);
+});
+
+test('sans ferme d’origine, la ferme de métier devient une ferme entière', () => {
+    const s = appareil(METIER, []);
+    G.loadGame();
+    assert.equal(fermeRendue, 'entiere');
+    assert.equal(state.level, 9);
+    assert.equal(state.money, 4321);
+    assert.equal(JSON.parse(s.getItem(SAVE_KEY)).ferme, null);
+    assert.equal(JSON.parse(s.getItem(SAVE_KEY)).vigno.m, 3);
+    // une ferme de métier avec, de côté, une ferme jamais commencée : on garde celle qui a été jouée
+    appareil(METIER, [colis(partie({ level: 1 }))]);
+    G.loadGame();
+    assert.equal(state.level, 9);
+});
+
+test('une partie neuve ou sans rien de côté ne fait rien', () => {
+    setStore(memStore());
+    assert.equal(uneSeuleFerme(), '');
+    appareil(ORIGINE, []);
+    assert.equal(uneSeuleFerme(), '');
+});
+
+test('appareil plein : rien ne bouge et rien ne se perd', () => {
+    const s = appareil(METIER, [colis(ORIGINE, code)]);
+    const dit = s.setItem,
+        avant = toutes(s);
     s.setItem = (k, v) => {
         if (k.startsWith('meuhFerme_')) throw new Error('plein');
         dit(k, v);
     };
-    assert.match(G.changerFerme(), /place/);
-    s.setItem = dit;
-    assert.equal(JSON.parse(s.getItem(SAVE_KEY)).level, 40);
-    assert.match(s.getItem(CLOUD), /AAAA/);
-    assert.equal(G.autresFermes().length, 0);
+    assert.equal(uneSeuleFerme(), 'place');
+    assert.equal(toutes(s), avant);
+    // la place manque juste pour les copies de secours : la ferme revient quand même
+    s.setItem(BACKUP_KEY, JSON.stringify([{ at: 1, data: 'x'.repeat(5000) }]));
+    s.setItem = (k, v) => {
+        if (k.startsWith('meuhFerme_') && v.includes('xxxx')) throw new Error('plein');
+        dit(k, v);
+    };
+    assert.equal(uneSeuleFerme(), 'rouverte');
+    assert.equal(JSON.parse(s.getItem(SAVE_KEY)).level, 62);
+    assert.ok(toutes(s).includes(JSON.stringify(METIER).slice(1, -1)));
 });
 
-test('trois fermes au plus, et rien ne part au cloud pendant le changement', async () => {
-    depart();
-    assert.equal(ouvrir(), '');
-    clock.t += 1000;
-    assert.equal(ouvrir(), '');
-    assert.match(G.changerFerme(), /3 fermes/);
-    let envois = 0;
-    G.cloudSetFetcher(async () => (envois++, { ok: true, json: async () => ({ ok: true }) }));
-    const vieille = G.autresFermes().find(f => /Tilleuls/.test(f.name));
-    assert.equal(G.changerFerme(vieille.id), '');
-    await G.cloudPush({ force: true, keepalive: true });
-    assert.equal(envois, 0);
-    G.cloudStop(false);
-    assert.equal(G.autresFermes().length, 2);
-    assert.ok(G.effacerFerme(G.autresFermes()[0].id));
-    assert.equal(G.autresFermes().length, 1);
+test('la synchro ne remplace pas la ferme par une ferme de métier sans demander', async () => {
+    const s = appareil(ORIGINE, [], JSON.stringify({ token: 'MEUH-AAAA-BBBB-CCCC', lastSyncAt: 1000 }));
+    G.loadGame();
+    let recharge = 0;
+    G.cloudSetHooks({ onReload: () => recharge++ });
+    G.cloudSetFetcher(async () => ({ ok: true, json: async () => ({ ok: true, found: true, updated_at: 9e12, payload: METIER }) }));
+    const r = await G.cloudSync({ autoApply: true, silent: true });
+    assert.equal(r.action, 'conflict');
+    assert.equal(recharge, 0);
+    assert.equal(JSON.parse(s.getItem(SAVE_KEY)).level, 62);
+    G.cloudDismissConflict();
 });

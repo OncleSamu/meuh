@@ -22,7 +22,6 @@ import { ensureNord } from './nord.js';
 import { ensureAsie } from './asie.js';
 import { ensureBrew } from './brewery.js';
 import { pluralFr } from '../core/format.js';
-import { maFerme } from '../core/ferme.js';
 
 export const projState = id => state.projects[id] || (state.projects[id] = { given: {}, done: false });
 export const projectDone = id => !!(state.projects[id] && state.projects[id].done);
@@ -37,7 +36,6 @@ const index = () => {
         for (const item of Object.keys(p.need)) (byItem[item] = byItem[item] || []).push(p);
     }
 };
-export const resetStoryIndex = () => (byChapter = byItem = null); // les listes changent avec la ferme choisie
 export const chapterProjects = n => {
     if (!byChapter) index();
     return byChapter[n] || [];
@@ -58,11 +56,10 @@ export const storyOk = d => !d || !d.needProject || projectDone(d.needProject);
 export const storyLockText = d => (d && d.needProject && !projectDone(d.needProject) ? `Après le chantier « ${PROJECTS[d.needProject].name} »` : '');
 
 // une carte s'ouvre avec son premier chapitre, ou dès son niveau pour la voir de loin (sauf « strict »)
-const firstOf = map => CHAPTERS[CHAPTER_ORDER.find(n => CHAPTERS[n - 1].map === map) - 1]; // vide : pas de chapitre dans cette ferme
+const firstOf = map => CHAPTERS[CHAPTER_ORDER.find(n => CHAPTERS[n - 1].map === map) - 1];
 export const mapOpen = m => {
     if (m.id === 'village') return true;
     const f = firstOf(m.id);
-    if (!f) return false;
     return chapterOpen(f.n) || chapterDone(f.n) || (!m.strict && state.level >= f.lvl);
 };
 export const openMaps = () => STORY_MAPS.filter(mapOpen);
@@ -179,7 +176,6 @@ export function finishProject(pid, at) {
 
 export function applyProjectReward(pid) {
     const t = now();
-    for (const [id, n] of Object.entries(PROJECTS[pid].cadeau || {})) state.inventory[id] = (state.inventory[id] || 0) + n;
     if (pid === 'station') Object.assign(state.truck, { status: 'away', arriveAt: t + 3000 });
     if (pid === 'inn') Object.assign(state.balloon, { status: 'away', arriveAt: t + 30000 });
     if (pid === 'fountain') Object.assign(state.merchant, { status: 'away', arriveAt: t + 30000 });
@@ -235,7 +231,7 @@ const MAP_TEASE = {
 export function storyNextText(p) {
     const c = currentChapter();
     if (!c)
-        return (maFerme() && maFerme().fin) || 'Village, hameau, port, abbaye, île, station, casino, alpage et domaine : toute l’histoire est écrite. Merci pour tout ! Prochain grand but : la Ferme légendaire (Livre de la ferme).';
+        return 'Village, hameau, port, abbaye, île, station, casino, alpage et domaine : toute l’histoire est écrite. Merci pour tout ! Prochain grand but : la Ferme légendaire (Livre de la ferme).';
     const at = state.level < c.lvl ? ` au niveau ${c.lvl}` : '';
     if (chapterDone(p.ch) && c.map && c.map !== mapOf(p)) return `Ce n’est pas fini : ${MAP_TEASE[c.map]} vous attend${at}.`;
     if (chapterDone(p.ch)) return `Chapitre ${chapterNum(p.ch)} terminé ! Prochain chapitre : « ${c.name} »${at}.`;

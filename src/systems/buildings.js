@@ -1,5 +1,4 @@
 // 1.11 : les améliorations de bâtiments (voir data/buildings.js). state.bld = { b: { barn: 0… }, m: { mill: 0… } }
-import { lieuLa } from '../core/ferme.js';
 import { state, skill } from '../core/state.js';
 import { toast, sfx, buzz, burst, emit } from '../core/bus.js';
 import { MACHINES } from '../data/machines.js';
@@ -32,7 +31,6 @@ export function bldNext(kind, id) {
     return { lvl: TIER_LVL[cur], tier: cur, cost: tierCost(cur, b.scale, b.metal, b.gem) };
 }
 export const bldOpen = id => {
-    if ((id === 'traps' && !lieuLa('nasses')) || (id === 'cave' && !lieuLa('cave'))) return false;
     if (id === 'cave') return state.level >= 20;
     if (id === 'orchard' || id === 'ladder' || id === 'basket') return state.level >= 10;
     if (id === 'greenhouse') return !!(state.greenhouse && state.greenhouse.built);

@@ -1,6 +1,5 @@
 // Le joueur : argent, expérience et niveaux, équipement, compétences, succès et cadeau du jour.
 import { JOUR } from '../data/jour.js';
-import { PRESTIGE_BOX_LVL } from '../data/maison.js';
 import { PUZZLES } from '../data/puzzles.js';
 import { GIANT, GIANT_SIZES, GIANT_SPECIES } from '../data/giants.js';
 import { state, lvOk } from '../core/state.js';
@@ -60,7 +59,6 @@ import { tip } from './tips.js';
 import { isInSeason } from './world.js';
 import { tcgGivePacks, tcgOwnedCount } from './tcg.js';
 import { MAMIE_LVL } from './mamie.js';
-import { cheminLa, ligneLa, maFerme } from '../core/ferme.js';
 import { ensureQuests } from './orders.js';
 import { STALL_LEVELS } from './stall.js';
 import { lv80, oldLvl } from '../data/lv80.js';
@@ -413,7 +411,7 @@ export const DISCOVER = [
     { id: 'orchard', lvl: 10, icon: ['item', 'apple'], text: 'le verger', go: 'farm/orchard' },
 ];
 export function nextDiscover() {
-    const d = DISCOVER.find(x => x.lvl === state.level && cheminLa(x.go) && (x.id !== 'metier' || !maFerme()));
+    const d = DISCOVER.find(x => x.lvl === state.level);
     return d && !state.tips['voir_' + d.id] && !(d.done && d.done()) ? d : null;
 }
 export const seeDiscover = id => (state.tips['voir_' + id] = true);
@@ -569,11 +567,9 @@ export function unlocksAt(lvl) {
     if (lvl === 30) addGo('sheet:house', ['villager', 'milo'], 'L’Équipe du Domaine : Milo pour les nasses, le filet de mer, les ruches, le verger et la forêt (Maison › Équipe)');
     if (lvl === 32) addGo('sheet:house', ['villager', 'henri'], 'L’Équipe du Domaine : Henri à l’atelier pour maintenir vos stocks (Maison › Équipe)');
     if (lvl === 60) addGo('farm/nature#deep', ['ui', 'mineDeep'], 'Mine souterraine : les abysses d’obsidienne (étages 31 à 40)');
-    if (lvl === PRESTIGE_BOX_LVL && maFerme()) bigGo('machines/maison', ['ui', 'maison'], 'Grande étape : la Maison. Composez des paquets de trois produits et vendez-les sous votre marque (Atelier › Maison)');
-    if (lvl === 62 && !maFerme()) addGo('machines/maison', ['ui', 'maison'], 'La Maison Prestige : composez des Coffrets Prestige multi-ateliers (Cave/Brasserie + Confiserie + Parfum)');
+    if (lvl === 62) addGo('machines/maison', ['ui', 'maison'], 'La Maison Prestige : composez des Coffrets Prestige multi-ateliers (Cave/Brasserie + Confiserie + Parfum)');
     if (lvl === 65) addGo('sheet:house', ['villager', 'camille'], 'L’Équipe du Domaine : Camille, intendante des contrées (Maison › Équipe)');
     if (lvl === 3) addGo('sheet:metier', ['ui', 'star'], 'Votre métier : maraîcher, éleveur, arboriculteur, cuisinier, vigneron, pêcheur ou artisan (Menu, Métiers)');
-    for (const [go, icon, name] of (maFerme() && maFerme().annonces && maFerme().annonces[lvl]) || []) addGo(go, icon, name);
     if (lvl === LANE2_LVL) addGo('machines/workshop', ['machine', 'mill'], 'Le deuxième poste : une machine fait deux lots à la fois (fiche de la machine)');
     if (lvl === MACH_CHAR.lvl) addGo('machines/workshop', ['ui', 'plVive'], `Le caractère des machines : après ${MACH_CHAR.lots[0]} lots, une machine devient vive, économe ou soignée (fiche de la machine)`);
     if (lvl === NIGHT_BATCH.lvl) addGo('machines/workshop', ['ui', 'lantern'], 'La fournée de nuit : une recette en grande quantité, prête à votre retour (Atelier | Production)');
@@ -655,7 +651,7 @@ export function unlocksAt(lvl) {
         add(['ui', 'ribbon'], 'Vendre la ferme : repartez de zéro avec des rubans, des bonus pour toujours (Progrès)');
         add(['ui', 'cupGold'], 'Les grands défis : un défi de deux semaines, des médailles et des décorations uniques (volet Commandes)');
     }
-    return list.map(u => ({ ...u, go: unlockGo(u) })).filter(ligneLa);
+    return list.map(u => ({ ...u, go: unlockGo(u) }));
 }
 
 // 1.42 : où mène chaque ligne de la fiche des niveaux (un toucher y emmène)

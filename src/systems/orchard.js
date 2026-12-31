@@ -28,7 +28,6 @@ import { eventProgress } from './events.js';
 import { tip } from './tips.js';
 import { orchardLife, orchardRate, ladderBonus, basketBonus } from './buildings.js';
 import { turnId, varOf, blendFx, branchLife, groundOf, branchFell, returnBranches } from './branches.js';
-import { arbreRate, formeLife, formeOf } from './arboferme.js';
 import { MATURE, GRAFTS, CARE, TREE_SEASON, SEASON_IN, SEASON_OUT, BLOOM, REMARK } from '../data/orchard.js';
 import { fait } from './faits.js';
 
@@ -112,7 +111,7 @@ export const careRate = t => {
 const lifeOf = t => {
     const g = graftOf(t);
     if (g && g.eternal) return Infinity;
-    return orchardLife(ORCHARD.life) * (g && g.life ? g.life : 1) * formeLife(t) + branchLife(t);
+    return orchardLife(ORCHARD.life) * (g && g.life ? g.life : 1) + branchLife(t);
 };
 // 1.13 : la saison de l'espèce, la floraison et ses ruches
 export const treeSeasonOf = id => TREE_SEASON[id] || null;
@@ -146,7 +145,6 @@ export const treeRate = t =>
     (isIslandTree(t.id) ? ISLAND.rate * (1 + rank('green') * 0.05) * Math.max(0.9, weather().crop) : cropRate(turnId(t))) *
     masterySpeed(turnId(t)) *
     careRate(t) *
-    arbreRate() *
     seasonMult(t) *
     (treeStage(t) === 'old' ? ORCHARD.oldRate : 1);
 export const fruitTime = t =>
@@ -289,7 +287,7 @@ export function plantTree(k, id, at, z = 'farm', forcedVid = null) {
 // qualité d'un fruit tombé : saison, compétences, rubans
 function rollTreeQuality(id, t) {
     const g = graftOf(t);
-    let x = 0.08 + 0.15 + MATURE.quality * maturity(t) + ((blendFx(t) || {}).quality || 0) + ((formeOf(t) || {}).quality || 0);
+    let x = 0.08 + 0.15 + MATURE.quality * maturity(t) + ((blendFx(t) || {}).quality || 0);
     if (state.weather === 'sun' || state.weather === 'rain') x += 0.05;
     x += rank('expert') * 0.05;
     x += rank('goldFruit') * 0.12;
@@ -570,7 +568,7 @@ export function advanceTree(t, dt) {
             t.ground +
                 rollYield('crop') +
                 ((g && g.double) || (remOf(t) && remOf(t).double) ? 1 : 0) +
-                (Math.random() < MATURE.extra * maturity(t) + pollination() + ((blendFx(t) || {}).extra || 0) + ((formeOf(t) || {}).extra || 0) ? 1 : 0),
+                (Math.random() < MATURE.extra * maturity(t) + pollination() + ((blendFx(t) || {}).extra || 0) ? 1 : 0),
         );
         branchFell(t, id, t.ground - was);
         fell++;

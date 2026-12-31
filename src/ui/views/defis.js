@@ -1,6 +1,5 @@
 // Les grands défis (1.1) : la carte du volet Commandes, la fiche du défi, le choix d'une création à présenter,
 // et la salle des trophées.
-import { lieuLa } from '../../core/ferme.js';
 import { state } from '../../core/state.js';
 import { fmt } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
@@ -223,7 +222,6 @@ defineSheet('trophies', {
     render() {
         const T = (state.defis && state.defis.trophies) || {};
         const cur = G.curDefi();
-        if (!lieuLa('defi')) return caveTrophies();
         const won = Object.values(T).filter(t => t.best).length;
         const left = Object.keys(DEFIS).filter(id => !(T[id] && T[id].n) && !(cur && cur.id === id)).length;
         return `<p class="card-sub">${G.defiOpen() ? `${won} défi${won > 1 ? 's' : ''} sur ${Object.keys(DEFIS).length} médaillé${won > 1 ? 's' : ''}. Un nouveau défi arrive toutes les deux semaines, tiré au hasard.` : `Les grands défis commencent au niveau ${DEFI.lvl}.`}</p>
