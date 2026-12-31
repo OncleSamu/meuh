@@ -14,6 +14,7 @@ import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
 import { ARBO } from './arboferme.js';
+import { AF } from './artisanferme.js';
 import { CHAMPI_LVL } from './champi.js';
 import { TRAPS } from './fishing.js';
 import { VIVIER } from './ajouts/peche-moderne.js';
@@ -128,6 +129,9 @@ export const LIEUX = {
             'La production',
             [
                 L('production', 'Les machines', ['machine', 'mill'], MACHINES.bakery.reqLvl, 'machines/workshop', 'Transformer les récoltes en plus de mille produits.'),
+                L('etabli', 'L’établi', ['ui', 'afEtabli'], AF.repare, 'machines/workshop#etabli', 'Réparer un objet par jour, puis fabriquer sur mesure.', { seul: 'artisan' }),
+                L('horloge', 'La grande horloge', ['ui', 'afHorloge'], AF.horloge, 'machines/workshop#horloge', 'Le chef-d’œuvre de l’artisan, posé pièce après pièce.', { seul: 'artisan' }),
+                L('boutique', 'La boutique', ['ui', 'afVitrine'], AF.boutique, 'machines/workshop#boutique', 'Une vitrine à composer, et des passants.', { seul: 'artisan' }),
                 L('levain', 'Le levain', ['ui', 'lv_deborde_doux_1'], LEVAIN.lvl, 'sheet:levain', 'Un bocal à nourrir, qui donne son goût au pain.'),
                 L('comptoir', 'Le comptoir', ['machine', 'counter'], MACHINES.counter.reqLvl, 'machines/counter#salon', 'Servir les clients au salon.'),
                 L('table', 'La table d’hôtes', ['ui', 'tableHotes'], TABLE_LVL, 'machines/counter#table', 'Composer un menu et gagner des Toques.'),

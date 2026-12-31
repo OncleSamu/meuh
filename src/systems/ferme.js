@@ -287,7 +287,7 @@ function poser(F) {
     }
     avancer(F);
     if (F.decos) for (const [id, lvl] of Object.entries(F.decos)) set(DECOS[id], 'reqLvl', lvl);
-    if (dedans.has(27)) set(CASINO, 'lvl', dedans.get(27));
+    if (dedans.has(27) || F.ouvre.casino) set(CASINO, 'lvl', dedans.get(27) || F.ouvre.casino);
     const sert = {};
     for (const r of Object.values(RECIPES)) {
         if (hors(r.id)) set(r, 'lvl', HORS);

@@ -19,6 +19,7 @@ import { now } from '../../core/clock.js';
 import { bldRow } from '../sheets/upgrades.js';
 import { renameBtn } from '../sheets/rename.js';
 import { askBuy } from '../sheets/askbuy.js';
+import { afBlocs, afOnglets, setupArtisanFerme } from './artisanferme.js';
 import { levainCall, levainRow } from '../sheets/levain.js';
 
 // 1.234 : la plaque de caractère, posée au pied de la machine
@@ -196,6 +197,9 @@ function warmMachines() {
 }
 
 function renderWorkshop(el) {
+    // la ferme de l'artisan a son établi, son horloge et sa boutique ; ailleurs, un seul volet
+    const T = afOnglets();
+    if (T && T.cur !== 'machines') return blocks(el, [['tabs', T.html], ...afBlocs(T.cur)]);
     const prod = state.machines.filter(isProdMachine);
     const any = prod.some(m => G.outCount(m) > 0);
     const restN = G.restartableCount();
@@ -204,6 +208,7 @@ function renderWorkshop(el) {
     const tiles = allShown ? list : list.slice(0, FIRST_TILES);
     if (tiles.length < list.length) showRest();
     blocks(el, [
+        ...(T ? [['tabs', T.html]] : []),
         [
             'top',
             `<div class="view-top end"><div class="actions">${btn(restN ? `Relancer (${restN})` : 'Relancer', { act: 'restartMachines', kind: restN ? 'green' : '', size: 'sm', icon: ['ui', 'loop'], disabled: !restN })}${btn('Tout récupérer', { act: 'collectMachines', kind: any ? 'gold' : '', size: 'sm', icon: ['ui', 'basket'], disabled: !any })}</div></div>`,
@@ -513,6 +518,7 @@ defineSheet('night', {
 
 export function setupWorkshop() {
     warmMachines();
+    setupArtisanFerme();
     // 1.136 : rester appuyé sur une recette remplit toute la file
     longPress(byId('sheets'), '.rtile.ok[data-act="queue"]', el => {
         if (G.fillQueue(+el.dataset.i, el.dataset.id, el)) refresh();

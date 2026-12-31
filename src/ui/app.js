@@ -174,6 +174,7 @@ export function go(path, opts = {}) {
         path = 'machines/creations';
     }
     // « market/shop#neighbors » ou « machines/cave#sales » : ouvre le volet sur un rayon ou onglet interne
+    if (path === 'machines/workshop') ui.sel['it:workshop'] = 'machines'; // un lien vers les machines ne tombe pas sur l'établi de l'artisan
     const [path0, hash] = path.split('#');
     const [tab, sub0] = path0.split('/');
     // 1.209 : « farm/island#nord-trade » : la contrée, puis son onglet
