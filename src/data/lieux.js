@@ -14,6 +14,7 @@ import { GIANT } from './giants.js';
 import { COMP_LVL } from './companions.js';
 import { BRANCH } from './branches.js';
 import { ARBO } from './arboferme.js';
+import { MARA } from './maraicher.js';
 import { ELV } from './eleveur.js';
 import { VIGNO } from './vignoferme.js';
 import { PCH } from './pecheferme.js';
@@ -61,6 +62,9 @@ export const LIEUX = {
                 L('maison', 'La maison', ['ui', 'house'], 1, 'sheet:house', 'L’agrandir, choisir son style et embaucher une équipe.'),
                 L('ronde', 'La ronde', ['ui', 'dog'], RONDE_LVL, 'sheet:ronde', 'Passer partout ramasser ce qui est prêt, d’un seul geste.'),
                 L('compagnes', 'Cultures compagnes', ['ui', 'cpCarnet'], COMP_LVL, 'sheet:companions', 'Des cultures qui s’entraident quand elles se touchent.'),
+                L('conservatoire', 'Le jardin conservatoire', ['ui', 'maraJardin'], MARA.jardin, 'sheet:maraJardin', 'Une plante par jour, jusqu’au jardin de toutes vos cultures.', { seul: 'maraicher' }),
+                L('rotation', 'La rotation', ['ui', 'maraTerre'], MARA.terre, 'sheet:maraTerre', 'Changer de famille à chaque semis pour enrichir la terre.', { seul: 'maraicher' }),
+                L('paniers', 'Les paniers de saison', ['ui', 'maraPanier'], MARA.paniers, 'sheet:maraPaniers', 'Un panier à composer, et des abonnés à contenter.', { seul: 'maraicher' }),
                 L('chantier', 'Chantier de la ferme', ['ui', 'granary'], 14, 'sheet:upgrades', 'Améliorer les bâtiments et les machines.'),
                 L('serre', 'La serre', ['ui', 'greenhouse'], GH.lvl, 'farm/field', 'Des cultures toujours de saison.', { build: 1 }),
                 L('geant', 'Le Géant', ['ui', 'giant'], GIANT.lvl, 'sheet:giantNew', 'Un légume gardé des semaines, à soigner et à peser.', { data: { zone: 'champ', sp: '', seed: '' } }),

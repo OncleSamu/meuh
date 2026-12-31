@@ -1,6 +1,20 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.303",
+  "title": "Le jardin conservatoire et les paniers de saison",
+  "date": "31 décembre 2026",
+  "items": [
+   "La ferme du maraîcher va plus loin dans son métier. Ces nouveautés n’existent que dans cette ferme : la ferme entière et les autres métiers ne changent pas.",
+   "Le jardin conservatoire, dès le niveau 6 : une plante à y mettre chaque jour, deux si c’est son jour de lune. Chaque carré fini fait pousser tout le champ plus vite, jusqu’au carré de vos propres variétés au niveau 100.",
+   "La rotation, au niveau 10 : changer de famille à chaque semis enrichit la terre, répéter la même la fatigue. Au niveau 20, un plan fait tourner quatre cultures tout seul.",
+   "Les paniers de saison, au niveau 40 : des légumes variés pour vos abonnés. Leurs petits mots arrivent au niveau 48, le grand panier au niveau 70 et la charrette au niveau 80.",
+   "Les graines anciennes, au niveau 52 : douze légumes oubliés dorment dans les terres riches.",
+   "Les visites du jardin, au niveau 60 : trois questions, et des pièces pour chaque bonne réponse.",
+   "Dans cette ferme, le casino ouvre au niveau 54 sans chantier : l’histoire finit avec le jardin conservatoire."
+  ]
+ },
+ {
   "v": "1.302",
   "title": "Le chien de berger et votre propre race",
   "date": "31 décembre 2026",
