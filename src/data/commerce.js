@@ -41,9 +41,11 @@ export const BALLOON_STAY = 3600000;
 
 export const MERCHANT_STAY = 7200000;
 
-export const CONTRACT_LVL = 13;
+export let CONTRACT_LVL = 13;
+export const setCONTRACT_LVL = v => (CONTRACT_LVL = v); // la ferme de métier (systems/ferme.js)
 
-export const CONTEST_LVL = 4;
+export let CONTEST_LVL = 4;
+export const setCONTEST_LVL = v => (CONTEST_LVL = v); // la ferme de métier (systems/ferme.js)
 
 export const CONTEST_POINTS = {
     orders: {

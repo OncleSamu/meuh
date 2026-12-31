@@ -540,7 +540,7 @@ function caveauReserveHtml(D) {
             ${ico(['ui', 'domWine'], 'ico big')}
             <div class="card-main">
                 <div class="card-title">Œnothèque du Domaine (${D.oenotheque.length}/${cap})</div>
-                <div class="card-sub">Vos plus belles bouteilles, gardées même après un Prestige.</div>
+                <div class="card-sub">Vos plus belles bouteilles, gardées ${state.ferme ? 'pour toujours' : 'même après un Prestige'}.</div>
             </div>
         </div>
         ${

@@ -73,7 +73,8 @@ export const ORDER_WHO = [
 
 // 1.187 : La Maison 2.0 — Coffrets Prestige Multi-Ateliers (dès niv. 62)
 // Combine 1 cuvée (Brasserie ou Cave) + 1 Confiserie + 1 Flacon de Parfum
-export const PRESTIGE_BOX_LVL = 62;
+export let PRESTIGE_BOX_LVL = 62;
+export const setPRESTIGE_BOX_LVL = v => (PRESTIGE_BOX_LVL = v); // la ferme de métier (systems/ferme.js)
 export const PRESTIGE_COFFRETS = [
     {
         id: 'imperialAsie',

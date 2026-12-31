@@ -14,6 +14,7 @@ import { oasisOpen } from './oasis.js';
 import { nordOpen } from './nord.js';
 import { asieOpen } from './asie.js';
 import { state, scaleLvl, lvOk, ecoLvl } from '../core/state.js';
+import { lieuLa } from '../core/ferme.js';
 import { now } from '../core/clock.js';
 import { view } from '../core/view.js';
 import { pickRand, round5 } from '../core/format.js';
@@ -677,7 +678,7 @@ export function sendTruck(at) {
 }
 
 // ---------------- la montgolfière (1.183 : courrier express de prestige, petites quantités de qualité Or/Argent ou créations d'atelier + Renom) ----------------
-export const balloonOpen = () => projectDone('inn');
+export const balloonOpen = () => lieuLa('montgolfiere') && projectDone('inn');
 export const balloonTarget = (L = ecoLvl()) => Math.max(90 + scaleLvl() * 40, L >= 15 ? 360 * Math.pow(1.085, L - 10) : 0);
 
 export function balloonTick() {

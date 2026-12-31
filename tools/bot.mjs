@@ -40,6 +40,7 @@ setStore(null);
 G.loadGame();
 setView({ tab: 'none', started: true, hidden: false });
 state.tutorial.done = true;
+if (process.env.FERME) G.choisirFerme(process.env.FERME); // une ferme de métier (data/fermes.js)
 
 const xpBy = {};
 const levels = { 1: 0 };

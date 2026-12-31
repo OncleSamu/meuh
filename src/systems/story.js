@@ -36,6 +36,7 @@ const index = () => {
         for (const item of Object.keys(p.need)) (byItem[item] = byItem[item] || []).push(p);
     }
 };
+export const resetStoryIndex = () => (byChapter = byItem = null); // les listes changent avec la ferme choisie
 export const chapterProjects = n => {
     if (!byChapter) index();
     return byChapter[n] || [];
@@ -56,10 +57,11 @@ export const storyOk = d => !d || !d.needProject || projectDone(d.needProject);
 export const storyLockText = d => (d && d.needProject && !projectDone(d.needProject) ? `Après le chantier « ${PROJECTS[d.needProject].name} »` : '');
 
 // une carte s'ouvre avec son premier chapitre, ou dès son niveau pour la voir de loin (sauf « strict »)
-const firstOf = map => CHAPTERS[CHAPTER_ORDER.find(n => CHAPTERS[n - 1].map === map) - 1];
+const firstOf = map => CHAPTERS[CHAPTER_ORDER.find(n => CHAPTERS[n - 1].map === map) - 1]; // vide : pas de chapitre dans cette ferme
 export const mapOpen = m => {
     if (m.id === 'village') return true;
     const f = firstOf(m.id);
+    if (!f) return false;
     return chapterOpen(f.n) || chapterDone(f.n) || (!m.strict && state.level >= f.lvl);
 };
 export const openMaps = () => STORY_MAPS.filter(mapOpen);
@@ -176,6 +178,7 @@ export function finishProject(pid, at) {
 
 export function applyProjectReward(pid) {
     const t = now();
+    for (const [id, n] of Object.entries(PROJECTS[pid].cadeau || {})) state.inventory[id] = (state.inventory[id] || 0) + n;
     if (pid === 'station') Object.assign(state.truck, { status: 'away', arriveAt: t + 3000 });
     if (pid === 'inn') Object.assign(state.balloon, { status: 'away', arriveAt: t + 30000 });
     if (pid === 'fountain') Object.assign(state.merchant, { status: 'away', arriveAt: t + 30000 });

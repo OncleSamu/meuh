@@ -1,4 +1,5 @@
 // Maîtrise des produits, renommée après le niveau 64, ligues du concours et Ferme légendaire.
+import { lieuLa } from '../core/ferme.js';
 import { metierCount } from './metier.js';
 import { state } from '../core/state.js';
 import { view } from '../core/view.js';
@@ -6,7 +7,7 @@ import { fmt } from '../core/format.js';
 import { emit, toast, sfx, buzz, burst } from '../core/bus.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
-import { CHAPTERS, RIVALS } from '../data/village.js';
+import { CHAPTER_ORDER, RIVALS } from '../data/village.js';
 import { RARE, LEAGUES } from '../data/commerce.js';
 import {
     MAX_LEVEL,
@@ -136,11 +137,13 @@ export function leagueAfterContest(place) {
 }
 
 // ---------------- Ferme légendaire ----------------
+const LEGEND_LIEU = { league: 'concours', cup: 'coupe', haras: 'ecuries', cave: 'cave' }; // les exploits d'un lieu absent de la ferme ne comptent pas
+const exploitLa = id => lieuLa(LEGEND_LIEU[id] || 'champ');
 const LEGEND_CHECK = {
     level: () => [state.stats.maxLevel >= MAX_LEVEL, `${Math.min(state.level, MAX_LEVEL)} / ${MAX_LEVEL}`],
     chapters: () => {
-        const n = CHAPTERS.filter(c => chapterDone(c.n)).length;
-        return [n >= CHAPTERS.length, `${n} / ${CHAPTERS.length}`];
+        const n = CHAPTER_ORDER.filter(chapterDone).length;
+        return [n >= CHAPTER_ORDER.length, `${n} / ${CHAPTER_ORDER.length}`];
     },
     house: () => {
         const top = HOUSE.length - 1,
@@ -177,13 +180,13 @@ const LEGEND_CHECK = {
 const LEGEND_FAST_ORDER = ['level', 'house', 'league', 'cup', 'cave', 'haras', 'friends', 'chapters', 'mastery', 'book'];
 // [{ id, name, ok, v }]
 export const legendGoals = () =>
-    LEGEND_GOALS.map(g => {
+    LEGEND_GOALS.filter(g => exploitLa(g.id)).map(g => {
         const [ok, v] = LEGEND_CHECK[g.id]();
         return { ...g, ok, v };
     });
 export const legendReady = () => {
     if (state.legend) return false;
-    for (const id of LEGEND_FAST_ORDER) if (LEGEND_CHECK[id] && !LEGEND_CHECK[id]()[0]) return false;
+    for (const id of LEGEND_FAST_ORDER) if (LEGEND_CHECK[id] && exploitLa(id) && !LEGEND_CHECK[id]()[0]) return false;
     return LEGEND_GOALS.every(g => LEGEND_FAST_ORDER.includes(g.id) || LEGEND_CHECK[g.id]()[0]);
 };
 

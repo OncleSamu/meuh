@@ -27,7 +27,8 @@ export const MAMIE_TIERS = [
 export const MAMIE_PRICE = 1 + MAMIE_TIERS[0][1];
 export const mamieBonusAt = c => 1 + MAMIE_TIERS.find(([lim]) => c < lim)[1];
 export const MAMIE_MASTERY = 2;
-export const MAMIE_LVL = 10;
+export let MAMIE_LVL = 10;
+export const setMAMIE_LVL = v => (MAMIE_LVL = v); // la ferme de métier (systems/ferme.js)
 // 10 minutes au plus : on peut en faire beaucoup dans la semaine
 export const MAMIE_MAX_TIME = 600;
 // ce qui se mange et se boit (ni farine, ni huile, ni sucre, ni malt, ni planches, ni tissu, ni bijoux…) ; les bières ont leur propre système

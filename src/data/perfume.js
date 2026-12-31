@@ -2,7 +2,8 @@
 // Pyramide olfactive (Tête · Cœur · Fond), 3 méthodes d'extraction, 3 concentrations,
 // macération active en 3 étapes avec soins, flacons SVG sur mesure, salon de commandes et Orgue à remplir.
 
-export const PERFUME_LVL = 58;
+export let PERFUME_LVL = 58;
+export const setPERFUME_LVL = v => (PERFUME_LVL = v); // la ferme de métier (systems/ferme.js)
 
 export const PERFUME = {
     lvl: PERFUME_LVL,

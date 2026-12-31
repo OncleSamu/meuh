@@ -60,6 +60,7 @@ export const STEPS = {
 };
 
 // Le troisième objectif : une activité de la ferme, jamais la même deux niveaux de suite. Rien qui dépende d'un horaire ou du hasard.
+// (une ferme de métier saute celles d'un lieu qu'elle n'a pas)
 export const LEVEL_TASKS = [
     { kind: 'orders', n: 3 },
     { kind: 'work', id: 'mined', n: 10 },

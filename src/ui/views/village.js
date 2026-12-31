@@ -32,6 +32,7 @@ import { domaineScene, domThumb, worksScene, workThumb } from '../../art/village
 import { domWineVignobleHtml, domWineChaiHtml, domWineCaveauHtml } from './domwine.js';
 import { villagersCard } from './villagers.js';
 import { innerTabs } from '../innertabs.js';
+import { lieuLa } from '../../core/ferme.js';
 
 const COIN = () => ico(['ui', 'coin']);
 const head = (icon, title, sub, side = '') =>
@@ -586,6 +587,7 @@ function renderDomaineHtml() {
         ui.sel.domSub = 'works';
     }
     if (!['vignoble', 'chai', 'caveau', 'dom'].includes(tab)) tab = wineOpen ? 'vignoble' : 'dom';
+    if (tab === 'dom' && !lieuLa('domaine')) tab = 'vignoble';
     if (!wineOpen && tab !== 'dom') tab = 'dom';
 
     const nb = DOMAINE_IDS.filter(G.domCan).length + (G.planUpCan() ? 1 : 0);
@@ -601,7 +603,7 @@ function renderDomaineHtml() {
         ['chai', 'Chai', null, readyVats, !wineOpen],
         ['caveau', 'Caveau', null, readyCaveau, !wineOpen],
         ['dom', 'Bâtiments', null, nb + nw + trib],
-    ];
+    ].filter(x => x[0] !== 'dom' || lieuLa('domaine'));
     const spent = G.domSpent();
     let body;
     if (tab === 'vignoble') {
@@ -683,7 +685,7 @@ function renderVillage(el) {
             ['story', 'Histoire', null, 0],
             ['people', 'Villageois', null, gift],
             ['contest', 'Concours', null, 0],
-        ],
+        ].filter(x => x[0] !== 'contest' || lieuLa('concours')),
         'story',
     );
     const t = T.cur;
@@ -691,7 +693,7 @@ function renderVillage(el) {
         ['tabs', T.html],
         // 1.9 : tout ce qu'on livre est dans Commandes, le marchand au Marché ; ici, le village et ses habitants
         ['story', t === 'story' ? storyCard() : ''],
-        ['domaine', t === 'story' ? domaineCard() : ''],
+        ['domaine', t === 'story' && lieuLa('domaine') ? domaineCard() : ''],
         ['contest', t === 'contest' ? contestCard() : ''],
         ['giantfair', t === 'contest' ? giantFairCard() : ''],
         ['villagers', t === 'people' ? villagersCard(true) : ''],

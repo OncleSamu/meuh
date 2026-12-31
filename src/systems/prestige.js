@@ -16,14 +16,14 @@ import { ensureQuests } from './orders.js';
 import { newChateau } from '../data/chateau.js';
 
 export const rubansGain = () => Math.floor(Math.sqrt(state.stats.earnedRun / 25000));
-export const canPrestige = () => state.level >= PRESTIGE_LVL && rubansGain() >= 1;
+export const canPrestige = () => !state.ferme && state.level >= PRESTIGE_LVL && rubansGain() >= 1;
 export const prestigeGain = () => rubansGain() + (state.challenge ? CHALLENGE_BONUS : 0);
 export const challengeOn = id => state.challenge === id;
 
 // challenge : le défi choisi pour la ferme suivante ; theme : son thème
 export function doPrestige(challenge, theme) {
     const base = rubansGain();
-    if (state.level < PRESTIGE_LVL || base < 1) return false;
+    if (state.ferme || state.level < PRESTIGE_LVL || base < 1) return false; // une ferme de métier ne se vend pas
     const won = state.challenge;
     const gain = base + (won ? CHALLENGE_BONUS : 0);
     const keep = {

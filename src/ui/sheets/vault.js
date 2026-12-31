@@ -1,4 +1,5 @@
 // Le coffre-fort de la grange (1.29) : la fenêtre du coffre et celle pour y ranger un produit.
+import { lieuLa } from '../../core/ferme.js';
 import { fmt } from '../../core/format.js';
 import { ITEMS } from '../../data/items.js';
 import { QUALITY } from '../../data/farm.js';
@@ -24,6 +25,7 @@ const qname = q => (q ? QUALITY[q].name : 'normal');
 
 // la carte « Coffre-fort » de la grange
 export function vaultCard() {
+    if (!lieuLa('coffre')) return '';
     if (!G.vaultOpen()) return `<p class="card-sub center vault-lock">${ico(['ui', 'lock'])} Le coffre-fort s’ouvre au niveau ${VAULT.lvl}.</p>`;
     G.ensureVault();
     const used = G.vaultUsed(),

@@ -3,7 +3,8 @@
 
 import { lv80 } from './lv80.js';
 import { lv100 } from './lv100.js';
-export const HARAS_LVL = lv100(lv80(45));
+export let HARAS_LVL = lv100(lv80(45));
+export const setHARAS_LVL = v => (HARAS_LVL = v); // la ferme de métier (systems/ferme.js)
 
 // les quatre disciplines ; le gène donne le plafond de l'aptitude : 40 + 12 × le gène (gène 5 → 100)
 export const DISCIPLINES = [

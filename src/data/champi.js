@@ -2,7 +2,8 @@
 // 12 espèces de champignons nobles cultivés sur 5 substrats avec système de volées (flushes),
 // humidité/brumisation, améliorations de galerie, Carnet du myciculteur et 16 recettes artisanales.
 
-export const CHAMPI_LVL = 24;
+export let CHAMPI_LVL = 24;
+export const setCHAMPI_LVL = v => (CHAMPI_LVL = v); // la ferme de métier (systems/ferme.js)
 
 export const CHAMPI_BUILD = { coins: 25000, wood: 40, stone: 40, fertilizer: 10 };
 

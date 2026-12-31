@@ -89,6 +89,7 @@ import { setupRucher } from './ui/sheets/rucher.js';
 import { setupRonde } from './ui/sheets/ronde.js';
 import { setupRename } from './ui/sheets/rename.js';
 import { randomFace, setupIdentity } from './ui/sheets/identity.js';
+import { setupFerme } from './ui/sheets/ferme.js';
 import { setupMetier } from './ui/sheets/metier.js';
 import { setupPlans } from './ui/sheets/plans.js';
 import { setupTcg } from './ui/sheets/tcg.js';
@@ -195,6 +196,7 @@ function start() {
     setupSettings();
     setupRename();
     setupIdentity();
+    setupFerme();
     setupMetier();
     setupPlans();
     setupTcg();
@@ -219,7 +221,7 @@ function start() {
     if (!G.identitySet()) {
         G.setIdentity(randomFace(), '');
         openSheet('identity', { first: true });
-    }
+    } else if (G.peutChoisirFerme() && !tutoDone()) openSheet('ferme'); // la page fermée avant d'avoir choisi
     // 1.44 : la sauvegarde était abîmée
     if (G.loadIssue && G.loadIssue.restored)
         pushMoment('notice', {

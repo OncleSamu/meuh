@@ -1,7 +1,8 @@
 // La cave : familles, rangs, chances par étape, climat, équipement, salle des ventes.
 // Valeurs reprises telles quelles de la version 6.2 (même équilibre).
 
-export const CAVE_LVL = 20;
+export let CAVE_LVL = 20;
+export const setCAVE_LVL = v => (CAVE_LVL = v); // la ferme de métier (systems/ferme.js)
 
 export const CAVE_H = 3600000;
 

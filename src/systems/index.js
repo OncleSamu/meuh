@@ -146,3 +146,4 @@ export * from './ruchervie.js';
 export * from './faits.js';
 export * from './projets.js';
 export * from './ronde.js';
+export * from './ferme.js';
