@@ -26,6 +26,7 @@ import { NORD, SLED } from './nord.js';
 import { ASIE, JUNK } from './asie.js';
 import { PROJETS, VALLEE } from './projets.js';
 import { LEVAIN, LEVAIN_TIERS } from './levain.js';
+import { HERBIER, HERBS } from './herbier.js';
 import { BLANCHE, FOODS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from './blanche.js';
 import { ANIMALS, BIRTHS } from './animals.js';
 import { COVE } from './crique.js';
@@ -777,6 +778,22 @@ export const GUIDE_PAGES = [
                 t: 'Une par contrée, ailleurs à chaque expédition. Suivez ses empreintes, puis tendez-lui la provision qu’elle aime, ou approchez sans bruit avec une chance sur deux. La première fois, sa statue rejoint vos décorations.',
             },
             {
+                h: 'L’herbier',
+                b: [
+                    `Chaque expédition cache ${HERBIER.perTrip} plantes sur la banquise et dans la savane. En cueillir une prend une place dans le sac, et elle va sous presse au retour. Les plus rares attendent la nuit ou la pluie au moment du départ.`,
+                    `Sortez-la de la presse depuis l’atlas. Au bon moment, elle donne ${HERBIER.nice} brins ; trop tôt ou trop tard, un seul. Son bon moment s’écrit une fois la plante connue.`,
+                    `La première se colle sur la page de sa contrée. Une page complète donne ${HERBIER.page} pas de plus au départ sur cette terre.`,
+                ],
+            },
+            {
+                h: 'Les tisanes de voyage',
+                b: [
+                    `Au comptoir, onglet Recettes, filtre « Voyage » : un brin et ${HERBIER.honey} pots de miel par tasse. Une tisane parfaite à la main en remplit ${HERBIER.perfect}.`,
+                    'Choisissez-en une avant de partir : elle aide pendant toute l’expédition, sans prendre de place dans le sac.',
+                    ...Object.values(HERBS).map(h => `${h.tea} : ${h.text}.`),
+                ],
+            },
+            {
                 h: 'Les rangs d’explorateur',
                 b: RANKS.slice(1).map(r => `${r.name} (${r.at} points) : ${r.gift[0].toLowerCase()}${r.gift.slice(1)}.`),
             },
@@ -785,7 +802,7 @@ export const GUIDE_PAGES = [
             'Une étoile ou une nouvelle bête apprivoisée vaut un point de rang.',
             'Vos terres, vos bienfaits, vos bêtes et votre rang survivent au prestige.',
         ],
-        see: ['island', 'workshop'],
+        see: ['island', 'workshop', 'counter'],
     },
     {
         id: 'oasis',
@@ -1488,6 +1505,7 @@ export const GUIDE_PAGES = [
                     'Huit boissons de l’oasis (niveaux 76 à 87) : thé du désert, thé à la datte, tisane de jujube, thé à la bigarade, café de noyaux de datte ; et, après l’enclos de la palmeraie, lait de sésame glacé, lait de dromadaire aux dattes et lait safrané. Elles s’ouvrent avec le puits d’Idris.',
                     'Huit boissons du Grand Nord (niveaux 83 à 96) : café de seigle, thé aux pousses d’épicéa, tisane d’airelles, infusion de chicoutai, argousier chaud, thé glacé au sorbier, kvas de seigle ; et, avec le traîneau, lait de renne à la cardamome. Elles s’ouvrent avec le poêle de Tuomas.',
                     'Le stock sert aux commandes, au train et aux quêtes.',
+                    'Les tisanes de voyage, au filtre « Voyage », se préparent avec les plantes de la carte blanche. Elles ne se vendent pas.',
                 ],
             },
             {

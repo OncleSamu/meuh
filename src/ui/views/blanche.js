@@ -1,7 +1,8 @@
 // Ferme | Voyages | La carte blanche : une terre inconnue par semaine. On touche une case au bord de la carte pour y entrer.
 import { fmt, pct, s } from '../../core/format.js';
-import { buzz, burst, emit, sfx } from '../../core/bus.js';
+import { buzz, burst, emit, sfx, toast } from '../../core/bus.js';
 import { BLANCHE, BLESS, FOODS, MEETS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from '../../data/blanche.js';
+import { HERBIER, HERBS, herbsIn } from '../../data/herbier.js';
 import { ITEMS } from '../../data/items.js';
 import { state } from '../../core/state.js';
 import { landBoardArt, mapArt, sceneArt } from '../../art/blanche.js';
@@ -12,8 +13,8 @@ import { art, ico } from '../icons.js';
 import { bar, btn, chip, empty, hint, section } from '../kit.js';
 import { animalArt } from '../genlook.js';
 import { filterChips, filterOf, matchQ, page, queryOf, searchBox, noHit } from '../pager.js';
-import { defineSheet, closeSheet, openSheet } from '../sheets.js';
-import { save } from '../app.js';
+import { anySheet, defineSheet, closeSheet, openSheet } from '../sheets.js';
+import { go, save } from '../app.js';
 
 const { N } = BLANCHE;
 let note = null; // { t, bad, icon } : ce qui vient de se passer
@@ -59,7 +60,8 @@ function board({ D, land }) {
     if (wild && wild.dist < 2) o += `<span class="bl-cell bl-wild" style="${spot(wild.at)}"><i class="bl-pic">${mapArt(wild.id)}</i></span>`;
     for (let c = 0; c < N * N; c++) {
         const k = known(c),
-            it = G.mapObj(c),
+            herb = D.trip && G.mapHerb(c),
+            it = G.mapObj(c) || (herb ? { k: 'herbe', id: herb } : null),
             nose = D.nose.includes(c) && it;
         if (!k && !nose) continue;
         // une case au bord de la carte cache ce qu'elle contient, sauf si on l'a vue de loin
@@ -73,10 +75,12 @@ function board({ D, land }) {
                   ? 'inconnu'
                   : it.k === 'merveille'
                     ? it.id
-                    : it.k;
+                    : it.k === 'herbe'
+                      ? 'h_' + it.id
+                      : it.k;
         const cost = edge.has(c) ? G.mapCost(c) : 0,
             can = D.trip && cost && D.trip.steps >= cost;
-        const inside = `${pic && c !== D.at ? `<i class="bl-pic${pic === 'inconnu' || pic === 'trace' || pic === 'trou' ? ' q' : ''}${it && it.k === 'merveille' && k !== 'edge' ? ' big' : ''}">${mapArt(pic)}</i>` : ''}${
+        const inside = `${pic && c !== D.at ? `<i class="bl-pic${pic === 'inconnu' || pic === 'trace' || pic === 'trou' ? ' q' : ''}${it && it.k === 'merveille' && k !== 'edge' ? ' big' : ''}">${herb && pic === 'h_' + herb ? art('ui', 'bl_' + pic) : mapArt(pic)}</i>` : ''}${
             D.trip && cost ? `<b class="${can ? '' : 'far'}">${cost}</b>` : ''
         }`;
         if (seen.has(c) || (D.trip && edge.has(c)))
@@ -131,6 +135,20 @@ function taleCard({ D }) {
         .join('');
     return `<div class="card bl-meet"><div class="speech"><div class="avatar sm${e.who ? '' : ' thing'}">${face}</div><div class="card-main"><div class="card-title">${e.title}</div><p>${e.text}</p></div></div><div class="bl-opts">${opts}</div>${D.trip ? '' : '<p class="card-sub">Repartez en expédition pour choisir.</p>'}</div>`;
 }
+// une plante de la contrée, tant qu'on ne l'a pas cueillie
+function herbCard({ D }) {
+    const id = D.trip && G.mapHerb(D.at);
+    if (!id) return '';
+    const H = HERBS[id],
+        room = G.bagRoom() > 0;
+    return `<div class="card bl-riddle">${ico(['ui', 'bl_h_' + id], 'ico big')}<div class="card-main"><div class="card-title">${H.name}</div><p>${
+        room
+            ? G.herbKnown(id)
+                ? `Pour la tisane : ${H.text}.`
+                : 'Elle manque à votre herbier.'
+            : 'Le sac est plein : mangez quelque chose pour lui faire une place.'
+    }</p></div>${btn('Cueillir', { act: 'mapPick', kind: 'green', size: 'sm', disabled: !room })}</div>`;
+}
 // la bête sauvage, quand on est sur sa case
 function wildCard({ D }) {
     const w = G.mapWild();
@@ -138,7 +156,7 @@ function wildCard({ D }) {
     const W = WILD[w.id],
         ok = G.taleFood(W.likes).length > 0,
         walk = D.trip.steps >= BLANCHE.stalk;
-    return `<div class="card bl-meet"><div class="speech"><div class="avatar sm thing">${mapArt(w.id)}</div><div class="card-main"><div class="card-title">${W.name}</div><p>${W.text}</p></div></div><div class="bl-opts"><button class="btn ${ok ? 'gold' : ''} bl-opt" data-act="mapTame" data-food="1"${ok ? '' : ' disabled'}><span>Lui tendre à manger</span><small>${FOODS[W.likes].one}, et c’est gagné</small></button><button class="btn ${walk ? 'gold' : ''} bl-opt" data-act="mapTame"${walk ? '' : ' disabled'}><span>S’approcher sans bruit</span><small>${pas(BLANCHE.stalk)}, une chance sur deux</small></button></div></div>`;
+    return `<div class="card bl-meet"><div class="speech"><div class="avatar sm thing">${mapArt(w.id)}</div><div class="card-main"><div class="card-title">${W.name}</div><p>${W.text}</p></div></div><div class="bl-opts"><button class="btn ${ok ? 'gold' : ''} bl-opt" data-act="mapTame" data-food="1"${ok ? '' : ' disabled'}><span>Lui tendre à manger</span><small>${FOODS[W.likes].one}, et c’est gagné</small></button><button class="btn ${walk ? 'gold' : ''} bl-opt" data-act="mapTame"${walk ? '' : ' disabled'}><span>S’approcher sans bruit</span><small>${pas(BLANCHE.stalk)}, ${D.trip.tea && HERBS[D.trip.tea].fx.tame ? 'et c’est gagné' : 'une chance sur deux'}</small></button></div></div>`;
 }
 function riddleCard({ D, land }) {
     if (!G.hasRiddle()) return '';
@@ -185,11 +203,19 @@ function compTile({ D }) {
         ? `<button class="bl-food pal can" data-act="mapScout" aria-label="Envoyer ${esc(c.name)} en éclaireur">${beast(c)}<b>×${D.trip.uses}</b><small>${T.name}</small></button>`
         : `<span class="bl-food pal">${beast(c)}<small>${T.name}</small></span>`;
 }
+// la tisane de voyage : sa place est à côté de la bête, pas dans le sac
+function teaTile({ D }) {
+    const t = G.mapTea();
+    if (D.trip) return t ? `<span class="bl-food pal" title="${HERBS[t].tea} : ${HERBS[t].text}">${art('ui', 'bl_th_' + t)}<small>Tisane</small></span>` : '';
+    if (!G.teaList().length) return '';
+    return `<button class="bl-food ${t ? 'pal' : 'add'} tea" data-act="open" data-sheet="mapTea" aria-label="${t ? HERBS[t].tea : 'Choisir une tisane de voyage'}">${t ? art('ui', 'bl_th_' + t) : ico(['ui', 'plus'])}<small>Tisane</small></button>`;
+}
 function bagRow(g) {
     const { D } = g,
         list = D.trip ? D.trip.bag : D.bag,
         go = G.mapCanGo(),
-        size = G.bagSize();
+        herbs = (D.trip && D.trip.herbs) || [],
+        size = G.bagSize() - herbs.length;
     if (!D.trip && !go) return '';
     const tiles = Array.from({ length: Math.max(size, list.length) }, (_, i) =>
         list[i]
@@ -197,11 +223,13 @@ function bagRow(g) {
             : D.trip
               ? '<span class="bl-food none"></span>'
               : `<button class="bl-food add" data-act="open" data-sheet="mapBag" aria-label="Ajouter une provision">${ico(['ui', 'plus'])}</button>`,
-    ).join('');
+    )
+        .concat(herbs.map(id => `<span class="bl-food herb" title="${HERBS[id].name}">${art('ui', 'bl_h_' + id)}</span>`))
+        .join('');
     const acts = D.trip
         ? ''
         : `<div class="bl-acts">${btn('Remplir', { act: 'bagFill', kind: 'gold', size: 'sm', disabled: list.length >= size })}${btn('Partir', { act: 'mapGo', kind: 'green', size: 'sm', icon: ['ui', 'bl_pas'] })}</div>`;
-    return `<div class="card bl-bag"><div class="bl-foods">${compTile(g)}${tiles}</div>${acts}</div>`;
+    return `<div class="card bl-bag"><div class="bl-foods">${compTile(g)}${teaTile(g)}${tiles}</div>${acts}</div>`;
 }
 const goods = items =>
     Object.entries(items)
@@ -209,11 +237,14 @@ const goods = items =>
         .join('');
 function landsCard() {
     const l = G.mapLands(),
-        b = G.mapBasket();
+        b = G.mapBasket(),
+        n = G.herbPressCount();
     return `<div class="card bl-lands${b.days ? ' ready' : ''}">${ico(['ui', 'bl_carte'], 'ico big')}<div class="card-main"><div class="card-title">Vos terres · ${G.mapRank().now.name}</div><div class="card-sub">${
         l.length
-            ? `${l.length} découverte${s(l.length)}${b.days ? ' · le panier vous attend' : ' · le panier revient demain'}`
-            : 'Chaque merveille trouvée aide toute la ferme, pour de bon.'
+            ? `${l.length} découverte${s(l.length)}${b.days ? ' · le panier vous attend' : ' · le panier revient demain'}${n ? ` · ${n} plante${s(n)} sous presse` : ''}`
+            : n
+              ? `${n} plante${s(n)} sous presse`
+              : 'Chaque merveille trouvée aide toute la ferme, pour de bon.'
     }</div></div>${b.days ? btn('Ramasser', { act: 'mapBasket', kind: 'gold', size: 'sm' }) : ''}${btn('L’atlas', { act: 'open', data: { sheet: 'mapAtlas' }, size: 'sm' })}</div>`;
 }
 
@@ -251,7 +282,7 @@ function moves(el, { D }) {
 
 export function renderBlanche(el) {
     const g = G.mapGame(),
-        meet = wildCard(g) || taleCard(g) || meetCard(g),
+        meet = wildCard(g) || herbCard(g) || taleCard(g) || meetCard(g),
         say = sayLine(g);
     blocks(
         el,
@@ -318,6 +349,7 @@ defineSheet('mapTrip', {
         if (l.tales.length) say.push(`En chemin : ${l.tales.map(low).join(', ')}.`);
         if (l.friend) say.push(`${WILD[l.friend].name} est maintenant votre ami${/^La /.test(WILD[l.friend].name) ? 'e' : ''}.`);
         if (o.closer) say.push(`${esc(o.closer)} a adoré la journée.`);
+        if (l.herbs) say.push(`${l.herbs} plante${s(l.herbs)} glissée${s(l.herbs)} sous la presse de l’atlas.`);
         if (+o.left) say.push(`${o.left} provision${s(+o.left)} de retour à la grange.`);
         const got = `${l.coins ? chip(`+${fmt(l.coins)}`, ['ui', 'coin']) : ''}${l.xp ? chip(`+${fmt(l.xp)}`, ['ui', 'star']) : ''}${goods(l.items)}`,
             next = !D.won
@@ -328,6 +360,70 @@ defineSheet('mapTrip', {
                     ? 'Cette terre n’a plus de secret pour vous.'
                     : 'Demain, on finit la carte.';
         return `${mini(land, D.seen, D.road)}<div class="bl-notes">${say.map(t => `<p>${t}</p>`).join('')}</div>${got ? `<div class="chips-row wrap">${got}</div>` : ''}<p class="card-sub">${next}</p>${btn('Refermer', { act: 'tripDone', kind: 'gold', wide: true })}`;
+    },
+});
+// ---------------- l'herbier ----------------
+const nth = n => (n === 1 ? '1er' : `${n}e`);
+const pressDays = ([a, b]) => (a === b ? `le ${nth(a)} jour` : b === a + 1 ? `le ${nth(a)} ou le ${nth(b)} jour` : `du ${nth(a)} au ${nth(b)} jour`);
+// sous presse : on sort chaque plante quand on veut ; une fois connue, son bon moment est écrit
+function pressHtml() {
+    const l = G.herbPressed();
+    if (!l.length) return '';
+    return `${section('Sous presse', `<small>${G.herbPressCount()}</small>`)}<div class="rneeds">${l
+        .map(p => {
+            const H = HERBS[p.id];
+            return `<div class="rneed"><span class="rneed-art">${art('ui', 'bl_h_' + p.id)}</span><span class="row-main"><b>${H.name}${p.n > 1 ? ` ×${p.n}` : ''}</b><small>${
+                p.since ? `Depuis ${p.since} jour${s(p.since)}` : 'Posée aujourd’hui'
+            } · ${G.herbKnown(p.id) ? `à sortir ${pressDays(H.days)}` : H.press}</small></span>${btn('Sortir', { act: 'herbOut', data: { i: p.i }, kind: 'green', size: 'sm', disabled: !p.since })}</div>`;
+        })
+        .join('')}</div>`;
+}
+// la page d'une contrée : ses trois plantes collées, et ce qu'elles font en tisane
+defineSheet('mapHerbs', {
+    title: o => `L’herbier · ${REGIONS.find(r => r.id === o.r).name}`,
+    render(o) {
+        const ids = herbsIn(o.r),
+            H = G.herbier(),
+            full = G.herbPageFull(o.r);
+        return `<div class="bl-page">${ids
+            .map(id => {
+                const h = HERBS[id],
+                    got = G.herbKnown(id);
+                return `<div class="bl-leaf${got ? (got < 2 ? ' old' : '') : ' none'}"><div class="bl-leaf-art">${art('ui', 'bl_h_' + id)}</div><div class="card-main"><b>${got ? h.name : 'Une plante à trouver'}</b><p>${got ? h.note : h.clue}</p>${
+                    got
+                        ? `<small>En tisane : ${h.text}.</small><small>${H.dry[id] || 0} brin${s(H.dry[id] || 0)} · ${G.teaCount(id)} tasse${s(G.teaCount(id))}</small>`
+                        : ''
+                }</div></div>`;
+            })
+            .join('')}</div><p class="card-sub">${
+            full
+                ? `La page est complète : ${pas(HERBIER.page)} de plus au départ sur cette terre.`
+                : `Une page complète donne ${pas(HERBIER.page)} de plus au départ sur cette terre.`
+        } Les plantes suivantes se boivent en tisane, au comptoir.</p>${
+            ids.some(G.herbKnown)
+                ? btn('Préparer une tisane', { act: 'mapBrew', kind: 'gold', wide: true, icon: ['machine', 'counter'] })
+                : ''
+        }`;
+    },
+});
+defineSheet('mapTea', {
+    title: 'La tisane de voyage',
+    render() {
+        const cur = G.mapTea(),
+            list = G.teaList(),
+            have = list.filter(G.teaCount);
+        return `<p class="card-sub">Une seule par expédition, bue au départ. Elle ne prend pas de place dans le sac.</p><div class="rneeds">${have
+            .map(
+                id =>
+                    `<div class="rneed"><span class="rneed-art">${art('ui', 'bl_th_' + id)}</span><span class="row-main"><b>${HERBS[id].tea} ×${G.teaCount(id)}</b><small>${HERBS[id].text[0].toUpperCase()}${HERBS[id].text.slice(1)}</small></span>${
+                        cur === id
+                            ? btn('Retirer', { act: 'mapTea', data: { id: '' }, kind: 'ghost', size: 'sm' })
+                            : btn('Choisir', { act: 'mapTea', data: { id }, kind: 'green', size: 'sm' })
+                    }</div>`,
+            )
+            .join(
+                '',
+            )}</div>${have.length ? '' : empty('Aucune tasse prête. Il faut un brin de plante séchée et du miel.')}${btn('Aller au comptoir', { act: 'mapBrew', kind: have.length ? '' : 'gold', wide: true, icon: ['machine', 'counter'] })}`;
     },
 });
 const view = (w, night) => sceneArt(w, G.regionOf(w).id, { season: G.season().id, night });
@@ -351,7 +447,10 @@ defineSheet('mapAtlas', {
         const lairs = REGIONS.map(r => {
             const n = r.wonders.filter(w => found.has(w)).length,
                 id = G.wildOf(r);
-            return `<div class="bl-post bl-region${n || friends[id] ? '' : ' none'}"><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small><span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></div>`;
+            const herbs = herbsIn(r.id),
+                got = herbs.filter(G.herbKnown).length,
+                tag = herbs.length ? 'button' : 'div';
+            return `<${tag} class="bl-post bl-region${n || friends[id] || got ? '' : ' none'}"${herbs.length ? ` data-act="open" data-sheet="mapHerbs" data-r="${r.id}"` : ''}><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small>${herbs.length ? `<small class="bl-herbs">${herbs.map(h => ico(['ui', 'bl_h_' + h], `ico${G.herbKnown(h) ? '' : ' off'}`)).join('')}</small>` : ''}<span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></${tag}>`;
         });
         return [
             [
@@ -360,6 +459,7 @@ defineSheet('mapAtlas', {
                     ? `<div class="card bl-basket">${ico(['ui', 'bl_cueille'], 'ico big')}<div class="card-main"><div class="card-title">${b.days ? `Le panier de ${b.days > 1 ? b.days + ' jours' : 'la journée'}` : 'Chaque jour, vos terres envoient'}</div><div class="chips-row wrap">${goods(b.items)}</div></div>${b.days ? btn('Ramasser', { act: 'mapBasket', kind: 'gold', size: 'sm' }) : ''}</div>`
                     : '<p class="card-sub">Chaque merveille trouvée donne un bienfait à toute la ferme, et sa terre envoie un petit panier tous les jours.</p>',
             ],
+            ['press', pressHtml()],
             [
                 'rank',
                 `<div class="card bl-rank"><div class="card-main"><div class="card-title">${rank.now.name}</div>${
@@ -612,6 +712,49 @@ export function setupBlanche() {
             save();
         },
         tripDone: () => closeSheet('mapTrip'),
+        // les tiroirs de l'atlas se ferment, et le comptoir s'ouvre sur les tisanes de voyage
+        mapBrew: () => {
+            while (anySheet()) closeSheet();
+            go('machines/counter#voyage');
+        },
+        mapPick: el => {
+            const id = G.mapPick();
+            if (!id) return void sfx('error');
+            note = { t: `${HERBS[id].name}, à l’abri dans votre sac. Elle ira sous presse au retour.`, icon: ['ui', 'bl_h_' + id] };
+            burst(el, 'sparkle', 7);
+            sfx('pop');
+            save();
+        },
+        mapTea: (el, d) => {
+            G.pickTea(d.id);
+            closeSheet('mapTea');
+            sfx('pop');
+            save();
+        },
+        herbOut: (el, d) => {
+            const r = G.herbOut(+d.i);
+            if (!r) return;
+            const H = HERBS[r.id],
+                how = { early: 'Trop tôt : elle a bruni.', late: 'Trop tard : elle s’effrite un peu.', nice: 'Juste à point, avec toutes ses couleurs.' }[
+                    r.how
+                ],
+                brins = r.dry ? `${r.dry} brin${s(r.dry)} pour vos tisanes` : '';
+            if (r.first)
+                emit('celebrate', {
+                    icon: ['ui', 'bl_h_' + r.id],
+                    title: H.name,
+                    sub: `${how} ${H.note}`,
+                    lines: [
+                        [['ui', 'bl_carte'], `Collée dans l’herbier, page ${low(REGIONS.find(x => x.id === H.in).name)}`],
+                        [['ui', 'bl_th_' + r.id], `En tisane : ${H.text}`],
+                        ...(brins ? [[['ui', 'bl_h_' + r.id], brins]] : []),
+                        ...(r.full ? [[['ui', 'bl_pas'], `La page est complète : ${pas(HERBIER.page)} de plus au départ sur cette terre`]] : []),
+                    ],
+                });
+            else toast(`${how}${r.page ? ' Elle remplace l’ancienne sur sa page.' : ''}${brins ? ` ${brins}.` : ''}`, ['ui', 'bl_h_' + r.id]);
+            sfx(r.how === 'nice' ? 'level' : 'pop');
+            save();
+        },
         mapTame: (el, d) => {
             const w = G.mapWild(),
                 food = d.food ? G.taleFood(WILD[w.id].likes) : null;

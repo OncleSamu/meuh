@@ -1,11 +1,12 @@
 // La carte blanche : une terre par semaine, tirée au sort et la même chez tout le monde.
 // Partie rangée dans state.blanche : { wk, k, seed, at, seen, peek, nose, took, gave, road, done, holes, boat, won, treasure, full, name, day, bag, comp, trip },
-// et ce qui reste d'une semaine à l'autre : { atlas, bless, basket }.
+// et ce qui reste d'une semaine à l'autre : { atlas, bless, basket, herbier }.
 import { state } from '../core/state.js';
 import { today } from '../core/clock.js';
 import { dateKey } from '../core/format.js';
 import { ANIMALS } from '../data/animals.js';
 import { BLANCHE, EVENTS, FOODS, FOOD_TIERS, FORAGE, LANDS, MEETS, NEW_WEEK, ORDER, ORDER12, RANKS, REGIONS, TALENTS, WILD } from '../data/blanche.js';
+import { HERBIER, HERBS } from '../data/herbier.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/machines.js';
 import { isAdult } from './animals.js';
@@ -14,6 +15,7 @@ import { addXp, earn } from './player.js';
 import { orderTarget, payItems } from './orders.js';
 import { puzzleRand } from './puzzles.js';
 import { fait } from './faits.js';
+import { herbPageFull, herbPress, herbsOut, teaCount } from './herbier.js';
 
 const { N } = BLANCHE;
 const X = c => c % N,
@@ -205,6 +207,7 @@ const dayNo = key => {
 export const mapDaysLeft = () => 7 - ((today().getDay() + 6) % 7);
 const giveBack = D => {
     for (const id of (D.trip && D.trip.bag) || []) state.inventory[id] = (state.inventory[id] || 0) + 1;
+    if (D.trip && D.trip.herbs) herbPress(D.trip.herbs);
 };
 export function newLand(seed, wk = mapWeek(), k = Math.floor(dayNo(wk) / 7)) {
     const old = state.blanche || {};
@@ -240,6 +243,9 @@ export function newLand(seed, wk = mapWeek(), k = Math.floor(dayNo(wk) / 7)) {
         bless: old.bless || {},
         basket: old.basket || '',
         friends: old.friends || {},
+        herbier: old.herbier || {},
+        herbs: [], // les plantes de l'expédition en cours : { at, id }
+        tea: '',
         met: false,
         trips: 0,
         wild: null,
@@ -316,18 +322,36 @@ const talent = () => {
     const c = mapComp();
     return c ? c.talent : null;
 };
-export const bagSize = () => BLANCHE.bag + perk(mapGame().D, 'bag') + (talent() === 'bat' ? TALENTS.bat.bag : 0);
+export const bagSize = () => BLANCHE.bag + perk(mapGame().D, 'bag') + (talent() === 'bat' ? TALENTS.bat.bag : 0) + (teaFx('bag') || 0);
+
+// la tisane de voyage : choisie avant de partir, bue au départ, elle dure toute l'expédition
+export function mapTea() {
+    const { D } = mapGame();
+    if (D.trip) return D.trip.tea || '';
+    return D.tea && teaCount(D.tea) ? D.tea : '';
+}
+const teaFx = k => {
+    const t = mapTea();
+    return t ? HERBS[t].fx[k] || 0 : 0;
+};
+export function pickTea(id) {
+    const { D } = mapGame();
+    if (D.trip) return;
+    D.tea = id && teaCount(id) ? id : '';
+    while (D.bag.length > bagSize()) D.bag.pop();
+}
 
 // la règle propre à chaque contrée
 const rule = id => mapGame().land.region.rule.id === id;
 export function mapCost(c) {
     const { D, land } = mapGame(),
         k = land.t[c],
-        T = D.trip ? talent() : null;
-    if (k === 'W' && !D.boat && T !== 'nage' && !rule('maree')) return 0;
+        T = D.trip ? talent() : null,
+        swim = T === 'nage' || (D.trip && teaFx('swim'));
+    if (k === 'W' && !D.boat && !swim && !rule('maree')) return 0;
     if (D.trip && D.trip.easy) return 1;
     if ((T === 'grimpe' && 'HM'.includes(k)) || (T === 'nage' && k === 'S') || (T === 'bois' && k === 'F')) return 1;
-    if (k === 'W' && !D.boat) return T === 'nage' ? 2 : 3;
+    if (k === 'W' && !D.boat) return swim ? 2 : 3;
     if (k === 'F' && rule('lianes') && land.t[D.at] === 'F') return 1;
     if (k === 'S' && rule('planches')) return 2;
     return rule('legerete') ? Math.min(2, LANDS[k].cost) : LANDS[k].cost;
@@ -407,7 +431,7 @@ export const mapCanGo = () => {
     return !D.trip && D.day !== dateKey(today());
 };
 export function mapGo() {
-    const { D } = mapGame();
+    const { D, land } = mapGame();
     if (!mapCanGo()) return false;
     const bag = [],
         comp = mapComp();
@@ -416,20 +440,26 @@ export function mapGo() {
         payItems([{ id, qty: 1 }]);
         bag.push(id);
     }
-    const T = comp && TALENTS[comp.talent];
+    const T = comp && TALENTS[comp.talent],
+        tea = mapTea(),
+        known = herbPageFull(land.region.id) ? HERBIER.page : 0; // une page d'herbier complète : on connaît le terrain
     D.trip = {
-        steps: BLANCHE.walk + perk(D, 'steps') + ((T && T.steps) || 0) + (rule('airvif') ? 2 : 0),
-        easy: 0,
+        steps: BLANCHE.walk + perk(D, 'steps') + ((T && T.steps) || 0) + (rule('airvif') ? 2 : 0) + teaFx('steps') + known,
+        easy: teaFx('easy'),
         bag,
+        herbs: [],
+        tea,
         found: 0,
         comp,
         uses: (T && T.uses) || 0,
     };
+    if (tea) D.herbier.tea[tea]--;
     D.bag = [];
     D.day = dateKey(today());
     D.trips++;
-    D.log = { from: D.seen.length, coins: 0, xp: 0, items: {}, tales: [], friend: '', part: mapPart() };
+    D.log = { from: D.seen.length, coins: 0, xp: 0, items: {}, tales: [], friend: '', herbs: 0, part: mapPart() };
     roam();
+    sprout();
     sniff();
     return true;
 }
@@ -443,6 +473,7 @@ export function mapBack() {
     if (a && found && (a.love || 0) < 5) a.love = (a.love || 0) + 1;
     D.trip = null;
     D.wild = null;
+    D.herbs = [];
     D.log.to = D.seen.length;
     return { left: bag.length, found, comp, closer: !!(a && found) };
 }
@@ -457,6 +488,7 @@ function sniff() {
     const { D, land } = mapGame();
     if (talent() !== 'flair') return;
     for (const c in land.obj) if (mapDist(+c, D.at) <= 2 && !D.nose.includes(+c)) D.nose.push(+c);
+    for (const h of D.herbs || []) if (mapDist(h.at, D.at) <= 2 && !D.nose.includes(h.at)) D.nose.push(h.at);
 }
 export function mapScout() {
     const { D } = mapGame();
@@ -524,7 +556,8 @@ export function mapStep(c, at, free = false) {
     const o = land.obj[c],
         r = { cost, obj: o || null };
     if (free) r.slid = true;
-    if (rule('horizon')) peek(c, 1);
+    if (mapHerb(c)) r.herb = mapHerb(c);
+    if (rule('horizon') || teaFx('see')) peek(c, (rule('horizon') ? 1 : 0) + teaFx('see'));
     if (rule('lueur') && land.t[c] === 'M') r.lit = peek(c, 2);
     if (rule('geyser') && land.t[c] === 'S') D.trip.steps += r.boost = 5;
     if (o) {
@@ -552,9 +585,46 @@ export function mapStep(c, at, free = false) {
     r.deco = crown();
     // la glisse : tout droit, une case de plus, si la voie est libre
     const next = 2 * c - from;
-    if (!free && !o && !r.full && rule('glisse') && land.t[c] === 'P' && mapNear(c).includes(next) && land.t[next] === 'P' && !D.seen.includes(next))
+    if (!free && !o && !r.herb && !r.full && rule('glisse') && land.t[c] === 'P' && mapNear(c).includes(next) && land.t[next] === 'P' && !D.seen.includes(next))
         return mapStep(next, at, true);
     return r;
+}
+// les plantes de la contrée : trois par expédition, à portée de marche, plutôt dans ce qu'on n'a pas encore peint
+function sprout() {
+    const { D, land } = mapGame(),
+        out = herbsOut(land.region.id);
+    D.herbs = [];
+    if (!out.length) return;
+    const rnd = puzzleRand(hash(`${land.seed}:herbes:${D.trips}`)),
+        side = new Set([D.at]);
+    for (const c of side) for (const n of mapNear(c)) if (land.t[n] !== 'W') side.add(n);
+    const free = [...side].filter(c => land.t[c] !== 'G' && !land.obj[c] && c !== land.start && c !== land.treasure && !(D.wild && D.wild.at === c)),
+        order = l => l.map(c => [rnd() + (D.seen.includes(c) ? 9 : 0) + (mapDist(c, D.at) > 5 ? 3 : 0), c]).sort((a, b) => a[0] - b[0]);
+    // les rares d'abord, quand c'est leur heure
+    const ids = [...out].sort((a, b) => !!HERBS[b].when - !!HERBS[a].when);
+    for (let i = 0; i < HERBIER.perTrip; i++) {
+        const c = order(free.filter(k => mapDist(k, D.at) > 1 && D.herbs.every(h => mapDist(h.at, k) > 1)))[0];
+        if (c) D.herbs.push({ at: c[1], id: ids[i] || out[Math.floor(rnd() * out.length)] });
+    }
+}
+export const mapHerb = c => {
+    const h = (mapGame().D.herbs || []).find(x => x.at === c);
+    return h ? h.id : '';
+};
+export const bagRoom = () => {
+    const { D } = mapGame();
+    return D.trip ? bagSize() - D.trip.bag.length - (D.trip.herbs || []).length : 0;
+};
+// cueillir : la plante prend une place dans le sac
+export function mapPick() {
+    const { D } = mapGame(),
+        id = D.trip && mapHerb(D.at);
+    if (!id || bagRoom() < 1) return null;
+    D.herbs = D.herbs.filter(h => h.at !== D.at);
+    (D.trip.herbs = D.trip.herbs || []).push(id);
+    D.log.herbs = (D.log.herbs || 0) + 1;
+    D.trip.found++;
+    return id;
 }
 // la bête sauvage de la contrée : chaque matin ailleurs, jamais loin de là où l'on part
 export const wildOf = region => Object.keys(WILD).find(k => WILD[k].in === region.id);
@@ -600,7 +670,7 @@ export function mapTame(food, at) {
         if (D.trip.steps < BLANCHE.stalk) return { why: 'steps', need: BLANCHE.stalk };
         D.trip.steps -= BLANCHE.stalk;
     }
-    const ok = !!food || D.wild.bold;
+    const ok = !!food || D.wild.bold || teaFx('tame') > 0;
     D.wild = null;
     if (!ok) return { id: w.id, fled: true };
     const first = !D.friends[w.id];

@@ -2,6 +2,7 @@
 import { state } from '../../core/state.js';
 import { now } from '../../core/clock.js';
 import { fmt, formatDuration } from '../../core/format.js';
+import { HERBIER, HERBS } from '../../data/herbier.js';
 import { ITEMS } from '../../data/items.js';
 import { MACHINES, RECIPES } from '../../data/machines.js';
 import { toast } from '../../core/bus.js';
@@ -28,6 +29,12 @@ import { tableHtml, setupTableActions } from './table.js';
 const tab = () => {
     if (ui.sel.counter === 'table') {
         ui.sel.counterTab = 'table';
+        ui.sel.counter = '';
+    }
+    // depuis l'atlas de la carte blanche : droit aux tisanes de voyage
+    if (ui.sel.counter === 'voyage') {
+        ui.sel.counterTab = 'atelier';
+        ui.sel.counterKind = 'voyage';
         ui.sel.counter = '';
     }
     return ui.sel.counterTab || 'salon';
@@ -292,6 +299,29 @@ function percolatorCard() {
         ${outN > 0 ? `<div class="actions">${btn(`Récupérer ${ready.map(([id, n]) => `${ico(['item', id])}×${n}`).join(' ')}`, { act: 'autoBrewCollect', kind: 'gold', size: 'sm', icon: ['ui', 'basket'] })}</div>` : ''}
     </div></div>`;
 }
+// 1.308 : les tisanes de voyage, pour les expéditions de la carte blanche ; elles ne se vendent pas et aucun client n'en demande
+function voyageRows() {
+    const H = G.herbier(),
+        honey = state.inventory.honey || 0;
+    return G.teaList()
+        .map(id => {
+            const h = HERBS[id],
+                ok = G.teaCan(id),
+                dry = H.dry[id] || 0,
+                n = G.teaCount(id);
+            return `<div class="srow drow trip${ok ? ' ok' : ' short'}">
+                <span class="srow-art">${art('ui', 'bl_th_' + id)}${n ? `<em>×${n}</em>` : ''}</span>
+                <div class="srow-main"><div class="sl-dhead"><b>${h.tea}</b></div>
+                    <small><span class="${dry ? 'in' : 'miss'}">${ico(['ui', 'bl_h_' + id])}${Math.min(dry, 1)}/1</span><span class="${honey >= HERBIER.honey ? 'in' : 'miss'}">${ico(['item', 'honey'])}${Math.min(Math.floor(honey), HERBIER.honey)}/${HERBIER.honey}</span></small>
+                    <small>${h.text[0].toUpperCase()}${h.text.slice(1)}${dry ? ` · ${dry} brin${dry > 1 ? 's' : ''}` : ''}</small></div>
+                <div class="srow-btns">
+                    ${btn('Infuser', { act: 'teaMake', data: { id }, kind: 'green', size: 'sm', disabled: !ok })}
+                    ${btn('À la main', { act: 'teaHand', data: { id }, size: 'sm', disabled: !ok })}
+                </div>
+            </div>`;
+        })
+        .join('');
+}
 // 1.76 : des lignes compactes par pages de 15, un filtre « Prêtes » ouvert d'abord, les boissons attendues en tête
 function atelierBlocks() {
     const all = G.counterRecipes();
@@ -304,9 +334,11 @@ function atelierBlocks() {
         ['tea', 'Thés', all.filter(r => G.drinkCategory(r.id) === 'tea').length],
         ['coffee', 'Cafés', all.filter(r => G.drinkCategory(r.id) === 'coffee').length],
         ['other', 'Tisanes, laits', all.filter(r => G.drinkCategory(r.id) === 'other').length],
+        ['voyage', 'Voyage', G.teaList().length],
     ];
     let kind = ui.sel.counterKind || (filters[0][2] ? 'ready' : 'all');
-    if (kind === 'ready' && !filters[0][2]) kind = 'all';
+    if ((kind === 'ready' && !filters[0][2]) || (kind === 'voyage' && !G.teaList().length)) kind = 'all';
+    const trip = kind === 'voyage';
     const q = queryOf('counterR');
     const qFull = G.ensureCounter().queue.length >= G.autoBrewSlots();
     const list = all
@@ -352,12 +384,14 @@ function atelierBlocks() {
                 .map(([k, t, c]) => `<button class="pick-chip${kind === k ? ' on' : ''}" data-act="counterKind" data-f="${k}">${t}<small>${c}</small></button>`)
                 .join('')}</div>`,
         ],
-        ['search', all.length > 20 ? searchBox('counterR', 'Boisson ou ingrédient') : ''],
-        ['list', `${pg.top}<div class="drows">${rows || noHit('counterR', 'Aucune boisson ici.')}</div>${pg.more}`],
+        ['search', all.length > 20 && !trip ? searchBox('counterR', 'Boisson ou ingrédient') : ''],
+        ['list', trip ? `<div class="drows">${voyageRows()}</div>` : `${pg.top}<div class="drows">${rows || noHit('counterR', 'Aucune boisson ici.')}</div>${pg.more}`],
         [
             'hint',
             hint(
-                '« Infuser » prépare automatiquement en file (sans mini-jeu). « À la main » lance le mini-jeu : une belle qualité, et ×1,75 au salon. Restez appuyé sur « Infuser » pour remplir la file.',
+                trip
+                    ? 'Une tisane se choisit avant de partir en expédition, et dure tout le voyage. Parfaite à la main, elle remplit deux tasses.'
+                    : '« Infuser » prépare automatiquement en file (sans mini-jeu). « À la main » lance le mini-jeu : une belle qualité, et ×1,75 au salon. Restez appuyé sur « Infuser » pour remplir la file.',
             ),
         ],
     ];
@@ -474,6 +508,20 @@ export function setupCounter() {
             if (!G.recipeUnlocked(d.id)) return toast(G.recipeLockText(RECIPES[d.id]), ['ui', 'lock']);
             if (!G.canCook(d.id)) return openSheet('needs', { id: d.id });
             openBrew(d.id, null);
+        },
+        teaMake: (el, d) => {
+            if (G.teaMake(d.id)) toast(`${HERBS[d.id].tea} : une tasse de prête`, ['ui', 'bl_th_' + d.id]);
+        },
+        teaHand: (el, d) => {
+            const h = HERBS[d.id];
+            if (!G.teaCan(d.id)) return;
+            openBrew(d.id, null, {
+                name: h.tea,
+                icon: ['ui', 'bl_th_' + d.id],
+                st: h.st,
+                says: n => (n === 3 ? 'De quoi remplir deux tasses.' : 'Une tasse. Parfaite, elle en remplit deux.'),
+                done: n => G.teaMake(d.id, n),
+            });
         },
         autoBrew: (el, d) => G.autoBrewQueue(d.id, el),
         autoBrewCancel: (el, d) => G.autoBrewCancel(+d.k),
