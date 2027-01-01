@@ -797,3 +797,210 @@ html.dark .bl-herbs .off {
     overflow: visible;
     white-space: normal;
 }
+/* la double page d'une contrée : deux feuillets cousus, l'un sous l'autre au téléphone, côte à côte sur grand écran */
+.bl-sheet {
+    padding: 9px 12px 10px;
+    color: #3a2618;
+    background: #fbf1d8;
+    border: 2.5px solid var(--line);
+    touch-action: pan-y;
+}
+.bl-sheet.one {
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+}
+.bl-sheet.two {
+    border-top: 2px dashed #c9ac72;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.35);
+}
+.bl-double .sheet-body > .bl-sheet + .bl-sheet {
+    margin-top: 0;
+}
+.bl-pano {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+}
+.bl-pano > svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2;
+}
+/* la bête qu'on n'a pas encore apprivoisée : son ombre seulement */
+.bl-pano.shade .bl-view > g[transform^='translate(88'] {
+    filter: brightness(0);
+    opacity: 0.3;
+}
+/* rien rapporté de là-bas : le paysage n'est qu'une esquisse */
+.bl-pano.blank .bl-view {
+    filter: sepia(0.85) saturate(0.55) brightness(1.1);
+    opacity: 0.55;
+}
+.bl-here {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    padding: 1px 9px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #3a2618;
+    background: var(--gold);
+    border: 2px solid var(--line);
+    border-radius: 99px;
+}
+.bl-sheet .bl-legend {
+    margin: 7px 0 8px;
+    font-size: 0.84rem;
+    line-height: 1.3;
+}
+.bl-tally {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    font-size: 0.95rem;
+}
+.bl-tally b {
+    font-weight: 900;
+}
+.bl-tally span {
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+.bl-shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.bl-shot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 5px 5px 6px;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    background: #fffaf0;
+    border: 1.5px solid #e0cda0;
+    border-radius: 4px;
+    box-shadow: 0 2px 3px rgba(58, 38, 24, 0.22);
+    transform: rotate(-1.4deg);
+}
+.bl-shot:last-child {
+    transform: rotate(1.2deg);
+}
+.bl-shot b {
+    margin-top: 4px;
+    font-size: 0.84rem;
+    line-height: 1.15;
+}
+.bl-shot small {
+    font-size: 0.72rem;
+    line-height: 1.25;
+}
+.bl-shot .bl-stars .ico {
+    width: 19px;
+    height: 19px;
+}
+.bl-shot .bl-frame {
+    aspect-ratio: 1.75;
+    border-radius: 3px;
+}
+.bl-shot.none {
+    justify-content: center;
+    background: none;
+    border-style: dashed;
+    box-shadow: none;
+}
+.bl-shot.none .bl-frame {
+    display: none;
+}
+.bl-trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 2px 6px;
+}
+.bl-trio .bl-leaf {
+    justify-content: center;
+    padding: 0;
+    background: none;
+    border: 0;
+}
+.bl-trio .bl-leaf-art {
+    display: block;
+    width: 100%;
+    max-width: 92px;
+}
+.bl-trio .bl-leaf.on .bl-leaf-art {
+    border: 2.5px solid var(--gold-d);
+    padding: 5px;
+}
+.bl-note {
+    margin-top: 7px;
+    font-size: 0.84rem;
+    line-height: 1.3;
+}
+.bl-note b {
+    font-size: 0.95rem;
+}
+.bl-note p {
+    margin: 1px 0 3px;
+}
+.bl-note small {
+    display: block;
+    font-size: 0.76rem;
+    line-height: 1.35;
+}
+.bl-gain {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    line-height: 1.25;
+}
+.bl-gain .btn {
+    flex: none;
+    margin-left: auto;
+}
+.bl-gain > .ico {
+    flex: none;
+    width: 22px;
+    height: 22px;
+}
+.bl-turn {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+}
+.bl-turn .btn {
+    min-width: 0;
+    min-height: 38px;
+}
+.bl-turn small {
+    font-weight: 800;
+}
+@media (min-width: 700px) {
+    .bl-double .sheet {
+        max-width: 820px;
+    }
+    .bl-double .sheet-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .bl-sheet.one {
+        border-right: 0;
+        border-bottom: 2.5px solid var(--line);
+        border-radius: 14px 0 0 14px;
+    }
+    .bl-sheet.two {
+        border-top: 2.5px solid var(--line);
+        border-left: 2px dashed #c9ac72;
+        border-radius: 0 14px 14px 0;
+    }
+}
