@@ -25,9 +25,8 @@ const fresh = (k = BANQUISE, minutes = 720, weather = 'sun') => {
     G.newLand('herbes' + k, undefined, k);
 };
 
-test('herbier : les données se tiennent', () => {
-    for (const r of new Set(Object.values(HERBS).map(h => h.in))) {
-        assert.ok(REGIONS.some(x => x.id === r));
+test('herbier : les données se tiennent, trois plantes par contrée', () => {
+    for (const r of REGIONS.map(x => x.id)) {
         assert.equal(herbsIn(r).length, 3);
     }
     for (const id in HERBS) {
@@ -146,4 +145,46 @@ test('herbier : il passe d’une semaine à l’autre, et une expédition interr
     G.mapGame();
     assert.equal(G.herbKnown('pavot'), 2);
     assert.equal(G.herbPressCount(), 1);
+});
+test('tisanes : les trente autres font ce qu’elles disent', () => {
+    const go = (tea, k = BANQUISE, bag = []) => {
+        fresh(k);
+        G.herbier().tea[tea] = 1;
+        G.pickTea(tea);
+        bag.forEach(id => G.bagAdd(id));
+        G.mapGo();
+        return G.mapGame();
+    };
+    for (const id in HERBS) {
+        const { D } = go(id);
+        assert.equal(D.trip.tea, id);
+        assert.equal(D.trip.steps, BLANCHE.walk + (HERBS[id].fx.steps || 0));
+        assert.equal(D.trip.easy, HERBS[id].fx.easy || 0);
+        assert.equal(D.herbs.length, HERBIER.perTrip + (HERBS[id].fx.herb || 0));
+        // un terrain plus facile, et pas les autres
+        if (HERBS[id].fx.cheap) {
+            const { land } = G.mapGame();
+            for (const k of 'FHSM') {
+                const c = land.t.indexOf(k);
+                if (c >= 0) assert.equal(G.mapCost(c) === 1, HERBS[id].fx.cheap.includes(k), id + k);
+            }
+        }
+    }
+    const shown = (g, k) => g.D.peek.filter(c => g.land.obj[c] && g.land.obj[c].k === k).length;
+    assert.equal(shown(go('etoile'), 'coffre'), 2);
+    assert.equal(shown(go('cristal'), 'borne'), 3);
+    assert.ok(go('joubarbe').D.peek.length > go('lanterne').D.peek.length);
+    assert.ok(go('lueur').D.nose.length >= go('rossolis').D.nose.length);
+    const plain = go('ajonc', BANQUISE, ['bread', 'ratatouille']) && [G.mapEat(0).steps, G.mapEat(0).easy];
+    assert.equal(go('gentiane', BANQUISE, ['bread']) && G.mapEat(0).steps, plain[0] + 2);
+    assert.equal(go('orchidee', BANQUISE, ['ratatouille']) && G.mapEat(0).easy, plain[1] + 4);
+    // à bout de pas, une seule fois
+    const { D } = go('jericho');
+    D.trip.steps = 1;
+    assert.equal(G.mapStep(G.mapEdge().find(c => G.mapCost(c) === 1)).rest, 8);
+    assert.equal(D.trip.steps, 8);
+    D.trip.steps = 1;
+    assert.ok(!G.mapStep(G.mapEdge().find(c => G.mapCost(c) === 1)).rest);
+    const { land } = go('ballon');
+    assert.ok([...'FHSM'].every(k => land.t.indexOf(k) < 0 || G.mapCost(land.t.indexOf(k)) <= 2));
 });

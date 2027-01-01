@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.309",
+  "title": "Trente plantes de plus dans l’herbier",
+  "date": "1er janvier 2027",
+  "items": [
+   "Les douze contrées de la carte blanche ont maintenant leurs plantes, trois chacune : trente nouvelles, de la Perle de rosée du val à la Fleur-ballon des îles du ciel.",
+   "Chacune donne sa tisane de voyage. Certaines facilitent un terrain, d’autres marquent les coffres au départ, rendent des pas ou cachent plus de plantes sur la carte.",
+   "Dix d’entre elles ne se montrent que si vous partez la nuit ou sous la pluie."
+  ]
+ },
+ {
   "v": "1.308",
   "title": "L’herbier et les tisanes de voyage",
   "date": "1er janvier 2027",

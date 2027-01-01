@@ -303,7 +303,9 @@ function percolatorCard() {
 function voyageRows() {
     const H = G.herbier(),
         honey = state.inventory.honey || 0;
-    return G.teaList()
+    // celles qu'on peut préparer d'abord
+    const pg = page('voyage', G.teaList().sort((a, b) => G.teaCan(b) - G.teaCan(a) || (H.dry[b] || 0) - (H.dry[a] || 0)), 12, { foot: true });
+    return `${pg.top}<div class="drows">${pg.items
         .map(id => {
             const h = HERBS[id],
                 ok = G.teaCan(id),
@@ -320,7 +322,7 @@ function voyageRows() {
                 </div>
             </div>`;
         })
-        .join('');
+        .join('')}</div>${pg.more}`;
 }
 // 1.76 : des lignes compactes par pages de 15, un filtre « Prêtes » ouvert d'abord, les boissons attendues en tête
 function atelierBlocks() {
@@ -385,7 +387,7 @@ function atelierBlocks() {
                 .join('')}</div>`,
         ],
         ['search', all.length > 20 && !trip ? searchBox('counterR', 'Boisson ou ingrédient') : ''],
-        ['list', trip ? `<div class="drows">${voyageRows()}</div>` : `${pg.top}<div class="drows">${rows || noHit('counterR', 'Aucune boisson ici.')}</div>${pg.more}`],
+        ['list', trip ? voyageRows() : `${pg.top}<div class="drows">${rows || noHit('counterR', 'Aucune boisson ici.')}</div>${pg.more}`],
         [
             'hint',
             hint(
