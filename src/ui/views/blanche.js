@@ -400,9 +400,7 @@ defineSheet('mapHerbs', {
                 ? `La page est complète : ${pas(HERBIER.page)} de plus au départ sur cette terre.`
                 : `Une page complète donne ${pas(HERBIER.page)} de plus au départ sur cette terre.`
         } Les plantes suivantes se boivent en tisane, au comptoir.</p>${
-            ids.some(G.herbKnown)
-                ? btn('Préparer une tisane', { act: 'mapBrew', kind: 'gold', wide: true, icon: ['machine', 'counter'] })
-                : ''
+            ids.some(G.herbKnown) ? btn('Préparer une tisane', { act: 'mapBrew', kind: 'gold', wide: true, icon: ['machine', 'counter'] }) : ''
         }`;
     },
 });
@@ -411,8 +409,9 @@ defineSheet('mapTea', {
     render() {
         const cur = G.mapTea(),
             list = G.teaList(),
-            have = list.filter(G.teaCount);
-        return `<p class="card-sub">Une seule par expédition, bue au départ. Elle ne prend pas de place dans le sac.</p><div class="rneeds">${have
+            have = list.filter(G.teaCount),
+            pg = page('mapTea', have, 12, { foot: true });
+        return `<p class="card-sub">Une seule par expédition, bue au départ. Elle ne prend pas de place dans le sac.</p>${pg.top}<div class="rneeds">${pg.items
             .map(
                 id =>
                     `<div class="rneed"><span class="rneed-art">${art('ui', 'bl_th_' + id)}</span><span class="row-main"><b>${HERBS[id].tea} ×${G.teaCount(id)}</b><small>${HERBS[id].text[0].toUpperCase()}${HERBS[id].text.slice(1)}</small></span>${
@@ -423,7 +422,7 @@ defineSheet('mapTea', {
             )
             .join(
                 '',
-            )}</div>${have.length ? '' : empty('Aucune tasse prête. Il faut un brin de plante séchée et du miel.')}${btn('Aller au comptoir', { act: 'mapBrew', kind: have.length ? '' : 'gold', wide: true, icon: ['machine', 'counter'] })}`;
+            )}</div>${pg.more}${have.length ? '' : empty('Aucune tasse prête. Il faut un brin de plante séchée et du miel.')}${btn('Aller au comptoir', { act: 'mapBrew', kind: have.length ? '' : 'gold', wide: true, icon: ['machine', 'counter'] })}`;
     },
 });
 const view = (w, night) => sceneArt(w, G.regionOf(w).id, { season: G.season().id, night });
@@ -567,6 +566,7 @@ function tell(r, c, land) {
             bad: true,
         };
     const o = r.obj;
+    if (r.rest && !o) return { t: `Vous n’en pouviez plus, et voilà que ça repart : ${pas(r.rest)} de rendus.`, icon: ['ui', 'bl_th_' + G.mapTea()] };
     if (r.boost && !o) return { t: `Le geyser vous soulève : ${r.boost} pas de rendus.`, icon: ['ui', 'bl_pas'] };
     if (r.lit && !o) return { t: `Le cristal s’allume : ${cases(r.lit)} de plus sur la carte.`, icon: ['ui', 'bl_t_cristal'] };
     if (r.slid && !o) return { t: 'Et hop, une glissade : une case offerte.', icon: ['ui', 'bl_t_banquise'] };
@@ -830,7 +830,7 @@ export function setupBlanche() {
             note = {
                 t:
                     r.k === 'plat'
-                        ? `+${pas(r.steps)}, et les ${BLANCHE.easy} cases suivantes n’en demandent qu’un.`
+                        ? `+${pas(r.steps)}, et les ${r.easy} cases suivantes n’en demandent qu’un.`
                         : r.k === 'boisson'
                           ? `+${pas(r.steps)}. ${r.saw ? `Le temps de boire, vous repérez ${cases(r.saw)} autour de vous.` : 'Rien de neuf à voir d’ici.'}`
                           : `+${pas(r.steps)}. De quoi aller plus loin.`,

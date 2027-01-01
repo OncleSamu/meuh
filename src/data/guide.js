@@ -780,7 +780,7 @@ export const GUIDE_PAGES = [
             {
                 h: 'L’herbier',
                 b: [
-                    `Chaque expédition cache ${HERBIER.perTrip} plantes sur la banquise et dans la savane. En cueillir une prend une place dans le sac, et elle va sous presse au retour. Les plus rares attendent la nuit ou la pluie au moment du départ.`,
+                    `Chaque expédition cache ${HERBIER.perTrip} plantes, et chaque contrée a les siennes. En cueillir une prend une place dans le sac, et elle va sous presse au retour. Les plus rares attendent la nuit ou la pluie au moment du départ.`,
                     `Sortez-la de la presse depuis l’atlas. Au bon moment, elle donne ${HERBIER.nice} brins ; trop tôt ou trop tard, un seul. Son bon moment s’écrit une fois la plante connue.`,
                     `La première se colle sur la page de sa contrée. Une page complète donne ${HERBIER.page} pas de plus au départ sur cette terre.`,
                 ],
@@ -790,7 +790,7 @@ export const GUIDE_PAGES = [
                 b: [
                     `Au comptoir, onglet Recettes, filtre « Voyage » : un brin et ${HERBIER.honey} pots de miel par tasse. Une tisane parfaite à la main en remplit ${HERBIER.perfect}.`,
                     'Choisissez-en une avant de partir : elle aide pendant toute l’expédition, sans prendre de place dans le sac.',
-                    ...Object.values(HERBS).map(h => `${h.tea} : ${h.text}.`),
+                    `${Object.keys(HERBS).length} tisanes, chacune avec son effet : il est écrit sur la page de la plante, dans l’atlas.`,
                 ],
             },
             {

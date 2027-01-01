@@ -350,11 +350,12 @@ export function mapCost(c) {
         swim = T === 'nage' || (D.trip && teaFx('swim'));
     if (k === 'W' && !D.boat && !swim && !rule('maree')) return 0;
     if (D.trip && D.trip.easy) return 1;
+    if (D.trip && teaFx('cheap') && teaFx('cheap').includes(k)) return 1;
     if ((T === 'grimpe' && 'HM'.includes(k)) || (T === 'nage' && k === 'S') || (T === 'bois' && k === 'F')) return 1;
     if (k === 'W' && !D.boat) return swim ? 2 : 3;
     if (k === 'F' && rule('lianes') && land.t[D.at] === 'F') return 1;
     if (k === 'S' && rule('planches')) return 2;
-    return rule('legerete') ? Math.min(2, LANDS[k].cost) : LANDS[k].cost;
+    return rule('legerete') || (D.trip && teaFx('light')) ? Math.min(2, LANDS[k].cost) : LANDS[k].cost;
 }
 // les cases au bord de ce qu'on connaît
 export function mapEdge() {
@@ -449,6 +450,7 @@ export function mapGo() {
         bag,
         herbs: [],
         tea,
+        rest: teaFx('rest'),
         found: 0,
         comp,
         uses: (T && T.uses) || 0,
@@ -461,6 +463,10 @@ export function mapGo() {
     roam();
     sprout();
     sniff();
+    // ce que la tisane montre dès le départ
+    if (teaFx('look')) peek(D.at, teaFx('look'));
+    if (teaFx('chest')) show('coffre', teaFx('chest'));
+    if (teaFx('stone')) show('borne', teaFx('stone'));
     return true;
 }
 export function mapBack() {
@@ -485,10 +491,11 @@ const peek = (c, d) => {
 };
 // le chien sent ce qui se cache à deux cases, sans voir le paysage
 function sniff() {
-    const { D, land } = mapGame();
-    if (talent() !== 'flair') return;
-    for (const c in land.obj) if (mapDist(+c, D.at) <= 2 && !D.nose.includes(+c)) D.nose.push(+c);
-    for (const h of D.herbs || []) if (mapDist(h.at, D.at) <= 2 && !D.nose.includes(h.at)) D.nose.push(h.at);
+    const { D, land } = mapGame(),
+        far = Math.max(talent() === 'flair' ? 2 : 0, teaFx('sniff'));
+    if (!far) return;
+    for (const c in land.obj) if (mapDist(+c, D.at) <= far && !D.nose.includes(+c)) D.nose.push(+c);
+    for (const h of D.herbs || []) if (mapDist(h.at, D.at) <= far && !D.nose.includes(h.at)) D.nose.push(h.at);
 }
 export function mapScout() {
     const { D } = mapGame();
@@ -502,10 +509,19 @@ export function mapEat(i) {
     if (!id) return null;
     const k = foodKind(id);
     D.trip.bag.splice(i, 1);
-    const steps = foodSteps(id) + (k === 'boisson' && rule('soif') ? 3 : 0);
+    const steps = foodSteps(id) + (k === 'boisson' && rule('soif') ? 3 : 0) + teaFx('feed'),
+        easy = k === 'plat' ? BLANCHE.easy + teaFx('meal') : 0;
     D.trip.steps += steps;
-    if (k === 'plat') D.trip.easy += BLANCHE.easy;
-    return { id, k, steps, saw: k === 'boisson' ? peek(D.at, BLANCHE.see + perk(D, 'see')) : 0 };
+    D.trip.easy += easy;
+    return { id, k, steps, easy, saw: k === 'boisson' ? peek(D.at, BLANCHE.see + perk(D, 'see') + teaFx('gulp')) : 0 };
+}
+// la tisane de Jéricho : à bout de pas, il en revient, une seule fois
+function rest() {
+    const t = mapGame().D.trip;
+    if (!t.rest || t.steps > 1) return false;
+    t.steps += t.rested = t.rest;
+    t.rest = 0;
+    return true;
 }
 const pay = (part, at) => {
     const coins = Math.max(20, Math.round((orderTarget() * part) / 10) * 10),
@@ -561,7 +577,7 @@ export function mapStep(c, at, free = false) {
     if (rule('lueur') && land.t[c] === 'M') r.lit = peek(c, 2);
     if (rule('geyser') && land.t[c] === 'S') D.trip.steps += r.boost = 5;
     if (o) {
-        if (BLANCHE.pay[o.k]) Object.assign(r, pay(BLANCHE.pay[o.k], at));
+        if (BLANCHE.pay[o.k]) Object.assign(r, pay(BLANCHE.pay[o.k] * (o.k === 'coffre' ? 1 + teaFx('coins') : 1), at));
         if (o.k === 'merveille') {
             D.won = o.id;
             D.wonDay = dateKey(today());
@@ -572,7 +588,7 @@ export function mapStep(c, at, free = false) {
         if (o.k === 'borne') r.dist = mapDist(c, land.goal);
         if (o.k === 'vue') r.saw = peek(c, BLANCHE.far);
         if (o.k === 'cueille') {
-            r.qty = (o.id === 'amethyst' || o.id === 'quartz' ? 1 : 3) * (talent() === 'truffe' ? 2 : 1) * (rule('genereuse') ? 2 : 1);
+            r.qty = (o.id === 'amethyst' || o.id === 'quartz' ? 1 : 3) * (talent() === 'truffe' ? 2 : 1) * (rule('genereuse') ? 2 : 1) * (teaFx('forage') || 1);
             giveItem(o.id, r.qty);
         }
         if (['coffre', 'vue', 'cueille', 'parchemin'].includes(o.k)) D.took.push(c);
@@ -583,10 +599,11 @@ export function mapStep(c, at, free = false) {
         r.full = pay(BLANCHE.pay.carte, at);
     }
     r.deco = crown();
+    if (rest()) r.rest = D.trip.rested;
     // la glisse : tout droit, une case de plus, si la voie est libre
     const next = 2 * c - from;
     if (!free && !o && !r.herb && !r.full && rule('glisse') && land.t[c] === 'P' && mapNear(c).includes(next) && land.t[next] === 'P' && !D.seen.includes(next))
-        return mapStep(next, at, true);
+        return { rest: r.rest, ...mapStep(next, at, true) };
     return r;
 }
 // les plantes de la contrée : trois par expédition, à portée de marche, plutôt dans ce qu'on n'a pas encore peint
@@ -602,7 +619,7 @@ function sprout() {
         order = l => l.map(c => [rnd() + (D.seen.includes(c) ? 9 : 0) + (mapDist(c, D.at) > 5 ? 3 : 0), c]).sort((a, b) => a[0] - b[0]);
     // les rares d'abord, quand c'est leur heure
     const ids = [...out].sort((a, b) => !!HERBS[b].when - !!HERBS[a].when);
-    for (let i = 0; i < HERBIER.perTrip; i++) {
+    for (let i = 0; i < HERBIER.perTrip + teaFx('herb'); i++) {
         const c = order(free.filter(k => mapDist(k, D.at) > 1 && D.herbs.every(h => mapDist(h.at, k) > 1)))[0];
         if (c) D.herbs.push({ at: c[1], id: ids[i] || out[Math.floor(rnd() * out.length)] });
     }
@@ -670,6 +687,7 @@ export function mapTame(food, at) {
         if (D.trip.steps < BLANCHE.stalk) return { why: 'steps', need: BLANCHE.stalk };
         D.trip.steps -= BLANCHE.stalk;
     }
+    rest();
     const ok = !!food || D.wild.bold || teaFx('tame') > 0;
     D.wild = null;
     if (!ok) return { id: w.id, fled: true };
@@ -693,14 +711,15 @@ export function mapGive(i) {
     D.gave.push(o.k);
     D.trip.found++;
     if (o.k === 'passeuse') D.boat = true;
-    else showChests(3);
+    else show('coffre', 3);
     return { who: o.k, id };
 }
-function showChests(n) {
+// marquer sur la carte ce qui s'y cache encore : des coffres, des bornes
+function show(kind, n) {
     const { D, land } = mapGame();
     const l = Object.keys(land.obj)
         .map(Number)
-        .filter(c => land.obj[c].k === 'coffre' && !D.seen.includes(c) && !D.peek.includes(c));
+        .filter(c => land.obj[c].k === kind && !D.seen.includes(c) && !D.peek.includes(c));
     D.peek.push(...l.slice(0, n));
     return Math.min(n, l.length);
 }
@@ -739,24 +758,30 @@ export function mapChoose(k, id, at) {
         D.trip.steps += 2;
         r.gain.steps = (r.gain.steps || 0) + 2;
     }
+    if (teaFx('tale')) {
+        D.trip.steps += teaFx('tale');
+        r.gain.steps = (r.gain.steps || 0) + teaFx('tale');
+    }
     if (out.easy) D.trip.easy += r.gain.easy = out.easy;
     if (out.see) r.gain.see = peek(D.at, out.see);
     if (out.coins) r.gain.coins = pay(out.coins, at).coins;
-    if (out.chest) r.gain.chest = showChests(out.chest);
+    if (out.chest) r.gain.chest = show('coffre', out.chest);
     if (out.item) {
         r.gain.item = [out.item, out.qty];
         giveItem(out.item, out.qty);
     }
     if (out.food) D.trip.bag.push((r.gain.food = 'bread'));
+    if (rest()) r.gain.steps = (r.gain.steps || 0) + D.trip.rested;
     return r;
 }
 export function mapDig(at) {
     const { D, land } = mapGame();
     if (!D.trip || !hasRiddle() || D.holes.includes(D.at) || land.t[D.at] === 'W') return null;
-    const cost = talent() === 'truffe' ? 0 : BLANCHE.dig;
+    const cost = talent() === 'truffe' || teaFx('dig') ? 0 : BLANCHE.dig;
     if (D.trip.steps < cost) return { why: 'steps', need: cost };
     D.trip.steps -= cost;
     D.holes.push(D.at);
+    rest();
     if (D.at !== land.treasure) return { no: true };
     D.treasure = true;
     D.trip.found++;
