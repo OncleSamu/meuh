@@ -782,7 +782,8 @@ export const GUIDE_PAGES = [
                 b: [
                     `Chaque expédition cache ${HERBIER.perTrip} plantes, et chaque contrée a les siennes. En cueillir une prend une place dans le sac, et elle va sous presse au retour. Les plus rares attendent la nuit ou la pluie au moment du départ.`,
                     `Sortez-la de la presse depuis l’atlas. Au bon moment, elle donne ${HERBIER.nice} brins ; trop tôt ou trop tard, un seul. Son bon moment s’écrit une fois la plante connue.`,
-                    `La première se colle sur la page de sa contrée. Une page complète donne ${HERBIER.page} pas de plus au départ sur cette terre.`,
+                    `La première se colle sur la page de sa contrée. Les trois plantes d’une contrée donnent ${HERBIER.page} pas de plus au départ sur cette terre.`,
+                    `Touchez une contrée dans l’atlas pour ouvrir sa double page : sa bête, ses deux merveilles et ses trois plantes. On tourne les pages en glissant le doigt.`,
                 ],
             },
             {

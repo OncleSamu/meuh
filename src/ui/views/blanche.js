@@ -13,7 +13,7 @@ import { art, ico } from '../icons.js';
 import { bar, btn, chip, empty, hint, section } from '../kit.js';
 import { animalArt } from '../genlook.js';
 import { filterChips, filterOf, matchQ, page, queryOf, searchBox, noHit } from '../pager.js';
-import { anySheet, defineSheet, closeSheet, openSheet } from '../sheets.js';
+import { anySheet, defineSheet, closeSheet, openSheet, topSheet } from '../sheets.js';
 import { go, save } from '../app.js';
 
 const { N } = BLANCHE;
@@ -378,32 +378,6 @@ function pressHtml() {
         })
         .join('')}</div>`;
 }
-// la page d'une contrée : ses trois plantes collées, et ce qu'elles font en tisane
-defineSheet('mapHerbs', {
-    title: o => `L’herbier · ${REGIONS.find(r => r.id === o.r).name}`,
-    render(o) {
-        const ids = herbsIn(o.r),
-            H = G.herbier(),
-            full = G.herbPageFull(o.r);
-        return `<div class="bl-page">${ids
-            .map(id => {
-                const h = HERBS[id],
-                    got = G.herbKnown(id);
-                return `<div class="bl-leaf${got ? (got < 2 ? ' old' : '') : ' none'}"><div class="bl-leaf-art">${art('ui', 'bl_h_' + id)}</div><div class="card-main"><b>${got ? h.name : 'Une plante à trouver'}</b><p>${got ? h.note : h.clue}</p>${
-                    got
-                        ? `<small>En tisane : ${h.text}.</small><small>${H.dry[id] || 0} brin${s(H.dry[id] || 0)} · ${G.teaCount(id)} tasse${s(G.teaCount(id))}</small>`
-                        : ''
-                }</div></div>`;
-            })
-            .join('')}</div><p class="card-sub">${
-            full
-                ? `La page est complète : ${pas(HERBIER.page)} de plus au départ sur cette terre.`
-                : `Une page complète donne ${pas(HERBIER.page)} de plus au départ sur cette terre.`
-        } Les plantes suivantes se boivent en tisane, au comptoir.</p>${
-            ids.some(G.herbKnown) ? btn('Préparer une tisane', { act: 'mapBrew', kind: 'gold', wide: true, icon: ['machine', 'counter'] }) : ''
-        }`;
-    },
-});
 defineSheet('mapTea', {
     title: 'La tisane de voyage',
     render() {
@@ -447,9 +421,8 @@ defineSheet('mapAtlas', {
             const n = r.wonders.filter(w => found.has(w)).length,
                 id = G.wildOf(r);
             const herbs = herbsIn(r.id),
-                got = herbs.filter(G.herbKnown).length,
-                tag = herbs.length ? 'button' : 'div';
-            return `<${tag} class="bl-post bl-region${n || friends[id] || got ? '' : ' none'}"${herbs.length ? ` data-act="open" data-sheet="mapHerbs" data-r="${r.id}"` : ''}><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small>${herbs.length ? `<small class="bl-herbs">${herbs.map(h => ico(['ui', 'bl_h_' + h], `ico${G.herbKnown(h) ? '' : ' off'}`)).join('')}</small>` : ''}<span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></${tag}>`;
+                got = herbs.filter(G.herbKnown).length;
+            return `<button class="bl-post bl-region${n || friends[id] || got ? '' : ' none'}" data-act="open" data-sheet="mapRegion" data-r="${r.id}"><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small><small class="bl-herbs">${herbs.map(h => ico(['ui', 'bl_h_' + h], `ico${G.herbKnown(h) ? '' : ' off'}`)).join('')}</small><span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></button>`;
         });
         return [
             [
@@ -494,6 +467,104 @@ defineSheet('mapAtlas', {
         ];
     },
 });
+// ---------------- la double page d'une contrée ----------------
+// en haut le voyage (le paysage, la bête, les merveilles), en bas l'herbier ; on tourne les pages d'une contrée à l'autre
+let leaf = ''; // la plante dont on lit la fiche
+const turnTo = (r, d) => REGIONS[(REGIONS.findIndex(x => x.id === r) + d + REGIONS.length) % REGIONS.length];
+const photo = (r, w, lands) => {
+    const l = lands.filter(x => x.id === w),
+        W = WONDERS[w];
+    if (!l.length) return `<div class="bl-shot none"><div class="bl-frame"></div><b>Une merveille à trouver</b></div>`;
+    return `<button class="bl-shot" data-act="open" data-sheet="mapPage" data-i="${lands.indexOf(l[0])}"><div class="bl-frame">${view(w)}</div><b>${esc(l[0].name || W.name)}</b><small>${BLESS[W.bless].name} +${W.pct * G.wonderLvl(w)} %</small>${stars(Math.max(...l.map(x => x.stars)))}</button>`;
+};
+const tally = (name, n, of) => `<div class="bl-tally"><b>${name}</b><span>${n} sur ${of}</span></div>`;
+defineSheet('mapRegion', {
+    cls: 'bl-double',
+    title: o => REGIONS.find(r => r.id === o.r).name,
+    render(o) {
+        const r = REGIONS.find(x => x.id === o.r),
+            { D, land } = G.mapGame(),
+            lands = G.mapLands(),
+            found = r.wonders.filter(w => lands.some(l => l.id === w)).length,
+            id = G.wildOf(r),
+            friend = D.friends[id],
+            ids = herbsIn(r.id),
+            known = ids.filter(G.herbKnown),
+            H = G.herbier(),
+            blank = !found && !friend && !known.length,
+            sel = ids.includes(leaf) ? leaf : known[0] || ids[0],
+            got = G.herbKnown(sel),
+            h = HERBS[sel];
+        return [
+            [
+                'trip',
+                `<div class="bl-pano${friend ? '' : ' shade'}${blank ? ' blank' : ''}">${sceneArt(id, r.id, { season: G.season().id, night: G.isNight() }).replace('xMidYMid', 'xMidYMin')}${
+                    land.region.id === r.id ? '<span class="bl-here">Vous y êtes cette semaine</span>' : ''
+                }</div><p class="bl-legend"><b>${friend ? WILD[id].name : 'Une bête à apprivoiser'}.</b> ${WILD[id].text}</p>${tally('Merveilles', found, r.wonders.length)}<div class="bl-shots">${r.wonders.map(w => photo(r, w, lands)).join('')}</div>`,
+                'bl-sheet one',
+            ],
+            [
+                'herbs',
+                `${tally('Herbier', known.length, ids.length)}<div class="bl-trio">${ids
+                    .map(
+                        x =>
+                            `<button class="bl-leaf${G.herbKnown(x) ? (G.herbKnown(x) < 2 ? ' old' : '') : ' none'}${x === sel ? ' on' : ''}" data-act="mapLeaf" data-id="${x}" aria-pressed="${x === sel}" aria-label="${G.herbKnown(x) ? HERBS[x].name : 'Une plante à trouver'}"><span class="bl-leaf-art">${art('ui', 'bl_h_' + x)}</span></button>`,
+                    )
+                    .join('')}</div><div class="bl-note"><div><b>${got ? h.name : 'Une plante à trouver'}</b><p>${got ? h.note : h.clue}</p>${
+                    got
+                        ? `<small>En tisane : ${h.text}. ${H.dry[sel] || 0} brin${s(H.dry[sel] || 0)}, ${G.teaCount(sel)} tasse${s(G.teaCount(sel))}.</small>`
+                        : ''
+                }</div></div><div class="bl-gain">${ico(['ui', 'bl_pas'])}<span>${
+                    G.herbPageFull(r.id)
+                        ? `Herbier complet : ${pas(HERBIER.page)} de plus au départ.`
+                        : `Les trois plantes donnent ${pas(HERBIER.page)} de plus au départ.`
+                }</span>${known.length ? btn('Tisane', { act: 'mapBrew', kind: 'gold', size: 'sm', icon: ['machine', 'counter'] }) : ''}</div>`,
+                'bl-sheet two',
+            ],
+        ];
+    },
+    foot(o) {
+        const a = turnTo(o.r, -1),
+            b = turnTo(o.r, 1);
+        return `<nav class="bl-turn"><button class="btn sm" data-act="mapTurn" data-d="-1" aria-label="Page précédente : ${a.name}"><span>‹ ${a.name}</span></button><small>${REGIONS.findIndex(r => r.id === o.r) + 1} sur ${REGIONS.length}</small><button class="btn sm" data-act="mapTurn" data-d="1" aria-label="Page suivante : ${b.name}"><span>${b.name} ›</span></button></nav>`;
+    },
+});
+function turnPage(d) {
+    const s0 = topSheet();
+    if (!s0 || s0.name !== 'mapRegion') return;
+    leaf = '';
+    openSheet('mapRegion', { r: turnTo(s0.opts.r, d).id });
+    sfx('click');
+    const body = s0.el.querySelector('.sheet-body');
+    body.scrollTop = 0;
+    if (document.documentElement.classList.contains('calm') || !body.animate) return;
+    // la page arrive du côté où l'on tourne
+    body.querySelectorAll('.bl-sheet').forEach(p => {
+        p.style.transformOrigin = d > 0 ? '0 50%' : '100% 50%';
+        p.animate(
+            [
+                { transform: `perspective(900px) rotateY(${d > 0 ? 70 : -70}deg)`, opacity: 0.2 },
+                { transform: 'none', opacity: 1 },
+            ],
+            { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' },
+        );
+    });
+}
+// glisser le doigt de côté tourne la page
+function swipePages() {
+    let from = null;
+    document.addEventListener('pointerdown', e => {
+        from = e.target.closest && e.target.closest('.bl-sheet') ? [e.clientX, e.clientY] : null;
+    });
+    document.addEventListener('pointercancel', () => (from = null));
+    document.addEventListener('pointerup', e => {
+        if (!from) return;
+        const dx = e.clientX - from[0],
+            dy = e.clientY - from[1];
+        from = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) turnPage(dx < 0 ? 1 : -1);
+    });
+}
 defineSheet('mapComp', {
     title: 'Qui vous accompagne ?',
     render() {
@@ -664,7 +735,13 @@ defineSheet('mapGift', {
 });
 
 export function setupBlanche() {
+    swipePages();
     actions({
+        mapTurn: (el, d) => turnPage(+d.d),
+        mapLeaf: (el, d) => {
+            leaf = d.id;
+            sfx('click');
+        },
         mapStep: (el, d) => {
             const c = +d.c,
                 { land } = G.mapGame(),

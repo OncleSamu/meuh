@@ -1,6 +1,16 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.310",
+  "title": "La double page de chaque contrée",
+  "date": "1er janvier 2027",
+  "items": [
+   "Dans l’atlas de la carte blanche, chaque contrée a maintenant sa double page : sa bête dans son paysage et ses deux merveilles d’un côté, ses trois plantes de l’autre.",
+   "Glissez le doigt ou touchez les boutons du bas pour passer d’une contrée à l’autre.",
+   "Ce qui manque se voit tout de suite : une bête à apprivoiser reste une ombre, et une plante à trouver donne son indice quand on la touche."
+  ]
+ },
+ {
   "v": "1.309",
   "title": "Trente plantes de plus dans l’herbier",
   "date": "1er janvier 2027",
