@@ -1,6 +1,17 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.308",
+  "title": "L’herbier et les tisanes de voyage",
+  "date": "1er janvier 2027",
+  "items": [
+   "La carte blanche cache maintenant des plantes sauvages : trois espèces sur la banquise et trois dans la savane. En cueillir une prend une place dans le sac.",
+   "Au retour, elles vont sous presse dans l’atlas, et c’est vous qui choisissez le jour où les sortir. Au bon moment, une plante donne deux brins au lieu d’un.",
+   "La première de chaque espèce se colle sur la page de sa contrée. Une page complète donne deux pas de plus au départ sur cette terre.",
+   "Les suivantes deviennent des tisanes de voyage au comptoir, dans les Recettes. Vous en choisissez une avant de partir, et elle aide pendant toute l’expédition."
+  ]
+ },
+ {
   "v": "1.307",
   "title": "Une seule ferme",
   "date": "31 décembre 2026",

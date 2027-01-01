@@ -872,18 +872,19 @@ const STEP = {
 
 // ---------------- la partie ----------------
 // id : la boisson ; vid : le villageois qui attend (ou rien : pour le stock)
-export function openBrew(id, vid) {
-    if (!BREW[id] || !G.counterStart(id)) return;
+// own : une boisson qui n'est pas un produit du jeu (les tisanes de voyage) : { name, icon, st, says(étoiles), done(étoiles) }
+export function openBrew(id, vid, own) {
+    if (!own && (!BREW[id] || !G.counterStart(id))) return;
     const me = ++run;
-    const d = BREW[id];
+    const d = own || BREW[id];
     document.querySelector('.cb-over')?.remove();
     const o = document.createElement('div');
     o.className = 'cb-over';
     // 1.265 : le client attend de l'autre côté du comptoir, sa commande au mur
     const guest = vid && VILLAGERS[vid] ? vid : null;
     setView({ brewing: true });
-    o.innerHTML = `<div class="cb-game"><div class="cb-top"><h2>${ITEMS[id].name}</h2><button class="btn sm" id="cbquit">Quitter</button></div>
-        <div class="cb-counter">${guest ? `<div class="cb-guest">${sprite('villager', guest)}</div>` : ''}<div class="cb-note">${ico(['item', id], 'ico big')}</div><div class="cb-wood"></div><div class="cb-cup">${cupSvg()}</div></div>
+    o.innerHTML = `<div class="cb-game"><div class="cb-top"><h2>${own ? own.name : ITEMS[id].name}</h2><button class="btn sm" id="cbquit">Quitter</button></div>
+        <div class="cb-counter">${guest ? `<div class="cb-guest">${sprite('villager', guest)}</div>` : ''}<div class="cb-note">${ico(own ? own.icon : ['item', id], 'ico big')}</div><div class="cb-wood"></div><div class="cb-cup">${cupSvg()}</div></div>
         <div class="cb-steps">${d.st.map(() => '<i class="cb-dot"></i>').join('')}</div>
         <div class="cb-hint" id="cbhint"></div>
         <div class="cb-stage" id="cbstage" tabindex="0"></div></div>`;
@@ -950,11 +951,11 @@ export function openBrew(id, vid) {
         window.removeEventListener('pointerup', unp);
         window.removeEventListener('pointercancel', unp);
         o.querySelectorAll('.cb-dot').forEach(e => (e.className = 'cb-dot done'));
-        result(o, id, scores, vid, close);
+        result(o, id, scores, vid, close, own);
     })();
 }
 
-function result(o, id, scores, vid, close) {
+function result(o, id, scores, vid, close, own) {
     const avg = scores.reduce((a, s) => a + s[1], 0) / scores.length;
     const st = avg >= 0.82 ? 3 : avg >= 0.55 ? 2 : 1;
     const who = vid && G.counterSeats().some(s => s.vid === vid && s.drink === id) ? vid : null;
@@ -965,12 +966,13 @@ function result(o, id, scores, vid, close) {
     res.innerHTML = `<div class="cb-res" role="dialog" aria-label="Résultat"><h2>${st === 3 ? 'Parfait !' : st === 2 ? 'Bien servi' : 'À améliorer'}</h2><div class="cb-stars">${stars(st)}</div>
         <div class="cb-rows">${scores.map(s => `<div class="cb-row"><span>${LBL[s[0]]}</span><i>${Math.round(s[1] * 100)} %</i></div>`).join('')}
         ${who ? `<div class="cb-row"><span>${VILLAGERS[who].name} paie</span><b class="coins">${fmt(pay)}${ico(['ui', 'coin'])}</b></div>` : ''}</div>
-        ${st === 3 && (G.ensureCounter().streak || 0) >= 1 ? `<p class="cb-streak">Série de boissons parfaites : <b>${G.ensureCounter().streak + 1}</b>${G.ensureCounter().streak + 1 > 1 ? ` · pourboire ×${(1 + 0.1 * Math.min(5, G.ensureCounter().streak)).toFixed(1).replace('.', ',')}` : ''}</p>` : st < 3 && (G.ensureCounter().streak || 0) >= 2 ? `<p class="cb-streak lost">Série de ${G.ensureCounter().streak} parfaites interrompue</p>` : ''}
+        ${own ? `<p class="cb-streak">${own.says(st)}</p>` : st === 3 && (G.ensureCounter().streak || 0) >= 1 ? `<p class="cb-streak">Série de boissons parfaites : <b>${G.ensureCounter().streak + 1}</b>${G.ensureCounter().streak + 1 > 1 ? ` · pourboire ×${(1 + 0.1 * Math.min(5, G.ensureCounter().streak)).toFixed(1).replace('.', ',')}` : ''}</p>` : st < 3 && (G.ensureCounter().streak || 0) >= 2 ? `<p class="cb-streak lost">Série de ${G.ensureCounter().streak} parfaites interrompue</p>` : ''}
         <div class="cb-acts">${who ? '<button class="btn" id="cbkeep">Au stock</button><button class="btn green" id="cbserve">Servir</button>' : '<button class="btn green" id="cbkeep">Ranger au stock</button>'}</div></div>`;
     o.appendChild(res);
     sfx(st === 3 ? 'golden' : 'harvest');
     const done = (b, target) => {
-        G.counterFinish(id, st, target, b);
+        if (own) own.done(st);
+        else G.counterFinish(id, st, target, b);
         return true;
     };
     res.querySelector('#cbkeep').onclick = e => {
