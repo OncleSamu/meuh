@@ -378,32 +378,6 @@ function pressHtml() {
         })
         .join('')}</div>`;
 }
-// la page d'une contrée : ses trois plantes collées, et ce qu'elles font en tisane
-defineSheet('mapHerbs', {
-    title: o => `L’herbier · ${REGIONS.find(r => r.id === o.r).name}`,
-    render(o) {
-        const ids = herbsIn(o.r),
-            H = G.herbier(),
-            full = G.herbPageFull(o.r);
-        return `<div class="bl-page">${ids
-            .map(id => {
-                const h = HERBS[id],
-                    got = G.herbKnown(id);
-                return `<div class="bl-leaf${got ? (got < 2 ? ' old' : '') : ' none'}"><div class="bl-leaf-art">${art('ui', 'bl_h_' + id)}</div><div class="card-main"><b>${got ? h.name : 'Une plante à trouver'}</b><p>${got ? h.note : h.clue}</p>${
-                    got
-                        ? `<small>En tisane : ${h.text}.</small><small>${H.dry[id] || 0} brin${s(H.dry[id] || 0)} · ${G.teaCount(id)} tasse${s(G.teaCount(id))}</small>`
-                        : ''
-                }</div></div>`;
-            })
-            .join('')}</div><p class="card-sub">${
-            full
-                ? `La page est complète : ${pas(HERBIER.page)} de plus au départ sur cette terre.`
-                : `Une page complète donne ${pas(HERBIER.page)} de plus au départ sur cette terre.`
-        } Les plantes suivantes se boivent en tisane, au comptoir.</p>${
-            ids.some(G.herbKnown) ? btn('Préparer une tisane', { act: 'mapBrew', kind: 'gold', wide: true, icon: ['machine', 'counter'] }) : ''
-        }`;
-    },
-});
 defineSheet('mapTea', {
     title: 'La tisane de voyage',
     render() {
@@ -447,9 +421,8 @@ defineSheet('mapAtlas', {
             const n = r.wonders.filter(w => found.has(w)).length,
                 id = G.wildOf(r);
             const herbs = herbsIn(r.id),
-                got = herbs.filter(G.herbKnown).length,
-                tag = 'button';
-            return `<${tag} class="bl-post bl-region${n || friends[id] || got ? '' : ' none'}" data-act="open" data-sheet="mapRegion" data-r="${r.id}"><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small>${herbs.length ? `<small class="bl-herbs">${herbs.map(h => ico(['ui', 'bl_h_' + h], `ico${G.herbKnown(h) ? '' : ' off'}`)).join('')}</small>` : ''}<span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></${tag}>`;
+                got = herbs.filter(G.herbKnown).length;
+            return `<button class="bl-post bl-region${n || friends[id] || got ? '' : ' none'}" data-act="open" data-sheet="mapRegion" data-r="${r.id}"><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small><small class="bl-herbs">${herbs.map(h => ico(['ui', 'bl_h_' + h], `ico${G.herbKnown(h) ? '' : ' off'}`)).join('')}</small><span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></button>`;
         });
         return [
             [

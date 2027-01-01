@@ -705,22 +705,13 @@ button.bl-post {
     filter: brightness(0);
     opacity: 0.22;
 }
-.bl-page {
-    padding: 4px 12px;
-    color: #3a2618;
-    background: #fbf1d8;
-    border: 2.5px solid var(--line);
-    border-radius: 14px;
-    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.35);
-}
 .bl-leaf {
     display: flex;
-    gap: 14px;
+    justify-content: center;
     align-items: center;
-    padding: 12px 0;
-}
-.bl-leaf + .bl-leaf {
-    border-top: 2px dashed #e0cda0;
+    padding: 0;
+    background: none;
+    border: 0;
 }
 .bl-leaf-art {
     position: relative;
@@ -773,19 +764,6 @@ button.bl-post {
 .bl-leaf.none svg {
     filter: brightness(0);
     opacity: 0.16;
-}
-.bl-leaf p {
-    margin: 2px 0 4px;
-    font-size: 0.84rem;
-    line-height: 1.3;
-}
-.bl-leaf small {
-    display: block;
-    font-size: 0.76rem;
-    line-height: 1.35;
-}
-.bl-page + .card-sub {
-    margin: 10px 0;
 }
 html.dark .bl-leaf.none svg,
 html.dark .bl-herbs .off {
@@ -923,12 +901,6 @@ html.dark .bl-herbs .off {
     grid-template-columns: repeat(3, 1fr);
     gap: 14px;
     padding: 2px 6px;
-}
-.bl-trio .bl-leaf {
-    justify-content: center;
-    padding: 0;
-    background: none;
-    border: 0;
 }
 .bl-trio .bl-leaf-art {
     display: block;
