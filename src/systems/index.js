@@ -138,6 +138,7 @@ export * from './irrigation.js';
 export * from './bienfaits.js';
 export * from './blanche.js';
 export * from './herbier.js';
+export * from './carte.js';
 export * from './sentiers.js';
 export * from './levain.js';
 export * from './reinefx.js';

@@ -2,29 +2,36 @@
 import { fmt, pct, s } from '../../core/format.js';
 import { buzz, burst, emit, sfx, toast } from '../../core/bus.js';
 import { BLANCHE, BLESS, FOODS, MEETS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from '../../data/blanche.js';
+import { BONDS, CARTE } from '../../data/carte.js';
 import { HERBIER, HERBS, herbsIn } from '../../data/herbier.js';
 import { ITEMS } from '../../data/items.js';
 import { state } from '../../core/state.js';
 import { landBoardArt, mapArt, sceneArt } from '../../art/blanche.js';
 import { randomId } from '../../art/habitants.js';
 import * as G from '../../systems/index.js';
-import { actions, blocks, esc } from '../dom.js';
+import { QUIET, actions, blocks, esc } from '../dom.js';
 import { art, ico } from '../icons.js';
-import { bar, btn, chip, empty, hint, section } from '../kit.js';
+import { bar, btn, chip, empty, hint, navRow, pips, section } from '../kit.js';
+import { foldCard } from '../fold.js';
 import { animalArt } from '../genlook.js';
 import { filterChips, filterOf, matchQ, page, queryOf, searchBox, noHit } from '../pager.js';
 import { anySheet, defineSheet, closeSheet, openSheet, topSheet } from '../sheets.js';
 import { go, save } from '../app.js';
+import { confirmTap } from '../confirm.js';
+import { innerTabs } from '../innertabs.js';
+import { betLine, campBtn, carnetTab, caveCard, dayCard, leftLines, malleTab, pageRead, pageMore, setupCarte, weekCard, worldTab } from './carte.js';
 
 const { N } = BLANCHE;
+export const say = n => (note = n);
+export const bagNote = () => note;
 let note = null; // { t, bad, icon } : ce qui vient de se passer
-const pas = n => `${n} pas`;
-const cases = n => `${n} case${s(n)}`;
+export const pas = n => `${n} pas`;
+export const cases = n => `${n} case${s(n)}`;
 const nameOf = id => ITEMS[id].name;
 const GIFT = { pain: '', plat: 'facile', boisson: 'voir' };
 
 // la bête : son portrait à elle, robe et tout
-function beast(c) {
+export function beast(c) {
     if (!c) return '';
     if (c.type === 'dog') return art('ui', 'dog');
     const a = state.animals.find(b => b.uid === c.id);
@@ -52,7 +59,7 @@ function board({ D, land }) {
         here = spot(D.at),
         wild = G.mapWild(),
         wet = D.seen[D.seen.length - 1];
-    let o = landBoardArt(land, N, known, { guess: G.mapGuess(), road: D.road, season: G.season().id });
+    let o = landBoardArt(land, N, known, { guess: G.mapGuess(), road: D.road, season: G.season().id, bridge: D.bridge });
     // le dernier lavis sèche : la case neuve sort du papier
     o += `<i class="bl-wet" style="${spot(wet)}"></i>`;
     o += `<span class="bl-pal" style="${here}">${D.trip && D.trip.comp ? `<i>${beast(D.trip.comp)}</i>` : ''}</span><span class="bl-me" style="${here}"><i>${art('villager', G.meLook())}</i></span>`;
@@ -63,44 +70,52 @@ function board({ D, land }) {
             herb = D.trip && G.mapHerb(c),
             it = G.mapObj(c) || (herb ? { k: 'herbe', id: herb } : null),
             nose = D.nose.includes(c) && it;
-        if (!k && !nose) continue;
+        const flag = (D.flags || []).includes(c) ? `<i class="bl-pic q">${mapArt('fanion')}</i>` : '',
+            far = D.trip && k !== 'seen' && k !== 'edge';
+        if (!k && !nose && !far) continue;
         // une case au bord de la carte cache ce qu'elle contient, sauf si on l'a vue de loin
         const pic = D.holes.includes(c)
             ? 'trou'
             : !it
               ? ''
-              : !k || (k === 'edge' && nose)
-                ? 'trace'
-                : k === 'edge'
-                  ? 'inconnu'
-                  : it.k === 'merveille'
-                    ? it.id
-                    : it.k === 'herbe'
-                      ? 'h_' + it.id
-                      : it.k;
+              : !k
+                ? nose
+                    ? 'trace'
+                    : ''
+                : k === 'edge' && nose
+                  ? 'trace'
+                  : k === 'edge'
+                    ? 'inconnu'
+                    : it.k === 'merveille'
+                      ? it.id
+                      : it.k === 'herbe'
+                        ? 'h_' + it.id
+                        : it.k;
         const cost = edge.has(c) ? G.mapCost(c) : 0,
             can = D.trip && cost && D.trip.steps >= cost;
-        const inside = `${pic && c !== D.at ? `<i class="bl-pic${pic === 'inconnu' || pic === 'trace' || pic === 'trou' ? ' q' : ''}${it && it.k === 'merveille' && k !== 'edge' ? ' big' : ''}">${herb && pic === 'h_' + herb ? art('ui', 'bl_' + pic) : mapArt(pic)}</i>` : ''}${
+        const inside = `${flag}${!flag && pic && c !== D.at ? `<i class="bl-pic${pic === 'inconnu' || pic === 'trace' || pic === 'trou' ? ' q' : ''}${it && it.k === 'merveille' && k !== 'edge' ? ' big' : ''}">${herb && pic === 'h_' + herb ? art('ui', 'bl_' + pic) : mapArt(pic)}</i>` : ''}${
             D.trip && cost ? `<b class="${can ? '' : 'far'}">${cost}</b>` : ''
         }`;
         if (seen.has(c) || (D.trip && edge.has(c)))
             o += `<button class="bl-cell${can ? ' can' : ''}" style="${spot(c)}" data-act="mapStep" data-c="${c}" data-anchor="map:${c}" aria-label="${place(land, c)}${cost ? `, ${pas(cost)}` : ''}">${inside}</button>`;
+        else if (far)
+            o += `<button class="bl-cell" style="${spot(c)}" data-act="open" data-sheet="mapCell" data-c="${c}" aria-label="${k ? place(land, c) : 'Une case inconnue'}">${inside}</button>`;
         else if (inside) o += `<span class="bl-cell" style="${spot(c)}">${inside}</span>`;
     }
     return `<div class="bl-board" style="--n:${N};--bl-ink:#3a2618;--bl-paper:#fffaf0;--bl-gold:#f2c14e"><div class="bl-in">${o}</div><i class="bl-cloud"></i><i class="bl-cloud two"></i><i class="bl-birds">${BIRDS}</i><i class="bl-night">${FLIES}</i></div>`;
 }
 
-const stars = n =>
+export const stars = n =>
     `<span class="bl-stars" aria-label="${n} étoile${s(n)} sur 3">${[0, 1, 2].map(i => ico(['ui', 'star'], `ico${i < n ? '' : ' off'}`)).join('')}</span>`;
 function headCard({ D, land }) {
     const left = G.mapDaysLeft();
     return `<div class="card bl-head"><div class="card-main">
         <div class="card-title">${D.name ? esc(D.name) : 'Une terre inconnue'}</div>
-        <div class="card-sub">${D.trip ? '' : `${land.region.name} · `}${pct(G.mapPart())} · ${left > 1 ? `reste ${left} jours` : 'dernier jour'}</div></div>
+        <div class="card-sub">${D.trip || D.home ? '' : `${land.region.name} · `}${pct(G.mapPart())} · ${D.home ? 'de l’atlas' : left > 1 ? `reste ${left} jours` : 'dernier jour'}</div></div>
         ${
             D.trip
                 ? `<span class="bl-steps${D.trip.steps < 3 ? ' low' : ''}">${ico(['ui', 'bl_pas'])}<b>${D.trip.steps}</b></span>${btn('Rentrer', { act: 'mapBack', size: 'sm', icon: ['ui', 'house'] })}`
-                : `<button class="bl-goals" data-act="open" data-sheet="mapGoals" aria-label="Les trois étoiles de cette terre">${stars(G.mapStars())}</button>`
+                : `${D.home ? btn('Annuler', { act: 'mapStay', size: 'sm' }) : ''}<button class="bl-goals" data-act="open" data-sheet="mapGoals" aria-label="Les trois étoiles de cette terre">${stars(G.mapStars())}</button>`
         }</div>`;
 }
 
@@ -215,7 +230,7 @@ function bagRow(g) {
         list = D.trip ? D.trip.bag : D.bag,
         go = G.mapCanGo(),
         herbs = (D.trip && D.trip.herbs) || [],
-        size = G.bagSize() - herbs.length;
+        size = G.bagSize() - (D.trip ? G.herbRoom() : 0);
     if (!D.trip && !go) return '';
     const tiles = Array.from({ length: Math.max(size, list.length) }, (_, i) =>
         list[i]
@@ -227,11 +242,11 @@ function bagRow(g) {
         .concat(herbs.map(id => `<span class="bl-food herb" title="${HERBS[id].name}">${art('ui', 'bl_h_' + id)}</span>`))
         .join('');
     const acts = D.trip
-        ? ''
+        ? campBtn(g)
         : `<div class="bl-acts">${btn('Remplir', { act: 'bagFill', kind: 'gold', size: 'sm', disabled: list.length >= size })}${btn('Partir', { act: 'mapGo', kind: 'green', size: 'sm', icon: ['ui', 'bl_pas'] })}</div>`;
     return `<div class="card bl-bag"><div class="bl-foods">${compTile(g)}${teaTile(g)}${tiles}</div>${acts}</div>`;
 }
-const goods = items =>
+export const goods = items =>
     Object.entries(items)
         .map(([id, q]) => chip(`+${fmt(q)}`, ['item', id]))
         .join('');
@@ -239,9 +254,10 @@ function landsCard() {
     const l = G.mapLands(),
         b = G.mapBasket(),
         n = G.herbPressCount();
+    const back = G.tourHome().length;
     return `<div class="card bl-lands${b.days ? ' ready' : ''}">${ico(['ui', 'bl_carte'], 'ico big')}<div class="card-main"><div class="card-title">Vos terres · ${G.mapRank().now.name}</div><div class="card-sub">${
         l.length
-            ? `${l.length} découverte${s(l.length)}${b.days ? ' · le panier vous attend' : ' · le panier revient demain'}${n ? ` · ${n} plante${s(n)} sous presse` : ''}`
+            ? `${l.length} découverte${s(l.length)}${back ? ` · ${back} bête${s(back)} de retour` : ''}${b.days ? ' · le panier vous attend' : ' · le panier revient demain'}${n ? ` · ${n} plante${s(n)} sous presse` : ''}`
             : n
               ? `${n} plante${s(n)} sous presse`
               : 'Chaque merveille trouvée aide toute la ferme, pour de bon.'
@@ -282,8 +298,8 @@ function moves(el, { D }) {
 
 export function renderBlanche(el) {
     const g = G.mapGame(),
-        meet = wildCard(g) || herbCard(g) || taleCard(g) || meetCard(g),
-        say = sayLine(g);
+        meet = wildCard(g) || herbCard(g) || caveCard(g) || taleCard(g) || meetCard(g),
+        line = sayLine(g);
     blocks(
         el,
         [
@@ -293,11 +309,14 @@ export function renderBlanche(el) {
                 'say',
                 meet && !note
                     ? ''
-                    : `<div class="pen-say bl-say${say.bad ? ' bad' : ''}" role="status">${say.icon ? ico(say.icon) : ''}<span>${say.t}${say.chips ? `<span class="bl-chips">${say.chips}</span>` : ''}</span></div>`,
+                    : `<div class="pen-say bl-say${line.bad ? ' bad' : ''}" role="status">${line.icon ? ico(line.icon) : ''}<span>${line.t}${line.chips ? `<span class="bl-chips">${line.chips}</span>` : ''}</span>${line.btn || ''}</div>`,
             ],
             ['meet', meet],
             ['bag', bagRow(g)],
+            ['bet', betLine(g)],
             ['riddle', riddleCard(g)],
+            ['day', dayCard(g)],
+            ['week', weekCard(g)],
             ['lands', g.D.trip ? '' : landsCard()],
             [
                 'hint',
@@ -318,11 +337,11 @@ defineSheet('mapGoals', {
         const row = (ok, icon, t, sub) =>
             `<div class="line${ok ? '' : ' bl-todo'}">${ico(icon)}<div><b>${t}</b><br><small>${sub}</small></div>${ico(['ui', 'star'], `ico${ok ? '' : ' off'}`)}</div>`;
         return `<div class="bl-land">${mapArt('t_' + land.region.id)}<div><b>${land.region.name}</b><p>${land.region.rule.name} : ${land.region.rule.text}.</p></div></div><div class="lines bl-goal-list">${row(D.won, ['ui', D.won ? 'bl_' + D.won : 'bl_inconnu'], D.won ? WONDERS[D.won].name : 'La merveille', D.won ? WONDERS[D.won].text : 'Suivez les bornes. Elle aidera toute la ferme.')}${row(D.treasure, ['ui', 'bl_tresor'], 'Le trésor', 'Trouvez le parchemin, déchiffrez-le, creusez au bon endroit.')}${row(D.full, ['ui', 'bl_carte'], 'La carte entière', 'Peignez toutes les cases, sauf la rivière.')}</div>
-            <p class="card-sub">${D.deco ? 'La merveille est dans vos décorations, prête à poser dans le champ.' : 'Avec les trois étoiles, la merveille devient une décoration à poser dans le champ.'}</p>`;
+            <p class="card-sub bl-note">${D.deco ? 'La merveille est dans vos décorations, prête à poser dans le champ.' : 'Avec les trois étoiles, la merveille devient une décoration à poser dans le champ.'}</p>${leftLines()}`;
     },
 });
-const low = t => t[0].toLowerCase() + t.slice(1);
-const mini = (land, seen, road) => {
+export const low = t => t[0].toLowerCase() + t.slice(1);
+export const mini = (land, seen, road) => {
     const set = new Set(seen);
     return `<div class="bl-mini">${landBoardArt(land, N, c => (set.has(c) ? 'seen' : ''), { road, season: G.season().id })}</div>`;
 };
@@ -333,16 +352,17 @@ defineSheet('mapPage', {
         const p = G.mapPage(+o.i);
         if (!p) return '';
         const W = WONDERS[p.id];
-        return `<div class="bl-scene">${view(p.id, G.isNight())}</div><p class="bl-legend"><b>${W.name}.</b> ${W.text}${p.with && p.with.name ? ` Vous y étiez avec ${esc(p.with.name)}.` : ''}</p>${stars(p.stars)}${mini(p.land, p.seen)}`;
+        return `<div class="bl-scene">${view(p.id, G.isNight())}</div><p class="bl-legend"><b>${W.name}.</b> ${W.text}${p.with && p.with.name ? ` Vous y étiez avec ${esc(p.with.name)}.` : ''}</p>${stars(p.stars)}${mini(p.land, p.seen)}${pageMore(+o.i, p)}`;
     },
 });
 // le carnet de route : ce que la journée a donné
 defineSheet('mapTrip', {
     title: 'Le carnet de route',
     render(o) {
-        const { D, land } = G.mapGame(),
-            l = D.log;
-        if (!l || l.to === undefined) return '';
+        const l = G.mapGame().D.log;
+        if (!l || l.to === undefined || !l.view) return '';
+        const V = l.view,
+            land = G.makeLand(V.seed, V.k);
         const n = l.to - l.from,
             say = [];
         say.push(n ? `${cases(n)} de plus sur la carte.` : 'Pas une case de plus, mais de bonnes jambes.');
@@ -350,16 +370,20 @@ defineSheet('mapTrip', {
         if (l.friend) say.push(`${WILD[l.friend].name} est maintenant votre ami${/^La /.test(WILD[l.friend].name) ? 'e' : ''}.`);
         if (o.closer) say.push(`${esc(o.closer)} a adoré la journée.`);
         if (l.herbs) say.push(`${l.herbs} plante${s(l.herbs)} glissée${s(l.herbs)} sous la presse de l’atlas.`);
+        if (o.bond) say.push(`Vous vous connaissez par cœur, maintenant : un pas de plus au départ avec ${esc(o.closer || 'votre bête')}.`);
+        if (o.bet) say.push(`Anselme ${o.won ? 'perd son pari, et paie de bon cœur' : 'gagne son pari. On remet ça demain'}.`);
         if (+o.left) say.push(`${o.left} provision${s(+o.left)} de retour à la grange.`);
         const got = `${l.coins ? chip(`+${fmt(l.coins)}`, ['ui', 'coin']) : ''}${l.xp ? chip(`+${fmt(l.xp)}`, ['ui', 'star']) : ''}${goods(l.items)}`,
-            next = !D.won
-                ? 'Demain, on cherche la merveille.'
-                : G.hasRiddle()
-                  ? 'Demain, on relit le parchemin.'
-                  : D.full
-                    ? 'Cette terre n’a plus de secret pour vous.'
-                    : 'Demain, on finit la carte.';
-        return `${mini(land, D.seen, D.road)}<div class="bl-notes">${say.map(t => `<p>${t}</p>`).join('')}</div>${got ? `<div class="chips-row wrap">${got}</div>` : ''}<p class="card-sub">${next}</p>${btn('Refermer', { act: 'tripDone', kind: 'gold', wide: true })}`;
+            next = V.back
+                ? 'La terre est rangée dans l’atlas, comme vous l’avez laissée.'
+                : !V.won
+                  ? 'Demain, on cherche la merveille.'
+                  : V.riddle
+                    ? 'Demain, on relit le parchemin.'
+                    : V.full
+                      ? 'Cette terre n’a plus de secret pour vous.'
+                      : 'Demain, on finit la carte.';
+        return `${mini(land, V.seen, V.road)}<div class="bl-notes">${say.map(t => `<p>${t}</p>`).join('')}</div>${got ? `<div class="chips-row wrap">${got}</div>` : ''}<p class="card-sub">${next}</p>${btn('Refermer', { act: 'tripDone', kind: 'gold', wide: true })}`;
     },
 });
 // ---------------- l'herbier ----------------
@@ -368,7 +392,7 @@ const pressDays = ([a, b]) => (a === b ? `le ${nth(a)} jour` : b === a + 1 ? `le
 // sous presse : on sort chaque plante quand on veut ; une fois connue, son bon moment est écrit
 function pressHtml() {
     const l = G.herbPressed();
-    if (!l.length) return '';
+    if (!l.length) return empty('Plus rien sous presse. Les plantes cueillies en expédition viennent sécher ici.');
     return `${section('Sous presse', `<small>${G.herbPressCount()}</small>`)}<div class="rneeds">${l
         .map(p => {
             const H = HERBS[p.id];
@@ -378,6 +402,7 @@ function pressHtml() {
         })
         .join('')}</div>`;
 }
+defineSheet('mapPress', { title: 'La presse', render: pressHtml });
 defineSheet('mapTea', {
     title: 'La tisane de voyage',
     render() {
@@ -399,7 +424,7 @@ defineSheet('mapTea', {
             )}</div>${pg.more}${have.length ? '' : empty('Aucune tasse prête. Il faut un brin de plante séchée et du miel.')}${btn('Aller au comptoir', { act: 'mapBrew', kind: have.length ? '' : 'gold', wide: true, icon: ['machine', 'counter'] })}`;
     },
 });
-const view = (w, night) => sceneArt(w, G.regionOf(w).id, { season: G.season().id, night });
+export const view = (w, night) => sceneArt(w, G.regionOf(w).id, { season: G.season().id, night });
 defineSheet('mapAtlas', {
     title: 'Votre atlas',
     render() {
@@ -424,21 +449,41 @@ defineSheet('mapAtlas', {
                 got = herbs.filter(G.herbKnown).length;
             return `<button class="bl-post bl-region${n || friends[id] || got ? '' : ' none'}" data-act="open" data-sheet="mapRegion" data-r="${r.id}"><div class="bl-beast">${mapArt('t_' + r.id)}</div><b>${r.name}</b><small>${n} merveille${s(n)} sur 2</small><small class="bl-herbs">${herbs.map(h => ico(['ui', 'bl_h_' + h], `ico${G.herbKnown(h) ? '' : ' off'}`)).join('')}</small><span class="bl-pal2${friends[id] ? '' : ' shade'}" title="${friends[id] ? WILD[id].name : 'Une bête à apprivoiser'}">${mapArt(id)}</span></button>`;
         });
-        return [
+        const T = innerTabs('atlas', [
+            ['monde', 'Monde', ['ui', 'bl_carte']],
+            ['terres', 'Contrées', ['ui', 'bl_vue']],
+            ['carnet', 'Carnet', ['ui', 'bl_page']],
+            ['malle', 'Malle', ['ui', 'bl_g_malle'], G.tourHome().length],
+        ]);
+        const pressed = G.herbPressCount(),
+            ripe = G.herbReady();
+        const all = [
             [
                 'basket',
                 lands.length
                     ? `<div class="card bl-basket">${ico(['ui', 'bl_cueille'], 'ico big')}<div class="card-main"><div class="card-title">${b.days ? `Le panier de ${b.days > 1 ? b.days + ' jours' : 'la journée'}` : 'Chaque jour, vos terres envoient'}</div><div class="chips-row wrap">${goods(b.items)}</div></div>${b.days ? btn('Ramasser', { act: 'mapBasket', kind: 'gold', size: 'sm' }) : ''}</div>`
                     : '<p class="card-sub">Chaque merveille trouvée donne un bienfait à toute la ferme, et sa terre envoie un petit panier tous les jours.</p>',
             ],
-            ['press', pressHtml()],
+            [
+                'press',
+                pressed
+                    ? navRow(
+                          `${pressed} plante${s(pressed)} sous presse`,
+                          'open',
+                          { sheet: 'mapPress' },
+                          ['ui', 'bl_h_' + G.herbPressed()[0].id],
+                          '›',
+                          ripe ? `${ripe} à sortir aujourd’hui` : '',
+                      )
+                    : '',
+            ],
             [
                 'rank',
                 `<div class="card bl-rank"><div class="card-main"><div class="card-title">${rank.now.name}</div>${
                     rank.next
                         ? `${bar((rank.n - rank.now.at) / (rank.next.at - rank.now.at))}<div class="card-sub">Encore ${rank.next.at - rank.n} point${s(rank.next.at - rank.n)} pour devenir ${rank.next.name} : ${low(rank.next.gift)}.</div>`
                         : '<div class="card-sub">Aucun chemin ne vous résiste.</div>'
-                }<div class="card-sub">Une étoile ou une bête apprivoisée vaut un point.</div></div></div>${
+                }<div class="card-sub">Une étoile, une bête apprivoisée ou une relique entière vaut un point.</div></div></div>${
                     rank.i
                         ? `<div class="chips-row wrap">${RANKS.slice(1, rank.i + 1)
                               .map(x => chip(x.gift, ['ui', 'check']))
@@ -465,6 +510,12 @@ defineSheet('mapAtlas', {
                 `${section(`${REGIONS.length} contrées, ${Object.keys(friends).length} bête${s(Object.keys(friends).length)} apprivoisée${s(Object.keys(friends).length)} sur ${Object.keys(WILD).length}`)}<div class="bl-herd">${lairs.join('')}</div>`,
             ],
         ];
+        const keep = { monde: ['basket', 'press', 'rank'], terres: ['cards', 'wild', 'sum'] }[T.cur] || [],
+            parts = all.filter(b => keep.includes(b[0]));
+        if (T.cur === 'monde') parts.splice(1, 0, ['world', worldTab()]);
+        if (T.cur === 'carnet') parts.push(...carnetTab());
+        if (T.cur === 'malle') parts.push(...malleTab());
+        return [['tabs', T.html], ...parts];
     },
 });
 // ---------------- la double page d'une contrée ----------------
@@ -565,6 +616,12 @@ function swipePages() {
         if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) turnPage(dx < 0 ? 1 : -1);
     });
 }
+const bondText = a => {
+    const l = G.bondLvl(a),
+        next = BONDS[l],
+        left = next ? next.at - G.bondOf(a) : 0;
+    return `${l ? `${BONDS[l - 1].name}, +${l} pas` : 'Complicité'}${next ? ` · encore ${left} sortie${s(left)}` : ''}`;
+};
 defineSheet('mapComp', {
     title: 'Qui vous accompagne ?',
     render() {
@@ -574,13 +631,28 @@ defineSheet('mapComp', {
         return `<p class="card-sub">Chacune a son talent. Une journée dehors ensemble, et elle vous aime un peu plus.</p><div class="rneeds">${list
             .map(
                 a =>
-                    `<div class="rneed"><span class="rneed-art">${beast(a)}</span><span class="row-main"><b>${esc(a.name || a.sort)}</b><small>${TALENTS[a.talent].name} : ${TALENTS[a.talent].text}</small></span>${cur && cur.id === a.id ? `<span class="chip">${ico(['ui', 'check'])}Choisie</span>` : btn('Choisir', { act: 'mapComp', data: { id: a.id }, kind: 'green', size: 'sm' })}</div>`,
+                    `<div class="rneed"><span class="rneed-art">${beast(a)}</span><span class="row-main"><b>${esc(a.name || a.sort)}</b><small>${TALENTS[a.talent].name} : ${TALENTS[a.talent].text}</small><small class="bl-bond">${pips(G.bondLvl(a), BONDS.length)}<span>${bondText(a)}</span></small></span>${cur && cur.id === a.id ? `<span class="chip">${ico(['ui', 'check'])}Choisie</span>` : btn('Choisir', { act: 'mapComp', data: { id: a.id }, kind: 'green', size: 'sm' })}</div>`,
             )
             .join('')}</div>`;
     },
 });
 
 // ---------------- le sac ----------------
+const savedBags = () => {
+    const saved = G.more().bags,
+        { D } = G.mapGame();
+    const row = i => {
+        const l = saved[i];
+        return `<div class="rneed"><span class="row-main"><b>Sac ${i + 1}</b><span class="bl-saved">${l ? l.map(id => ico(['item', id])).join('') : '<small>Vide</small>'}</span></span>${btn('Garder', { act: 'bagKeep', data: { i }, size: 'sm', disabled: !D.bag.length })}${l ? btn('Prendre', { act: 'bagLoad', data: { i }, kind: 'green', size: 'sm' }) : ''}</div>`;
+    };
+    return foldCard(
+        'mapBags',
+        ['ui', 'bl_cueille'],
+        'Vos sacs préparés',
+        `${saved.filter(Boolean).length} sur ${CARTE.bags}`,
+        `<div class="rneeds">${[0, 1, 2].map(row).join('')}</div>`,
+    );
+};
 defineSheet('mapBag', {
     title: 'Remplir le sac',
     render() {
@@ -599,6 +671,7 @@ defineSheet('mapBag', {
                 `<div class="bl-foods">${Array.from({ length: G.bagSize() }, (_, i) => (D.bag[i] ? foodTile(D.bag[i], `data-act="bagDrop" data-i="${i}"`) : '<span class="bl-food none"></span>')).join('')}</div>`,
             ],
             ['kinds', `${filterChips('mapBag', opts, kind)}<p class="card-sub">${FOODS[kind].name} : ${FOODS[kind].text}.</p>`],
+            ['saved', savedBags()],
             ['search', all.length > 12 ? searchBox('mapBag', 'Chercher une provision') : ''],
             [
                 'list',
@@ -632,9 +705,11 @@ function tell(r, c, land) {
             t: {
                 water: land.region.deep || 'La rivière est trop profonde. Il y a un gué quelque part, ou quelqu’un avec une barque. Un bon nageur passerait.',
                 steps: `Il faut ${pas(r.need)} : mangez quelque chose ou rentrez.`,
+                cave: 'Ressortez d’abord de la grotte.',
                 far: 'Avancez case par case, depuis le bord de la carte.',
             }[r.why],
             bad: true,
+            btn: r.why === 'water' && G.bridgeCan(c) ? btn('Un pont', { act: 'open', data: { sheet: 'mapBridge', c }, kind: 'gold', size: 'sm' }) : '',
         };
     const o = r.obj;
     if (r.rest && !o) return { t: `Vous n’en pouviez plus, et voilà que ça repart : ${pas(r.rest)} de rendus.`, icon: ['ui', 'bl_th_' + G.mapTea()] };
@@ -655,7 +730,7 @@ function tell(r, c, land) {
 }
 
 // la troisième étoile : la merveille à poser chez soi
-function crowned(id) {
+export function crowned(id) {
     if (!id) return;
     emit('celebrate', {
         icon: ['ui', id],
@@ -665,7 +740,7 @@ function crowned(id) {
     });
 }
 // un rang de plus
-function ranked(was) {
+export function ranked(was) {
     const { i, now } = G.mapRank();
     if (i > was)
         emit('celebrate', {
@@ -734,8 +809,54 @@ defineSheet('mapGift', {
     },
 });
 
+// ce qui suit un pas, qu'on l'ait fait soi-même ou au bout d'une marche
+export function stepped(r, c, el, was) {
+    const { land } = G.mapGame();
+    if (r.why === 'home') return void (note = null);
+    note = tell(r, c, land);
+    if (r.why) return void sfx('error');
+    const o = !r.again && r.obj;
+    sfx(o && o.k === 'coffre' ? 'coin' : o ? 'pop' : land.t[c] === 'W' || land.t[c] === 'G' || land.t[c] === 'S' ? 'splash' : 'click');
+    if (o) burst(el, 'sparkle', 9);
+    if (o && o.k === 'merveille') {
+        const W = WONDERS[o.id],
+            comp = G.mapGame().D.trip.comp;
+        buzz(40);
+        emit('celebrate', {
+            icon: ['ui', 'bl_' + o.id],
+            scene: `${view(o.id, G.isNight())}<i class="bl-snap">${art('villager', G.meLook())}</i>${comp ? `<i class="bl-snap pal">${beast(comp)}</i>` : ''}`,
+            title: W.name,
+            sub: `${W.text} Cette terre n’attend plus que son nom.`,
+            lines: [
+                [BLESS[W.bless].icon, `<b>${BLESS[W.bless].name} : +${W.pct * G.wonderLvl(o.id)} %</b>, pour de bon`],
+                [
+                    ['ui', 'bl_cueille'],
+                    `Un panier tous les jours : ${Object.keys(land.region.daily)
+                        .map(id => nameOf(id).toLowerCase())
+                        .join(' et ')}`,
+                ],
+                [['ui', 'coin'], `${fmt(r.coins)} pièces et ${fmt(r.xp)} points d’expérience`],
+            ],
+        });
+    }
+    if (r.full)
+        emit('celebrate', {
+            icon: ['ui', 'bl_carte'],
+            title: 'La carte est entière',
+            sub: 'Il ne reste plus un coin de papier blanc.',
+            lines: [
+                [['ui', 'coin'], `${fmt(r.full.coins)} pièces`],
+                [['ui', 'star'], `${fmt(r.full.xp)} points d’expérience`],
+            ],
+        });
+    if (r.page) pageRead(r.page);
+    crowned(r.deco);
+    ranked(was);
+    save();
+}
 export function setupBlanche() {
     swipePages();
+    setupCarte();
     actions({
         mapTurn: (el, d) => turnPage(+d.d),
         mapLeaf: (el, d) => {
@@ -743,50 +864,8 @@ export function setupBlanche() {
             sfx('click');
         },
         mapStep: (el, d) => {
-            const c = +d.c,
-                { land } = G.mapGame(),
-                was = G.mapRank().i,
-                r = G.mapStep(c, el);
-            if (r.why === 'home') return void (note = null);
-            note = tell(r, c, land);
-            if (r.why) return void sfx('error');
-            const o = !r.again && r.obj;
-            sfx(o && o.k === 'coffre' ? 'coin' : o ? 'pop' : land.t[c] === 'W' || land.t[c] === 'G' || land.t[c] === 'S' ? 'splash' : 'click');
-            if (o) burst(el, 'sparkle', 9);
-            if (o && o.k === 'merveille') {
-                const W = WONDERS[o.id],
-                    comp = G.mapGame().D.trip.comp;
-                buzz(40);
-                emit('celebrate', {
-                    icon: ['ui', 'bl_' + o.id],
-                    scene: `${view(o.id, G.isNight())}<i class="bl-snap">${art('villager', G.meLook())}</i>${comp ? `<i class="bl-snap pal">${beast(comp)}</i>` : ''}`,
-                    title: W.name,
-                    sub: `${W.text} Cette terre n’attend plus que son nom.`,
-                    lines: [
-                        [BLESS[W.bless].icon, `<b>${BLESS[W.bless].name} : +${W.pct * G.wonderLvl(o.id)} %</b>, pour de bon`],
-                        [
-                            ['ui', 'bl_cueille'],
-                            `Un panier tous les jours : ${Object.keys(land.region.daily)
-                                .map(id => nameOf(id).toLowerCase())
-                                .join(' et ')}`,
-                        ],
-                        [['ui', 'coin'], `${fmt(r.coins)} pièces et ${fmt(r.xp)} points d’expérience`],
-                    ],
-                });
-            }
-            if (r.full)
-                emit('celebrate', {
-                    icon: ['ui', 'bl_carte'],
-                    title: 'La carte est entière',
-                    sub: 'Il ne reste plus un coin de papier blanc.',
-                    lines: [
-                        [['ui', 'coin'], `${fmt(r.full.coins)} pièces`],
-                        [['ui', 'star'], `${fmt(r.full.xp)} points d’expérience`],
-                    ],
-                });
-            crowned(r.deco);
-            ranked(was);
-            save();
+            const was = G.mapRank().i;
+            stepped(G.mapStep(+d.c, el), +d.c, el, was);
         },
         tripDone: () => closeSheet('mapTrip'),
         // les tiroirs de l'atlas se ferment, et le comptoir s'ouvre sur les tisanes de voyage
@@ -896,7 +975,15 @@ export function setupBlanche() {
         mapBasket: el => {
             const got = G.mapBasketTake();
             if (!got) return;
-            note = { t: 'Le panier de vos terres est à la grange.', icon: ['ui', 'bl_cueille'], chips: goods(got) };
+            note = {
+                t: 'Le panier de vos terres est à la grange.',
+                icon: ['ui', 'bl_cueille'],
+                chips:
+                    goods(got.items) +
+                    Object.entries(got.herbs)
+                        .map(([id, q]) => chip(`+${q}`, ['ui', 'bl_h_' + id]))
+                        .join(''),
+            };
             burst(el, 'sparkle', 9);
             sfx('pop');
             save();
@@ -929,11 +1016,20 @@ export function setupBlanche() {
             sfx('pop');
             save();
         },
-        mapBack: () => {
+        mapBack: el => {
+            const { D } = G.mapGame(),
+                left = D.trip && G.mapEdge().some(c => G.mapCost(c) && G.mapCost(c) <= D.trip.steps);
+            if (left && !confirmTap('mapBack', el, `Encore ${pas(D.trip.steps)} !`)) return QUIET;
             const r = G.mapBack();
             if (!r) return;
             note = null;
-            openSheet('mapTrip', { left: r.left, closer: r.closer ? r.comp.name || r.comp.sort : '' });
+            openSheet('mapTrip', {
+                left: r.left,
+                closer: r.closer ? r.comp.name || r.comp.sort : '',
+                bond: r.bond || '',
+                bet: r.bet ? 1 : '',
+                won: r.bet && r.bet.won ? 1 : '',
+            });
             sfx('click');
             save();
         },
@@ -948,6 +1044,17 @@ export function setupBlanche() {
         bagFill: () => {
             G.bagFill();
             note = G.mapGame().D.bag.length ? null : { t: 'Rien à emporter : passez par le four, la cuisine ou le pressoir.', bad: true };
+            save();
+        },
+        bagKeep: (el, d) => {
+            if (!G.bagKeep(+d.i)) return;
+            sfx('pop');
+            save();
+        },
+        bagLoad: (el, d) => {
+            const miss = G.bagLoad(+d.i);
+            if (miss > 0) toast(`Il manque ${miss} provision${s(miss)} dans la grange.`, ['ui', 'bl_cueille']);
+            sfx('pop');
             save();
         },
         bagDone: () => closeSheet('mapBag'),

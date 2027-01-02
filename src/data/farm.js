@@ -1,6 +1,7 @@
 import { CROPS_130 } from './ajouts/cultures.js';
 import { CROPS_152 } from './ajouts/pack152.js';
 import { applyLevels } from './levels.js';
+import { RELICS } from './carte.js';
 // Le champ, la serre, les sols, la qualité, les décorations, le chien, les engins et les styles.
 // Valeurs reprises telles quelles de la version 6.2 (même équilibre).
 
@@ -1474,5 +1475,16 @@ export const PASTURE_NAMES = [
 ];
 
 // Niveaux définitifs et seuils historiques de migration (voir data/levels.js)
+// 1.311 : une relique de la carte blanche, ses trois morceaux réunis
+for (const r in RELICS)
+    DECOS['bl_r_' + r] = {
+        id: 'bl_r_' + r,
+        name: RELICS[r].name.replace(/^(La |Le |Les |L’)/, '').replace(/^./, c => c.toUpperCase()),
+        desc: 'Une relique de la carte blanche, recollée morceau par morceau : +40 de charme au concours',
+        cost: 0,
+        reqLvl: 1,
+        charm: 40,
+        rare: true,
+    };
 applyLevels('decos', DECOS);
 applyLevels('upgrades', UPGRADES);
