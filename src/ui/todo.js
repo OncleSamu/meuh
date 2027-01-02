@@ -79,6 +79,14 @@ export function todoList() {
     // 1.171 : les Terres d'Asie : récoltes, boue, bassin, roue à eau, jonque
     // la carte blanche : le panier des terres découvertes
     if (state.blanche && G.blancheOpen() && G.mapBasket().days) add('farm/island#blanche', ['ui', 'bl_cueille'], 'Le panier de vos terres est plein');
+    if (state.blanche && G.blancheOpen()) {
+        const back = G.tourHome().length,
+            ripe = G.herbReady(),
+            done = G.mapMissions().filter(m => m.ready).length;
+        add('farm/island#blanche', ['ui', 'bl_cueille'], `${back} bête${s(back)} de retour de tournée`, back);
+        add('farm/island#blanche', ['ui', 'bl_carte'], `${ripe} plante${s(ripe)} à sortir de la presse aujourd’hui`, ripe);
+        add('farm/island#blanche', ['ui', 'bl_pas'], `${done} mission${s(done)} d’explorateur à réclamer`, done);
+    }
     if (state.asie && G.asieOpen()) {
         const r = G.asieToPick();
         add('farm/island#asie-field', ['ui', 'asAsie'], `${r} récolte${s(r)} aux Terres d’Asie`, r);
@@ -120,7 +128,12 @@ export function todoList() {
         for (const land of G.ruchers()) {
             const t = G.reineTodo(land),
                 q = G.reineOf(land);
-            if (t) add('sheet:rucher', q ? G.reineArt(q) : ['ui', 'celluleRoyale'], { offer: 'Une reine à choisir', heir: 'Une succession', ev: 'Un imprévu' }[t] + ' ' + REINE_LANDS[land].at);
+            if (t)
+                add(
+                    'sheet:rucher',
+                    q ? G.reineArt(q) : ['ui', 'celluleRoyale'],
+                    { offer: 'Une reine à choisir', heir: 'Une succession', ev: 'Un imprévu' }[t] + ' ' + REINE_LANDS[land].at,
+                );
         }
     // le verger : un arbre au sol plein compte comme une tâche
     if (state.orchard) {

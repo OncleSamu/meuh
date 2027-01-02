@@ -27,6 +27,7 @@ import { ASIE, JUNK } from './asie.js';
 import { PROJETS, VALLEE } from './projets.js';
 import { LEVAIN, LEVAIN_TIERS } from './levain.js';
 import { HERBIER, HERBS } from './herbier.js';
+import { BONDS, CARTE, GEAR, TOURS, WORKS } from './carte.js';
 import { BLANCHE, FOODS, RANKS, REGIONS, TALENTS, WILD, WONDERS } from './blanche.js';
 import { ANIMALS, BIRTHS } from './animals.js';
 import { COVE } from './crique.js';
@@ -795,12 +796,47 @@ export const GUIDE_PAGES = [
                 ],
             },
             {
+                h: 'La grotte et les reliques',
+                b: [
+                    `Une grotte par terre, souvent dans les hauteurs : ${CARTE.cave} pas pour descendre, ${CARTE.rooms} salles, et chaque galerie annonce ce qu’elle cache le plus souvent. Un éboulis vous met dehors et garde la moitié du butin.`,
+                    `Chaque contrée a sa relique, en ${CARTE.shards} morceaux. Entière, elle rejoint vos décorations.`,
+                    `Une page du journal d’Odile attend aussi sur chaque contrée. Le journal complet donne ${CARTE.pages} pas de plus au départ, partout.`,
+                ],
+            },
+            {
+                h: 'Le feu de camp',
+                t: `Une fois par expédition, avec ${CARTE.camp} bois de la grange : cuisiner une provision, veiller pour voir ${CARTE.watch} cases à la ronde, ou raconter et retrouver ${CARTE.talk} pas. Le premier feu dans une contrée révèle sa constellation.`,
+            },
+            {
+                h: 'Se repérer',
+                b: [
+                    `Touchez une case lointaine pour y planter un fanion, ${CARTE.flags} par terre, ou pour y aller d’un trait si vous l’avez déjà vue.`,
+                    `Devant une rivière, un pont demande ${CARTE.bridge.wood} bois et ${CARTE.bridge.stone} pierres. Un seul par terre.`,
+                    'Le temps qu’il fait au départ compte toute la journée. Il est écrit sur la carte, avec le pari d’Anselme.',
+                ],
+            },
+            {
+                h: 'Les terres de l’atlas',
+                b: [
+                    'On peut y retourner au lieu d’explorer la terre de la semaine. C’est l’expédition du jour.',
+                    ...Object.values(WORKS).map(w => `${w.name} : ${w.text}.`),
+                ],
+            },
+            {
+                h: 'La malle et les tournées',
+                b: [
+                    `${Object.keys(GEAR).length} équipements, trois niveaux chacun, à fabriquer dans l’atlas.`,
+                    `Une bête apprivoisée peut partir en tournée ${TOURS.map(t => t.h).join(', ').replace(/, (\d+)$/, ' ou $1')} heures. Elle rapporte ce que donne sa contrée.`,
+                    `Une bête de la ferme qui vous accompagne souvent s’attache à vous : jusqu’à ${BONDS.length} pas de plus au départ.`,
+                ],
+            },
+            {
                 h: 'Les rangs d’explorateur',
                 b: RANKS.slice(1).map(r => `${r.name} (${r.at} points) : ${r.gift[0].toLowerCase()}${r.gift.slice(1)}.`),
             },
         ],
         tips: [
-            'Une étoile ou une nouvelle bête apprivoisée vaut un point de rang.',
+            'Une étoile, une nouvelle bête apprivoisée ou une relique entière vaut un point de rang.',
             'Vos terres, vos bienfaits, vos bêtes et votre rang survivent au prestige.',
         ],
         see: ['island', 'workshop', 'counter'],

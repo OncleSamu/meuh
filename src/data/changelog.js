@@ -1,6 +1,23 @@
 // Réglages › Mises à jour : chaque version du jeu, de la plus récente à la plus ancienne (construit par tools/dev/changelog.mjs).
 export const CHANGELOG = [
  {
+  "v": "1.311",
+  "title": "Trente nouveautés sur la carte blanche",
+  "date": "2 janvier 2027",
+  "items": [
+   "L’atlas s’ouvre sur une carte du monde qui se colore à mesure que vous explorez. Il a maintenant quatre pages : Monde, Contrées, Carnet et Malle.",
+   "Chaque terre cache une grotte de cinq salles et une page du journal d’Odile. Dans les grottes dorment douze reliques, en trois morceaux chacune, qui se posent ensuite dans le champ.",
+   "Une terre rangée dans l’atlas n’est plus finie : on peut y retourner, la renommer, et y construire un sentier, un refuge ou un jardin sauvage.",
+   "Le soir, on monte le camp pour cuisiner, veiller ou raconter. Chaque contrée a sa constellation à recopier.",
+   "La malle garde six équipements à améliorer, et les bêtes apprivoisées partent en tournée pour vous.",
+   "Chaque semaine, trois villageois vous confient une mission. Chaque jour, Anselme lance un pari.",
+   "En chemin : des fanions à planter, un pont à construire, et plus besoin de toucher chaque case pour rejoindre un endroit déjà vu.",
+   "Avant de partir, la carte dit combien de pas permet le sac, ce que le temps change et si une plante rare est de sortie. Vos sacs préférés se gardent.",
+   "Vos bêtes s’attachent à vous sortie après sortie, et les villageois aiment recevoir une carte postale de vos merveilles.",
+   "La presse à plantes tient en une ligne, et À faire vous prévient le bon jour."
+  ]
+ },
+ {
   "v": "1.310",
   "title": "La double page de chaque contrée",
   "date": "1er janvier 2027",

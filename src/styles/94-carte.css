@@ -1,0 +1,250 @@
+/* La carte blanche, suite : la grotte, le pari, la carte du monde, le carnet et la malle */
+.bl-opts.three {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+.bl-opts.three .btn {
+    padding-inline: 5px;
+    font-size: 0.86rem;
+}
+.bl-loot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+}
+.bl-loot .btn {
+    flex: none;
+}
+.bl-bet {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 5px 11px;
+    font-size: 0.82rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+}
+.bl-bet b {
+    margin-left: auto;
+    white-space: nowrap;
+}
+.bl-bet.ok {
+    background: #dff0c8;
+}
+.bl-bet .ico {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+.bl-say .btn {
+    flex: none;
+    margin-left: auto;
+}
+.card.bl-bag:has(.bl-acts.one) {
+    flex-wrap: wrap;
+}
+.bl-acts.one .btn {
+    width: auto;
+}
+.bl-acts.one {
+    flex: 1 0 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+}
+.bl-note {
+    margin-top: 9px;
+}
+.actions.bl-do {
+    margin-bottom: 9px;
+}
+.bl-cook {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: flex-end;
+}
+.bl-cook .bl-food {
+    width: 44px;
+}
+.bl-tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 9px;
+    width: 100%;
+    height: 100%;
+}
+.bl-tile svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bl-saved {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+.bl-saved .ico {
+    width: 24px;
+    height: 24px;
+}
+.bl-bond {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+.bl-bond .pips {
+    flex: none;
+    margin-top: 2px;
+}
+/* la carte du monde : un dessin, et une zone à toucher par contrée */
+.bl-world {
+    position: relative;
+    width: min(100%, 520px);
+    margin: 0 auto;
+    overflow: hidden;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.35);
+}
+.bl-world-art {
+    display: block;
+    width: 100%;
+}
+.bl-world button {
+    position: absolute;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+    font: inherit;
+    background: none;
+    border: 0;
+}
+.bl-world button span {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 7px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1.5;
+    color: #3a2618;
+    white-space: nowrap;
+    background: #fffaf0;
+    border: 1.8px solid #3a2618;
+    border-radius: 99px;
+}
+.bl-world button .ico {
+    width: 14px;
+    height: 14px;
+}
+.bl-pencil {
+    filter: grayscale(1) sepia(0.5);
+    opacity: 0.28;
+}
+.bl-shade {
+    filter: brightness(0);
+    opacity: 0.16;
+}
+html.dark .bl-shade {
+    filter: brightness(0) invert(1);
+    opacity: 0.18;
+}
+.bl-relics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 8px;
+}
+.bl-relic {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 5px;
+    background: var(--paper-l);
+    border: 2.5px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(58, 38, 24, 0.35);
+}
+.bl-relic.none {
+    background: rgba(122, 74, 42, 0.08);
+    border-style: dashed;
+    box-shadow: none;
+}
+.bl-relic svg {
+    display: block;
+    width: 52px;
+    height: 52px;
+}
+.bl-bigrelic svg {
+    display: block;
+    width: 170px;
+    height: 170px;
+    margin: 0 auto 8px;
+}
+.bl-page {
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    color: #3a2618;
+    text-align: center;
+    background: #fbf1d8;
+    border: 2.5px solid var(--line);
+    border-radius: 14px;
+}
+.bl-page b {
+    display: block;
+}
+.bl-page p {
+    margin: 8px 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: left;
+}
+.bl-skies {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+}
+.bl-skies figure {
+    margin: 0;
+    text-align: center;
+}
+.bl-skymap {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+}
+.bl-skies .bl-skymap {
+    border: 2.5px solid var(--line);
+}
+.bl-skies b,
+.bl-skies small {
+    display: block;
+    line-height: 1.25;
+}
+.bl-postcard {
+    max-width: 250px;
+    padding: 7px;
+    margin: 0 auto 10px;
+    color: #3a2618;
+    text-align: center;
+    background: #fffaf0;
+    border: 1.5px solid #e0cda0;
+    border-radius: 4px;
+    box-shadow: 0 2px 3px rgba(58, 38, 24, 0.22);
+    transform: rotate(-1.2deg);
+}
+.bl-postcard p {
+    margin: 6px 0 0;
+    font-size: 0.86rem;
+}
+.rneed .row-main > .pips,
+.bl-bond .pips,
+.bl-relic .pips {
+    margin-left: 0;
+}

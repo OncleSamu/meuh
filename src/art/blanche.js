@@ -5,7 +5,7 @@ const U = 60; // une case, en points de dessin
 const INK = '#3a2618',
     PENCIL = '#b39468';
 // Les couleurs de chaque contrée : P prairie, F forêt, H colline, S marais, M montagne, W eau, bank la rive ; leaf, les feuillages
-const LOOK = {
+export const LOOK = {
     val: {
         P: '#a9db7b',
         P2: '#bfe68f',
@@ -278,16 +278,16 @@ const SEASON = {
     },
     automne: { val: { P: '#c3d67c', P2: '#d3e294', F: '#b9b25e', leaf: ['#e09a3c', '#cf6f38', '#7faa4a'] } },
 };
-const lookFor = (id, season) => ({ ...LOOK[id], ...((SEASON[season] || {})[id] || {}) });
+export const lookFor = (id, season) => ({ ...LOOK[id], ...((SEASON[season] || {})[id] || {}) });
 
 // ---------------- les terrains ----------------
 // un hasard qui tient à la case : la carte se redessine toujours pareille
 const jit = (c, k) => ((((c + 1) * 7919 + k * 1013 + c * k * 37) % 97) / 97 - 0.5) * 2;
-const n1 = n => Math.round(n * 10) / 10;
+export const n1 = n => Math.round(n * 10) / 10;
 const at = (x, y, o) => `<g transform="translate(${n1(x)} ${n1(y)})">${o}</g>`;
 
 // un arbre, le pied en 0,0
-const TREE = {
+export const TREE = {
     round: (col, cap, v) =>
         L('M0 0 V-8', 5, INK) +
         L('M0 -1 V-8', 2.4, '#8a5a32') +
@@ -400,7 +400,7 @@ const PEAK = {
         P('M-22 -21 C-20 -29 -9 -29 -6 -28 C-2 -34 8 -33 10 -28 C17 -29 23 -26 22 -21 C13 -17 -13 -17 -22 -21Z', T.leaf ? '#8fd68a' : T.P, 2) +
         L('M10 -18 C11 -10 9 -5 10 0', 3, '#e6f7ff'),
 };
-const peak = (T, s, v, id) =>
+export const peak = (T, s, v, id) =>
     PEAK[id]
         ? big(s, PEAK[id](T))
         : id === 'ocre'
@@ -433,7 +433,7 @@ const HILL = {
         F('M4 -21 L10 -13 L19 -10 L23 -1 H7 L4 -10Z', T.H2, 0.8) +
         P('M-13 -11 L-14 -18 L-11 -21 L-8 -17 L-8 -11Z', '#7fd8f0', 1.4),
 };
-const hill = (T, s, c, id) =>
+export const hill = (T, s, c, id) =>
     HILL[id]
         ? big(s, HILL[id](T))
         : plainHill(T, s, c, id) + (id === 'volcan' ? L(`M${-6 * s} ${-17 * s} q${5 * s} ${4 * s} ${2 * s} ${9 * s} t${5 * s} ${7 * s}`, 2.6, '#ff8a34') : '');
@@ -684,7 +684,7 @@ function sketch(k, id) {
 }
 
 // ---------------- les merveilles et ce qu'on trouve (64 × 64) ----------------
-const WONDER = {
+export const WONDER = {
     chene: () =>
         SHADOW(32, 58, 24, 3.4) +
         P('M22 58 C27 48 25 40 22 34 L42 34 C39 42 39 50 45 58 C38 56 29 56 22 58Z', '#9c6636', 2.4) +
@@ -1058,7 +1058,7 @@ const WONDER = {
         L('M39 52 C46 50 48 54 52 56', 1.8, '#8a5a32') +
         P('M24 46 q-4 2 -3 6 q4 0 4 -4Z', '#7fce78', 1.4),
 };
-const FIND = {
+export const FIND = {
     borne: () =>
         SHADOW(32, 57, 18, 3.2) +
         P('M17 56 L18 24 C19 8 45 8 46 24 L47 56Z', '#cfc7bd', 2.6) +
@@ -1598,12 +1598,13 @@ export function landBoardArt(land, N, known, o = {}) {
         .join('');
     if (trail)
         out += `<path d="${trail}" fill="none" stroke="#fff7e0" stroke-width="6" stroke-linecap="round" opacity=".32"/><path d="${trail}" fill="none" stroke="#9a5b34" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="1 9"/>`;
+    if (o.bridge >= 0 && seen.has(o.bridge)) out += cell(o.bridge, `<g transform="translate(-2 -2)">${FIND.pont()}</g>`);
     out += `</g><path d="${edge}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
     return `<svg class="pen-lay" viewBox="0 0 ${W} ${W}">${out}${pencil}</svg>`;
 }
 
 // ---------------- la vue sur la merveille : une carte postale de 320 × 200 ----------------
-const thin = (o, k) => o.replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${n1(w / k)}"`);
+export const thin = (o, k) => o.replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${n1(w / k)}"`);
 const cloud = (x, y, s) =>
     `<path transform="translate(${x} ${y}) scale(${s})" d="M0 12 C-9 12 -9 0 1 1 C4 -10 20 -9 22 0 C33 -3 36 12 25 12Z" fill="#fff" opacity=".8"/>`;
 // le lointain des contrées qui ne ressemblent à aucune autre
@@ -1701,7 +1702,7 @@ export function sceneArt(id, region, { season, night: dark } = {}) {
         <path d="M0 142 C70 122 120 132 170 130 C230 128 280 126 320 138 V200 H0Z" fill="${T.P}"/><path d="M0 156 C50 146 96 150 130 158 C190 170 260 150 320 160 V200 H0Z" fill="${T.P2}"/>
         <path d="M150 200 C158 184 176 176 166 160 C162 154 160 152 164 148 L176 148 C176 154 186 162 190 172 C194 184 200 192 206 200Z" fill="${T.bank}" opacity=".85"/>
         ${night ? '<rect width="320" height="200" fill="#1c2450" opacity=".32"/>' + FC(162, 80, 86, '#ffe9a8', 0.16) + FC(162, 80, 58, '#ffe9a8', 0.16) : ''}
-        <g transform="translate(88 14) scale(2.3)">${thin((WONDER[id] || BEAST[id])(), 1.55)}</g>
+        <g transform="translate(88 14) scale(2.3)">${thin((WONDER[id] || BEAST[id] || FIND[id])(), 1.55)}</g>
         ${tree(20, 176, 1.7, v)}${tree(304, 172, 1.8, v + 1)}
         ${[56, 96, 232, 268].map((x, i) => tuft(x, 184 - i * 5, T.blade)).join('')}${[70, 112, 214, 250, 286].map((x, i) => FC(x, 176 + ((i * 11) % 17), 3.2, T.dot[i % 3]) + FC(x, 176 + ((i * 11) % 17), 1.3, '#f4a92e')).join('')}
 </svg>`;

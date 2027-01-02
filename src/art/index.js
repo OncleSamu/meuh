@@ -158,6 +158,7 @@ import './retouches/plats-bols.js';
 import './retouches/plats-assiettes.js';
 import './retouches/plats-douceurs.js';
 import './blanche.js';
+import './carte.js';
 import './herbier.js';
 import './levain.js';
 import { reineSvg } from './reines.js';
